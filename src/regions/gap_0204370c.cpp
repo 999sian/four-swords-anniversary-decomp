@@ -60,7 +60,7 @@ extern "C" SpawnShape data_020f279c[];
 
 // rom: 0x204370c Tail_fn_02044324
 
-void Tail_fn_02044324(void)
+extern "C" void func_0204370c(void)
 {
     DATA8(0x21348ec) = 1;
     _Z12Spawn_reseedv();
