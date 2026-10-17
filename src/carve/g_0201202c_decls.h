@@ -154,6 +154,6 @@ extern "C" void func_02015af8(...);
 extern "C" void func_02015b10(void);
 extern "C" void MIi_CpuCopyFast(void);
 extern "C" void MI_CpuFill8(...);
-extern "C" void func_02015c28(void);
+extern "C" void* func_02015c28(void* dst, int v, u32 n);
 extern "C" void func_02015d0c(...);
 extern "C" void Mem_Copy1(void);
