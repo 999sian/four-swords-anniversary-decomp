@@ -67,7 +67,7 @@ extern "C" void func_0204370c(void)
 }
 
 // rom: 0x2043728 Dispatch_12
-void Dispatch_12(void)
+extern "C" void func_02043728(void)
 {
     if (g_entTick[0x12] != 0)
         return;
