@@ -1,0 +1,19 @@
+0x02005084	NitroMain	high	crt0 tail (0x20049c8 'bx r1') loads this pointer via literal at 0x2004a20; first call is game init 0x20829d8 (OS_Init/GX_Init), then main loop
+0x0200c574	__register_global_object	high	stores {next=head; dtor=r1; obj=r0} into node r2 then head=r2; 5 callers, all function-static singleton getters (0x208da4c, 0x209099c-area 0x20909c8, 0x2093b5c ...) as (obj,dtor,node)
+0x02012ad0	MTX_Rot22_	high	THUMB: [m]=cos(r2),[m+4]=sin(r1),[m+8]=-sin,[m+12]=cos; called from 0x2083048 next to FX_SinCosTable_ lookup (outside my range, cross-check with SdkGx owner)
+0x02012adc	MTX_ScaleApply22	med	dst[0]=src[0]*x>>12,dst[1]=src[1]*x,dst[2]=src[2]*y,dst[3]=src[3]*y using smull+lsr#12|orr lsl#20 (FX_Mul), args (src,dst,x,y); outside my range
+0x020c91fc	FX_SinCosTable_	high	DATA: interleaved s16 {sin,cos} pairs (0,4096),(6,4096),(13,4096)... 4096 entries; indexed (angle>>4)*2 in 0x2083000/0x2068494/0x20acb04 (outside range)
+0x02029a44	abs	low	cmp r0,#0; rsblt r0,r0,#0; bx lr; 12 callers (game geometry code); could be game-local Abs rather than MSL abs
+0x02029a50	MI_CpuClearFast	low	tail-calls 0x2015b10 (32B stm fill) with r0=0,(dst=r0,size=r1); 30 callers; single copy in game code area so may be a game-local wrapper
+0x02049a28	GAME_InitIrqVBlankVCount	med	OS_SetIrqFunction(0x2016de0) x3 for masks 0x80,1,4 then OS_EnableIrqMask(5), DISPSTAT|=0x20, IME=1 via 0x2012e20; game code not SDK
+0x02049a94	GAME_VBlankIrqHandler	med	registered for mask 1 (V-blank) by 0x2049a28 via literal 0x2049a88; copies 0x2000-byte buffers to VRAM (0x6000000+) via 0x2015b5c then runs per-frame updates
+0x020829d8	GAME_InitSystem	med	called first from NitroMain; calls OS_Init-thunk 0x2018530, GX_Init 0x2012c40, GX_DispOff 0x2012e68, pokes DISPCNT_B and SCFG_EXT 0x04004008, then 0x2049a28
+0x0208455c	GAME_Rand_Thumb	med	THUMB GBA-engine helper: state=ror(state*3,13); 377 arm_call_thumb callers; not compiler/SDK output
+0x0209003c	GAME_TextEnc_UTF16_Encode	med	f(_,dst,n,wc): wc<0x10000 -> strh else surrogate pair 0xD800|..,0xDC00|..; returns bytes written
+0x020900b4	GAME_TextDec_UTF16	med	decodes BMP or surrogate pair (0xD800/0xDC00 masks) returning code point and consumed length via r3
+0x02090164	GAME_TextEnc_UTF8_Encode	med	1-4 byte UTF-8 emit with ranges 0x80/0x800/0x10000/0x200000 and 0xC0/0xE0/0xF0 lead bytes
+0x02090290	GAME_TextDec_UTF8	med	decodes 1-4 byte UTF-8 (0xE0/0xF0/0xF8 lead masks), returns code point, length via r3
+0x02090398	GAME_TextEnc_Latin1_Encode	med	stores wc as one byte if wc<0x100 else returns 0
+0x020903d4	GAME_TextDec_Latin1	med	returns unsigned byte, length 1
+0x02090424	GAME_TextEnc_ASCII_Encode	med	stores wc if wc<0x80 else 0
+0x02090460	GAME_TextDec_SignedByte	low	ldrsb decode, length 1

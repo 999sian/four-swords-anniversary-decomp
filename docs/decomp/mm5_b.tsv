@@ -1,0 +1,6 @@
+0x02078A90	func_02078A90	496	arm	MATCH	src/mm5/mm5_sliceB.cpp	FileSlot_RefreshBgSlots: 7-way switch on the tile-bank id; selects palette slot 0x1C4/0x1C5/0x1C6/0x1C7/0x1C8/0x1C9 from bits 0x800/0x8000 of the per-file flag word, with a wireless (GetGlobalContext + _Z11Game_IsBusyv) branch for banks 4 and 5. Cases 0/1/2/3/6 share one body; case 4 and case 5 have their own copies.
+0x02078C80	func_02078c80	748	arm	MATCH	src/mm5/mm5_sliceB.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02078F6C	func_02078F6C	156	arm	MATCH	src/mm5/mm5_sliceB.cpp	FileSelect_Start: reads byte +0xCB0 of the global context, calls func_02078c80, creates objects 6 and 7, stores the second object in both 0x0212C648 and 0x02171D60, sets 0x0212C4DC=0 and 0x0212C500=4, then 0x02079008 if 0x0212C504 != 0 else 0x02079068.
+0x02079008	func_02079008	96	arm	MATCH	src/mm5/mm5_sliceB.cpp	FileSelect_MakeCursor: creates the cursor object with F_02076858(0x46,5,0) into 0x02171D58+0x14, then sets +0x32=0x78, +0x36=0x50, +0x1B=0x4E and clears 0xF0000 of the +0x1C control word. Re-reads the stored pointer before each field write, as the ROM does.
+0x02079090	func_02079090	260	arm	MATCH	src/mm5/mm5_sliceB.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02079194	func_02079194	476	arm	MATCH	src/mm5/mm5_sliceB.cpp	C decompilation; link-src pal/usa/jpn byte-identical

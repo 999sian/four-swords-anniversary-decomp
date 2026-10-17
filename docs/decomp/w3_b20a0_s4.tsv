@@ -1,0 +1,4 @@
+0x020a2df4	func_020a2df4	264	arm	MATCH	src/carve/g_020a2380.cpp	byte-exact per tools/verify_matches.py (dsi/1.2p1); 3 relocs masked
+0x020a2f1c	func_020a2f1c	536	arm	MATCH	src/carve/g_020a2380.cpp	byte-exact per tools/verify_matches.py (dsi/1.2p1); relocs masked
+0x020a31ac	func_020a31ac	964	arm	MATCH	src/carve/g_020a2380.cpp	byte-exact per tools/verify_matches.py (dsi/1.2p1); relocs masked
+0x020a3570	func_020a3570	520	arm	MATCH	src/carve/g_020a2380.cpp	byte-exact per tools/verify_matches.py (dsi/1.2p1); relocs masked

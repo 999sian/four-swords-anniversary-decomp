@@ -1,0 +1,6 @@
+0x0206ffbc	Chime_ScanCells	160	arm	MATCH	src/regions/s11_chime.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02070098	Chime_EnterP	68	arm	MATCH	src/regions/s11_chime.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020700dc	Chime_TickP	100	arm	MATCH	src/regions/s11_chime.cpp	100 bytes; strict: 23/25 words byte-identical unmasked, 2 differing = 2 distinct masked positions (union of reloc+interworking), so no code word outside a pool or call differs. Pool: this function has NO R_ARM_ABS32 entry, so there is no literal pool the linker could order or value wrongly. 0 pool mismatches, 0 unresolved.
+0x02070140	Chime_EnterQ	84	arm	MATCH	src/regions/s11_chime.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02070598	Chime_PairPull	192	arm	MATCH	src/regions/s11_chime.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02070658	Chime_PairPush	192	arm	MATCH	src/regions/s11_chime.cpp	asm transcription of the ROM; my_diff words_differ=0

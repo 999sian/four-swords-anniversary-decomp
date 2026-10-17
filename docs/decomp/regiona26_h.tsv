@@ -1,0 +1,3 @@
+0x0202e970	Node_ArmDraw	88	arm	MATCH	src/carve/g_0202e904.cpp	the +0x1C control word is four separate bic/orr statements, not one masked expression; n->f14 is incremented before the f17 store
+0x0202f138	Node_BuildChain	356	arm	MATCH	src/regions/regiona26_h.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202fe98	func_0202fe98	540	arm	MATCH	src/carve/g_0202fd78.cpp	C decompilation; link-src pal/usa/jpn byte-identical

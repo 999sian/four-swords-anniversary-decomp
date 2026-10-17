@@ -1,0 +1,131 @@
+0x0208f29c	_ZN4Pool7setFlagEv	12	arm	MATCH	src/carve/C6B_Pool.cpp	Cls_0211af74 vf22: byte [0x38]=1
+0x0208f2a8	copyText	132	arm	MATCH	src/carve/C6B_Pool.cpp	top-down bump alloc from arena [20..24], 4-aligned, memcpy req->data, out={tag,ptr,size}; fails if size > free-count*4
+0x0208f32c	reset	104	arm	MATCH	src/carve/C6B_Pool.cpp	call vf00 of each registered Value, memset arena, used=count=0
+0x0208f394	_ZN12Cls_0211ae544vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f3a8	_ZN12Cls_0211af544vf05EP7Visitori	28	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v16(); return 1
+0x0208f3c4	_ZN12Cls_0211ae544vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f3cc	_ZN12Cls_0211ae544vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f3d4	_ZN12Cls_0211aef44vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f3dc	_ZN12Cls_0211ae544vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f3e0	_ZN12Cls_0211aef44vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f3f4	_ZN12Cls_0211af344vf05EP7Visitori	36	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v15(&val); return 1
+0x0208f418	_ZN12Cls_0211aef44vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f420	_ZN12Cls_0211aef44vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f428	_ZN12Cls_0211ad544vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f430	_ZN12Cls_0211aef44vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f434	_ZN12Cls_0211ad544vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f448	_ZN12Cls_0211af144vf05EP7Visitori	36	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v14(val); return 1
+0x0208f46c	_ZN12Cls_0211ad544vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f474	_ZN12Cls_0211ae744vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f47c	_ZN12Cls_0211ae744vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f484	_ZN12Cls_0211ad544vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f488	_ZN12Cls_0211ae744vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f49c	_ZN12Cls_0211aef44vf05EP7Visitori	36	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v13(val); return 1
+0x0208f4c0	_ZN12Cls_0211ae144vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f4c8	_ZN12Cls_0211ae144vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f4d0	_ZN12Cls_0211ae944vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f4d8	_ZN12Cls_0211ae744vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f4dc	_ZN12Cls_0211ae144vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f4f0	_ZN12Cls_0211aed44vf05EP7Visitori	28	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v12(); return 1
+0x0208f50c	_ZN12Cls_0211ae944vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f514	_ZN12Cls_0211ae944vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f51c	_ZN12Cls_0211adb44vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f524	_ZN12Cls_0211ae144vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f528	_ZN12Cls_0211ae944vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f53c	_ZN12Cls_0211aeb44vf05EP7Visitori	28	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v11(); return 1
+0x0208f558	_ZN12Cls_0211adb44vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f560	_ZN12Cls_0211adb44vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f568	_ZN12Cls_0211af144vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f570	_ZN12Cls_0211ae944vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f574	_ZN12Cls_0211adb44vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f588	_ZN12Cls_0211ae944vf05EP7Visitori	36	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v10(val); return 1
+0x0208f5ac	_ZN12Cls_0211af144vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f5b4	_ZN12Cls_0211af144vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f5bc	_ZN12Cls_0211add44vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f5c4	_ZN12Cls_0211adb44vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f5c8	_ZN12Cls_0211af144vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f5dc	_ZN12Cls_0211ae744vf05EP7Visitori	36	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v9(val); return 1
+0x0208f600	_ZN12Cls_0211add44vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f608	_ZN12Cls_0211add44vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f610	_ZN12Cls_0211ae544vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f618	_ZN12Cls_0211af144vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f61c	_ZN12Cls_0211add44vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f630	_ZN12Cls_0211ae544vf05EP7Visitori	36	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v8(val); return 1
+0x0208f654	_ZN12Cls_0211ad944vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f65c	_ZN12Cls_0211ad944vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f664	_ZN12Cls_0211ad544vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f66c	_ZN12Cls_0211add44vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f670	_ZN12Cls_0211ad944vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f684	_ZN12Cls_0211ae344vf05EP7Visitori	36	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v7(val); return 1
+0x0208f6a8	_ZN12Cls_0211ad944vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f6b0	_ZN12Cls_0211aeb44vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f6b8	_ZN12Cls_0211aeb44vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f6c0	_ZN12Cls_0211ad944vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f6c4	_ZN12Cls_0211aeb44vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f6d8	_ZN12Cls_0211ad344vf05EP7Visitori	28	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v6(); return 1
+0x0208f6f4	_ZN12Cls_0211aeb44vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f6fc	_ZN12Cls_0211af544vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f704	_ZN12Cls_0211af544vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f70c	_ZN12Cls_0211aeb44vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f710	_ZN12Cls_0211af544vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f724	_ZN12Cls_0211adf44vf05EP7Visitori	36	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v5(val); return 1
+0x0208f748	_ZN12Cls_0211af544vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f750	_ZN12Cls_0211adf44vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f758	_ZN12Cls_0211adf44vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f760	_ZN12Cls_0211af544vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f764	_ZN12Cls_0211adf44vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f778	_ZN12Cls_0211add44vf05EP7Visitori	28	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v4(); return 1
+0x0208f794	_ZN12Cls_0211adf44vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f79c	_ZN12Cls_0211ad344vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f7a4	_ZN12Cls_0211ad344vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f7ac	_ZN12Cls_0211adf44vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f7b0	_ZN12Cls_0211ad344vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f7c4	_ZN12Cls_0211adb44vf05EP7Visitori	36	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v3(val); return 1
+0x0208f7e8	_ZN12Cls_0211ad344vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f7f0	_ZN12Cls_0211aed44vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f7f8	_ZN12Cls_0211aed44vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f800	_ZN12Cls_0211ad344vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f804	_ZN12Cls_0211aed44vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f818	_ZN12Cls_0211ad944vf05EP7Visitori	36	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v2(val); return 1
+0x0208f83c	_ZN12Cls_0211aed44vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f844	_ZN12Cls_0211ae344vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f84c	_ZN12Cls_0211ae344vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f854	_ZN12Cls_0211aed44vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f858	_ZN12Cls_0211ae344vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f86c	_ZN12Cls_0211ae144vf05EP7Visitori	28	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v1(); return 1
+0x0208f888	_ZN12Cls_0211ae344vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f890	_ZN12Cls_0211ae744vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f898	_ZN12Cls_0211af344vf04EP6Cursor	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f8a0	_ZN12Cls_0211ae344vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f8a4	_ZN12Cls_0211ad744vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f8b8	Cls_0211ad74_vf05	144	arm	MATCH	src/carve/C6B_Values.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0208f948	Cls_0211ad74_vf04	32	arm	MATCH	src/carve/C6B_Values.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0208f968	_ZN12Cls_0211ad744vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	return count
+0x0208f970	_ZN12Cls_0211ad744vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	return 0
+0x0208f978	_ZN12Cls_0211ad744vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f97c	_ZN12Cls_0211af344vf01Ev	20	arm	MATCH	src/carve/C6B_Values.cpp	FreeIfNonNull(this); return this
+0x0208f990	_ZN12Cls_0211ad544vf05EP7Visitori	28	arm	MATCH	src/carve/C6B_Values.cpp	accept: visitor->v17(); return 1
+0x0208f9ac	_ZN12Cls_0211af344vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f9b4	_ZN12Cls_0211ae144vf03Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f9bc	_ZN12Cls_0211af344vf02Ev	8	arm	MATCH	src/carve/C6B_Values.cpp	
+0x0208f9c4	_ZN12Cls_0211af344vf00Ev	4	arm	MATCH	src/carve/C6B_Values.cpp	nop
+0x0208f9c8	Cursor::Cursor()	20	arm	MATCH	src/data/s5_Text.cpp	zero {enc,ptr,len}
+0x0208f9dc	Cursor::Cursor(const u16*)	48	arm	MATCH	src/data/s5_Text.cpp	UTF-16 string cursor: enc=g_encUtf16(0x021770b4), len=wcslen*2
+0x0208fa0c	Cursor::set	8	arm	MATCH	src/data/s5_Text.cpp	
+0x0208fa14	Cursor::peek	64	arm	MATCH	src/data/s5_Text.cpp	decode next char without advancing
+0x0208fa54	Cursor::next	108	arm	MATCH	src/data/s5_Text.cpp	decode next char and advance
+0x0208fac0	Cursor::count	52	arm	MATCH	src/data/s5_Text.cpp	enc->countChars(ptr,len)
+0x0208faf4	Cursor::encodeTo	160	arm	MATCH	src/data/s5_Text.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0208fb94	Encoding::countChars	128	arm	MATCH	src/data/s5_Text.cpp	slot1 shared by all encodings
+0x0208fc14	getEncoding	88	arm	MATCH	src/data/s5_Text.cpp	table[10] {utf16, byte x9}; null if out of range
+0x0208fc6c	getUtf16Encoding	12	arm	MATCH	src/data/s5_Text.cpp	&0x021770b4
+0x0208fc78	getUtf32Encoding	12	arm	MATCH	src/data/s5_Text.cpp	&0x021770b8
+0x0208fc84	toFullwidth	36	arm	MATCH	src/data/s5_Text.cpp	ASCII 0x20..0x7e -> u16 table 0x020dd9d4
+0x0208fca8	encodeFullwidth	168	arm	MATCH	src/data/s5_Text.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0208fd50	formatInt	340	arm	MATCH	src/data/s5_Text.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0208fea4	isPlural	116	arm	MATCH	src/data/s5_Text.cpp	plural rule per language index 0..9
+0x0208ff18	thousandsSeparator	156	arm	MATCH	src/data/s5_Text.cpp	char per language
+0x0208ffb4	digitGroupSize	8	arm	MATCH	src/data/s5_Text.cpp	returns 3
+0x0208ffbc	Utf32Encoding::encode	32	arm	MATCH	src/data/s5_Text.cpp	vtable 0x0211b010 slot2
+0x0208ffdc	Utf32Encoding::bytesToChars	16	arm	MATCH	src/data/s5_Text.cpp	slot3
+0x0208ffec	_ZN13Utf32Encoding6decodeEPKviPi	80	arm	MATCH	src/carve/C6B_Utf32Decode.cpp	slot0

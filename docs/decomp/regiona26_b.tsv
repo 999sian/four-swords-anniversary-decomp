@@ -1,0 +1,13 @@
+0x0202abfc	func_0202abfc	460	arm	MATCH	src/regions/regiona26_b.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202adc8	func_0202adc8	284	arm	MATCH	src/regions/regiona26_b.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202af70	func_0202af70	540	arm	MATCH	src/regions/regiona26_b.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202b18c	func_0202b18c	740	arm	MATCH	src/regions/regiona26_b.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202b470	func_0202b470	220	arm	MATCH	src/regions/regiona26_b.cpp	verified byte-exact
+0x0202b620	func_0202b620	268	arm	MATCH	src/regions/regiona26_b.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202b72c	func_0202b72c	252	arm	MATCH	src/regions/regiona26_b.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202b828	func_0202b828	560	arm	MATCH	src/regions/regiona26_b.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202ba58	func_0202ba58	244	arm	MATCH	src/regions/regiona26_b.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202bb90	func_0202bb90	92	arm	MATCH	src/regions/regiona26_b.cpp	verified byte-exact
+0x0202bbec	func_0202bbec	148	arm	MATCH	src/regions/regiona26_b.cpp	verified byte-exact
+0x0202bca8	func_0202bca8	196	arm	MATCH	src/regions/regiona26_b.cpp	verified byte-exact
+0x0202bd6c	func_0202bd6c	68	arm	MATCH	src/regions/regiona26_b.cpp	verified byte-exact

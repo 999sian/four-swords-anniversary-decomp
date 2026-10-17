@@ -1,0 +1,9 @@
+0x0207b190	Ent5_Tick	624	arm	MATCH	src/mm5/e_entity.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207b400	Ent5_TickAlt	352	arm	MATCH	src/mm5/e_entity.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207b560	Ent5_StateTransfer	776	arm	MATCH	src/mm5/e_entity.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207b868	Ent5_HasFollower	160	arm	MATCH	src/mm5/e_entity.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207b908	Ent5_AiStep	832	arm	MATCH	src/mm5/e_entity.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207bc48	Ent5_Blit3x3	140	arm	MATCH	src/mm5/e_entity.cpp	3x3 tile blit centred on the entity: nested s8 offsets stepping -16/0/+16, u8 loop counters, coordinates truncated with (u16) so the ROM's lsr #16 pair is reproduced rather than an asr.  harness: 140 bytes, 1 relocs masked
+0x0207bcd4	Ent5_ClearKeys	44	arm	MATCH	src/mm5/e_entity.cpp	*g_0213491C = 0; Mem_Set fills the 0x80-byte key table at 0x02134C30 with -1. The ROM passes the arguments as (fill, buffer, length), so the call goes through a cast wrapper.  harness: 44 bytes, 3 relocs masked
+0x0207bd00	Ent5_KeyDispatch	224	arm	MATCH	src/mm5/e_entity.cpp	Key handler: linear scan of the 32-entry 4-byte record table at 0x02134C30 (u8 counter, break on match), per-key bit mask from 0x020CF9B8 tested against g_0213491C, sound 0x21, then g_02116800[rec[2]&31](rec, entity, key) and the 0x107 fall-through into func_02021C28(0x108,...).  harness: 224 bytes, 9 relocs masked
+0x0207bde0	Ent5_BehaviourDispatch	536	arm	MATCH	src/mm5/e_entity.cpp	C decompilation; link-src pal/usa/jpn byte-identical

@@ -1,0 +1,1 @@
+0x02056e70	func_02056e70	112	arm	MATCH	src/regions/a19_sw01.cpp	reference case for the addls pc,pc,rN lsl #2 switch form: 15 dense arms, 4 case bodies + synthesised default arm; byte-exact

@@ -1,0 +1,14 @@
+0x02043b54	Spawn_run	164	arm	MATCH	src/regions/s05_b4.cpp	u16 counter with (s32) compares gives the add/lsl #16/lsr #16 round trip and the signed bgt; the register assignment needs the u16 declared BEFORE the Ctrl* (R13 declaration-order lever)
+0x02043bf8	March_solve	192	arm	MATCH	src/regions/s05_b4.cpp	early-out on the +0x5 blocked byte; cell = yc*64|xc from 0x0212c648[12..13]; set blocked when either table at the cell is non-zero
+0x02043d28	March_roll	128	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02043da8	Spawn_reset	32	arm	MATCH	src/regions/s05_b4.cpp	zero both half-words of the record; reload the shared countdown at 0x02134b48+8 to 1
+0x02043dc8	March_solveAlt	312	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02043f70	March_step	124	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02043fec	March_stepAlt	128	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02044324	Spawn_reseed	56	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02044530	March_fanOut	264	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02044638	Mode1_step	124	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020446b4	AnyBlocked	76	arm	MATCH	src/regions/s05_b4.cpp	one word, +0x10. Field decode: 0a000009 vs 9a000009 differ by 0x90000000 = the CONDITION field (EQ vs LS), not the L bit; opcode 0xa and the 24-bit offset are identical. cmp r3,#0 on an ldrb result makes LS and EQ operationally the same test, so this is an encoding-field choice the source cannot steer, the same category as the unreachable B-with-L-set but a different field. 8 guard spellings all give beq [was NEAR; loop reshaped to for(;;) per w3_puzzleB_s05_b4.cpp; verified by tools/near_sweep.py]
+0x02045060	Mode2_tick	132	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02045308	Mode1_advance	116	arm	MATCH	src/regions/s05_b4.cpp	gate on func_020280d0()==1; mode++ ; 0x021349c0+0x24=0; 0x0212c5ac+0xc=-1; flags |= 0x1c00
+0x0204537c	Mode1_step2	156	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical

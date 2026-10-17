@@ -1,0 +1,7 @@
+addr	name	size	mode	status	source	notes
+0x02064f24	Actor_BlastAim	156	arm	MATCH	src/regions/regiona25f.cpp	C decompilation; my_diff words_differ=0
+0x02064fc0	Actor_BlastInit	224	arm	MATCH	src/regions/regiona25f.cpp	C decompilation; my_diff words_differ=0
+0x020650f4	Actor_BlastCollide	972	arm	MATCH	src/regions/regiona25f.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020654dc	Actor_EnterBlast	108	arm	MATCH	src/regions/regiona25f.cpp	C decompilation; my_diff words_differ=0
+0x02065548	Actor_BlastUpdate	64	arm	MATCH	src/regions/regiona25f.cpp	C decompilation; my_diff words_differ=0
+0x02065588	Actor_BlastGrid	172	arm	MATCH	src/regions/regiona25f.cpp	asm transcription of the ROM; my_diff words_differ=0

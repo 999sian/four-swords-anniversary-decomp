@@ -1,0 +1,41 @@
+0x02070758	Ac_enter01	248	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02070850	Ac_pickupScan	428	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x020709fc	Ac_transfer	960	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02070dd0	Ac_linkState	1488	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x020713a0	Ac_blit	1616	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x020719f0	Ac_reenter	128	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02071a70	Ac_speedIndex	112	arm	MATCH	src/regions/a8_actor.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02071b00	Ac_spawnKind84	108	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02071b6c	Ac_kind84_1	128	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02071bec	Ac_kind84_2	160	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02071c8c	Ac_patch6	704	arm	MATCH	src/regions/a8_actor.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02071f88	Ac_enter02	280	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x020720a0	Ac_update02	480	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02072280	Ac_timer02	724	arm	MATCH	src/regions/a8_actor.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02072554	Ac_spawnKind86	124	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x020725d0	Ac_setKindFlags	56	arm	MATCH	src/regions/a8_actor.cpp	56 bytes, 3 relocs masked
+0x02072638	Ac_loadAnim	76	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02072684	Ac_checkAnim	128	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02072704	Ac_startAnim	112	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02072778	Ac_animClear	32	arm	MATCH	src/regions/a8_actor.cpp	32 bytes, 1 relocs masked
+0x020727b4	Ac_animStep	44	arm	MATCH	src/regions/a8_actor.cpp	44 bytes, 1 relocs masked
+0x020727e0	Ac_animTick	128	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x0207287c	Ac_animStep2	44	arm	MATCH	src/regions/a8_actor.cpp	44 bytes, 1 relocs masked
+0x020728a8	Ac_animTick2	84	arm	MATCH	src/regions/a8_actor.cpp	84 bytes, 2 relocs masked
+0x0207291c	Ac_animStep3	48	arm	MATCH	src/regions/a8_actor.cpp	48 bytes, 1 relocs masked
+0x0207294c	Ac_animTick3	136	arm	MATCH	src/regions/a8_actor.cpp	136 bytes, 4 relocs masked
+0x020729f0	Ac_animStep4	44	arm	MATCH	src/regions/a8_actor.cpp	44 bytes, 1 relocs masked
+0x02072a48	Ac_animStep5	76	arm	MATCH	src/regions/a8_actor.cpp	76 bytes, 0 relocs masked
+0x02072a94	Ac_animTick5	76	arm	MATCH	src/regions/a8_actor.cpp	76 bytes, 3 relocs masked
+0x02072afc	Ac_animStep6	60	arm	MATCH	src/regions/a8_actor.cpp	60 bytes, 1 relocs masked
+0x02072b38	Ac_animTick6	116	arm	MATCH	src/regions/a8_actor.cpp	Prior diagnosis retained: size 116 vs 116; first diff +0x2c obj=1080bda8 rom=1080bdd8; literal-save-area offset (+0x2c): same instruction stream, pool word in a different slot. Recheck found only a linker-managed ARM BL versus ROM BLX to Thumb fn_02085934 at +0x14. Verified: gate and strict clean; relocs.txt resolves 0x02072b40 ARM ->0x0204fd40 and 0x02072b4c arm_call_thumb ->0x02085934; sole g_actor+8 pool word resolves to 0x0212ceb8 and matches ROM; pool_check VACUOUS-SINGLE-SLOT.
+0x02072be4	Ac_animStep7	64	arm	MATCH	src/regions/a8_actor.cpp	64 bytes, 2 relocs masked
+0x02072c24	Ac_animTick7	76	arm	MATCH	src/regions/a8_actor.cpp	76 bytes, 4 relocs masked
+0x02072c8c	Ac_animStep8	240	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02072d7c	Ac_animTick8	96	arm	MATCH	src/regions/a8_actor.cpp	96 bytes, 1 relocs masked
+0x02072ddc	Ac_animTick9	104	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02072e44	Ac_animTick10	176	arm	MATCH	src/regions/a8_actor.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02072ef4	Ac_animTick11	104	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02072f5c	Ac_animTick12	108	arm	MATCH	src/regions/a8_actor.cpp	108 bytes, 3 relocs masked
+0x02072fc8	Ac_animStep13	116	arm	MATCH	src/regions/a8_actor.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207303c	Ac_animTick13	88	arm	MATCH	src/regions/a8_actor.cpp	Prior diagnosis retained: size 88 vs 88; first diff +0x48 obj=1080bda8 rom=1080bdd8; literal-save-area offset (+0x48): same instruction stream, pool word in a different slot. Actual cause was guard polarity: ROM cmp #0x13c; ldmiale returns for <=316, so source guard is <=316. Verified gate and strict; remaining call at +0x0c is an arm_call_thumb to 0x02085934; pool_check VACUOUS-NO-POOL.

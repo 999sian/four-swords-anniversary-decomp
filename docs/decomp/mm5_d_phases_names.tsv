@@ -1,0 +1,7 @@
+0x0207a3e4	Name5_Intro_Phase	6-way phase machine for the name-entry intro (copies the 0x020DC66C wait table, drives widget 24/25)
+0x0207a790	Name5_Confirm_Phase	2-way confirm phase machine, 0x020DC690 wait table
+0x0207a8e4	Name5_Wireless_Phase	wireless role dispatch; polls 0x020909C8/EA4/ECC/FF4, hand-off to 0x020C70AC/0x020827A8/0x02082EE0
+0x0207abb4	Name5_Join_Phase	"player joined" handshake, 0x020A1D20/0x020783D8
+0x0207ad60	Name5_CursorAnimate	cursor/scroll animator; clamps to [-8,8] and drives 0x0212C75C scroll outputs
+0x0207aeec	Name5_SlotInstallIcon	installs one 0x50-byte icon record into 0x021350B0 by slot
+0x0207af94	Ent5_Spawn	creates a player entity from the 0x94-stride tables at 0x0212CEB0..0x0212CEDC

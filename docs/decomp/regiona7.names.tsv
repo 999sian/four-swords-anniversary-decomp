@@ -1,0 +1,33 @@
+0x0205069c	Scroll_SetTarget	starts a timed scroll of one screen object toward a 2-word target; `instant` makes it a 1-step move
+0x020506d8	Scroll_Update	advances a timed scroll one step; returns 1 on the frame it snaps to the final target
+0x0205076c	Scroll_FindNearest	nearest-entry search over the 0x94-stride object table by |dx|+|dy|
+0x02050840	Sprite_ResetAnimState	clears a sprite's +0x15 state byte to 6 when the animation table is empty
+0x02050880	Palette_Blend	32x16-entry DS-colour palette blend, (c<<3)*(256-amt) + (a<<3)*amt per component
+0x02050924	Display_ApplyMode	clamps/masks the display width, rebuilds the two 0x100-entry tables, applies the palette mode and copies to 0x06896000
+0x02050a50	Palette_InitFromGameContext	loads both palettes from GameContext data slot 0x3B
+0x02050ac4	Display_RestoreCP15	restores the saved CP15 control word and replays the four post-init calls
+0x02050b34	Anim_AllFinished	walks the 8-byte-spaced chain at 0x0212C6B0 looking for a (6,0x28,5) node
+0x02050b98	Anim_FreeFinished	tags (6,0x28,0) nodes pending and frees the (6,0x28,5) ones
+0x02050c5c	Video_InitAll	the whole video bring-up: palette init, 30-odd subsystem inits, the 0x0212C75C control block, CP15 |0x10, first fade
+0x02050ef0	Video_FrameStart	per-frame hook: frame counter, delay, palette-sequence walk, DISPCNT latch
+0x02050fe0	Video_ApplyPaletteFrame	rebuilds the palette from GameContext slot 0x3A and re-runs the blend
+0x02051070	Video_StartTransition	enters transition state 2 (only from state 1)
+0x0205110c	Video_VCountDispatch	the 0x0212C4DC-indexed per-scanline dispatch plus the end-of-frame calls
+0x0205114c	StateMachine_A	11-phase screen-entry state machine over the 0x021349C0 record
+0x02051508	StateMachine_B	12-phase state machine: the slide-out / reposition / slide-in sequence
+0x0205193c	StateMachine_ResetPhase	resets the timer to 0x14, bumps the phase and replays 0x1F9
+0x02051994	StateMachine_C	9-phase machine (0-4 empty) that runs the 0x5A sprite handoff
+0x02051b24	StateMachine_D	7-phase machine that anchors the 0x5A sprite to g_0212C648
+0x02051cf0	StateMachine_Advance	shared phase-advance helper: 0xFF stamp, timer decrement, then SpriteSet2
+0x02051d84	StateMachine_E	14-phase machine: the 16..0x88..0xA0 slide plus three sprite sets
+0x020521dc	Sprite_InitScrollTargets	points the four table objects at 0x02104A30 and sets 0x02134924 |= 8
+0x02052244	StateMachine_F	15-phase machine: the 0xF0 hold, the fade-down and the teardown
+0x02052688	Sprite_SetScrollTarget	re-targets entry `a` of the 0x02134D3C table to point `b` at 0x02104AB0
+0x020526c8	Sprite_SetMode	func_02049F0C(b) plus the +0x0E marker and the 0x0217D384 five-bit fields
+0x0205272c	Scroll_EaseStep	eases the slide value one step toward clamp(y-96,0,160)
+0x0205279c	Video_ScanlineDispatch2	the reduced scanline dispatch (no end-of-frame tail)
+0x020527f0	Video_InitVRAM	VRAM/OAM fill, the 0x0212C56C pointer block and the CP15 0x100010 latch
+0x020529fc	StateMachine_NextPhase	timer countdown then the 8000-frame teardown and 0x0212C4DC bump
+0x02052a80	Wireless_UpdateFlags	folds the four 0x34-stride fields at 0x0212C9A8 into the four u16 flags at 0x0212C58C
+0x02052b3c	Wireless_Update	the wireless session state machine and the 52-byte peer connect payload
+0x02053114	Palette_CheckConsistency	rejects the palette set when two 0x0212C7C8 slots disagree

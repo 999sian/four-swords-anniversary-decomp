@@ -1,0 +1,30 @@
+0x02014034	GX_BeginLoadBGExtPltt	140	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020140c0	GX_LoadBGExtPltt	148	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020141f0	GX_LoadOBJExtPltt	156	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020142f4	GXS_LoadBGExtPltt	148	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02014528	GX_LoadTex	440	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x0201476c	GX_LoadTexPltt	156	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020148f0	GX_SetBankForBG	516	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02014af4	GX_SetBankForOBJ	304	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02014c24	GX_SetBankForBGExtPltt	248	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02014d1c	GX_SetBankForOBJExtPltt	156	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02014db8	GX_SetBankForTex	376	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02015120	GX_SetBankForSubOBJ	112	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02015190	GX_SetBankForSubBGExtPltt	128	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02015210	GX_SetBankForSubOBJExtPltt	128	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02015388	disableBankForX_	192	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x0201556c	func_0201556c	12	arm	MATCH	src/carve/g_0201202c.cpp	tail jump (ldr ip/bx ip) into TWL LTD 0x02189868, called once from OS_Init; real name unknown
+0x02015588	MIi_DmaFill32	132	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/mi/mi_unk1.c)
+0x020156b0	MIi_DmaCopy16	168	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/mi/mi_unk1.c)
+0x02015758	MIi_DmaCopy32Async	252	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/mi/mi_unk1.c)
+0x020158b0	MI_StopDma	104	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/mi/mi_unk1.c)
+0x02015a3c	MI_HBlankDmaCopy16	116	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/mi/mi_unk1.c)
+0x02015ae4	MIi_CpuClear32	20	arm	MATCH	src/carve/g_0201202c.cpp	NitroSDK MI_memory.c asm (position between CpuCopy16/CpuCopy32)
+0x02015b5c	MIi_CpuCopyFast	56	arm	MATCH	src/carve/g_0201202c.cpp	NitroSDK MI_memory.c asm
+0x02015b94	MI_CpuFill8	148	arm	MATCH	src/carve/g_0201202c.cpp	NitroSDK MI_memory.c asm
+0x02015c28	MI_CpuFill	228	arm	MATCH	src/carve/g_0201202c.cpp	TwlSDK MI_memory asm byte fill: <=8 jump table, align, stm 32-byte blocks
+0x02015d0c	MI_CpuCopy8	304	arm	MATCH	src/carve/g_0201202c.cpp	NitroSDK MI_memory.c asm
+0x02016448	MI_UncompressLZ8	224	arm	MATCH	src/carve/g_02016440.cpp	NitroSDK MI_uncompress.c asm; LZ8 decoder
+0x02016528	MI_UncompressLZ16	292	arm	MATCH	src/carve/g_02016440.cpp	TwlSDK LZ77 decoder producing halfwords for VRAM-safe output
+0x0201664c	MIi_CardDmaCopy32	124	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02016b4c	MI_UncompressBackward	180	arm	MATCH	src/carve/g_02016440.cpp	Backward LZ decoder and D-cache line maintenance

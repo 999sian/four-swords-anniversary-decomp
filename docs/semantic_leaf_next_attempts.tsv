@@ -1,0 +1,214 @@
+source	symbol	region	status	best_c	evidence
+src/carve/g_0201202c.cpp	func_02012750	pal	MATCH	return **(const unsigned int* const*)((const char*)self + 32);	MATCH
+src/carve/g_0201202c.cpp	func_02012750	usa	MATCH	return **(const unsigned int* const*)((const char*)self + 32);	MATCH
+src/carve/g_0201202c.cpp	func_02012750	jpn	MATCH	return **(const unsigned int* const*)((const char*)self + 32);	MATCH
+src/carve/g_0201202c.cpp	func_02012780	pal	MATCH	return *(const unsigned int*)((const char*)self + 36);	MATCH
+src/carve/g_0201202c.cpp	func_02012780	usa	MATCH	return *(const unsigned int*)((const char*)self + 36);	MATCH
+src/carve/g_0201202c.cpp	func_02012780	jpn	MATCH	return *(const unsigned int*)((const char*)self + 36);	MATCH
+src/carve/g_0201202c.cpp	func_020128d4	pal	MATCH	return 4;	MATCH
+src/carve/g_0201202c.cpp	func_020128d4	usa	MATCH	return 4;	MATCH
+src/carve/g_0201202c.cpp	func_020128d4	jpn	MATCH	return 4;	MATCH
+src/carve/g_0201202c.cpp	func_020128dc	pal	MATCH	return 4;	MATCH
+src/carve/g_0201202c.cpp	func_020128dc	usa	MATCH	return 4;	MATCH
+src/carve/g_0201202c.cpp	func_020128dc	jpn	MATCH	return 4;	MATCH
+src/carve/g_0201202c.cpp	func_02012c3c	pal	MATCH		MATCH
+src/carve/g_0201202c.cpp	func_02012c3c	usa	MATCH		MATCH
+src/carve/g_0201202c.cpp	func_02012c3c	jpn	MATCH		MATCH
+src/carve/g_02016440.cpp	func_02016c7c	pal	MATCH		MATCH
+src/carve/g_02016440.cpp	func_02016c7c	usa	MATCH		MATCH
+src/carve/g_02016440.cpp	func_02016c7c	jpn	MATCH		MATCH
+src/carve/g_02016440.cpp	OSi_NopStub_02017c34	pal	MATCH		MATCH
+src/carve/g_02016440.cpp	OSi_NopStub_02017c34	usa	MATCH		MATCH
+src/carve/g_02016440.cpp	OSi_NopStub_02017c34	jpn	MATCH		MATCH
+src/carve/g_02016440.cpp	OS_GetThreadPriority	pal	MATCH	return *(const unsigned int*)((const char*)self + 112);	MATCH
+src/carve/g_02016440.cpp	OS_GetThreadPriority	usa	MATCH	return *(const unsigned int*)((const char*)self + 112);	MATCH
+src/carve/g_02016440.cpp	OS_GetThreadPriority	jpn	MATCH	return *(const unsigned int*)((const char*)self + 112);	MATCH
+src/carve/g_02016440.cpp	func_02017e44	pal	MATCH	*(unsigned int*)((char*)self + 180) = value;	MATCH
+src/carve/g_02016440.cpp	func_02017e44	usa	MATCH	*(unsigned int*)((char*)self + 180) = value;	MATCH
+src/carve/g_02016440.cpp	func_02017e44	jpn	MATCH	*(unsigned int*)((char*)self + 180) = value;	MATCH
+src/carve/g_02016440.cpp	func_02017fcc	pal	MATCH	return 1;	MATCH
+src/carve/g_02016440.cpp	func_02017fcc	usa	MATCH	return 1;	MATCH
+src/carve/g_02016440.cpp	func_02017fcc	jpn	MATCH	return 1;	MATCH
+src/carve/g_0201c480.cpp	func_0201c848	pal	MATCH	if (out) *out = value;	MATCH
+src/carve/g_0201c480.cpp	func_0201c848	usa	MATCH	if (out) *out = value;	MATCH
+src/carve/g_0201c480.cpp	func_0201c848	jpn	MATCH	if (out) *out = value;	MATCH
+src/carve/g_02023cc0.cpp	func_020241c8	pal	MATCH	*(unsigned char*)((char*)self + 46) = 0;	MATCH
+src/carve/g_02023cc0.cpp	func_020241c8	usa	MATCH	*(unsigned char*)((char*)self + 46) = 0;	MATCH
+src/carve/g_02023cc0.cpp	func_020241c8	jpn	MATCH	*(unsigned char*)((char*)self + 46) = 0;	MATCH
+src/carve/g_02023cc0.cpp	func_020241d4	pal	MATCH	*(unsigned char*)((char*)self + 46) = 4;	MATCH
+src/carve/g_02023cc0.cpp	func_020241d4	usa	MATCH	*(unsigned char*)((char*)self + 46) = 4;	MATCH
+src/carve/g_02023cc0.cpp	func_020241d4	jpn	MATCH	*(unsigned char*)((char*)self + 46) = 4;	MATCH
+src/carve/g_0208beac.cpp	_ZN8FadeBase12getVolTargetEv	pal	MATCH	return *(const unsigned char*)((const char*)self + 14);	MATCH
+src/carve/g_0208beac.cpp	_ZN8FadeBase12getVolTargetEv	usa	MATCH	return *(const unsigned char*)((const char*)self + 14);	MATCH
+src/carve/g_0208beac.cpp	_ZN8FadeBase12getVolTargetEv	jpn	MATCH	return *(const unsigned char*)((const char*)self + 14);	MATCH
+src/carve/g_0208beac.cpp	_ZN11DataManagerC1Ev	pal	MATCH	*(unsigned int*)((char*)self + 0) = 0;	MATCH
+src/carve/g_0208beac.cpp	_ZN11DataManagerC1Ev	usa	MATCH	*(unsigned int*)((char*)self + 0) = 0;	MATCH
+src/carve/g_0208beac.cpp	_ZN11DataManagerC1Ev	jpn	MATCH	*(unsigned int*)((char*)self + 0) = 0;	MATCH
+src/carve/g_0208beac.cpp	getHandle	pal	MATCH	return value + 0x18;	MATCH
+src/carve/g_0208beac.cpp	getHandle	usa	MATCH	return value + 0x18;	MATCH
+src/carve/g_0208beac.cpp	getHandle	jpn	MATCH	return value + 0x18;	MATCH
+src/carve/g_020a4a80.cpp	func_020a4f30	pal	MATCH	*(unsigned int*)((char*)self + 80) = first; *(unsigned int*)((char*)self + 84) = second;	MATCH
+src/carve/g_020a4a80.cpp	func_020a4f30	usa	MATCH	*(unsigned int*)((char*)self + 80) = first; *(unsigned int*)((char*)self + 84) = second;	MATCH
+src/carve/g_020a4a80.cpp	func_020a4f30	jpn	MATCH	*(unsigned int*)((char*)self + 80) = first; *(unsigned int*)((char*)self + 84) = second;	MATCH
+src/carve/g_020a4a80.cpp	Cls_021249a4_vf00	pal	MATCH	return ((const unsigned int*)((const char*)self + 80))[index];	MATCH
+src/carve/g_020a4a80.cpp	Cls_021249a4_vf00	usa	MATCH	return ((const unsigned int*)((const char*)self + 80))[index];	MATCH
+src/carve/g_020a4a80.cpp	Cls_021249a4_vf00	jpn	MATCH	return ((const unsigned int*)((const char*)self + 80))[index];	MATCH
+src/carve/g_020be244.cpp	func_020c3230	pal	MATCH	return **(const unsigned int* const*)((const char*)self + 4);	MATCH
+src/carve/g_020be244.cpp	func_020c3230	usa	MATCH	return **(const unsigned int* const*)((const char*)self + 4);	MATCH
+src/carve/g_020be244.cpp	func_020c3230	jpn	MATCH	return **(const unsigned int* const*)((const char*)self + 4);	MATCH
+src/carve/g_020be244.cpp	func_020c3b60	pal	MATCH	values[index] = value;	MATCH
+src/carve/g_020be244.cpp	func_020c3b60	usa	MATCH	values[index] = value;	MATCH
+src/carve/g_020be244.cpp	func_020c3b60	jpn	MATCH	values[index] = value;	MATCH
+src/regions/a16b.cpp	func_0204ecf8	pal	ATTEMPT	return 0;	a16b.cpp:191: illegal overloading 'func_0204ecf8()' a16b.cpp:191: was declared as 'extern "C" void ()' a16b.cpp:191: now declared as 'extern "C" unsigned int ()'  Errors caused tool to abort.
+src/regions/a16b.cpp	func_0204fa70	pal	ATTEMPT	*(unsigned int*)((char*)self + 16) = value;	a16b.cpp:1108: illegal function overloading  Errors caused tool to abort.
+src/regions/a16b.cpp	func_0204fae4	pal	ATTEMPT	return 0;	a16b.cpp:1146: illegal overloading 'func_0204fae4()' a16b.cpp:1146: was declared as 'extern "C" void ()' a16b.cpp:1146: now declared as 'extern "C" unsigned int ()'  Errors caused tool to abort.
+src/regions/a16b.cpp	func_0204fcec	pal	ATTEMPT	return 0;	a16b.cpp:1331: illegal overloading 'func_0204fcec()' a16b.cpp:1331: was declared as 'extern "C" void ()' a16b.cpp:1331: now declared as 'extern "C" unsigned int ()'  Errors caused tool to abort.
+src/regions/a1_rules.cpp	func_020956ec	pal	ATTEMPT	return 0;	a1_rules.cpp:169: illegal overloading 'func_020956ec()' a1_rules.cpp:169: was declared as 'extern "C" void ()' a1_rules.cpp:169: now declared as 'extern "C" unsigned int ()'  Errors caused tool to abort.
+src/regions/a1_rules.cpp	func_02096e40	pal	ATTEMPT	return 0;	a1_rules.cpp:1784: illegal overloading 'func_02096e40()' a1_rules.cpp:1784: was declared as 'extern "C" void ()' a1_rules.cpp:1784: now declared as 'extern "C" unsigned int ()'  Errors caused tool to abort.
+src/regions/a5_class_0211c6e0.cpp	func_0209ed6c	pal	MATCH	return value + 7;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_0209ed6c	usa	MATCH	return value + 7;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_0209ed6c	jpn	MATCH	return value + 7;	MATCH
+src/regions/a8_actor.cpp	func_02071ae0	pal	ATTEMPT		a8_actor.cpp:1437: illegal function overloading  Errors caused tool to abort.
+src/regions/a8_actor.cpp	func_02072774	pal	MATCH		MATCH
+src/regions/a8_actor.cpp	func_02072774	usa	MATCH		MATCH
+src/regions/a8_actor.cpp	func_02072774	jpn	MATCH		MATCH
+src/regions/a8_actor.cpp	func_020728fc	pal	MATCH		MATCH
+src/regions/a8_actor.cpp	func_020728fc	usa	MATCH		MATCH
+src/regions/a8_actor.cpp	func_020728fc	jpn	MATCH		MATCH
+src/regions/s11_c3.cpp	func_02073890	pal	MATCH		MATCH
+src/regions/s11_c3.cpp	func_02073890	usa	MATCH		MATCH
+src/regions/s11_c3.cpp	func_02073890	jpn	MATCH		MATCH
+src/regions/a16b.cpp	func_0204ecf8	pal	MATCH	return 0;	MATCH
+src/regions/a16b.cpp	func_0204ecf8	usa	MATCH	return 0;	MATCH
+src/regions/a16b.cpp	func_0204ecf8	jpn	MATCH	return 0;	MATCH
+src/regions/a16b.cpp	func_0204fa70	pal	MATCH	*(unsigned int*)((char*)self + 16) = value;	MATCH
+src/regions/a16b.cpp	func_0204fa70	usa	MATCH	*(unsigned int*)((char*)self + 16) = value;	MATCH
+src/regions/a16b.cpp	func_0204fa70	jpn	MATCH	*(unsigned int*)((char*)self + 16) = value;	MATCH
+src/regions/a16b.cpp	func_0204fae4	pal	MATCH	return 0;	MATCH
+src/regions/a16b.cpp	func_0204fae4	usa	MATCH	return 0;	MATCH
+src/regions/a16b.cpp	func_0204fae4	jpn	MATCH	return 0;	MATCH
+src/regions/a16b.cpp	func_0204fcec	pal	MATCH	return 0;	MATCH
+src/regions/a16b.cpp	func_0204fcec	usa	MATCH	return 0;	MATCH
+src/regions/a16b.cpp	func_0204fcec	jpn	MATCH	return 0;	MATCH
+src/regions/a1_rules.cpp	func_020956ec	pal	MATCH	return 0;	MATCH
+src/regions/a1_rules.cpp	func_020956ec	usa	MATCH	return 0;	MATCH
+src/regions/a1_rules.cpp	func_020956ec	jpn	MATCH	return 0;	MATCH
+src/regions/a1_rules.cpp	func_02096e40	pal	MATCH	return 0;	MATCH
+src/regions/a1_rules.cpp	func_02096e40	usa	MATCH	return 0;	MATCH
+src/regions/a1_rules.cpp	func_02096e40	jpn	MATCH	return 0;	MATCH
+src/regions/a8_actor.cpp	func_02071ae0	pal	ATTEMPT		MISMATCH 12 / 4
+src/carve/c6d_02099f5c.cpp	func_02099fb8	pal	MATCH	*(unsigned short*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 4) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 20) = 0; *(unsigned int*)((char*)self + 16) = 0;	MATCH
+src/carve/c6d_02099f5c.cpp	func_02099fb8	usa	MATCH	*(unsigned short*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 4) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 20) = 0; *(unsigned int*)((char*)self + 16) = 0;	MATCH
+src/carve/c6d_02099f5c.cpp	func_02099fb8	jpn	MATCH	*(unsigned short*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 4) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 20) = 0; *(unsigned int*)((char*)self + 16) = 0;	MATCH
+src/carve/c6d_02099f5c.cpp	func_0209a060	pal	MATCH	*(unsigned char*)((char*)self + 1) = 0; *(unsigned char*)((char*)self + 0) = 0; *(unsigned char*)((char*)self + 3) = 0; *(unsigned char*)((char*)self + 2) = 0; *(unsigned int*)((char*)self + 3076) = 0; *(unsigned int*)((char*)self + 3084) = 0; *(unsigned int*)((char*)self + 3080) = 0;	MATCH
+src/carve/c6d_02099f5c.cpp	func_0209a060	usa	MATCH	*(unsigned char*)((char*)self + 1) = 0; *(unsigned char*)((char*)self + 0) = 0; *(unsigned char*)((char*)self + 3) = 0; *(unsigned char*)((char*)self + 2) = 0; *(unsigned int*)((char*)self + 3076) = 0; *(unsigned int*)((char*)self + 3084) = 0; *(unsigned int*)((char*)self + 3080) = 0;	MATCH
+src/carve/c6d_02099f5c.cpp	func_0209a060	jpn	MATCH	*(unsigned char*)((char*)self + 1) = 0; *(unsigned char*)((char*)self + 0) = 0; *(unsigned char*)((char*)self + 3) = 0; *(unsigned char*)((char*)self + 2) = 0; *(unsigned int*)((char*)self + 3076) = 0; *(unsigned int*)((char*)self + 3084) = 0; *(unsigned int*)((char*)self + 3080) = 0;	MATCH
+src/carve/c6d_02099f5c.cpp	func_0209a6a8	pal	MATCH	*(unsigned char*)((char*)self + 4) = 0; *(unsigned char*)((char*)self + 5) = 0; *(unsigned char*)((char*)self + 6) = 0; *(unsigned int*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 16) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned char*)((char*)self + 20) = 0;	MATCH
+src/carve/c6d_02099f5c.cpp	func_0209a6a8	usa	MATCH	*(unsigned char*)((char*)self + 4) = 0; *(unsigned char*)((char*)self + 5) = 0; *(unsigned char*)((char*)self + 6) = 0; *(unsigned int*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 16) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned char*)((char*)self + 20) = 0;	MATCH
+src/carve/c6d_02099f5c.cpp	func_0209a6a8	jpn	MATCH	*(unsigned char*)((char*)self + 4) = 0; *(unsigned char*)((char*)self + 5) = 0; *(unsigned char*)((char*)self + 6) = 0; *(unsigned int*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 16) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned char*)((char*)self + 20) = 0;	MATCH
+src/carve/g_0201202c.cpp	func_0201202c	pal	MATCH	*out = 0;	MATCH
+src/carve/g_0201202c.cpp	func_0201202c	usa	MATCH	*out = 0;	MATCH
+src/carve/g_0201202c.cpp	func_0201202c	jpn	MATCH	*out = 0;	MATCH
+src/carve/g_0201202c.cpp	func_0201276c	pal	MATCH	return (*(const unsigned int*)((const char*)self + 20) & 4) != 0;	MATCH
+src/carve/g_0201202c.cpp	func_0201276c	usa	MATCH	return (*(const unsigned int*)((const char*)self + 20) & 4) != 0;	MATCH
+src/carve/g_0201202c.cpp	func_0201276c	jpn	MATCH	return (*(const unsigned int*)((const char*)self + 20) & 4) != 0;	MATCH
+src/carve/g_02018090.cpp	func_02018efc	pal	MATCH	return *(volatile unsigned short*)((char*)REGW(0x02129c60, 0x02129c40, 0x02129d20) + 0);	MATCH
+src/carve/g_02018090.cpp	func_02018efc	usa	MATCH	return *(volatile unsigned short*)((char*)REGW(0x02129c60, 0x02129c40, 0x02129d20) + 0);	MATCH
+src/carve/g_02018090.cpp	func_02018efc	jpn	MATCH	return *(volatile unsigned short*)((char*)REGW(0x02129c60, 0x02129c40, 0x02129d20) + 0);	MATCH
+src/carve/g_02018fac.cpp	func_020197e8	pal	MATCH	return (void*)0x2fffc40;	MATCH
+src/carve/g_02018fac.cpp	func_020197e8	usa	MATCH	return (void*)0x2fffc40;	MATCH
+src/carve/g_02018fac.cpp	func_020197e8	jpn	MATCH	return (void*)0x2fffc40;	MATCH
+src/carve/g_02018fac.cpp	func_0201a468	pal	MATCH	return (void*)REGW(0x02129d54, 0x02129d34, 0x02129e14);	MATCH
+src/carve/g_02018fac.cpp	func_0201a468	usa	MATCH	return (void*)REGW(0x02129d54, 0x02129d34, 0x02129e14);	MATCH
+src/carve/g_02018fac.cpp	func_0201a468	jpn	MATCH	return (void*)REGW(0x02129d54, 0x02129d34, 0x02129e14);	MATCH
+src/carve/g_0201c480.cpp	GX_GetBankForOBJExtPltt	pal	ATTEMPT	return *(volatile unsigned short*)((char*)REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4) + 16);	MISMATCH 16 / 16
+src/carve/g_0208beac.cpp	_ZN5Voice8isActiveEv	pal	MATCH	return *(const unsigned int*)((const char*)self + 24) != 0;	MATCH
+src/carve/g_0208beac.cpp	_ZN5Voice8isActiveEv	usa	MATCH	return *(const unsigned int*)((const char*)self + 24) != 0;	MATCH
+src/carve/g_0208beac.cpp	_ZN5Voice8isActiveEv	jpn	MATCH	return *(const unsigned int*)((const char*)self + 24) != 0;	MATCH
+src/carve/g_020a2380.cpp	func_020a260c	pal	MATCH	*(unsigned char*)((char*)self + 4) = 0; *(unsigned char*)((char*)self + 5) = 0; *(unsigned char*)((char*)self + 6) = 0; *(unsigned char*)((char*)self + 7) = 0; *(unsigned char*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 16) = 0; *(unsigned int*)((char*)self + 20) = 0;	MATCH
+src/carve/g_020a2380.cpp	func_020a260c	usa	MATCH	*(unsigned char*)((char*)self + 4) = 0; *(unsigned char*)((char*)self + 5) = 0; *(unsigned char*)((char*)self + 6) = 0; *(unsigned char*)((char*)self + 7) = 0; *(unsigned char*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 16) = 0; *(unsigned int*)((char*)self + 20) = 0;	MATCH
+src/carve/g_020a2380.cpp	func_020a260c	jpn	MATCH	*(unsigned char*)((char*)self + 4) = 0; *(unsigned char*)((char*)self + 5) = 0; *(unsigned char*)((char*)self + 6) = 0; *(unsigned char*)((char*)self + 7) = 0; *(unsigned char*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 16) = 0; *(unsigned int*)((char*)self + 20) = 0;	MATCH
+src/carve/g_020a2380.cpp	func_020a3778	pal	MATCH	*(volatile unsigned int*)((char*)REGW(0x217da60, 0x217da40, 0x217db20) + 0) = value;	MATCH
+src/carve/g_020a2380.cpp	func_020a3778	usa	MATCH	*(volatile unsigned int*)((char*)REGW(0x217da60, 0x217da40, 0x217db20) + 0) = value;	MATCH
+src/carve/g_020a2380.cpp	func_020a3778	jpn	MATCH	*(volatile unsigned int*)((char*)REGW(0x217da60, 0x217da40, 0x217db20) + 0) = value;	MATCH
+src/carve/g_020a2380.cpp	func_020a3788	pal	MATCH	return *(volatile unsigned int*)((char*)REGW(0x217da60, 0x217da40, 0x217db20) + 0);	MATCH
+src/carve/g_020a2380.cpp	func_020a3788	usa	MATCH	return *(volatile unsigned int*)((char*)REGW(0x217da60, 0x217da40, 0x217db20) + 0);	MATCH
+src/carve/g_020a2380.cpp	func_020a3788	jpn	MATCH	return *(volatile unsigned int*)((char*)REGW(0x217da60, 0x217da40, 0x217db20) + 0);	MATCH
+src/carve/g_020a2380.cpp	func_020a3900	pal	MATCH	return *(volatile unsigned int*)((char*)REGW(0x217da64, 0x217da44, 0x217db24) + 0);	MATCH
+src/carve/g_020a2380.cpp	func_020a3900	usa	MATCH	return *(volatile unsigned int*)((char*)REGW(0x217da64, 0x217da44, 0x217db24) + 0);	MATCH
+src/carve/g_020a2380.cpp	func_020a3900	jpn	MATCH	return *(volatile unsigned int*)((char*)REGW(0x217da64, 0x217da44, 0x217db24) + 0);	MATCH
+src/carve/g_020a2380.cpp	func_020a3928	pal	MATCH	*(volatile unsigned int*)((char*)REGW(0x217da64, 0x217da44, 0x217db24) + 0) = value;	MATCH
+src/carve/g_020a2380.cpp	func_020a3928	usa	MATCH	*(volatile unsigned int*)((char*)REGW(0x217da64, 0x217da44, 0x217db24) + 0) = value;	MATCH
+src/carve/g_020a2380.cpp	func_020a3928	jpn	MATCH	*(volatile unsigned int*)((char*)REGW(0x217da64, 0x217da44, 0x217db24) + 0) = value;	MATCH
+src/carve/g_020a4a80.cpp	func_020a536c	pal	MATCH	*(unsigned int*)((char*)self + 164) = 0; *(unsigned int*)((char*)self + 180) = 0; *(unsigned int*)((char*)self + 176) = 0; *(unsigned int*)((char*)self + 184) = 0;	MATCH
+src/carve/g_020a4a80.cpp	func_020a536c	usa	MATCH	*(unsigned int*)((char*)self + 164) = 0; *(unsigned int*)((char*)self + 180) = 0; *(unsigned int*)((char*)self + 176) = 0; *(unsigned int*)((char*)self + 184) = 0;	MATCH
+src/carve/g_020a4a80.cpp	func_020a536c	jpn	MATCH	*(unsigned int*)((char*)self + 164) = 0; *(unsigned int*)((char*)self + 180) = 0; *(unsigned int*)((char*)self + 176) = 0; *(unsigned int*)((char*)self + 184) = 0;	MATCH
+src/carve/g_020be244.cpp	func_020be854	pal	MATCH	*(short*)((char*)self + 34) = *(const short*)((char*)self + 32);	MATCH
+src/carve/g_020be244.cpp	func_020be854	usa	MATCH	*(short*)((char*)self + 34) = *(const short*)((char*)self + 32);	MATCH
+src/carve/g_020be244.cpp	func_020be854	jpn	MATCH	*(short*)((char*)self + 34) = *(const short*)((char*)self + 32);	MATCH
+src/carve/g_020be244.cpp	func_020be9e4	pal	MATCH	const char* data = *(const char* const*)((const char*)self + 4); return *(const unsigned int*)(data + 16);	MATCH
+src/carve/g_020be244.cpp	func_020be9e4	usa	MATCH	const char* data = *(const char* const*)((const char*)self + 4); return *(const unsigned int*)(data + 16);	MATCH
+src/carve/g_020be244.cpp	func_020be9e4	jpn	MATCH	const char* data = *(const char* const*)((const char*)self + 4); return *(const unsigned int*)(data + 16);	MATCH
+src/carve/g_020be244.cpp	func_020bec6c	pal	MATCH	*(unsigned int*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 4) = 0;	MATCH
+src/carve/g_020be244.cpp	func_020bec6c	usa	MATCH	*(unsigned int*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 4) = 0;	MATCH
+src/carve/g_020be244.cpp	func_020bec6c	jpn	MATCH	*(unsigned int*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 4) = 0;	MATCH
+src/carve/g_020be244.cpp	NNS_SndArcGetCurrent	pal	MATCH	return *(volatile unsigned int*)((char*)REGW_DATA(0x021848b0) + 0);	MATCH
+src/carve/g_020be244.cpp	NNS_SndArcGetCurrent	usa	MATCH	return *(volatile unsigned int*)((char*)REGW_DATA(0x021848b0) + 0);	MATCH
+src/carve/g_020be244.cpp	NNS_SndArcGetCurrent	jpn	MATCH	return *(volatile unsigned int*)((char*)REGW_DATA(0x021848b0) + 0);	MATCH
+src/carve/g_020be244.cpp	func_020c1e14	pal	MATCH	*(unsigned int*)((char*)self + 4) = 0; *(unsigned int*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 8) = 0;	MATCH
+src/carve/g_020be244.cpp	func_020c1e14	usa	MATCH	*(unsigned int*)((char*)self + 4) = 0; *(unsigned int*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 8) = 0;	MATCH
+src/carve/g_020be244.cpp	func_020c1e14	jpn	MATCH	*(unsigned int*)((char*)self + 4) = 0; *(unsigned int*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 8) = 0;	MATCH
+src/carve/g_020be244.cpp	func_020c342c	pal	MATCH	*(unsigned int*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 4) = 0; *(unsigned int*)((char*)self + 8) = 0; *(unsigned short*)((char*)self + 12) = 0;	MATCH
+src/carve/g_020be244.cpp	func_020c342c	usa	MATCH	*(unsigned int*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 4) = 0; *(unsigned int*)((char*)self + 8) = 0; *(unsigned short*)((char*)self + 12) = 0;	MATCH
+src/carve/g_020be244.cpp	func_020c342c	jpn	MATCH	*(unsigned int*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 4) = 0; *(unsigned int*)((char*)self + 8) = 0; *(unsigned short*)((char*)self + 12) = 0;	MATCH
+src/carve/g_020be244.cpp	func_020c3b88	pal	MATCH	((unsigned int*)((char*)self + 8))[index] = value;	MATCH
+src/carve/g_020be244.cpp	func_020c3b88	usa	MATCH	((unsigned int*)((char*)self + 8))[index] = value;	MATCH
+src/carve/g_020be244.cpp	func_020c3b88	jpn	MATCH	((unsigned int*)((char*)self + 8))[index] = value;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_0209e788	pal	MATCH	((unsigned int*)((char*)self + 112))[index] = value;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_0209e788	usa	MATCH	((unsigned int*)((char*)self + 112))[index] = value;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_0209e788	jpn	MATCH	((unsigned int*)((char*)self + 112))[index] = value;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_0209ecd4	pal	MATCH	return *(const unsigned int*)((const char*)self + 368) != 0;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_0209ecd4	usa	MATCH	return *(const unsigned int*)((const char*)self + 368) != 0;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_0209ecd4	jpn	MATCH	return *(const unsigned int*)((const char*)self + 368) != 0;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_020a082c	pal	MATCH	*(unsigned short*)((char*)self + 4) = first; *(unsigned short*)((char*)self + 6) = second;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_020a082c	usa	MATCH	*(unsigned short*)((char*)self + 4) = first; *(unsigned short*)((char*)self + 6) = second;	MATCH
+src/regions/a5_class_0211c6e0.cpp	func_020a082c	jpn	MATCH	*(unsigned short*)((char*)self + 4) = first; *(unsigned short*)((char*)self + 6) = second;	MATCH
+src/regions/a8_actor.cpp	func_02071ae0	pal	ATTEMPT		MISMATCH 12 / 4
+src/regions/s05_b3.cpp	Ent_ClearCells	pal	MATCH	*(unsigned char*)((char*)self + 120) = 0x88; *(unsigned char*)((char*)self + 121) = 0x88; *(unsigned char*)((char*)self + 122) = 0x88; *(unsigned char*)((char*)self + 123) = 0x88; *(unsigned char*)((char*)self + 124) = 0x88; *(unsigned char*)((char*)self + 125) = 0x88; *(unsigned char*)((char*)self + 126) = 0x88; *(unsigned char*)((char*)self + 127) = 0x88;	MATCH
+src/regions/s05_b3.cpp	Ent_ClearCells	usa	MATCH	*(unsigned char*)((char*)self + 120) = 0x88; *(unsigned char*)((char*)self + 121) = 0x88; *(unsigned char*)((char*)self + 122) = 0x88; *(unsigned char*)((char*)self + 123) = 0x88; *(unsigned char*)((char*)self + 124) = 0x88; *(unsigned char*)((char*)self + 125) = 0x88; *(unsigned char*)((char*)self + 126) = 0x88; *(unsigned char*)((char*)self + 127) = 0x88;	MATCH
+src/regions/s05_b3.cpp	Ent_ClearCells	jpn	MATCH	*(unsigned char*)((char*)self + 120) = 0x88; *(unsigned char*)((char*)self + 121) = 0x88; *(unsigned char*)((char*)self + 122) = 0x88; *(unsigned char*)((char*)self + 123) = 0x88; *(unsigned char*)((char*)self + 124) = 0x88; *(unsigned char*)((char*)self + 125) = 0x88; *(unsigned char*)((char*)self + 126) = 0x88; *(unsigned char*)((char*)self + 127) = 0x88;	MATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	ATTEMPT	return ((const int*)data_020dd9ac)[*(const unsigned char*)REGW(0x021348d8, 0x021348b8, 0x02134998)];	MISMATCH 28 28
+src/regions/a16.cpp	Tiny_10_0205b6f0	pal	MATCH	return g_02171D1C[0];	MATCH
+src/regions/a16.cpp	Tiny_10_0205b6f0	usa	MATCH	return g_02171D1C[0];	MATCH
+src/regions/a16.cpp	Tiny_10_0205b6f0	jpn	MATCH	return g_02171D1C[0];	MATCH
+src/regions/regiona21.cpp	func_0202cd50	pal	MATCH	--e->state;	MATCH
+src/regions/regiona21.cpp	func_0202cd50	usa	MATCH	--e->state;	MATCH
+src/regions/regiona21.cpp	func_0202cd50	jpn	MATCH	--e->state;	MATCH
+src/regions/regiona21.cpp	func_0202cec4	pal	MATCH	--e->state;	MATCH
+src/regions/regiona21.cpp	func_0202cec4	usa	MATCH	--e->state;	MATCH
+src/regions/regiona21.cpp	func_0202cec4	jpn	MATCH	--e->state;	MATCH
+src/regions/a13_actor.cpp	F_0203367c	pal	MATCH	if (((const u8*)self)[0x7d] == 1) self->f14 = 6;	MATCH
+src/regions/a13_actor.cpp	F_0203367c	usa	MATCH	if (((const u8*)self)[0x7d] == 1) self->f14 = 6;	MATCH
+src/regions/a13_actor.cpp	F_0203367c	jpn	MATCH	if (((const u8*)self)[0x7d] == 1) self->f14 = 6;	MATCH
+src/state/c0_helpers.cpp	Panel_Set	pal	ATTEMPT	((signed char*)REGW(0x0217d1b4, 0x0217d194, 0x0217d274))[i] = v;	MISMATCH 16 16
+src/state/c0_helpers.cpp	Panel_Get	pal	ATTEMPT	return ((const signed char*)REGW(0x0217d1b4, 0x0217d194, 0x0217d274))[i];	MISMATCH 16 16
+src/state/c0_helpers.cpp	Panel_Set	pal	ATTEMPT	*((signed char*)(REGW(0x0217d1b4, 0x0217d194, 0x0217d274) + i)) = v;	MISMATCH
+src/state/c0_helpers.cpp	Panel_Set	pal	ATTEMPT	*((signed char*)(i + REGW(0x0217d1b4, 0x0217d194, 0x0217d274))) = v;	MISMATCH
+src/state/c0_helpers.cpp	Panel_Set	pal	ATTEMPT	*(((signed char*)REGW(0x0217d1b4, 0x0217d194, 0x0217d274) + (unsigned int)i)) = v;	MISMATCH
+src/state/c0_helpers.cpp	Panel_Set	pal	ATTEMPT	*(((volatile signed char*)REGW(0x0217d1b4, 0x0217d194, 0x0217d274) + i)) = v;	MISMATCH
+src/state/c0_helpers.cpp	Panel_Get	pal	ATTEMPT	return *((signed char*)(REGW(0x0217d1b4, 0x0217d194, 0x0217d274) + i));	MISMATCH
+src/state/c0_helpers.cpp	Panel_Get	pal	ATTEMPT	return *((signed char*)(i + REGW(0x0217d1b4, 0x0217d194, 0x0217d274)));	MISMATCH
+src/state/c0_helpers.cpp	Panel_Get	pal	ATTEMPT	return *(((signed char*)REGW(0x0217d1b4, 0x0217d194, 0x0217d274) + (unsigned int)i));	MISMATCH
+src/state/c0_helpers.cpp	Panel_Get	pal	ATTEMPT	return *(((volatile signed char*)REGW(0x0217d1b4, 0x0217d194, 0x0217d274) + i));	MISMATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	ATTEMPT	const int* table = (const int*)data_020dd9ac; unsigned int index = *(const unsigned char*)REGW(0x021348d8, 0x021348b8, 0x02134998); return table[index];	MISMATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	ATTEMPT	unsigned int index = *(const unsigned char*)REGW(0x021348d8, 0x021348b8, 0x02134998); const int* table = (const int*)data_020dd9ac; return table[index];	MISMATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	ATTEMPT	const int* table = (const int*)data_020dd9ac; unsigned char index = *(const unsigned char*)REGW(0x021348d8, 0x021348b8, 0x02134998); return table[index];	MISMATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	ATTEMPT	unsigned char index = *(const unsigned char*)REGW(0x021348d8, 0x021348b8, 0x02134998); const int* table = (const int*)data_020dd9ac; return table[index];	MISMATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	ATTEMPT	const int* table = (const int*)data_020dd9ac; register unsigned int index = *(const unsigned char*)REGW(0x021348d8, 0x021348b8, 0x02134998); return table[index];	MISMATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	ATTEMPT	register unsigned int index = *(const unsigned char*)REGW(0x021348d8, 0x021348b8, 0x02134998); const int* table = (const int*)data_020dd9ac; return table[index];	MISMATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	ATTEMPT	const int* table = (const int*)data_020dd9ac; register unsigned char index = *(const unsigned char*)REGW(0x021348d8, 0x021348b8, 0x02134998); return table[index];	MISMATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	ATTEMPT	register unsigned char index = *(const unsigned char*)REGW(0x021348d8, 0x021348b8, 0x02134998); const int* table = (const int*)data_020dd9ac; return table[index];	MISMATCH
+src/state/c0_helpers.cpp	Panel_Set	pal	MATCH	gPanelValues[i] = v;	MATCH
+src/state/c0_helpers.cpp	Panel_Get	pal	MATCH	return gPanelValues[i];	MATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	ATTEMPT	return data_020dd9ac[*(const unsigned char*)REGW(0x021348d8, 0x021348b8, 0x02134998)];	MISMATCH
+src/data/s3_Context.cpp	GameContext::getLanguage	pal	MATCH	return data_020dd9ac[gRegionLanguage];	MATCH

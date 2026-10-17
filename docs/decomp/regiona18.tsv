@@ -1,0 +1,40 @@
+addr	name	size	mode	status	src	notes
+0x02062e14	Ctx_EnterIdle	28	arm	MATCH	src/regions/regiona18.cpp	28 bytes, verified byte-exact
+0x02062e30	Actor_Retire	244	arm	MATCH	src/regions/regiona18.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02062f24	Ctx_Spawn	168	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02062fcc	Ctx_SweepActors	144	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0206305c	Actor_Release	84	arm	MATCH	src/regions/regiona18.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020630cc	Ctx_RespawnAll	200	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02063194	Ctx_UpdateZones	552	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020633bc	Actor_Dispatch1	68	arm	MATCH	src/regions/regiona18.cpp	old cause: not byte-exact: size obj=72 rom=68; fix: g_dispC array declaration; flags clear, f5e update, flags set order; 68 bytes verified byte-exact
+0x02063400	Actor_EnterSpawn	80	arm	MATCH	src/regions/regiona18.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: 80 bytes, verified byte-exact
+0x02063450	Actor_WalkUpdate	364	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020635d8	Actor_EnterCharge	160	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02063678	Actor_ChargeUpdate	336	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020637f4	Actor_Dispatch2	124	arm	MATCH	src/regions/regiona18.cpp	old cause: not byte-exact: size obj=136 rom=124; fix: ROM table is data_020da01c[5] (pool 0x0206386c), not g_disp25; g_slots/g_teams array declarations; 124 bytes verified byte-exact
+0x02063870	Actor_EnterThrow	312	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020639a8	Actor_ThrowUpdate	264	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02063ab0	Actor_ThrowReturn	96	arm	MATCH	src/regions/regiona18.cpp	old cause: not byte-exact: size obj=88 rom=96; low two-bit flag uses ActorFlagBits; unsigned x-load; 96 bytes verified byte-exact
+0x02063b10	Actor_ThrowFail	92	arm	MATCH	src/regions/regiona18.cpp	old cause: not byte-exact: size obj=84 rom=92; low two-bit flag uses ActorFlagBits; reordered expiry stores; 92 bytes verified byte-exact
+0x02063b6c	Actor_PushOut	64	arm	MATCH	src/regions/regiona18.cpp	old cause: not byte-exact: size obj=76 rom=64; fix: g_slots/g_teams array declarations; state decrement before timer store; 64 bytes verified byte-exact
+0x02063bac	Actor_Collide	1068	arm	MATCH	src/regions/regiona18.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02063fd8	Party_IsBlocked	84	arm	MATCH	src/regions/regiona18.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: old cause: not byte-exact: first diff +0x8 word 2 obj=7f1001e2 rom=811ca0e1; fix: ROM busy-bit shift; load sub-object pointer value; 84 bytes verified byte-exact
+0x0206402c	Actor_ResolveTargets	256	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0206412c	Actor_TouchLeft	232	arm	MATCH	src/regions/regiona18.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: 232 bytes, verified byte-exact
+0x02064214	Actor_TouchRight	232	arm	MATCH	src/regions/regiona18.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: 232 bytes, verified byte-exact
+0x020642fc	Actor_TouchDown	232	arm	MATCH	src/regions/regiona18.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: 232 bytes, verified byte-exact
+0x020643e4	Actor_TouchUp	232	arm	MATCH	src/regions/regiona18.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: 232 bytes, verified byte-exact
+0x020644e8	Actor_EnterFace	188	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020645a4	Actor_FaceTurn	120	arm	MATCH	src/regions/regiona18.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: old cause: not byte-exact: size obj=128 rom=120; fix: inverted guard (ROM returns on mask!=mask&slot); SDK_020859e0 second arg is new w28[2], not 0; g_slots array; 120 bytes verified byte-exact
+0x0206461c	Actor_FaceWait	116	arm	MATCH	src/regions/regiona18.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: old cause: not byte-exact: size obj=124 rom=116; fix: SDK_020859e0 second arg is new w28[2], not 0; g_slots array; 116 bytes verified byte-exact
+0x02064690	Actor_FaceUpdate	224	arm	MATCH	src/regions/regiona18.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: old cause: not byte-exact: size obj=228 rom=224; fix: explicit case 0/1 gives ROM 0..3 jump table; SDK_020859e0 second arg is new w28[2]; g_slots array; 224 bytes verified byte-exact
+0x02064770	Actor_Rotate	96	arm	MATCH	src/regions/regiona18.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020647d0	Actor_UnRotate	68	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02064814	Actor_RotCheck	108	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0206489c	Actor_EnterSpin	200	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02064964	Actor_ScanParty	188	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02064a20	Actor_TryHit	432	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02064bf4	Actor_Blast	108	arm	MATCH	src/regions/regiona18.cpp	old cause: not byte-exact: size obj=104 rom=108; fix: low flag bits written through ActorFlagBits; g_disp2a array; 108 bytes verified byte-exact
+0x02064c60	Actor_EnterBurst	348	arm	MATCH	src/regions/regiona18.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02064dbc	Actor_BurstEnd	92	arm	MATCH	src/regions/regiona18.cpp	old cause: not byte-exact: size obj=100 rom=92; fix: Func_020768d8 takes the actor (r0=a), not 0; g_slots array; flags store before state; 92 bytes verified byte-exact
+0x02064e18	Actor_Dispatch3	92	arm	MATCH	src/regions/regiona18.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: old cause: not byte-exact: size obj=104 rom=92; fixed duplicate Func_02093b5c call; delayed byte mask; direct array dispatch; 92 bytes verified byte-exact

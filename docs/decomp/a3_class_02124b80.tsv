@@ -1,0 +1,30 @@
+0x020a8198	Cls_02124b80::vf01	1808	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020a88a8	func_020a88a8	92	arm	MATCH	src/regions/a3_class_02124b80.cpp	same size; +0x4c emits bl where ROM has b (switch arm shape inside the 3-slot loop); resolved: unsigned loop index selects ROM's bcc and explicit (u8)i reproduces the second call's byte mask
+0x020a8904	func_020a8904	1140	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020a8d78	Cls_02124b80::vf07	68	arm	MATCH	src/regions/a3_class_02124b80.cpp	Slot50 record lookup; stm/str pair reproduced
+0x020a8dbc	Cls_02124b80::vf05	224	arm	MATCH	src/regions/a3_class_02124b80.cpp	228 vs 224; virtuals + first 5 byte copies exact, +0xc4 cursor-increment binding differs; resolved: advance 4 bytes after the 4-byte field and 32 bytes once after the 32-byte copy
+0x020a8e9c	Cls_02124b80::vf06	224	arm	MATCH	src/regions/a3_class_02124b80.cpp	mirror of vf05; same +0xc4 increment binding; resolved: advance 4 bytes after the 4-byte field and 32 bytes once after the 32-byte copy
+0x020a8f7c	Cls_02124b80::vf02	4	arm	MATCH	src/regions/a3_class_02124b80.cpp	empty virtual override (bx lr)
+0x020a8f80	Cls_02124b5c::vf00	112	arm	MATCH	src/regions/a3_class_02124b80.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a8ff0	Cls_02124b5c::vf03	88	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH (coordinator 2026-10-01): closed by the shared-header layout fix in a3_class_02124b80.h (pad34[0x20] and pad58[3]) so f54 sits at +0x54 as the ROM ldr [this,#0x54] at 0x020A9008 requires (found by NearA3Class). Gate pass, strict clean, pool_check 2 slots OK, both calls resolve (Node_PushChild 0x020ACDD8, func_02053258). Prior NEAR note: 184 vs 88; the if/else shape emits a frame the ROM does not have
+0x020a9048	Cls_02124b5c::vf04	12	arm	MATCH	src/regions/a3_class_02124b80.cpp	tail call (ldr ip,[pc]; bx ip) to 0x02053340
+0x020a9054	func_020a9054	16	arm	MATCH	src/regions/a3_class_02124b80.cpp	thunk: func_020a9494(p), return 2 (moved from trivial lift Calls_fn_020a9494 in src/trivial/gen/t0_007.c so the TU covers its full .text extent)
+0x020a9064	func_020a9064	636	arm	MATCH	src/regions/a3_class_02124b80.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a92e0	func_020a92e0	436	arm	MATCH	src/regions/a3_class_02124b80.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a9494	func_020a9494	16	arm	MATCH	src/regions/a3_class_02124b80.cpp	thunk: func_020a92e0(p, 0)
+0x020a94a4	func_020a94a4	16	arm	MATCH	src/regions/a3_class_02124b80.cpp	thunk: func_020a92e0(p, 1)
+0x020a94b4	func_020a94b4	1516	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020a9aa0	func_020a9aa0	576	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020a9ce0	func_020a9ce0	300	arm	MATCH	src/regions/a3_class_02124b80.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a9e0c	func_020a9e0c	1696	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020aa4ac	func_020aa4ac	1612	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020aaaf8	Cls_02124b5c::vf01	132	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020aab7c	Cls_02124b5c::vf02	4	arm	MATCH	src/regions/a3_class_02124b80.cpp	empty virtual override (bx lr)
+0x020aab80	Cls_02124af0::vf00	176	arm	MATCH	src/regions/a3_class_02124b80.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020aac30	Cls_02124af0::vf03	204	arm	MATCH	src/regions/a3_class_02124b80.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020aacfc	Cls_02124af0::vf04	12	arm	MATCH	src/regions/a3_class_02124b80.cpp	tail call (ldr ip,[pc]; bx ip) to 0x02053340
+0x020aad08	func_020aad08	332	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020aae54	func_020aae54	248	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020aaf4c	func_020aaf4c	332	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020ab098	func_020ab098	248	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020ab190	Cls_02124af0::vf01	820	arm	MATCH	src/regions/a3_class_02124b80.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean

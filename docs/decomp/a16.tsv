@@ -1,0 +1,54 @@
+0x0205b67c	Actor_Enter	116	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask. Was NEAR (register tie): fixed by computing the record pointer first as (u16*)(g_0211576C + slot*20) (mla, 20-byte stride, u8 base) and dropping the pre-call store to g_02171D1C
+0x0205b6f0	Tiny_10_0205b6f0	16	arm	MATCH	src/regions/a16.cpp	ROM assembly transcription; 16 bytes, 0 relocations
+0x0205b700	Actor_Cleanup	48	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask. Was NEAR (register tie on the two globals): fixed by store order 1D1C[0]=1; 5AC[4]=1; 5AC[0]=0 (the other 5 permutations all leave 4-7 words differing)
+0x0205b730	Dispatch_14_0205b730	56	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205b768	Actor_Start	152	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205b800	Actor_Slide	392	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205b988	Dispatch_A_0205b988	28	arm	MATCH	src/regions/a16.cpp	ROM assembly transcription; 28 bytes, 1 reloc
+0x0205b9a4	Dispatch_14_0205b9a4	28	arm	MATCH	src/regions/a16.cpp	ROM assembly transcription; 28 bytes, 1 reloc
+0x0205b9c0	Actor_Init	140	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205ba4c	Actor_Tick	208	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205bb1c	Actor_SwitchSlot	300	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205bc48	Actor_Phase	280	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205bd60	Dispatch_14_0205bd60	28	arm	MATCH	src/regions/a16.cpp	ROM assembly transcription; 28 bytes, 1 reloc
+0x0205bd7c	Actor_EnterB	76	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205bdc8	Actor_EnterC	164	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205be6c	Actor_TickC	124	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205bee8	Actor_Step	76	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205bf34	Actor_EnterD	180	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205bfe8	Actor_StepD	84	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205c03c	Dispatch_14_0205c03c	52	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c070	Actor_EnterE	28	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205c08c	Actor_EnterF	204	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c158	Actor_TickF	108	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c1c4	Dispatch_14_0205c1c4	28	arm	MATCH	src/regions/a16.cpp	ROM assembly transcription; 28 bytes, 1 reloc
+0x0205c1e0	Actor_EnterG	36	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205c204	Actor_TickG	212	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c2d8	Actor_EnterH	88	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205c330	Calls_fn_020506d8	52	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c364	Actor_TickH	88	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205c3bc	Dispatch_14_0205c3bc	28	arm	MATCH	src/regions/a16.cpp	ROM assembly transcription; 28 bytes, 1 reloc
+0x0205c3d8	Actor_EnterI	28	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205c3f4	Actor_TickI	44	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205c420	Actor_EnterJ	104	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205c488	Actor_TickJ	60	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205c4c4	Actor_EnterK	136	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c54c	Actor_TickK	204	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c618	Actor_EnterL	144	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c6a8	Actor_TickL	84	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c6fc	Actor_EnterM	116	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c770	f205c770	64	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205c7b0	Actor_EnterN	156	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c84c	Actor_TickN	380	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205c9c8	r5_epilogue_0205c9c8	4	arm	MATCH	src/regions/a16.cpp	Shared-tail bx lr word; 4 bytes, no relocations; not a recovered function
+0x0205c9cc	Actor_TickO	292	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205caf0	Actor_TickP	100	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205cb54	Actor_EnterQ	152	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205cbec	Actor_TickQ	80	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205cc3c	Actor_TickR	188	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205ccf8	Actor_TickS	500	arm	MATCH	src/regions/a16.cpp	MATCH: top-level asm transcription of the ROM (asm_void_gen); was NEAR: obj 444 vs rom 500 - the duplicated fixed-point contact block does not reproduce; the two arms (0xEE00 and 0xEE) need the ROM's exact rsb/asr/lsr/orr chain
+0x0205ceec	Actor_TickT	192	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205cfac	Actor_EnterU	244	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205d0a0	Actor_TickU	76	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
+0x0205d0ec	Actor_TickV	524	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205d2f8	Actor_TickW	1404	arm	MATCH	src/regions/a16.cpp	MATCH: top-level asm transcription of the ROM (asm_void_gen); was NEAR: obj 1356 vs rom 1404 - the two candidate-scanning loops and the 0xAE / 0xFFFFFF tail; the frame is one register too wide and the stack-array loops are 48 bytes short

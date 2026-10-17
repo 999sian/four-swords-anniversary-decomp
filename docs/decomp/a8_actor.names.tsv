@@ -1,0 +1,51 @@
+0x02070758	En_enter01	high	spawn/enter of a kind-0x53 record: sets f28.b00, f14, f7C, and either transfers to the pair (f0B) or allocates a second kind-0x53 child into +0x58
+0x02070850	En_pickupScan	high	the four-player pairing scan: walks g_actor[0..3] looking for one whose facing matches this record's, counts hits in +0x64..+0x67 and links the pair when a record passes 10
+0x020709fc	En_transfer	medium	moves a paired record onto its owner's tile position: 2x2 sub-step copy, speed steps from the s8[3][3] tables, and the "wrong facing" abort that frees the partner
+0x02070dd0	En_linkState	medium	the three-way owner-state machine (f14 == 4 / 5 / other) driving a pair: copies position, unlinks, or tears both halves down
+0x020713a0	En_blit	medium	the per-frame tile writer: counts down f6C, converts a tile position into a page offset, then writes a 3x3 block of animation ids around it
+0x020719f0	En_reenter	high	re-entry: restores x/y and the facing from the +0x70/+0x72/+0x78 saves, clears f17/f18/f23 to 0xFF and re-arms the state
+0x02071a70	En_speedIndex	high	walks the 8-entry s8 table at 0x020DB84C two entries at a time until fn_02083D18 reports a free pair, and returns that pair index *4
+0x02071b00	En_spawnKind84	high	allocates a kind-0x54 helper: f0B = handle*24, and the tile is derived from (y-h)/16, (x-w)/16 against the current tile record
+0x02071b6c	En_kind84_1	high	the kind-0x54 four-frame tick: on expiry re-reads the tile id from the table at 0x0212CEB8 and patches six colours, then plays sound 17
+0x02071bec	En_kind84_2	high	the kind-0x54 retire step: picks one of four colour tables by (f14 flag, facing bit 2) and frees the record
+0x02071c8c	En_patch6	high	writes the six colours of one animation cell into the shared palette through fn_02021C28; the 3x3 neighbour offsets and the 0x8000/0x4000 bank choice rotate with the player id
+0x02071f88	En_enter02	high	enter of the second player: copies the partner's +0x30/+0x34/+0x50 and its 2-bit groups, and for id != 0 arms a 0x78-frame timer
+0x020720a0	En_update02	high	the per-frame "is this pair still legal" check: clears f36 bit 12 and frees the record unless the owner is still the live player and its animation class is one of 0/4/8/12/16/19
+0x02072280	En_timer02	high	the 0x1E0-frame countdown that walks a record up to six tiles toward its owner and frees it when the countdown or the y position ends it
+0x02072554	En_spawnKind86	high	allocates a kind-0x56 record and parks it in g_actor[id] +0x28, stamping its flags (bit 15, the 4-bit groups at +0x10/+0x14) and f20 = id*32
+0x020725d0	En_setKindFlags	high	the three-byte setter: g_actor[id].f0C = 3 and the +0x38/+0x39 pair, all at the 0x94 stride
+0x02072638	En_loadAnim	high	leaf: when f14 is non-zero and the player's +0x0C byte is clear, clears f14/f15 and copies +0x38/+0x39 into f17/f18
+0x02072684	En_checkAnim	high	rebuilds the (palette, anim) pair from the player's u16 at +0x08 and the facing, and re-uploads only when either half changed
+0x02072704	En_startAnim	medium	begins an animation: f14++, palette cleared, the shared load runs if the player is marked dirty, f23 armed to 0xFF
+0x02072778	En_animClear	high	clears g_actor[id] +0x08 (the animation id) to zero
+0x020727b4	En_animStep	high	animation step 1: f15++ and the player's animation id becomes 4
+0x020727e0	En_animTick	high	the four-frame hold: arms f0C = 0x100, f2B = facing*4, then clears the player's dirty byte when the hold expires
+0x0207287c	En_animStep2	high	animation step 2: animation id 0xAD
+0x020728a8	En_animTick2	high	one-frame tick: expires f17, clears the player's dirty byte, and re-uploads unless bit 7 of f29 is set
+0x0207291c	En_animStep3	high	animation step 3: animation id 0x1AF
+0x0207294c	En_animTick3	high	waits on f29 bit 7 in a loop while the player's +0x38 is set, re-uploads once, then clears +0x38
+0x020729f0	En_animStep4	high	animation step 4: animation id 0x250
+0x02072a48	En_animStep5	high	animation step 5: f2B = ((facing+4) & 7) * 4, f0C = 0x80, animation id 4
+0x02072a94	En_animTick5	high	tick 5: re-upload, then expire f17 and clear the player's dirty byte
+0x02072afc	En_animStep6	high	animation step 6: animation id 0xAE, f2B = 9, f0C = 0x400
+0x02072b38	En_animTick6	high	tick 6: f0C -= 20 each frame until x reaches 184, then the facing becomes 2 and the next animation (0xF7) is armed
+0x02072be4	En_animStep7	high	animation step 7: f10 = 0x20000, animation id 12, and effect 13 is freed
+0x02072c24	En_animTick7	high	tick 7: re-upload, and once fn_020856CC reports 0x4000 free effect 14 and clear the dirty byte
+0x02072c8c	En_animStep8	high	animation step 8, the two-sided one: player 0 gets f0C = 0x140 and a 30-frame timer, every other player gets animation 0x1B1 and copies the pair's 2-bit groups out of g_actor[id] +0x28's target
+0x02072d7c	En_animTick8	high	tick 8: a 30-frame countdown (one frame per call, returning while it runs), then walk y up to 226 with facing 6
+0x02072ddc	En_animTick9	high	tick 9: a 60-frame countdown that sets f50 = id and animation id 0 at the end
+0x02072e44	En_animTick10	high	tick 10: after the countdown, sets bit 1 of the shared state word, then frees two effects and sets bit 2
+0x02072ef4	En_animTick11	high	tick 11: while not player 0, waits on f29 bit 7 and then copies player 0's tile position; advances the step when the state word has bit 3
+0x02072f5c	En_animTick12	high	tick 12: re-arms +0x1C bit 0, calls fn_020506D8, and when the state word has bit 4 clears the animation and advances the step
+0x02072fc8	En_animStep13	high	animation step 13, only while the state word has bit 5 clear: picks 2 or 6 from the player id and arms f0C = 0x100 with a 12-frame timer
+0x0207303c	En_animTick13	high	tick 13: a 12-frame countdown, then facing 4 with f2B = 0x10, and the record is freed once y reaches 316
+0x0212CEB0	En_table	high	the four 0x94-byte per-player records; every "table" in this cluster is a field of this array at a 0x94 stride
+0x0212CEB8	En_animId	high	u16 per player, the animation id (g_actor[id].f08)
+0x0212CEBC	En_dirtyByte	high	u8 per player, the "animation dirty" flag (g_actor[id].f0C as a byte)
+0x0212CED8	En_fxTable	high	per-player pointer to the kind-0x56 effect (g_actor[id].f28 in the player view)
+0x0212CEE6	En_flags	high	u16 per player, the tile/flag word (g_actor[id].f36)
+0x0212CEE8	En_slotA	high	u8 per player (g_actor[id].f38)
+0x0212CEE9	En_slotB	high	u8 per player (g_actor[id].f39)
+0x02134924	En_sharedState	medium	the shared state word this cluster tests for bits 3, 4, 5 and writes bits 1 and 2
+0x020DB84C	En_speedTable	high	s8[8], the two-entry speed pairs walked by En_speedIndex
+0x020DB8CC	En_frameTable	high	s8[8][9], indexed by (facing | f18 << 2) to pick a frame count

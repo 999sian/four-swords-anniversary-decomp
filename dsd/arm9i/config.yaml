@@ -1,0 +1,20 @@
+rom_config: ../../extract_twl/arm9i/config.yaml
+build_path: ../../build/arm9i
+delinks_path: ../../build/arm9i/delinks
+main_module:
+  name: carrier
+  object: ../../build/arm9i/build/carrier.bin
+  hash: 8c585d6bbc83a3d4
+  delinks: carrier_delinks.txt
+  symbols: carrier_symbols.txt
+  relocations: carrier_relocs.txt
+autoloads:
+  - kind:
+      Unknown: 0
+    name: autoload_0
+    object: ../../build/arm9i/build/autoload_0.bin
+    hash: 2426f4aca9fa0ba5
+    delinks: autoload_0/delinks.txt
+    symbols: autoload_0/symbols.txt
+    relocations: autoload_0/relocs.txt
+overlays: []

@@ -1,0 +1,12 @@
+0x0209bbb4	Subtask_LoadVariant	0x140	arm	MATCH	src/data/s7_Subtask.cpp	free old g_subtaskVariant; switch(variant 0..9) load ./subtask_{jp,us_en,eu_en,eu_gr,eu_fr,us_fr,eu_sp,us_sp,eu_it,eu_du}.cmp (align -0x20); hdr>>8=size; decompress -> g_subtaskVariant (0x0212c560). Default case leaves hdr uninitialised (same as ROM)
+0x0209bcf4	Subtask_LoadDefault	0x190	arm	MATCH	src/data/s7_Subtask.cpp	boot init (called from 0x020050f8): pal[0]=0x7fff both engines, memset g_sub 0x3110, Big@0x02fe00a8 (4 bit-field Ent records), load ./subtask.cmp -> g_subtaskPack (0x0212c55c), LoadVariant(GetLanguage())
+0x0209be84	Subtask_AllocSlot	0x60	arm	MATCH	src/data/s7_Subtask.cpp	first free of 128 Slot(0x58) in g_sub.pool; *out=index; returns pool[0] if none
+0x0209bee4	Subtask_ClearSlotUsed	0x1c	arm	MATCH	src/data/s7_Subtask.cpp	memset(g_sub.used,0,128)
+0x0209bf00	Subtask_InitBgSub	0x12c	arm	MATCH	src/data/s7_Subtask.cpp	sub-engine BG0..3 CNT setup (0x0400100e..08), priorities 0..3, win[4]={0,0,31,31} if flag else {4,62,10,6}
+0x0209c02c	Subtask_LoadGfxSetC	0x1a4	arm	MATCH	src/data/s7_Subtask.cpp	idx args (chr,pal,scr) from subtask.cmp pack; NCGR->VRAM bank3, NCLR->BG ext pal 0x6000, NSCR->bank3; -1 skips
+0x0209c1d0	Subtask_LoadGfxSetB	0x1b4	arm	MATCH	src/data/s7_Subtask.cpp	same for set B: bank2 chr, main pal (hword0 cleared, 0x200 bytes), scr bank2
+0x0209c384	Subtask_LoadVarGfxB	0x98	arm	MATCH	src/data/s7_Subtask.cpp	load NCGR from language variant pack g_subtaskVariant -> bank2 at byte offset arg
+0x0209c41c	Subtask_LoadGfxSetA	0x210	arm	MATCH	src/data/s7_Subtask.cpp	OBJ set: clears DISPCNT_SUB &=0xffcfffef; NCER, NANR (no VRAM), NCGR->obj chr, NCLR->obj pal; then Anim_Init(o28), Anim_Init2(o4c)
+0x0209c62c	Subtask_LoadVarGfxA	0x94	arm	MATCH	src/data/s7_Subtask.cpp	load NCGR from variant pack -> obj chr at byte offset arg
+0x0209c6c0	Subtask_Nop6c0	0x4	arm	MATCH	src/data/s7_Subtask.cpp	empty (bx lr)
+0x0209c6c4	Subtask_Nop6c4	0x4	arm	MATCH	src/data/s7_Subtask.cpp	empty (bx lr)

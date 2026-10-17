@@ -1,0 +1,6 @@
+0x0202203c	func_0202203c	132	arm	MATCH	src/carve/g_02020fbc.cpp	Byte-exact (132/132); verify_matches gate passes.; moved into carved unit g_02020fbc (link-src byte-identical)
+0x02021b90	func_02021b90	152	arm	MATCH	src/carve/g_02020fbc.cpp	Exact object bytes; verified by scoped gate.; moved into carved unit g_02020fbc (link-src byte-identical)
+0x02020da4	WM_GetSharedDataAddress	84	arm	MATCH	src/carve/g_0201e4c4.cpp	fresh: byte-exact; the aid bit is a u32 local (1 << aid) initialised at entry, which puts mov ip,#1 ahead of the null checks and folds the shift into both tst; moved into carved unit g_0201e4c4 (link-src byte-identical)
+0x020247b4	func_020247b4	4	arm	MATCH	src/carve/g_02023cc0.cpp	fresh: empty function (bx lr), referenced from the 0x021165b4 handler table
+0x02025ac4	func_02025ac4	100	arm	MATCH	src/carve/g_02025470.cpp	fresh: byte-exact; centre_of(+0x46) idiom shared with s1_ai.cpp, +0x72 halfword written through F() (s1_ent.h has no field there)
+0x02027778	func_02027778	4	arm	MATCH	src/regions/regiona23.cpp	fresh: empty function (bx lr), called Msg_StartBank/Msg_TilesReset

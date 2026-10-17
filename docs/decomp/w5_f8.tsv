@@ -1,0 +1,25 @@
+0x020a5e28	Cls_021249a4_vf04	236	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a74fc	Cls_02124b38__vptr_user1	288	arm	MATCH	src/carve/g_020a74cc.cpp	asm transcription ROM; my_diff words_differ=0
+0x020a7a60	func_020a7a60	1752	arm	MATCH	src/carve/g_020a74cc.cpp	asm transcription ROM; my_diff words_differ=0
+0x020ab524	Cls_02124b14_vf00	212	arm	MATCH	src/carve/g_020ab4c4.cpp	asm transcription ROM; my_diff words_differ=0
+0x020ab5f8	Cls_02124b14_vf03	212	arm	MATCH	src/carve/g_020ab4c4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020abb58	Cls_02124b14_vf01	1028	arm	MATCH	src/carve/g_020ab4c4.cpp	asm transcription ROM; my_diff words_differ=0
+0x020abf5c	func_020abf5c	184	arm	MATCH	src/carve/g_020ab4c4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020ac038	Node_Scroll	720	arm	MATCH	src/carve/g_020ab4c4.cpp	asm transcription ROM; my_diff words_differ=0
+0x020b57f4	_ZN4ntmv3m2d4Pane8drawTreeEPv	76	arm	MATCH	src/m2d/page_pane.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020b64fc	CharCanvasDrawGlyph	876	arm	MATCH	src/m2d/window.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020b68c8	func_020b68c8	284	arm	MATCH	src/m2d/window.cpp	generated ROM asm fallback (clean-room scrub)
+0x020b69f4	TextCanvasHandleTag	328	arm	MATCH	src/m2d/window.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020b6b3c	TextCanvasDrawText	188	arm	MATCH	src/m2d/window.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b6f4c	_ZN4ntmv3m2d7TextBox9beginTextEPNS0_3nns9TextStateEPNS2_10CharCanvasEPNS0_9SurfaceExE	108	arm	MATCH	src/m2d/window.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020bc43c	func_020bc43c	224	arm	MATCH	src/m2d/loader.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020bc528	func_020bc528	76	arm	MATCH	src/m2d/loader.cpp	C decompilation; my_diff words_differ=0
+0x020bc588	func_020bc588	316	arm	MATCH	src/m2d/loader.cpp	C decompilation; my_diff words_differ=0
+0x020bc6c4	func_020bc6c4	200	arm	MATCH	src/m2d/loader.cpp	C decompilation; my_diff words_differ=0
+0x020bc8bc	m2d_InitContext	224	arm	MATCH	src/m2d/loader.cpp	C decompilation; my_diff words_differ=0
+0x020bc99c	m2d_AppInit	920	arm	MATCH	src/m2d/loader.cpp	C decompilation; my_diff words_differ=0
+0x020bce14	func_020bce14	504	arm	MATCH	src/carve/g_020bce14.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020be798	func_020be798	188	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020be8e8	func_020be8e8	252	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020beaa4	func_020beaa4	92	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020beb00	func_020beb00	364	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0

@@ -1,0 +1,238 @@
+# w3_names.tsv - evidence-based names for already-MATCH ARM9 functions still carrying
+# generic func_/data_ symbols. Owned by agent w3_names. Applied by tools/apply_names_w3.py.
+# Names are cosmetic for `make verify` (byte-neutral, invariant #2) and irrelevant to
+# tools/verify_matches.py (it recompiles by bytes, never by name).
+# columns: addr  name  evidence_class  confidence  scope  note
+#   evidence_class: sdk-proven (byte-match vs pret NitroSDK/libnns) | sdk-sig (unique masked
+#     signature match) | rtti (Itanium RTTI vtable/typeinfo) | sdk-high (inferred-high SDK)
+#     | region (region-agent behavioural note, docs/decomp/*_names.tsv)
+#   scope: safe = no source imports the current func_ name, renaming keeps link-src green;
+#          source-ref = a src file still calls the func_ name, so apply_names_w3.py --all is
+#          needed and that unit's source must adopt the name (or //0xADDR) before make report.
+0x0200b10c	_ExitProcess	sdk-high	med	safe	SdkCrtMsl:high:ldr ip,=sys_exit; bx ip (matches RUNTIME_NITRO_eabi_init _ExitProcess)
+0x0200d544	_dls	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0200d5e0	_deq	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0200d66c	_dneq	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0200eec8	CP_SaveContext	sdk-proven	high	source-ref	proven:byte-identical CP_context.c@dsi/1.2p1
+0x0200ef08	CPi_RestoreContext	sdk-proven	high	source-ref	proven:byte-identical CP_context.c@dsi/1.2p1
+0x020100b8	FS_NotifyArchiveAsyncEnd	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020123bc	FSi_ReadMemCallback	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020123e4	FSi_WriteMemCallback	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201275c	FS_GetArchiveOffset	sdk-high	med	safe	SdkOsCore:high:return [[arc+0x20]] + pos (base+offset)
+0x020127a4	FSi_OnRomReadDone	sdk-proven	high	source-ref	byte-match vs FS_rom.c
+0x020128d4	FSi_ReadDummyCallback	sdk-high	med	safe	SdkOsCore:high:returns 4 (FS_RESULT_UNSUPPORTED)
+0x020128dc	FSi_WriteDummyCallback	sdk-high	med	safe	SdkOsCore:high:returns 4
+0x02012b30	FX_Sqrt	sdk-proven	high	source-ref	byte-match vs FX_cp.c
+0x02012b64	FX_GetSqrtResult	sdk-proven	high	source-ref	proven:byte-identical FX_cp.c@dsi/1.2p1
+0x02012c3c	FX_Init	sdk-high	med	safe	SdkOsCore:high:bx lr; matches pret FX_Init (empty)
+0x02012f54	GXS_SetGraphicsMode	sdk-proven	high	source-ref	proven:byte-identical GX.c@dsi/1.2p1
+0x020130ec	G2x_SetBlendBrightness_	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02013144	G2S_GetBG0ScrPtr	sdk-proven	high	source-ref	byte-match vs GX_bgcnt.c
+0x02013198	G2S_GetBG1ScrPtr	sdk-proven	high	source-ref	byte-match vs GX_bgcnt.c
+0x020133dc	G2S_GetBG0CharPtr	sdk-proven	high	source-ref	byte-match vs GX_bgcnt.c
+0x02013430	G2S_GetBG1CharPtr	sdk-proven	high	source-ref	byte-match vs GX_bgcnt.c
+0x020134a0	G2S_GetBG2CharPtr	sdk-proven	high	source-ref	byte-match vs GX_bgcnt.c
+0x020134e0	G2_GetBG3CharPtr	sdk-proven	high	source-ref	proven:byte-identical GX_bgcnt.c@dsi/1.2p1
+0x02013538	G2S_GetBG3CharPtr	sdk-proven	high	source-ref	byte-match vs GX_bgcnt.c
+0x02014154	GX_EndLoadBGExtPltt	sdk-sig	high	safe	sig-snapshot unique-masked-match+relocs
+0x020141a8	GX_BeginLoadOBJExtPltt	sdk-proven	high	source-ref	byte-match vs GX_load2d.c
+0x0201428c	GX_EndLoadOBJExtPltt	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020143d4	GXS_BeginLoadOBJExtPltt	sdk-proven	high	source-ref	byte-match vs GX_load2d.c
+0x02014480	GXS_EndLoadOBJExtPltt	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020144cc	GX_BeginLoadTex	sdk-proven	high	source-ref	proven:byte-identical GX_load3d.c@dsi/1.2p1
+0x020146e0	GX_EndLoadTex	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02014738	GX_BeginLoadTexPltt	sdk-proven	high	source-ref	proven:byte-identical GX_load3d.c@dsi/1.2p1
+0x02014808	GX_EndLoadTexPltt	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02014858	GX_VRAMCNT_SetLCDC_	sdk-proven	high	source-ref	proven:byte-identical GX_vramcnt.c@dsi/1.2p1
+0x0201500c	GX_SetBankForLCDC	sdk-proven	high	source-ref	byte-match vs GX_vramcnt.c
+0x02015290	GXi_ResetBankForX_	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020152c8	GX_DisableBankForBGExtPltt	sdk-proven	high	source-ref	byte-match vs GX_vramcnt.c
+0x020152ec	GX_DisableBankForOBJExtPltt	sdk-proven	high	source-ref	byte-match vs GX_vramcnt.c
+0x02015310	GX_DisableBankForTex	sdk-high	med	safe	SdkOsCore:high:reset(&state.tex 0x212986c)
+0x02015324	GX_DisableBankForTexPltt	sdk-high	med	safe	SdkOsCore:high:reset(&state.texPltt 0x212986e)
+0x02015338	GX_DisableBankForSubBGExtPltt	sdk-proven	high	source-ref	byte-match vs GX_vramcnt.c
+0x02015360	GX_DisableBankForSubOBJExtPltt	sdk-proven	high	source-ref	byte-match vs GX_vramcnt.c
+0x02015448	GX_DisableBankForLCDC	sdk-high	med	safe	SdkOsCore:high:thunk: GXi_DisableBankForX_(&gGXState.lcdc)
+0x020154c8	GX_InitGXState	sdk-proven	high	source-ref	byte-match vs GX_state.c
+0x02015528	MATH_CountPopulation	sdk-proven	high	source-ref	proven:byte-identical MATH_pop.c@dsi/1.2p1
+0x02015578	MI_SetWramBank	sdk-proven	high	source-ref	byte-match vs MI_wram.c
+0x020159cc	MIi_CheckDma0SourceAddress	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02015ac8	MIi_CpuCopy16	sdk-proven	high	source-ref	proven:byte-identical MI_memory.c@dsi/1.2p1
+0x02016440	MI_SwapWord	sdk-proven	high	source-ref	proven:byte-identical MI_swap.c@dsi/1.2p1
+0x02016c7c	OS_IrqDummy	sdk-high	med	safe	SdkOsCore:high:bx lr
+0x02016d08	OSi_IrqDma0	sdk-high	med	safe	SdkOsCore:high:OSi_IrqCallback(0)
+0x02016d18	OSi_IrqDma1	sdk-proven	high	source-ref	byte-match vs OS_irqTable.c
+0x02016d28	OSi_IrqDma2	sdk-proven	high	source-ref	byte-match vs OS_irqTable.c
+0x02016d38	OSi_IrqDma3	sdk-proven	high	source-ref	byte-match vs OS_irqTable.c
+0x02016d88	OSi_IrqTimer0	sdk-proven	high	source-ref	byte-match vs OS_irqTable.c
+0x02016d98	OSi_IrqTimer1	sdk-proven	high	source-ref	byte-match vs OS_irqTable.c
+0x02016da8	OSi_IrqTimer2	sdk-proven	high	source-ref	byte-match vs OS_irqTable.c
+0x02016db8	OSi_IrqTimer3	sdk-proven	high	source-ref	byte-match vs OS_irqTable.c
+0x02016dc8	OS_InitIrqTable	sdk-proven	high	source-ref	byte-match vs OS_interrupt.c
+0x02017008	OSi_CommonCallback	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02017054	OSi_SendToPxi	sdk-proven	high	source-ref	byte-match vs OS_reset.c
+0x020171ec	OSi_DoLockByWord	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02017238	OS_LockByWord	sdk-high	med	safe	SdkOsCore:high:thunk: OSi_DoLockByWord(...,FIQ=0)
+0x020172bc	OS_UnlockByWord	sdk-high	med	safe	SdkOsCore:high:thunk: OSi_DoUnlockByWord(...,0)
+0x02017338	OS_TryLockByWord	sdk-high	med	safe	SdkOsCore:high:thunk: OSi_DoTryLockByWord(...,0)
+0x02017348	OS_UnlockCard	sdk-high	med	safe	SdkOsCore:high:OS_UnlockByWord(lockID, HW_CARD_LOCK_BUF 0x2ffffe0, OSi_FreeCardBus 0x20173c4)
+0x02017364	OS_TryLockCard	sdk-high	med	safe	SdkOsCore:high:OS_TryLockByWord(lockID, 0x2ffffe0, OSi_AllocateCardBus 0x2017380)
+0x02017380	OSi_AllocateCardBus	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020173c4	OSi_FreeCardBus	sdk-proven	high	source-ref	byte-match vs OS_spinLock.c
+0x02017464	OSi_GetUnusedThreadId	sdk-high	med	safe	SdkOsCore:high:++[0x212991c+0x18], returns new value; matches pret
+0x020174f4	OSi_RemoveLinkFromQueue	sdk-proven	high	source-ref	byte-match vs OS_thread.c
+0x0201757c	OSi_RemoveMutexLinkFromQueue	sdk-proven	high	source-ref	byte-match vs OS_thread.c
+0x020175ac	OSi_InsertThreadToList	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02017608	OSi_RemoveThreadFromList	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020179c8	OSi_ExitThread	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02017a00	OSi_ExitThread_Destroy	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02017b3c	OS_SelectThread	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02017b68	OS_RescheduleThread	sdk-proven	high	source-ref	byte-match vs OS_thread.c
+0x02017d88	OSi_SleepAlarmCallback	sdk-proven	high	source-ref	byte-match vs OS_thread.c
+0x02017da8	OS_SetSwitchThreadCallback	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02017dd0	OSi_IdleThreadProc	sdk-high	med	safe	SdkOsCore:high:OS_EnableInterrupts; loop OS_Halt (0x2019e64)
+0x02017e44	OS_SetThreadDestructor	sdk-proven	high	source-ref	byte-match vs OS_thread.c
+0x02017fd4	OS_InitMessageQueue	sdk-proven	high	source-ref	byte-match vs OS_message.c
+0x02018250	OSi_UnlockAllMutex	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02018404	OSi_EnqueueTail	sdk-proven	high	source-ref	proven:byte-identical OS_mutex.c@dsi/1.2p1
+0x02018428	OSi_DequeueItem	sdk-proven	high	source-ref	byte-match vs OS_mutex.c
+0x020184dc	DC_WaitWriteBufferEmpty	sdk-proven	high	source-ref	proven:byte-identical OS_cache.c@dsi/1.2p1
+0x020184e8	IC_InvalidateAll	sdk-proven	high	source-ref	proven:byte-identical OS_cache.c@dsi/1.2p1
+0x020184f4	IC_InvalidateRange	sdk-proven	high	source-ref	proven:byte-identical OS_cache.c@dsi/1.2p1
+0x02018704	OS_InitArenaEx	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020188f4	OS_SetArenaLo	sdk-high	med	safe	SdkOsMi:high:str lo to [0x2fffda0 + id*4]
+0x02018974	DLAddFront	sdk-proven	high	source-ref	proven:byte-identical OS_alloc.c@dsi/1.2p1
+0x02018990	DLExtract	sdk-proven	high	source-ref	byte-match vs OS_alloc.c
+0x02018c20	OS_GetDTCMAddress	sdk-proven	high	source-ref	proven:byte-identical OS_tcm.c@dsi/1.2p1
+0x02018c34	OS_EnableProtectionUnit	sdk-proven	high	source-ref	proven:byte-identical OS_protectionUnit.c@dsi/1.2p1
+0x02018c44	OS_DisableProtectionUnit	sdk-proven	high	source-ref	proven:byte-identical OS_protectionUnit.c@dsi/1.2p1
+0x02018c78	OS_SetProtectionRegion1	sdk-proven	high	source-ref	proven:byte-identical OS_protectionRegion.c@dsi/1.2p1
+0x02018c80	OS_SetProtectionRegion2	sdk-proven	high	source-ref	proven:byte-identical OS_protectionRegion.c@dsi/1.2p1
+0x02018d18	OS_InitException	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02018efc	OS_IsTickAvailable	sdk-high	med	safe	SdkOsMi:high:returns u16 OSi_UseTick @0x2129c60
+0x02018fac	OS_GetTickLo	sdk-proven	high	source-ref	byte-match vs OS_tick.c
+0x02019044	OS_IsAlarmAvailable	sdk-high	med	safe	SdkOsMi:high:returns u16 OSi_UseAlarm @0x2129c70
+0x02019054	OS_CreateAlarm	sdk-proven	high	source-ref	byte-match vs OS_alarm.c
+0x02019420	OS_CreateVAlarm	sdk-high	med	safe	SdkOsMi:high:handler=NULL, tag=0, +0x20=0
+0x0201975c	OS_GetCpsrIrq	sdk-proven	high	source-ref	proven:byte-identical OS_system.c@dsi/1.2p1
+0x02019780	OS_SpinWaitSysCycles	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020197f4	OS_InitReset	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02019848	OS_GetMacAddress	sdk-high	med	safe	SdkOsMi:high:MI_CpuCopy8(0x2fffcf4 wifi MAC, dst, 6) tail call
+0x02019980	OsCountZeroBits	sdk-proven	high	source-ref	proven:byte-identical OS_vramExclusive.c@dsi/1.2p1
+0x02019e54	OS_Terminate	sdk-high	med	safe	SdkOsMi:high:OS_DisableInterrupts; while(1) OS_Halt() - matches OS_terminate_proc.c
+0x02019e64	OS_Halt	sdk-proven	high	source-ref	proven:byte-identical OS_terminate_proc.c@dsi/1.2p1
+0x0201a064	PXI_Init	sdk-high	med	safe	SdkOsMi:high:ldr ip,=0x201a070; bx ip; called first in OS_Init (PXI_Init before OS_InitLock)
+0x0201a1b8	PXI_IsCallbackReady	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201a354	RTC_Init	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201a948	RTCi_ReadRawTimeAsync	sdk-proven	high	source-ref	byte-match vs RTC_internal.c
+0x0201a958	RTCi_WriteRawStatus2Async	sdk-proven	high	source-ref	byte-match vs RTC_internal.c
+0x0201a968	RtcSendPxiCommand	sdk-proven	high	source-ref	byte-match vs RTC_internal.c
+0x0201ab90	SND_StopSeq	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201abd8	SND_StartPreparedSeq	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201abf8	SND_PauseSeq	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ac30	SND_SetPlayerVolume	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ac48	SND_SetPlayerChannelPriority	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ac60	SND_SetTrackPan	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ac7c	SND_SetTrackAllocatableChannel	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201accc	SND_StopTimer	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ad30	SND_LockChannel	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ad50	SND_UnlockChannel	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ad70	SND_SetChannelVolume	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ad98	SND_SetChannelPan	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ae04	SND_InvalidateSeqData	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ae24	SND_InvalidateBankData	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ae44	SND_InvalidateWaveData	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201ae64	SND_SetMasterVolume	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201ae84	SND_SetOutputSelector	sdk-proven	high	source-ref	proven:byte-identical SND_interface.c@dsi/1.2p1
+0x0201aeac	SND_SetMasterPan	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201aecc	SND_ResetMasterPan	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201aeec	SND_ReadDriverInfo	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201af0c	SNDi_SetPlayerParam	sdk-proven	high	source-ref	proven:byte-identical SND_interface.c@dsi/1.2p1
+0x0201af34	SNDi_SetTrackParam	sdk-proven	high	source-ref	proven:byte-identical SND_interface.c@dsi/1.2p1
+0x0201af5c	SNDi_SetSurroundDecay	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201af7c	PushCommand_impl	sdk-proven	high	source-ref	byte-match vs SND_interface.c
+0x0201aff8	SNDi_LockMutex	sdk-high	med	safe	SdkOsMi:high:tail-calls OS_LockMutex(0x2129d94)
+0x0201b00c	SNDi_UnlockMutex	sdk-high	med	safe	SdkOsMi:high:tail-calls OS_UnlockMutex(0x2129d94)
+0x0201b1f0	SND_AllocCommand	sdk-proven	high	source-ref	byte-match vs SND_command.c
+0x0201b44c	SND_WaitForCommandProc	sdk-proven	high	source-ref	byte-match vs SND_command.c
+0x0201b4e4	SND_IsFinishedCommandTag	sdk-proven	high	source-ref	byte-match vs SND_command.c
+0x0201b534	SND_CountFreeCommand	sdk-proven	high	source-ref	byte-match vs SND_command.c
+0x0201b570	SND_CountReservedCommand	sdk-proven	high	source-ref	byte-match vs SND_command.c
+0x0201b5ac	SND_CountWaitingCommand	sdk-proven	high	source-ref	byte-match vs SND_command.c
+0x0201b5c8	PxiFifoCallback	sdk-proven	high	source-ref	byte-match vs SND_command.c
+0x0201b5ec	SND_InitPXI	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201b650	RequestCommandProc	sdk-proven	high	source-ref	byte-match vs SND_command.c
+0x0201b738	SNDi_IncAlarmId	sdk-proven	high	source-ref	byte-match vs SND_alarm.c
+0x0201b758	SNDi_CallAlarmHandler	sdk-proven	high	source-ref	byte-match vs SND_alarm.c
+0x0201b79c	SND_GetPlayerStatus	sdk-proven	high	source-ref	byte-match vs SND_work.c
+0x0201b7c4	SND_GetChannelStatus	sdk-proven	high	source-ref	byte-match vs SND_work.c
+0x0201b968	SNDi_GetFinishedCommandTag	sdk-proven	high	source-ref	byte-match vs SND_work.c
+0x0201bbe0	SND_DestroyWaveArc	sdk-proven	high	source-ref	proven:byte-identical SND_bank.c@dsi/1.2p1
+0x0201bc28	SND_GetFirstInstDataPos	sdk-proven	high	source-ref	proven:byte-identical SND_bank.c@dsi/1.2p1
+0x0201bdf4	SND_GetWaveDataCount	sdk-proven	high	source-ref	byte-match vs SND_bank.c
+0x0201bdfc	SND_SetWaveDataAddress	sdk-proven	high	source-ref	byte-match vs SND_bank.c
+0x0201c0e0	TP_Init	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201c480	GX_GetBankForOBJExtPltt	sdk-proven	high	source-ref	byte-match vs GX_vramcnt.c
+0x0201c798	TP_WaitBusy	sdk-high	med	safe	SdkOsMi:high:spin while ([0x212b8e4+0x3a] & flag)
+0x0201c8b8	PM_Init	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201d7d0	STD_CopyString	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201db90	string_put_char	sdk-proven	high	source-ref	byte-match vs OS_printf.c
+0x0201ebd8	WM_Finish	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201ec48	WMi_SetCallbackTable	sdk-high	med	safe	SdkOsMi:high:sysBuf->callbackTable[id]=cb (sysBuf+0x18+id*4)
+0x0201ed6c	WMi_SendCommandDirect	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201eddc	WMi_GetSystemWork	sdk-high	med	safe	SdkOsMi:high:returns [0x212b960+4] (WM sys buffer pointer)
+0x0201edec	WMi_CheckInitialized	sdk-high	med	safe	SdkOsMi:high:flag@0x212b960 !=0 ? 0(WM_ERRCODE_SUCCESS) : 3(WM_ERRCODE_ILLEGAL_STATE-uninitialized)
+0x0201ee08	WMi_CheckIdle	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201f2c4	WmClearFifoRecvFlag	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201f2e8	WM_GetAID	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201f318	WM_GetConnectedAIDs	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201f49c	WM_GetMPSendBufferSize	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201f5d8	WM_GetAllowedChannel	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201faac	WmCheckParentParameter	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x0201fafc	WMi_StartParentEx	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x02024b28	FS_UnloadOverlayImage	sdk-proven	high	safe	byte-match vs FS_overlay.c
+0x0204eca4	VHook_Dispatch	region	med	source-ref	a16b.names.tsv: 4-entry scanline-handler dispatch
+0x0204edc4	Pwr_WakeCheck	region	med	source-ref	a16b.names.tsv: wake-state check
+0x020678e4	Chime_EnterShadow	region	med	source-ref	s10.names.tsv: 64
+0x02067a3c	Chime_Advance	region	med	safe	s10.names.tsv: 36
+0x02067a60	Chime_DrawAndRetire	region	med	source-ref	s10.names.tsv: 228
+0x02067b60	Chime_ClaimSlot	region	med	source-ref	s10.names.tsv: 124
+0x02067bf8	Chime_EnterTile	region	med	source-ref	s10.names.tsv: 84
+0x02067c4c	Chime_RecheckTile	region	med	source-ref	s10.names.tsv: 116
+0x02067cc0	Chime_TickTile	region	med	source-ref	s10.names.tsv: 168
+0x02067da0	Chime_EnterFlag	region	med	source-ref	s10.names.tsv: 116
+0x02067e14	Chime_TickGate	region	med	source-ref	s10.names.tsv: 60
+0x02067e50	Chime_Respawn	region	med	source-ref	s10.names.tsv: 128
+0x02067eec	Chime_EnterBig	region	med	source-ref	s10.names.tsv: 92
+0x02067f48	Chime_AdvanceX	region	med	source-ref	s10.names.tsv: 44
+0x02067f74	Chime_Noop	region	med	safe	s10.names.tsv: 4
+0x02067f94	Chime_EnterMid	region	med	source-ref	s10.names.tsv: 92
+0x02067ff0	Chime_ClampY	region	med	source-ref	s10.names.tsv: 84
+0x02068044	Chime_ByTimer	region	med	safe	s10.names.tsv: 176
+0x020680f4	Chime_Decay	region	med	source-ref	s10.names.tsv: 52
+0x02068128	Chime_SpawnRing	region	med	source-ref	s10.names.tsv: 196
+0x020681ec	Chime_ClampX	region	med	source-ref	s10.names.tsv: 56
+0x02068224	Chime_Release	region	med	safe	s10.names.tsv: 108
+0x02078394	Sound_Stop_All	region	med	source-ref	mm5_c_names.tsv: audio reset; called with no argument set (r0 still holds the compared zero)
+0x020a3900	CARD_IsEnabled	sdk-high	med	safe	SdkTail:high:returns static CARDi_EnableFlag
+0x020a3910	CARD_CheckEnabled	sdk-proven	high	source-ref	byte-match vs CARD_common.c
+0x020a3928	CARD_Enable	sdk-high	med	safe	SdkTail:high:stores arg into CARDi_EnableFlag
+0x020a39cc	CARD_UnlockRom	sdk-proven	high	source-ref	byte-match vs CARD_common.c
+0x020a3ccc	CARDi_TaskThread	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020a4300	CARDi_SetCardDma	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020a46b0	CARD_WaitRomAsync	sdk-high	med	safe	SdkTail:high:tail-thunk to CARDi_WaitAsync (0x20a3b54)
+0x020a46d4	CARD_InitPulledOutCallback	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020a4708	CARDi_PulledOutCallback	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020a4798	CARD_IsPulledOut	sdk-high	med	safe	SdkTail:high:returns pulled-out flag word [+4] of static block 0x217e2c0
+0x020a4838	CARDi_SendtoPxi	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020a8158	CARD_LockBackup	sdk-proven	high	safe	byte-match vs CARD_common.c
+0x020bf200	NNS_SndMain	sdk-sig	high	source-ref	sig-snapshot unique-masked-match+relocs
+0x020c1efc	NNS_FndAppendListObject	sdk-proven	high	safe	proven:byte-identical NNS_FND_list.c@dsi/1.2p1
+0x020c1f50	NNS_FndPrependListObject	sdk-proven	high	safe	proven:byte-identical NNS_FND_list.c@dsi/1.2p1
+0x020c219c	NNSi_FndFinalizeHeap	sdk-proven	high	safe	byte-match vs NNS_FND_heapcommon.c
+0x020c2878	NNS_FndCreateFrmHeap	sdk-sig	high	safe	sig-snapshot unique-masked-match+relocs
+0x020c28bc	NNS_FndAllocFromFrmHeapEx	sdk-sig	high	safe	sig-snapshot unique-masked-match+relocs
+0x020c28f0	NNS_FndFreeToFrmHeap	sdk-sig	high	safe	sig-snapshot unique-masked-match+relocs
+0x020c2934	NNS_FndAllocFromUnitHeap	sdk-sig	high	safe	sig-snapshot unique-masked-match+relocs
+0x020c2974	NNS_FndFreeToUnitHeap	sdk-high	med	safe	SdkTail:high:push unit on free list head
+0x020c3058	NNS_G2dFindBinaryBlock	sdk-sig	high	safe	sig-snapshot unique-masked-match+relocs

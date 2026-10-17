@@ -1,0 +1,5 @@
+0x02079c24	Wireless_RetryTick	156	arm	MATCH	src/mm5/c_mainmode5_update.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02079b74	Wireless_StartScan	176	arm	MATCH	src/mm5/c_mainmode5_update.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02079cc0	MainMode_SwitchAway	268	arm	MATCH	src/mm5/c_mainmode5_update.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02079dcc	Name5_PhaseMachine	1560	arm	MATCH	src/mm5/c_mainmode5_update.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02079370	Name5_Update	2052	arm	MATCH	src/mm5/c_mainmode5_update.cpp	asm transcription of the ROM; my_diff words_differ=0

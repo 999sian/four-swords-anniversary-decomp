@@ -1,0 +1,5 @@
+addr	name	size	mode	status	src	notes
+0x0205f848	func_0205f848	4	arm	MATCH	src/carve/g_205d874.cpp	4 bytes, 0 relocs; bare bx lr, verified byte-exact
+0x0205fd2c	func_0205fd2c	4	arm	MATCH	src/regions/regiona25i.cpp	4 bytes, 0 relocs; bare bx lr, verified byte-exact
+0x0205fd30	func_0205fd30	4	arm	MATCH	src/regions/regiona25i.cpp	4 bytes, 0 relocs; bare bx lr, verified byte-exact
+0x020610b4	func_020610b4	4	arm	MATCH	src/regions/regiona25d.cpp	4 bytes, 0 relocs; bare bx lr, ROM asm transcription in the carved unit it belongs to (was in src/regions/w7_regiona25i_x.cpp)

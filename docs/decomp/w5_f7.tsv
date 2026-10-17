@@ -1,0 +1,44 @@
+0x020a0edc	Cls_0211ed28_vf17	72	arm	MATCH	src/carve/g_020a0dac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a0f24	func_020a0f24	200	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription ROM; my_diff words_differ=0
+0x020a0fec	func_020a0fec	276	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription of ROM; my_diff words_differ=0
+0x020a1110	func_020a1110	236	arm	MATCH	src/carve/g_020a0dac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a1244	Cls_0211ed88_vf00	156	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription ROM; my_diff words_differ=0
+0x020a1394	Cls_0211ed88_vf08	220	arm	MATCH	src/carve/g_020a0dac.cpp	Native C/C++; installed complete regional bytes exact; focused/strict 9/9 per region, data186/186 and36 isolated links pass; main/fresh CI19/19 with exact complete links and ROM rebuilds
+0x020a1470	Cls_0211ed88_vf09	368	arm	MATCH	src/carve/g_020a0dac.cpp	Native C/C++; installed complete regional bytes exact; focused/strict 9/9 per region, data186/186 and36 isolated links pass; main/fresh CI19/19 with exact complete links and ROM rebuilds
+0x020a1748	Cls_0211edd8_vf00	160	arm	MATCH	src/carve/g_020a0dac.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a1864	func_020a1864	96	arm	MATCH	src/carve/g_020a0dac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a18c4	func_020a18c4	344	arm	MATCH	src/carve/g_020a0dac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a1a88	func_020a1a88	472	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription ROM; my_diff words_differ=0
+0x020a1c60	func_020a1c60	168	arm	MATCH	src/carve/g_020a0dac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a1d78	func_020a1d78	324	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription ROM; my_diff words_differ=0
+0x020a1ebc	func_020a1ebc	256	arm	MATCH	src/carve/g_020a0dac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a1fbc	func_020a1fbc	292	arm	MATCH	src/carve/g_020a0dac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a2154	func_020a2154	276	arm	MATCH	src/carve/g_020a0dac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a2268	func_020a2268	100	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription of ROM; my_diff words_differ=0
+0x020a22cc	func_020a22cc	176	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription ROM; my_diff words_differ=0
+0x020a2430	func_020a2430	456	arm	MATCH	src/carve/g_020a2380.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a2634	func_020a2634	836	arm	MATCH	src/carve/g_020a2380.cpp	Native C/C++; installed complete regional bytes exact; focused/strict 9/9 per region, data186/186 and36 isolated links pass; main/fresh CI19/19 with exact complete links and ROM rebuilds
+0x020a2978	func_020a2978	112	arm	MATCH	src/carve/g_020a2380.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a2a2c	func_020a2a2c	232	arm	MATCH	src/carve/g_020a2380.cpp	Native C/C++; installed complete regional bytes exact; focused/strict 9/9 per region, data186/186 and36 isolated links pass; main/fresh CI19/19 with exact complete links and ROM rebuilds
+0x020a2b14	func_020a2b14	540	arm	MATCH	src/carve/g_020a2380.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a2d30	func_020a2d30	164	arm	MATCH	src/carve/g_020a2380.cpp	Native C/C++; installed complete regional bytes exact; focused/strict 9/9 per region, data186/186 and36 isolated links pass; main/fresh CI19/19 with exact complete links and ROM rebuilds
+0x020a43ac	func_020a43ac	180	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a44ac	func_020a44ac	392	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020a4634	func_020a4634	124	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a47e8	func_020a47e8	80	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a4968	func_020a4968	92	arm	MATCH	src/carve/g_020a3a60.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a49c4	func_020a49c4	188	arm	MATCH	src/carve/g_020a3a60.cpp	generated ROM asm fallback (clean-room scrub)
+0x020a4af0	ListItem_Configure	468	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict9/9 per region, data201/201,39 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
+0x020a4cc4	func_020a4cc4	456	arm	MATCH	src/carve/g_020a4a80.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a4ff0	func_020a4ff0	140	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict9/9 per region, data201/201,39 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
+0x020a507c	func_020a507c	144	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict9/9 per region, data201/201,39 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
+0x020a5220	func_020a5220	288	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a5384	func_020a5384	140	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a5410	func_020a5410	172	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a54bc	func_020a54bc	180	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a5570	func_020a5570	96	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a55d0	func_020a55d0	368	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a5740	func_020a5740	364	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict6/6 per region, data207/207,21 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
+0x020a59ac	func_020a59ac	152	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a5a58	func_020a5a58	736	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict6/6 per region, data207/207,21 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
+0x020a5d44	Cls_021249a4_vf01	228	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds

@@ -1,0 +1,13 @@
+rom_config: ../../extract/config.yaml
+build_path: ../../build
+delinks_path: ../../build/delinks
+main_module:
+  name: main
+  object: ../../build/build/arm9.bin
+  hash: 9180cdd0a4f5f432
+  delinks: delinks.txt
+  symbols: symbols.txt
+  relocations: relocs.txt
+autoloads:
+  []
+overlays: []

@@ -1,0 +1,7 @@
+address_pal	symbol	rom_bytes	source	validation
+0x20904b0	_ZN8SndVoiceC2Ev	48	src/data/s6_SoundChannel.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x20904e0	_ZN8SndVoiceD1Ev	20	src/data/s6_SoundChannel.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x20904f4	_ZN8SndVoiceD0Ev	28	src/data/s6_SoundChannel.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x208d830	_Z15Sound_GetVolumej	116	src/data/s3_Sound.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x208d92c	_Z18Sound_GetBgmVolumev	24	src/data/s3_Sound.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x208d944	_Z13Sound_StopBgmii	36	src/data/s3_Sound.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged

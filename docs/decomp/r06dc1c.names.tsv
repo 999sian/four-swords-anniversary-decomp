@@ -1,0 +1,59 @@
+0x0206dc1c	Chime_EnterSlot0	state-0 entry: flag word 0x8000/0x40000000, timers 1/8, hand to func_0206d5e0 then the anim library
+0x0206dc6c	Chime_TickF18	per-frame: drains the 0x18 timer, then the 0x17 timer; on 0x17 expiry f17=16 and advance the state
+0x0206dcc8	Chime_SpawnOne	allocates one class-0x46 sub-object (11 slots, index Rand32()&3) and nudges its 0x2B facing +-1/+-2
+0x0206dd84	Chime_TickF17	per-frame: drains 0x17; on expiry reloads it from Rand32()>>27 and steps the state back
+0x0206ddc8	Chime_DispatchA	trampoline: tab 0x02115F10[state]
+0x0206dde4	Chime_AdvanceA	per-frame for screen A: timers, then 120-frame anim, then the shared owner check
+0x0206de60	Chime_SpinA	accumulates f17 into the 0x16/0x18 halfwords of the shared 0x0212C75C record
+0x0206df1c	Chime_CycleA	cycles the 0x34 display slot 0..5, then retires via the 0x33 slot
+0x0206dfe4	Chime_DispatchB	trampoline: tab 0x02115F30[state]
+0x0206e000	Chime_RetireB	timer drain + func_02085980 + owner check
+0x0206e054	Chime_BindB	state 0 spawns 0x46 sub-objects and binds them; state 1 offsets the parent's 0x32/0x36
+0x0206e11c	Chime_TrackB	copies the low control bits and 0x32/0x36 from the bound object, then func_0206e210
+0x0206e1b8	Chime_SpawnAll	allocates g_0212C7C8[0] class-0x46 objects (21 slots) and links them back via +0x54
+0x0206e210	Chime_PickTile	mixes the per-player bit table 0x0212C7F5 with the per-player 0x02115EAA/9C/EA3 tables and sets bits 20-23
+0x0206e2c8	Chime_DispatchC	trampoline: tab 0x02115EF0[state]
+0x0206e2e4	Chime_EnterC	state entry with the 0xC000/0x80000000 flag pair
+0x0206e34c	Chime_TickC	timer drain, 0xB0 sprite id, owner check, then 0x6A on the way out
+0x0206e3d0	Chime_DispatchD	trampoline: tab 0x02115EB8[state]
+0x0206e3ec	Chime_EnterD	state entry, same shape as Chime_EnterC
+0x0206e454	Chime_TickD	as Chime_TickC but with the 0x800000/0x80000 field pair and sprite 0xB1
+0x0206e4d8	Chime_DispatchE	trampoline: tab 0x02115EE0[state]
+0x0206e4f4	Chime_EnterE	copies two 68-byte s16 tables to the stack and seeds 0x32/0x36 from them
+0x0206e598	Chime_TickE	0x700000 field pair, 30-frame 0x17 lifetime
+0x0206e5fc	Chime_DispatchF	trampoline: tab 0x02115EC8[state]
+0x0206e618	Chime_EnterF	0xC000 flags, resets 0x02171D24[player] to -10, player-7 special case
+0x0206e688	Chime_TickF	the 4-way facing switch that drives 0x32/0x36 from the parabola tables 0x02171D24
+0x0206e87c	Chime_DispatchG	trampoline: tab 0x02115F08[state]
+0x0206e898	Chime_EnterG	0xC000 flags, f17=0, 0x32=120 0x36=88
+0x0206e8e4	Chime_TickG	0x600000 field pair, sprite 0xB0, retires when 0x21 reaches 0x60
+0x0206e93c	Chime_DispatchH	trampoline: tab 0x02115F38[state]
+0x0206e958	Chime_EnterH	as Chime_EnterG but also clears 0x02171D24[player]
+0x0206e9ac	Chime_ArcH	the parabola integrator: five 68-byte tables copied to the stack, two func_0200d948 curve samples
+0x0206eba0	Chime_DispatchI	trampoline: tab 0x02115ED0[state] (not a dsd function start)
+0x0206ebbc	Chime_EnterI	3-word per-player tables 0x020DAE38/0x020DADF0, -12/+9 vertical bias
+0x0206ec68	Chime_TickI	decrements 0x36 by 8 per frame, retires below -8
+0x0206ecdc	Chime_DispatchJ	trampoline: tab 0x02115ED8[state] (not a dsd function start)
+0x0206ecf8	Chime_EnterJ	6-word per-player tables 0x020DAE6C/0x020DAE84, -8/+9 bias
+0x0206edbc	Chime_TickJ	as Chime_TickI, gated on player index <= 2
+0x0206ee40	Chime_DispatchK	trampoline: tab 0x02115F18[state] (not a dsd function start)
+0x0206ee5c	Chime_EnterK	3-word tables 0x020DAE20/0x020DAE08, -4/+9 bias
+0x0206ef08	Chime_TickK	600-frame 0x17 lifetime
+0x0206ef6c	Chime_DispatchL	trampoline: tab 0x02115EC0[state] (not a dsd function start)
+0x0206ef88	Chime_EnterL	3-word tables 0x020DADFC/0x020DAE14, -12/+9 bias
+0x0206f034	Chime_TickL	as Chime_TickI
+0x0206f0a8	Chime_DispatchM	trampoline: tab 0x02115F28[state] (not a dsd function start)
+0x0206f0c4	Chime_EnterM	0xC000 flags, 0x32=120 0x36=88+9
+0x0206f114	Chime_TickM	0x600000 field pair, 240-frame lifetime
+0x0206f174	Chime_DispatchN	trampoline: tab 0x02115F40[state] (not a dsd function start)
+0x0206f190	Chime_EnterN	the difficulty/player-count selector that computes the extra anim id offset in 0..13
+0x0206f354	Chime_TickN	12-step cycle, sprite 0xB4, checks the per-player table 0x020DAE2C
+0x0206f400	Chime_EnterO	builds the puzzle board: 0x02134954 mask, sprite ids 0x39/0x99/0x3F, then two func_0208366C/5C camera calls
+0x0206f544	Chime_SelectCell	the XOR-into-mask operation that turns one cog on, with the 0x8000 sound
+0x0206f5a8	Chime_ClearCell	the inverse of Chime_SelectCell, restoring the mask and playing sound 22
+0x0206f69c	Chime_PlacePlayer	resolves the partner cell through func_0203CA8 and the 0x020DB0DC table
+0x0206f750	Chime_DrawBoard	the 4-way switch that copies every 3x3 cell into the 0x7C/0x7E tile windows
+0x0206ffbc	Chime_ScanCells	the 8-iteration linear scan that snaps 0x7E to a matching cell offset
+0x02070098	Chime_EnterP	leaf state entry (no prologue): seeds 0x7D/0x7C from the 0x021348D8 table
+0x020700dc	Chime_TickP	16-frame cycle that allocates class 0x50 objects and retires when 0x18 wraps
+0x02070140	Chime_EnterQ	0xC000/0x40000000 flags, seeds 0x32/0x36/0x3A from the 0x020DB510 per-player table

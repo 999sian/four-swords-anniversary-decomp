@@ -1,0 +1,21 @@
+0x02079370	Name5_Update	main-mode-5 per-frame update: per-slot scan, per-file flag-bit promotion chain, input-state ladder, 7-way tile-bank switch writing ctx+0xCB0, wireless start
+0x02079b74	Wireless_StartScan	kicks off one wireless scan, sets the 0x100 file flag, returns the player count, arms the 0x78-frame retry timer when more than 4 are absent
+0x02079c24	Wireless_RetryTick	decrements the s8 retry counter at 0x02171D58+2 and, on expiry, restarts the link and advances the sub-state byte
+0x02079cc0	MainMode_SwitchAway	screen-off transition: zeroes both scroll shadows, copies the tile-bank name table entry for ctx+0xCB0, requests transition 2 or 3, leaves for mode 6 unless 0x0212C4E4 is already 3
+0x02079dcc	Name5_PhaseMachine	14-case presentation state machine on 0x0212C4DC driving the file-select animation via 0x02076858(0x46, objId 26..32, value) and 0x02078638
+0x0212C7F0	g_fileFlags	per-file flag word array, 8-byte stride, == g_fileRecords+0x28; bits 0x100/0x200/0x400/0x800/0x1000/0x2000/0x4000/0x8000 and 0x10000..0x200000 are the promote-once pairs
+0x0212C4DC	g_phase_mm5	main-mode-5 presentation phase byte, 0..13, dispatched by 0x02079DCC
+0x021349C0	g_bgDesc	BG/tile descriptor block: +4 and +6 are u16 frame counters, +0xA is a u8 tile-bank flag, +0x20 is a u32 countdown, +0xCB0-of-ctx is not here (that is the global context)
+0x02171D58	g_uiBlock	UI/widget block: +1 is the s8 wireless-retry-armed flag, +2 the s8 retry countdown, +8 a u32 passed to 0x020506D8, +0x10 a s32 palette-refresh counter that wraps at 12
+0x02116720	g_tileBankNames	tile-bank name table indexed by the 0xCB0 byte of the global context
+0x02078394	Sound_Stop_All	audio reset; called with no argument set (r0 still holds the compared zero)
+0x0207AEEC	Icon_Install	installs an icon in a slot and returns the number of players found; the wireless scan driver
+0x0207822C	Wireless_Retry_ARM	arms the wireless retry state after a scan found more than four players
+0x0208093C	Scene_Transition	reqests a screen/scene transition during the screen-off teardown
+0x020828078	SubState_Advance	advances the sub-state machine one step with a mode argument (5)
+0x02076FE0	Sfx_Play	sound effect play, by 16-bit effect id (0x3D/0x3E/0x4D, 0x80010000, 0x80020000)
+0x02076858	Obj_Cmd	sends (objectId, param, value) to an object; called here as Obj_Cmd(0x46, 26..32, value)
+0x02078638	SetBGTileBank	selects a BG tile bank id (0x1C4/0x1C5/0x1C7/0x1C8 here)
+0x0205B700	Link_Reset	restarts the wireless link after a failed scan
+0x0205B67C	Link_SetMode	first argument is the pointer at 0x0212C648
+0x0208285C	Wireless_Retry_Tick	(0x02079C24) the retry-tick half of the wireless pair, paired with 0x02079B74

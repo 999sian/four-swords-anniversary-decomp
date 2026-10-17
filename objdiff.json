@@ -1,0 +1,4195 @@
+{
+  "min_version": "2.3.2",
+  "custom_make": "make",
+  "custom_args": [
+    "-C",
+    ".",
+    "-s",
+    "REGION=pal",
+    "objs"
+  ],
+  "build_base": false,
+  "build_target": false,
+  "options": {
+    "combineTextSections": true,
+    "combineDataSections": true,
+    "functionRelocDiffs": "none"
+  },
+  "watch_patterns": [
+    "src/**/*",
+    "dsd/arm9/*.txt",
+    "Makefile"
+  ],
+  "ignore_patterns": [
+    "build/**/*"
+  ],
+  "progress_categories": [
+    {
+      "name": "Matched",
+      "statuses": [
+        "Match",
+        "MatchIgnore"
+      ]
+    },
+    {
+      "name": "NonMatching",
+      "statuses": [
+        "NonMatch"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "name": "src/carve/g_02004800",
+      "target_path": "build/delinks/src/carve/g_02004800.o",
+      "base_path": "build/src/carve/g_02004800.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02004800.c"
+      }
+    },
+    {
+      "name": "src/main",
+      "target_path": "build/delinks/src/main.o",
+      "base_path": "build/src/main.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/main.cpp"
+      }
+    },
+    {
+      "name": "src/data/wide_character_classes",
+      "target_path": "build/delinks/src/data/wide_character_classes.o",
+      "base_path": "build/src/data/wide_character_classes.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/wide_character_classes.c"
+      }
+    },
+    {
+      "name": "src/data/fs_command_handlers",
+      "target_path": "build/delinks/src/data/fs_command_handlers.o",
+      "base_path": "build/src/data/fs_command_handlers.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/fs_command_handlers.c"
+      }
+    },
+    {
+      "name": "src/data/fx_sincos",
+      "target_path": "build/delinks/src/data/fx_sincos.o",
+      "base_path": "build/src/data/fx_sincos.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/fx_sincos.c"
+      }
+    },
+    {
+      "name": "src/data/texture_vram_pages",
+      "target_path": "build/delinks/src/data/texture_vram_pages.o",
+      "base_path": "build/src/data/texture_vram_pages.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/texture_vram_pages.c"
+      }
+    },
+    {
+      "name": "src/data/console_type_flags",
+      "target_path": "build/delinks/src/data/console_type_flags.o",
+      "base_path": "build/src/data/console_type_flags.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/console_type_flags.c"
+      }
+    },
+    {
+      "name": "src/data/sound_decibels",
+      "target_path": "build/delinks/src/data/sound_decibels.o",
+      "base_path": "build/src/data/sound_decibels.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/sound_decibels.c"
+      }
+    },
+    {
+      "name": "src/data/sound_channel_amplitudes",
+      "target_path": "build/delinks/src/data/sound_channel_amplitudes.o",
+      "base_path": "build/src/data/sound_channel_amplitudes.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/sound_channel_amplitudes.c"
+      }
+    },
+    {
+      "name": "src/data/layout_frame_markers_8000",
+      "target_path": "build/delinks/src/data/layout_frame_markers_8000.o",
+      "base_path": "build/src/data/layout_frame_markers_8000.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/layout_frame_markers_8000.c"
+      }
+    },
+    {
+      "name": "src/data/layout_frame_markers_4000",
+      "target_path": "build/delinks/src/data/layout_frame_markers_4000.o",
+      "base_path": "build/src/data/layout_frame_markers_4000.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/layout_frame_markers_4000.c"
+      }
+    },
+    {
+      "name": "src/data/message_digit_tile_rows",
+      "target_path": "build/delinks/src/data/message_digit_tile_rows.o",
+      "base_path": "build/src/data/message_digit_tile_rows.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/message_digit_tile_rows.c"
+      }
+    },
+    {
+      "name": "src/data/resource_copy_variants",
+      "target_path": "build/delinks/src/data/resource_copy_variants.o",
+      "base_path": "build/src/data/resource_copy_variants.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/resource_copy_variants.c"
+      }
+    },
+    {
+      "name": "src/data/entity_bit_masks",
+      "target_path": "build/delinks/src/data/entity_bit_masks.o",
+      "base_path": "build/src/data/entity_bit_masks.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/entity_bit_masks.c"
+      }
+    },
+    {
+      "name": "src/data/palette_resource_low_variants",
+      "target_path": "build/delinks/src/data/palette_resource_low_variants.o",
+      "base_path": "build/src/data/palette_resource_low_variants.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/palette_resource_low_variants.c"
+      }
+    },
+    {
+      "name": "src/data/palette_rgb555_mode0_tables",
+      "target_path": "build/delinks/src/data/palette_rgb555_mode0_tables.o",
+      "base_path": "build/src/data/palette_rgb555_mode0_tables.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/palette_rgb555_mode0_tables.c"
+      }
+    },
+    {
+      "name": "src/data/palette_rgb555_mode2_tables",
+      "target_path": "build/delinks/src/data/palette_rgb555_mode2_tables.o",
+      "base_path": "build/src/data/palette_rgb555_mode2_tables.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/palette_rgb555_mode2_tables.c"
+      }
+    },
+    {
+      "name": "src/data/ent26b_tick_countdown_reloads",
+      "target_path": "build/delinks/src/data/ent26b_tick_countdown_reloads.o",
+      "base_path": "build/src/data/ent26b_tick_countdown_reloads.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/ent26b_tick_countdown_reloads.c"
+      }
+    },
+    {
+      "name": "src/data/ent26b_roll_countdown_reloads",
+      "target_path": "build/delinks/src/data/ent26b_roll_countdown_reloads.o",
+      "base_path": "build/src/data/ent26b_roll_countdown_reloads.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/ent26b_roll_countdown_reloads.c"
+      }
+    },
+    {
+      "name": "src/data/actor_phase_y_steps",
+      "target_path": "build/delinks/src/data/actor_phase_y_steps.o",
+      "base_path": "build/src/data/actor_phase_y_steps.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_phase_y_steps.c"
+      }
+    },
+    {
+      "name": "src/data/actor_direction_hit_probes",
+      "target_path": "build/delinks/src/data/actor_direction_hit_probes.o",
+      "base_path": "build/src/data/actor_direction_hit_probes.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_direction_hit_probes.c"
+      }
+    },
+    {
+      "name": "src/data/actor_drop_spawn_selectors",
+      "target_path": "build/delinks/src/data/actor_drop_spawn_selectors.o",
+      "base_path": "build/src/data/actor_drop_spawn_selectors.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_drop_spawn_selectors.c"
+      }
+    },
+    {
+      "name": "src/data/node_restart_event_counts",
+      "target_path": "build/delinks/src/data/node_restart_event_counts.o",
+      "base_path": "build/src/data/node_restart_event_counts.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/node_restart_event_counts.c"
+      }
+    },
+    {
+      "name": "src/data/node_countdown_reload_ticks",
+      "target_path": "build/delinks/src/data/node_countdown_reload_ticks.o",
+      "base_path": "build/src/data/node_countdown_reload_ticks.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/node_countdown_reload_ticks.c"
+      }
+    },
+    {
+      "name": "src/data/actor_movement_retry_counts",
+      "target_path": "build/delinks/src/data/actor_movement_retry_counts.o",
+      "base_path": "build/src/data/actor_movement_retry_counts.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_movement_retry_counts.c"
+      }
+    },
+    {
+      "name": "src/data/actor_split_target_offsets",
+      "target_path": "build/delinks/src/data/actor_split_target_offsets.o",
+      "base_path": "build/src/data/actor_split_target_offsets.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_split_target_offsets.c"
+      }
+    },
+    {
+      "name": "src/data/actor_movement_duration_ticks",
+      "target_path": "build/delinks/src/data/actor_movement_duration_ticks.o",
+      "base_path": "build/src/data/actor_movement_duration_ticks.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_movement_duration_ticks.c"
+      }
+    },
+    {
+      "name": "src/data/actor_child_selector_permutations",
+      "target_path": "build/delinks/src/data/actor_child_selector_permutations.o",
+      "base_path": "build/src/data/actor_child_selector_permutations.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_child_selector_permutations.c"
+      }
+    },
+    {
+      "name": "src/data/actor_grid_cell_deltas",
+      "target_path": "build/delinks/src/data/actor_grid_cell_deltas.o",
+      "base_path": "build/src/data/actor_grid_cell_deltas.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_grid_cell_deltas.c"
+      }
+    },
+    {
+      "name": "src/data/actor_relative_slot_offsets",
+      "target_path": "build/delinks/src/data/actor_relative_slot_offsets.o",
+      "base_path": "build/src/data/actor_relative_slot_offsets.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_relative_slot_offsets.c"
+      }
+    },
+    {
+      "name": "src/data/ent_random_direction_offsets",
+      "target_path": "build/delinks/src/data/ent_random_direction_offsets.o",
+      "base_path": "build/src/data/ent_random_direction_offsets.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/ent_random_direction_offsets.c"
+      }
+    },
+    {
+      "name": "src/data/object_anchor_pointer_selector",
+      "target_path": "build/delinks/src/data/object_anchor_pointer_selector.o",
+      "base_path": "build/src/data/object_anchor_pointer_selector.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/object_anchor_pointer_selector.c"
+      }
+    },
+    {
+      "name": "src/data/packed_bit_run_masks",
+      "target_path": "build/delinks/src/data/packed_bit_run_masks.o",
+      "base_path": "build/src/data/packed_bit_run_masks.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/packed_bit_run_masks.c"
+      }
+    },
+    {
+      "name": "src/data/palette_copy_primary",
+      "target_path": "build/delinks/src/data/palette_copy_primary.o",
+      "base_path": "build/src/data/palette_copy_primary.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/palette_copy_primary.c"
+      }
+    },
+    {
+      "name": "src/data/resource_copy_single_lists",
+      "target_path": "build/delinks/src/data/resource_copy_single_lists.o",
+      "base_path": "build/src/data/resource_copy_single_lists.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/resource_copy_single_lists.c"
+      }
+    },
+    {
+      "name": "src/data/palette_copy_single",
+      "target_path": "build/delinks/src/data/palette_copy_single.o",
+      "base_path": "build/src/data/palette_copy_single.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/palette_copy_single.c"
+      }
+    },
+    {
+      "name": "src/data/resource_copy_obj_single_lists",
+      "target_path": "build/delinks/src/data/resource_copy_obj_single_lists.o",
+      "base_path": "build/src/data/resource_copy_obj_single_lists.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/resource_copy_obj_single_lists.c"
+      }
+    },
+    {
+      "name": "src/data/palette_copy_objects",
+      "target_path": "build/delinks/src/data/palette_copy_objects.o",
+      "base_path": "build/src/data/palette_copy_objects.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/palette_copy_objects.c"
+      }
+    },
+    {
+      "name": "src/data/resource_copy_pair_lists",
+      "target_path": "build/delinks/src/data/resource_copy_pair_lists.o",
+      "base_path": "build/src/data/resource_copy_pair_lists.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/resource_copy_pair_lists.c"
+      }
+    },
+    {
+      "name": "src/data/palette_copy_pair",
+      "target_path": "build/delinks/src/data/palette_copy_pair.o",
+      "base_path": "build/src/data/palette_copy_pair.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/palette_copy_pair.c"
+      }
+    },
+    {
+      "name": "src/data/main_vram_resource_copy_lists",
+      "target_path": "build/delinks/src/data/main_vram_resource_copy_lists.o",
+      "base_path": "build/src/data/main_vram_resource_copy_lists.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/main_vram_resource_copy_lists.c"
+      }
+    },
+    {
+      "name": "src/data/actor_sine_q8",
+      "target_path": "build/delinks/src/data/actor_sine_q8.o",
+      "base_path": "build/src/data/actor_sine_q8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_sine_q8.c"
+      }
+    },
+    {
+      "name": "src/data/actor_cell_coordinate_offsets",
+      "target_path": "build/delinks/src/data/actor_cell_coordinate_offsets.o",
+      "base_path": "build/src/data/actor_cell_coordinate_offsets.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_cell_coordinate_offsets.c"
+      }
+    },
+    {
+      "name": "src/data/actor_spawn_coordinate_pairs",
+      "target_path": "build/delinks/src/data/actor_spawn_coordinate_pairs.o",
+      "base_path": "build/src/data/actor_spawn_coordinate_pairs.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_spawn_coordinate_pairs.c"
+      }
+    },
+    {
+      "name": "src/data/actor_speed_directions",
+      "target_path": "build/delinks/src/data/actor_speed_directions.o",
+      "base_path": "build/src/data/actor_speed_directions.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/actor_speed_directions.c"
+      }
+    },
+    {
+      "name": "src/data/kind84_tile_patches",
+      "target_path": "build/delinks/src/data/kind84_tile_patches.o",
+      "base_path": "build/src/data/kind84_tile_patches.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/kind84_tile_patches.c"
+      }
+    },
+    {
+      "name": "src/data/object_vram_resource_variants",
+      "target_path": "build/delinks/src/data/object_vram_resource_variants.o",
+      "base_path": "build/src/data/object_vram_resource_variants.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/object_vram_resource_variants.c"
+      }
+    },
+    {
+      "name": "src/data/object_vram_resource_size_lists",
+      "target_path": "build/delinks/src/data/object_vram_resource_size_lists.o",
+      "base_path": "build/src/data/object_vram_resource_size_lists.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/object_vram_resource_size_lists.c"
+      }
+    },
+    {
+      "name": "src/data/language_columns",
+      "target_path": "build/delinks/src/data/language_columns.o",
+      "base_path": "build/src/data/language_columns.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/language_columns.c"
+      }
+    },
+    {
+      "name": "src/data/fullwidth_chars",
+      "target_path": "build/delinks/src/data/fullwidth_chars.o",
+      "base_path": "build/src/data/fullwidth_chars.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/fullwidth_chars.c"
+      }
+    },
+    {
+      "name": "src/data/screen45_bg_text_display_records",
+      "target_path": "build/delinks/src/data/screen45_bg_text_display_records.o",
+      "base_path": "build/src/data/screen45_bg_text_display_records.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/screen45_bg_text_display_records.c"
+      }
+    },
+    {
+      "name": "src/data/game_over_words",
+      "target_path": "build/delinks/src/data/game_over_words.o",
+      "base_path": "build/src/data/game_over_words.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/game_over_words.c"
+      }
+    },
+    {
+      "name": "src/data/game_over_glyph_oam",
+      "target_path": "build/delinks/src/data/game_over_glyph_oam.o",
+      "base_path": "build/src/data/game_over_glyph_oam.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/game_over_glyph_oam.c"
+      }
+    },
+    {
+      "name": "src/data/game_over_letter_x",
+      "target_path": "build/delinks/src/data/game_over_letter_x.o",
+      "base_path": "build/src/data/game_over_letter_x.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/game_over_letter_x.c"
+      }
+    },
+    {
+      "name": "src/data/message_opcode_operand_kinds",
+      "target_path": "build/delinks/src/data/message_opcode_operand_kinds.o",
+      "base_path": "build/src/data/message_opcode_operand_kinds.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/message_opcode_operand_kinds.c"
+      }
+    },
+    {
+      "name": "src/data/bg_screen_entry_formats",
+      "target_path": "build/delinks/src/data/bg_screen_entry_formats.o",
+      "base_path": "build/src/data/bg_screen_entry_formats.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bg_screen_entry_formats.c"
+      }
+    },
+    {
+      "name": "src/data/slot_page_draw_configuration",
+      "target_path": "build/delinks/src/data/slot_page_draw_configuration.o",
+      "base_path": "build/src/data/slot_page_draw_configuration.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/slot_page_draw_configuration.c"
+      }
+    },
+    {
+      "name": "src/data/node_b38_animation_sequence_ids",
+      "target_path": "build/delinks/src/data/node_b38_animation_sequence_ids.o",
+      "base_path": "build/src/data/node_b38_animation_sequence_ids.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/node_b38_animation_sequence_ids.c"
+      }
+    },
+    {
+      "name": "src/data/exp_heap_allocator_callbacks",
+      "target_path": "build/delinks/src/data/exp_heap_allocator_callbacks.o",
+      "base_path": "build/src/data/exp_heap_allocator_callbacks.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/exp_heap_allocator_callbacks.c"
+      }
+    },
+    {
+      "name": "src/data/font_decoders",
+      "target_path": "build/delinks/src/data/font_decoders.o",
+      "base_path": "build/src/data/font_decoders.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/font_decoders.cpp"
+      }
+    },
+    {
+      "name": "src/data/screen3_animation_positions",
+      "target_path": "build/delinks/src/data/screen3_animation_positions.o",
+      "base_path": "build/src/data/screen3_animation_positions.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/screen3_animation_positions.c"
+      }
+    },
+    {
+      "name": "src/data/manual_prompt_y_offsets",
+      "target_path": "build/delinks/src/data/manual_prompt_y_offsets.o",
+      "base_path": "build/src/data/manual_prompt_y_offsets.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/manual_prompt_y_offsets.c"
+      }
+    },
+    {
+      "name": "src/data/static_constructor_list",
+      "target_path": "build/delinks/src/data/static_constructor_list.o",
+      "base_path": "build/src/data/static_constructor_list.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/static_constructor_list.c"
+      }
+    },
+    {
+      "name": "src/libc/a_crt",
+      "target_path": "build/delinks/src/libc/a_crt.o",
+      "base_path": "build/src/libc/a_crt.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/a_crt.c"
+      },
+      "symbol_mappings": {
+        "_ZdlPv": "__dl__FPv"
+      }
+    },
+    {
+      "name": "src/libc/a_newline",
+      "target_path": "build/delinks/src/libc/a_newline.o",
+      "base_path": "build/src/libc/a_newline.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/a_newline.c"
+      }
+    },
+    {
+      "name": "src/libc/a_stdio",
+      "target_path": "build/delinks/src/libc/a_stdio.o",
+      "base_path": "build/src/libc/a_stdio.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/a_stdio.c"
+      }
+    },
+    {
+      "name": "src/libc/a_float",
+      "target_path": "build/delinks/src/libc/a_float.o",
+      "base_path": "build/src/libc/a_float.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/a_float.c"
+      }
+    },
+    {
+      "name": "src/libc/a_wcs",
+      "target_path": "build/delinks/src/libc/a_wcs.o",
+      "base_path": "build/src/libc/a_wcs.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/a_wcs.c"
+      }
+    },
+    {
+      "name": "src/libc/a_mem",
+      "target_path": "build/delinks/src/libc/a_mem.o",
+      "base_path": "build/src/libc/a_mem.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/a_mem.c"
+      }
+    },
+    {
+      "name": "src/libc/b_printf",
+      "target_path": "build/delinks/src/libc/b_printf.o",
+      "base_path": "build/src/libc/b_printf.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/b_printf.c"
+      }
+    },
+    {
+      "name": "src/libc/printf_pub",
+      "target_path": "build/delinks/src/libc/printf_pub.o",
+      "base_path": "build/src/libc/printf_pub.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/printf_pub.c"
+      }
+    },
+    {
+      "name": "src/libc/raise",
+      "target_path": "build/delinks/src/libc/raise.o",
+      "base_path": "build/src/libc/raise.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/raise.c"
+      }
+    },
+    {
+      "name": "src/libc/libc_string",
+      "target_path": "build/delinks/src/libc/libc_string.o",
+      "base_path": "build/src/libc/libc_string.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/libc_string.c"
+      }
+    },
+    {
+      "name": "src/libc/wchar_io",
+      "target_path": "build/delinks/src/libc/wchar_io.o",
+      "base_path": "build/src/libc/wchar_io.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/wchar_io.c"
+      }
+    },
+    {
+      "name": "src/libc/d_wprintf",
+      "target_path": "build/delinks/src/libc/d_wprintf.o",
+      "base_path": "build/src/libc/d_wprintf.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/d_wprintf.c"
+      },
+      "symbol_mappings": {
+        "__wStringWrite": "__wide_put"
+      }
+    },
+    {
+      "name": "src/libc/wstring",
+      "target_path": "build/delinks/src/libc/wstring.o",
+      "base_path": "build/src/libc/wstring.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/wstring.c"
+      }
+    },
+    {
+      "name": "src/libc/e_num2dec",
+      "target_path": "build/delinks/src/libc/e_num2dec.o",
+      "base_path": "build/src/libc/e_num2dec.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/e_num2dec.c"
+      }
+    },
+    {
+      "name": "src/carve/g_0200aeac",
+      "target_path": "build/delinks/src/carve/g_0200aeac.o",
+      "base_path": "build/src/carve/g_0200aeac.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0200aeac.cpp"
+      }
+    },
+    {
+      "name": "src/libc/f_crtstub",
+      "target_path": "build/delinks/src/libc/f_crtstub.o",
+      "base_path": "build/src/libc/f_crtstub.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/f_crtstub.c"
+      }
+    },
+    {
+      "name": "src/carve/g_0200b1c8",
+      "target_path": "build/delinks/src/carve/g_0200b1c8.o",
+      "base_path": "build/src/carve/g_0200b1c8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0200b1c8.cpp"
+      }
+    },
+    {
+      "name": "src/libc/f_cxxrt",
+      "target_path": "build/delinks/src/libc/f_cxxrt.o",
+      "base_path": "build/src/libc/f_cxxrt.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/libc/f_cxxrt.c"
+      }
+    },
+    {
+      "name": "src/carve/g_0200c574",
+      "target_path": "build/delinks/src/carve/g_0200c574.o",
+      "base_path": "build/src/carve/g_0200c574.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0200c574.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0200cafc",
+      "target_path": "build/delinks/src/carve/g_0200cafc.o",
+      "base_path": "build/src/carve/g_0200cafc.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0200cafc.cpp"
+      },
+      "symbol_mappings": {
+        "func_0200cafc": "_dadd",
+        "func_0200ce2c": "_dsub",
+        "_dmul": "_Z5_dmulv",
+        "func_0200d544": "_dls",
+        "func_0200d5e0": "_deq",
+        "func_0200d66c": "_dneq",
+        "func_0200d6f8": "_Z6_ffltuj",
+        "func_0200d740": "_Z7_ll_modyy",
+        "func_0200d900": "_Z8_ll_udivyy",
+        "a5_alloc": "_Z10_s32_div_fii",
+        "func_0200db54": "_Z10_u32_div_fjj",
+        "func_0200dd38": "_Z6_ffixuj",
+        "func_0200dd78": "_Z11_ll_ufrom_djj"
+      }
+    },
+    {
+      "name": "src/carve/g_0200de04",
+      "target_path": "build/delinks/src/carve/g_0200de04.o",
+      "base_path": "build/src/carve/g_0200de04.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0200de04.cpp"
+      },
+      "symbol_mappings": {
+        "func_0200de04": "_Z8_fp_initv",
+        "func_0200de08": "_Z30TWL_guarded_stub_3arg_0200de08jjj",
+        "func_0200de28": "_Z30TWL_guarded_stub_4arg_0200de28jjjj",
+        "func_0200de4c": "_Z30TWL_guarded_stub_1arg_0200de4cj",
+        "func_0200de64": "_Z30TWL_guarded_stub_3arg_0200de64jjj",
+        "func_0200de84": "_Z30TWL_guarded_stub_2arg_0200de84jj",
+        "func_0200dea0": "_Z30TWL_guarded_stub_3arg_0200dea0jjj",
+        "func_0200dec0": "_Z30TWL_guarded_stub_2arg_0200dec0jj"
+      }
+    },
+    {
+      "name": "src/carve/g_0200dedc",
+      "target_path": "build/delinks/src/carve/g_0200dedc.o",
+      "base_path": "build/src/carve/g_0200dedc.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0200dedc.cpp"
+      },
+      "symbol_mappings": {
+        "func_0200dedc": "_Z33RTCi_ReadRawDataCallback_0200dedcPv",
+        "func_0200df54": "Tiny_1C_0200df54",
+        "func_0200df70": "Tail_fn_0201e498",
+        "func_0200df7c": "_Z20RTC_PxiInit_0200df7cv",
+        "func_0200e000": "Calls_fn_020184b8",
+        "func_0200e038": "Calls_fn_0200e220",
+        "func_0200e060": "Calls_fn_02019768",
+        "func_0200e080": "_Z27FATFSi_RegisterThreadBufferP9FSiThreadPvS1_",
+        "func_0200e0c8": "_Z25FATFSi_AllocCommandBufferP9FSiThread",
+        "func_0200e1a4": "Calls_fn_0200e0c8",
+        "func_0200e1ec": "_Z24FATFSi_FreeCommandBufferP9FSiThread",
+        "func_0200e214": "Tail_fn_0200e000",
+        "func_0200e220": "_Z22FATFSi_ResponseHandlerP9FSiThread",
+        "func_0200e32c": "_Z22FATFSi_WaitCommandDoneP9FSiThread",
+        "func_0200e3e0": "Calls_fn_0200df70",
+        "func_0200e42c": "_Z29FATFSi_SetThreadCommandBufferP9FSiThreadi",
+        "func_0200e4b4": "Calls_fn_0201d804",
+        "func_0200e4d4": "Tiny_4C_0200e4d4",
+        "func_0200e520": "_Z26FATFSi_CopyUtf16TerminatedPtPKti",
+        "func_0200e568": "Tiny_10_0200e568",
+        "func_0200e578": "_Z10FATFS_Initv",
+        "func_0200e5f8": "Tiny_10_0200e5f8",
+        "func_0200e608": "_Z17FATFS_Cmd19_NoArgv",
+        "func_0200e644": "_Z17FATFS_Cmd1A_NoArgv",
+        "func_0200e680": "_Z16FATFS_Cmd0F_Arg1j",
+        "func_0200e6c4": "Call_fn_0200e0c8_0200e6c4",
+        "func_0200e718": "Call_fn_0200e0c8_0200e718",
+        "func_0200e76c": "_Z17FATFS_Cmd1D_3Argsjjj",
+        "func_0200e7c0": "_Z14FATFS_SeekFilejjj",
+        "func_0200e818": "_Z16FATFS_Cmd13_Arg1j",
+        "func_0200e85c": "_Z20FATFS_Cmd14_Arg1_Retj",
+        "func_0200e8a4": "_Z17FATFS_Cmd15_2Argsjj",
+        "func_0200e8f0": "_Z16FATFS_Cmd17_Arg1j",
+        "func_0200e934": "_Z24FATFS_Cmd1E_NameWithSeedPKh",
+        "func_0200e9c0": "_Z22FATFS_GetDriveResourcePKtP15FsDriveResource",
+        "func_0200ea3c": "_Z23FATFS_Cmd06_PathGetInfoPKtP10FsFileInfo",
+        "func_0200eab4": "_Z23FATFS_Cmd07_PathSetInfoPKtPK10FsFileInfo",
+        "func_0200eb28": "_Z20FATFS_Cmd08_OpenFilePKtjPKh",
+        "func_0200eb9c": "_Z16FATFS_Cmd09_PathPKt",
+        "func_0200ebf4": "_Z20FATFS_Cmd0A_TwoPathsPKtS0_",
+        "func_0200ec60": "_Z23FATFS_Cmd0B_PathAndModePKtPKh",
+        "func_0200eccc": "_Z16FATFS_Cmd0C_PathPKt",
+        "func_0200ed24": "_Z20FATFS_Cmd0D_TwoPathsPKtS0_",
+        "func_0200ed94": "Call_fn_0200e0c8_0200ed94",
+        "func_0200edfc": "Call_fn_0200e0c8_0200edfc"
+      }
+    },
+    {
+      "name": "src/carve/g_0200ee64",
+      "target_path": "build/delinks/src/carve/g_0200ee64.o",
+      "base_path": "build/src/carve/g_0200ee64.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0200ee64.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0201005c",
+      "target_path": "build/delinks/src/carve/g_0201005c.o",
+      "base_path": "build/src/carve/g_0201005c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0201005c.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0201202c",
+      "target_path": "build/delinks/src/carve/g_0201202c.o",
+      "base_path": "build/src/carve/g_0201202c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0201202c.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0201612c",
+      "target_path": "build/delinks/src/carve/g_0201612c.o",
+      "base_path": "build/src/carve/g_0201612c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0201612c.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02016440",
+      "target_path": "build/delinks/src/carve/g_02016440.o",
+      "base_path": "build/src/carve/g_02016440.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02016440.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02018090",
+      "target_path": "build/delinks/src/carve/g_02018090.o",
+      "base_path": "build/src/carve/g_02018090.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02018090.cpp"
+      },
+      "symbol_mappings": {
+        "_Z13func_02018768v": "_Z17OS_GetInitArenaHii"
+      }
+    },
+    {
+      "name": "src/carve/g_02018fac",
+      "target_path": "build/delinks/src/carve/g_02018fac.o",
+      "base_path": "build/src/carve/g_02018fac.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02018fac.cpp"
+      },
+      "symbol_mappings": {
+        "_Z13func_020199bcv": "func_020199bc"
+      }
+    },
+    {
+      "name": "src/carve/g_0201a948",
+      "target_path": "build/delinks/src/carve/g_0201a948.o",
+      "base_path": "build/src/carve/g_0201a948.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0201a948.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0201c480",
+      "target_path": "build/delinks/src/carve/g_0201c480.o",
+      "base_path": "build/src/carve/g_0201c480.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0201c480.cpp"
+      },
+      "symbol_mappings": {
+        "_Z13R1e_BlitSetupP7R1eBlitjjjj": "_Z13R1e_BlitSetupP7R1eBlittttttttt",
+        "_Z13func_0201c67cv": "_Z13func_0201c67cP8R1TPDataPKS_",
+        "_Z13func_0201c958v": "_Z13func_0201c958jji",
+        "_Z14R1b_DispCntSetjjjj": "_Z14R1b_DispCntSetjjjjj",
+        "_Z14Os_RequestSloti": "_Z14Os_RequestSlotiii",
+        "_Z10R1g_SelectiiPv": "_Z10R1g_SelectiiPvS_",
+        "_Z13func_0201cde0v": "_Z13func_0201cde0ii",
+        "_Z13func_0201d038v": "_Z13func_0201d038jjj",
+        "_Z10Cache_Syncv": "_Z10Cache_Synciiii",
+        "_Z13func_0201d5f8v": "_Z13func_0201d5f8PvS_"
+      }
+    },
+    {
+      "name": "src/carve/g_0201d804",
+      "target_path": "build/delinks/src/carve/g_0201d804.o",
+      "base_path": "build/src/carve/g_0201d804.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0201d804.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0201e4c4",
+      "target_path": "build/delinks/src/carve/g_0201e4c4.o",
+      "base_path": "build/src/carve/g_0201e4c4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0201e4c4.cpp"
+      },
+      "symbol_mappings": {
+        "_Z15R1e_SubmitFramejjjj": "_Z15R1e_SubmitFramejjtjtPKv"
+      }
+    },
+    {
+      "name": "src/carve/g_02020fbc",
+      "target_path": "build/delinks/src/carve/g_02020fbc.o",
+      "base_path": "build/src/carve/g_02020fbc.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02020fbc.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona20",
+      "target_path": "build/delinks/src/regions/regiona20.o",
+      "base_path": "build/src/regions/regiona20.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona20.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02023cc0",
+      "target_path": "build/delinks/src/carve/g_02023cc0.o",
+      "base_path": "build/src/carve/g_02023cc0.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02023cc0.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s1_ai",
+      "target_path": "build/delinks/src/regions/s1_ai.o",
+      "base_path": "build/src/regions/s1_ai.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s1_ai.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020250c4",
+      "target_path": "build/delinks/src/carve/g_020250c4.o",
+      "base_path": "build/src/carve/g_020250c4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020250c4.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s1_spawn",
+      "target_path": "build/delinks/src/regions/s1_spawn.o",
+      "base_path": "build/src/regions/s1_spawn.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s1_spawn.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02025470",
+      "target_path": "build/delinks/src/carve/g_02025470.o",
+      "base_path": "build/src/carve/g_02025470.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02025470.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona23",
+      "target_path": "build/delinks/src/regions/regiona23.o",
+      "base_path": "build/src/regions/regiona23.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona23.cpp"
+      },
+      "symbol_mappings": {
+        "Stub_02027778": "func_02027778"
+      }
+    },
+    {
+      "name": "src/carve/g_0202809c",
+      "target_path": "build/delinks/src/carve/g_0202809c.o",
+      "base_path": "build/src/carve/g_0202809c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0202809c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s1_drv",
+      "target_path": "build/delinks/src/regions/s1_drv.o",
+      "base_path": "build/src/regions/s1_drv.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s1_drv.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02029dd8",
+      "target_path": "build/delinks/src/carve/g_02029dd8.o",
+      "base_path": "build/src/carve/g_02029dd8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02029dd8.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona26_a",
+      "target_path": "build/delinks/src/regions/regiona26_a.o",
+      "base_path": "build/src/regions/regiona26_a.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona26_a.cpp"
+      },
+      "symbol_mappings": {
+        "func_0202a190": "_Z14Mode_InputPollv",
+        "func_0202a2a0": "_Z14Blink_Countersv"
+      }
+    },
+    {
+      "name": "src/carve/g_0202a39c",
+      "target_path": "build/delinks/src/carve/g_0202a39c.o",
+      "base_path": "build/src/carve/g_0202a39c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0202a39c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona26",
+      "target_path": "build/delinks/src/regions/regiona26.o",
+      "base_path": "build/src/regions/regiona26.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona26.cpp"
+      },
+      "symbol_mappings": {
+        "func_0202a60c": "_Z15Mode_EnterResetv"
+      }
+    },
+    {
+      "name": "src/carve/g_0202a700",
+      "target_path": "build/delinks/src/carve/g_0202a700.o",
+      "base_path": "build/src/carve/g_0202a700.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0202a700.cpp"
+      }
+    },
+    {
+      "name": "src/state/m_MainMode",
+      "target_path": "build/delinks/src/state/m_MainMode.o",
+      "base_path": "build/src/state/m_MainMode.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/m_MainMode.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0202a8bc",
+      "target_path": "build/delinks/src/carve/g_0202a8bc.o",
+      "base_path": "build/src/carve/g_0202a8bc.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0202a8bc.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona26_b",
+      "target_path": "build/delinks/src/regions/regiona26_b.o",
+      "base_path": "build/src/regions/regiona26_b.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona26_b.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0202bdb0",
+      "target_path": "build/delinks/src/carve/g_0202bdb0.o",
+      "base_path": "build/src/carve/g_0202bdb0.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0202bdb0.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona21",
+      "target_path": "build/delinks/src/regions/regiona21.o",
+      "base_path": "build/src/regions/regiona21.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona21.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0202dad8",
+      "target_path": "build/delinks/src/carve/g_0202dad8.o",
+      "base_path": "build/src/carve/g_0202dad8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0202dad8.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona26_c",
+      "target_path": "build/delinks/src/regions/regiona26_c.o",
+      "base_path": "build/src/regions/regiona26_c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona26_c.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0202e16c",
+      "target_path": "build/delinks/src/carve/g_0202e16c.o",
+      "base_path": "build/src/carve/g_0202e16c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0202e16c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona26_d",
+      "target_path": "build/delinks/src/regions/regiona26_d.o",
+      "base_path": "build/src/regions/regiona26_d.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona26_d.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0202e904",
+      "target_path": "build/delinks/src/carve/g_0202e904.o",
+      "base_path": "build/src/carve/g_0202e904.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0202e904.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona26_e",
+      "target_path": "build/delinks/src/regions/regiona26_e.o",
+      "base_path": "build/src/regions/regiona26_e.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona26_e.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0202f098",
+      "target_path": "build/delinks/src/carve/g_0202f098.o",
+      "base_path": "build/src/carve/g_0202f098.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0202f098.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona26_h",
+      "target_path": "build/delinks/src/regions/regiona26_h.o",
+      "base_path": "build/src/regions/regiona26_h.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona26_h.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona26_f",
+      "target_path": "build/delinks/src/regions/regiona26_f.o",
+      "base_path": "build/src/regions/regiona26_f.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona26_f.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0202fd78",
+      "target_path": "build/delinks/src/carve/g_0202fd78.o",
+      "base_path": "build/src/carve/g_0202fd78.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0202fd78.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona26_g",
+      "target_path": "build/delinks/src/regions/regiona26_g.o",
+      "base_path": "build/src/regions/regiona26_g.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona26_g.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020309c0",
+      "target_path": "build/delinks/src/carve/g_020309c0.o",
+      "base_path": "build/src/carve/g_020309c0.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020309c0.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a12_actor",
+      "target_path": "build/delinks/src/regions/a12_actor.o",
+      "base_path": "build/src/regions/a12_actor.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a12_actor.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02032f90",
+      "target_path": "build/delinks/src/carve/g_02032f90.o",
+      "base_path": "build/src/carve/g_02032f90.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02032f90.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a13_actor",
+      "target_path": "build/delinks/src/regions/a13_actor.o",
+      "base_path": "build/src/regions/a13_actor.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a13_actor.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a13_p1",
+      "target_path": "build/delinks/src/regions/a13_p1.o",
+      "base_path": "build/src/regions/a13_p1.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a13_p1.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0203432c",
+      "target_path": "build/delinks/src/carve/g_0203432c.o",
+      "base_path": "build/src/carve/g_0203432c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0203432c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a13_p4",
+      "target_path": "build/delinks/src/regions/a13_p4.o",
+      "base_path": "build/src/regions/a13_p4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a13_p4.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a13_p5",
+      "target_path": "build/delinks/src/regions/a13_p5.o",
+      "base_path": "build/src/regions/a13_p5.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a13_p5.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02037094",
+      "target_path": "build/delinks/src/carve/g_02037094.o",
+      "base_path": "build/src/carve/g_02037094.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02037094.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a13_p6",
+      "target_path": "build/delinks/src/regions/a13_p6.o",
+      "base_path": "build/src/regions/a13_p6.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a13_p6.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020375c8",
+      "target_path": "build/delinks/src/carve/g_020375c8.o",
+      "base_path": "build/src/carve/g_020375c8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020375c8.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a13_p7",
+      "target_path": "build/delinks/src/regions/a13_p7.o",
+      "base_path": "build/src/regions/a13_p7.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a13_p7.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s4_g1",
+      "target_path": "build/delinks/src/regions/s4_g1.o",
+      "base_path": "build/src/regions/s4_g1.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s4_g1.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02039278",
+      "target_path": "build/delinks/src/carve/g_02039278.o",
+      "base_path": "build/src/carve/g_02039278.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02039278.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s4_a",
+      "target_path": "build/delinks/src/regions/s4_a.o",
+      "base_path": "build/src/regions/s4_a.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s4_a.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020395cc",
+      "target_path": "build/delinks/src/carve/g_020395cc.o",
+      "base_path": "build/src/carve/g_020395cc.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020395cc.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s4_g2",
+      "target_path": "build/delinks/src/regions/s4_g2.o",
+      "base_path": "build/src/regions/s4_g2.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s4_g2.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0203a21c",
+      "target_path": "build/delinks/src/carve/g_0203a21c.o",
+      "base_path": "build/src/carve/g_0203a21c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0203a21c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s4_g3",
+      "target_path": "build/delinks/src/regions/s4_g3.o",
+      "base_path": "build/src/regions/s4_g3.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s4_g3.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s4_g4",
+      "target_path": "build/delinks/src/regions/s4_g4.o",
+      "base_path": "build/src/regions/s4_g4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s4_g4.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s4_g5",
+      "target_path": "build/delinks/src/regions/s4_g5.o",
+      "base_path": "build/src/regions/s4_g5.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s4_g5.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s05_a",
+      "target_path": "build/delinks/src/regions/s05_a.o",
+      "base_path": "build/src/regions/s05_a.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s05_a.cpp"
+      },
+      "symbol_mappings": {
+        "func_0203ed84": "_Z12Obj_clearRunP3Obj",
+        "func_0203ee28": "_Z11Obj_hasRoomP3Obj"
+      }
+    },
+    {
+      "name": "src/regions/gap_0203eed4",
+      "target_path": "build/delinks/src/regions/gap_0203eed4.o",
+      "base_path": "build/src/regions/gap_0203eed4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/gap_0203eed4.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s05_b1",
+      "target_path": "build/delinks/src/regions/s05_b1.o",
+      "base_path": "build/src/regions/s05_b1.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s05_b1.cpp"
+      },
+      "symbol_mappings": {
+        "func_0203f614": "_Z11Obj_dirPickP3Obj",
+        "func_02040254": "_Z12Obj_animStepP3Objj",
+        "func_02040368": "_Z11Obj_alignedP3Obj"
+      }
+    },
+    {
+      "name": "src/regions/gap_02040d00",
+      "target_path": "build/delinks/src/regions/gap_02040d00.o",
+      "base_path": "build/src/regions/gap_02040d00.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/gap_02040d00.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s05_b2",
+      "target_path": "build/delinks/src/regions/s05_b2.o",
+      "base_path": "build/src/regions/s05_b2.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s05_b2.cpp"
+      }
+    },
+    {
+      "name": "src/regions/gap_02041344",
+      "target_path": "build/delinks/src/regions/gap_02041344.o",
+      "base_path": "build/src/regions/gap_02041344.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/gap_02041344.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a14_ent",
+      "target_path": "build/delinks/src/regions/a14_ent.o",
+      "base_path": "build/src/regions/a14_ent.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a14_ent.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s05_b3",
+      "target_path": "build/delinks/src/regions/s05_b3.o",
+      "base_path": "build/src/regions/s05_b3.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s05_b3.cpp"
+      }
+    },
+    {
+      "name": "src/regions/gap_0204370c",
+      "target_path": "build/delinks/src/regions/gap_0204370c.o",
+      "base_path": "build/src/regions/gap_0204370c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/gap_0204370c.cpp"
+      },
+      "symbol_mappings": {
+        "func_0204370c": "_Z16Tail_fn_02044324v",
+        "func_02043728": "_Z11Dispatch_12v",
+        "func_02043760": "_Z10Spawn_pickv",
+        "func_020438b4": "_Z9Spawn_tryv",
+        "func_020439f4": "_Z11Spawn_shapev"
+      }
+    },
+    {
+      "name": "src/regions/s05_b4",
+      "target_path": "build/delinks/src/regions/s05_b4.o",
+      "base_path": "build/src/regions/s05_b4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s05_b4.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s05_b5",
+      "target_path": "build/delinks/src/regions/s05_b5.o",
+      "base_path": "build/src/regions/s05_b5.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s05_b5.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02045b74",
+      "target_path": "build/delinks/src/carve/g_02045b74.o",
+      "base_path": "build/src/carve/g_02045b74.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02045b74.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s6_mode2",
+      "target_path": "build/delinks/src/regions/s6_mode2.o",
+      "base_path": "build/src/regions/s6_mode2.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s6_mode2.cpp"
+      }
+    },
+    {
+      "name": "src/state/m_Mode2InGame",
+      "target_path": "build/delinks/src/state/m_Mode2InGame.o",
+      "base_path": "build/src/state/m_Mode2InGame.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/m_Mode2InGame.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s6_mode2_tail",
+      "target_path": "build/delinks/src/regions/s6_mode2_tail.o",
+      "base_path": "build/src/regions/s6_mode2_tail.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s6_mode2_tail.cpp"
+      }
+    },
+    {
+      "name": "src/data/resource_copy_staging_list",
+      "target_path": "build/delinks/src/data/resource_copy_staging_list.o",
+      "base_path": "build/src/data/resource_copy_staging_list.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/resource_copy_staging_list.c"
+      }
+    },
+    {
+      "name": "src/data/resource_copy_list_heads",
+      "target_path": "build/delinks/src/data/resource_copy_list_heads.o",
+      "base_path": "build/src/data/resource_copy_list_heads.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/resource_copy_list_heads.c"
+      }
+    },
+    {
+      "name": "src/data/resource_copy_icon_page_list",
+      "target_path": "build/delinks/src/data/resource_copy_icon_page_list.o",
+      "base_path": "build/src/data/resource_copy_icon_page_list.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/resource_copy_icon_page_list.c"
+      }
+    },
+    {
+      "name": "src/regions/s6_ent1",
+      "target_path": "build/delinks/src/regions/s6_ent1.o",
+      "base_path": "build/src/regions/s6_ent1.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s6_ent1.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0204a61c",
+      "target_path": "build/delinks/src/carve/g_0204a61c.o",
+      "base_path": "build/src/carve/g_0204a61c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0204a61c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s6_ent2",
+      "target_path": "build/delinks/src/regions/s6_ent2.o",
+      "base_path": "build/src/regions/s6_ent2.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s6_ent2.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s6_ent3",
+      "target_path": "build/delinks/src/regions/s6_ent3.o",
+      "base_path": "build/src/regions/s6_ent3.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s6_ent3.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s6_ent3_tail",
+      "target_path": "build/delinks/src/regions/s6_ent3_tail.o",
+      "base_path": "build/src/regions/s6_ent3_tail.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s6_ent3_tail.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona17",
+      "target_path": "build/delinks/src/regions/regiona17.o",
+      "base_path": "build/src/regions/regiona17.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona17.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a16b",
+      "target_path": "build/delinks/src/regions/a16b.o",
+      "base_path": "build/src/regions/a16b.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a16b.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona7b",
+      "target_path": "build/delinks/src/regions/regiona7b.o",
+      "base_path": "build/src/regions/regiona7b.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona7b.cpp"
+      }
+    },
+    {
+      "name": "src/regions/w5_f3_tail",
+      "target_path": "build/delinks/src/regions/w5_f3_tail.o",
+      "base_path": "build/src/regions/w5_f3_tail.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/w5_f3_tail.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona7",
+      "target_path": "build/delinks/src/regions/regiona7.o",
+      "base_path": "build/src/regions/regiona7.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona7.cpp"
+      },
+      "symbol_mappings": {
+        "Scroll_SetTarget": "_Z15SetScrollTargetP3CamPK6Point2i",
+        "Scroll_Update": "_Z12ScrollUpdateP3Cam",
+        "Scroll_FindNearest": "_Z15FindNearestNodeP3Camii",
+        "Sprite_ResetAnimState": "_Z13ResetIfNoAnimP3Cam",
+        "Palette_Blend": "_Z11PaletteFadeii",
+        "Display_ApplyMode": "_Z12SetupDisplayP3Cam",
+        "Palette_InitFromGameContext": "_Z14InitVideoStatev",
+        "Display_RestoreCP15": "_Z11RestoreRegsv",
+        "Anim_AllFinished": "_Z11AnyAnimDonev",
+        "Anim_FreeFinished": "_Z11MarkPendingv",
+        "Video_InitAll": "_Z7InitAllv",
+        "Video_FrameStart": "_Z13VBlankHandlerv",
+        "Video_ApplyPaletteFrame": "_Z13DisplaySetup2v",
+        "Video_StartTransition": "_Z15StartTransitionv",
+        "Video_VCountDispatch": "_Z14VCountDispatchv",
+        "StateMachine_A": "_Z13StateMachineAv",
+        "StateMachine_B": "_Z13StateMachineBv",
+        "StateMachine_ResetPhase": "_Z10ResetStatev",
+        "StateMachine_C": "_Z13StateMachineCv",
+        "StateMachine_D": "_Z13StateMachineDv",
+        "StateMachine_Advance": "_Z8SubStateii",
+        "StateMachine_E": "_Z13StateMachineEv",
+        "Sprite_InitScrollTargets": "_Z11InitSpritesv",
+        "StateMachine_F": "_Z13StateMachineFv",
+        "Sprite_SetScrollTarget": "_Z9SpriteSetiii",
+        "Sprite_SetMode": "_Z10SpriteSet2ii",
+        "Scroll_EaseStep": "_Z10ScrollStepv",
+        "Video_ScanlineDispatch2": "_Z15VCountDispatch2v",
+        "Video_InitVRAM": "_Z12InitSprites2v",
+        "StateMachine_NextPhase": "_Z9NextStatev",
+        "Wireless_UpdateFlags": "_Z11UpdateFlagsv",
+        "Wireless_Update": "_Z12CameraUpdatev",
+        "Palette_CheckConsistency": "_Z13CheckPalettesv"
+      }
+    },
+    {
+      "name": "src/regions/gap_020531c8",
+      "target_path": "build/delinks/src/regions/gap_020531c8.o",
+      "base_path": "build/src/regions/gap_020531c8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/gap_020531c8.cpp"
+      },
+      "symbol_mappings": {
+        "func_020531c8": "_Z26Calls_fn_0202a60c_020531c8v",
+        "func_02053210": "_Z26Calls_fn_0202a60c_02053210v",
+        "func_02053258": "_Z13func_02053258j",
+        "func_02053340": "_Z19W3F1_ClearMapRegionv",
+        "func_02053428": "_Z26Calls_fn_0204e690_02053428j",
+        "func_02053484": "_Z26Calls_fn_0204e690_02053484j",
+        "func_020534e0": "_Z26Calls_fn_0204e690_020534e0j",
+        "func_0205353c": "_Z13func_0205353cv",
+        "func_02053570": "_Z14W3F1_PlaceRectPtjj",
+        "func_020535fc": "_Z16W3F1_PlaceRandomv",
+        "func_020537bc": "_Z26Calls_fn_0204e690_020537bcj",
+        "func_020537f8": "_Z26Calls_fn_0204e690_020537f8j",
+        "func_02053834": "_Z26Calls_fn_0204e690_02053834j",
+        "func_02053870": "_Z26Calls_fn_0204e690_02053870j",
+        "func_020538ac": "_Z26Calls_fn_0204e690_020538acj",
+        "func_020538e8": "_Z26Calls_fn_0204e690_020538e8j",
+        "func_02053924": "_Z17Calls_fn_02029a50v",
+        "func_02053958": "_Z16Tiny_14_02053958v",
+        "func_0205396c": "_Z16Tiny_14_0205396cv",
+        "func_02053980": "_Z15Tail_D_0211474cv"
+      }
+    },
+    {
+      "name": "src/regions/regiona10",
+      "target_path": "build/delinks/src/regions/regiona10.o",
+      "base_path": "build/src/regions/regiona10.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona10.cpp"
+      }
+    },
+    {
+      "name": "src/state/m6_Mode6Save",
+      "target_path": "build/delinks/src/state/m6_Mode6Save.o",
+      "base_path": "build/src/state/m6_Mode6Save.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/m6_Mode6Save.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0205614c",
+      "target_path": "build/delinks/src/carve/g_0205614c.o",
+      "base_path": "build/src/carve/g_0205614c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0205614c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a19_sw01",
+      "target_path": "build/delinks/src/regions/a19_sw01.o",
+      "base_path": "build/src/regions/a19_sw01.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a19_sw01.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_2056ee0",
+      "target_path": "build/delinks/src/carve/g_2056ee0.o",
+      "base_path": "build/src/carve/g_2056ee0.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_2056ee0.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s08_actor",
+      "target_path": "build/delinks/src/regions/s08_actor.o",
+      "base_path": "build/src/regions/s08_actor.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s08_actor.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_2059410",
+      "target_path": "build/delinks/src/carve/g_2059410.o",
+      "base_path": "build/src/carve/g_2059410.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_2059410.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s08_c1",
+      "target_path": "build/delinks/src/regions/s08_c1.o",
+      "base_path": "build/src/regions/s08_c1.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s08_c1.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_2059ae8",
+      "target_path": "build/delinks/src/carve/g_2059ae8.o",
+      "base_path": "build/src/carve/g_2059ae8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_2059ae8.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s08_c02",
+      "target_path": "build/delinks/src/regions/s08_c02.o",
+      "base_path": "build/src/regions/s08_c02.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s08_c02.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_205aed8",
+      "target_path": "build/delinks/src/carve/g_205aed8.o",
+      "base_path": "build/src/carve/g_205aed8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_205aed8.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s08_c3",
+      "target_path": "build/delinks/src/regions/s08_c3.o",
+      "base_path": "build/src/regions/s08_c3.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s08_c3.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_205b630",
+      "target_path": "build/delinks/src/carve/g_205b630.o",
+      "base_path": "build/src/carve/g_205b630.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_205b630.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a16",
+      "target_path": "build/delinks/src/regions/a16.o",
+      "base_path": "build/src/regions/a16.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a16.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_205d874",
+      "target_path": "build/delinks/src/carve/g_205d874.o",
+      "base_path": "build/src/carve/g_205d874.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_205d874.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona25a",
+      "target_path": "build/delinks/src/regions/regiona25a.o",
+      "base_path": "build/src/regions/regiona25a.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona25a.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_205f9b8",
+      "target_path": "build/delinks/src/carve/g_205f9b8.o",
+      "base_path": "build/src/carve/g_205f9b8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_205f9b8.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona25i",
+      "target_path": "build/delinks/src/regions/regiona25i.o",
+      "base_path": "build/src/regions/regiona25i.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona25i.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_205fd34",
+      "target_path": "build/delinks/src/carve/g_205fd34.o",
+      "base_path": "build/src/carve/g_205fd34.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_205fd34.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona25b",
+      "target_path": "build/delinks/src/regions/regiona25b.o",
+      "base_path": "build/src/regions/regiona25b.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona25b.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona25c",
+      "target_path": "build/delinks/src/regions/regiona25c.o",
+      "base_path": "build/src/regions/regiona25c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona25c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona25d",
+      "target_path": "build/delinks/src/regions/regiona25d.o",
+      "base_path": "build/src/regions/regiona25d.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona25d.cpp"
+      },
+      "symbol_mappings": {
+        "func_02060dbc": "_Z14Actor_OffsetByP5ActorPs",
+        "func_02060de0": "_Z14Actor_RunStateP5Actor",
+        "func_02060e8c": "_Z14Actor_GrowFireP5Actor",
+        "func_02060fe8": "_Z18Actor_UpdateSpreadP5Actor",
+        "func_020610b8": "_Z16Actor_SpawnFlameP5Actor",
+        "func_02061114": "_Z16Actor_PickScriptP5Actor",
+        "func_02061194": "_Z15Actor_RunScriptP5Actor",
+        "func_02061298": "_Z16Actor_EnterStampP5Actor",
+        "func_02061330": "_Z15Actor_StampStepP5Actor",
+        "func_020613b4": "_Z15Actor_StampHoldP5Actor",
+        "func_020614b0": "_Z18Actor_StampPatternP5Actor"
+      }
+    },
+    {
+      "name": "src/carve/g_20617e4",
+      "target_path": "build/delinks/src/carve/g_20617e4.o",
+      "base_path": "build/src/carve/g_20617e4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_20617e4.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona25e",
+      "target_path": "build/delinks/src/regions/regiona25e.o",
+      "base_path": "build/src/regions/regiona25e.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona25e.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona25j",
+      "target_path": "build/delinks/src/regions/regiona25j.o",
+      "base_path": "build/src/regions/regiona25j.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona25j.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_2062bb8",
+      "target_path": "build/delinks/src/carve/g_2062bb8.o",
+      "base_path": "build/src/carve/g_2062bb8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_2062bb8.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona18",
+      "target_path": "build/delinks/src/regions/regiona18.o",
+      "base_path": "build/src/regions/regiona18.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona18.cpp"
+      },
+      "symbol_mappings": {
+        "Ctx_EnterIdle": "_Z13Ctx_EnterIdleP3Ctx",
+        "Actor_Retire": "_Z12Actor_RetireP5Actor",
+        "Ctx_Spawn": "_Z9Ctx_SpawnP3Ctxh",
+        "Ctx_SweepActors": "_Z15Ctx_SweepActorsv",
+        "Actor_Release": "_Z13Actor_ReleaseP5Actor",
+        "Ctx_RespawnAll": "_Z14Ctx_RespawnAllP5Actor",
+        "Ctx_UpdateZones": "_Z15Ctx_UpdateZonesP5Actor",
+        "Actor_Dispatch1": "_Z15Actor_Dispatch1P5Actor",
+        "Actor_WalkUpdate": "_Z16Actor_WalkUpdateP5Actor",
+        "func_020635d8": "_Z17Actor_EnterChargeP5Actor",
+        "Actor_ChargeUpdate": "_Z18Actor_ChargeUpdateP5Actor",
+        "Actor_Dispatch2": "_Z15Actor_Dispatch2P5Actor",
+        "Actor_EnterThrow": "_Z16Actor_EnterThrowP5Actor",
+        "Actor_ThrowUpdate": "_Z17Actor_ThrowUpdateP5Actor",
+        "Actor_ThrowReturn": "_Z17Actor_ThrowReturnP5Actor",
+        "Actor_ThrowFail": "_Z15Actor_ThrowFailP5Actor",
+        "Actor_PushOut": "_Z13Actor_PushOutP5Actor",
+        "Actor_Collide": "_Z13Actor_CollideP5Actor",
+        "Party_IsBlocked": "_Z15Party_IsBlockedP5Party",
+        "Actor_ResolveTargets": "_Z20Actor_ResolveTargetsP5Actor",
+        "Actor_TouchLeft": "_Z15Actor_TouchLeftP5ActorPv",
+        "Actor_TouchRight": "_Z16Actor_TouchRightP5ActorPv",
+        "Actor_TouchDown": "_Z15Actor_TouchDownP5ActorPv",
+        "Actor_TouchUp": "_Z13Actor_TouchUpP5ActorPv",
+        "Actor_EnterFace": "_Z15Actor_EnterFaceP5Actor",
+        "Actor_FaceTurn": "_Z14Actor_FaceTurnP5Actor",
+        "Actor_FaceWait": "_Z14Actor_FaceWaitP5Actor",
+        "Actor_FaceUpdate": "_Z16Actor_FaceUpdateP5Actor",
+        "Actor_Rotate": "_Z12Actor_RotateP5Actor",
+        "Actor_UnRotate": "_Z14Actor_UnRotateP5Actor",
+        "Actor_RotCheck": "_Z14Actor_RotCheckP5Actor",
+        "Actor_EnterSpin": "_Z15Actor_EnterSpinP5Actor",
+        "Actor_ScanParty": "_Z15Actor_ScanPartyP5Actor",
+        "Actor_TryHit": "_Z12Actor_TryHitP5ActorS0_",
+        "Actor_Blast": "_Z11Actor_BlastP5Actor",
+        "Actor_EnterBurst": "_Z16Actor_EnterBurstP5Actor",
+        "Actor_BurstEnd": "_Z14Actor_BurstEndP5Actor",
+        "Actor_Dispatch3": "_Z15Actor_Dispatch3P5Actor"
+      }
+    },
+    {
+      "name": "src/carve/g_2064e74",
+      "target_path": "build/delinks/src/carve/g_2064e74.o",
+      "base_path": "build/src/carve/g_2064e74.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_2064e74.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona25f",
+      "target_path": "build/delinks/src/regions/regiona25f.o",
+      "base_path": "build/src/regions/regiona25f.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona25f.cpp"
+      },
+      "symbol_mappings": {
+        "func_02064f24": "_Z14Actor_BlastAimP5Actor",
+        "func_02064fc0": "_Z15Actor_BlastInitP5Actor",
+        "func_020650f4": "_Z18Actor_BlastCollideP5Actor",
+        "func_020654dc": "_Z16Actor_EnterBlastP5Actor",
+        "func_02065548": "_Z17Actor_BlastUpdateP5Actor",
+        "func_02065588": "_Z15Actor_BlastGridP5Actori"
+      }
+    },
+    {
+      "name": "src/carve/g_2065634",
+      "target_path": "build/delinks/src/carve/g_2065634.o",
+      "base_path": "build/src/carve/g_2065634.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_2065634.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona25g",
+      "target_path": "build/delinks/src/regions/regiona25g.o",
+      "base_path": "build/src/regions/regiona25g.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona25g.cpp"
+      },
+      "symbol_mappings": {
+        "func_02065650": "_Z15Actor_EnterGrabP5Actor",
+        "func_020656d4": "_Z14Actor_GrabLandP5Actor",
+        "func_02065764": "_Z16Actor_GrabSettleP5Actor",
+        "func_02065850": "_Z15Actor_EnterDropP5Actor",
+        "func_020658b4": "_Z17Actor_RecheckCellP5Actor",
+        "func_020658dc": "_Z13Actor_CleanupP5Actor",
+        "func_02065988": "_Z15Actor_EnterLureP5Actor",
+        "func_02065a94": "_Z16Actor_EnterCarryP5Actor",
+        "func_02065c40": "_Z15Actor_CarryStepP5Actor",
+        "func_02065e14": "_Z15Actor_ClaimFlagP5Actor",
+        "func_02065eb0": "_Z17Actor_EnterFollowP5Actor",
+        "func_02065f94": "_Z16Actor_FollowTickP5Actor",
+        "func_02066020": "_Z15Actor_RunScriptP5ActorPt",
+        "func_020661ac": "_Z15Actor_EnterDashP5Actor",
+        "func_020662b8": "_Z13Actor_AdvanceP5Actor",
+        "func_020662e4": "_Z14Actor_StepFaceP5Actor",
+        "func_02066330": "_Z18Actor_GrabCompleteP5Actor",
+        "func_020663ac": "_Z16Actor_TurnUpdateP5Actor",
+        "func_02066424": "_Z14Actor_HoldTickP5Actor",
+        "func_02066488": "_Z13Actor_EndDashP5Actor",
+        "func_020664e4": "_Z13func_020664e4P5Actor",
+        "func_0206652c": "_Z17Actor_ThrowFinishP5Actor"
+      }
+    },
+    {
+      "name": "src/carve/g_20665c0",
+      "target_path": "build/delinks/src/carve/g_20665c0.o",
+      "base_path": "build/src/carve/g_20665c0.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_20665c0.cpp"
+      }
+    },
+    {
+      "name": "src/regions/regiona25h",
+      "target_path": "build/delinks/src/regions/regiona25h.o",
+      "base_path": "build/src/regions/regiona25h.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona25h.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s10_g1",
+      "target_path": "build/delinks/src/regions/s10_g1.o",
+      "base_path": "build/src/regions/s10_g1.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s10_g1.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s10_tramp",
+      "target_path": "build/delinks/src/regions/s10_tramp.o",
+      "base_path": "build/src/regions/s10_tramp.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s10_tramp.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_20678e4",
+      "target_path": "build/delinks/src/carve/g_20678e4.o",
+      "base_path": "build/src/carve/g_20678e4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_20678e4.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s10_g2",
+      "target_path": "build/delinks/src/regions/s10_g2.o",
+      "base_path": "build/src/regions/s10_g2.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s10_g2.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_20694f4",
+      "target_path": "build/delinks/src/carve/g_20694f4.o",
+      "base_path": "build/src/carve/g_20694f4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_20694f4.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s10_g3",
+      "target_path": "build/delinks/src/regions/s10_g3.o",
+      "base_path": "build/src/regions/s10_g3.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s10_g3.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_2069e44",
+      "target_path": "build/delinks/src/carve/g_2069e44.o",
+      "base_path": "build/src/carve/g_2069e44.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_2069e44.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a15_entity",
+      "target_path": "build/delinks/src/regions/a15_entity.o",
+      "base_path": "build/src/regions/a15_entity.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a15_entity.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_206ab6c",
+      "target_path": "build/delinks/src/carve/g_206ab6c.o",
+      "base_path": "build/src/carve/g_206ab6c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_206ab6c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s10_g4",
+      "target_path": "build/delinks/src/regions/s10_g4.o",
+      "base_path": "build/src/regions/s10_g4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s10_g4.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_206b068",
+      "target_path": "build/delinks/src/carve/g_206b068.o",
+      "base_path": "build/src/carve/g_206b068.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_206b068.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s10_g5",
+      "target_path": "build/delinks/src/regions/s10_g5.o",
+      "base_path": "build/src/regions/s10_g5.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s10_g5.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s10_g6",
+      "target_path": "build/delinks/src/regions/s10_g6.o",
+      "base_path": "build/src/regions/s10_g6.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s10_g6.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0206dc1c",
+      "target_path": "build/delinks/src/carve/g_0206dc1c.o",
+      "base_path": "build/src/carve/g_0206dc1c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0206dc1c.cpp"
+      },
+      "symbol_mappings": {
+        "Chime_EnterSlot0": "_Z13func_0206dc1cPv",
+        "Chime_TickF18": "_Z13func_0206dc6cPv",
+        "Chime_SpawnOne": "func_0206dcc8",
+        "Chime_TickF17": "_Z13func_0206dd84Pv",
+        "Chime_DispatchA": "_Z13func_0206ddc8Pv",
+        "Chime_AdvanceA": "_Z13func_0206dde4Pv",
+        "Chime_SpinA": "_Z13func_0206de60Pv",
+        "Chime_CycleA": "_Z13func_0206df1cPv",
+        "Chime_DispatchB": "_Z13func_0206dfe4Pv",
+        "Chime_RetireB": "_Z13func_0206e000Pv",
+        "Chime_BindB": "_Z13func_0206e054Pv",
+        "Chime_TrackB": "_Z13func_0206e11cPv",
+        "Chime_SpawnAll": "func_0206e1b8",
+        "Chime_PickTile": "func_0206e210",
+        "Chime_DispatchC": "_Z13func_0206e2c8Pv",
+        "Chime_EnterC": "_Z13func_0206e2e4Pv",
+        "Chime_TickC": "_Z13func_0206e34cPv",
+        "Chime_DispatchD": "_Z13func_0206e3d0Pv",
+        "Chime_EnterD": "_Z13func_0206e3ecPv",
+        "Chime_TickD": "_Z13func_0206e454Pv",
+        "Chime_DispatchE": "_Z13func_0206e4d8Pv",
+        "Chime_EnterE": "_Z13func_0206e4f4Pv",
+        "Chime_TickE": "_Z13func_0206e598Pv",
+        "Chime_DispatchF": "_Z13func_0206e5fcPv",
+        "Chime_EnterF": "_Z13func_0206e618Pv",
+        "Chime_TickF": "_Z13func_0206e688Pv",
+        "Chime_DispatchG": "_Z13func_0206e87cPv",
+        "Chime_EnterG": "_Z13func_0206e898Pv",
+        "Chime_TickG": "_Z13func_0206e8e4Pv",
+        "Chime_DispatchH": "_Z13func_0206e93cPv",
+        "Chime_EnterH": "_Z13func_0206e958Pv",
+        "Chime_ArcH": "_Z13func_0206e9acPv",
+        "Chime_DispatchI": "Dispatch_14_0206eba0",
+        "Chime_EnterI": "_Z13func_0206ebbcPv",
+        "Chime_TickI": "_Z13func_0206ec68Pv",
+        "Chime_DispatchJ": "Dispatch_14_0206ecdc",
+        "Chime_EnterJ": "_Z13func_0206ecf8Pv",
+        "Chime_TickJ": "_Z13func_0206edbcPv",
+        "Chime_DispatchK": "Dispatch_14_0206ee40",
+        "Chime_EnterK": "_Z13func_0206ee5cPv",
+        "Chime_TickK": "_Z13func_0206ef08Pv",
+        "Chime_DispatchL": "Dispatch_14_0206ef6c",
+        "Chime_EnterL": "_Z13func_0206ef88Pv",
+        "Chime_TickL": "_Z13func_0206f034Pv",
+        "Chime_DispatchM": "Dispatch_14_0206f0a8",
+        "Chime_EnterM": "_Z13func_0206f0c4Pv",
+        "Chime_TickM": "_Z13func_0206f114Pv",
+        "Chime_DispatchN": "Dispatch_14_0206f174",
+        "Chime_EnterN": "_Z13func_0206f190Pv",
+        "Chime_TickN": "_Z13func_0206f354Pv",
+        "Chime_EnterO": "_Z13func_0206f400Pv",
+        "Chime_SelectCell": "_Z13func_0206f544Pv",
+        "Chime_ClearCell": "_Z13func_0206f5a8Pv",
+        "Chime_PlacePlayer": "_Z13func_0206f69cPv",
+        "Chime_DrawBoard": "_Z13func_0206f750Pv"
+      }
+    },
+    {
+      "name": "src/regions/s11_chime",
+      "target_path": "build/delinks/src/regions/s11_chime.o",
+      "base_path": "build/src/regions/s11_chime.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s11_chime.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02070718",
+      "target_path": "build/delinks/src/carve/g_02070718.o",
+      "base_path": "build/src/carve/g_02070718.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02070718.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a8_actor",
+      "target_path": "build/delinks/src/regions/a8_actor.o",
+      "base_path": "build/src/regions/a8_actor.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a8_actor.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02073094",
+      "target_path": "build/delinks/src/carve/g_02073094.o",
+      "base_path": "build/src/carve/g_02073094.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02073094.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s11_c2",
+      "target_path": "build/delinks/src/regions/s11_c2.o",
+      "base_path": "build/src/regions/s11_c2.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s11_c2.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02073588",
+      "target_path": "build/delinks/src/carve/g_02073588.o",
+      "base_path": "build/src/carve/g_02073588.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02073588.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s11_c3",
+      "target_path": "build/delinks/src/regions/s11_c3.o",
+      "base_path": "build/src/regions/s11_c3.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s11_c3.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s11_c4",
+      "target_path": "build/delinks/src/regions/s11_c4.o",
+      "base_path": "build/src/regions/s11_c4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s11_c4.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s11_c5",
+      "target_path": "build/delinks/src/regions/s11_c5.o",
+      "base_path": "build/src/regions/s11_c5.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s11_c5.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s11_c6",
+      "target_path": "build/delinks/src/regions/s11_c6.o",
+      "base_path": "build/src/regions/s11_c6.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s11_c6.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s11_c7",
+      "target_path": "build/delinks/src/regions/s11_c7.o",
+      "base_path": "build/src/regions/s11_c7.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s11_c7.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020779b8",
+      "target_path": "build/delinks/src/carve/g_020779b8.o",
+      "base_path": "build/src/carve/g_020779b8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020779b8.cpp"
+      }
+    },
+    {
+      "name": "src/mm5/a_icon",
+      "target_path": "build/delinks/src/mm5/a_icon.o",
+      "base_path": "build/src/mm5/a_icon.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/mm5/a_icon.cpp"
+      }
+    },
+    {
+      "name": "src/mm5/mm5_sliceB",
+      "target_path": "build/delinks/src/mm5/mm5_sliceB.o",
+      "base_path": "build/src/mm5/mm5_sliceB.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/mm5/mm5_sliceB.cpp"
+      }
+    },
+    {
+      "name": "src/mm5/c_mainmode5_update",
+      "target_path": "build/delinks/src/mm5/c_mainmode5_update.o",
+      "base_path": "build/src/mm5/c_mainmode5_update.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/mm5/c_mainmode5_update.cpp"
+      }
+    },
+    {
+      "name": "src/mm5/d_phase",
+      "target_path": "build/delinks/src/mm5/d_phase.o",
+      "base_path": "build/src/mm5/d_phase.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/mm5/d_phase.cpp"
+      }
+    },
+    {
+      "name": "src/mm5/e_entity",
+      "target_path": "build/delinks/src/mm5/e_entity.o",
+      "base_path": "build/src/mm5/e_entity.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/mm5/e_entity.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0207bff8",
+      "target_path": "build/delinks/src/carve/g_0207bff8.o",
+      "base_path": "build/src/carve/g_0207bff8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0207bff8.cpp"
+      }
+    },
+    {
+      "name": "src/mm5/f_leaf",
+      "target_path": "build/delinks/src/mm5/f_leaf.o",
+      "base_path": "build/src/mm5/f_leaf.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/mm5/f_leaf.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0207e0b4",
+      "target_path": "build/delinks/src/carve/g_0207e0b4.o",
+      "base_path": "build/src/carve/g_0207e0b4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0207e0b4.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0207f010",
+      "target_path": "build/delinks/src/carve/g_0207f010.o",
+      "base_path": "build/src/carve/g_0207f010.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0207f010.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_02080560",
+      "target_path": "build/delinks/src/carve/g_02080560.o",
+      "base_path": "build/src/carve/g_02080560.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_02080560.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a6_actor",
+      "target_path": "build/delinks/src/regions/a6_actor.o",
+      "base_path": "build/src/regions/a6_actor.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a6_actor.cpp"
+      }
+    },
+    {
+      "name": "src/data/random_balance_loss_amounts",
+      "target_path": "build/delinks/src/data/random_balance_loss_amounts.o",
+      "base_path": "build/src/data/random_balance_loss_amounts.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/random_balance_loss_amounts.c"
+      }
+    },
+    {
+      "name": "src/data/object_vram_resource_size_heads",
+      "target_path": "build/delinks/src/data/object_vram_resource_size_heads.o",
+      "base_path": "build/src/data/object_vram_resource_size_heads.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/object_vram_resource_size_heads.c"
+      }
+    },
+    {
+      "name": "src/regions/a4",
+      "target_path": "build/delinks/src/regions/a4.o",
+      "base_path": "build/src/regions/a4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a4.cpp"
+      }
+    },
+    {
+      "name": "src/data/channel_default_mappings",
+      "target_path": "build/delinks/src/data/channel_default_mappings.o",
+      "base_path": "build/src/data/channel_default_mappings.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/channel_default_mappings.c"
+      }
+    },
+    {
+      "name": "src/regions/regiona19",
+      "target_path": "build/delinks/src/regions/regiona19.o",
+      "base_path": "build/src/regions/regiona19.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/regiona19.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0208bc9c",
+      "target_path": "build/delinks/src/carve/g_0208bc9c.o",
+      "base_path": "build/src/carve/g_0208bc9c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0208bc9c.cpp"
+      },
+      "symbol_mappings": {
+        "func_0208bcc4": "_Z14Sprite_Update5v"
+      }
+    },
+    {
+      "name": "src/data/s1_DataMgr",
+      "target_path": "build/delinks/src/data/s1_DataMgr.o",
+      "base_path": "build/src/data/s1_DataMgr.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s1_DataMgr.cpp"
+      }
+    },
+    {
+      "name": "src/data/DataManager",
+      "target_path": "build/delinks/src/data/DataManager.o",
+      "base_path": "build/src/data/DataManager.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/DataManager.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0208beac",
+      "target_path": "build/delinks/src/carve/g_0208beac.o",
+      "base_path": "build/src/carve/g_0208beac.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0208beac.cpp"
+      }
+    },
+    {
+      "name": "src/data/s1_Sound",
+      "target_path": "build/delinks/src/data/s1_Sound.o",
+      "base_path": "build/src/data/s1_Sound.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s1_Sound.cpp"
+      }
+    },
+    {
+      "name": "src/data/s1_StreamArr",
+      "target_path": "build/delinks/src/data/s1_StreamArr.o",
+      "base_path": "build/src/data/s1_StreamArr.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s1_StreamArr.cpp"
+      }
+    },
+    {
+      "name": "src/data/s1_FileTask",
+      "target_path": "build/delinks/src/data/s1_FileTask.o",
+      "base_path": "build/src/data/s1_FileTask.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s1_FileTask.cpp"
+      }
+    },
+    {
+      "name": "src/data/s1_Yield",
+      "target_path": "build/delinks/src/data/s1_Yield.o",
+      "base_path": "build/src/data/s1_Yield.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s1_Yield.cpp"
+      }
+    },
+    {
+      "name": "src/data/s2_SoundData",
+      "target_path": "build/delinks/src/data/s2_SoundData.o",
+      "base_path": "build/src/data/s2_SoundData.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s2_SoundData.cpp"
+      },
+      "symbol_mappings": {
+        "func_0208ccc8": "_ZN9SoundData12ensureLoadedEi",
+        "func_0208d260": "_ZN9SoundData8startBgmEj"
+      }
+    },
+    {
+      "name": "src/data/s3_Sound",
+      "target_path": "build/delinks/src/data/s3_Sound.o",
+      "base_path": "build/src/data/s3_Sound.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s3_Sound.cpp"
+      }
+    },
+    {
+      "name": "src/carve/C6B_FileLoadAll",
+      "target_path": "build/delinks/src/carve/C6B_FileLoadAll.o",
+      "base_path": "build/src/carve/C6B_FileLoadAll.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/C6B_FileLoadAll.cpp"
+      }
+    },
+    {
+      "name": "src/data/bss___signal_hook",
+      "target_path": "build/delinks/src/data/bss___signal_hook.o",
+      "base_path": "build/src/data/bss___signal_hook.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss___signal_hook.c"
+      }
+    },
+    {
+      "name": "src/data/bss___signal_handlers",
+      "target_path": "build/delinks/src/data/bss___signal_handlers.o",
+      "base_path": "build/src/data/bss___signal_handlers.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss___signal_handlers.c"
+      }
+    },
+    {
+      "name": "src/data/bss_OSi_ThreadInfo",
+      "target_path": "build/delinks/src/data/bss_OSi_ThreadInfo.o",
+      "base_path": "build/src/data/bss_OSi_ThreadInfo.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_OSi_ThreadInfo.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_subMode",
+      "target_path": "build/delinks/src/data/bss_g_subMode.o",
+      "base_path": "build/src/data/bss_g_subMode.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_subMode.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_mainMode",
+      "target_path": "build/delinks/src/data/bss_g_mainMode.o",
+      "base_path": "build/src/data/bss_g_mainMode.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_mainMode.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_mode500",
+      "target_path": "build/delinks/src/data/bss_g_mode500.o",
+      "base_path": "build/src/data/bss_g_mode500.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_mode500.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_subtaskPack",
+      "target_path": "build/delinks/src/data/bss_g_subtaskPack.o",
+      "base_path": "build/src/data/bss_g_subtaskPack.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_subtaskPack.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_subtaskVariant",
+      "target_path": "build/delinks/src/data/bss_g_subtaskVariant.o",
+      "base_path": "build/src/data/bss_g_subtaskVariant.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_subtaskVariant.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_win",
+      "target_path": "build/delinks/src/data/bss_g_win.o",
+      "base_path": "build/src/data/bss_g_win.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_win.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_frameCounter",
+      "target_path": "build/delinks/src/data/bss_g_frameCounter.o",
+      "base_path": "build/src/data/bss_g_frameCounter.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_frameCounter.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_entTick",
+      "target_path": "build/delinks/src/data/bss_g_entTick.o",
+      "base_path": "build/src/data/bss_g_entTick.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_entTick.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_0212c618",
+      "target_path": "build/delinks/src/data/bss_g_0212c618.o",
+      "base_path": "build/src/data/bss_g_0212c618.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_0212c618.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_0212c7c8",
+      "target_path": "build/delinks/src/data/bss_g_0212c7c8.o",
+      "base_path": "build/src/data/bss_g_0212c7c8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_0212c7c8.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_0212c824",
+      "target_path": "build/delinks/src/data/bss_g_0212c824.o",
+      "base_path": "build/src/data/bss_g_0212c824.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_0212c824.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_0212c82c",
+      "target_path": "build/delinks/src/data/bss_g_0212c82c.o",
+      "base_path": "build/src/data/bss_g_0212c82c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_0212c82c.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_stageSlots",
+      "target_path": "build/delinks/src/data/bss_g_stageSlots.o",
+      "base_path": "build/src/data/bss_g_stageSlots.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_stageSlots.c"
+      }
+    },
+    {
+      "name": "src/data/bss_SubModeValueTable",
+      "target_path": "build/delinks/src/data/bss_SubModeValueTable.o",
+      "base_path": "build/src/data/bss_SubModeValueTable.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_SubModeValueTable.c"
+      }
+    },
+    {
+      "name": "src/data/bss_En_table",
+      "target_path": "build/delinks/src/data/bss_En_table.o",
+      "base_path": "build/src/data/bss_En_table.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_En_table.c"
+      }
+    },
+    {
+      "name": "src/data/bss_En_animId",
+      "target_path": "build/delinks/src/data/bss_En_animId.o",
+      "base_path": "build/src/data/bss_En_animId.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_En_animId.c"
+      }
+    },
+    {
+      "name": "src/data/bss_En_dirtyByte",
+      "target_path": "build/delinks/src/data/bss_En_dirtyByte.o",
+      "base_path": "build/src/data/bss_En_dirtyByte.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_En_dirtyByte.c"
+      }
+    },
+    {
+      "name": "src/data/bss_En_fxTable",
+      "target_path": "build/delinks/src/data/bss_En_fxTable.o",
+      "base_path": "build/src/data/bss_En_fxTable.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_En_fxTable.c"
+      }
+    },
+    {
+      "name": "src/data/bss_En_flags",
+      "target_path": "build/delinks/src/data/bss_En_flags.o",
+      "base_path": "build/src/data/bss_En_flags.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_En_flags.c"
+      }
+    },
+    {
+      "name": "src/data/bss_En_slotA",
+      "target_path": "build/delinks/src/data/bss_En_slotA.o",
+      "base_path": "build/src/data/bss_En_slotA.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_En_slotA.c"
+      }
+    },
+    {
+      "name": "src/data/bss_En_slotB",
+      "target_path": "build/delinks/src/data/bss_En_slotB.o",
+      "base_path": "build/src/data/bss_En_slotB.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_En_slotB.c"
+      }
+    },
+    {
+      "name": "src/data/bss_En_sharedState",
+      "target_path": "build/delinks/src/data/bss_En_sharedState.o",
+      "base_path": "build/src/data/bss_En_sharedState.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_En_sharedState.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_02134aa8",
+      "target_path": "build/delinks/src/data/bss_g_02134aa8.o",
+      "base_path": "build/src/data/bss_g_02134aa8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_02134aa8.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_02134ad4",
+      "target_path": "build/delinks/src/data/bss_g_02134ad4.o",
+      "base_path": "build/src/data/bss_g_02134ad4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_02134ad4.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_02134ae4",
+      "target_path": "build/delinks/src/data/bss_g_02134ae4.o",
+      "base_path": "build/src/data/bss_g_02134ae4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_02134ae4.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_02134ae8",
+      "target_path": "build/delinks/src/data/bss_g_02134ae8.o",
+      "base_path": "build/src/data/bss_g_02134ae8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_02134ae8.c"
+      }
+    },
+    {
+      "name": "src/data/bss_Slot50_table",
+      "target_path": "build/delinks/src/data/bss_Slot50_table.o",
+      "base_path": "build/src/data/bss_Slot50_table.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_Slot50_table.c"
+      }
+    },
+    {
+      "name": "src/data/bss_g_tiles",
+      "target_path": "build/delinks/src/data/bss_g_tiles.o",
+      "base_path": "build/src/data/bss_g_tiles.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_g_tiles.c"
+      }
+    },
+    {
+      "name": "src/data/bss_SessionState",
+      "target_path": "build/delinks/src/data/bss_SessionState.o",
+      "base_path": "build/src/data/bss_SessionState.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_SessionState.c"
+      }
+    },
+    {
+      "name": "src/data/s3_Context",
+      "target_path": "build/delinks/src/data/s3_Context.o",
+      "base_path": "build/src/data/s3_Context.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s3_Context.cpp"
+      }
+    },
+    {
+      "name": "src/data/s3_File",
+      "target_path": "build/delinks/src/data/s3_File.o",
+      "base_path": "build/src/data/s3_File.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s3_File.cpp"
+      },
+      "symbol_mappings": {
+        "ntmv_HeapAllocIrqSafe": "_Z10Heap_AllocPPvj",
+        "ntmv_HeapAllocExIrqSafe": "_Z15Heap_AllocAlignPPvji",
+        "ntmv_HeapFreeIrqSafe": "_Z9Heap_FreePPvS_"
+      }
+    },
+    {
+      "name": "src/data/message_token_method_tables",
+      "target_path": "build/delinks/src/data/message_token_method_tables.o",
+      "base_path": "build/src/data/message_token_method_tables.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/message_token_method_tables.c"
+      }
+    },
+    {
+      "name": "src/data/s3_Kmsg",
+      "target_path": "build/delinks/src/data/s3_Kmsg.o",
+      "base_path": "build/src/data/s3_Kmsg.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s3_Kmsg.cpp"
+      },
+      "symbol_mappings": {
+        "func_0208e33c": "_ZN10KmsgReader4findEj"
+      }
+    },
+    {
+      "name": "src/carve/C6B_MsgBuilder",
+      "target_path": "build/delinks/src/carve/C6B_MsgBuilder.o",
+      "base_path": "build/src/carve/C6B_MsgBuilder.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/C6B_MsgBuilder.cpp"
+      }
+    },
+    {
+      "name": "src/carve/C6B_Pool",
+      "target_path": "build/delinks/src/carve/C6B_Pool.o",
+      "base_path": "build/src/carve/C6B_Pool.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/C6B_Pool.cpp"
+      }
+    },
+    {
+      "name": "src/carve/C6B_Values",
+      "target_path": "build/delinks/src/carve/C6B_Values.o",
+      "base_path": "build/src/carve/C6B_Values.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/C6B_Values.cpp"
+      }
+    },
+    {
+      "name": "src/data/s5_Text",
+      "target_path": "build/delinks/src/data/s5_Text.o",
+      "base_path": "build/src/data/s5_Text.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s5_Text.cpp"
+      },
+      "symbol_mappings": {
+        "func_0208faf4": "_ZN6Cursor8encodeToEPciP8Encoding",
+        "func_0208fca8": "_Z15encodeFullwidthPciP8EncodingP6Cursor",
+        "func_0208fd50": "_Z9formatIntPciP8Encodingii"
+      }
+    },
+    {
+      "name": "src/carve/C6B_Utf32Decode",
+      "target_path": "build/delinks/src/carve/C6B_Utf32Decode.o",
+      "base_path": "build/src/carve/C6B_Utf32Decode.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/C6B_Utf32Decode.cpp"
+      }
+    },
+    {
+      "name": "src/data/s6_TextCodec",
+      "target_path": "build/delinks/src/data/s6_TextCodec.o",
+      "base_path": "build/src/data/s6_TextCodec.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s6_TextCodec.cpp"
+      }
+    },
+    {
+      "name": "src/data/s6_SoundChannel",
+      "target_path": "build/delinks/src/data/s6_SoundChannel.o",
+      "base_path": "build/src/data/s6_SoundChannel.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s6_SoundChannel.cpp"
+      }
+    },
+    {
+      "name": "src/data/s6_WmBeacon",
+      "target_path": "build/delinks/src/data/s6_WmBeacon.o",
+      "base_path": "build/src/data/s6_WmBeacon.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s6_WmBeacon.cpp"
+      }
+    },
+    {
+      "name": "src/data/s6_WmManager",
+      "target_path": "build/delinks/src/data/s6_WmManager.o",
+      "base_path": "build/src/data/s6_WmManager.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s6_WmManager.cpp"
+      },
+      "symbol_mappings": {
+        "GetWirelessSession": "_Z12getWmManagerv"
+      }
+    },
+    {
+      "name": "src/carve/c6_02090c88",
+      "target_path": "build/delinks/src/carve/c6_02090c88.o",
+      "base_path": "build/src/carve/c6_02090c88.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/c6_02090c88.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s13_wifi",
+      "target_path": "build/delinks/src/regions/s13_wifi.o",
+      "base_path": "build/src/regions/s13_wifi.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s13_wifi.cpp"
+      }
+    },
+    {
+      "name": "src/carve/c6_02090ecc",
+      "target_path": "build/delinks/src/carve/c6_02090ecc.o",
+      "base_path": "build/src/carve/c6_02090ecc.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/c6_02090ecc.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a22_guard",
+      "target_path": "build/delinks/src/regions/a22_guard.o",
+      "base_path": "build/src/regions/a22_guard.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a22_guard.cpp"
+      },
+      "symbol_mappings": {
+        "Actor_touch": "_Z11Actor_TouchP5Actor",
+        "Cls_0211b0cc_dt2": "_Z17Cls_0211b0cc__dt2P12Cls_0211b0cc",
+        "WmManager_instance": "_Z6Wm_Getv",
+        "Actor_Actor": "_Z10Actor_ctorP5Actor",
+        "func_02093c48": "_Z17Actor_ResolvePairP5ActorPhS1_tt",
+        "func_02093ef4": "_Z19Actor_ResolveSimpleP5ActorPhS1_",
+        "func_02094044": "_Z11Actor_Sweepv",
+        "Actor_queryTile21": "_Z17Actor_QueryTile21PviPhS_s",
+        "Actor_queryMode": "_Z15Actor_QueryModePvPh",
+        "Actor_overlapAt": "_Z17Actor_OverlapTestPvPhii",
+        "Actor_maskTest": "_Z14Actor_MaskTestPviiPhss",
+        "Actor_maskCells": "_Z15Actor_MaskCellsPvjjist",
+        "Actor_sameKindChain": "_Z14Actor_SameKindPvP5Actori",
+        "func_02094d08": "_Z14Actor_SeparatePhS_S_",
+        "func_02095148": "_Z15Actor_Separate2PhS_S_ii"
+      }
+    },
+    {
+      "name": "src/carve/c6d_020954f0",
+      "target_path": "build/delinks/src/carve/c6d_020954f0.o",
+      "base_path": "build/src/carve/c6d_020954f0.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/c6d_020954f0.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a1_rules",
+      "target_path": "build/delinks/src/regions/a1_rules.o",
+      "base_path": "build/src/regions/a1_rules.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a1_rules.cpp"
+      }
+    },
+    {
+      "name": "src/carve/c6d_02099f5c",
+      "target_path": "build/delinks/src/carve/c6d_02099f5c.o",
+      "base_path": "build/src/carve/c6d_02099f5c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/c6d_02099f5c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s14_gfx",
+      "target_path": "build/delinks/src/regions/s14_gfx.o",
+      "base_path": "build/src/regions/s14_gfx.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s14_gfx.cpp"
+      },
+      "symbol_mappings": {
+        "func_0209b90c": "_Z5Cmd_4i",
+        "func_0209b94c": "_Z9Cmd_TickAP3Blki",
+        "func_0209b98c": "_Z10Cmd_TickA2P3Blki",
+        "func_0209b9cc": "_Z5Cmd_6i",
+        "func_0209ba08": "_Z9Cmd_TickBP3Blki",
+        "func_0209ba50": "_Z5Cmd_7i",
+        "func_0209ba94": "_Z9Cmd_TickCP3Blki"
+      }
+    },
+    {
+      "name": "src/carve/g_0209bad8",
+      "target_path": "build/delinks/src/carve/g_0209bad8.o",
+      "base_path": "build/src/carve/g_0209bad8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0209bad8.cpp"
+      }
+    },
+    {
+      "name": "src/data/screen45_text_display_descriptor",
+      "target_path": "build/delinks/src/data/screen45_text_display_descriptor.o",
+      "base_path": "build/src/data/screen45_text_display_descriptor.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/screen45_text_display_descriptor.c"
+      }
+    },
+    {
+      "name": "src/data/s7_Subtask",
+      "target_path": "build/delinks/src/data/s7_Subtask.o",
+      "base_path": "build/src/data/s7_Subtask.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/s7_Subtask.cpp"
+      }
+    },
+    {
+      "name": "src/state/c0_Screen0",
+      "target_path": "build/delinks/src/state/c0_Screen0.o",
+      "base_path": "build/src/state/c0_Screen0.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/c0_Screen0.cpp"
+      }
+    },
+    {
+      "name": "src/state/c0_helpers",
+      "target_path": "build/delinks/src/state/c0_helpers.o",
+      "base_path": "build/src/state/c0_helpers.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/c0_helpers.cpp"
+      }
+    },
+    {
+      "name": "src/state/c1_Screen5",
+      "target_path": "build/delinks/src/state/c1_Screen5.o",
+      "base_path": "build/src/state/c1_Screen5.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/c1_Screen5.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_0209dbc8",
+      "target_path": "build/delinks/src/carve/g_0209dbc8.o",
+      "base_path": "build/src/carve/g_0209dbc8.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_0209dbc8.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a5_class_0211c6e0",
+      "target_path": "build/delinks/src/regions/a5_class_0211c6e0.o",
+      "base_path": "build/src/regions/a5_class_0211c6e0.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a5_class_0211c6e0.cpp"
+      },
+      "symbol_mappings": {
+        "_Z11lerpScrollYP4Vec3PKS_S2_i": "_Z11lerpScrollYPK4Vec3S1_i",
+        "_Z7pickVecP4Vec3PKS_S2_i": "_Z7pickVecPK4Vec3S1_i",
+        "_Z7lerpVecP4Vec3PKS_S2_i": "_Z7lerpVecPK4Vec3S1_i",
+        "_Z10lerpVecRevP4Vec3PKS_S2_i": "_Z10lerpVecRevPK4Vec3S1_i",
+        "_Z9a5_expandiii": "_Z9a5_expandjiPKhPhi",
+        "blitPattern": "_Z11blitPatterniP3Gfxii"
+      }
+    },
+    {
+      "name": "src/carve/g_020a0dac",
+      "target_path": "build/delinks/src/carve/g_020a0dac.o",
+      "base_path": "build/src/carve/g_020a0dac.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020a0dac.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020a2380",
+      "target_path": "build/delinks/src/carve/g_020a2380.o",
+      "base_path": "build/src/carve/g_020a2380.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020a2380.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020a3a60",
+      "target_path": "build/delinks/src/carve/g_020a3a60.o",
+      "base_path": "build/src/carve/g_020a3a60.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020a3a60.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020a4a80",
+      "target_path": "build/delinks/src/carve/g_020a4a80.o",
+      "base_path": "build/src/carve/g_020a4a80.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020a4a80.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s15_list",
+      "target_path": "build/delinks/src/regions/s15_list.o",
+      "base_path": "build/src/regions/s15_list.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s15_list.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020a6158",
+      "target_path": "build/delinks/src/carve/g_020a6158.o",
+      "base_path": "build/src/carve/g_020a6158.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020a6158.cpp"
+      }
+    },
+    {
+      "name": "src/data/DatalinkReader",
+      "target_path": "build/delinks/src/data/DatalinkReader.o",
+      "base_path": "build/src/data/DatalinkReader.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/DatalinkReader.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020a6480",
+      "target_path": "build/delinks/src/carve/g_020a6480.o",
+      "base_path": "build/src/carve/g_020a6480.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020a6480.cpp"
+      }
+    },
+    {
+      "name": "src/state/c2_Screen6",
+      "target_path": "build/delinks/src/state/c2_Screen6.o",
+      "base_path": "build/src/state/c2_Screen6.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/c2_Screen6.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020a723c",
+      "target_path": "build/delinks/src/carve/g_020a723c.o",
+      "base_path": "build/src/carve/g_020a723c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020a723c.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s15_slot",
+      "target_path": "build/delinks/src/regions/s15_slot.o",
+      "base_path": "build/src/regions/s15_slot.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s15_slot.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020a74cc",
+      "target_path": "build/delinks/src/carve/g_020a74cc.o",
+      "base_path": "build/src/carve/g_020a74cc.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020a74cc.cpp"
+      }
+    },
+    {
+      "name": "src/regions/a3_class_02124b80",
+      "target_path": "build/delinks/src/regions/a3_class_02124b80.o",
+      "base_path": "build/src/regions/a3_class_02124b80.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/a3_class_02124b80.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020ab4c4",
+      "target_path": "build/delinks/src/carve/g_020ab4c4.o",
+      "base_path": "build/src/carve/g_020ab4c4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020ab4c4.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s16_vram",
+      "target_path": "build/delinks/src/regions/s16_vram.o",
+      "base_path": "build/src/regions/s16_vram.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s16_vram.cpp"
+      },
+      "symbol_mappings": {
+        "func_020acab4": "_Z18Vram_PainterLinearPiS_i",
+        "func_020acb04": "_Z20Vram_PainterTableSubPiS_i",
+        "func_020acc7c": "_Z12Vram_AdvanceP9VramLayeri",
+        "func_020acd1c": "_Z10Vram_PaintP9VramLayeri"
+      }
+    },
+    {
+      "name": "src/carve/g_020ad020",
+      "target_path": "build/delinks/src/carve/g_020ad020.o",
+      "base_path": "build/src/carve/g_020ad020.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020ad020.cpp"
+      }
+    },
+    {
+      "name": "src/regions/s16_b1",
+      "target_path": "build/delinks/src/regions/s16_b1.o",
+      "base_path": "build/src/regions/s16_b1.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/regions/s16_b1.cpp"
+      }
+    },
+    {
+      "name": "src/data/slot_bg_text_display_records",
+      "target_path": "build/delinks/src/data/slot_bg_text_display_records.o",
+      "base_path": "build/src/data/slot_bg_text_display_records.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/slot_bg_text_display_records.c"
+      }
+    },
+    {
+      "name": "src/data/slot_text_display_descriptor",
+      "target_path": "build/delinks/src/data/slot_text_display_descriptor.o",
+      "base_path": "build/src/data/slot_text_display_descriptor.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/slot_text_display_descriptor.c"
+      }
+    },
+    {
+      "name": "src/state/c3_Screens789",
+      "target_path": "build/delinks/src/state/c3_Screens789.o",
+      "base_path": "build/src/state/c3_Screens789.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/c3_Screens789.cpp"
+      }
+    },
+    {
+      "name": "src/state/s16_b2",
+      "target_path": "build/delinks/src/state/s16_b2.o",
+      "base_path": "build/src/state/s16_b2.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/s16_b2.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020afb4c",
+      "target_path": "build/delinks/src/carve/g_020afb4c.o",
+      "base_path": "build/src/carve/g_020afb4c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020afb4c.cpp"
+      }
+    },
+    {
+      "name": "src/state/s16_b3",
+      "target_path": "build/delinks/src/state/s16_b3.o",
+      "base_path": "build/src/state/s16_b3.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/s16_b3.cpp"
+      }
+    },
+    {
+      "name": "src/state/c4_Screen4",
+      "target_path": "build/delinks/src/state/c4_Screen4.o",
+      "base_path": "build/src/state/c4_Screen4.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/c4_Screen4.cpp"
+      }
+    },
+    {
+      "name": "src/state/s16_c",
+      "target_path": "build/delinks/src/state/s16_c.o",
+      "base_path": "build/src/state/s16_c.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/s16_c.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020b2560",
+      "target_path": "build/delinks/src/carve/g_020b2560.o",
+      "base_path": "build/src/carve/g_020b2560.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020b2560.cpp"
+      }
+    },
+    {
+      "name": "src/state/c4_Entity",
+      "target_path": "build/delinks/src/state/c4_Entity.o",
+      "base_path": "build/src/state/c4_Entity.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/c4_Entity.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020b4d68",
+      "target_path": "build/delinks/src/carve/g_020b4d68.o",
+      "base_path": "build/src/carve/g_020b4d68.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020b4d68.cpp"
+      }
+    },
+    {
+      "name": "src/m2d/layout",
+      "target_path": "build/delinks/src/m2d/layout.o",
+      "base_path": "build/src/m2d/layout.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/layout.cpp"
+      }
+    },
+    {
+      "name": "src/m2d/page_pane",
+      "target_path": "build/delinks/src/m2d/page_pane.o",
+      "base_path": "build/src/m2d/page_pane.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/page_pane.cpp"
+      },
+      "symbol_mappings": {
+        "_ZN4ntmv3m2d12m2d_newArrayIPNS0_12ManualButtonEEEPT_PNS0_9AllocatorEj": "_ZN4ntmv3m2d18m2d_allocKidsArrayEPNS0_9AllocatorEj"
+      }
+    },
+    {
+      "name": "src/m2d/window",
+      "target_path": "build/delinks/src/m2d/window.o",
+      "base_path": "build/src/m2d/window.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/window.cpp"
+      }
+    },
+    {
+      "name": "src/m2d/resource",
+      "target_path": "build/delinks/src/m2d/resource.o",
+      "base_path": "build/src/m2d/resource.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/resource.cpp"
+      }
+    },
+    {
+      "name": "src/m2d/texelpicker",
+      "target_path": "build/delinks/src/m2d/texelpicker.o",
+      "base_path": "build/src/m2d/texelpicker.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/texelpicker.cpp"
+      },
+      "symbol_mappings": {
+        "DirectTexelPicker": "_ZN4ntmv3m2d6detail17DirectTexelPickerC1EPKPKPNS1_7TextureE",
+        "Palette256TexelPicker": "_ZN4ntmv3m2d6detail21Palette256TexelPickerC1EPKPKPNS1_7TextureE"
+      }
+    },
+    {
+      "name": "src/carve/g_020b7b00",
+      "target_path": "build/delinks/src/carve/g_020b7b00.o",
+      "base_path": "build/src/carve/g_020b7b00.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020b7b00.cpp"
+      }
+    },
+    {
+      "name": "src/m2d/uielement",
+      "target_path": "build/delinks/src/m2d/uielement.o",
+      "base_path": "build/src/m2d/uielement.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/uielement.cpp"
+      }
+    },
+    {
+      "name": "src/m2d/uicontrols",
+      "target_path": "build/delinks/src/m2d/uicontrols.o",
+      "base_path": "build/src/m2d/uicontrols.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/uicontrols.cpp"
+      },
+      "symbol_mappings": {
+        "_ZN4ntmv3m2d13m2d_freeArrayIPKcEEvPNS0_9AllocatorEPT_": "_ZN4ntmv3m2d13m2d_freeArrayIPKtEEvPNS0_9AllocatorEPT_",
+        "_ZN4ntmv3m2d13m2d_freeArrayIPKtEEvPNS0_9AllocatorEPT_": "_ZN4ntmv3m2d13m2d_freeArrayIPKcEEvPNS0_9AllocatorEPT_",
+        "m2d_LayoutParse_c": "_ZN4ntmv3m2d17m2d_TocData_parseEPNS0_7TocDataEPKcPNS0_9AllocatorE"
+      }
+    },
+    {
+      "name": "src/m2d/itemspanel",
+      "target_path": "build/delinks/src/m2d/itemspanel.o",
+      "base_path": "build/src/m2d/itemspanel.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/itemspanel.cpp"
+      }
+    },
+    {
+      "name": "src/data/name_entry_text_display_descriptor",
+      "target_path": "build/delinks/src/data/name_entry_text_display_descriptor.o",
+      "base_path": "build/src/data/name_entry_text_display_descriptor.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/name_entry_text_display_descriptor.c"
+      }
+    },
+    {
+      "name": "src/data/name_entry_display_records",
+      "target_path": "build/delinks/src/data/name_entry_display_records.o",
+      "base_path": "build/src/data/name_entry_display_records.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/name_entry_display_records.c"
+      }
+    },
+    {
+      "name": "src/data/provider_obj_text_display_records",
+      "target_path": "build/delinks/src/data/provider_obj_text_display_records.o",
+      "base_path": "build/src/data/provider_obj_text_display_records.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/provider_obj_text_display_records.c"
+      }
+    },
+    {
+      "name": "src/data/provider_obj_text_display_descriptor",
+      "target_path": "build/delinks/src/data/provider_obj_text_display_descriptor.o",
+      "base_path": "build/src/data/provider_obj_text_display_descriptor.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/provider_obj_text_display_descriptor.c"
+      }
+    },
+    {
+      "name": "src/m2d/manualtoc",
+      "target_path": "build/delinks/src/m2d/manualtoc.o",
+      "base_path": "build/src/m2d/manualtoc.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/manualtoc.cpp"
+      }
+    },
+    {
+      "name": "src/m2d/manualbutton",
+      "target_path": "build/delinks/src/m2d/manualbutton.o",
+      "base_path": "build/src/m2d/manualbutton.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/manualbutton.cpp"
+      }
+    },
+    {
+      "name": "src/m2d/loader",
+      "target_path": "build/delinks/src/m2d/loader.o",
+      "base_path": "build/src/m2d/loader.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/loader.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020bce14",
+      "target_path": "build/delinks/src/carve/g_020bce14.o",
+      "base_path": "build/src/carve/g_020bce14.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020bce14.cpp"
+      }
+    },
+    {
+      "name": "src/m2d/manual",
+      "target_path": "build/delinks/src/m2d/manual.o",
+      "base_path": "build/src/m2d/manual.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/m2d/manual.cpp"
+      }
+    },
+    {
+      "name": "src/carve/g_020be244",
+      "target_path": "build/delinks/src/carve/g_020be244.o",
+      "base_path": "build/src/carve/g_020be244.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020be244.cpp"
+      }
+    },
+    {
+      "name": "src/state/c5_Screen3",
+      "target_path": "build/delinks/src/state/c5_Screen3.o",
+      "base_path": "build/src/state/c5_Screen3.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/c5_Screen3.cpp"
+      },
+      "symbol_mappings": {
+        "func_020c7c4c": "_Z21Screen3_LoadResourcesv"
+      }
+    },
+    {
+      "name": "src/carve/g_020c7da0",
+      "target_path": "build/delinks/src/carve/g_020c7da0.o",
+      "base_path": "build/src/carve/g_020c7da0.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/carve/g_020c7da0.cpp"
+      }
+    },
+    {
+      "name": "src/state/c6_Screen10",
+      "target_path": "build/delinks/src/state/c6_Screen10.o",
+      "base_path": "build/src/state/c6_Screen10.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/state/c6_Screen10.cpp"
+      }
+    },
+    {
+      "name": "src/data/bss_contextBssAfter",
+      "target_path": "build/delinks/src/data/bss_contextBssAfter.o",
+      "base_path": "build/src/data/bss_contextBssAfter.o",
+      "metadata": {
+        "complete": true,
+        "reverse_fn_order": false,
+        "source_path": "src/data/bss_contextBssAfter.c"
+      }
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+# address name confidence evidence
+# ARM9 (base 0x02004000), one entry per line; confidence = high|medium|low; evidence = free text (rest of line).
+# Function addresses are dsd function starts; data addresses are the literal address. All entries are PROPOSALS
+# derived from string cross-references + disassembly (tools/xrefs.py); nothing here has been applied to dsd/.
+# See docs/STRING_XREFS.md for the reasoning behind each group.
+
+# ---- assert machinery (4 call sites, all direct `bl`) ------------------------------------------------
+0x020056ac __msl_assertion_failed high  args (expr,file,func,line): r0..r2 -> printf fmt @0x020df6c0, line pushed on stack, then abort; called from 4 sites only (0x0208be30 0x0208be84 0x020a6418 0x020a6460)
+0x02005488 abort low  called right after the assertion printf; sets flag @0x02127280+0xc then calls 0x020054b0 (exit chain)
+0x02007f58 printf high  variadic (push {r0-r3}), locks/uses FILE table @0x020df628; used by assert with fmt @0x020df6c0
+0x0201dc94 snprintf medium  variadic (dst,size,fmt,...) -> 0x0201dcbc(vsnprintf core); used by path-join with "%s/%s/%s" (0x020b7154)
+0x020df6c0 s_assertFormat high  'Assertion (%s) failed in "%s", function "%s", line %d\n' -> only ref is 0x020056ac
+0x020df700 s_locTimeAmPm medium  Metrowerks-style C-locale time tables 0x020df700-0x020df7f0 (AM|PM, %m/%d/%y, %I:%M:%S %p, %a %b %e %T %Y, day/month lists); only reachable via pointer chain 0x020df720<-0x020df74c<-{0x02005c3c,0x02005ca4}
+
+# ---- assert-derived (function name, file, line) --------------------------------------------------------
+0x0208be04 DataManager::loadGroup high  assert(archive) @0x0208be30: expr="archive" file="DataManager.cpp" func="loadGroup" line=43; body then calls 0x020c0c28
+0x0208be58 DataManager::loadSequence high  assert(archive) @0x0208be84: expr="archive" file="DataManager.cpp" func="loadSequence" line=50; body then calls 0x020c0c40
+0x020a63f0 DatalinkReader::getDataBuffer high  assert(validate) @0x020a6418: file="DatalinkReader.cpp" func="getDataBuffer" line=103 ; returns base+tbl[idx].offset
+0x020a6438 DatalinkReader::getDataSize high  assert(validate) @0x020a6460: file="DatalinkReader.cpp" func="getDataSize" line=111 ; returns tbl[idx].size
+0x0211aae0 s_func_loadBank medium  __func__ string with NO live assert in code (dead/inlined member of DataManager.cpp); two copies (0x0211aae0, 0x0211aae9) => two overloads or two dead asserts
+0x0211aaf2 s_func_loadGroup high  __func__ passed to assertion_failed from 0x0208be04
+0x0211aafc s_func_loadSequence high  __func__ passed to assertion_failed from 0x0208be58
+0x0211ab09 s_func_loadSequence_2 medium  second copy of "loadSequence", no reference
+0x0211ab16 s_func_loadSequenceArchive medium  __func__ string with no live reference
+0x0211ab2c s_expr_archive_0 high  assert expr of loadGroup
+0x0211ab34 s_file_DataManager_cpp_0 high  __FILE__ of loadGroup assert
+0x0211ab44 s_expr_archive_1 high  assert expr of loadSequence
+0x0211ab4c s_file_DataManager_cpp_1 high  __FILE__ of loadSequence assert
+0x02124a54 s_func_getSize medium  __func__ of DatalinkReader::getSize, no live reference
+0x02124a5c s_func_getCount medium  __func__ of DatalinkReader::getCount, no live reference
+0x02124a65 s_func_getDataSize high  passed from 0x020a6438
+0x02124a71 s_func_getDataBuffer high  passed from 0x020a63f0
+0x02124a80 s_magic_DtLk high  4-byte magic compared with memcmp (0x02005e4c) in 0x020a6278
+0x02124a88 s_expr_validate_0 high  assert expr in getDataBuffer (member flag @this+0xc)
+0x02124a94 s_file_DatalinkReader_cpp_0 high  __FILE__ of getDataBuffer assert
+0x02124aa8 s_expr_validate_1 high  assert expr in getDataSize
+0x02124ab4 s_file_DatalinkReader_cpp_1 high  __FILE__ of getDataSize assert
+
+# ---- DatalinkReader ("DtLk" container: u8[4]='DtLk', u8 ver=1, u8 =1, u16 count@6, u32 total@8, u16 crc16@0xc, entries {u32 off,u32 size}@0x10) ----
+0x020a6278 DatalinkReader::checkHeader high  compares 'DtLk', bytes4/5==1, size==[+8], crc16 of payload == [+0xc]; disassembled
+0x020a6304 crc16_x25 high  init 0xFFFF, reflected poly 0x8408, xorout 0xFFFF (CRC-16/X-25), 1 bit/iter
+0x020a636c DatalinkReader::DatalinkReader medium  zeroes 0x10 bytes {base,table,size,valid}
+0x020a6384 DatalinkReader::close_or_dtor low  wraps clear() 0x020a63d8 and returns this
+0x020a6398 DatalinkReader::open high  clear(); checkHeader(base,size); on success base/base+0x10/size stored, valid=1
+0x020a63d8 DatalinkReader::clear high  zeroes {+0,+4,+8,+0xc}
+
+# ---- data files / DataManager ---------------------------------------------------------------------------
+0x0208db60 DataManager::loadAllFiles medium  loads pat.bin/zeldat.bin/zelmap.bin (table 0x0211ac2c), region zeldat_*.bin (table 0x0211acf8 indexed by byte @0x021348d8), font_ltn.nftr, eu.kmsg, then calls 0x0208cda4
+0x0208d9c4 DataManager::loadFileToHeap medium  (u32* outSize, const char* path, int align): returns buffer; align=-0x20 from subtask loader => tail allocation; align=+0x20 in loadAllFiles
+0x0208cda4 SoundData_Init medium  loads "\knife_sound.bin" as DtLk container (entries 0..3) then "\knife_sound.sdat"; uses DatalinkReader 0x020a636c/0x020a6398/0x020a63f0/0x020a6438
+0x0208e20c KmsgReader::open high  checks size>=0x10, magic 'KMSG'(0x47534d4b) and u16 version==1 (+6==0); stores base,+0x10,size
+0x0211ac2c s_fileTable_pat_zeldat_zelmap medium  {&"pat.bin",&"zeldat.bin",&"zelmap.bin"} pointers (ldm r1,{r0-r2})
+0x0211acf8 s_zeldatRegionTable high  9 pointers: 0 jp,1 us_en,2 us_fr,3 us_sp,4 eu_en,5 eu_fr,6 eu_gr,7 eu_sp,8 eu_it (order of ldm table copy in 0x0208db60)
+0x0211abd4 s_path_knife_sound_bin high  used only by 0x0208cda4
+0x0211abe8 s_path_knife_sound_sdat high  used only by 0x0208cda4
+0x0211ad1c s_path_eu_kmsg high  used only by 0x0208db60 (EUR build: kmsg = message bank)
+0x0209bbb4 Subtask_LoadVariant high  switch(0..9) over ./subtask_{jp,us_en,eu_en,eu_gr,eu_fr,us_fr,eu_sp,us_sp,eu_it,eu_du}.cmp; then loadFileToHeap(-0x20), header>>8 = decompressed size, decompress 0x02016528, frees temp
+0x0209bcf4 Subtask_LoadDefault medium  the only user of './subtask.cmp' (0x0211c68c) and shares bss 0x0212c560 with Subtask_LoadVariant
+0x0211c5c4 s_subtaskPathTable high  case order 0..9 = jp us_en eu_en eu_gr eu_fr us_fr eu_sp us_sp eu_it eu_du (Dutch variant string exists in this build)
+0x020c7da0 ManpagesNarc_Load medium  sole user of 'manpages_narc_eu.blz' (0x020df1e8) and 'm2dres_narc.blz' (0x021271ac)
+
+# ---- save game ('S4FT' header, GBA-EEPROM-style 8-byte blocks) ---------------------------------------
+0x020561d0 Save_LoadOrCreate medium  tries file 1 then 2; checks size 0x800 and signature block; falls to Save_InitDefaultImage 0x02056a28
+0x0205663c Save_ReadFile medium  arg 1 -> dataPub:/savedata/all.dat, 2 -> backup.dat; guarded by @0x02171d10+4 and cached id @0x021152d0; reads into work area+0x4b0
+0x02056738 Save_EnsureFiles medium  checks then creates dir "dataPub:/savedata/" and writes 0x800-byte all.dat and backup.dat via 0x02056b74
+0x02056a28 Save_InitDefaultImage medium  writes 8-byte "INIT" marker blocks, signature, S4FT header (copy 0x10 bytes from 0x02117e50 to 0x02171df8), sum16 + complement, then Save_EnsureFiles
+0x02056564 Save_GetRegionDesc medium  (idx&7)*12 + table 0x020d8550
+0x0205657c Save_VerifyBlocks low  compares 8-byte blocks via 0x02056d44 (block address = (n<<13)>>16)
+0x020569cc Save_WriteBlocks low  writes 8-byte blocks via 0x02056ddc
+0x02056120 Save_Sum16 medium  used to build S4FT checksum (sum + complement 0x10000-sum)
+0x020826b0 Save_ValidateHeader medium  checks magic 'S4FT'(0x54463453), version byte <=3, bytes 5..7 ==0, 7-byte name at +9 equals 'GoGameS'; else re-inits header
+0x020d8520 s_saveMarker_DelF medium  'DelF' (4 bytes, no NUL) — status marker also present as pool constant in 0x020564e4
+0x020d8528 s_saveMarker_INIT medium  'INIT' marker (pool constant in 0x020564e4); 0x020d8524..0x020d852b = {0xFFFFFFFF,'INIT'} is the 8-byte block written by 0x02056a28
+0x020d852c s_saveSignature32 high  "A LINK TO THE PAST & 4 SWORDS,64" (exactly 32 bytes) — ptr used by 0x020561d0 / 0x02056a28 (the scan-start 0x020d8528 = 'INIT'+signature)
+0x020dd990 s_saveSlotName_GoGameS high  7-byte compare against header+9 in 0x020826b0
+0x02117e50 s_saveHeaderTemplate_S4FT high  16-byte template 'S4FT'+zeros memcpy'd to header buffer 0x02171df8
+0x021152d4 s_path_all_dat high  dataPub:/savedata/all.dat (5 copies 0x021152d4,0x02115310,0x02115340,0x0211535c)
+0x021152f0 s_path_backup_dat high  dataPub:/savedata/backup.dat (0x021152f0, 0x02115378)
+0x0211532c s_path_savedata_dir high  dataPub:/savedata/ (mkdir path in 0x02056b40 call)
+
+# ---- Nintendo WM (WiFi) : API callees named by the string loaded right after them (ldr r3,=name ; bl 0x02092758) ----
+0x0201f838 WM_Enable high  BL immediately before 'WM_Enable' string load in 0x02090ed8
+0x0201f8b4 WM_Disable high  same pattern, 0x020929f4
+0x0201f8f8 WM_PowerOn high  same pattern, 0x02092944
+0x0201f93c WM_PowerOff high  same pattern, 0x02090ff4 & 0x020929f4 (2 sites agree)
+0x0201f984 WM_Reset high  same pattern, 3 sites agree (0x02090ff4 0x02091184 0x02092820)
+0x0201f9c0 WM_SetParentParameter high  same pattern, 0x02092c0c
+0x0201fb74 WM_StartParent high  same pattern, 0x02092c0c
+0x0201fb84 WM_EndParent high  same pattern, 0x02092f24
+0x0201fbc8 WM_StartScanEx high  same pattern, 2 sites agree (0x020912a4 0x02092ad8)
+0x0201fd2c WM_EndScan high  same pattern, 0x02092ad8
+0x0201fd70 WM_StartConnect high  same pattern, 0x02091870
+0x0201fe50 WM_Disconnect high  same pattern, 0x02093200
+0x020200c0 WM_StartMP high  same pattern, 2 sites agree (0x02092c0c 0x02092fd8)
+0x02020260 WM_EndMP high  same pattern, 2 sites agree (0x02091738 0x02091ba0)
+0x020202d8 WM_StartDataSharing high  same pattern, 0x02093930
+0x02020518 WM_EndDataSharing high  same pattern, 2 sites agree
+0x02020564 WM_StepDataSharing high  same pattern, 2 sites agree (0x02092e0c 0x020930d8)
+0x02020e28 WM_SetGameInfo high  same pattern, 0x02091eb4
+0x02020eec WM_MeasureChannel high  same pattern, 2 sites agree (0x020914a4 0x02092c0c)
+0x02020f68 WM_SetEntry high  same pattern, 0x02091d84
+0x02092758 wifi_CheckWMResult medium  (work,code,arg,apiName): every WM call is followed by this; apiName (r3) is not read (log stripped) but the string survives
+0x02092820 wifi_ErrorReset low  error path called by 0x02092758; contains the 'WM_Reset' string load
+0x02090ed8 wifi_Enable medium  wrapper: calls WM_Enable(0x0201f838) then wifi_CheckWMResult; only 'WM_Enable' user
+0x02091184 wifi_Reset medium  single-string wrapper for WM_Reset
+0x020912a4 wifi_StartScanEx medium  single-string wrapper
+0x020914a4 wifi_MeasureChannel medium  single-string wrapper
+0x02091870 wifi_StartConnect medium  single-string wrapper
+0x02091d84 wifi_SetEntry medium  single-string wrapper
+0x02091eb4 wifi_SetGameInfo medium  single-string wrapper
+0x02092944 wifi_PowerOn medium  single-string wrapper
+0x02092e0c wifi_StepDataSharing medium  single-string wrapper
+0x02092f24 wifi_EndParent medium  single-string wrapper
+0x02092fd8 wifi_StartMP medium  single-string wrapper
+0x020930d8 wifi_StepDataSharing_2 medium  second single-string wrapper for WM_StepDataSharing
+0x02093200 wifi_Disconnect medium  single-string wrapper
+0x02093930 wifi_StartDataSharing medium  single-string wrapper
+0x02090ff4 wifi_PowerOffReset low  multi-step: WM_PowerOff then WM_Reset (+EndDataSharing call without name)
+0x02091738 wifi_EndSharingAndMP low  WM_EndDataSharing + WM_EndMP
+0x02091ba0 wifi_EndSharingAndMP_2 low  WM_EndDataSharing + WM_EndMP (second copy)
+0x020929f4 wifi_PowerOffDisable low  WM_PowerOff + WM_Disable
+0x02092ad8 wifi_EndScanStartScan low  WM_EndScan + WM_StartScanEx
+0x02092c0c wifi_ParentStart low  WM_MeasureChannel, WM_SetParentParameter, WM_StartParent, WM_StartMP in one state function
+
+# ---- language / UI resource loader ---------------------------------------------------------------------
+0x020df004 s_langCodeTable_u16x8 high  NOT a string: 8 u16 = 'ja','en','fr','de','it','es','zh','ko' (bytes "ajnerfedtisehzok"); indexed by system language byte (ldrh [tbl+lang*2]) in 0x020be00c and 0x020beb00
+0x020be00c m2d_LoadManualForLanguage medium  reads system language (0x020198e4), maps via 0x020df004, asks resource manager for ('manual', fourcc 'cmtn'), falls back to 'langs'; calls 0x020bf09c
+0x020be0c4 m2d_LoadManual medium  sole other user of "manual" (0x02127178)
+0x020be1f4 m2d_LoadGuide low  sole user of "000guide" (0x02127188)
+0x020bc99c m2d_AppInit medium  registers M2M:/arc, M2M:/gpArc, loads M2U:/data/snd/sound_data.sdat, nttf/wallpaper, '000uitext', calls skin loaders 0x020bc0e4/0x020bc170/0x020bbfd0 and manual loader 0x020be00c/0x020be0c4
+0x020bbfd0 m2d_LoadSkinBg medium  M2U:/data/obj/change_color_%02u.NCLR + nlv_skin_bg.NCGR + nlv_skin_bg_{03,02,00}.NSCR
+0x020bc0e4 m2d_LoadSkinObj medium  M2U:/data/obj/nlv_skin.{NCER,NANR,NCGR}
+0x020bc170 m2d_LoadSkinUpperObj medium  M2U:/data/obj/nlv_skin_up_obj.{NCER,NANR,NCGR}
+0x020b7154 Path_Join3 high  snprintf(dst,size,"%s/%s/%s",..) then normalise 0x020c2b38
+0x020b71ac Path_Join4 high  snprintf(..,"%s/%s/%s/%s",..)
+0x02127130 s_path_sound_data_sdat high  M2U:/data/snd/sound_data.sdat, used only by 0x020bc99c
+0x02126f9c s_path_M2U_change_color_NCLR high  printf-style %02u palette path, used by 0x020bbfd0
+
+# ---- file-format parsers identified by 4-byte magic pool constants (in-file byte order) -------------
+0x020c2984 parse_NARC medium  pool constant 'NARC'
+0x020c29c8 parse_NARC_FNT_FAT_FIMG medium  'BTNF' and 'GMIF' blocks (also called from 0x020bc99c with "M2M"); NARC internals
+0x020c2c78 parse_NANR medium  'KNBA' (ABNK) block
+0x020c2e44 parse_NCER medium  'KBEC' (CEBK) block
+0x020c2f44 parse_NCGR_a medium  'RAHC' (CHAR) block
+0x020c2f90 parse_NCGR_b medium  'RAHC' (CHAR) block, second variant
+0x020c2fdc parse_NCLR medium  'TTLP' (PLTT) block
+0x020c3028 parse_NSCR medium  'NRCS' (SCRN) block
+0x020c6c30 parse_NFTR_header medium  'RTFN' + 'FNIF' (font, matches font_ltn.nftr)
+0x020c6df4 parse_NFTR_blocks medium  'FNIF','HDWC','PAMC','PLGC' (FINF/CWDH/CMAP/CGLP)
+0x020b4f00 m2d_LayoutParse_a medium  pool constants '1pan' '1pxt' '1sap' '1dnw' 'fttn' 'GPTN' (layout block tags; matches Pane/TextBox/Window classes)
+0x020b5318 m2d_LayoutParse_b medium  pool constants '1cip' '1dnw' '1nap' '1txt' (Picture/Window/Pane/TextBox tags)
+0x020b8cbc m2d_LayoutParse_c low  pool constants 'CMTN' '1ctm' '1pan' '1pxt' (material/pane tags)
+
+# ---- other data anchors ---------------------------------------------------------------------------------
+0x020df5a0 s_mountName_dataPub low  'dataPub:' no code reference found (dead or accessed via computed pointer); TWL FS/NAM mount-name pool with dataPrv:, rom, "%.*s:/<srl>", "nand:/<sharedFont>"
+0x020dfb54 s_fsArchiveName_rom medium  short string 'rom' loaded by FS code 0x02011024 0x02012788 0x020128e4
+0x020df914 s_floatInfNanStrings medium  "-INF","-inf","-NAN","-nan" (+ 'INF','inf','NAN','nan' at +0x10) used by float formatter 0x02006968 and 0x02006f28
+0x020df9cc s_pow5DecimalTable medium  decimal strings 5^64,5^53,5^32,5^16,5^8,5^7,5^6,5^5,5^4..5^1 then 2^0..2^8 (verified: 542101086242752217003726400434970855712890625 = 5^64) used only by 0x0200a7f8 (binary<->decimal float conversion)
+0x02126a38 s_rtti_m2d_base low  start of m2d RTTI typeinfo/name area (0x02126a38-0x02126f9c); vtables belong to the RttiRecovery task
+0x0208e290 s_magic_KMSG high  inline 'KMSG' pool literal inside KmsgReader::open (0x0208e20c) (not a string, a 4-byte constant)
+0x0211aa94 s_dataManager_rodata_start low  first rodata address referenced by the DataManager unit (0x0208bcc4)

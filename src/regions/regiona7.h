@@ -1,0 +1,218 @@
+// Shared declarations for src/regions/regiona7.cpp (cluster 0x0205069c-0x020531c8).
+#pragma once
+
+typedef signed char s8;
+typedef unsigned char u8;
+typedef short s16;
+typedef unsigned short u16;
+typedef int s32;
+typedef unsigned int u32;
+typedef volatile u8 vu8;
+typedef volatile unsigned short vu16;
+typedef volatile unsigned int vu32;
+
+#define EXTERN_C_DECL extern "C"
+#define NODE(p) (*(u32*)((u8*)(p) + 0x28))
+// The +0x0C word of the video record is used both as a pointer and as one counter byte.
+#define CTR(o) (*(vu8*)((u8*)(o) + 0x0c))
+#define CAM_OFF(field) ((int)&((Cam*)0)->field)
+
+struct Point2 { u16 x, y; };
+
+// The display-control / camera / sprite record.  Every function in the cluster pokes this same
+// blob through one of its shifted views (0x0212C5AC, 0x021349C0, 0x0212C648, the 0x94-stride
+// table at 0x0212CEB0), so one layout covers them all.  Offsets are the ones the ROM uses.
+struct Cam {
+    // +0x00
+    u8  state;        // +0x00  state-machine phase
+    u8  f1;           // +0x01
+    u8  f2;           // +0x02
+    u8  f3;           // +0x03  5-bit field (the ROM writes it with bic/orr #31 masks)
+    u16 timer;        // +0x04  phase timer, the most-poked field in the cluster
+    u16 counter;      // +0x06  second 16-bit counter (used by the 0x02079DCC phase machine)
+    u8  flags;        // +0x08
+    u8  delay;        // +0x09
+    u8  pal;          // +0x0A
+    u8  ready;        // +0x0B
+    u32 objptr;       // +0x0C  also read as the single counter byte (see CTR); the state
+                      //        machines store 0xFF in its +0x0F byte
+    u8  pad10[4];     // +0x10
+    u8  pad14;        // +0x14
+    u8  f15;          // +0x15  the field ResetIfNoAnim clears to 6
+    u8  pad16[0x12];  // +0x16
+    s16 slide;        // +0x28  also read as a u32 node pointer (NODE())
+    u8  mode;         // +0x2A
+    u8  pad2B[3];
+    u8  sub;          // +0x2E
+    u8  pad2F;        // +0x2F
+    u16 width;        // +0x30  display width in pixels, read by SetupDisplay (occupies +0x30,+0x31)
+    s16 posX;         // +0x32
+    s16 posPad;       // +0x34
+    s16 posY;         // +0x36
+    u8  pad38[10];
+    u8  pad42[28];
+    u8  flip;         // +0x5E
+    u8  pad5F[23];
+    u8  step;         // +0x76
+    u8  total;        // +0x77
+    s16 fromX;        // +0x78
+    s16 fromY;        // +0x7A
+    s16 toX;          // +0x7C
+    s16 toY;          // +0x7E
+    u8  pad80[20];
+    u8  sel;          // +0x94  index ResetIfNoAnim uses on the 0x94-stride records
+    u8  pad95[0x4B];
+};
+#define NODE(p) (*(u32*)((u8*)(p) + 0x28))
+
+#define NODE(p) (*(u32*)((u8*)(p) + 0x28))
+#define CTR(o) (*(vu8*)((u8*)(o) + 0x0c))
+
+
+
+// Layout guard.  mwccarm dsi/1.2p1 has no __builtin_offsetof and no <stddef.h>, but it does
+// accept a negative-array-size typedef as a compile-time assertion, and `sizeof` works.  This
+// catches a wrong struct SIZE or a wrong field WIDTH; it cannot catch a field that is merely
+// SHIFTED, because (&((T*)0)->f - (char*)0) is not a constant expression here and fails to
+// compile even when true.  For shifted fields use the out-of-band offset checker.
+#define ASSERT_SIZE(T, want) typedef char chk_size_##T[(int)sizeof(T) == (want) ? 1 : -1]
+// NB 0x94 is the table's STRIDE, not sizeof(Cam): the record runs to +0xE0.  Writing 0x94 here
+// is exactly the mistake the guard exists to catch, and it did.
+ASSERT_SIZE(Cam, 0xE0);
+
+// The 0x94-stride record table at 0x0212CEB0 (`g_tblceb0`) is an array of these same records;
+// `g_0212ceb5` is the same array viewed one byte further in (the ROM's own base constant).
+EXTERN_C_DECL u8   g_0212ceb5[];    // 0x0212CEB5
+
+// --- library / other-TU callees (ROM addresses from dsd/arm9/symbols.txt) -------------------
+EXTERN_C_DECL s32  Lerp_Fix(s32 v);                              // 0x0200D948
+EXTERN_C_DECL u32  func_02085a88(Cam* c, void* node, int a, int b);// 0x02085A88 (thumb)
+EXTERN_C_DECL void func_02049c7c(s32 a, s32 b, s32 n);            // 0x02049C7C
+EXTERN_C_DECL void func_020152c8(void);                          // 0x020152C8
+EXTERN_C_DECL void func_02015030(int n);                         // 0x02015030
+EXTERN_C_DECL void Mem_Copy(const void* src, void* dst, u32 n);   // 0x02015B5C
+EXTERN_C_DECL void func_02014c24(int n);                         // 0x02014C24
+EXTERN_C_DECL void func_02082c54(void* p);                       // 0x02082C54
+EXTERN_C_DECL void func_020152ec(void);                          // 0x020152EC
+EXTERN_C_DECL void func_02049c54(void);                          // 0x02049C54
+EXTERN_C_DECL u32  Rand32(void);                               // 0x0208455C (thumb) xorshift PRNG
+EXTERN_C_DECL int  GameContext_getData(void* self, u32 n);       // 0x0208DDCC
+EXTERN_C_DECL void func_02029c60(void* self, int a, int b); // 0x02029C60
+EXTERN_C_DECL void func_020463f0(int n);                         // 0x020463F0
+EXTERN_C_DECL void* func_02076858(int id, int a, int b);         // 0x02076858
+EXTERN_C_DECL void func_02029d0c(int a, u32 b);                  // 0x02029D0C
+EXTERN_C_DECL void func_0204625c(int a, int b);                   // 0x0204625C
+EXTERN_C_DECL void func_02076fe0(int id);                        // 0x02076FE0
+EXTERN_C_DECL void* func_02072554(int id);                       // 0x02072554
+EXTERN_C_DECL void func_020725d0(int a, int b, int c);           // 0x020725D0
+EXTERN_C_DECL void func_0204f994(int id);                        // 0x0204F994
+EXTERN_C_DECL void func_0204fa70(Cam* c);                        // 0x0204FA70
+EXTERN_C_DECL int  func_0204fa78(Cam* c);                        // 0x0204FA78
+EXTERN_C_DECL void func_0204fa20(int n);                         // 0x0204FA20
+EXTERN_C_DECL void func_02049f0c(int n);                         // 0x02049F0C
+EXTERN_C_DECL void func_02049eb8(void);                          // 0x02049EB8
+EXTERN_C_DECL void func_02012ea8(void);                          // 0x02012EA8
+EXTERN_C_DECL void func_02012e68(void);                          // 0x02012E68
+EXTERN_C_DECL void func_02029b38(int n);                         // 0x02029B38
+EXTERN_C_DECL void func_02029fe8(int n);                         // 0x02029FE8
+EXTERN_C_DECL void func_02027ec4(int n);                         // 0x02027EC4
+EXTERN_C_DECL void func_02026774(void);                          // 0x02026774
+EXTERN_C_DECL void MIi_CpuClear16(u16* p, u8 v);                 // 0x02015AB0
+EXTERN_C_DECL void func_0205b700(void);                          // 0x0205B700
+EXTERN_C_DECL void func_02049c34(void);                          // 0x02049C34
+EXTERN_C_DECL void func_0204bbb8(void);                          // 0x0204BBB8
+EXTERN_C_DECL void func_0204bb9c(void);                          // 0x0204BB9C
+EXTERN_C_DECL void func_02080e58(void);                          // 0x02080E58
+EXTERN_C_DECL void func_02027dc4(void);                          // 0x02027DC4
+EXTERN_C_DECL void func_0202a92c(void);                          // 0x0202A92C
+EXTERN_C_DECL void func_0204a048(void);                          // 0x0204A048
+EXTERN_C_DECL void func_0204f978(void);                          // 0x0204F978
+EXTERN_C_DECL void func_02054b64(void);                          // 0x02054B64
+EXTERN_C_DECL void func_02054c04(void);                          // 0x02054C04
+EXTERN_C_DECL u32  func_0202a754(u32 v);                         // 0x0202A754
+EXTERN_C_DECL u32  func_02084600(u32 v);                         // 0x02084600 (thumb)
+EXTERN_C_DECL void* func_020909c8(void);                         // 0x020909C8
+EXTERN_C_DECL int   func_0208de54(void);                          // 0x0208DE54
+EXTERN_C_DECL int   func_0202811c(void);                          // 0x0202811C
+EXTERN_C_DECL u32   func_020280e0(void);                          // 0x020280E0
+EXTERN_C_DECL void  func_0202809c(void);                          // 0x0202809C
+EXTERN_C_DECL s32   Game_MgrCheck(void* wm);                      // 0x02090EA4? see below
+EXTERN_C_DECL s32   func_02090ea4(void* wm);                      // 0x02090EA4
+EXTERN_C_DECL s32   func_02090ecc(void* wm);                      // 0x02090ECC
+EXTERN_C_DECL void func_02090ff4(void* wm); // 0x02090FF4
+EXTERN_C_DECL void  func_02090c88(void* wm);                      // 0x02090C88
+EXTERN_C_DECL void func_02091184(void* wm); // 0x02091184
+EXTERN_C_DECL s32   func_02091d38(void* wm);                      // 0x02091D38
+EXTERN_C_DECL s32   func_02091d40(void* wm, int i);               // 0x02091D40
+EXTERN_C_DECL void  func_02091d84(void* wm);                      // 0x02091D84
+EXTERN_C_DECL int   func_02091870(void* wm, int peer, int n, u8* in, void* out); // 0x02091870
+EXTERN_C_DECL void  func_020197b8(void);                          // 0x020197B8
+EXTERN_C_DECL void Mem_Fill32(u32 v, void* dst, u32 n);          // 0x02015B10
+EXTERN_C_DECL void func_02076804(int n);                         // 0x02076804
+EXTERN_C_DECL void func_02082ee0(int n);                         // 0x02082EE0
+EXTERN_C_DECL void func_020830ec(void);                          // 0x020830EC
+EXTERN_C_DECL void func_02080ed4(void);                          // 0x02080ED4
+EXTERN_C_DECL void func_02050910(void);                          // 0x02050910
+EXTERN_C_DECL void func_0202a60c(void);                          // 0x0202A60C
+EXTERN_C_DECL void func_0201070(void);                          // 0x02051070                          // 0x02050910
+EXTERN_C_DECL void func_0204be88(void* p);                     // 0x0204BE88                          // 0x02050910
+
+// --- globals this cluster reads/writes ------------------------------------------------------
+EXTERN_C_DECL u8   g_0212c7c8;      // 0x0212C7C8  entry count of the 0x94 table
+EXTERN_C_DECL Cam  g_tblceb0[4];    // 0x0212CEB0  four 0x94-stride records
+EXTERN_C_DECL u8   g_02134d3c[];    // 0x02134D3C
+EXTERN_C_DECL u8   g_06896000[];   // 0x06896000  VRAM-C mirror
+EXTERN_C_DECL u8   g_02134d30[];
+EXTERN_C_DECL u8   g_0212ceb0[];
+EXTERN_C_DECL u8   g_0212c564[];    // 0x0212C564
+EXTERN_C_DECL u8   g_0212c5ac[];    // 0x0212C5AC  the camera block
+EXTERN_C_DECL u8   g_0212c5bc[];    // 0x0212C5BC
+EXTERN_C_DECL u8   g_0212c4dc[];    // 0x0212C4DC
+EXTERN_C_DECL u8   g_0212c504[];    // 0x0212C504
+EXTERN_C_DECL u8   g_0212c618[];    // 0x0212C618
+EXTERN_C_DECL u8   g_0212c75c[];    // 0x0212C75C  the background control block
+EXTERN_C_DECL u8   g_0212c594[];    // 0x0212C594
+EXTERN_C_DECL u8   g_0212c648[];    // 0x0212C648
+EXTERN_C_DECL u8   g_0212c58c[];    // 0x0212C58C
+EXTERN_C_DECL u8   g_0212c584[];    // 0x0212C584
+EXTERN_C_DECL u8   g_0212c9a8[];    // 0x0212C9A8
+EXTERN_C_DECL u8   g_0212c514[];    // 0x0212C514
+EXTERN_C_DECL u8   g_0212c510[];    // 0x0212C510
+EXTERN_C_DECL u8   g_0212c4e0[];    // 0x0212C4E0
+EXTERN_C_DECL u8   g_0212c4c8[];    // 0x0212C4C8
+EXTERN_C_DECL u8   g_0212c56c[];    // 0x0212C56C
+EXTERN_C_DECL u8   g_0212c570[];    // 0x0212C570
+EXTERN_C_DECL u8   g_0212c528[];    // 0x0212C528
+EXTERN_C_DECL u8   g_0212c530[];    // 0x0212C530
+EXTERN_C_DECL u8   g_0212c500[];    // 0x0212C500
+EXTERN_C_DECL u8   g_0212c4bc[];    // 0x0212C4BC
+EXTERN_C_DECL u8   g_0212c4b8x[];   // 0x02104A20 view (RestoreRegs second arg)
+EXTERN_C_DECL u8   g_0212c4f8[];    // 0x0212C4F8
+EXTERN_C_DECL u8   g_0212c6b0[];
+EXTERN_C_DECL u8   g_0212c6ef[];    // 0x0212C6B0
+EXTERN_C_DECL u8   g_0212c6f0[];    // 0x0212C6F0
+EXTERN_C_DECL u8   g_0212dd90[];    // 0x0212DD90
+EXTERN_C_DECL u8   g_0212ccb0[];    // 0x0212CCB0
+EXTERN_C_DECL u8   g_021349c0[];    // 0x021349C0  the main video state record
+EXTERN_C_DECL u8   g_02134924[];    // 0x02134924
+EXTERN_C_DECL u8   g_02134914[];    // 0x02134914
+EXTERN_C_DECL u8   g_0217d384[];    // 0x0217D384
+EXTERN_C_DECL u8   g_02104a20[];    // 0x02104A20
+EXTERN_C_DECL u8   g_02104a24[];    // 0x02104A24
+EXTERN_C_DECL u8   g_02104a30[];    // 0x02104A30
+EXTERN_C_DECL u8   g_02104a40[];    // 0x02104A40
+EXTERN_C_DECL u8   g_02104a58[];    // 0x02104A58
+EXTERN_C_DECL u8   g_02104a74[];    // 0x02104A74
+EXTERN_C_DECL u8   g_02104a90[];    // 0x02104A90
+EXTERN_C_DECL u8   g_02104ab0[];    // 0x02104AB0
+EXTERN_C_DECL u8   g_021350b0[];    // 0x021350B0
+EXTERN_C_DECL u8   g_021350b5[];    // 0x021350B5
+EXTERN_C_DECL u8   g_021350b6[];    // 0x021350B6
+EXTERN_C_DECL u8   g_021350f8[];    // 0x021350F8
+EXTERN_C_DECL u8   g_021350c8[];    // 0x021350C8
+EXTERN_C_DECL u8   g_020d80d8[];    // 0x020D80D8
+EXTERN_C_DECL u8   g_020ce4d0[];    // 0x020CE4D0
+EXTERN_C_DECL u8   g_0211df8[];     // 0x02171DF8
+EXTERN_C_DECL u8   g_0216fd04[];    // 0x0216FD04  palette A (u16[])
+EXTERN_C_DECL u8   g_02170104[];    // 0x02170104  palette B (u16[])
+EXTERN_C_DECL u8   g_0216fcf8[];    // 0x0216FCF8

@@ -1,0 +1,44 @@
+0x0205b67c	Actor_SpawnSlot58	proposed: spawns a helper actor through the class-58 spawner with the slot number, links owner<-a, and sets/clears the 0x02171D1C ready flag; then SetBgMode(tbl[slot].h0, tbl[slot].h1)
+0x0205b700	Actor_ClearSlotFlags	calls the 0x0202B598 clear, sets 0x0212C5AC+4=1 and 0x02171D1C=1 while clearing 0x0212C5AC+0
+0x0205b768	Actor_StartSlide	copies six u16 entries out of the 20-byte-stride table at 0x0211576C indexed by the +0x0A kind into +0x79..+0x7E, sets the OAM halfword, bumps +0x14 and recurses into Actor_Slide
+0x0205b800	Actor_SlideStep	12.4 fixed-point slide: offsets from the owner, clamps the per-axis step to +-16, divides the 8.8 subpixel into 0x0212C5AC+8, and calls 0x0202B828; deletes the actor when t<0 or t>500
+0x0205b9c0	Actor_EnterInit	first-entry handler: sets the +0x1C attribute word (bits 0..1, 14..15, 20..23, 30..31), resets +0x67=255, spawns a class-59 helper, and raises the 0x021349C0+0x1B flag
+0x0205ba4c	Actor_TickInit	walks the +0x17 sub-step counter, copies one 8-byte record per step from 0x020D8AA4/0x020D8BAE, and clears +0x67 when the 0x020506D8 tick returns non-zero
+0x0205bb1c	Actor_SwitchSlot	picks the animation class 3/4/6 from the +0x1E/+0x1F slot fields, rewrites the +0xF0000 field of +0x1C, and re-loads the +0x67 record
+0x0205bc48	Actor_PhaseOam	the three-phase OAM/BG handshake: raise 0x2E00 + set the 0x60/0x62/0x58/0x5C/0x66/0x68 halfwords, ramp +0x18 by 8 into the 0x5C halfword, then clear 0x2000
+0x0205bd7c	Actor_EnterIdle	sets +0x14=1, forces +0x1C bits 30..31 and 14..15, clears the +0x5E low pair, +0x21=17, then Actor_FollowOwner
+0x0205bdc8	Actor_EnterPair	spawns a class-59 pair (two Spawn(59,4,slot) calls) and cross-links owner/aux so the pair chases each other; sets aux->+0x16=1
+0x0205be6c	Actor_TickPair	advances +0x18 by 8, calls Actor_FollowOwner, and re-derives the +0x1C low pair from the 0x021349C0+0x1C slot
+0x0205bee8	Actor_FollowOwner	0x0205031C(owner, self) then x += +0x18 + 16, y += 20; parks y at 0xD0 when there is no owner
+0x0205bf34	Actor_EnterChase	one-shot init of the +0x1C attribute chain, +0x14=1, +0x21 = 15 or 16 from +0x16, then Actor_ChaseStep
+0x0205bfe8	Actor_ChaseStep	0x0205031C then x -= 0x30 and is raised to aux->x + 16; parks y at 0xD0 when owner or aux is missing
+0x0205c070	Actor_EnterCapture	+0x14=2 and 0x021349C0+0x1C = 0xC3
+0x0205c08c	Actor_EnterSlotAssign	claims a slot from 0x021349C0+0x1C (sets 0x40), writes the per-slot OAM table at 0x021157A8, mirrors the x byte into +0x18/+0x17 and plays sound 67
+0x0205c158	Actor_TickSlotAssign	ramps +0x18 by 4 into the 0x5C halfword until it reaches 0x28, then clears 0x2000 and resets the slot byte
+0x0205c1e0	Actor_EnterLock	forces the +0x1C low pair to 2 and bits 14..15 to 0xC000, +0x14=1
+0x0205c204	Actor_TickPalette	copies a 20-byte record from the 6-byte-stride table at 0x020D8AC8 into the +0x60 block, selected by 0x021349C0+0x1A, then Actor_TickFlash
+0x0205c2d8	Actor_EnterFlash	copies a fixed 20-byte record with x at +0x60 and 0xC0 at +0x62 when +0x18 has changed, then +0x14=3
+0x0205c364	Actor_TickFlash	bumps +0x64 to 1 or clears it (with a 0x0205C770 nudge of -10,+12) when the +0x1F field is 3, and sums +0x65 into +0x21
+0x0205c3d8	Actor_EnterNoSlot	+0x14=1, +0x0B=255, +0x17=32
+0x0205c3f4	Actor_TryClaimSlot	claims 0x021349C0+0x1A as the slot when it differs, sets +0x14=2 and raises the flag; returns void (the ROM has no moveq r0,#0)
+0x0205c420	Actor_EnterFadeIn	ramps the halfword at 0x0212C75C+0x0C by 2 up to 32, then decompresses the per-mode data and sets +0x14=3
+0x0205c488	Actor_TickFadeIn	counts the same halfword back down by 2, clearing it at 0 and setting +0x14=1
+0x0205c4c4	Actor_EnterAim	the one-shot attribute init (+0x1C |= 0x80000000, bits 14..15 = 0xC000, +0x21=14) then the +0x1C low pair from 0x021349C0+3 and the position from +2/+3
+0x0205c54c	Actor_TickAim	entry init, then the 5/6 field of +0x1C chosen from 0x021349C0+3 and +0x20, with the x drift scaled by slot
+0x0205c618	Actor_EnterHurt	entry init plus the fixed (13, 36+8*n) position and the +0x3A angle from 0x021157AE
+0x0205c6a8	Actor_TickHurt	entry init (bits 31 and 15) then publishes itself as the offset target at 0x021349C0+8
+0x0205c6fc	Actor_EnterKnockback	entry init, x = slot*176 + 32, then the y offset from 0x021348D8
+0x0205c770	Actor_PushOffset	adds (a->f32+dx, a->f36+dy) to the actor published at 0x021349C0+8 and sets its +0x1C low pair to 2; returns immediately when nothing is published
+0x0205c7b0	Actor_EnterCharge	entry init with the 0x400/0x8000 attribute bits, x=120, y=(slot-1)*28-2, +0x21=11, and the 1/2 field chosen from 0x021348D8
+0x0205c84c	Actor_TickCharge	the three-phase (start / wait / fire) charge with the per-slot records at 0x020D8A98/0x020D8A9A/0x020D8A8C and sounds 68
+0x0205c9cc	Actor_TickGuard	entry init, the 0x020859E0/0x02085980 sprite calls, and the y/attribute selection from 0x020D8A8E / 0x020D8A74 / 0x021350F7
+0x0205caf0	Actor_TickClaim	0x02085CCC ownership test, then ORs the per-slot bit of 0x020CF9B8 into the team mask 0x02134954[+0x52]; otherwise dispatches through the table at 0x020D8C18
+0x0205cb54	Actor_EnterDrop	entry init with the 0x000021FF mask, the 0x020D8C04 record and the 0x02085A88 handle at +0x60
+0x0205cbec	Actor_TickDrop	tests the +0x60 handle against the team mask 0x02134954[+0x52]; on a full match sets +0x14=2 and releases
+0x0205cc3c	Actor_TickDropAnim	the drop countdown: +0x42 ticks down, -64 off +0x0C every 12 ticks, the 0x020847DC/0x0205CCF8 checks and the 0x02085F80(140,...) camera calls
+0x0205ccf8	Actor_TryContact	the two contact tests (0xEE00 then 0xEE) that map the actor into a packed coordinate, call 0x02083CA8, and on 0x4000 call 0x0208366C, set the team bit and delete the actor; returns 1/0
+0x0205ceec	Actor_TickState	dispatches the +0x14 state, flips the +0x1C bits 30..31 through 0x0208AE30 when +0x0A is 0, and times the +0x68 counter out to state 5 with sound 76
+0x0205cfac	Actor_EnterSpawn	entry init (+0x10=0x4000, bits 30 set), then either adopt the live player's 0x0212CED8 record (0x02086078, +0x2B frame) or step +0x14 on
+0x0205d0a0	Actor_TickSpawn	drops the 32-bit word at +0x38 by 0x8000 unless the 16-bit angle at +0x3A reads -32, and on -32 arms +0x68=0xA8C and +0x14=4
+0x0205d0ec	Actor_TickGrab	the grab/carry state: the flip counter at +0x17/+0x21, the 0x0208A88 latch test, the 0x0212CEBC per-slot field writes and sound 40
+0x0205d2f8	Actor_TickRetarget	the retarget state: the 0x6E/0x6C/0x74/0x75 timers, the 0x0208455C random draw, the two candidate scans over the 148-byte-stride table at 0x0212CEB0, and the 0xAE / 0xFFFFFF tail cases

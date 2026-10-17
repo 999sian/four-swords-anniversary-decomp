@@ -1,0 +1,71 @@
+0x0208bcc4	data: {0x0211aa94,0x20000},{0x0211aac0,0x10000} (not code; symbols.txt mis-typed as thumb func)	16	thumb	TODO	-	Four-word table is carried by src/carve/g_0208bc9c.cpp; the first ARM word at 0x0208bcd4 is ResBase::ResBase.
+0x0208bcd8	ResBase::ResBase [C2] (true start 0x0208bcd4, size 0x10)	8	arm	MATCH	src/carve/g_0208bc9c.cpp	top-level asm constructor; whole PAL source-swap unit is byte-identical.
+0x0208bce4	ResBase::~ResBase [D1, vf00]	4	arm	MATCH	src/data/s1_DataMgr.cpp	4 bytes, 0 relocs masked
+0x0208bce8	ResBase::~ResBase [D0 deleting, vf01]	20	arm	MATCH	src/data/s1_DataMgr.cpp	20 bytes, 1 relocs masked
+0x0208bcfc	ResBase::~ResBase [D2 base-object dtor]	4	arm	MATCH	src/data/s1_DataMgr.cpp	4 bytes, 0 relocs masked
+0x0208bd00	SndArc_activate (make arc->block the current NNS_SndArc)	36	arm	MATCH	src/data/s1_DataMgr.cpp	36 bytes, 2 relocs masked
+0x0208bd24	DataManager::loadBank	16	arm	MATCH	src/data/s1_DataMgr.cpp	16 bytes, 1 relocs masked
+0x0208bd34	DataManager::startSeqArc	116	arm	MATCH	src/data/s1_DataMgr.cpp	116 bytes, 4 relocs masked
+0x0208bda8	DataManager::startSeq	68	arm	MATCH	src/data/s1_DataMgr.cpp	68 bytes, 4 relocs masked
+0x0208bdec	DataManager::DataManager	12	arm	MATCH	src/data/s1_DataMgr.cpp	12 bytes, 0 relocs masked
+0x0208bdf8	DataManager::setArchive	12	arm	MATCH	src/data/s1_DataMgr.cpp	12 bytes, 0 relocs masked
+0x0208beac	FadeBase::FadeBase [C2]	32	arm	MATCH	src/carve/g_0208beac.cpp	32 bytes, 2 relocs masked
+0x0208becc	FadeBase::~FadeBase [D1, vf00]	4	arm	MATCH	src/carve/g_0208beac.cpp	4 bytes, 0 relocs masked
+0x0208bed0	FadeBase::~FadeBase [D0 deleting, vf01]	20	arm	MATCH	src/carve/g_0208beac.cpp	20 bytes, 1 relocs masked
+0x0208bee4	FadeBase::~FadeBase [D2]	4	arm	MATCH	src/carve/g_0208beac.cpp	4 bytes, 0 relocs masked
+0x0208bee8	FadeBase::isActive [vf02]	8	arm	MATCH	src/carve/g_0208beac.cpp	8 bytes, 0 relocs masked
+0x0208bef0	FadeBase::getVolTarget	8	arm	MATCH	src/carve/g_0208beac.cpp	8 bytes, 0 relocs masked
+0x0208bef8	FadeBase::reset	104	arm	MATCH	src/carve/g_0208beac.cpp	104 bytes, 0 relocs masked
+0x0208bf60	FadeBase::fadeVolume	132	arm	MATCH	src/carve/g_0208beac.cpp	132 bytes, 1 relocs masked
+0x0208bfe4	FadeBase::fadeOut	112	arm	MATCH	src/carve/g_0208beac.cpp	112 bytes, 1 relocs masked
+0x0208c054	FadeBase::pauseFwd	20	arm	MATCH	src/carve/g_0208beac.cpp	20 bytes, 0 relocs masked
+0x0208c068	FadeBase::tick	288	arm	MATCH	src/carve/g_0208beac.cpp	288 bytes, 0 relocs masked
+0x0208c188	VoicePool::VoicePool	64	arm	MATCH	src/carve/g_0208beac.cpp	64 bytes, 3 relocs masked
+0x0208c1c8	VoicePool::~VoicePool	36	arm	MATCH	src/carve/g_0208beac.cpp	36 bytes, 2 relocs masked
+0x0208c1ec	VoicePool::update	100	arm	MATCH	src/carve/g_0208beac.cpp	100 bytes, 1 relocs masked
+0x0208c250	VoicePool::alloc	84	arm	MATCH	src/carve/g_0208beac.cpp	84 bytes, 1 relocs masked
+0x0208c2a4	VoicePool::free	60	arm	MATCH	src/carve/g_0208beac.cpp	60 bytes, 0 relocs masked
+0x0208c2e0	VoicePool::find	100	arm	MATCH	src/carve/g_0208beac.cpp	100 bytes, 0 relocs masked
+0x0208c344	VoicePool::forEachPause	92	arm	MATCH	src/carve/g_0208beac.cpp	92 bytes, 1 relocs masked
+0x0208c3a0	HeapHolder::HeapHolder	12	arm	MATCH	src/carve/g_0208beac.cpp	12 bytes, 0 relocs masked
+0x0208c3ac	HeapHolder::~HeapHolder	4	arm	MATCH	src/carve/g_0208beac.cpp	4 bytes, 0 relocs masked
+0x0208c3b0	HeapHolder::create	40	arm	MATCH	src/carve/g_0208beac.cpp	40 bytes, 1 relocs masked
+0x0208c3d8	ResBlock::ResBlock [C2]	32	arm	MATCH	src/carve/g_0208beac.cpp	32 bytes, 2 relocs masked
+0x0208c3f8	ResBlock::~ResBlock [D1, vf00]	20	arm	MATCH	src/carve/g_0208beac.cpp	20 bytes, 1 relocs masked
+0x0208c40c	ResBlock::~ResBlock [D0, vf01]	28	arm	MATCH	src/carve/g_0208beac.cpp	28 bytes, 2 relocs masked
+0x0208c428	ResBlock::initBlock	20	arm	MATCH	src/carve/g_0208beac.cpp	20 bytes, 1 relocs masked
+0x0208c43c	Voice::Voice [C2]	32	arm	MATCH	src/carve/g_0208beac.cpp	32 bytes, 2 relocs masked
+0x0208c45c	Voice::~Voice [D1, vf00]	20	arm	MATCH	src/carve/g_0208beac.cpp	20 bytes, 1 relocs masked
+0x0208c470	Voice::~Voice [D0, vf01]	28	arm	MATCH	src/carve/g_0208beac.cpp	28 bytes, 2 relocs masked
+0x0208c48c	Voice::isActive [vf02]	20	arm	MATCH	src/carve/g_0208beac.cpp	20 bytes, 0 relocs masked
+0x0208c4a0	Voice::call9fc	16	arm	MATCH	src/carve/g_0208beac.cpp	16 bytes, 1 relocs masked
+0x0208c4b0	Voice::getPlayerNo	20	arm	MATCH	src/carve/g_0208beac.cpp	20 bytes, 0 relocs masked
+0x0208c4c4	Voice::call9dc	16	arm	MATCH	src/carve/g_0208beac.cpp	16 bytes, 1 relocs masked
+0x0208c4d4	Voice::getHandle	8	arm	MATCH	src/carve/g_0208beac.cpp	8 bytes, 0 relocs masked
+0x0208c4dc	Voice::setVolume [vf03]	16	arm	MATCH	src/carve/g_0208beac.cpp	16 bytes, 1 relocs masked
+0x0208c4ec	Voice::setPan [vf04]	24	arm	MATCH	src/carve/g_0208beac.cpp	24 bytes, 1 relocs masked
+0x0208c504	Voice::stop [vf05]	20	arm	MATCH	src/carve/g_0208beac.cpp	20 bytes, 1 relocs masked
+0x0208c518	Voice::pause [vf06]	16	arm	MATCH	src/carve/g_0208beac.cpp	16 bytes, 1 relocs masked
+0x0208c528	_Z10Sound_initv	44	arm	MATCH	src/data/s1_Sound.cpp	44 bytes, 5 relocs masked
+0x0208c554	_Z12Sound_updatev	156	arm	MATCH	src/data/s1_Sound.cpp	156 bytes, 10 relocs masked
+0x0208c5f0	_Z14Sound_pauseAlli	64	arm	MATCH	src/data/s1_Sound.cpp	64 bytes, 4 relocs masked
+0x0208c630	_Z14Sound_0208c630v	12	arm	MATCH	src/data/s1_Sound.cpp	12 bytes, 1 relocs masked
+0x0208c63c	_Z10allocVoicev	20	arm	MATCH	src/data/s1_Sound.cpp	20 bytes, 2 relocs masked
+0x0208c650	_Z9freeVoiceP5Voice	24	arm	MATCH	src/data/s1_Sound.cpp	24 bytes, 2 relocs masked
+0x0208c668	_Z9findVoicePv	24	arm	MATCH	src/data/s1_Sound.cpp	24 bytes, 2 relocs masked
+0x0208c680	_Z9getStreami	16	arm	MATCH	src/data/s1_Sound.cpp	16 bytes, 1 relocs masked
+0x0208c690	__arraydtor_29	36	arm	MATCH	src/data/s1_StreamArr.cpp	Native C/C++; Destroy the two-element SndVoice singleton array with stride32 and its existing element destructor. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: __arraydtor_29.
+0x0208c6b4	FileLoadTask::FileLoadTask	64	arm	MATCH	src/data/s1_FileTask.cpp	64 bytes, 3 relocs masked
+0x0208c6f4	FileLoadTask::~FileLoadTask [D1]	44	arm	MATCH	src/data/s1_FileTask.cpp	44 bytes, 1 relocs masked
+0x0208c720	FileLoadTask::~FileLoadTask [D0]	60	arm	MATCH	src/data/s1_FileTask.cpp	60 bytes, 2 relocs masked
+0x0208c75c	FileLoadTask::setPath	16	arm	MATCH	src/data/s1_FileTask.cpp	16 bytes, 1 relocs masked
+0x0208c76c	FileLoadTask::getBuf	8	arm	MATCH	src/data/s1_FileTask.cpp	8 bytes, 0 relocs masked
+0x0208c774	FileLoadTask::getSize	8	arm	MATCH	src/data/s1_FileTask.cpp	8 bytes, 0 relocs masked
+0x0208c77c	FileLoadTask::isDone	8	arm	MATCH	src/data/s1_FileTask.cpp	8 bytes, 0 relocs masked
+0x0208c784	FileLoadTask::waitDone	40	arm	MATCH	src/data/s1_FileTask.cpp	40 bytes, 1 relocs masked
+0x0208c7ac	FileLoadTask::load	128	arm	MATCH	src/data/s1_FileTask.cpp	128 bytes, 6 relocs masked
+0x0208c82c	ListNode::~ListNode [D0 deleting, vf01]	60	arm	MATCH	src/data/s1_FileTask.cpp	60 bytes, 2 relocs masked
+0x0208c868	ListNode::~ListNode [D1, vf00]	44	arm	MATCH	src/data/s1_FileTask.cpp	44 bytes, 1 relocs masked
+0x0208c894	FileTask_threadProc	212	arm	MATCH	src/data/s1_FileTask.cpp	head.next spelled as [&g_quit+0x14] (bss anchor hack, see .md)
+0x0208c968	FileTask_start	192	arm	MATCH	src/data/s1_FileTask.cpp	192 bytes, 18 relocs masked
+0x0208ca28	taskYield (tail call OS_YieldThread 0x02017b84)	12	arm	MATCH	src/data/s1_Yield.cpp	12 bytes, 1 relocs masked

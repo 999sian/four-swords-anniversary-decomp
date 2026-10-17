@@ -1,0 +1,38 @@
+0x02030a14	Actor_SpawnMinions	spawns two type-3 children and links them into the tail list
+0x02030ae4	Actor_MarkKind6	marks a record index as kind 6 in the three 0x94-stride tables
+0x02030b70	Actor_Update	main per-frame update: guards on flag0b, then dispatches g_020D0DC0[f14]
+0x02030e90	Actor_Create	constructor: allocates the owner, packs +0x1C, links into the 0x0212C648 list
+0x02030f8c	Actor_UpdateA	f18 countdown 60/30 hooks; the 0..12/16 select on (f41 & 0x7F)
+0x02031084	Actor_UpdateB	snap x/y to the room centre 504, then respawn
+0x0203120c	Actor_UpdateC	state 4 entry: picks a direction, then the phase-2 / phase-3 special
+0x02031304	Actor_UpdateD	state 4 body: move toward the parent, else pick a free slot
+0x02031498	Actor_UpdateE	state 13 body: f70 timer, then a respawn or a free-slot pick
+0x020315ac	Actor_UpdateEe	f70-tick variant of state 13
+0x02031678	Actor_UpdateF	clamped to 388..680 in x and 419..587 in y; exits at x > 680
+0x020317ec	Actor_UpdateG	the phase driver: f45 countdown, phase++, 0x02081160, per-phase setup
+0x02031a58	Actor_EnterPhase9	state 9 entry: spawns the four children
+0x02031a94	Actor_UpdateH	state 9 body: turn toward 504,504
+0x02031b04	Actor_UpdateIi	the 0x02031A94 sibling with an f17 countdown
+0x02031b40	Actor_UpdateJ	f17 countdown; on expiry enter state 11 and re-pick the target
+0x02031b80	Actor_UpdateK	wall-follow: uses the f2c bit mask and flips f2b by 16
+0x02031c58	Actor_UpdateL	f23 countdown driving a repeated state-10 entry
+0x02031cb0	Actor_HitReact	the hit-reaction state machine (f14 == 2 / != 2)
+0x0203224c	Actor_EnterDeath	copies the parent's packed word, bumps f14, installs the 0x020D0A72 callback
+0x02032328	Actor_Split	sets f74 to the parent's position plus a 0x020D0AB2 offset pair
+0x02032388	Actor_Chase	home in on the f74 target, spawn a clone, OR the slot bit into parent->f79
+0x020325f8	Actor_ShiftChildren	offsets the four children's f21 by 15/28/41/54
+0x0203263c	Actor_SpawnChildren	spawns the four 0x2A children and assigns their flags
+0x02032910	Actor_SpawnRandoms	spawns four 0x2A children, one of which gets f17 = 255
+0x0203298c	Actor_PickTarget	0x0205076C picks an index, 0x02086078 turns toward that record
+0x020329c8	Actor_UpdateCc	spawns a type-96 clone that inherits the packed word
+0x02032ac4	Actor_EnterDeath2	the f3d = 0x3D / f14 = 2 / f0c = 0x300 reset
+0x02032b48	Actor_LoadPhaseTimer	f45 = g_020F2658[liveCount - 1][phase - 1]
+0x02032b78	Actor_HitRow	walks the 0x020D0C84 row for f74 and knocks the listed actors back 8px
+0x02032c2c	Actor_UpdateI	sets f70 from the 0x020D0AC2 table and re-aims
+0x02032cac	Actor_ClampToRoom	clamps x to 0x198..0x298 and y to 0x1A8..0x248, returns a 2-bit flag
+0x02032d34	Actor_FindFreeSlot	picks the record nearest the parent by manhattan distance
+0x02032e04	Actor_PickPhase	sets packed word bit 0 when the live player matches f78
+0x02032e5c	Actor_SpawnExtras	spawns four 0x02076858(15,13,32) extras and launches them
+0x02032f18	Actor_EnterRoom	room entry: caches x/y in f7c, 0x0204D634 seeds f70/f74
+0x0208455c	Rand32	xorshift PRNG, state = state * 3 ror 13 (shared name, from the lead)
+0x0208da4c	GetGlobalContext	global-context getter; the byte at +0xCB0 is the live player

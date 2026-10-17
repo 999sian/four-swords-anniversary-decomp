@@ -1,0 +1,44 @@
+0x0202be54	Ent_Init	entity init: sets flags|1, the 0x020CFD54 draw callback, state+1, timers 64/16, and ORs 0x500000 into the mode word when the global at 0x0212C856 is 3 or 5
+0x0202bee8	Ent_Advance	per-frame advance: lazily resolves the +0x58 helper object, steps the timer, walks the 0x020CFD50 y-delta table, and on wrap packs a position delta against the 0x0212C648 anchor and asks func_02076858 for an effect
+0x0202c078	Ent_ChaseGate	gates on the +0x10 countdown; when it has expired and the +0x3A margin is still above -8 it bumps the state, arms timer 30 and sets bit 7 of +0x3C
+0x0202c0c4	Ent_TimerStep	decrements the +0x17 timer (arming +0x18 = 12 while it runs); on expiry offsets +0x18 by the +0x29 parity bit, advances the state and re-picks the +0x2B direction
+0x0202c144	Ent_Collide	resolves a hit: either the +0x2C flag directly, or a tile lookup through func_02083CA8/func_02083E54 gated on bit 14 of +0x50; plays effect 545
+0x0202c224	Ent_RunState	dispatches Ent::state through the table at 0x020CFDDC, after the "more than one player" hook 0x02084700
+0x0202c260	Ent_EnterArrow	arrow/spawn init: arg = 0x400 when kind != 0, callback 0x020CFDD4, clears +0x78
+0x0202c2b4	Ent_PickDir	reads the input byte (func_02084AC8(e,10)), stores the 3-bit direction in +0x2B and computes the +0x7C aim point at +/- (timer*8)
+0x0202c350	Ent_Travel	the movement step: packs an 8.8 velocity vector through the 0x020CFDEC table, asks func_02023D54 whether the target was reached, then on arrival halves +0x0C, flips bit 4 of +0x2B and advances the state
+0x0202c4a0	Ent_UndoStep	reverses one movement step: state -= 2 and the speed in +0x0C is doubled
+0x0202c4d0	Ent_TileHit	collision probe against the 0x020CFDFC offset table: two 3x2 tile rectangles, each with the 8-bit clip tests on the low nibbles of the packed coordinates
+0x0202c5fc	Ent_SnapToGrid	snap to the tile grid: expands kind/slot through func_020460E8, fetches the 6-byte record from func_0204D634, and writes x/y, the +0x70/+0x72 offsets and the +0x7C/+0x7E half-extents
+0x0202c768	Ent_MaskCheckA	if the +0x74 mask is fully contained in the 0x02134954 mask table for +0x52, forces state 2
+0x0202c790	Ent_WaitStep	counts +0x18 down; at zero forces state 3, and then either frees +0x78 (kind & 2) or drops to state 1 (kind == 1)
+0x0202c80c	Ent_SpawnPeer	finds a free peer slot (from the global index when the link is busy, else from func_02093B5C) and clones the entity into it via func_02045BD4
+0x0202c9a8	Ent_AnyOverlap	true when the entity's box does not overlap any of the four 0x0212CEB0 record owners
+0x0202caa0	Ent_SlotFree	the single-slot form of Ent_AnyOverlap, against the current player slot
+0x0202cb30	Ent_MakeChain	allocates three func_0204BD00 sub-objects, links them (owner fields at +0x54/+0x58/+0x78/+0x7C) and switches the entity to the chain draw callback
+0x0202cc44	Ent_RunSub	selects the sub-handler from +0x15 (forcing 6 when the record state is clear) through the table at 0x020CFE70
+0x0202cc94	Ent_ApplyEffect	ORs (slot+4) into the master's +0x75 flag byte and, unless the target is in state 2, clears the record and kicks the target's +0x3D/+0x3E/+0x42 effect fields
+0x0202ce04	Ent_ApplyEffect2	as Ent_ApplyEffect but the slot is shifted left by 4 and the state-6 test sets bit 7
+0x0202ced4	Ent_Despawn	the exit path: either hands off to the 0x020CFED8 table, or - when the +0x1C flag word is clear - frees the +0x78 and +0x7C objects
+0x0202cf3c	Ent_TickFlags	dispatches the state handler, then ages the +0x34 counter and re-syncs +0x78/+0x7C while +0x45 is set, clearing +0x75
+0x0202cfc4	Ent_StartRun	state 1 start: sets speed 0x12000, the 0x020CFE20[39] callback, a 1200-frame timer and the 0xFF sentinels, then the shared exit test on +0x75/+0x6E
+0x0202d080	Ent_TickFlags2	as Ent_TickFlags but the dispatch is replaced by the 0x02084788 hook
+0x0202d0f8	Ent_DropItem	releases the two held objects and spawns two pickups (0x88 / 0x98 in +0x2B) picked from the 0x020CFE48 table
+0x0202d18c	Ent_InitArrow2	sets the 0x020CFE20[38] callback, copies +0x45 into the +0x74 mask byte, and arms timer 1 / +0x71 = 0x20
+0x0202d290	Ent_Fight	per-frame combat driver: handshake, the +0x1C mode nibble, the +0x75 action dispatch, the closing-distance threshold in +0x71, and the hit-reaction table write to 0x0212C574
+0x0202d530	Ent_NextState	clears the low two bits of +0x1C, bumps the state and calls the 0x020859E0 hook with 5
+0x0202d558	Ent_Shadow	links the shadow entity into the master while +0x45 is set, stepping it along the 0x020F2630 table
+0x0202d5bc	Ent_FightAction	the eight-way (f75 & 0xCC) action resolver: push/pull/close/open, each moving the two combatants through func_020852F8 and then emitting sound 150 (or 85 for 0xCC)
+0x0202ceb0	g_rec94	the 4x0x94-byte per-slot record table (+0x05 state, +0x28 owner)
+0x0202ced8	g_entslot	the 0x94-stride table of live entity pointers
+0x020cfdd4	Ent_CB_CFDD4	draw callback stored into Ent::f48 by 0x0202C260
+0x020cfd54	Ent_CB_CFD54	draw callback stored into Ent::f48 by 0x0202BE54
+0x020f2630	g_tab_0f2630	s8 step table walked by 0x0202D558
+0x020849c8	Ent_IsBusy	returns a 16-bit busy/owner id (0 = free); 0x0202CED4 branches on it and 0x0202CFC4 feeds the id to 0x0208AE30
+0x02084a30	Ent_GetExitState	returns the index used to pick the 0x020CFED8 exit handler
+0x02084ab8	Ent_BeginExit	the 0x020849C8 != 0 counterpart of 0x02084A30
+0x02023d54	Ent_HitTestXY	true when the packed 8.8 position is inside the entity's 16x16 box
+0x0204fdf0	Ent_InheritDir	derives the direction byte for a clone from (this, other); 0x0202C0C4 and 0x0202C80C both use it
+0x020768d8	Ent_CommitDir	commits the freshly chosen +0x2B direction at the end of 0x0202C0C4
+0x02085f80	Ent_PlaySfx	the integer-id sound entry point used all over this block (84, 85, 150, 558)
+0x02076000	g_anchor_0212c648	the 0x0212C648 anchor the movement code measures against (+0x18 x, +0x1A y)

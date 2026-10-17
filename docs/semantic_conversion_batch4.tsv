@@ -1,0 +1,14 @@
+address_pal	symbol	rom_bytes	source	validation
+0x02082008	func_02082008	76	src/carve/g_02080560.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020828d4	func_020828d4	120	src/carve/g_02080560.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020a23bc	Cls_0211ee28__ct	44	src/carve/g_020a2380.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020a23e8	Cls_0211ee28__dt1	32	src/carve/g_020a2380.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020a2408	Cls_0211ee28__dt2	40	src/carve/g_020a2380.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020a25f8	func_020a25f8	20	src/carve/g_020a2380.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020a2dd4	Cls_0212497c__dt1	32	src/carve/g_020a2380.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020a3160	Cls_0212497c__dt2	40	src/carve/g_020a2380.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020b589c	ntmv_m2d_Picture_vf03	168	src/m2d/page_pane.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020b7578	DirectTexelPicker	88	src/m2d/texelpicker.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020ba71c	_ZN4ntmv3m2d19m2d_newScrollButtonEPNS0_9AllocatorE	44	src/m2d/manualtoc.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020ba774	_ZN4ntmv3m2d14m2d_newElementEPNS0_9AllocatorENS0_5PointES3_	108	src/m2d/manualtoc.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI
+0x020ba7e0	_ZN4ntmv3m2d17m2d_newItemsPanelEPNS0_9AllocatorE	44	src/m2d/manualtoc.cpp	PAL/USA/JPN byte comparison, isolated unit links, full CI and fresh tracked-copy CI

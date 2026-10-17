@@ -1,0 +1,4 @@
+0x0202a190	Mode_InputPoll	272	arm	MATCH	src/regions/regiona26_a.cpp	the 0x02FFFFA8 address must be a literal cast, not a declared extern and not a u16* - a declared extern costs a second pool word and a u16* lets mwcc fold the two ldrh into one load. The ROM keeps one address in r2, loads through it twice and shifts that same register for the 0x2FFF mask
+0x0202a2a0	Blink_Counters	252	arm	MATCH	src/regions/regiona26_a.cpp	gate-verified; note column was missing (strict ignored 6-column rows)
+0x0202a39c	func_0202a39c	460	arm	MATCH	src/carve/g_0202a39c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202a9a0	func_0202a9a0	496	arm	MATCH	src/carve/g_0202a8bc.cpp	asm transcription of the ROM; my_diff words_differ=0

@@ -1,0 +1,174 @@
+# proposed renames for dsd/arm9/symbols.txt - NOT applied by the SDK-signatures task
+# measured against dsd/arm9/symbols.txt sha256 144b471c66954578
+# addr	old_name	new_name	confidence	note	priority
+# P1 = fix before applying any signature (vtable-placeholder clusters + the four reloc-name pairs)
+0x02004800	Entry	_start	verified-sig	local analysis name -> SDK name	P2
+0x02004a48	InitCp15Control	init_cp15	verified-sig	local analysis name -> SDK name	P2
+0x02004acc	InitProtectionUnit	init_cp15_mpu_regions	inferred-med	local analysis name -> SDK name	P2
+0x02004edc	AutoloadCallback	_start_AutoloadDoneCallback	inferred-high	local analysis name -> SDK name	P2
+0x02005084	main	NitroMain	verified-sig	local analysis name -> SDK name	P2
+0x02005628	__dl__FPv	operator_delete	inferred-med	local analysis name -> SDK name	P2
+0x02006444	long_num2str	long2str	verified-sig	local analysis name -> SDK name	P2
+0x02006694	longlong_num2str	longlong2str	verified-sig	local analysis name -> SDK name	P2
+0x02006e14	__round_decimal	round_decimal	inferred-high	local analysis name -> SDK name	P2
+0x02007ee8	__file_put	__FileWrite	verified-sig	local analysis name -> SDK name	P2
+0x02007f14	__string_put	__StringWrite	verified-sig	local analysis name -> SDK name	P2
+0x02008990	long2str	long2str_wchar	verified-sig	local analysis name -> SDK name	P2
+0x02008bdc	longlong2str	longlong2str_wchar	verified-sig	local analysis name -> SDK name	P2
+0x02009274	round_decimal	round_decimal_wchar	inferred-high	local analysis name -> SDK name	P2
+0x0200a2e4	__wide_put	__wStringWrite	verified-sig	local analysis name -> SDK name	P2
+0x0200c748	FreeIfNonNull	operator_delete_array	inferred-low	local analysis name -> SDK name	P2
+0x02010124	FS_Seek0	FS_WaitAsync	verified-sig	local analysis name -> SDK name	P2
+0x020102d4	FS_InitFile	FSi_InitCommandFile	inferred-low	local analysis name -> SDK name	P1
+0x02010be0	FS_GetLength	FS_GetFileLength	verified-sig	local analysis name -> SDK name	P2
+0x02010eec	FS_GetFileLength	FS_GetLength	inferred-low	local analysis name -> SDK name	P2
+0x02011158	Cls_020c90c0_vf02	FSi_SeekDirCommand	verified-sig	vtable-slot placeholder -> SDK name	P1
+0x020111f4	Cls_020c90c0_vf03	FSi_ReadDirCommand	verified-sig	vtable-slot placeholder -> SDK name	P1
+0x02011320	Cls_020c90c0_vf04	FSi_FindPathCommand	verified-sig	vtable-slot placeholder -> SDK name	P1
+0x02011534	Cls_020c90c0_vf05	FSi_GetPathCommand	verified-sig	vtable-slot placeholder -> SDK name	P1
+0x020118b0	Cls_020c90c0_vf06	FSi_OpenFileFastCommand	verified-sig	vtable-slot placeholder -> SDK name	P1
+0x02011938	Cls_020c90c0_vf07	FSi_OpenFileDirectCommand	proven-byte	vtable-slot placeholder -> SDK name	P1
+0x0201195c	Cls_020c90c0_vf00	FSi_ReadFileCommand	verified-sig	vtable-slot placeholder -> SDK name	P1
+0x0201198c	Cls_020c90c0_vf01	FSi_WriteFileCommand	verified-sig	vtable-slot placeholder -> SDK name	P1
+0x020119bc	Cls_020c90c0_vf08	FSi_CloseFileCommand	inferred-high	vtable-slot placeholder -> SDK name	P1
+0x020119c4	Cls_020c90c0__vptr_user1	FSi_TranslateCommand	verified-sig	vtable-slot placeholder -> SDK name	P1
+0x02011a94	Cls_020c90c0_vf13	FSi_RomArchive_ReadFile	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011ad8	Cls_020c90c0_vf14	FSi_RomArchive_WriteFile	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011b1c	Cls_020c90c0_vf15	FSi_RomArchive_SeekDirectory	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011b74	Cls_020c90c0_vf16	FSi_RomArchive_ReadDirectory	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011c9c	Cls_020c90c0_vf17	FSi_RomArchive_FindPath	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011d28	Cls_020c90c0_vf18	FSi_RomArchive_GetPath	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011d6c	Cls_020c90c0_vf19	FSi_RomArchive_OpenFileFast	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011db4	Cls_020c90c0_vf20	FSi_RomArchive_OpenFileDirect	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011e08	Cls_020c90c0_vf21	FSi_RomArchive_CloseFile	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011e38	Cls_020c90c0_vf22	FSi_RomArchive_Activate	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011e6c	Cls_020c90c0_vf23	FSi_RomArchive_Idle	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011ea0	Cls_020c90c0_vf24	FSi_RomArchive_Suspend	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011ed4	Cls_020c90c0_vf25	FSi_RomArchive_Resume	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011f08	Cls_020c90c0_vf26	FSi_RomArchive_OpenFile	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011f58	Cls_020c90c0_vf27	FSi_RomArchive_SeekFile	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011fc4	Cls_020c90c0_vf28	FSi_RomArchive_GetFileLength	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02011fe0	Cls_020c90c0_vf29	FSi_RomArchive_GetFilePosition	inferred-med	vtable-slot placeholder -> SDK name	P1
+0x02012a38	FS_LoadTable	FS_TryLoadTable	proven-byte	local analysis name -> SDK name	P1
+0x02012f70	m2d_HwWrite	GXx_SetMasterBrightness_	proven-byte	local analysis name -> SDK name	P1
+0x02013030	G2x_SetBGxAffine_	G2x_SetBGyAffine_	proven-byte	local analysis name -> SDK name	P1
+0x020130d0	m2d_SetBlendReg	G2x_SetBlendAlpha_	proven-byte	local analysis name -> SDK name	P1
+0x02013580	m2d_LoadBGPltt	GX_LoadBGPltt	verified-sig	local analysis name -> SDK name	P1
+0x02013618	m2d_LoadOBJPltt	GXS_LoadBGPltt	verified-sig	local analysis name -> SDK name	P1
+0x02013a38	Cls_0211c138_vf02	GXS_LoadBG0Scr	inferred-high	vtable-slot placeholder -> SDK name	P1
+0x02013af4	Cls_0211c138_vf03	GXS_LoadBG1Scr	inferred-high	vtable-slot placeholder -> SDK name	P1
+0x02013bb0	Cls_0211c138_vf04	GXS_LoadBG2Scr	inferred-high	vtable-slot placeholder -> SDK name	P1
+0x02013c6c	m2d_LoadBGRowsSub	GX_LoadBG3Scr	inferred-high	local analysis name -> SDK name	P1
+0x02013d28	m2d_LoadBGRows	GXS_LoadBG3Scr	inferred-high	local analysis name -> SDK name	P1
+0x02013de4	Cls_0211c138_vf06	GXS_LoadBG0Char	inferred-high	vtable-slot placeholder -> SDK name	P1
+0x02013e78	Cls_0211c138_vf07	GXS_LoadBG1Char	inferred-high	vtable-slot placeholder -> SDK name	P1
+0x02013f0c	Cls_0211c138_vf08	GXS_LoadBG2Char	inferred-high	vtable-slot placeholder -> SDK name	P1
+0x02013fa0	Cls_0211c138_vf09	GXS_LoadBG3Char	inferred-high	vtable-slot placeholder -> SDK name	P1
+0x020142dc	GX_BeginLoadBGExtPltt	GXS_BeginLoadBGExtPltt	proven-byte	local analysis name -> SDK name	P1
+0x020142f4	GX_LoadBGExtPltt	GXS_LoadBGExtPltt	verified-sig	local analysis name -> SDK name	P1
+0x02014388	GX_EndLoadBGExtPltt	GXS_EndLoadBGExtPltt	verified-sig	local analysis name -> SDK name	P1
+0x02015084	GX_VramEnableC	GX_SetBankForSubBG	verified-sig	local analysis name -> SDK name	P2
+0x02015190	GX_VramEnableB	GX_SetBankForSubBGExtPltt	proven-byte	local analysis name -> SDK name	P1
+0x02015b5c	Mem_Copy	MIi_CpuCopyFast	proven-byte	local analysis name -> SDK name	P1
+0x02015b94	Mem_Fill	MI_CpuFill8	proven-byte	local analysis name -> SDK name	P1
+0x02016528	Decompress	MI_UncompressLZ16	inferred-med	local analysis name -> SDK name	P2
+0x02016af8	MI_UncompressBLZ	MIi_UncompressBackwardChecked	inferred-low	local analysis name -> SDK name	P2
+0x02017860	void	OS_CreateThread	verified-sig	local analysis name -> SDK name	P2
+0x02017b14	OS_WakeupThread	OS_WakeupThreadDirect	proven-byte	local analysis name -> SDK name	P1
+0x02017c34	OS_ThreadTail	OSi_NopStub_02017c34	inferred-low	local analysis name -> SDK name	P2
+0x020184b8	Cache_Flush	DC_FlushRange	proven-byte	local analysis name -> SDK name	P1
+0x02018530	m2d_SystemInit	OS_Init_veneer	inferred-high	local analysis name -> SDK name	P1
+0x020197b8	m2d_VBlankWait	OS_WaitVBlankIntr	verified-sig	local analysis name -> SDK name	P1
+0x02019f3c	WakeThreads	OS_SignalEvent	inferred-med	local analysis name -> SDK name	P2
+0x0201dc94	snprintf	STD_TSNPrintf	inferred-high	local analysis name -> SDK name	P2
+0x0201fd70	WM_StartConnect	WM_StartConnectEx	verified-sig	REJECTED 2026-09-29: the ROM's own WM API-name table (0x0211b150) contains "WM_StartConnect" and never "StartConnectEx"; dsd is right, do not rename	REJECTED
+0x020200c0	WM_StartMP	WM_StartMPEx	inferred-med	REJECTED 2026-09-29: same table has "WM_StartMP" (0x0211b224, 0x0211b254) and no "StartMPEx"	REJECTED
+0x0208e0b0	_Z10Heap_AllocPPvj	ntmv_HeapAllocIrqSafe	inferred-med	local analysis name -> SDK name	P2
+0x0208e0e0	_Z15Heap_AllocAlignPPvji	ntmv_HeapAllocExIrqSafe	inferred-med	local analysis name -> SDK name	P2
+0x0208e10c	_Z9Heap_FreePPvS_	ntmv_HeapFreeIrqSafe	inferred-med	local analysis name -> SDK name	P2
+0x0209003c	_ZN10Utf16Codec6encodeEPvji	GAME_TextEnc_UTF16_Encode	inferred-med	local analysis name -> SDK name	P2
+0x020900b4	_ZN10Utf16Codec6decodeEPKvjPi	GAME_TextDec_UTF16	inferred-med	local analysis name -> SDK name	P2
+0x02090164	_ZN9Utf8Codec6encodeEPvji	GAME_TextEnc_UTF8_Encode	inferred-med	local analysis name -> SDK name	P2
+0x02090290	_ZN9Utf8Codec6decodeEPKvjPi	GAME_TextDec_UTF8	inferred-med	local analysis name -> SDK name	P2
+0x02090398	_ZN11Latin1Codec6encodeEPvjj	GAME_TextEnc_Latin1_Encode	inferred-med	local analysis name -> SDK name	P2
+0x020903d4	_ZN11Latin1Codec6decodeEPKvjPi	GAME_TextDec_Latin1	inferred-med	local analysis name -> SDK name	P2
+0x02090424	_ZN10AsciiCodec6encodeEPvjj	GAME_TextEnc_ASCII_Encode	inferred-med	local analysis name -> SDK name	P2
+0x02090460	_ZN10AsciiCodec6decodeEPKvjPi	GAME_TextDec_SignedByte	inferred-low	local analysis name -> SDK name	P2
+0x020bf230	Snd_Call230	NNS_Snd_unknown_020bf230	inferred-low	NitroSystem middleware name	P1
+0x020bf23c	Snd_Call23c	NNS_Snd_unknown_020bf23c	inferred-low	NitroSystem middleware name	P1
+0x020bf4e4	SndAllocChannel	NNS_Snd_unknown_020bf4e4	inferred-low	NitroSystem middleware name	P1
+0x020bf528	SndFreeChannel	NNS_Snd_unknown_020bf528	inferred-low	NitroSystem middleware name	P1
+0x020bf540	SndSetupChannel	NNS_Snd_unknown_020bf540	inferred-low	NitroSystem middleware name	P1
+0x020bf66c	SndStopChannel	NNS_Snd_unknown_020bf66c	inferred-low	NitroSystem middleware name	P1
+0x020bf6a8	SndSetChannelVol	NNS_Snd_unknown_020bf6a8	inferred-low	NitroSystem middleware name	P1
+0x020bf6d0	SndSetChannelArg	NNS_Snd_unknown_020bf6d0	inferred-low	NitroSystem middleware name	P1
+0x020bf6f4	SndIsChannelActive	NNS_Snd_unknown_020bf6f4	inferred-low	NitroSystem middleware name	P1
+0x020bf750	SndReleaseChannel	NNS_Snd_unknown_020bf750	inferred-low	NitroSystem middleware name	P1
+0x020bf7c8	Snd_SetVol	NNS_Snd_unknown_020bf7c8	inferred-low	NitroSystem middleware name	P1
+0x020bf89c	f89c	NNS_Snd_unknown_020bf89c	inferred-low	NitroSystem middleware name	P1
+0x020bf8ec	f8ec	NNS_Snd_unknown_020bf8ec	inferred-low	NitroSystem middleware name	P1
+0x020bf8fc	SetFlagA	NNS_Snd_unknown_020bf8fc	inferred-low	NitroSystem middleware name	P1
+0x020bf97c	CheckFlag	NNS_Snd_unknown_020bf97c	inferred-low	NitroSystem middleware name	P1
+0x020bf994	f994	NNS_Snd_unknown_020bf994	inferred-low	NitroSystem middleware name	P1
+0x020bf9dc	f9dc	NNS_Snd_unknown_020bf9dc	inferred-low	NitroSystem middleware name	P1
+0x020bf9fc	f9fc	NNS_Snd_unknown_020bf9fc	inferred-low	NitroSystem middleware name	P1
+0x020c09d8	NNS_SndHeapCreate	NNS_Snd_unknown_020c09d8	inferred-low	NitroSystem middleware name	P1
+0x020c1660	NNS_SndArcLoadBank	NNS_Snd_unknown_020c1660	inferred-low	NitroSystem middleware name	P1
+0x020c16f8	NNS_SndArcPlayerStartSeq	NNS_Snd_unknown_020c16f8	inferred-low	NitroSystem middleware name	P1
+0x020c17c0	NNS_SndArcPlayerStartSeqArc	NNS_Snd_unknown_020c17c0	inferred-low	NitroSystem middleware name	P1
+0x020c2694	NNS_FndCreateExpHeapEx	NNS_FndCreateExpHeap	verified-sig	REJECTED 2026-09-29: this is the predecessor's uncorrected claim and it is backwards. Superseded by the byte-proved row at the end of this file: 0x020c2694 (0x38) is NNS_FndCreateExpHeapEx and 0x020c2264 (0x70) is the internal InitExpHeap. Evidence: the reference NNS_FndCreateExpHeap (non-Ex) is a MACRO in NNS_FND_expheap.h (`#define NNS_FndCreateExpHeap(startAddress, size) NNS_FndCreateExpHeapEx(startAddress, size, 0)`), so no out-of-line function of that name exists to match; the only 0x38-byte reference function is NNS_FndCreateExpHeapEx, which the ROM reproduces exactly; the ROM function forwards r2 untouched where the macro's expansion would materialise `mov r2, #0`; and 0x020c2264's call pair (+0x1c -> NNSi_FndInitHeapHead, +0x48 -> InitMBlock) is the reference InitExpHeap's own pair (+0x1c/+0x4c). Do not re-add this row under any ordering	REJECTED
+0x020c2c78	parse_NANR	NNS_G2dGetUnpackedAnimBank	inferred-high	NitroSystem middleware name	P1
+0x020c2e00	m2d_G2dCellByIndex	NNSi_G2dGetAnimSequenceByIdx	inferred-low	local analysis name -> SDK name	P1
+0x020c2e44	parse_NCER	NNS_G2dGetUnpackedCellBank	inferred-high	NitroSystem middleware name	P1
+0x020c2f44	parse_NCGR_a	NNS_G2dGetUnpackedBGCharacterData	inferred-med	NitroSystem middleware name	P1
+0x020c2f90	parse_NCGR_b	NNS_G2dGetUnpackedCharacterData	inferred-med	NitroSystem middleware name	P1
+0x020c2fdc	parse_NCLR	NNS_G2dGetUnpackedPaletteData	inferred-high	NitroSystem middleware name	P1
+0x020c3028	parse_NSCR	NNS_G2dGetUnpackedScreenData	verified-sig	NitroSystem middleware name	P1
+0x020c35a4	m2d_G2dInitOam	NNSi_G2dOamManagerReserveRanges	inferred-med	local analysis name -> SDK name	P1
+0x020c36fc	m2d_G2dFlushOam	NNS_G2dEntryOamManagerOam	verified-sig	NitroSystem middleware name	P1
+0x020c37c8	m2d_G2dApplyOam	NNS_G2dApplyOamManagerToHW	verified-sig	NitroSystem middleware name	P1
+0x020c39c4	m2d_G2dCommitOam	NNS_G2dResetOamManagerBuffer	inferred-med	NitroSystem middleware name	P1
+0x020c3b04	m2d_G2dGetOamCount	NNS_G2dGetOamManagerOamCapacity	inferred-low	NitroSystem middleware name	P1
+0x020c3b44	Anim_Init	NNSi_G2dInitPlttRefs	inferred-low	local analysis name -> SDK name	P1
+0x020c3b68	Anim_Init2	NNSi_G2dInitPlttRefs2	inferred-low	local analysis name -> SDK name	P1
+0x020c3b94	m2d_CellBankLoad	NNS_G2dLoadImageCore	inferred-low	NitroSystem middleware name	P1
+0x020c3dac	m2d_CellAnimLoad	NNS_G2dLoadPaletteCore	inferred-low	NitroSystem middleware name	P1
+0x020c4010	m2d_G2dInitObj	NNS_G2dInitCellAnimation	inferred-low	NitroSystem middleware name	P1
+0x020c4064	m2d_G2dObjSetScale	NNS_G2dTickCellAnimation	inferred-low	NitroSystem middleware name	P1
+0x020c4084	m2d_G2dObjSetFrame	NNS_G2dSetCellAnimationCurrentFrame	inferred-low	NitroSystem middleware name	P1
+0x020c40a4	m2d_G2dAllocOam	NNSi_G2dMakeCellToOams	inferred-med	local analysis name -> SDK name	P1
+0x020c4c18	m2d_SetBGFields	NNS_G2d_unknown_020c4c18	inferred-low	NitroSystem middleware name	P1
+0x020c4ee4	NNS_G2dFontFindGlyphIndex	NNS_G2dFontGetGlyphIndex	verified-sig	NitroSystem middleware name	P1
+0x020c5f48	m2d_CharCanvasInit	NNS_G2dCharCanvasInitForOBJ1D	inferred-low	NitroSystem middleware name	P1
+0x020c6c30	parse_NFTR_header	NNS_G2dGetUnpackedFont	verified-sig	NitroSystem middleware name	P1
+0x020c6df4	parse_NFTR_blocks	NNSi_G2dUnpackNFTR	inferred-med	local analysis name -> SDK name	P1
+0x020c91fc	data_020c91fc	FX_SinCosTable_	inferred-high	local analysis name -> SDK name	P2
+0x02017aac	func_02017aac	OS_WakeupThread	proven-byte/verified-sig	reloc target of 11 snapshot signatures; 0x02017b14 must become OS_WakeupThreadDirect (queue loop vs single thread, byte-proven against OS_thread.c structure)	P1
+0x02017b14	OS_WakeupThread	OS_WakeupThreadDirect	proven-byte/verified-sig	see above	P1
+0x0200fce4	func_0200fce4	FS_InitFile	proven-byte/verified-sig	public FS_InitFile; 0x020102d4 is FSi_InitCommandFile	P1
+0x020102d4	FS_InitFile	FSi_InitCommandFile	proven-byte/verified-sig	internal command-file init	P1
+0x02006444	long_num2str	long2str	proven-byte/verified-sig	narrow-char core used by __pformatter	P1
+0x02006694	longlong_num2str	longlong2str	proven-byte/verified-sig	narrow-char core used by __pformatter	P1
+0x02006e14	__round_decimal	round_decimal	proven-byte/verified-sig	narrow-char helper used by float2str	P1
+0x02008990	long2str	long2str_wchar	proven-byte/verified-sig	dsd currently has the wchar twin under the narrow name	P1
+0x02008bdc	longlong2str	longlong2str_wchar	proven-byte/verified-sig	same	P1
+0x02009274	round_decimal	round_decimal_wchar	proven-byte/verified-sig	same	P1
+0x020c2264	NNS_Fnd_unknown_020c2264	InitExpHeap	verified-sig	2026-09-29 correction: the earlier proposal (NNS_FndCreateExpHeapEx here, NNS_FndCreateExpHeap at 0x020c2694) had the pair swapped. The reference NNS_FndCreateExpHeapEx is 0x38 bytes and reproduces 0x020c2694 byte for byte (it passes r2 through untouched, which is optFlag); the 0x70-byte function here is the internal InitExpHeap, identified by its two call sites (+0x1c -> NNSi_FndInitHeapHead, +0x48 -> InitMBlock, both byte-proven) matching the reference InitExpHeap's +0x1c/+0x4c. Not byte-proven: 0x70 here vs 0x78 in the NTR source (DSi variant)	P1
+0x020c2694	NNS_FndCreateExpHeap	NNS_FndCreateExpHeapEx	proven-byte	byte-identical to NNS_FndCreateExpHeapEx in NNS_FND_expheap.c (0x38), including the sizeof-heap-head check (cmp #0x4c) and the pass-through of r2 (optFlag); the earlier Ex/non-Ex swap was wrong. See 0x020c2264 for the pair	P1
+# --- names proven 2026-09-29 by dsd_sigtest/proof_libnns_pretflags.txt (libnns, pret flag set) ---
+0x020c1eb8	func_020c1eb8	NNS_FndInitList	proven-byte	byte-identical NNS_FND_list.c	P1
+0x020c1ed0	func_020c1ed0	SetFirstObject	proven-byte	byte-identical NNS_FND_list.c (static)	P1
+0x020c2064	func_020c2064	NNS_FndGetNextListObject	proven-byte	byte-identical NNS_FND_list.c	P1
+0x020c207c	func_020c207c	NNS_FndGetPrevListObject	proven-byte	byte-identical NNS_FND_list.c	P1
+0x020c2090	func_020c2090	FindContainHeap	proven-byte	byte-identical NNS_FND_heapcommon.c (static; doc name was the guess NNSi_FndFindContainHeap)	P1
+0x020c20f8	func_020c20f8	FindListContainHeap	proven-byte	byte-identical NNS_FND_heapcommon.c (static; doc name was the guess NNSi_FndFindListContainHeap)	P1
+0x020c21b4	func_020c21b4	GetRegionOfMBlock	proven-byte	byte-identical NNS_FND_expheap.c (static; doc name was the guess NNSi_FndExpHeapGetMBlockRegion)	P1
+0x020c21e0	func_020c21e0	RemoveMBlock	proven-byte	byte-identical NNS_FND_expheap.c (static; doc name was the guess NNSi_FndExpHeapRemoveMBlock)	P1
+0x020c2208	func_020c2208	InsertMBlock	proven-byte	byte-identical NNS_FND_expheap.c (static; doc name was the guess NNSi_FndExpHeapInsertMBlock)	P1
+0x020c2238	func_020c2238	InitMBlock	proven-byte	byte-identical NNS_FND_expheap.c (static; doc name was the guess NNSi_FndExpHeapInitMBlock)	P1
+0x020c2440	func_020c2440	AllocFromHead	proven-byte	byte-identical NNS_FND_expheap.c (static; doc name was the guess NNSi_FndExpHeapAllocFromHead)	P1
+0x020c24f4	func_020c24f4	AllocFromTail	proven-byte	byte-identical NNS_FND_expheap.c (static; doc name was the guess NNSi_FndExpHeapAllocFromTail)	P1
+0x020c25a4	func_020c25a4	RecycleRegion	proven-byte	byte-identical NNS_FND_expheap.c (static; doc name was the guess NNSi_FndExpHeapRecycleRegion)	P1
+0x020c2c34	m2d_heapAlloc	NNS_FndAllocFromAllocator	proven-byte	byte-identical NNS_FND_allocator.c	P1
+0x020c2c48	m2d_heapFree	NNS_FndFreeToAllocator	proven-byte	byte-identical NNS_FND_allocator.c	P1
+0x020c2c5c	func_020c2c5c	NNS_FndInitAllocatorForExpHeap	proven-byte	byte-identical NNS_FND_allocator.c	P1

@@ -1,0 +1,47 @@
+0x0206dc1c	func_0206dc1c	80	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206dc6c	func_0206dc6c	92	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206dcc8	func_0206dcc8	188	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206dd84	func_0206dd84	68	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x1c (obj=000000eb rom=ed5900fa); compiled 72 bytes vs ROM 68. Restored ROM call target/arity func_02085980(p) (was func_020859e0(p, 0)); reproduced ROM extraction (Rand32 << 28) >> 25.
+0x0206ddc8	func_0206ddc8	28	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206dde4	func_0206dde4	124	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x30 (obj=0010a0e3 rom=d95e00fa); compiled 136 bytes vs ROM 124. Recovered ROM timer flow: decrement first, reset/call func_020859e0 only on zero, then check owner on either path.
+0x0206de60	func_0206de60	188	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription ROM (asm_void_rewrite)
+0x0206df1c	func_0206df1c	200	arm	MATCH	src/carve/g_0206dc1c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0206dfe4	func_0206dfe4	28	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206e000	func_0206e000	84	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206e054	func_0206e054	200	arm	MATCH	src/carve/g_0206dc1c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0206e11c	func_0206e11c	156	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription of ROM (asm_void_rewrite)
+0x0206e1b8	func_0206e1b8	88	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription of ROM (asm_void_rewrite)
+0x0206e210	func_0206e210	184	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription of ROM (asm_void_rewrite)
+0x0206e2c8	func_0206e2c8	28	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206e2e4	func_0206e2e4	104	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x8 (obj=1c1094e5 rom=1c0094e5); compiled ? bytes vs ROM ?. Statement order: state increment between 0xc000/0x40000000 writes, timers before f0a==10 override.
+0x0206e34c	func_0206e34c	132	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x18 (obj=232aa0e1 rom=0324a0e1); compiled 128 bytes vs ROM 132. +0x1C bits 20..23 -> 16..19 is a bitfield copy (lsl #8/lsr #28), not a mask; 0x6a written only on release path.
+0x0206e3d0	func_0206e3d0	28	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206e3ec	func_0206e3ec	104	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x8 (obj=1c1094e5 rom=1c0094e5); compiled ? bytes vs ROM ?. Statement order: state increment between 0xc000/0x40000000 writes, timers before f0a==10 override.
+0x0206e454	func_0206e454	132	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x18 (obj=232aa0e1 rom=0324a0e1); compiled 128 bytes vs ROM 132. +0x1C bits 20..23 -> 16..19 is a bitfield copy (lsl #8/lsr #28), not a mask; 0x6a written only on release path.
+0x0206e4d8	func_0206e4d8	28	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206e4f4	func_0206e4f4	164	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription ROM (asm_void_rewrite)
+0x0206e598	func_0206e598	100	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x0 (obj=1c2090e5 rom=10402de9); compiled 60 bytes vs ROM 100. Bitfield +0x1C copy; source had operator-precedence bug (& 0xff == 29) dropped counter store; ROM is ++f17 == 29.
+0x0206e5fc	func_0206e5fc	28	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206e618	func_0206e618	112	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0xc (obj=0339c1e3 rom=0319c1e3); compiled 108 bytes vs ROM 112. Restored ROM interleaving by placing state increment control-word writes, storing base position before conditional override.
+0x0206e688	func_0206e688	500	arm	MATCH	src/carve/g_0206dc1c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0206e87c	func_0206e87c	28	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206e898	func_0206e898	76	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x4 (obj=1c2090e5 rom=1c1090e5); compiled ? bytes vs ROM ?. Statement order: state increment 0xc000/0x40000000 writes.
+0x0206e8e4	func_0206e8e4	88	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x8 (obj=1c2094e5 rom=1c1094e5); compiled 84 bytes vs ROM 88. +0x1C bits 20..23 -> 16..19 is a bitfield copy (lsl #8/lsr #28); +0x1B store precedes it.
+0x0206e93c	func_0206e93c	28	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
+0x0206e958	func_0206e958	84	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x10 (obj=0329c1e3 rom=0319c1e3); compiled ? bytes vs ROM ?. Statement order: state increment 0xc000/0x40000000 writes.
+0x0206e9ac	func_0206e9ac	500	arm	MATCH	src/carve/g_0206dc1c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0206ebbc	func_0206ebbc	172	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x8 (obj=8c109fe5 rom=0050a0e1); compiled 168 bytes vs ROM 172. Matched ROM ordering by delaying position copies, interleaving state update, reloading actor index after func_020859e0.
+0x0206ec68	func_0206ec68	116	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x8 (obj=1c1094e5 rom=1c2094e5); compiled 112 bytes vs ROM 116. Bitfield +0x1C copy; compare is y < -8 (mwcc derives -8 from live 0xb0).
+0x0206ecf8	func_0206ecf8	196	arm	MATCH	src/carve/g_0206dc1c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0206edbc	func_0206edbc	132	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x14 (obj=06c680e3 rom=063680e3); compiled 136 bytes vs ROM 132. Bitfield +0x1C copy; exit compare is y < -8 (cmn #8), not y < 0.
+0x0206ef08	func_0206ef08	100	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x18 (obj=232aa0e1 rom=0324a0e1); compiled 96 bytes vs ROM 100. Bitfield +0x1C copy; exit compare is u8 f17 > 600 (cmp #0x258, le), not == 0x258.
+0x0206f034	func_0206f034	116	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x8 (obj=1c1094e5 rom=1c2094e5); compiled 112 bytes vs ROM 116. Bitfield +0x1C copy; compare is y < -8 (mwcc derives -8 from live 0xb0).
+0x0206f0c4	func_0206f0c4	80	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x4 (obj=1c2090e5 rom=1c1090e5); compiled 76 bytes vs ROM 80. State increment between control writes; y stored 88 then += 9 (ROM add r2,r1,#9).
+0x0206f114	func_0206f114	96	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x8 (obj=1c2094e5 rom=1c1094e5); compiled 84 bytes vs ROM 96. Bitfield +0x1C copy; source had dropped f17++ (ROM post-increment compare == 0xf0).
+0x0206f190	func_0206f190	452	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription ROM (asm_void_rewrite)
+0x0206f354	func_0206f354	140	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription ROM (asm_void_rewrite)
+0x0206f400	func_0206f400	324	arm	MATCH	src/carve/g_0206dc1c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0206f544	func_0206f544	100	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription ROM (asm_void_rewrite)
+0x0206f5a8	func_0206f5a8	216	arm	MATCH	src/carve/g_0206dc1c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0206f69c	func_0206f69c	180	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription ROM (asm_void_rewrite)
+0x0206f750	func_0206f750	2156	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription ROM (asm_void_rewrite)

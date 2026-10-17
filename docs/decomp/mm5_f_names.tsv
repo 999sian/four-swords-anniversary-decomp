@@ -1,0 +1,21 @@
+0x0207C040	Leaf5_Dispatch_Flagged	builds a 1<<n mask from the record's +0x02 nibble; if the per-file flag byte 0x0212C7C8+0x4C already carries it, run behaviour 16 and clear it, else run the leaf picked at random from the 0x02117A48 table
+0x0207C0F8	Leaf5_Dispatch_Flagged_B	same as 0x0207C040 but drawing the random leaf from the 0x02117A28 table
+0x0207C1FC	Leaf5_Pick	random pick: table[g_0212C81C[idx]][Rand32() & 31], one byte out of a 32-entry sub-table
+0x0207C228	Leaf5_Slack	max over the four file slots of (that slot's +0x0C word) minus the requested word at 0x0212C7D4
+0x0207C26C	Leaf5_Assign	per-file leaf assignment: random pair for the non-wireless path, otherwise a bounded linear search of the 0x02117B20 threshold row selected by 0x0212C7C8[1]
+0x0207C334	Leaf5_Tier	picks the tier byte written to 0x0212C7C8+0x4D from the first unfinished file slot, the minimum +0x2E halfword and the 0x02117A0C table
+0x0207C5D8	Ent5_Clone	clones an entity record (position, owner back-pointer), runs the post-spawn hook and sets control bit 14 when neither side has it set
+0x0207C92C	Leaf5_Prime	sets the +0x14 kind, the two size words and clears bit 7 of +0x3C, then hands (e[0x2B]>>4)+2 to 0x020859E0 and queues sound 29
+0x0207CCFC	Leaf5_Retire_Tiny	sets +0x14=1, defaults +0x17 to 5, forces +0x1C bits 0-1 and installs the 0x020DCA70 update table, then tail-calls 0x020859E0(e,1)
+0x0207CDB4	Ent5_Arm	bumps the +0x1C bits 16-19 field twice, forces bits 0-1 and publishes a fresh template descriptor (0x020DCAB4) with position 0x3A = -60
+0x0207CE40	Ent5_Despawn_Tick	consumes the +0x17 counter, waits on the 0x2000 slot, bumps the owner id at +0x0A (or announces 13) and frees the entity
+0x0207CF44	Ent5_Configure	forces +0x1C bits 0-1/4, publishes the 0x30000 size word, picks +0x0C from the 0x020DCAC8 table at random and installs the 0x020DCAD0 update table
+0x0207CFCC	Ent5_Wait_Tick	counts +0x17 down, latches bit 7 of +0x3C on wrap, then runs the 0x1800 wait and switches the entity to the 0x1C000 form
+0x0207D034	Ent5_Wait_Form3	same wait prologue; on success selects the 0x12000 form with kind 3
+0x0207D06C	Ent5_Wait_Form4	same wait prologue; on success selects the 0xE000 form with kind 4 and latches the halfword 0x21AA at +0x5C
+0x0207D0B4	Ent5_Update_Table	syncs +0x1C bits 0-1 from the mode byte at 0x0212C5BC, then the standard wait prologue and free
+0x0207D10C	Ent5_Arm_And_Tick	arms the entity once (kind 1, table 0x020DCB08, argument (e[0x2B]>>2)+11) and then either runs the 0x80-flag spawn path or the 0x0208B644 teardown check
+0x0207DB04	Ent5_Respawn_Tick	retires when the owner's kind is 4 or the +0x70 countdown was already 0, otherwise re-derives +0x2B from the 0x94-stride block at 0x0212CED8 and reloads the 20-frame timer
+0x0207DF98	Ent5_Advance_Kind	bumps the +0x14 kind counter, forces bits 0-1 of +0x1C, sets +0x17=8, installs the 0x020DCB74 update table and re-arms with argument 0
+0x0207DFD8	Ent5_Tick_Toggle	counts +0x17 down (bumping +0x14 on wrap) and, on the +0x29 bit-0 latch, XORs bits 16-19 of the +0x1C control word
+0x0207E04C	Ent5_Settle_Toggle	same +0x1C field toggle without the countdown, then 0x0208B668/0x0208AF0C and a free when +0x2C is set

@@ -1,0 +1,16 @@
+0x020300b4	func_020300b4	84	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030108	func_02030108	232	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030220	func_02030220	216	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x020302f8	func_020302f8	92	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030354	func_02030354	240	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02030444	func_02030444	72	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x0203048c	func_0203048c	128	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030568	func_02030568	72	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x020305b0	func_020305b0	128	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x0203066c	func_0203066c	60	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x020306a8	func_020306a8	128	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030770	func_02030770	32	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x020307c0	func_020307c0	48	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x020307f0	func_020307f0	92	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030930	func_02030930	80	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030980	func_02030980	64	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0

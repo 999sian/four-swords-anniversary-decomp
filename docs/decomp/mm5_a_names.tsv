@@ -1,0 +1,19 @@
+0x020783d8	FileIcon_Create	builds the 0x02171D7C file-slot icon object and programs its four palette-DMA descriptors at 0x0500008C..0x9E
+0x020784d8	FileIcon_LoadPalette	uploads 18x30 u16 palette entries from 0x0216F020 to 0x06000000
+0x02078638	Res_LoadLzToVram	(getDataSize(ctx, &out, (id|0x0A000000)&0xFFFFFF), MI_UncompressLZ16(that, arg1+0x06000000)) - decompresses an LZ16 resource to a VRAM destination, NOT a tile-bank setter as mm5_c_names.tsv proposes.  arg0 is a resource id (0x1C4/0x1C5/0x1C7/0x1C8 at the call sites), arg1 the VRAM destination/size (0x2000).  sp+0 is an uninitialised out-param, which is why the frame is 16 bytes with the record at sp+4
+0x0207868c	Mm5_PhaseStep	the mode-5 top-level phase driver: switch on the byte at 0x0212C4DC (0=intro, 1=advance, 2=scan-and-count)
+0x02078878	Mm5_ScreenBringUp	guarded by 0x0212C5AC; brings the file-select screen up (0x0212C75C register mirror, 0x0212C648 cursor, palette ids, 0x05000022..0x3E)
+0x0202A60C	Mode_Reset	cleared/disable pass called at the top of both phase 0 and the screen bring-up
+0x02029B38	Sound_Play_Short	phase 0 calls it with 15
+0x02029FE8	Timer_Set	phase 0 calls it with 20, and reuses 20 for 0x02171D58+0x10 = 20-21 = -1
+0x02029D0C	Scene_Load_6739	called with (0, 0x6739) from both phase 0 and the screen bring-up
+0x02028078	Widget_Setup_4_5	takes 4 in phase 0 and 5 when the wireless probe passes
+0x0204BB9C	Heap_Prepare_A	phase 0 setup
+0x0204BBB8	Heap_Prepare_B	phase 0 setup
+0x02048EE4	Wifi_Is_Connected	returns u8; 0x021349C0+0x0A = result, +0x0B = result ? 6 : 5
+0x02076858	Obj_Set_Param_70	takes (0x46, slot, value); called with (70,0,0) and (70,1,0) at bring-up
+0x02076F40	Sfx_Stop_All	called once at bring-up, no arguments
+0x02076FE0	Sfx_Play_Id	takes 0x80010000 and 88 at bring-up
+0x0208DE54	Game_Is_Busy	returns nonzero when the wireless handshake blocks; tested in 0x020783D8 and phase 1
+0x0212C9A8	Name5_State	name-entry state block: +0x3C u32 set to 1, 0x34-stride records whose +0xA4 u32 is compared against 1
+0x0216F020	Pal5_Source	u16[22][32] palette source table, 0x800 bytes, cleared by 0x020783D8

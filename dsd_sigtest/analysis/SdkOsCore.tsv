@@ -1,0 +1,383 @@
+0x0200e000	FATFSi_SendCommandBuffer	med	DC_Store/Flush(buf,0x800) then PXI_SendWordByFifo(tag 0x14, addr>>5, 0) retry loop; thunk 0x200e214 tail-calls it
+0x0200e038	FATFSi_PxiRecvCallback	med	(tag,data,err): data<<5 >= 0x2000000 -> response block handler 0x200e220, else small event code forwarded to 0x20a3be8
+0x0200e060	FATFSi_GetCommandOwnerId	med	returns 0x80000000 in IRQ mode (OS_GetProcMode==0x12) else OSi_ThreadInfo.current ([0x2129938+4])
+0x0200e080	FATFSi_RegisterThreadBuffer	low	links 0x810-byte buffer (owner id +0x800, destructor cb +0x804, arg +0x808, next +0x80c) into list at 0x21277e0+0x20 under IRQ-off
+0x0200e0c8	FATFSi_AllocCommandBuffer	med	looks up current thread's 0x800-byte command buffer in per-thread list, panics via 0x20181f0 if none, stores command id in [buf], result=2 (pending)
+0x0200e1a4	FATFSi_AllocCommandBufferEx	low	same as 0x200e0c8 but IRQ-mode path uses the static IRQ buffer [0x21277e0+0x68]
+0x0200e1ec	FATFSi_FreeCommandBuffer	low	if buf == static IRQ buffer [+0x64] calls 0x2018240 (OS_Panic-like) else returns
+0x0200e214	FATFSi_SendCommand	med	thunk: ldr ip,=0x200e000; bx ip (25 callers = FATFS wrappers)
+0x0200e220	FATFSi_ResponseHandler	med	DC_Invalidate(req,0x800), finds pending request in list, completes it, runs per-thread destructor callback (+0x804), wakes waiter queue via OS_WakeupThread
+0x0200e32c	FATFSi_WaitCommandDone	med	spins: unlinks request from pending list 0x2127828, OS_SleepThread(0x2127820) (or SVC_WaitByLoop(0x2710) when in IRQ mode) until done
+0x0200e3e0	FATFSi_SendInitCommand	low	command 0x80000000 (init): 3 words {0,0,arg}; [0x10],[0x14] filled by 0x201e498 (two 32-bit globals) then send+wait+free
+0x0200e42c	FATFSi_SetThreadCommandBuffer	low	links (r1!=0) or unlinks (r1==0) buffer r0 in list [0x21277e0+4] keyed by current thread, IRQs off
+0x0200e4b4	FATFSi_CopyStringTerminated	low	strncpy-like (0x201d804) then dst[n-1]=0
+0x0200e4d4	FATFSi_CopyDriveNameUtf16ToAscii	low	narrow u16 chars up to 15 until ':' (0x3a), append ':' and NUL
+0x0200e520	FATFSi_CopyUtf16Terminated	low	copy u16 chars until NUL or n-1, then NUL-terminate
+0x0200e568	FATFS_IsInitialized	low	returns flag [0x2128920]
+0x0200e578	FATFS_Init	med	if flag[0x2128920]==0: saves IME, calls 0x200df7c (PXI init, waits PXI_IsCallbackReady(0x14)), clears 4 bytes, FATFSi_SendInitCommand, sets flag
+0x0200e5f8	FATFSi_GetInitParam	low	returns *[0x20dfb40]
+0x0200e608	FATFS_Cmd19_NoArg	low	FATFS command 0x19 no args, returns (result==0); IRQ-safe alloc variant 0x200e1a4
+0x0200e644	FATFS_Cmd1A_NoArg	low	FATFS command 0x1a no args, returns (result==0)
+0x0200e680	FATFS_Cmd0F_Arg1	low	FATFS command 0x0f, 1 arg at +0x10, returns bool
+0x0200e6c4	FATFS_Cmd10_3Args_Ret	low	FATFS command 0x10 (handle,buf,len)-shaped, returns [+0x18] (probably ReadFile)
+0x0200e718	FATFS_Cmd11_3Args_Ret	low	FATFS command 0x11 same shape as 0x10, returns [+0x18] (probably WriteFile)
+0x0200e76c	FATFS_Cmd1D_3Args	low	FATFS command 0x1d, 3 args, returns bool
+0x0200e7c0	FATFS_SeekFile	low	FATFS command 0x12 (3 args), returns [+0x14] or -1 (0x12-0x13) => position result, seek-shaped
+0x0200e818	FATFS_Cmd13_Arg1	low	FATFS command 0x13, 1 arg, bool (close/flush-shaped)
+0x0200e85c	FATFS_Cmd14_Arg1_Ret	low	FATFS command 0x14, 1 arg, returns [+0x14] or -1 (length/tell-shaped)
+0x0200e8a4	FATFS_Cmd15_2Args	low	FATFS command 0x15, 2 args, bool
+0x0200e8f0	FATFS_Cmd17_Arg1	low	FATFS command 0x17, 1 arg, bool
+0x0200e934	FATFS_Cmd1E_NameWithSeed	low	command 0x1e: string arg copied to +0x10 (0x116), plus 0x20 bytes from 0x2019d08 hardware-entropy gather run through 0x200dea0; 8 bytes copied to +0x12c
+0x0200e9c0	FATFS_GetDriveResource	low	command 4: UTF-16 path -> ':'-terminated drive name (0x200e4d4), returns 0x24-byte struct copied from +0x20
+0x0200ea3c	FATFS_Cmd06_PathGetInfo	low	command 6: UTF-16 path (0x116) in, 0x230-byte info struct out from +0x240 (FileInfo-shaped)
+0x0200eab4	FATFS_Cmd07_PathSetInfo	low	command 7: UTF-16 path in +0x10, 0x230-byte info struct in to +0x240
+0x0200eb28	FATFS_Cmd08_OpenFile	low	command 8: (path, handle, mode-string(0x10) at +0x14, path at +0x24) => OpenFile(handle,path,mode)-shaped
+0x0200eb9c	FATFS_Cmd09_Path	low	command 9: single UTF-16 path (delete/mkdir-shaped)
+0x0200ebf4	FATFS_Cmd0A_TwoPaths	low	command 0xa: two UTF-16 paths (+0x10, +0x23c) (rename-shaped)
+0x0200ec60	FATFS_Cmd0B_PathAndMode	low	command 0xb: string (0x10) at +0x10 + UTF-16 path at +0x20
+0x0200eccc	FATFS_Cmd0C_Path	low	command 0xc: single UTF-16 path
+0x0200ed24	FATFS_Cmd0D_TwoPaths	low	command 0xd: two UTF-16 paths (+0x10, +0x23c)
+0x0200ed94	FATFS_Cmd0E_ModeAndPath	low	command 0xe: string(0x10)+path(+0x24), returns [+0x10]
+0x0200edfc	FATFS_Cmd16_ModeAndPath	low	command 0x16: same shape as 0xe, returns [+0x10]
+0x0200ee64	FATFS_Cmd18_HandleGetInfo	low	command 0x18: 1 arg in, 0x230-byte struct out from +0x14 (FindNext-shaped)
+0x0200eec8	CP_SaveContext	high	copies DIV_NUMER/DENOM (0x4000290), DIVCNT&3, SQRT_PARAM (0x40002b8), SQRTCNT&1 into CPContext
+0x0200ef08	CP_RestoreContext	high	writes CPContext back to 0x4000290 DIV regs, DIVCNT (0x4000280), SQRT param/cnt
+0x0200ef44	FSi_IsArchiveLevelCommand	low	cmd-9 <= 0x1a and bit test against 0x400030f => cmds 9,10,11,12,17,18,35 (Activate/Idle/Suspend/Resume/Mount/Unmount/SetSeekCache-like)
+0x0200ef6c	FSi_ReleaseCommand	high	unlinks file from arc cmd list ([arc+8] chain), stores error, clears stat bits (0xcf), OS_WakeupThread(&file->queue at +0x18); matches pret FSi_ReleaseCommand
+0x0200f010	FSi_WaitAsyncCommandResult	low	if ret==0x100 (PROC_ASYNC) sleeps on file queue until stat&8, clears it, returns file->error
+0x0200f068	FSi_InvokeArchiveInterface	med	switch(cmd<0x23) unpacking file->arg (+0x10) into call of arc->vtbl[cmd] (vtbl=[arc+0x24]); NULL slot -> FS_RESULT_UNSUPPORTED(4); TwlSDK FSArchiveInterface dispatch
+0x0200f3e8	FSi_NextCommand	med	handles canceling flag (0x20), archive suspend/running bits, sends Activate(9)/Idle(10) via 0x200f068, wakes sync waiters; TwlSDK variant of pret FSi_NextCommand
+0x0200f594	FSi_ExecuteAsyncCommand	high	sets stat|=0x40, wakes queue if sync, calls invoke; on !=PROC_ASYNC(0x100) loops with FSi_NextCommand; matches pret FSi_ExecuteAsyncCommand
+0x0200f618	FSi_ExecuteSyncCommand	high	waits until file stat&0x40 (operating), runs invoke, FSi_ReleaseCommand, FSi_NextCommand -> FSi_ExecuteAsyncCommand if more
+0x0200f69c	FSi_SendCommand	high	sets cmd byte in stat, error=BUSY(2), appends to arc list (+8), FSi_NextCommand/Execute{Sync,Async}; unloading arc -> cancel; matches pret FSi_SendCommand
+0x0200f7d4	FS_FindArchive	high	walks arc list [0x2128924], checks registered flag (+0x14 bit1), compares packed/inline name via strncmp-style 0x201daa8
+0x0200f860	FS_GetArchiveResultCode	med	finds archive for path string in list, else resolves path via 0x200f9fc; returns arc->[+0x1c] result or 5 (not found)
+0x0200f8c8	FS_ChangeDir	med	0x200f9fc path resolve, stores current-archive/dir-pos/cwd string (0x2128a34, 0x104), issues FINDPATH (cmd 4) if arc->vtbl[4]!=NULL
+0x0200f99c	FSi_AppendPathComponent	low	bounded strncpy-with-overflow-flag helper used by path resolver (dst,dstsize,src,srclen,&overflow)
+0x0200f9fc	FSi_ResolvePath	med	parses [archive:]path with '/' and '\\' separators, SJIS lead-byte handling, '.' and '..', builds absolute path in 0x104 buffer, returns archive ptr
+0x0200fce4	FS_InitFile	high	MI_CpuFill8(file,0,0x5c) then two zero stores; matches FS_InitFile
+0x0200fd08	FS_RegisterArchiveName	high	FS_FindArchive dup check, append to arc list, name<=3 inline, <=15 uses 16-slot pool at 0x2128934, else OS_Terminate; sets registered flag
+0x0200fe08	FS_ReleaseArchiveName	high	unlink from arc list, free pool name slot (byte [+3]!=0), clear registered flag, clear current-arc if same; matches FS_ReleaseArchiveName
+0x0200feb4	FSi_GetArchiveNamePtr	low	if name byte[3]!=0 returns [arc] pointer else arc itself (inline name)
+0x0200fec4	FS_MountArchive	med	stores userdata [+0x20] and vtbl [+0x24], issues command 0x11 (Mount) via FSi_InvokeArchiveInterface, sets flag |=2 (loaded)
+0x0200ff0c	FS_UnloadArchive	high	if loaded: suspend (0x200ffcc), set unloading 0x80, cancel all pending cmds (code 3), resume, Unmount cmd 0x12, clear flags 0xa2
+0x0200ffcc	FS_SuspendArchive	high	sets suspending/suspend flags (8/0x40), sleeps on archive stat queue (+0xc) until done; matches pret FS_SuspendArchive
+0x0201005c	FS_ResumeArchive	high	clears suspend flag 8, FSi_NextCommand then FSi_ExecuteAsyncCommand; matches FS_ResumeArchive
+0x020100b8	FS_NotifyArchiveAsyncEnd	high	if arc flag&4 sync-waiting: set flag 8, error, wake queue; else FSi_ReleaseCommand + FSi_NextCommand/ExecuteAsync
+0x02010124	FS_WaitAsync	high	if BUSY and not canceling: sets 4, runs FSi_ExecuteSyncCommand else sleeps until !BUSY; returns file->error==0; matches FS_WaitAsync
+0x020101c8	FSi_FindPathTrailBytePos	low	scans backwards over SJIS trail/lead pairs (b^0x20)-0xa1<0x3c to locate last char boundary
+0x02010208	FSi_FindPathSeparator	low	advances (SJIS-aware) until '\0','/' or '\\', returns index
+0x0201025c	FSi_FindLastPathSeparator	low	loop of 0x20101c8 until '/' or '\\' found, returns index or <0
+0x02010290	FSi_TrimPathLastComponent	low	strlen (0x201d96c) then finds last separator and NUL-terminates there, returns new length
+0x020102d4	FSi_InitCommandFile	low	clears 0x48-byte temp FSFile and sets stat=0x2300 (cmd 0x23); used on stack by 26 callers
+0x02010300	FS_CreateFile	med	path resolve then cmd 0x14 (CreateFile) with {archive,path,permission}, sync; TwlSDK FSArchiveInterface index 20
+0x02010374	FS_DeleteFile	med	path resolve then cmd 0x15 (DeleteFile), sync
+0x020103e0	FS_GetPathInfo	med	path resolve then cmd 0x17 (GetPathInfo) with out ptr; used by mkdir-p to test attr&0x100 (directory)
+0x02010454	FS_CreateDirectory	med	path resolve then cmd 0x19 (CreateDirectory) with permission arg
+0x020104c8	FS_DeleteDirectory	med	path resolve then cmd 0x1a (DeleteDirectory)
+0x02010534	FSi_MakeFullPath	low	resolves path, then memmoves buffer to insert 'archive:/' prefix (name ':' '/')
+0x020105b4	FS_CreateDirectoryAuto	med	makes full path; walks back over components with FS_GetPathInfo until an existing dir, then creates each missing component with FS_CreateDirectory (mkdir -p)
+0x020106d8	FS_CreateFileAuto	med	FS_CreateDirectoryAuto(parent) then FS_CreateFile(path,permission); on failure calls 0x2010728 (cleanup)
+0x02010728	FS_DeleteDirectoryAuto	med	recursive delete: FS_OpenDirectory(0x2010dcc)/ReadDirectory(0x2010e78)/FS_DeleteFile, skips '.' '..' (strings 0x2e,0x2e2e), FS_DeleteDirectory on empty, closedir
+0x02010910	FS_GetArchiveResource	med	path resolve then cmd 0x1c (GetArchiveResource) with out pointer
+0x02010970	FSi_CalcPathEntryClusterBytes	low	walks path components, per component uses (len+12)/13 LFN entries (mul 0x4ec4ec4f) * 32 bytes aligned to blocksize; returns required bytes
+0x02010a28	FSi_ReserveArchiveResource	low	size = clusterSize*clusters ([+0x20]*[+0x24]); required bytes = align(r2)+0x2010970(path); if <= avail clusters ([+0x2c]) subtracts from 64-bit free/total at +8/+0xc and returns 1
+0x02010aac	FS_SetFileLength	med	file->arg=&len, cmd 0x1f (SetFileLength), sync; returns file->error
+0x02010adc	FS_OpenFileDirect	high	sets file->arc, packs {top,bottom,index,0} args, cmd 7 (OPENFILEDIRECT) sync; matches FS_OpenFileDirect
+0x02010b1c	FS_OpenFileEx	high	path resolve, cmd 0xd (OPENFILE) with {dirpos,path,mode}; on failure file->arc=NULL; TwlSDK FS_OpenFileEx(file,path,mode)
+0x02010ba0	FS_CloseFile	high	thunk: FSi_SendCommand(file, 8=CLOSEFILE, sync=1)
+0x02010bb4	FS_SetSeekCache	med	cmd 0x22 with 2 args {buf,size} (SetSeekCache), sync
+0x02010be0	FS_GetFileLength	high	fast path 0x2012488 else cmd 0xf (GETFILELENGTH)
+0x02010c38	FS_SeekFile	high	fast path 0x2012508 else cmd 0xe (SEEKFILE) with {offset,origin}
+0x02010c84	FS_ReadFile	high	cmd 0 (READFILE) sync with {dst,len}; returns len on success else -1 (mapping error 5/6 special)
+0x02010cdc	FS_ReadFileAsync	med	clamps len to length-pos using fast pos/length, cmd 0 with sync=0 (async)
+0x02010d54	FS_WriteFileAsync	med	same clamp as ReadFileAsync, cmd 1 (WRITEFILE) sync=0
+0x02010dcc	FS_OpenDirectory	med	path resolve, cmd 0x20 (OPENDIRECTORY) with {dirpos,path,mode}, on fail file->arc=NULL
+0x02010e50	FS_CloseDirectory	med	FSi_SendCommand(file, 0x21=CLOSEDIRECTORY, sync)
+0x02010e78	FS_ReadDirectory	med	memset 4 bytes of entry, sets [+0x16c]=-1, cmd 3 (READDIR) sync
+0x02010edc	FS_OpenFile	high	thunk: FS_OpenFileEx(file, path, mode=1 (read))
+0x02010eec	FS_GetLength	low	thunk to FS_GetFileLength (0x2010be0), alias
+0x02010ef8	FSi_AllocPathBuffer	low	one-time init of 4 x 0x22c wide-path buffers + OS_MessageQueue (0x2017fd4/0x2017ffc), OS_ReceiveMessage a buffer, then converts input to UTF-16 via 0x2010ffc
+0x02010fdc	FSi_FreePathBuffer	low	OS_SendMessage(queue 0x2128b4c, buf) if buf!=NULL
+0x02010ffc	FSi_ConvertSjisToUnicode	low	wrapper passing 5th stack arg to 0x201e4c4 (STD sjis->unicode)
+0x02011010	FSi_ConvertUnicodeToSjis	low	wrapper passing 5th stack arg to 0x201e6f8 (STD unicode->sjis)
+0x02011024	FSi_InitRomArchiveInfoTwl	low	sets 0x212941c fields to -1 or 0 depending on 0x20197d8()==2, magic 0xdec00621, FS_FindArchive("rom",3)
+0x02011094	FS_SeekReadFile	low	if file: FS_SeekFile(file,r2,0) then FS_ReadFile(file,r1,r3); returns r3 (used as read callback in 0x2012264)
+0x020110cc	FSi_ReadTable	high	FSi_ReadTable(param{arc,pos},dst,len): if arc memory-mapped ([+0x1c]!=0) MI_CpuCopy8 else calls arc read func +0x20 and FSi_WaitAsyncResult; advances pos; matches pret FSi_ReadTable
+0x0201112c	FSi_SeekDirDirect	high	sets dir->[+0x34]=id,[+0x30]=arc,+0x36/+0x38=0 then SeekDir command via 0x20119c4 (cmd 2); matches pret FSi_SeekDirDirect
+0x02011158	FSi_SeekDirCommand	high	fsi_default_command[2]: reads 8-byte FNT dir entry via FSi_ReadTable, fills dir pos/id/parent; matches pret FSi_SeekDirCommand
+0x020111f4	FSi_ReadDirCommand	high	fsi_default_command[3]: reads FNT entry type byte (len&0x7f, dir bit 0x80), name copy, dir id; matches pret FSi_ReadDirCommand
+0x02011320	FSi_FindPathCommand	high	fsi_default_command[4]: tokenizes path, '.', '..', 0x7f name limit, case-insensitive compare loop over FNT entries; matches pret FSi_FindPathCommand
+0x02011534	FSi_GetPathCommand	high	fsi_default_command[5]: builds path string walking parent dir ids; matches pret FSi_GetPathCommand
+0x020118b0	FSi_OpenFileFastCommand	high	fsi_default_command[6]: bounds check id*8 vs fat size, reads FAT entry {top,bottom}, then OPENFILEDIRECT(7); matches pret
+0x02011938	FSi_OpenFileDirectCommand	high	fsi_default_command[7]: copies args [+0x30..0x38] into file top/bottom/pos/id fields; matches pret
+0x0201195c	FSi_ReadFileCommand	high	fsi_default_command[0]: pos+=len then arc read func ([[arc+0x20]+0x20])(arc,dst,pos,len); matches pret
+0x0201198c	FSi_WriteFileCommand	high	fsi_default_command[1]: same with write func ([[arc+0x20]+0x24])
+0x020119bc	FSi_CloseFileCommand	high	fsi_default_command[8..12] return 0 (success)
+0x020119c4	FSi_TranslateCommand	high	proc_flag bit test -> archive proc (+0x2c); result normalize (0x100 ASYNC,0x101 DEFAULT,0x102 UNKNOWN clears flag bit) then fsi_default_command[cmd] table 0x20c90c8; waits async via 0x200f010
+0x02011a94	FSi_RomArchive_ReadFile	med	vtbl[0] of ROM archive interface (0x20c90fc): clamps len to file remaining, fills args, runs default command 0
+0x02011ad8	FSi_RomArchive_WriteFile	med	vtbl[1]: same as ReadFile but default command 1
+0x02011b1c	FSi_RomArchive_SeekDirectory	med	vtbl[2]: stores id, arc, runs default cmd 2, on success sets file dir flags (bit 0x20)
+0x02011b74	FSi_RomArchive_ReadDirectory	med	vtbl[3]: default cmd 3 into stack entry, copies name, sets attr (dir bit 0x100), file size via FAT entry
+0x02011c9c	FSi_RomArchive_FindPath	med	vtbl[4]: builds temp FSFile, cmd 4, returns file id or dir id (u16) via out pointer
+0x02011d28	FSi_RomArchive_GetPath	med	vtbl[5]: default cmd 5 (GETPATH)
+0x02011d6c	FSi_RomArchive_OpenFileFast	med	vtbl[6]: default cmd 6, sets file flags (0x10) and file->arc
+0x02011db4	FSi_RomArchive_OpenFileDirect	med	vtbl[7]: default cmd 7, file flag 0x10
+0x02011e08	FSi_RomArchive_CloseFile	med	vtbl[8]: default cmd 8, clears file flags 0x30 and arc
+0x02011e38	FSi_RomArchive_Activate	med	vtbl[9]: temp FSFile, default cmd 9
+0x02011e6c	FSi_RomArchive_Idle	med	vtbl[10]: temp FSFile, default cmd 10
+0x02011ea0	FSi_RomArchive_Suspend	med	vtbl[11]: temp FSFile, default cmd 11
+0x02011ed4	FSi_RomArchive_Resume	med	vtbl[12]: temp FSFile, default cmd 12
+0x02011f08	FSi_RomArchive_OpenFile	med	vtbl[13]: FindPath (0x2011c9c) then OpenFileFast (0x2011d6c)
+0x02011f58	FSi_RomArchive_SeekFile	med	vtbl[14]: origin 0/1/2 -> base top/pos/bottom, bounds check, returns 6 (range error) else sets pos
+0x02011fc4	FSi_RomArchive_GetFileLength	med	vtbl[15]: *out = file bottom - top
+0x02011fe0	FSi_RomArchive_GetFilePosition	med	vtbl[16]: *out = file pos - top
+0x02011ffc	FSi_RomArchive_Unmount	low	vtbl[18]: zeroes 7 words of [arc+0x20] ctx after 0x201276c
+0x0201202c	FSi_RomArchive_GetArchiveCaps	low	vtbl[19]: *out=0, return 0
+0x02012038	FSi_RomArchive_OpenDirectory	med	vtbl[32]: FindPath then SeekDirectory (0x2011b1c)
+0x02012090	FSi_RomArchive_CloseDirectory	med	vtbl[33]: clears file flags 0x30 and arc
+0x020120a8	FSi_RomArchive_GetPathInfo	med	vtbl[23]: FindPath twice (dir/file), fills 0x54-byte FSPathInfo (attr 0x100 dir, 0x400 flag, size from FAT)
+0x020121d4	FSi_RomArchive_GetArchiveResource	low	vtbl[28]: fills out struct with zeros / max values (sub #0x80000001), first field from 0x20a3938()+0x80
+0x02012224	FSi_ReadFileArchiveCallback	low	read_func for file-backed archive: base=[arc+0x20]->[0], delegates to 0x218b768
+0x02012250	FSi_EmptyArchiveProc	med	(file,cmd): returns 4 if cmd==1 else const; empty proc (pret FSi_EmptyArchiveProc shape)
+0x02012264	FSi_LoadArchiveFromFile	low	reads 0x378-byte header from file at 0x2129440 (seek 0/read), checks flag&1, FS_SetArchiveProc, FS_LoadArchive(base,fat,fnt), allocates table memory (size fn 0x218ac04)
+0x020123bc	FSi_ReadMemCallback	high	MI_CpuCopy8(FS_GetArchiveOffset(arc,pos), dest, size), return 0; matches pret FSi_ReadMemCallback
+0x020123e4	FSi_WriteMemCallback	high	MI_CpuCopy8(src, FS_GetArchiveOffset(arc,pos), size), return 0; matches pret
+0x02012410	FS_LoadArchive	high	stores base/fat/fat_size/fnt/fnt_size/read/write func in arc ctx (+0x28..+0x4c), defaults FSi_ReadMemCallback/WriteMemCallback, calls FS_MountArchive with ROM vtbl 0x20c90fc
+0x0201247c	FS_UnloadArchive_Thunk	low	thunk to FS_UnloadArchive 0x200ff0c (alias)
+0x02012488	FSi_GetFileLengthFast	low	if arc vtbl==ROM vtbl (0x20c90fc): calls FSi_RomArchive_GetFileLength inline, returns success bool
+0x020124c8	FSi_GetFilePositionFast	low	same fast path for GetFilePosition
+0x02012508	FSi_SeekFileFast	low	if ROM vtbl: FSi_RomArchive_SeekFile inline, stores error/result code in file and arc [+0x1c]
+0x0201256c	FS_SetArchiveProc	high	stores proc [+0x54], flags [+0x58]; flags==0 -> proc=0; proc==0 -> flags=0; matches pret FS_SetArchiveProc
+0x0201258c	FS_LoadArchiveTables	med	reads FAT/FNT size from arc, alloc/copy tables into r1 mem (ReadTable + 0x2015b94 fill), sets table-loaded flag; matches FS_LoadArchiveTables
+0x020126cc	FS_UnloadArchiveTables	med	suspends archive (0x200ffcc), unload state, resumes (0x201005c), returns previous table pointer
+0x02012750	FSi_GetArchiveBase	low	return [[arc+0x20]+0]
+0x0201275c	FS_GetArchiveOffset	high	return [[arc+0x20]] + pos (base+offset)
+0x0201276c	FS_IsArchiveTableLoaded	med	return (arc->flag & 4)
+0x02012780	FSi_GetArchiveVtbl	low	return [arc+0x24]
+0x02012788	FSi_IsRomArchive	low	strcmp(archive name,"rom") result discarded, returns 0 (compiled-out check)
+0x020127a4	FSi_OnRomReadDone	high	CARD result -> FSResult (5 on error/0), FS_NotifyArchiveAsyncEnd(arc,res); matches pret FSi_OnRomReadDone
+0x020127c8	FSi_ReadRomCallback	high	starts async CARD read (0x20a44ac) with FSi_OnRomReadDone callback, returns FS_RESULT_PROC_ASYNC(0x100); matches pret
+0x02012810	FSi_RomArchiveProc	high	switch(cmd): 1 unsupported(4), 8 rom/overlay check, 10 CARD_UnlockRom, 11 CARD_LockRom; default 0x102 PROC_UNKNOWN; matches pret FSi_RomArchiveProc
+0x020128c0	FSi_EmptyArchiveProc2	med	(file,cmd) returns 4 if cmd==1 else const; second copy of empty proc
+0x020128d4	FSi_ReadDummyCallback	high	returns 4 (FS_RESULT_UNSUPPORTED)
+0x020128dc	FSi_WriteDummyCallback	high	returns 4
+0x020128e4	FSi_InitRom	high	FS_InitFile(arc), FS_RegisterArchiveName("rom",3), FS_SetArchiveProc(FSi_RomArchiveProc,0x682), FS_LoadArchive with FSi_ReadRomCallback, FS_ChangeDir("rom:"); else dummy archive when CARD absent
+0x02012a38	FS_TryLoadTable	high	FS_LoadArchiveTables(&rom_arc, mem, size) with (arc,mem,size) arg shuffle; matches pret FS_TryLoadTable
+0x02012a58	FS_Init	high	one-time flag [0x212981c]; calls 0x2012a90, FSi_InitRom(dma_no), then 0x2011024; matches FS_Init
+0x02012a90	FSi_InitOnce	low	one-time flag [0x212981c+4], calls 0x2188f10
+0x02012ab8	MTX_Identity22	high	stores {0x1000,0,0,0x1000} (fx32 2x2 identity)
+0x02012ad0	MTX_Rot22	high	thumb: {cos, sin, -sin, cos} into mtx (r0) from (sin r1, cos r2)
+0x02012adc	MTX_ScaleApply22	high	4 smull >>12: out={m0*x,m1*x,m2*y,m3*y}; matches MTX_ScaleApply22
+0x02012b30	FX_Sqrt	high	x<=0 ->0; SQRTCNT(0x40002b0)=1 (64bit), SQRT_PARAM(hi)=x; returns FX_GetSqrtResult; matches pret FX_Sqrt
+0x02012b64	FX_GetSqrtResult	high	spin on SQRTCNT&0x8000, (SQRT_RESULT+0x200)>>10; matches pret
+0x02012b90	VEC_Add	high	3 component add a+b -> ab
+0x02012bc0	VEC_Distance	high	(dx^2+dy^2+dz^2) 64-bit smull/smlal, <<2, 64-bit sqrt via 0x40002b0, (r+1)>>1
+0x02012c3c	FX_Init	high	bx lr; matches pret FX_Init (empty)
+0x02012c40	GX_Init	high	POWCNT1(0x4000304) init masks 0xe|0x200|1, GX_InitGXState (0x20154c8), OS_GetLockID loop for VRAM lock, DISPSTAT/DISPCNT=0, DMA-fill 0x60 @BG0CNT and 0x70 @0x4001000, BG2/3PA/PD=0x100 main+sub
+0x02012dc0	GX_SetVCountEqVal	low	DISPSTAT: ((v&0xff)<<8)|((v&0x100)>>1)|(old&0x3f)
+0x02012de8	GX_HBlankIntr	high	DISPSTAT bit4 set/clear, returns old bit; matches pret GX_HBlankIntr
+0x02012e20	GX_VBlankIntr	high	DISPSTAT bit3 set/clear, returns old bit; matches pret
+0x02012e58	GX_IsDispOn	low	returns u16 [0x20dfb7c] (sIsDispOn, init 1)
+0x02012e68	GX_DispOff	high	saves DISPCNT mode (bits16-17) to sDispMode, sIsDispOn=0, clears mode; matches pret
+0x02012ea8	GX_DispOn	high	sIsDispOn=1, restores sDispMode or 1<<16; matches pret
+0x02012eec	GX_SetGraphicsMode	high	sets sDispMode, mask 0xfff0fff0 DISPCNT, dispMode<<16 | bgMode | bg0_2d3d<<3; matches pret
+0x02012f54	GXS_SetGraphicsMode	high	0x4001000 &= ~7 | mode; matches pret
+0x02012f70	GXx_SetMasterBrightness_	high	0->0, >0 -> 0x4000|v, <0 -> 0x8000|-v; matches pret
+0x02012f98	GXx_GetMasterBrightness_	med	inverse of SetMasterBrightness: mode bits 0xc000 -> +v/-v/0
+0x02012fd8	GX_SetDefaultDMA	med	swaps GXi_DmaId ([0x20dfb80]); waits/stops old dma via MI_WaitDma (0x2015854) / NDMA wait 0x218947c, returns old (or -1)
+0x02013030	G2x_SetBGyAffine_	high	matches pret G2x_SetBGyAffine_: packs mtx>>4 pairs and (a,b)/(c,d) origin terms
+0x020130d0	G2x_SetBlendAlpha_	high	plane1|0x40 | plane2<<8 | (c|d<<8)<<16
+0x020130ec	G2x_SetBlendBrightness_	high	brightness<0 -> a|0xc0,-b else a|0x80,b
+0x02013110	G2_GetBG0ScrPtr	high	0x6000000 + DISPCNT scrbase(bits27-29)<<16 + BG0CNT(0x4000008) scrbase*0x800
+0x02013144	G2S_GetBG0ScrPtr	high	0x6200000 + BG0CNT_sub(0x4001008) screen base*0x800
+0x02013164	G2_GetBG1ScrPtr	high	same with BG1CNT 0x400000a
+0x02013198	G2S_GetBG1ScrPtr	high	same with sub BG1CNT 0x400100a
+0x020131b8	G2_GetBG2ScrPtr	high	BG2CNT (0x400000c) with BG mode switch (ext affine 0x80 flag -> 0x4000 units)
+0x0201323c	G2S_GetBG2ScrPtr	high	sub engine BG2 ScrPtr
+0x020132b0	G2_GetBG3ScrPtr	high	BG3CNT (0x400000e) mode switch
+0x02013334	G2S_GetBG3ScrPtr	high	sub engine BG3 ScrPtr
+0x020133a8	G2_GetBG0CharPtr	high	DISPCNT char base (bits24-26)<<16 + BG0CNT char base (0x3c)*0x4000
+0x020133dc	G2S_GetBG0CharPtr	high	0x6200000 + sub BG0CNT char base*0x4000
+0x020133fc	G2_GetBG1CharPtr	high	BG1CNT variant
+0x02013430	G2S_GetBG1CharPtr	high	sub BG1CNT variant
+0x02013450	G2_GetBG2CharPtr	high	BG2 char ptr; returns 0 when mode>=5 and ext-affine bit set
+0x020134a0	G2S_GetBG2CharPtr	high	sub BG2 char ptr
+0x020134e0	G2_GetBG3CharPtr	high	BG3 char ptr; mode 3..5 ext-affine check
+0x02013538	G2S_GetBG3CharPtr	high	sub BG3 char ptr
+0x02013580	GX_LoadBGPltt	high	GXi_DmaId dispatch: DMA copy16 (0x20156b0)/NDMA/CpuCopy16 to 0x5000000+offset; size<=0x1c uses CPU; matches GX_LoadBGPltt
+0x02013618	GXS_LoadBGPltt	high	same to 0x5000400+offset
+0x020136cc	GX_LoadOBJPltt	high	same to 0x5000200+offset (0x5000000+0x200)
+0x02013780	GXS_LoadOBJPltt	high	same to 0x5000600+offset
+0x02013834	GX_LoadOAM	high	DMA copy32 (0x201560c)/NDMA/CpuCopy32 to 0x7000000+offset; size<=0x30 CPU
+0x020138b8	GXS_LoadOAM	high	same to 0x7000400+offset
+0x02013930	GX_LoadOBJ	high	copy32 to 0x6400000+offset
+0x020139b4	GXS_LoadOBJ	high	copy32 to 0x6600000+offset
+0x02013a38	GXS_LoadBG0Scr	high	base=G2S_GetBG0ScrPtr (0x2013144) then DMA copy16
+0x02013af4	GXS_LoadBG1Scr	high	base=G2S_GetBG1ScrPtr then copy16
+0x02013bb0	GXS_LoadBG2Scr	high	base=G2S_GetBG2ScrPtr then copy16
+0x02013c6c	GX_LoadBG3Scr	high	base=G2_GetBG3ScrPtr then copy16
+0x02013d28	GXS_LoadBG3Scr	high	base=G2S_GetBG3ScrPtr then copy16
+0x02013de4	GXS_LoadBG0Char	high	base=G2S_GetBG0CharPtr then copy32
+0x02013e78	GXS_LoadBG1Char	high	base=G2S_GetBG1CharPtr then copy32
+0x02013f0c	GXS_LoadBG2Char	high	base=G2S_GetBG2CharPtr then copy32
+0x02013fa0	GXS_LoadBG3Char	high	base=G2S_GetBG3CharPtr then copy32
+0x02014034	GX_BeginLoadBGExtPltt	high	GX_DisableBankForBGExtPltt, then per-bank LCDC base (0x6880000/0x6894000/0x6890000) into [0x2129828+0x10]
+0x020140c0	GX_LoadBGExtPltt	high	copy16/NDMA/CPU to saved LCDC base+offset
+0x02014154	GX_EndLoadBGExtPltt	high	MI_WaitDma/NDMA wait then GX_SetBankForBGExtPltt(saved)
+0x020141a8	GX_BeginLoadOBJExtPltt	high	calls GX_DisableBankForOBJExtPltt (0x20152ec)
+0x020141f0	GX_LoadOBJExtPltt	high	copy16 to saved LCDC base
+0x0201428c	GX_EndLoadOBJExtPltt	high	wait dma + GX_SetBankForOBJExtPltt
+0x020142dc	GXS_BeginLoadBGExtPltt	high	calls GX_DisableBankForSubBGExtPltt (0x2015338)
+0x020142f4	GXS_LoadBGExtPltt	high	copy16 to saved LCDC base
+0x02014388	GXS_EndLoadBGExtPltt	high	wait dma + GX_SetBankForSubBGExtPltt
+0x020143d4	GXS_BeginLoadOBJExtPltt	high	calls GX_DisableBankForSubOBJExtPltt (0x2015360)
+0x020143ec	GXS_LoadOBJExtPltt	high	copy16 to 0x6000000-based LCDC bank
+0x02014480	GXS_EndLoadOBJExtPltt	high	wait dma + GX_SetBankForSubOBJExtPltt
+0x020144cc	GX_BeginLoadTex	high	calls GX_DisableBankForTex (0x2015310) + tex base setup
+0x02014528	GX_LoadTex	high	copy32 into texture LCDC slots across bank boundaries (3 DMA paths)
+0x020146e0	GX_EndLoadTex	high	wait dma + GX_SetBankForTex
+0x02014738	GX_BeginLoadTexPltt	high	calls GX_DisableBankForTexPltt (0x2015324)
+0x0201476c	GX_LoadTexPltt	high	copy16/NDMA to tex-pltt LCDC base
+0x02014808	GX_EndLoadTexPltt	high	wait dma + GX_SetBankForTexPltt
+0x02014858	GX_VRAMCNT_SetLCDC_	high	for each bit of mask writes 0x80 to VRAMCNT A..G,H,I (0x4000240..0x4000249); matches pret
+0x020148f0	GX_SetBankForBG	high	touches VRAMCNT A-G with 0x81/0x89/0x91/0x99 patterns per bank mask; updates gGXState.bg (+2); matches pret
+0x02014af4	GX_SetBankForOBJ	high	VRAMCNT A,B,E,F,G obj patterns; gGXState.obj (+4)
+0x02014c24	GX_SetBankForBGExtPltt	high	state +0xe; E=0x84, F=0x84|G=0x8c, sets DISPCNT bit30; matches pret
+0x02014d1c	GX_SetBankForOBJExtPltt	high	state +0x10; F=0x85 or G=0x85, sets DISPCNT bit31
+0x02014db8	GX_SetBankForTex	high	state +8; uses DISP3DCNT (0x4000060) and VRAMCNT A-D with 0x83/0x8b/0x93/0x9b
+0x02014f30	GX_SetBankForTexPltt	high	state +0xa; VRAMCNT E,F,G 0x83/0x8b
+0x0201500c	GX_SetBankForLCDC	high	gGXState.lcdc |= mask; GX_VRAMCNT_SetLCDC_(mask); matches pret
+0x02015030	GX_TrySetBankForLCDC	low	OS_TryLockVram(mask, GXi_VRamLockId) (0x20199bc) then lcdc|=mask and VRAMCNT set; returns bool
+0x02015084	GX_SetBankForSubBG	high	state +0x12; VRAMCNT C/H/I 0x84/0x81/0x81
+0x02015120	GX_SetBankForSubOBJ	high	state +0x14; D=0x84 or I=0x82
+0x02015190	GX_SetBankForSubBGExtPltt	high	state +0x16; H=0x82, sub DISPCNT (0x4001000) bit30
+0x02015210	GX_SetBankForSubOBJExtPltt	high	state +0x18; I=0x83, sub DISPCNT bit31
+0x02015290	GXi_ResetBankForX_	high	resetBankForX_(u16*ptr): saves ptr value, zeros, ors into lcdc, GX_VRAMCNT_SetLCDC_(*), returns old; matches pret resetBankForX_
+0x020152c8	GX_DisableBankForBGExtPltt	high	clears DISPCNT bit30 then GXi_ResetBankForX_(&state.bgExtPltt (0x2129872))
+0x020152ec	GX_DisableBankForOBJExtPltt	high	clears DISPCNT bit31 then reset(&state.objExtPltt 0x2129874)
+0x02015310	GX_DisableBankForTex	high	reset(&state.tex 0x212986c)
+0x02015324	GX_DisableBankForTexPltt	high	reset(&state.texPltt 0x212986e)
+0x02015338	GX_DisableBankForSubBGExtPltt	high	clears sub DISPCNT bit30 then reset(&state.sub_bgExtPltt 0x212987a)
+0x02015360	GX_DisableBankForSubOBJExtPltt	high	clears sub DISPCNT bit31 then reset(&state.sub_objExtPltt 0x212987c)
+0x02015388	GXi_DisableBankForX_	med	disableBankForX_(u16*ptr): zeros VRAMCNT bytes for bits then OS_UnlockVram(mask,GXi_VRamLockId) (0x2019a7c); returns old
+0x02015448	GX_DisableBankForLCDC	high	thunk: GXi_DisableBankForX_(&gGXState.lcdc)
+0x0201545c	GXi_GetBankSizeFromMask	low	sums bank sizes for mask bits A-D 0x20000, E 0x10000, F/G/I 0x4000, H 0x8000
+0x020154b0	GX_GetSizeOfARM7	low	GXi_GetBankSizeFromMask(gGXState.arm7 (+6))
+0x020154c8	GX_InitGXState	high	zeros 13 u16 fields of gGXState (0x2129864), VRAMCNT A-D,E,F,G,H/I; matches pret GX_InitGXState
+0x02015528	MATH_CountPopulation	high	0x55555555/0x33333333/0x0f0f0f0f popcount; matches MATH_pop.c
+0x0201556c	SDK_thunk_to_02189868	low	thunk ldr ip,=0x2189868; bx ip; single caller 0x20185c8
+0x02015578	MI_SetWramBank	high	strb r0 -> 0x4000247 (WRAMCNT); matches pret MI_SetWramBank
+0x02015588	MI_DmaFill32	high	waits DMA ctrl (0x40000b0+12*n+8) busy, 5th arg selects 0x85000000|size/4 (fixed src, 32bit) vs no-enable, calls ITCM MIi_DmaSetParams 0x1ff8020, waits done
+0x0201560c	MI_DmaCopy32	high	size!=0, MIi_CheckDma0SourceAddress(dmaNo,src,size,0), wait busy, ctrl 0x84000000|size/4 (or 0x04000000), ITCM MIi_DmaSetParams_wait 0x1ff8020
+0x020156b0	MI_DmaCopy16	high	same as CopyDma32 with size/2 and 16-bit ctrl 0x80000000|n
+0x02015758	MI_DmaCopy32Async	high	CheckDma0, MI_WaitDma, OSi_EnterDmaCallback(0x2016e84) if callback, ctrl 0xc4000000|size/4 (IRQ) else 0x84/0x44; matches pret MI_DmaCopy32Async
+0x02015854	MI_WaitDma	high	IRQ off, spin until DMAxCNT.enable clear, if dmaNo==0 reset regs to 0,0,0x81400001; matches pret MI_WaitDma
+0x020158b0	MI_StopDma	high	clears bits 0x3a000000 and enable in DMAxCNT, two dummy reads, dma0 reset 0x81400001; matches pret MI_StopDma
+0x02015918	MI_StopAllDma	low	MI_StopDma(0..3)
+0x02015940	MIi_CheckAnotherAutoDMA	high	loops dma 0..2 except self, reads DMAxCNT, checks timing vs dmaType (0x8000000/0x10000000 pair), else OS_Terminate on conflict; matches pret
+0x020159cc	MIi_CheckDma0SourceAddress	high	dma0 + address range (0x4000000, >=0x8000000) checks via dir 0/0x800000, OS_Terminate; TwlSDK: skipped when SCFG (0x4004008 bit0) set; matches pret
+0x02015a3c	MI_HBlankDmaCopy16	high	CheckAnotherAutoDMA(dmaNo, 0x10000000), CheckDma0, WaitDma, ctrl 0x92600000|size/2; matches pret MI_HBlankDmaCopy16
+0x02015ab0	MIi_CpuClear16	high	strh loop: exact match of asm MIi_CpuClear16
+0x02015ac8	MIi_CpuCopy16	high	ldrh/strh loop: exact match
+0x02015ae4	MIi_CpuClear32	high	stmlt r1!,{r0} loop: exact match
+0x02015af8	MIi_CpuCopy32	high	ldmlt/stmlt loop: exact match
+0x02015b10	MIi_CpuClearFast	high	stm 8-word blocks + tail word loop: exact match
+0x02015b5c	MIi_CpuCopyFast	high	ldm/stm 8-word blocks + tail: exact match
+0x02015b94	MI_CpuFill8	high	halfword-safe byte fill: exact match of pret asm MI_CpuFill8
+0x02015c28	MIi_CpuFillBytes	low	byte-store fill with <=8 jump table, then aligned stm blocks: (dst,val,n) memset-like SDK/CW routine, 15 callers
+0x02015d0c	MI_CpuCopy8	high	halfword-safe byte copy with shifted-word loops: exact match of pret asm MI_CpuCopy8
+0x02015e3c	MIi_CpuCopyBytes	low	(src,dst,n) memcpy-like: <=8 jump-table ldrb/strb, alignment fix, 4 shifted-word loop variants continuing to 0x201612c; probable SDK/CW asm memcpy
+0x0201612c	MIi_CpuMoveBytes	low	(src,dst,n) memmove-like: if dst<=src tail-jumps 0x2015e3c else backward copy with same jump-table structure; used by FSi_MakeFullPath
+0x02016440	MI_SwapWord	high	swp r0,r0,[r1]; bx lr
+0x02016448	MI_UncompressLZ8	high	LZ77 header (size>>8), flag bytes, swpb byte writes to dest: matches pret MI_UncompressLZ8
+0x02016528	MI_UncompressLZ16	med	same LZ77 but assembles bytes into halfword strh writes (VRAM-safe variant)
+0x0201664c	MIi_CardDmaCopy32	high	CheckAnotherAutoDMA(dmaNo,-1), CheckDma0(...,fixed src 0x1000000), ctrl 0xaf000001 (card recv 32, continuous); matches pret MIi_CardDmaCopy32
+0x020166c8	MI_Init	med	MI_SetWramBank(3), 0x2189338, MI_StopDma(0)
+0x020166e4	SDK_BlockCache_Init_020166e4	low	(cache,blockSize,mem,total): shift=log2(blockSize), splits total/(bs+12) nodes (12-byte headers) via _u32_div_f into free list
+0x02016788	SDK_BlockCache_Discard_02016788	low	frees cache nodes matching mask/first-index, popcount(mask) (0x2015528) to fix free list sizes
+0x02016900	SDK_BlockCache_Read_02016900	low	for block range: moves cached nodes to head, memcpy (0x2015e3c) from node data into dest, fetches missing blocks via 0x2016788
+0x02016a84	SDK_BlockCache_Fill_02016a84	low	calls fill callback {arg,func} for each pending node then relinks node to used list
+0x02016af4	SDK_deadtail_02016af4	low	stray 'pop {r3-r7,pc}' 4 bytes; unreachable tail of 0x2016a84
+0x02016af8	MIi_UncompressBackwardChecked	low	validates footer (size<=len, type 8..11, end<=limit) then calls 0x2016b4c; returns 0 or -1/-4
+0x02016b4c	MI_UncompressBackward	high	reads footer {size|len<<24, extra}, backward LZ (BLZ) decode with 3-byte (>>4 len) tokens, ends with DC/IC clean (c7,c10,4;c7,c5,1;c7,c14,1) loop
+0x02016c00	OS_WaitIrq	high	IRQ off; if clear!=0 clear mask bits in check-flag (0x2fe3ff8); loop OS_SleepThread(0x2fe00a0 OSi_IrqThreadQueue) until flag&mask; matches pret OS_WaitIrq
+0x02016c7c	OS_IrqDummy	high	bx lr
+0x02016c80	OSi_IrqCallback	high	idx*12 into OSi_IrqCallbackInfo (0x2129884): clears func, calls func(arg), sets check flag bit from table 0x20dfb84 (irq no.), if !enable OS_DisableIrqMask; matches pret OSi_IrqCallback (TwlSDK 12 entries)
+0x02016d08	OSi_IrqDma0	high	OSi_IrqCallback(0)
+0x02016d18	OSi_IrqDma1	high	OSi_IrqCallback(1)
+0x02016d28	OSi_IrqDma2	high	OSi_IrqCallback(2)
+0x02016d38	OSi_IrqDma3	high	OSi_IrqCallback(3)
+0x02016d48	OSi_IrqTimer0	high	OSi_IrqCallback(8) (TwlSDK index: 0-3 DMA, 4-7 NDMA, 8-11 timer)
+0x02016d58	OSi_IrqTimer1	high	OSi_IrqCallback(9)
+0x02016d68	OSi_IrqTimer2	high	OSi_IrqCallback(10)
+0x02016d78	OSi_IrqTimer3	high	OSi_IrqCallback(11)
+0x02016d88	OSi_IrqNDma0	med	OSi_IrqCallback(4): NDMA irq 0x1c (TwlSDK)
+0x02016d98	OSi_IrqNDma1	med	OSi_IrqCallback(5)
+0x02016da8	OSi_IrqNDma2	med	OSi_IrqCallback(6)
+0x02016db8	OSi_IrqNDma3	med	OSi_IrqCallback(7)
+0x02016dc8	OS_InitIrqThreadQueue	low	stores 0,0 into OSi_IrqThreadQueue (0x2fe00a0)
+0x02016de0	OS_SetIrqFunction	high	for each set bit of mask: DMA/NDMA/timer irqs (8-11,0x1c-0x1f,3-6) -> OSi_IrqCallbackInfo entry {func,1,0}, others -> OS_IRQTable[n] (0x2fe0020); matches pret OS_SetIrqFunction
+0x02016e84	OSi_EnterDmaCallback	high	info[dma]={func,arg}; OS_EnableIrqMask(1<<(8+dmaNo)), stores old enable state; matches pret
+0x02016ecc	OSi_EnterNDmaCallback	low	thunk to 0x218a570 (NDMA module); sibling of EnterDmaCallback/EnterTimerCallback
+0x02016ed8	OSi_EnterTimerCallback	high	info[timer+8]={func,arg}, enable=1 (0x21298e8), OS_EnableIrqMask(1<<(3+timerNo))
+0x02016f1c	OS_SetIrqMask	high	given anchor: IME saved/zeroed, swaps REG_IE (0x4000210)
+0x02016f48	OS_EnableIrqMask	high	given anchor
+0x02016f78	OS_DisableIrqMask	high	given anchor
+0x02016fa8	OS_ResetRequestIrqMask	high	given anchor
+0x02016fd4	OS_SetIrqStackChecker	med	writes 0xfddb597d to [0x2fe3f7c] and 0x7bf9dd5b to [0x2fe3b80] (IRQ stack canaries)
+0x02017008	OSi_CommonCallback	high	PXI OS-tag callback: command=(data&0x7f00)>>8; 0x10 -> OSi_IsResetOccurred=1, 0x20 -> flag2 + OS_Terminate, else OS_Terminate; matches pret OSi_CommonCallback
+0x02017054	OSi_SendToPxi	high	loop PXI_SendWordByFifo(0xc (PXI_FIFO_TAG_OS), data<<8, 0) until 0
+0x02017080	OSi_InitLockHandshake	low	ARM9/ARM7 handshake through byte fields [+0..+3] of lock area (0x2ffffb0+0x40) with SVC_WaitByLoop(0x400)
+0x02017160	OS_InitLock	high	one-time flag [0x2129918]; writes -1 / 0xffff0000 to HW_LOCK_ID_FLAG_MAIN (0x2ffffb0), clears 0x28 bytes at +0x10 (MIi_CpuClear32), sets EXMEMCNT (0x4000204) bits 0x800/0x80, handshake; matches OS_InitLock
+0x020171ec	OSi_DoLockByWord	high	loops OSi_DoTryLockByWord while >0 with SVC_WaitByLoop(0x400)
+0x02017238	OS_LockByWord	high	thunk: OSi_DoLockByWord(...,FIQ=0)
+0x02017248	OSi_DoUnlockByWord	high	owner check (-2), IRQ (or IRQ+FIQ 0x2019730/44) off, ownerID=0, ctrlFunc, lockFlag=0; matches pret
+0x020172bc	OS_UnlockByWord	high	thunk: OSi_DoUnlockByWord(...,0)
+0x020172cc	OSi_DoTryLockByWord	high	MI_SwapWord(lockID,&lockp->lockFlag); if 0 call ctrlFunc and set owner; matches pret
+0x02017338	OS_TryLockByWord	high	thunk: OSi_DoTryLockByWord(...,0)
+0x02017348	OS_UnlockCard	high	OS_UnlockByWord(lockID, HW_CARD_LOCK_BUF 0x2ffffe0, OSi_FreeCardBus 0x20173c4)
+0x02017364	OS_TryLockCard	high	OS_TryLockByWord(lockID, 0x2ffffe0, OSi_AllocateCardBus 0x2017380)
+0x02017380	OSi_AllocateCardBus	high	EXMEMCNT (0x4000204) bit11 clear; TwlSDK: reads SCFG 0x4004010 & sets bit29 of ROMCTRL 0x40001a4 when ==2
+0x020173c4	OSi_FreeCardBus	high	EXMEMCNT |= 0x800
+0x020173dc	OS_GetLockID	high	clz over 0x2ffffb0 / +4 lock-id bitmaps, returns 0x40+n / 0x60+n, or 0xfffffffd; matches pret OS_GetLockID
+0x02017434	OS_ReleaseLockID	high	sets bit (0x80000000>>n) in lock-id bitmap at 0x2ffffb0 (or +4 for id>=0x60)
+0x02017464	OSi_GetUnusedThreadId	high	++[0x212991c+0x18], returns new value; matches pret
+0x0201747c	OSi_InsertLinkToQueue	high	priority-ordered doubly-linked insert into OSThreadQueue (link at +0x7c/+0x80, prio +0x70), duplicate guard; matches pret
+0x020174f4	OSi_RemoveLinkFromQueue	high	pop head of OSThreadQueue, fix prev/tail, clears thread->queue (+0x78); matches pret
+0x02017528	OSi_RemoveSpecifiedLinkFromQueue	high	search+unlink thread; matches pret
+0x0201757c	OSi_RemoveMutexLinkFromQueue	high	pop head of OSMutexQueue (next +0x10, prev +0x14); matches pret
+0x020175ac	OSi_InsertThreadToList	high	insert by priority into OSi_ThreadInfo.list (0x212991c+0x24) via thread->next (+0x68); matches pret
+0x02017608	OSi_RemoveThreadFromList	high	unlink thread from OSi_ThreadInfo.list; matches pret
+0x02017650	OSi_RescheduleThread	high	RescheduleCount, irqDepth/IRQ-mode -> isNeedRescheduling, OS_SelectThread, OS_SaveContext, switch callbacks, OS_LoadContext; matches pret
+0x02017714	OS_InitThread	high	one-time init: launcher thread (prio 0x10, id 0), stack canaries 0xfddb597d/0x7bf9dd5b, OSi_CurrentThreadPtr, OS_SetSwitchThreadCallback(NULL), creates idle thread (prio 0x20, stack size 0xc8, proc 0x2017dd0); matches pret
+0x02017860	OS_CreateThread	high	id=OSi_GetUnusedThreadId, state=0 (waiting), OSi_InsertThreadToList, stack canaries, OS_InitContext(entry, stack-8, lr=OS_ExitThread 0x2017950), clear stack (MIi_CpuClear32), destructor NULL, mutex queue zero, specific[3] zero; matches pret
+0x02017950	OS_ExitThread	high	OS_DisableInterrupts; OSi_ExitThread_ArgSpecified(current,0); matches pret
+0x02017970	OSi_ExitThread_ArgSpecified	high	if OSi_StackForDestructor: init context to run OSi_ExitThread on that stack and load; else direct call; matches pret
+0x020179c8	OSi_ExitThread	high	calls thread destructor ([+0xb4]) then OSi_ExitThread_Destroy; matches pret
+0x02017a00	OSi_ExitThread_Destroy	high	OS_DisableScheduler, OSi_UnlockAllMutex (0x2018250), remove from queue/list, state=2 (terminated), OS_WakeupThread(joinQueue +0x9c), OS_EnableScheduler, OS_RescheduleThread, OS_Terminate; matches pret
+0x02017a5c	OS_SleepThread	high	IRQ off, current thread, OSi_InsertLinkToQueue(queue,thread), state=0, OSi_RescheduleThread; matches pret
+0x02017aac	OS_WakeupThread	high	while queue->head: pop, state=1 (ready), clear queue/links; init queue, OSi_RescheduleThread; matches pret
+0x02017b14	OS_WakeupThreadDirect	high	state=1; OSi_RescheduleThread; matches pret
+0x02017b3c	OS_SelectThread	high	walk OSi_ThreadInfo.list for first thread with state==1 (runnable)
+0x02017b68	OS_RescheduleThread	high	IRQ off; OSi_RescheduleThread; restore
+0x02017b84	OS_YieldThread	high	counts same-priority threads in list and rotates current behind last equal-priority thread; matches pret
+0x02017c34	OSi_NopStub_02017c34	low	bx lr, one caller
+0x02017c38	OS_SetThreadPriority	high	finds thread in list, removes, sets prio, reinserts, OSi_RescheduleThread; returns FALSE for idle thread (0x2129948); matches pret
+0x02017ce0	OS_GetThreadPriority	high	return thread->priority (+0x70)
+0x02017ce8	OS_Sleep	high	OS_CreateAlarm(0x2019054), umull msec*0x82ea>>6 -> ticks, OS_SetAlarm(0x201918c) with OSi_SleepAlarmCallback 0x2017d88, loop OS_SleepThread(NULL) while p_thread!=NULL; matches pret
+0x02017d88	OSi_SleepAlarmCallback	high	clears *arg, thread->alarmForSleep=NULL, OS_WakeupThreadDirect
+0x02017da8	OS_SetSwitchThreadCallback	high	swaps OSi_ThreadInfo.switchCallback ([+0x28] of 0x212991c) under IRQ off; returns old
+0x02017dd0	OSi_IdleThreadProc	high	OS_EnableInterrupts; loop OS_Halt (0x2019e64)
+0x02017de0	OS_DisableScheduler	high	++RescheduleCount ([0x212991c+4]) under IRQ off
+0x02017e10	OS_EnableScheduler	high	--RescheduleCount if >0 under IRQ off
+0x02017e44	OS_SetThreadDestructor	high	str r1,[thread+0xb4]
+0x02017e4c	OS_InitContext	high	exact match of pret asm OS_InitContext (pc+4, sp-0x40 svc stack, cpsr 0x1f/0x3f, zero regs)
+0x02017eb8	OS_SaveContext	high	CP_SaveContext(+0x48) (0x200eec8), mrs cpsr, svc sp, stm r0-lr, returns 0 / 1 on resume; TwlSDK OS_SaveContext
+0x02017f04	OS_LoadContext	high	CP_RestoreContext (0x200ef08), restore cpsr/sp/lr/regs^, waits DIVCNT (0x4000280) busy, subs pc,lr,#4
+0x02017f64	OS_GetConsoleType	med	cached in [0x20dfb9c+4] (init -1): 0x1800004 | OSi table lookup; matches OS_GetConsoleType (TwlSDK)
+0x02017f9c	OSi_GetConsoleTypeFromTable	low	table 0x20cd26c[0x20197d8()]
+0x02017fb4	OS_IsRunOnEmulator	med	OS_GetConsoleType() & 0x10000000
+0x02017fcc	OSi_ReturnTrue_02017fcc	low	mov r0,#1; bx lr; 7 callers (availability check, e.g. OS_IsThreadAvailable-like)
+0x02017fd4	OS_InitMessageQueue	high	zero 2 thread queues, buf ptr +0x10, size +0x14, count +0x1c; matches pret
+0x02017ffc	OS_SendMessage	high	IRQ off, blocks (OS_SleepThread) while full if flag&1, stores at (first+used)%size (_s32_div_f 0x200d948), OS_WakeupThread; matches pret

@@ -1,0 +1,41 @@
+0x020539a4	MM06_SlotReset	walks the 4 player slots and hands every live one to the 0x34-byte slot resetter; gated on the camera blob byte +0 and the control-block flag +5
+0x02053aec	MM06_SlotTick	decrements the control block's timer at +2 and, on wrap, re-enters the slot named at +3
+0x02053bc8	MM06_BlitSetup	clears the 0x800-byte tile-map staging buffer and rebuilds the scene object's palette/motion descriptor
+0x02053c6c	MM06_BlitCopy	clears both 32xN halfword planes, commits the scene, then copies the staged rows into the current room's plane
+0x02053da0	MM06_Enter	brings player slot i on screen; full blit for the local player, follow-camera scroll otherwise
+0x02053ebc	MM06_SlotDecay	one frame of the enter sequence: refresh the input mask, re-blit, roll the timer
+0x02053f14	MM06_InputStep	per-frame input step: reads the two motion-config tables and folds the selected direction into the key mask
+0x0205420c	MM06_RollPhase	picks one of three motion palettes (0xd0/0xe0/0x70) and rolls the entry animation
+0x02054340	MM06_Pickup	fades the display lists out and switches to main-mode 5
+0x020543ac	MM06_Join	link-cable handshake: waits for the wireless manager, then leaves the room or starts the countdown
+0x02054510	MM06_ModeStart	resets the display lists and the control block, parks the mode in sub-state 1
+0x020545a8	MM06_ClearInput	clears the per-slot input bits of every player except the one the camera follows
+0x02054618	MM06_SetMainMode	swaps the live key mask for the selected slot's pair, routes input, restores the mask
+0x020546a0	MM06_LoadPalA	installs the two 0x20-byte palette descriptors chosen by the sprite's priority bits
+0x0205471c	MM06_LoadPalB	same two descriptors, first slot pair taken from the sprite's window instead
+0x02054788	MM06_SlotInit	puts player slot i into its "just joined" state
+0x020547ec	MM06_SlotInitAll	the same for every connected slot
+0x02054838	MM06_SetAnim	restarts every connected slot's entry animation
+0x02054894	MM06_HitTest	applies one frame of knock-back to a player and clears its "still" marker
+0x020548f4	MM06_TickAll	one frame of every connected player: timers, per-frame bit clears, sprite update
+0x02054a44	MM06_ResetAll	wipes every player record and the shared sprite table
+0x02054b64	MM06_BlitVram	clears the sprite arena, then re-derives the four visibility nibbles
+0x02054c04	MM06_BlitVramStep	the same nibble rewrite one slot at a time
+0x02054c4c	MM06_SpawnFx	spawns the follow sprite halfway between a carrying player and its partner
+0x02054d30	MM06_EntityTick	advances every connected player's physics and hit state by one frame
+0x02054ddc	MM06_EntityHit	resolves one contact between a player and a movable object
+0x02054f30	MM06_EntityPush	pushes an entity one step along its facing and nudges the partner's frame counter
+0x02054f64	MM06_MapScroll	moves the follow camera to a map row
+0x02054fe4	MM06_MapOffset	recomputes a player's two scroll offsets from the room's offset table
+0x0205501c	MM06_KeyTest	tests the two entities a player overlaps against the room's collision mask
+0x02055194	MM06_LinkUpdate	places every connected player's HUD sprite and registers the local one
+0x020552c0	MM06_FillRows	writes count decimal digits of n into the HUD number field, going backwards
+0x02055328	MM06_DrawHud	clears the HUD plane and stamps the fixed glyph pairs and the score
+0x020553d4	MM06_UpdateScroll	recomputes the four scroll bounds from the room's size table
+0x020554c8	MM06_ModeEnter	the mode's first sub-state: reset display lists, build room and HUD, hand to the sort/scroll builders
+0x02055650	MM06_ScrollTick	eases the vertical scroll towards the follow camera's row
+0x020556c0	MM06_ScrollUpdate	four-phase scroll/wait driver: drops every player that has walked off
+0x020558c0	MM06_SortBuild	builds the four sort records, insertion-sorts them by depth, turns them into sprite placements
+0x02055b20	MM06_SortRun	four-phase sprite-placement driver
+0x02055d28	MM06_PhaseRun	four-phase room-entry driver: load the map, wait out the fade, start the scroll phase
+0x02055f18	MM06_SortInsert	builds the sort records and runs the three insertion passes

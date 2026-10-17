@@ -1,0 +1,5 @@
+Entry kind:function(arm,size=0x10) addr:0x02004800
+func_02004810 kind:function(arm,size=0xc) addr:0x02004810
+main kind:function(arm,size=0x4) addr:0x0200481c
+AutoloadCallback kind:function(arm,size=0x4) addr:0x02004820
+BuildInfo kind:data(any) addr:0x02004824

@@ -1,0 +1,6 @@
+address	name	bytes	mode	result	source	notes
+0x207e834	func_0207e834	176	arm	MATCH	src/carve/g_0207e0b4.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict5/5 each, data219/219; 27 isolated regional links; complete semantic goal unfinished
+0x207e8e4	func_0207e8e4	160	arm	MATCH	src/carve/g_0207e0b4.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict5/5 each, data219/219; 27 isolated regional links; complete semantic goal unfinished
+0x207e984	func_0207e984	144	arm	MATCH	src/carve/g_0207e0b4.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict5/5 each, data219/219; 27 isolated regional links; complete semantic goal unfinished
+0x207ea54	func_0207ea54	128	arm	MATCH	src/carve/g_0207e0b4.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict5/5 each, data219/219; 27 isolated regional links; complete semantic goal unfinished
+0x207ee74	func_0207ee74	152	arm	MATCH	src/carve/g_0207e0b4.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict5/5 each, data219/219; 27 isolated regional links; complete semantic goal unfinished

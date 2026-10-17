@@ -1,0 +1,34 @@
+0x02069740	EntA_Enter	class-A enter state: bumps +0x14, sets f1C.f0=2 / f5=3 / f3=3, +0x2B=8, +0x0C=(rand&63)+64, +0x21=table(0x02115C7C)[f0A*3]
+0x020697ac	EntA_Clamp	func_0204FD40 then `if (+0x32 > 320) +0x32 = -128`
+0x020697e8	EntA_Place	converts the +0x60 phase byte through table 0x020D7E58 with the 0x021349C0[9] gain, writes +0x32/+0x36
+0x0206983c	EntA_Enter2	enter state; the 0x021349C0[2] class select picks f1C.f4 = 11 / table+11 / 12
+0x02069930	EntA_Tick	f0B != 0 counts f17 down and plays sound 126; otherwise advances +0x60 by 0x021349C0[10] and re-places
+0x020699a4	EntA_Load	first call passes 2 to 0x020859E0 (the f1B/palette argument) - distinguishes it from EntA_Load2
+0x02069a38	EntA_Load2	same shape but +0x1B=107 / +0x20=64 and passes 0 to 0x020859E0
+0x02069ae4	EntA_Load3	f1C.f2=3, f1C.f4=1, +0x5E|=3; afterwards f1C.f0 = (*(u16*)0x0212C594 & 16) ? 2 : 0
+0x02069bac	EntA_Load4	f1C.f4=8 (orr #0x80000 over a 4-bit field at bits 19:16), +0x1B=178
+0x02069c20	EntA_Load5	copies three 3-entry s16 rows from 0x020DA7B0/8/C0 onto the stack, then indexes them by f0B
+0x02069d64	EntA_Sweep	(void) - pairs the f0B==local-slot object: func_02076898(50,2,i) result stored into slot 0x0212C504
+0x02069e44	EntA_Follow	copies +0x32/+0x36 from the object at +0x58
+0x02069ea0	EntA_Stick	zeroes f1C.f5 then copies it into f3 and f4; sticks to 0x0212C54C when that object's state is 3
+0x02069f5c	EntA_Stick2	same, but the anchor is record f0B of the 148-byte table at 0x0212CED8
+0x02069ffc	EntA_Stick3	same, but the anchor is the s16 pair at 0x0212C7C8+0x80; clears f1C.f0 when that is 0
+0x0206a0e4	EntB_Enter	the 32-call func_02021c28 dispatch; two 3-way switches on (f50>>14)==2 and f0A
+0x0206a7b8	EntB_Tick	counts +0x18 down, then re-places from the +0x68/+0x6A pair and links a child from func_02076858(15,f0A+8,0)
+0x0206a830	EntB_Start	f0B!=0 sets bit k of record k's +0x39 for each set bit of f17 (4 x 148-byte records at 0x0212CEB0)
+0x0206a8e4	EntB_Enter2	f1C.f5=1 then f1C.f3=f1C.f5 when f50 bit15 is clear; state 4 then spawn
+0x0206a964	EntB_Spawn	per-f0A chain of 1/2/4 func_02050390 links, then a child loop over the s8 pair table indexed by n
+0x0206ab88	EntB_Build	builds the packed 12-bit position into +0x78 and emits the func_0208365c window list for f0A 0..3
+0x0206ae0c	EntB_Build2	same list but with the +0x7B bank byte as the first argument
+0x0206b000	EntB_Overlaps	returns 1 if func_02083ED8 hits any of the 148-byte records at 0x0212CEB0 (loop bound n-1)
+0x0206b084	EntC_Enter	zeroes +0x2E, sets +0x48/0x40/0x3F/0x3C/0x5C, copies +0x32/+0x36 into the +0x60/+0x64 jitter pair
+0x0206b124	EntC_Tick	the f41&0x80 spawn arm (GetGlobalContext + Game_IsBusy), the f0A==1 lifetime counter, and the f17 jitter
+0x0206b368	EntC_Enter2	snaps +0x32/+0x36 to the 0x3F0 grid, packs the result into +0x7C
+0x0206b404	EntC_Check	fn_02083CA8 must return 0x4008 before the state advances to 2
+0x0206b460	EntC_Tick2	f7E countdown calling EntC_Spawn every 8 ticks, else the f78 burst counter
+0x0206b4dc	EntC_Spawn	the 0x020DA9CC == 0xFF retry table; on a hit creates one child via func_02050390
+0x0206b5d4	EntD_Enter	like EntC_Enter but with +0x2E=1, +0x3C=217 and a -4 nudge to +0x36 / +0x3A
+0x0206b648	EntD_Tick	the (0x0212C5BC & 7) gate, the three 148-byte record updates, then func_0202604C
+0x0206b768	EntD_Sync	links into the +0x4C parent, copies the parent's f1C.f5/f3 into this object's f3, and steps +0x3A by -16
+0x0206b7f0	EntE_Load	f0A&0x80 creates the 56-byte child, installs it in 0x02134920 and ORs its bit into the 0x02134954 mask word
+0x0206b900	EntE_Tick	the f0A==0 arm owns 0x02134920 and hands it to the f47-th record; the other arm is the f17 countdown

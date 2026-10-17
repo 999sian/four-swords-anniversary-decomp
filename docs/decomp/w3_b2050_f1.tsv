@@ -1,0 +1,2 @@
+0x02053570	W3F1_PlaceRect	140	arm	MATCH	src/regions/gap_020531c8.cpp	W3F1_PlaceRect: byte-exact, 140 bytes; cell index spelled `(y>>4)*64 | (x>>4)` (CODegen 13cc-bis)
+0x020535fc	W3F1_PlaceRandom	448	arm	MATCH	src/regions/gap_020531c8.cpp	C decompilation; link-src pal/usa/jpn byte-identical

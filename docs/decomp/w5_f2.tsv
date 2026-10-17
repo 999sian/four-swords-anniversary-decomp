@@ -1,0 +1,32 @@
+0x0201e4c4	func_0201e4c4	564	arm	MATCH	src/carve/g_0201e4c4.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201e4c4 (link-src byte-identical)
+0x0201e6f8	func_0201e6f8	596	arm	MATCH	src/carve/g_0201e4c4.cpp	generated ROM asm fallback (clean-room scrub)
+0x0201e974	func_0201e974	612	arm	MATCH	src/carve/g_0201e4c4.cpp	generated ROM asm fallback (clean-room scrub)
+0x0201ec60	func_0201ec60	96	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201ecc0	func_0201ecc0	172	arm	MATCH	src/carve/g_0201e4c4.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201e4c4 (link-src byte-identical)
+0x0201ee4c	func_0201ee4c	144	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 39 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201eedc	func_0201eedc	1000	arm	MATCH	src/carve/g_0201e4c4.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201e4c4 (link-src byte-identical)
+0x0201f3c4	func_0201f3c4	216	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x0201f50c	func_0201f50c	204	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201f69c	func_0201f69c	148	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 39 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201f730	func_0201f730	152	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 39 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201fbc8	WM_StartScanEx	356	arm	MATCH	src/carve/g_0201e4c4.cpp	generated ROM asm fallback (clean-room scrub)
+0x0201fd70	WM_StartConnectEx	224	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201fe50	WM_Disconnect	240	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x02020564	WM_StepDataSharing	816	arm	MATCH	src/carve/g_0201e4c4.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201e4c4 (link-src byte-identical)
+0x02020894	func_02020894	216	arm	MATCH	src/carve/g_0201e4c4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202096c	func_0202096c	308	arm	MATCH	src/carve/g_0201e4c4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02020aa0	func_02020aa0	228	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x02020b84	func_02020b84	208	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x02020c54	func_02020c54	336	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x02020e28	WM_SetGameInfo	196	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x02020eec	WM_MeasureChannel	124	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x02021004	func_02021004	692	arm	MATCH	src/carve/g_02020fbc.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02020fbc (link-src byte-identical)
+0x020212b8	func_020212b8	1048	arm	MATCH	src/carve/g_02020fbc.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02020fbc (link-src byte-identical)
+0x02021784	func_02021784	284	arm	MATCH	src/carve/g_02020fbc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020218a0	func_020218a0	368	arm	MATCH	src/carve/g_02020fbc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02021a10	func_02021a10	132	arm	MATCH	src/carve/g_02020fbc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02021a94	func_02021a94	228	arm	MATCH	src/carve/g_02020fbc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02021c28	func_02021c28	460	arm	MATCH	src/carve/g_02020fbc.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02020fbc (link-src byte-identical)
+0x02021df4	func_02021df4	208	arm	MATCH	src/carve/g_02020fbc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02021ec4	func_02021ec4	236	arm	MATCH	src/carve/g_02020fbc.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02020fbc (link-src byte-identical)
+0x02021fb0	func_02021fb0	140	arm	MATCH	src/carve/g_02020fbc.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02020fbc (link-src byte-identical)

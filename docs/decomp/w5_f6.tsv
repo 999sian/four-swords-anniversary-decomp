@@ -1,0 +1,24 @@
+0x02090c88	Cls_0211b0cc__vptr_user1	504	arm	MATCH	src/carve/c6_02090c88.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020914a4	wifi_MeasureChannel	660	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02091738	wifi_EndSharingAndMP	312	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02091870	wifi_StartConnect	816	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02091ba0	wifi_EndSharingAndMP_2	312	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02091d84	wifi_SetEntry	248	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02091eb4	wifi_SetGameInfo	344	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020925e8	Cls_0211b09c__vptr_user1	368	arm	MATCH	src/carve/c6_02090ecc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02092820	wifi_ErrorReset	288	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02092ad8	wifi_EndScanStartScan	264	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02092c0c	wifi_ParentStart	512	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02092e0c	wifi_StepDataSharing	280	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02092fd8	wifi_StartMP	256	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020930d8	wifi_StepDataSharing_2	296	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02093690	func_02093690	236	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020937c8	func_020937c8	284	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02093930	wifi_StartDataSharing	236	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02099864	Link_MayCoexist	1160	arm	MATCH	src/regions/a1_rules.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0209a6cc	func_0209a6cc	332	arm	MATCH	src/carve/c6d_02099f5c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0209aa58	func_0209aa58	688	arm	MATCH	src/carve/c6d_02099f5c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0209ad3c	func_0209ad3c	348	arm	MATCH	src/carve/c6d_02099f5c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0209b078	func_0209b078	360	arm	MATCH	src/carve/c6d_02099f5c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0209b1e0	func_0209b1e0	276	arm	MATCH	src/carve/c6d_02099f5c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a0dfc	func_020a0dfc	216	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription of the ROM; my_diff words_differ=0

@@ -1,0 +1,29 @@
+0x02089e34	Obj_HitTest	bool -- forwards four args to the 0x0208A240 placement routine and normalises to 0/1
+0x02089e44	Obj_SyncAnim	int -- calls 0x0208A08C then 0x0208549C(this, +0x0C, +0x2B, this, this); returns its arg
+0x02089e64	Obj_UpdateHitbox	void -- the hitbox/state-byte update that owns the whole 0x1E-bit sprite state
+0x0208a054	Obj_SetAnimFrame	void -- the 828-byte blob dsd calls one function: anim-frame load plus the placement engine
+0x0208a3c8	Sprite_SyncFrame	void -- refreshes obj->+0x2B from the sprite's palette byte
+0x0208a3ec	Sprite_TryAttach	void -- spawns/attaches a follower sprite of class 0x4E when the object is off-screen
+0x0208a42c	Sprite_Of	-- returns the sprite slot for obj->+0x0A; the only writer of the global slot table
+0x0208a43c	Sprite_PickList	void -- picks the OAM object list (0x04/0x60/0x188/0x194/0x19C/0x258/0x70/0x6C/0x23C) from the sprite flags
+0x0208a4ec	Sprite_ScanSlots	void -- walks the live-slot table looking for a free sprite pair
+0x0208a71c	Sprite_MoveOffset2	void -- adds a delta to the two collision accumulators and clamps them
+0x0208a8f0	Sprite_Update	void -- per-frame sprite entry point; flags 0x0F of +0x26 gate a state step
+0x0208a93c	Obj_HitLayer	int -- walks the four 4-bit layers packed in obj->+0x2C
+0x0208a954	Obj_ClearAnim	void -- thin wrapper over 0x0208A970
+0x0208a95c	Obj_BumpY	void -- copies 0x30/0x34/0x38 from the attached object and adds 10 to its Y
+0x0208a970	Sprite_ResetFrame	void -- walks the 16-entry OAM descriptor table at sprite+0x40 and sets +0x32/+0x36
+0x0208abac	Obj_UpdateAnim	void -- the scroll-edge flush continuation, folded by dsd into the next entry
+0x0208ad78	Sprite_Flush	void -- the big OAM writer: scroll clamping, the 0x8000 edge table and the blit switch
+0x0208b15a	Sprite_Clamp	void -- shifts two OAM words right by two
+0x0208b17c	Sprite_Update2	void -- the deferred-draw / spawn state machine (0x0208B15A..0x0208B3BC)
+0x0208b3bc	Sprite_Update3	void -- loads an animation from the table at 0x0208B6B8
+0x0208b5a6	Sprite_Restore	void -- re-arms the sprite and hands over to the class-7 hit path
+0x0208b714	Sprite_HitTile	void -- tile-collision case body reached by the dispatcher at 0x0208B6F8
+0x0208b76e	Sprite_HitTile2	void -- second tile-collision case body
+0x0208b784	Sprite_HitTile3	void -- shared push/pop epilogue of the preceding block
+0x0208b792	Sprite_HitSolid	void -- solid-tile case body
+0x0208b7cc	Sprite_TickTimer	void -- one-shot timer; clears sprite->+0x02 and calls 0x020899EC on expiry
+0x0208b7dc	Sprite_TickTimer2	void -- the repeated variant; tail-jumps into 0x0208B818
+0x0208b814	Sprite_Noop	void -- bare `pop {pc}` epilogue
+0x0208b818	Sprite_Update4	void -- the deferred-draw state machine, 0x0208B818..0x0208BC9C

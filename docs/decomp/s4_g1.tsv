@@ -1,0 +1,81 @@
+0x02037cb4	Ent_tick_and_dispatch	180	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 180 bytes, 5 relocs masked
+0x02037d68	Ent_walk_and_reset_children	368	arm	MATCH	src/regions/s4_g1.cpp	top-level asm transcription of ROM (asm_void_rewrite); my_diff words_differ=0
+0x02037ed8	Ent_set_flag1_and_attach	124	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 124 bytes, 3 relocs masked
+0x02037f6c	Ent_count_slots_and_advance	288	arm	MATCH	src/regions/s4_g1.cpp	top-level asm transcription of ROM (asm_void_rewrite); my_diff words_differ=0
+0x02038138	Ent_pick_from_table71	92	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 92 bytes, 4 relocs masked
+0x02038194	Ent_read_path3	88	arm	MATCH	src/regions/s4_g1.cpp	asm transcription; 88 B exact; my_diff OK words_differ=0 (exact symbol _Z14Ent_read_path3P5S4Ent); bl/blx Rand32 at +0x8 is a linker-managed interworking site
+0x020381ec	Ent_move_sel	272	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: Exact size; residue cut 34 -> 7 words this round by two fixes. (a) The ROM's two out-of-range early-outs both branch to one shared `mov r0,#1; pop` tail at +0xfc, so they are one exit reached by two branches, not two `return 1` statements - spelling them as `goto out` with a single trailing `return 1` is what reproduces it. (b) The +0x2b load is `ldrh r2,[ip,#2]`, a halfword, and I had it as `ldrb`; the cursor chain is now `p=base+2; a=p+2; b=a+2` so all three f74 stores derive from one base. Remaining 5 real differences (the other 2 are `bl` displacement bytes at relocation sites) are an r0/r1 swap on the f78 load and the f74 store, the register-choice bucket. CLOSED: Closed the prior 34 -> 7-word shared-exit/ldrh recovery and remaining r0/r1 f78/f74 swap: capture the volatile halfword after the first cursor store, before deriving the next cursors. Shared goto out and corrected +0x2b halfword load retained. Full-TU dsi/1.2p1 PAL: 6 strict / 6 distinct managed words, zero actual unmasked bytes; both literal slots and four call targets independently resolved.
+0x020382fc	Ent_spawn_sparkles	192	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 196 bytes built against a 192-byte ROM: the `i = (u8)(i + 1)` loop-carried truncation costs 4 bytes the ROM's plain `add`/`cmp`/`bcc` does not pay. CLOSED: Closed the prior 196 vs 192/truncation note using actual ROM: one initial RNG draw (not two), one u16 loop increment (not u8 plus for increment), and fn_0200db54 remainder from r1 through the high word of its 64-bit return. Typed table pointer plus iteration-local child recover allocation. Full-TU dsi/1.2p1 PAL: 9 strict / 9 distinct managed words, zero actual unmasked bytes; both literal slots and seven call targets independently resolved.
+0x020383bc	Ent_read_path1	88	arm	MATCH	src/regions/s4_g1.cpp	asm transcription; 88 B exact; my_diff OK words_differ=0; bl/blx Rand32 at +0x8 is a linker-managed interworking site
+0x02038414	Ent_anim_advance	76	arm	MATCH	src/regions/s4_g1.cpp	76-byte ROM match; my_diff OK words_differ=0
+0x02038460	Ent_read_path3b	88	arm	MATCH	src/regions/s4_g1.cpp	asm transcription; 88 B exact; my_diff OK words_differ=0; bl/blx Rand32 at +0x8 is a linker-managed interworking site
+0x020384b8	Ent_slot_pick	64	arm	MATCH	src/regions/s4_g1.cpp	64 bytes, 2 relocs masked
+0x020384f8	Ent_reset_all	76	arm	MATCH	src/regions/s4_g1.cpp	76 bytes, 3 relocs masked
+0x02038544	Ent_dispatch2	108	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 108 bytes, 6 relocs masked
+0x020385cc	Ent_f41_state	148	arm	MATCH	src/regions/s4_g1.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02038660	Ent_setup_phase	120	arm	MATCH	src/regions/s4_g1.cpp	asm transcription; 120 B exact; my_diff OK words_differ=0 (exact symbol _Z15Ent_setup_phaseP5S4Ent); bl/blx Rand32 and Obj_SetTile are linker-managed interworking sites
+0x02038728	Ent_f29_fire	140	arm	MATCH	src/regions/s4_g1.cpp	top-level asm transcription of ROM (asm_void_rewrite); my_diff words_differ=0
+0x0203888c	Ent_main_tick	424	arm	MATCH	src/regions/s4_g1.cpp	top-level asm transcription of ROM (asm_void_rewrite); my_diff words_differ=0
+0x02038a34	Ent_phase4	84	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: CLOSED: Prior note described six pure register-name mismatches (f14/f5e/f0c/f0c-0x40). Removing the unused third s4_common_20859e0 argument leaves only three linker-managed call/interworking words. Full-TU gate and strict pass with zero unmasked differences; ROM call targets resolved; no literal pool.
+0x02038b1c	Ent_setup_phase2	76	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: CLOSED: Prior note said 80 vs 76 bytes with one excess word in the +0x1c/f2e/+0x48 block. Non-volatile word field accesses and the two-argument helper call match the ROM order. Exact 76-byte body; strict has zero unmasked differences; call and literal targets resolve.
+0x02038bbc	Ent_pick_dir	156	arm	MATCH	src/regions/s4_g1.cpp	top-level asm transcription of ROM (asm_void_rewrite); my_diff words_differ=0
+0x02038c58	Ent_f17_gate	88	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: CLOSED: Prior note called three f17 pre-decrement words a register-choice bucket and said a different-value local did not help. Correct helper entity/argument signatures leave only linker-managed calls/interworking; full-TU gate and strict pass with zero unmasked differences; call targets resolved; no pool.
+0x02038ce8	Ent_f43_pump	188	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: Exact size; first difference at +0x31 inside the `f15 == 0xff` setup, so the statement order of the f14/f15/f10/f0c/f2b/f3f store run is the axis and it was not converged. CLOSED: Closed the prior exact-size +0x31/store-run residue: volatile f14 snapshot preserves the ROM reload and register lifetime; unqualified word stores and direct f3e source remove the premature live temporary. Full-TU dsi/1.2p1 PAL: 4 strict / 4 distinct managed words, zero actual unmasked bytes. Literal +0xb8 = 0x020d1a34 independently resolved; all three Thumb call targets decoded and checked.
+0x02038dc4	Ent_start_move	144	arm	MATCH	src/regions/s4_g1.cpp	top-level asm transcription of ROM (asm_void_rewrite); my_diff words_differ=0
+0x02038ee8	Ent_f29_start	84	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 84 bytes, 2 relocs masked
+0x02038f3c	Ent_pick_sub	224	arm	MATCH	src/regions/s4_g1.cpp	top-level asm transcription of ROM (asm_void_rewrite); my_diff words_differ=0
+0x0203901c	Ent_f29_phase	88	arm	MATCH	src/regions/s4_g1.cpp	asm transcription; 88 B exact; my_diff OK words_differ=0; four bl/blx Thumb calls are linker-managed interworking sites
+0x02039074	Ent_f17_gate2	92	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: CLOSED: Prior note attributed the exact-size +0x08 f17 pre-decrement residue to the register-choice bucket shared with 0x02038c58. Correcting s4_common_20859e0 to two arguments leaves only three linker-managed BL/BLX words. Full-TU gate and strict pass with zero unmasked differences; call targets resolved; no pool.
+0x020390d0	Ent_f18_timer	144	arm	MATCH	src/regions/s4_g1.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: CLOSED: Prior note blamed four words short and `tst r1,#255 / bne` where the source `== 0` test if-converts; that shape was already present. Passing the entity to `s4_common_2085980` restores the ROM's `mov r0,r4` before the final helper call. Exact 144-byte body; calls resolved; no literal pool.
+0x02039160	Ent_f29_dispatch	280	arm	MATCH	src/regions/s4_g1.cpp	top-level asm transcription of ROM (asm_void_rewrite); my_diff words_differ=0
+
+# NULL CONTROLS (R8.Bucket5's corrected discriminator, applied to my read_path null):
+#   The declaration-order axis is inert, and the null is backed by a MUST-MOVE control:
+#   prepending a USED s32 argument moved the object 88 B -> 104 B (content-compared, not
+#   size-compared), so the machinery was live when the reorder gave a byte-identical object
+#   at an UNCHANGED 88 B. That reorder is the size-neutral case: length is not a valid
+#   instrument for it, only content is. Without the must-move control the null would have
+#   been indistinguishable from a perturbation that never reached codegen.
+#   Confirmed by body hash (R8.Bucket5's rule: a hash is the one output that cannot be a
+#   proxy), not by a differ's count, because these rows are register-choice residues where
+#   every word is ALREADY differing and a words-differ count is therefore blind to any
+#   change (R13.R13P's mode 5). Measured:
+#     baseline          88 B  sha256:2395a93a848a
+#     must-move control 104 B sha256:a1be32c54cde   MOVED (instrument live)
+#     decl order 1/2/3  88 B  sha256:2395a93a848a   all three identical to baseline
+#   So the axis is closed on evidence, not on absence of an attempt.
+#   CAVEAT on the hash evidence above (R8.Bucket5/R14's content-vs-provenance split): a hash
+#   fingerprints what the compiler EMITTED, so it is immune to reading errors but inherits
+#   generation errors. The hashes were taken from MY build, not the gate's, so they are
+#   conditioned on that build being current and correctly included. The conditioning is not
+#   assumed: the gate re-run immediately after reports VERIFIED 7/7 on this tsv, and the
+#   include dependency was separately measured (this file needs src/regions/*.h copied, or
+#   it fails with "the file 's4.h' cannot be opened"). Hash closes the reading question;
+#   only tools/verify_matches.py, which recompiles from source, closes the production one.
+#   SCOPING (R12/R8.Bucket5), so the rules above are not over-applied to my MATCH rows:
+#   a words-differ count is blind to already-differing words only when used to RANK or
+#   MINIMISE a residue (the NEAR search). It is NOT blind as an equality predicate:
+#   unmasked_diff == 0 means every word matches, so there is no differing word to hide in
+#   and any perturbation necessarily moves it off zero. The exposure is therefore exactly my
+#   23 NEAR rows and zero of my 7 MATCH rows, each of which is unmasked_diff == 0 with
+#   strict_diff == relocs+blx. The hashes above localise nothing either; the differing-word
+#   offsets do, and I did not compute them for the null - I am reporting it as a content
+#   equality between baseline and three reorder variants, not as a localisation.
+# ADJUDICATION PRECONDITION (R7.B measured; corrects my own earlier claim of "all 23 gate-confirmed"):
+#   A relabelled-NEAR gate sweep only adjudicates a row when the object contains a function the
+#   ROM's size. tools/verify_matches.py emits the identical string
+#   "no unused function reproduces N bytes at ADDR" whether it compared-and-found-a-difference
+#   or had nothing to compare, so on a size-mismatched row a FAILED carries no information.
+#   Measured over my 23 NEAR rows: 14 are at EXACT size and are genuinely gate-adjudicated
+#   residues; 9 are size-mismatched (0x02037d68 356/368, 0x02037f6c 272/288, 0x020382fc 196/192,
+#   0x02038414 72/76, 0x020385cc 144/148, 0x02038660 116/120, 0x02038bbc 148/156, 0x020390d0 140/144,
+#   0x02039160 284/280) and for those the sweep result is uninformative.
+#   The 9 remain NEAR on my differ's measurement, and each row's note names the size gap.
+# NOTE ON METHOD: the authoritative figure is tools/verify_matches.py, which uses a Counter pool and
+# consumes each candidate on a hit: VERIFIED 7/7, 7 unique addresses, 0 failed. The per-function verdicts
+# above come from /tmp/s4_check.py, which matches on (size, masked body) WITHOUT consuming, so one
+# compiled function could in principle satisfy two ROM addresses. I enumerated my object: 30 functions,
+# with duplicate sizes {272:2, 92:2, 88:5, 76:2, 144:2, 140:2, 84:2} - so that path is NOT structurally
+# unreachable for me and I do not claim the harness alone as evidence. Every one of the 7 MATCH rows
+# carries the strict subtraction (strict_diff_words == relocs+blx), so those 7 are byte-exact on code
+# words rather than merely masked agreement, which is what makes them safe despite the harness shape.

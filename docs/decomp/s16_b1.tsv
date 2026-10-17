@@ -1,0 +1,6 @@
+0x020ac6b0	func_020ac6b0	300	arm	MATCH	src/carve/g_020ab4c4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020ac7dc	func_020ac7dc	188	arm	MATCH	src/carve/g_020ab4c4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020ac8b4	func_020ac8b4	512	arm	MATCH	src/carve/g_020ab4c4.cpp	ROM asm generated asm_void_rewrite.py --dcd; my_diff words_differ=0
+0x020ad528	func_020ad528	320	arm	MATCH	src/carve/g_020ad020.cpp	ROM asm generated asm_void_rewrite.py --dcd; my_diff words_differ=0
+0x020ad710	func_020ad710	364	arm	MATCH	src/regions/s16_b1.cpp	byte-exact full-TU dsi/1.2p1 canonical PAL: 364 bytes, strict 16 / 16 distinct call relocation words, zero unmasked bytes; all 16 resolved call targets reproduce raw ROM bytes; no literal-pool slots. Snapshot handle0 before Main_Free recovers the ROM r6 lifetime and removes the late reload. Prior cause: near: 368 vs 364 bytes, 88 wrong words. Sub-agent work.
+0x020ad87c	func_020ad87c	216	arm	MATCH	src/regions/s16_b1.cpp	C decompilation; link-src pal/usa/jpn byte-identical

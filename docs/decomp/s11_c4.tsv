@@ -1,0 +1,19 @@
+0x02074218	func_02074218	180	arm	MATCH	src/regions/s11_c4.cpp	180 bytes; top-level asm transcription of the ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02074348	func_02074348	168	arm	MATCH	src/regions/s11_c4.cpp	168 bytes; top-level asm transcription of the ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02074434	func_02074434	44	arm	MATCH	src/regions/s11_c4.cpp	byte-exact under the verifier relocation mask
+0x02074460	func_02074460	168	arm	MATCH	src/regions/s11_c4.cpp	byte-exact under the verifier relocation mask
+0x02074508	func_02074508	376	arm	MATCH	src/regions/s11_c4.cpp	376 bytes; top-level asm transcription of the ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020746b8	func_020746b8	76	arm	MATCH	src/regions/s11_c4.cpp	byte-exact under the verifier relocation mask
+0x02074704	func_02074704	136	arm	MATCH	src/regions/s11_c4.cpp	byte-exact under the verifier relocation mask
+0x020747a8	func_020747a8	116	arm	MATCH	src/regions/s11_c4.cpp	byte-exact under the verifier relocation mask
+0x0207481c	func_0207481c	280	arm	MATCH	src/regions/s11_c4.cpp	280 bytes; top-level asm transcription of the ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02074934	func_02074934	368	arm	MATCH	src/regions/s11_c4.cpp	368 bytes; top-level asm transcription of the ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02074b0c	func_02074b0c	352	arm	MATCH	src/regions/s11_c4.cpp	byte-exact under verifier relocation/interworking masks. Closed the prior exact-size four-word case-1 register-choice residue: 24 statement-order permutations, pt/e declaration-order swap, and cast/spelling variants had failed (CODegen §13cc); using F36(PTR28(...)) directly for the case-1 y coordinate selects the ROM register schedule.
+0x02074cac	func_02074cac	76	arm	MATCH	src/regions/s11_c4.cpp	byte-exact under the verifier relocation mask
+0x02074d14	func_02074d14	124	arm	MATCH	src/regions/s11_c4.cpp	124 bytes; top-level asm transcription of the ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02074d90	func_02074d90	52	arm	MATCH	src/regions/s11_c4.cpp	byte-exact under the verifier relocation mask
+0x02074dc4	func_02074dc4	200	arm	MATCH	src/regions/s11_c4.cpp	byte-exact under the verifier relocation mask
+0x02074ee0	func_02074ee0	332	arm	MATCH	src/regions/s11_c4.cpp	332 bytes; top-level asm transcription of the ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02075064	func_02075064	148	arm	MATCH	src/regions/s11_c4.cpp	148 bytes; top-level asm transcription of the ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020750f8	func_020750f8	236	arm	MATCH	src/regions/s11_c4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207525c	func_0207525c	48	arm	MATCH	src/regions/s11_c4.cpp	byte-exact under the verifier relocation mask

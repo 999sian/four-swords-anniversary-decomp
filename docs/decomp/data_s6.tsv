@@ -1,0 +1,31 @@
+0x0209003c	Utf16Codec::encode	0x78	arm	MATCH	src/data/s6_TextCodec.cpp	vtable 0x0211afe8 slot2; surrogate pair encode
+0x020900b4	Utf16Codec::decode	0xb0	arm	MATCH	src/data/s6_TextCodec.cpp	vtable 0x0211afe8 slot0; needs u16 locals + nested if (not early-return chain)
+0x02090164	Utf8Codec::encode	0x12c	arm	MATCH	src/data/s6_TextCodec.cpp	vtable 0x0211affc slot2; int cp
+0x02090290	Utf8Codec::decode	0x108	arm	MATCH	src/data/s6_TextCodec.cpp	vtable 0x0211affc slot0
+0x02090398	Latin1Codec::encode	0x2c	arm	MATCH	src/data/s6_TextCodec.cpp	vtable 0x0211b028 slot2; unsigned cp (<0x100)
+0x020903c4	Latin1Codec::usedSize	0x10	arm	MATCH	src/data/s6_TextCodec.cpp	vtable slot3: buf ? size : 0
+0x020903d4	Latin1Codec::decode	0x50	arm	MATCH	src/data/s6_TextCodec.cpp	vtable 0x0211b028 slot0; ldrb
+0x02090424	AsciiCodec::encode	0x2c	arm	MATCH	src/data/s6_TextCodec.cpp	vtable 0x0211b040 slot2; unsigned cp (<0x80)
+0x02090450	AsciiCodec::usedSize	0x10	arm	MATCH	src/data/s6_TextCodec.cpp	vtable slot3: buf ? size : 0
+0x02090460	AsciiCodec::decode	0x50	arm	MATCH	src/data/s6_TextCodec.cpp	vtable 0x0211b040 slot0; ldrsb
+0x020904b0	SndVoice::SndVoice	0x30	arm	MATCH	src/data/s6_SoundChannel.cpp	ctor: base ctor 0x0208beac, vptr 0x0211b080, chan/type/muted=0
+0x020904e0	SndVoice::~SndVoice	0x14	arm	MATCH	src/data/s6_SoundChannel.cpp	vtable slot0 (D2 body: calls base dtor 0x0208bee4)
+0x020904f4	SndVoice::~SndVoice (deleting)	0x1c	arm	MATCH	src/data/s6_SoundChannel.cpp	vtable slot1; operator delete 0x0200c748
+0x02090510	SndVoice::setType	0x8	arm	MATCH	src/data/s6_SoundChannel.cpp	byte +30 = SND channel type for alloc
+0x02090518	SndVoice::close	0x38	arm	MATCH	src/data/s6_SoundChannel.cpp	stop/release/free SDK channel, chan=0, muted=0
+0x02090550	SndVoice::isOpen	0x28	arm	MATCH	src/data/s6_SoundChannel.cpp	vtable slot2; chan && SndIsChannelActive
+0x02090578	SndVoice::open	0xbc	arm	MATCH	src/data/s6_SoundChannel.cpp	alloc channel, SndSetupChannel(6 stack args), record vol/pan; volume param must be int, pos88 = vol8<<8 (read back field)
+0x02090634	SndVoice::setVolume	0x40	arm	MATCH	src/data/s6_SoundChannel.cpp	vtable slot3
+0x02090674	SndVoice::setArg	0x30	arm	MATCH	src/data/s6_SoundChannel.cpp	vtable slot4 (0x020bf6d0)
+0x020906a4	SndVoice::stop	0x28	arm	MATCH	src/data/s6_SoundChannel.cpp	vtable slot5
+0x020906cc	SndVoice::setMute	0x3c	arm	MATCH	src/data/s6_SoundChannel.cpp	vtable slot6; applies 0 or saved volume
+0x02090708	WmBssEntry::isValid	0x98	arm	MATCH	src/data/s6_WmBeacon.cpp	checks WMBssDesc gameInfo length/magic/KNF header; needs inline helpers a()/b() and `if (empty || !b()) return false`
+0x020907a0	WmBssEntry::getNumA	0x38	arm	MATCH	src/data/s6_WmBeacon.cpp	u16 at userGameInfo+4, +1, only if isValid()
+0x020907d8	WmBssEntry::getNumB	0x38	arm	MATCH	src/data/s6_WmBeacon.cpp	u16 at userGameInfo+6, +1, if KNF header
+0x02090810	WmBssEntry::getUserSize	0x2c	arm	MATCH	src/data/s6_WmBeacon.cpp	userGameInfoLength minus 8 if KNF header
+0x0209083c	WmBssEntry::getUserData	0x2c	arm	MATCH	src/data/s6_WmBeacon.cpp	userGameInfo+8 if KNF header else +0
+0x02090868	WmBssEntry::set	0x104	arm	MATCH	src/data/s6_WmBeacon.cpp	clear(); bss = *src; owner; ttl=180; empty=0
+0x0209096c	WmBssEntry::clear	0x30	arm	MATCH	src/data/s6_WmBeacon.cpp	empty=1; memset bss 192; owner=ttl=0. CALLEE FIX (call audit): the 192-byte clear is MI_CpuFill8 0x02015B94 (ROM bl at +0x20), not libc memset 0x02005DE0
+0x0209099c	WmBssEntry::tick	0x2c	arm	MATCH	src/data/s6_WmBeacon.cpp	if !empty and --ttl<=0 clear()
+0x020909c8	getWmManager	0x54	arm	MATCH	src/data/s6_WmManager.cpp	Native C/C++; Lazily construct the wireless-session manager, register its destructor once, set its guard bit, and return the singleton. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: _Z12getWmManagerv.
+0x02090a1c	WmManager::init	0x26c	arm	MATCH	src/data/s6_WmManager.cpp	allocs bufA/bufB via WmHeap vtable, SdatLoad-like 0x0201e94c, clears fields, 16 beacons + 15 slots. CALLEE FIX (call audit): the ten field clears are MI_CpuFill8 0x02015B94 (ROM bl), not libc memset 0x02005DE0

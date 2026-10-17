@@ -1,0 +1,7 @@
+0x0209c6c8	SubMode00_v0 (Screen0_Update)	44	arm	MATCH	src/state/c0_Screen0.cpp	state 0 update: if Dl_Count()>0 return; else func_020827a8(g_subModeReq)
+0x0209c6f4	SubMode23_v2 (Screen1_Enter)	104	arm	MATCH	src/state/c0_Screen0.cpp	state 1 enter: g_sub.counter=0; InitBgSub(0); LoadGfxSetC(12,13,14); Obj_Init0(0); Gfx2_0(0); ctx[16]=ctx[20]=0; DISPCNT_SUB=(x&~0x1f00)|0x1800; Dl_Begin2()
+0x0209c75c	SubMode12_v1 (Screen1_Exit)	20	arm	MATCH	src/state/c0_Screen0.cpp	state 1 exit: Subtask_ClearSlotUsed(); Dl_Reset6(0x1000)
+0x0209c770	SubMode01_v0 (Screen1_Update)	44	arm	MATCH	src/state/c0_Screen0.cpp	state 1 update: count 90 frames then func_020827a8(2)
+0x0209c79c	SubMode24_v2 (Screen2_Enter)	176	arm	MATCH	src/state/c0_Screen0.cpp	state 2 enter: WORK->phase=0; InitBgSub(0); LoadGfxSetC(15,16,17); LoadGfxSetB(18,19,35); LoadVarGfxB(0,0x2000); LoadGfxSetA(23,26,-1,-1); LoadVarGfxA(1,0x2000); Obj_Init0(0); Gfx2_0(0x100); DISPCNT_SUB&=~0x1f00; Dl_Push4(0x888)
+0x0209c84c	SubMode13_v1 (Screen2_Exit)	64	arm	MATCH	src/state/c0_Screen0.cpp	state 2 exit: DISPCNT_SUB&=~0x1f00; Obj_Free(0..3); Obj_FreeGfx(&g_sub.a)
+0x0209c88c	SubMode02_v0 (Screen2_Update)	428	arm	MATCH	src/state/c0_Screen0.cpp	state 2 update: title screen; blink DISPCNT luminance every 45 frames (WORK->blink&1), after frame 30 a key(0x0212c510&9)/func_020510F0 starts the 6-step fade; at phase>=40 func_020827a8(3)+func_02051070; WORK->timer++ each frame

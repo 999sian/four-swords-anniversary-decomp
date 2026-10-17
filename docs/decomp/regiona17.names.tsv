@@ -1,0 +1,33 @@
+0x0204cb74	MapTile_DrawAttrPass1	gates on MapState::layer and the layer record byte {2,12}; picks palette 0xB1/0xBB at size 0x4000 or 0xBF/0xC9 at 0x8000 from Rand32()
+0x0204cb74	MapTile_DrawAttrPass2	same gate with the wider record-byte set {1,2,8,9,11,12}; only ever draws kind 0x82
+0x0204cb74	MapTile_InvokeHandler7	fetches the handler at g_entryPtr[idx] field 7 and calls it with idx
+0x0204cb74	MapTile_PickGroup7	counts 4-byte tile slots whose palette field is (group<<5)|7, picks one via Rand32()%count and marks it aux=0x10
+0x0204cb74	MapTile_ScreenInit	the screen-entry point: resets the 5 state blobs, calls 0x0204D650 and 0x0204DF84, uploads two 0x40 blocks to 0x600CC00/0x600D000, then runs the two 64x64 tile sweeps
+0x0204cb74	MapTile_SetCursor	sets the pending-tile cursor at g_0216F820+4 when the layer is not 1 and the caller passes a non-zero count
+0x0204cb74	MapTile_FlushPending	replays the 4-byte pending list at 0x0216F934 and copies the player tile blob into VRAM, then clears the cursor
+0x0204cb74	MapTile_ResetLayerTable	points g_02134968 at the current layer record and invalidates slots 0/1/3
+0x0204cb74	MapTile_ResetLayerTable_Hdr	the same reset against the fixed 0x020FD938 header blob instead of the layer table
+0x0204cb74	MapTile_GetEntryField	u32 MapTile_GetEntryField(int i,int f): g_02134968[i] ? g_02134968[i][f] : 0
+0x0204cb74	MapTile_ShuffleSlots	builds two 64-byte permutations at 0x021349E8/0x02134A28 (3x3 transpose for layers 5/6, Rand32() Fisher-Yates otherwise) and clears the resident/pinned sets
+0x0204cb74	MapTile_FillTileSlots	walks a packed 4-byte tile list into the 32 free slots at 0x02134C30, packing the tile index as x|(y<<6)
+0x0204cb74	MapTile_RegisterResident	appends to the 32-entry resident set at 0x0216F834; 0 if already present
+0x0204cb74	MapTile_IsPinned	searches the 32-entry pinned set at 0x0216F8B4; 0 if present, 1 at the first free slot, 0 if absent
+0x0204cb74	MapTile_InPairTable0	two-pair lookup in the u16 table at 0x02103CD4
+0x0204cb74	MapTile_InPairTable1	two-pair lookup in the u16 table at 0x02103CD8
+0x0204cb74	MapTile_FindEntry	the round-robin search over the permuted layer table, filtering on the top-2-bits mode tag and the flag bitmap
+0x0204cb74	MapTile_PickByte	Rand32()&7 indexed into an 8-byte-stride byte table at 0x02103DC4
+0x0204cb74	MapTile_BindLayerEntries	binds each of the per-player entries by calling 0x0204D950 and pushing the pointers into g_02134968
+0x0204cb74	MapTile_SelectEntry	the sticky-flag dispatch: reads g_0216F820 bits 4/5/6 to pick the next entry, or scans when unset
+0x0204cb74	MapTile_ApplyEntry	applies the selected entry: 0x0204C950/0x02056F4C/0x0205715C, the 4-slot rect at 0x0213492C, then 0x0204DB38
+0x0204cb74	MapTile_RotateRing	splits a u16 ring in half, interleaves it into the 192-entry buffer at 0x021387A0, then re-emits it in one of four Rand32()-chosen directions
+0x0204cb74	MapTile_MakeRotTable	allocates ((w*h)+1)*2 bytes, fills a w*h ramp with a 0x40 row stride, then rotates it
+0x0204cb74	MapTile_GetCachedRot	8-entry LRU-less cache keyed on (a,b,c) over 0x02134AE8 for the rotation tables
+0x0204cb74	MapTile_ClearCache	zeroes the eight 12-byte cache records at 0x02134AE8
+0x0204cb74	MapTile_SelectPalette	picks the palette id from 0x020D7D84 (layers 0-4) or 0x020D7DA8 (5+) and calls 0x02029FE8
+0x0204cb74	MapTile_BlitTile	converts a pixel pair into a BG tile index ((y>>4)<<6)|(x>>4) using the per-layer origin at 0x0213492C/2E and calls 0x02021A94 with 0x136
+0x0204cb74	MapTile_BlitTileList	walks a 3-byte-terminated list of (tile, palette) pairs through MapTile_BlitTile
+0x0204cb74	MapTile_ClearLiveTiles	clears the two live 48-entry tile lists at 0x02134F30 and 0x02134FF0 (0xC0 bytes each)
+0x0204cb74	MapTile_AddLiveTile	routes a tile record with kind 6 into 0x0204E7D4, by low byte 0x5C into the first list and by 8 into the second
+0x0204cb74	MapTile_AddLiveTileRaw	finds the first zero attribute slot in [begin,end), builds the attribute and writes the two palette bytes
+0x0204cb74	MapTile_FlushLiveTiles	re-blits every record whose palette byte is 0xFF and sets bit 13 (already drawn)
+0x0204cb74	MapTile_UpdateLiveTiles	the per-frame residency pass over both live lists: tests the palette bitmask, evicts, and rebuilds the object list via 0x02076858

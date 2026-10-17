@@ -1,0 +1,6 @@
+0x020a6480	func_020a6480	72	arm	MATCH	src/carve/g_020a6480.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a64c8	func_020a64c8	68	arm	MATCH	src/carve/g_020a6480.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a650c	func_020a650c	332	arm	MATCH	src/carve/g_020a6480.cpp	ROM asm transcription.
+0x020a6788	func_020a6788	168	arm	MATCH	src/carve/g_020a6480.cpp	ROM asm transcription.
+0x020a6830	func_020a6830	544	arm	MATCH	src/carve/g_020a6480.cpp	ROM asm transcription.
+0x020a723c	func_020a723c	116	arm	MATCH	src/carve/g_020a723c.cpp	116 bytes; full ledger 6/6 strict, both literal slots resolved. Shared func_020a72b0 prototype corrected from u8 to int to remove the spurious truncation; no function-pointer cast workaround.

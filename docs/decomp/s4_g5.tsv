@@ -1,0 +1,30 @@
+0x203d474	Ent_phase_tick_pick	148	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203d538	Ent_f41_f3f_dispatch	184	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203d628	Ent_init_move_state	84	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203d67c	Ent_target_pick_loop	300	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203d7dc	Ent_reset_anim	60	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203d81c	Ent_f2b_ff_respawn	140	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203d8a8	Ent_set_anim5	72	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203d8f0	Ent_mask_then_restart	212	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203d9c4	Ent_restart_anim2	100	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203da28	Ent_pick_action4	132	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203dad4	Ent_f29_bit7_start	56	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203db0c	Ent_timer_tick	248	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203dce4	Ent_spawn_four_children	300	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203de10	Ent_alloc_slot50	152	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203df14	Ent_reset_ctrl_state	72	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203df5c	Ent_f29_branch_restart	76	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203dfd0	Ent_f70_jitter	104	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203e0c8	Ent_detach_parent	252	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203e1c4	Ent_adopt_from_parent	92	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x203e220	Ent_slot68_timer	184	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203e324	Ent_edge_resolve	236	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203e468	Ent_f29_then_slot14	88	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203e4e4	Ent_set_state8	60	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203e520	Ent_slot2000_poll	60	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203e59c	Ent_spawn_child25	116	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203e658	Ent_hand_parent_to_self	68	arm	MATCH	src/regions/s4_g5.cpp	68 bytes, 0 relocs masked
+0x203e6c8	Ent_push_anim_to_parent	88	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x203e7a0	Ent_free_child15	56	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203e854	Ent_pick_jittered_anim	104	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x203e8bc	Ent_slot16_poll	148	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; link-src pal/usa/jpn byte-identical

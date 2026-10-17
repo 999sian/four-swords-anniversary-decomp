@@ -1,0 +1,380 @@
+diff --git a/lib/src/rom/arm9.rs b/lib/src/rom/arm9.rs
+index c530dda..0934469 100644
+--- a/lib/src/rom/arm9.rs
++++ b/lib/src/rom/arm9.rs
+@@ -28,8 +28,14 @@ pub struct Arm9<'a> {
+     originally_compressed: bool,
+     originally_encrypted: bool,
+     dsprot_state: DsProtState,
++    has_build_info: bool,
+ }
+ 
++/// Sentinel for [`Arm9Offsets::build_info`] when the program has no Nitro build-info block.
++/// Some TWL/retail builds (e.g. Four Swords Anniversary Edition) ship no build-info trailer at
++/// all; they also have no autoloads, so everything derived from it is empty.
++pub const NO_BUILD_INFO: u32 = u32::MAX;
++
+ /// Offsets in the ARM9 program.
+ #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+ pub struct Arm9Offsets {
+@@ -210,6 +216,7 @@ impl<'a> Arm9<'a> {
+             originally_compressed: false,
+             originally_encrypted: false,
+             dsprot_state: DsProtState::None,
++            has_build_info: offsets.build_info != NO_BUILD_INFO,
+         };
+         arm9.originally_compressed = arm9.is_compressed()?;
+         arm9.originally_encrypted = arm9.is_encrypted();
+@@ -241,12 +248,20 @@ impl<'a> Arm9<'a> {
+         let autoload_infos_end = data.len() as u32 + offsets.base_address;
+ 
+         let Arm9WithTcmsOptions { originally_compressed, originally_encrypted, dsprot_state } = options;
+-        let mut arm9 = Self { data: data.into(), offsets, originally_compressed, originally_encrypted, dsprot_state };
++        let mut arm9 = Self {
++            data: data.into(),
++            offsets,
++            originally_compressed,
++            originally_encrypted,
++            dsprot_state,
++            has_build_info: offsets.build_info != NO_BUILD_INFO,
++        };
+ 
+-        let build_info = arm9.build_info_mut()?;
+-        build_info.autoload_blocks = autoload_blocks;
+-        build_info.autoload_infos_start = autoload_infos_start;
+-        build_info.autoload_infos_end = autoload_infos_end;
++        if let Ok(build_info) = arm9.build_info_mut() {
++            build_info.autoload_blocks = autoload_blocks;
++            build_info.autoload_infos_start = autoload_infos_start;
++            build_info.autoload_infos_end = autoload_infos_end;
++        }
+ 
+         Ok(arm9)
+     }
+@@ -275,12 +290,20 @@ impl<'a> Arm9<'a> {
+         let autoload_infos_end = data.len() as u32 + offsets.base_address;
+ 
+         let Arm9WithTcmsOptions { originally_compressed, originally_encrypted, dsprot_state } = options;
+-        let mut arm9 = Self { data: data.into(), offsets, originally_compressed, originally_encrypted, dsprot_state };
++        let mut arm9 = Self {
++            data: data.into(),
++            offsets,
++            originally_compressed,
++            originally_encrypted,
++            dsprot_state,
++            has_build_info: offsets.build_info != NO_BUILD_INFO,
++        };
+ 
+-        let build_info = arm9.build_info_mut()?;
+-        build_info.autoload_blocks = autoload_blocks;
+-        build_info.autoload_infos_start = autoload_infos_start;
+-        build_info.autoload_infos_end = autoload_infos_end;
++        if let Ok(build_info) = arm9.build_info_mut() {
++            build_info.autoload_blocks = autoload_blocks;
++            build_info.autoload_infos_start = autoload_infos_start;
++            build_info.autoload_infos_end = autoload_infos_end;
++        }
+ 
+         Ok(arm9)
+     }
+@@ -290,6 +313,12 @@ impl<'a> Arm9<'a> {
+     pub fn is_encrypted(&self) -> bool {
+         if self.data.len() >= 8 && self.data[0..8] == SECURE_AREA_ID {
+             false
++        } else if !self.has_build_info {
++            // No Nitro build info: this build keeps an opaque block where the branch table and
++            // build info would be, which trips the zero-byte heuristic below. The secure area
++            // covers the first 0x4000 bytes, so plaintext code right after that block means the
++            // image is decrypted.
++            self.data.len() < 0x4000 || self.data[0x800..0x4000].iter().filter(|&&b| b == 0).count() * 100 / 0x3800 < 2
+         } else if self.data.len() >= 0x800 {
+             let zero_count = self.data[0..0x800].iter().filter(|&&b| b == 0).count();
+             zero_count < SECURE_AREA_UNENCRYPTED_THRESHOLD
+@@ -382,6 +411,9 @@ impl<'a> Arm9<'a> {
+     ///
+     /// See [`BuildInfo::borrow_from_slice`].
+     pub fn build_info(&self) -> Result<&BuildInfo, RawBuildInfoError> {
++        if !self.has_build_info {
++            return BuildInfo::borrow_from_slice(&[]);
++        }
+         BuildInfo::borrow_from_slice(&self.data[self.offsets.build_info as usize..])
+     }
+ 
+@@ -391,15 +423,22 @@ impl<'a> Arm9<'a> {
+     ///
+     /// See [`BuildInfo::borrow_from_slice_mut`].
+     pub fn build_info_mut(&mut self) -> Result<&mut BuildInfo, RawBuildInfoError> {
++        if !self.has_build_info {
++            return BuildInfo::borrow_from_slice_mut(&mut []);
++        }
+         BuildInfo::borrow_from_slice_mut(&mut self.data.to_mut()[self.offsets.build_info as usize..])
+     }
+ 
++
+     /// Returns the library version strings in this [`Arm9`].
+     ///
+     /// # Errors
+     ///
+     /// This function will return an error if a library string is not valid UTF-8.
+     pub fn libraries(&self) -> Result<Box<[LibraryEntry<'_>]>, Utf8Error> {
++        if !self.has_build_info {
++            return Ok(Vec::new().into_boxed_slice());
++        }
+         let libraries_start = self.offsets.build_info as usize + size_of::<BuildInfo>();
+         let mut address = self.base_address() + libraries_start as u32;
+         let mut data = &self.data[libraries_start..];
+@@ -438,6 +477,9 @@ impl<'a> Arm9<'a> {
+     ///
+     /// See [`Self::build_info`].
+     pub fn is_compressed(&self) -> Result<bool, RawBuildInfoError> {
++        if !self.has_build_info {
++            return Ok(false);
++        }
+         Ok(self.build_info()?.is_compressed())
+     }
+ 
+@@ -503,6 +545,9 @@ impl<'a> Arm9<'a> {
+     /// This function will return an error if [`Self::build_info`] or [`Self::get_autoload_infos`] fails or this ARM9 program
+     /// is compressed.
+     pub fn autoload_infos(&self) -> Result<Vec<AutoloadInfo>, Arm9AutoloadError> {
++        if !self.has_build_info {
++            return Ok(Vec::new());
++        }
+         let build_info: &BuildInfo = self.build_info()?;
+         if build_info.is_compressed() {
+             CompressedSnafu {}.fail()?;
+@@ -522,6 +567,9 @@ impl<'a> Arm9<'a> {
+     /// This function will return an error if [`Self::build_info`] or [`Self::get_autoload_infos`] fails or this ARM9 program
+     /// is compressed.
+     pub fn autoloads(&self) -> Result<Box<[Autoload<'_>]>, Arm9AutoloadError> {
++        if !self.has_build_info {
++            return Ok(Vec::new().into_boxed_slice());
++        }
+         let build_info = self.build_info()?;
+         if build_info.is_compressed() {
+             CompressedSnafu {}.fail()?;
+@@ -674,6 +722,9 @@ impl<'a> Arm9<'a> {
+     ///
+     /// See [`Self::build_info`].
+     pub fn code(&self) -> Result<&[u8], RawBuildInfoError> {
++        if !self.has_build_info {
++            return Ok(&self.data);
++        }
+         let build_info = self.build_info()?;
+         Ok(&self.data[..(build_info.bss_start - self.base_address()) as usize])
+     }
+@@ -690,6 +741,9 @@ impl<'a> Arm9<'a> {
+ 
+     /// Returns the end address.
+     pub fn end_address(&self) -> Result<u32, RawBuildInfoError> {
++        if !self.has_build_info {
++            return Ok(self.base_address() + self.data.len() as u32);
++        }
+         let build_info = self.build_info()?;
+         Ok(build_info.bss_end)
+     }
+@@ -704,6 +758,14 @@ impl<'a> Arm9<'a> {
+         self.offsets.build_info
+     }
+ 
++    /// Returns whether this program has a Nitro build-info trailer.
++    ///
++    /// Some non-Nitro builds (e.g. Four Swords Anniversary Edition) have no build info at all;
++    /// [`Self::build_info_offset`] then returns the [`NO_BUILD_INFO`] sentinel.
++    pub fn has_build_info(&self) -> bool {
++        self.has_build_info
++    }
++
+     /// Returns the autoload callback address.
+     pub fn autoload_callback(&self) -> u32 {
+         self.offsets.autoload_callback
+@@ -720,6 +782,10 @@ impl<'a> Arm9<'a> {
+     ///
+     /// See [`Self::build_info`].
+     pub fn bss(&self) -> Result<Range<u32>, RawBuildInfoError> {
++        if !self.has_build_info {
++            let end = self.end_address()?;
++            return Ok(end..end);
++        }
+         let build_info = self.build_info()?;
+         Ok(build_info.bss_start..build_info.bss_end)
+     }
+diff --git a/lib/src/rom/config.rs b/lib/src/rom/config.rs
+index 69810c4..e560f00 100644
+--- a/lib/src/rom/config.rs
++++ b/lib/src/rom/config.rs
+@@ -2,6 +2,7 @@ use std::path::PathBuf;
+ 
+ use serde::{Deserialize, Serialize};
+ 
++
+ /// Config file mainly consisting of paths to extracted files.
+ #[derive(Serialize, Deserialize, Clone)]
+ pub struct RomConfig {
+@@ -20,10 +21,12 @@ pub struct RomConfig {
+     /// Path to ARM7 YAML, deserializes into [`Arm7Offsets`](crate::rom::Arm7Offsets).
+     pub arm7_config: PathBuf,
+ 
+-    /// Path to ITCM files
+-    pub itcm: RomConfigAutoload,
+-    /// Path to DTCM files
+-    pub dtcm: RomConfigAutoload,
++    /// Path to ITCM files, absent when the program has no autoloads
++    #[serde(skip_serializing_if = "Option::is_none", default)]
++    pub itcm: Option<RomConfigAutoload>,
++    /// Path to DTCM files, absent when the program has no autoloads
++    #[serde(skip_serializing_if = "Option::is_none", default)]
++    pub dtcm: Option<RomConfigAutoload>,
+     /// Path to unknown autoloads
+     #[serde(skip_serializing_if = "Vec::is_empty", default = "Vec::new")]
+     pub unknown_autoloads: Vec<RomConfigUnknownAutoload>,
+diff --git a/lib/src/rom/raw/arm9_footer.rs b/lib/src/rom/raw/arm9_footer.rs
+index 851dbf9..75d35b6 100644
+--- a/lib/src/rom/raw/arm9_footer.rs
++++ b/lib/src/rom/raw/arm9_footer.rs
+@@ -19,6 +19,12 @@ pub struct Arm9Footer {
+     pub overlay_signatures_offset: u32,
+ }
+ 
++impl Arm9Footer {
++    /// ponytail: placeholder for builds that ship no Nitro build-info trailer (some modern retail
++    /// titles). Only valid if the caller can cope with a zero build-info offset.
++    pub const NONE: Self = Self { nitrocode: NITROCODE, build_info_offset: 0, overlay_signatures_offset: 0 };
++}
++
+ /// Errors related to [`Arm9Footer`].
+ #[derive(Debug, Snafu)]
+ pub enum Arm9FooterError {
+diff --git a/lib/src/rom/raw/rom.rs b/lib/src/rom/raw/rom.rs
+index 3310763..2ef8c78 100644
+--- a/lib/src/rom/raw/rom.rs
++++ b/lib/src/rom/raw/rom.rs
+@@ -9,7 +9,7 @@ use super::{
+ use crate::{
+     io::{FileError, open_file, write_file},
+     rom::{
+-        Arm7, Arm7Offsets, Arm9, Arm9Offsets, RomConfigAlignment, RomConfigPaddingValues,
++        Arm7, Arm7Offsets, Arm9, Arm9Offsets, NO_BUILD_INFO, RomConfigAlignment, RomConfigPaddingValues,
+         raw::{MultibootSignature, RawMultibootSignatureError},
+     },
+ };
+@@ -112,7 +112,11 @@ impl<'a> Rom<'a> {
+         let data = &self.data[start..end];
+ 
+         let footer = self.arm9_footer()?;
+-        let build_info_offset = if header.arm9_build_info_offset == 0 {
++        let footer_present = footer.is_some();
++        let footer = footer.unwrap_or(&Arm9Footer::NONE);
++        let build_info_offset = if !footer_present {
++            NO_BUILD_INFO
++        } else if header.arm9_build_info_offset == 0 {
+             footer.build_info_offset
+         } else if header.arm9_build_info_offset > header.arm9.offset {
+             header.arm9_build_info_offset - header.arm9.offset
+@@ -135,12 +139,11 @@ impl<'a> Rom<'a> {
+     /// # Errors
+     ///
+     /// See [`Self::header`] and [`Arm9Footer::borrow_from_slice`].
+-    pub fn arm9_footer(&self) -> Result<&Arm9Footer, Arm9FooterError> {
++    pub fn arm9_footer(&self) -> Result<Option<&Arm9Footer>, Arm9FooterError> {
+         let header = self.header()?;
+         let start = (header.arm9.offset + header.arm9.size) as usize;
+         let end = start + size_of::<Arm9Footer>();
+-        let data = &self.data[start..end];
+-        Arm9Footer::borrow_from_slice(data)
++        Ok(Arm9Footer::borrow_from_slice(&self.data[start..end]).ok())
+     }
+ 
+     /// Returns a mutable reference to the ARM9 footer of this [`Rom`].
+diff --git a/lib/src/rom/rom.rs b/lib/src/rom/rom.rs
+index 1f40f38..041f5e4 100644
+--- a/lib/src/rom/rom.rs
++++ b/lib/src/rom/rom.rs
+@@ -324,9 +324,9 @@ pub struct Arm9BuildConfig {
+     pub encrypted: bool,
+     /// Whether this module is compressed in the ROM.
+     pub compressed: bool,
+-    /// Build info for this module.
+-    #[serde(flatten)]
+-    pub build_info: BuildInfo,
++    /// Build info for this module, absent when the program ships no Nitro build-info block.
++    #[serde(flatten, default, skip_serializing_if = "Option::is_none")]
++    pub build_info: Option<BuildInfo>,
+     /// Information about DS Protect.
+     #[serde(default, skip_serializing_if = "DsProtState::is_none")]
+     pub dsprot_state: DsProtState,
+@@ -389,15 +389,17 @@ impl<'a> Rom<'a> {
+         // --------------------- Load autoloads ---------------------
+         let mut autoloads = vec![];
+ 
+-        let itcm = read_file(path.join(&config.itcm.bin))?;
+-        let itcm_info = serde_saphyr::from_reader(open_file(path.join(&config.itcm.config))?)?;
+-        let itcm = Autoload::new(itcm, itcm_info);
+-        autoloads.push(itcm);
++        if let Some(itcm_config) = &config.itcm {
++            let itcm = read_file(path.join(&itcm_config.bin))?;
++            let itcm_info = serde_saphyr::from_reader(open_file(path.join(&itcm_config.config))?)?;
++            autoloads.push(Autoload::new(itcm, itcm_info));
++        }
+ 
+-        let dtcm = read_file(path.join(&config.dtcm.bin))?;
+-        let dtcm_info = serde_saphyr::from_reader(open_file(path.join(&config.dtcm.config))?)?;
+-        let dtcm = Autoload::new(dtcm, dtcm_info);
+-        autoloads.push(dtcm);
++        if let Some(dtcm_config) = &config.dtcm {
++            let dtcm = read_file(path.join(&dtcm_config.bin))?;
++            let dtcm_info = serde_saphyr::from_reader(open_file(path.join(&dtcm_config.config))?)?;
++            autoloads.push(Autoload::new(dtcm, dtcm_info));
++        }
+ 
+         for unknown_autoload in &config.unknown_autoloads {
+             let autoload = read_file(path.join(&unknown_autoload.files.bin))?;
+@@ -429,7 +431,9 @@ impl<'a> Rom<'a> {
+             originally_encrypted: arm9_build_config.encrypted,
+             dsprot_state: arm9_build_config.dsprot_state,
+         })?;
+-        arm9_build_config.build_info.assign_to_raw(arm9.build_info_mut()?);
++        if let Some(build_info) = &arm9_build_config.build_info {
++            build_info.assign_to_raw(arm9.build_info_mut()?);
++        }
+         arm9.update_overlay_signatures(&arm9_overlays)?;
+         if arm9.dsprot_state().is_unencrypted() && options.encrypt {
+             log::info!("Encrypting DS Protect in ARM9 program");
+@@ -602,7 +606,7 @@ impl<'a> Rom<'a> {
+             offsets: *self.arm9.offsets(),
+             encrypted: self.arm9.is_encrypted(),
+             compressed: self.arm9.is_compressed()?,
+-            build_info: (*self.arm9.build_info()?).into(),
++            build_info: self.arm9.build_info().ok().map(|info| BuildInfo::from(*info)),
+             dsprot_state: plain_arm9.dsprot_state().clone(),
+         };
+         serde_saphyr::to_io_writer(&mut create_file_and_dirs(path.join(&self.config.arm9_config))?, &arm9_build_config)?;
+@@ -619,8 +623,14 @@ impl<'a> Rom<'a> {
+         // --------------------- Save autoloads ---------------------
+         for autoload in plain_arm9.autoloads()?.iter() {
+             let (bin_path, config_path) = match autoload.kind() {
+-                raw::AutoloadKind::Itcm => (path.join(&self.config.itcm.bin), path.join(&self.config.itcm.config)),
+-                raw::AutoloadKind::Dtcm => (path.join(&self.config.dtcm.bin), path.join(&self.config.dtcm.config)),
++                raw::AutoloadKind::Itcm => match &self.config.itcm {
++                    Some(itcm) => (path.join(&itcm.bin), path.join(&itcm.config)),
++                    None => continue,
++                },
++                raw::AutoloadKind::Dtcm => match &self.config.dtcm {
++                    Some(dtcm) => (path.join(&dtcm.bin), path.join(&dtcm.config)),
++                    None => continue,
++                },
+                 raw::AutoloadKind::Unknown(index) => {
+                     let unknown_autoload = self
+                         .config
+@@ -797,9 +807,9 @@ impl<'a> Rom<'a> {
+             arm9_config: "arm9/arm9.yaml".into(),
+             arm7_bin: "arm7/arm7.bin".into(),
+             arm7_config: "arm7/arm7.yaml".into(),
+-            itcm: RomConfigAutoload { bin: "arm9/itcm.bin".into(), config: "arm9/itcm.yaml".into() },
++            itcm: Some(RomConfigAutoload { bin: "arm9/itcm.bin".into(), config: "arm9/itcm.yaml".into() }),
+             unknown_autoloads,
+-            dtcm: RomConfigAutoload { bin: "arm9/dtcm.bin".into(), config: "arm9/dtcm.yaml".into() },
++            dtcm: Some(RomConfigAutoload { bin: "arm9/dtcm.bin".into(), config: "arm9/dtcm.yaml".into() }),
+             arm9_overlays: if arm9_overlays.is_empty() {
+                 None
+             } else {

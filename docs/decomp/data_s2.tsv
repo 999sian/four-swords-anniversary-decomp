@@ -1,0 +1,23 @@
+0x208ca34	_ZN9SoundData8openFileEPKc	156	arm	MATCH	src/data/s2_SoundData.cpp	9 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208cad0	_ZN9SoundData8freeFileEP10FileReader	36	arm	MATCH	src/data/s2_SoundData.cpp	1 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208caf4	_ZN9SoundData15loadStreamFilesEt	128	arm	MATCH	src/data/s2_SoundData.cpp	4 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208cb74	_ZN9SoundData18loadStreamFilesForEt	32	arm	MATCH	src/data/s2_SoundData.cpp	1 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208cb94	_ZN9SoundData10markStreamEi	84	arm	MATCH	src/data/s2_SoundData.cpp	1 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208cbe8	_ZN9SoundData12unmarkStreamEi	80	arm	MATCH	src/data/s2_SoundData.cpp	1 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208cc38	_ZN9SoundData11setSlotDataEiiPv	40	arm	MATCH	src/data/s2_SoundData.cpp	1 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208cc60	_ZN9SoundData12freeSlotDataEii	104	arm	MATCH	src/data/s2_SoundData.cpp	3 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208ccc8	_ZN9SoundData12ensureLoadedEi	220	arm	MATCH	src/data/s2_SoundData.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x208cda4	_ZN9SoundData4initEv	484	arm	MATCH	src/data/s2_SoundData.cpp	38 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208cf88	_ZN9SoundData8setPauseEi	124	arm	MATCH	src/data/s2_SoundData.cpp	3 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208d004	_ZN9SoundData6updateEv	276	arm	MATCH	src/data/s2_SoundData.cpp	11 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208d118	_ZN9SoundData4playEj	328	arm	MATCH	src/data/s2_SoundData.cpp	8 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208d260	_ZN9SoundData8startBgmEj	716	arm	MATCH	src/data/s2_SoundData.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x208d52c	_ZN9SoundData4stopEj	136	arm	MATCH	src/data/s2_SoundData.cpp	6 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208d5b4	_ZN9SoundData7stopAllEv	28	arm	MATCH	src/data/s2_SoundData.cpp	2 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1). CALLEE FIX (call audit): +0x04 calls the 0x0208C630 veneer (ldr ip,=0x020BF25C; bx ip; s1_Sound.cpp Sound_0208c630), not 0x020BF25C directly
+0x208d5d0	_ZN9SoundData4nop1Ev	4	arm	MATCH	src/data/s2_SoundData.cpp	0 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208d5d4	_ZN9SoundData4nop2Ev	4	arm	MATCH	src/data/s2_SoundData.cpp	0 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208d5d8	_ZN9SoundData8pauseAllEv	28	arm	MATCH	src/data/s2_SoundData.cpp	2 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208d5f4	_ZN9SoundData9resumeAllEv	28	arm	MATCH	src/data/s2_SoundData.cpp	2 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208d610	_ZN9SoundData7playBgmEj	44	arm	MATCH	src/data/s2_SoundData.cpp	3 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208d63c	_ZN9SoundData7fadeOutEji	108	arm	MATCH	src/data/s2_SoundData.cpp	4 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)
+0x208d6a8	_ZN9SoundData6fadeInEji	232	arm	MATCH	src/data/s2_SoundData.cpp	9 reloc(s) masked; verified byte-exact (codegen_matrix, dsi/1.2p1)

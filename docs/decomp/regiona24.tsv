@@ -1,0 +1,31 @@
+0x02045c20	Pad_Feedback_Move	144	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02045cb0	Layout_ResolveHits	516	arm	MATCH	src/carve/g_02045b74.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02045eb4	Layout_FindNext	216	arm	MATCH	src/carve/g_02045b74.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02045f8c	Pad_SpawnRow	160	arm	MATCH	src/carve/g_02045b74.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0204602c	Pad_ScanList	188	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x020460e8	Pad_BitMask	72	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02046130	Pad_AllocSound	176	arm	MATCH	src/carve/g_02045b74.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02046214	Pad_BlendHelper	72	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x0204625c	Pad_SetBlend	104	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x020462f4	Cls_020f2b14_vf00	120	arm	MATCH	src/carve/g_02045b74.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x0204636c	Cls_020f2b14_vf01	132	arm	MATCH	src/carve/g_02045b74.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020463f0	Cls_020463f0	208	arm	MATCH	src/carve/g_02045b74.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020464c0	Key_Feedback_020464c0	120	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02046538	Key_Feedback_02046538	180	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x020465ec	Key_Feedback_020465ec	224	arm	MATCH	src/carve/g_02045b74.cpp	Prior NEAR cause: NEAR: identical instruction stream; the constant-zero temporary and the dice byte swap r5/r4 between obj and ROM; first diff +0x4 (obj 0050a0e3 vs rom 0040a0e3). Closed: full-TU dsi/1.2p1 vm.flags_for PAL; exact named body _Z21Key_Feedback_020465ecPh, 224 bytes; independently placed all 9 ABS32 and 11 calls against ROM, zero actual unmasked differing words. Actual ARM execution smoke passed.
+0x020466cc	Key_Feedback_020466cc	140	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02046758	Key_Feedback_02046758	120	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x020467d0	Key_Feedback_020467d0	260	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x020468d4	Key_Feedback_020468d4	160	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02046974	Key_Feedback_02046974	252	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02046a70	Key_Feedback_02046a70	216	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02046b48	Key_Feedback_02046b48	420	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02046cec	Key_Feedback_02046cec	228	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02046dd0	Key_Feedback_02046dd0	444	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02046f8c	Key_Feedback_02046f8c	128	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x0204700c	Key_Feedback_0204700c	220	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x0204711c	Key_Feedback_0204711c	220	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x020471f8	Key_Feedback_020471f8	100	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x0204725c	Key_Feedback_0204725c	216	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02047334	Key_Feedback_02047334	100	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask
+0x02047398	Key_Feedback_02047398	124	arm	MATCH	src/carve/g_02045b74.cpp	byte-exact under the verifier relocation mask

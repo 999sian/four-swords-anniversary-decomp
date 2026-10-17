@@ -1,0 +1,16 @@
+# Stable dsd names for trivial-corpus addresses whose dsd name is the generic func_XXXXXXXX form.
+# tl.real_name() deliberately rejects that form as "not a real name", so without this the sweep
+# falls back to a shape-derived name.  Where the generic dsd name is the vocabulary other
+# sources already declare, list it here; tools/trivial_sweep.py:aliases() consults this ahead of
+# the generated name, so a re-run re-applies it.  A hand rename in src/trivial/gen/*.c would be
+# clobbered by the next run and desync from the tsv name column.
+# NOTE: this is NOT a pure per-address rename.  qualified() only appends a _%08x address suffix
+# when the bare name is already taken in the tree, so freeing or occupying names here changes
+# which OTHER rows carry a suffix.  Adding the four rows below also stripped suffixes from two
+# unrelated names (Calls_fn_020184b8_0200e000 -> Calls_fn_020184b8 and
+# IndirectCall_fn_020857c8_02020fc8 -> IndirectCall_fn_020857c8).  Expect that on any edit.
+# address	name
+0x020ae540	func_020ae540
+0x020ae72c	func_020ae72c
+0x020af17c	func_020af17c
+0x020afb94	func_020afb94

@@ -1,0 +1,12 @@
+0x0202e1ac	Node_Pick	124	arm	MATCH	src/regions/regiona26_d.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: the three differing words are all bl-to-Thumb interworking sites (0x1C/0x28/0x74), masked by the verifier; no literal pool in this function
+0x0202e228	Node_TickPick	68	arm	MATCH	src/regions/regiona26_d.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: two bl-to-Thumb interworking sites; no literal pool
+0x0202e29c	Node_TickTimer	72	arm	MATCH	src/regions/regiona26_d.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: two bl-to-Thumb interworking sites; no literal pool
+0x0202e314	Node_TickFlashA	144	arm	MATCH	src/regions/regiona26_d.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202e3a4	Node_CheckBit	56	arm	MATCH	src/regions/regiona26_d.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: two bl-to-Thumb interworking sites; no literal pool
+0x0202e3dc	Node_TickFlashB	144	arm	MATCH	src/regions/regiona26_d.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202e46c	Node_TickSlide	108	arm	MATCH	src/regions/regiona26_d.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: two bl-to-Thumb interworking sites; no literal pool
+0x0202e4d8	Node_Roll	180	arm	MATCH	src/regions/regiona26_d.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202e58c	Node_Move	188	arm	MATCH	src/regions/regiona26_d.cpp	one bl (0x0202E5F8/0x0202E640) to the in-file Node_Roll, resolved by the linker; no literal pool
+0x0202e674	Node_Spawn	64	arm	MATCH	src/regions/regiona26_d.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: one bl-to-Thumb interworking site (0x38); no literal pool
+0x0202e6b4	Node_Reset	84	arm	MATCH	src/regions/regiona26_d.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: one bl-to-Thumb interworking site (0x2C); no literal pool
+0x0202e708	Node_Scatter	508	arm	MATCH	src/regions/regiona26_d.cpp	C decompilation; link-src pal/usa/jpn byte-identical

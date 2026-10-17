@@ -1,0 +1,22 @@
+0x02099428	Link_Check	Validate one link rule (endpoint kinds, flag words, group id) and arm it; arms Link_Cancel when both endpoints are in the same group.
+0x02099550	Rule_IfLink	Arm a "want this link index" request unless it is already the active, clean one.
+0x02099570	Rule_SetLink	Make link index N the active one, refresh the 0x803 mask word from the two globals and reset the rule.
+0x020995e4	Rule_MarkRemove	Queue a removal of the current link (state 1, sub-state 0xFF).
+0x02099630	Rule_SetTarget	Retarget a rule: set the target index, raise the matching bit in the 0x07 flags, post the rule.
+0x02099694	Link_Cancel	Cancel the pending link (state 2, sub-state 0xFF).
+0x020996a8	Rule_AutoTarget	Derive the target index from the current cell's 2-bit count when no explicit target was given.
+0x02099704	Link_ApplyDelta	Apply a signed delta to each of the two link slots selected by a 2-bit mask.
+0x02099774	Link_ShiftOne	Apply the delta to one link slot: a 4-way switch on (flags>>3)&3 moves the +0x2C/+0x2E link offsets.
+0x020997fc	Link_Run	Rule dispatcher: runs the pending state 1 (remove) or 2 (copy) request, then clears it.
+0x02099864	Link_MayCoexist	Predicate: may these two links coexist? Long chain of endpoint kind / type / group / flag comparisons.
+0x02099d28	Link_Reset	Clear a rule's fields and its 0xC14-byte solver scratch, and clear the two global step counters.
+0x02099d88	Link_SetWant	Record a wanted pattern/payload pair, but only if it matches the rule's own link bit.
+0x02099da8	Link_ClearFields	Zero a link record: 6 words, 15 shorts, 5 bytes (+0x1A is deliberately skipped).
+0x02099e18	Link_Bind	Bind a link to two endpoints, pick the descriptor tables, cache the two owning cells and the dx/dy.
+0x02099ed8	Link_Swap	Swap the two endpoints of a link: rotate the four head words, re-cache the owning cells, negate dx/dy, exchange the 2-bit team fields.
+0x02096110	Link_Commit	Commit a finished link: validate the endpoint distance, swap the ends, re-seat the position.
+0x02096cd4	Link_Tick	Per-frame link advance: step the counter, run the endpoint or the owner callback, retrigger on the alternate path.
+0x0209554c	Rule_AdvancePattern	Advance the rule's pattern cursor, wrap it at 0x0211B298[0], and snap the link to the nearest matching cell.
+0x0209625c	Cls_0211b0cc_Build	Solver / board build for one rule (0xA78 bytes; not yet decompiled).
+0x02096e48	Cls_0211b0cc_Solve	Solver pass (0x12EC bytes; not yet decompiled).
+0x02098134	Cls_0211b0cc_Resolve	Solver pass (0x12F4 bytes; not yet decompiled).

@@ -1,0 +1,328 @@
+0x02018090	OS_ReceiveMessage	high	removes msg at first: buf[first], first=(first+1)%cap, count--, blocks on queue@+8 when empty, wakes send queue (0x2017aac) - OS_ReceiveMessage
+0x02018130	OS_JamMessage	high	inserts msg at front: new first=(first+cap-1)%cap via _s32_div_f, buf[first]=msg, count++, wakes recv queue (+8); blocks while full
+0x020181cc	OS_InitMutex	high	zeros queue head/tail, thread@8, count@c (keeps only bitfield type byte clear)
+0x020181f0	OS_LockMutex	high	loop TryLock(0x2018298) else thread->mutex=(+0x84) OS_SleepThread(0x2017a5c), clears after wake
+0x02018240	OS_UnlockMutex	high	tail-calls OSi_UnlockMutexCore(mutex,0x10000000)
+0x02018250	OSi_UnlockAllMutex	high	while thread->mutexQueue head(+0x88): pop (0x201757c), count=0, thread=NULL, OS_WakeupThread
+0x02018298	OS_TryLockMutex	high	mutex->thread==NULL: set owner,count++,OSi_EnqueueTail; owner==current: count++; else FALSE
+0x0201832c	OSi_UnlockMutexCore	med	checks owner==current & type byte matches arg, --count, on zero OSi_DequeueItem + clear owner + wakeup
+0x02018404	OSi_EnqueueTail	high	appends mutex to thread->mutexQueue(+0x88/0x8c) using link at +0x10/+0x14
+0x02018428	OSi_DequeueItem	high	removes mutex from thread mutex list, updating head/tail
+0x0201844c	DC_FlushAll	high	loop mcr c7,c14,2 clean+invalidate D-cache set/way with 0x20 index and 0x40000000 segments plus WB drain
+0x02018480	DC_InvalidateRange	high	bic 0x1f; mcr c7,c6,1 loop
+0x0201849c	DC_StoreRange	high	mcr c7,c10,1 clean D-cache line loop
+0x020184b8	DC_FlushRange	high	drain WB then mcr c7,c14,1 clean+inv line loop
+0x020184dc	DC_WaitWriteBufferEmpty	high	mcr c7,c10,4
+0x020184e8	IC_InvalidateAll	high	mcr c7,c5,0
+0x020184f4	IC_InvalidateRange	high	mcr c7,c5,1 line loop
+0x02018510	OSi_WaitVCount0	low	save IME, disable IME, spin until VCOUNT(0x04000006)==0, restore IME
+0x02018530	OS_Init_veneer	high	ldr ip,=0x201853c; bx ip; called first from game main
+0x0201853c	OS_Init	high	OS_Init: PXI_Init, OS_InitArena, OS_InitLock(0x2017160), OS_InitArenaEx, OS_InitIrqTable(0x2016dc8), OS_SetIrqStackChecker, OS_InitException, MI_Init, OS_InitVAlarm, OSi_InitVramExclusive, OS_InitThread, OS_InitReset, inline init of 0x2fffc30 (guard 0x2129b90), CARD_Init(0x20a380c), TWL PXI init (0x201aa50), PM_Init, 0x2018510, OSi_InitDeliverArg (0x2019fa0)
+0x020185e8	OS_InitArena	high	sets Hi/Lo of arenas 0,2(=0/0),3,4,5,6 from OS_GetInitArenaHi/Lo; flag 0x2129b94 guard; arena id 2=MAINEX in this SDK
+0x02018704	OS_InitArenaEx	high	OS_GetConsoleType then OS_SetArenaLo/Hi for arena id 2 (MAINEX in this TWL SDK) and 0x218a5b8 call (MainEx protection setup)
+0x02018740	OS_GetArenaHi	high	returns [0x2fffdc4 + id*4] (arena hi table in shared work; 2fffdc4=0x2f00000+0xff000+0xdc4)
+0x02018754	OS_GetArenaLo	high	returns [0x2fffda0 + id*4] (arena lo table)
+0x02018768	OS_GetInitArenaHi	high	7-way switch on arena id (0=main 0x2f80000, 2=mainex TWL 0xdf00000, 3=itcm 0x2000000, 4=dtcm sys-stack calc, 5=shared 0x2fff680, 6=wram 0x3040000)
+0x02018840	OS_GetInitArenaLo	high	7-way switch on arena id returning default lo (0=0x21bfc60 SDK_MAIN_ARENA_LO, 2=mainex 0xd000000, 3=0x1ff82c0, 4=0x2fe0a00, 5=0x2fff000, 6=0x3040000)
+0x020188e0	OS_SetArenaHi	high	str hi to [0x2fffdc4 + id*4]
+0x020188f4	OS_SetArenaLo	high	str lo to [0x2fffda0 + id*4]
+0x02018908	OS_AllocFromArenaLo	high	round lo to align, add size, compare with hi, OS_SetArenaLo
+0x02018974	DLAddFront	high	cell->next=list; prev=NULL; list->prev=cell
+0x02018990	DLExtract	high	unlink cell from doubly linked list
+0x020189b8	DLInsert	high	address-ordered insert with coalescing of adjacent free cells
+0x02018a60	OS_AllocFromHeap	high	round size+0x3f&~0x1f, first-fit search in heap free list, split at >=0x40 remainder, DLAddFront alloc list, returns cell+0x20
+0x02018b68	OS_FreeToHeap	high	cell=ptr-0x20; DLExtract from allocated then DLInsert into free list
+0x02018bd0	OSi_IsAddrIn_0D000000_0E000000	low	returns 1 if 0x0d000000<=addr<0x0e000000; used by exception display
+0x02018bec	OSi_IsAddrValidForExceptionDump	low	returns 1 if addr<0x5000000 false else <0x7000800: VRAM/IO range check in exception display
+0x02018c10	OS_EnableDTCM	low	read CP15 c1,c0,0, set bit16, write back
+0x02018c20	OS_GetDTCMAddress	high	mrc c9,c1,0 & 0xfffff000
+0x02018c34	OS_EnableProtectionUnit	high	CP15 c1 bit0 set
+0x02018c44	OS_DisableProtectionUnit	high	CP15 c1 bit0 clear
+0x02018c54	OS_SetProtectionRegionParam	med	indexed table (0x20dfba4) of OS_SetProtectionRegionN, calls fn(param)
+0x02018c70	OS_SetProtectionRegion0	med	mcr p15,0,r0,c6,c0,0 ; bx lr (data protection region 0 write; pointer in table 0x20dfba4)
+0x02018c78	OS_SetProtectionRegion1	med	mcr p15,0,r0,c6,c1,0 ; bx lr (data protection region 1 write; pointer in table 0x20dfba4)
+0x02018c80	OS_SetProtectionRegion2	med	mcr p15,0,r0,c6,c2,0 ; bx lr (data protection region 2 write; pointer in table 0x20dfba4)
+0x02018c88	OS_SetProtectionRegion3	med	mcr p15,0,r0,c6,c3,0 ; bx lr (data protection region 3 write; pointer in table 0x20dfba4)
+0x02018c90	OS_SetProtectionRegion4	med	mcr p15,0,r0,c6,c4,0 ; bx lr (data protection region 4 write; pointer in table 0x20dfba4)
+0x02018c98	OS_SetProtectionRegion5	med	mcr p15,0,r0,c6,c5,0 ; bx lr (data protection region 5 write; pointer in table 0x20dfba4)
+0x02018ca0	OS_SetProtectionRegion6	med	mcr p15,0,r0,c6,c6,0 ; bx lr (data protection region 6 write; pointer in table 0x20dfba4)
+0x02018ca8	OS_SetProtectionRegion7	med	mcr p15,0,r0,c6,c7,0 ; bx lr (data protection region 7 write; pointer in table 0x20dfba4)
+0x02018cb0	OS_GetProtectionRegion0	med	mrc p15,0,r0,c6,c0,0 ; bx lr (data protection region 0 read; table 0x20dfba4 entries 8-15)
+0x02018cb8	OS_GetProtectionRegion1	med	mrc p15,0,r0,c6,c1,0 ; bx lr (data protection region 1 read; table 0x20dfba4 entries 8-15)
+0x02018cc0	OS_GetProtectionRegion2	med	mrc p15,0,r0,c6,c2,0 ; bx lr (data protection region 2 read; table 0x20dfba4 entries 8-15)
+0x02018cc8	OS_GetProtectionRegion3	med	mrc p15,0,r0,c6,c3,0 ; bx lr (data protection region 3 read; table 0x20dfba4 entries 8-15)
+0x02018cd0	OS_GetProtectionRegion4	med	mrc p15,0,r0,c6,c4,0 ; bx lr (data protection region 4 read; table 0x20dfba4 entries 8-15)
+0x02018cd8	OS_GetProtectionRegion5	med	mrc p15,0,r0,c6,c5,0 ; bx lr (data protection region 5 read; table 0x20dfba4 entries 8-15)
+0x02018ce0	OS_GetProtectionRegion6	med	mrc p15,0,r0,c6,c6,0 ; bx lr (data protection region 6 read; table 0x20dfba4 entries 8-15)
+0x02018ce8	OS_GetProtectionRegion7	med	mrc p15,0,r0,c6,c7,0 ; bx lr (data protection region 7 read; table 0x20dfba4 entries 8-15)
+0x02018cf0	OS_SetProtectionRegion	med	computes base&mask|size|enable (param) then OS_SetProtectionRegionParam
+0x02018d18	OS_InitException	high	reads 0x2fffd9c debugger vector in [0x2600000,0x2800000), stores handler 0x2018d78 back, user handler=NULL
+0x02018d78	OSi_ExceptionHandler	high	debugger hook call, stm at HW_ITCM_END 0x2000000, mode check 0x17/0x1b, then spin
+0x02018dec	OSi_GetAndDisplayContext	high	calls OSi_SetExContext then OSi_DisplayExContext
+0x02018e00	OSi_SetExContext	high	copies r0-r3,r4-r11,cpsr,sp/lr from exception frame into context at 0x2129bf0
+0x02018e80	OSi_DisplayExContext	high	switches to sys mode (0x9f), enables protection unit, calls user exception handler (0x2129bcc), disables PU
+0x02018efc	OS_IsTickAvailable	high	returns u16 OSi_UseTick @0x2129c60
+0x02018f0c	OS_GetTick	high	disable irq, TM0CNT_L, 48-bit high count, IF bit3 and !(cnt&0x8000) then hi++, returns u64
+0x02018fac	OS_GetTickLo	high	ldrh 0x04000100
+0x02018fbc	OSi_SetTimer	high	OS_GetTick, TM1CNT_H=0, clamp delta to 16 bit, TM1 = ~delta, ctl 0xc1, OS_EnableIrqMask(0x10)
+0x02019044	OS_IsAlarmAvailable	high	returns u16 OSi_UseAlarm @0x2129c70
+0x02019054	OS_CreateAlarm	high	handler=NULL; tag/next=0
+0x02019064	OSi_InsertAlarm	high	computes next fire (period multiple via _ll_udiv), inserts by fire time into queue @0x2129c70+4/+8
+0x0201918c	OS_SetAlarm	high	alarm,tick(64),handler,arg: OS_GetTick+delay -> OSi_InsertAlarm(alarm,fire)
+0x020191f8	OSi_AlarmHandler_thunk	low	push r0,lr; bl 0x2019208; pop; bx lr: irq callback trampoline
+0x02019208	OSi_AlarmHandler	high	TM1CNT_H=0, DisableIrqMask(0x10), pops due alarm, calls handler, re-inserts periodic, OSi_SetTimer next
+0x020192f4	OS_InitVAlarm	high	flag@0x2129c7c, zero list head/tail, OS_DisableIrqMask(4)
+0x02019334	OSi_InsertVAlarm	med	inserts VAlarm sorted by frame(+0xc)/vcount(+0x10) into list at 0x2129c7c+0xc/+0x10, arranges timer if new head
+0x020193b0	OSi_AppendVAlarm	med	append at tail of VAlarm list, arrange if list was empty
+0x020193e8	OSi_DetachVAlarm	med	unlinks VAlarm (+0x14/+0x18) from list, NULL-safe
+0x02019420	OS_CreateVAlarm	high	handler=NULL, tag=0, +0x20=0
+0x02019434	OS_SetVAlarm	high	(alarm,vcount,hcount,handler,arg): reads VCOUNT, computes frame, sets fields, OSi_InsertVAlarm
+0x020194c0	OSi_ArrangeVAlarm	med	OS_SetIrqFunction(4=VCOUNT irq, handler 0x2019500), sets DISPSTAT vcount-match irq bit0x20, OS_EnableIrqMask(4)
+0x02019500	OSi_VAlarmHandler	high	VCOUNT irq handler: clears DISPSTAT 0x20, updates frame, loops over list calling handlers by compare result
+0x02019668	OSi_CompareVAlarmTime	low	returns 0/1/2 comparing alarm frame/vcount to current
+0x020196b4	OSi_UpdateVFrame	low	OS_DisableInterrupts; if vcount decreased frame++; returns frame at 0x2129c7c+8
+0x020196f0	OS_EnableInterrupts	high	mrs cpsr, bic I-bit, msr, returns old I-bit
+0x02019704	OS_DisableInterrupts	high	orr 0x80 into cpsr, returns old I-bit
+0x02019718	OS_RestoreInterrupts	high	bic I-bit, orr arg, returns old I-bit
+0x02019730	OS_DisableInterrupts_IrqAndFiq	high	orr 0xc0 into cpsr, returns old bits
+0x02019744	OS_RestoreInterrupts_IrqAndFiq	high	bic 0xc0, orr arg
+0x0201975c	OS_GetCpsrIrq	high	returns cpsr & 0x80
+0x02019768	OS_GetProcMode	high	returns cpsr & 0x1f
+0x02019774	OS_SpinWait	high	subs r0,#4; bhs loop
+0x02019780	OS_SpinWaitSysCycles	high	reads SCFG 0x04004004 bit0 (TWL clock) to shift cycles by 1 or 2 then OS_SpinWait(cycles-0x10): TwlSDK only
+0x020197b8	OS_WaitVBlankIntr	high	SVC_WaitByLoop(1) [0x20046b8, secure-area thumb] then OS_WaitIrq(TRUE,1)
+0x020197d8	OS_GetBootType	med	ldrh of pointer returned by 0x20197e8 (=0x2fffc40 boot check info)
+0x020197e8	OSi_GetBootCheckInfoBuf	low	returns constant 0x2fffc40 (HW_BOOT_CHECK_INFO_BUF-like)
+0x020197f4	OS_InitReset	high	flag@0x2129c90, PXI_Init, wait PXI_IsCallbackReady(tag12=OS), PXI_SetFifoRecvCallback(12, 0x2017008=OSi_CommonCallback)
+0x02019848	OS_GetMacAddress	high	MI_CpuCopy8(0x2fffcf4 wifi MAC, dst, 6) tail call
+0x02019864	OS_GetOwnerInfo	high	copies language/color/birthday/nick/comment lengths+strings (0x14,0x34 bytes) from NVRAM user info 0x2fffc80
+0x020198e4	OS_GetOwnerInfo_TwlEx	low	variant of OS_GetOwnerInfo reading extra language/country bytes from pointer at 0x2fffc80+0x17c (TWL system settings)
+0x02019968	SDK_veneer_218a5d4_0x02019968	low	ldr ip,=0x218a5d4; bx ip (target in runtime/bss region, not in arm9.bin); used by WM helper 0x201f39c
+0x02019974	SDK_veneer_218a5fc_0x02019974	low	ldr ip,=0x218a5fc; bx ip (target outside arm9.bin image)
+0x02019980	OsCountZeroBits	high	clz r0,r0; bx lr (static helper of OS_vramExclusive)
+0x02019988	OSi_InitVramExclusive	high	zeroes u32 mask at 0x2129c94 and u16[9] lock-id array at 0x2129c98
+0x020199bc	OSi_TryLockVram	high	matches OS_vramExclusive.c: bank&mask clz loop, compare lockId, then set lockId[]/mask
+0x02019a7c	OSi_UnlockVram	high	matches OS_vramExclusive.c: clear lockId[]/mask bits where lockId matches
+0x02019b00	OS_InitDeliverArg	med	memset 0x300-byte buf, [+4]=3, size=0x2ec-arg at +0xc, arg ptr = buf+0x14: TWL os_argument deliver-arg init
+0x02019b5c	OS_EncodeDeliverArg	med	if flag&1: copies titleid (ROM hdr 0x2ffe230) + maker code, SVC_GetCRC16(0x200457c) over 0x300 bytes, MI_CpuCopy to 0x2000000
+0x02019c0c	OS_DecodeDeliverArg	med	copies 0x300 bytes from 0x2000000, recomputes CRC16, on mismatch clears buf (OSi_ClearDeliverArg), else sets valid flag
+0x02019cb8	OS_ClearDeliverArgInfo	low	zeroes flag word at 0x2129cac+4
+0x02019ccc	OS_GetTitleIdAgent	low	if flag&1 returns u64 at buf[0..8] else 0
+0x02019cf0	OSi_IsDeliverArgFlagSet	low	returns ([0x2000009] & 2) != 0
+0x02019d08	OS_GetLowEntropyData	high	matches OS_entropy.c: VCOUNT<<16|TM0CNT_L, tick counter@0x2129c68, xor 0x2fffc00 system work fields, GXSTAT 0x04000600, KEYINPUT
+0x02019dd4	OS_Terminate_wrapper	med	calls stored terminate hook (0x2129cc0), once-only flag, sets IME=1/enables IRQs, PXI notify (0x2017054(0x20)), then falls into OS_Terminate loop; 39 callers as fatal-error exit
+0x02019e54	OS_Terminate	high	OS_DisableInterrupts; while(1) OS_Halt() - matches OS_terminate_proc.c
+0x02019e64	OS_Halt	high	mcr c7,c0,4 wait-for-interrupt
+0x02019e70	OS_InitEvent	med	zeroes 3-word event struct (flags@0, queue@4/8)
+0x02019e84	OS_WaitEvent	med	tail-calls OS_WaitEventEx(event,pattern,mode,clear=0)
+0x02019e94	OS_WaitEventEx	med	mode 0: wait until (flags&pat)==pat, mode1: until (flags&pat)!=0, OS_SleepThread(event+4); clears clearBits
+0x02019f3c	OS_SignalEvent	med	flags|=bits; OS_WakeupThread(event+4)
+0x02019f78	OS_ClearEvent	med	flags&=~bits under interrupts disabled
+0x02019fa0	OSi_InitDeliverArgAndTitleIdAgent	low	OS_InitDeliverArg+DecodeDeliverArg, stores titleIdAgent at 0x21bfae0, validates id byte in '0'..'4' else clears; then re-encode
+0x0201a064	PXI_Init	high	ldr ip,=0x201a070; bx ip; called first in OS_Init (PXI_Init before OS_InitLock)
+0x0201a070	PXI_InitFifo	high	guard flag 0x2129ccc, clears recv table[32], IPC FIFO ctl 0xc408, sets irq 0x40000 handler 0x201a254, IPCSYNC handshake with 1000 poll count
+0x0201a16c	PXI_SetFifoRecvCallback	high	table[tag]=cb at 0x2129cd0, sets/clears bit tag in ready-bit-word 0x2fffc00+0x388
+0x0201a1b8	PXI_IsCallbackReady	high	tests bit tag in ready word (0x2fffc00+0x388+proc*4)
+0x0201a1dc	PXI_SendWordByFifo	high	packs tag(5)|err(1)|data(26) into word, FIFO ctl 0x4000184 error bit 0x4000 check, full bit 2 check, writes 0x4000188
+0x0201a254	PXIi_HandlerRecvFifoNotEmpty	high	loop: read 0x4100000 recv FIFO, dispatch table[tag&0x1f](tag,data,err), handles error-flag case by re-sending
+0x0201a354	RTC_Init	high	guard flag 0x2129d50, zeroes state, PXI_Init, wait PXI_IsCallbackReady(tag 5), PXI_SetFifoRecvCallback(5, 0x201a474)
+0x0201a3c0	RTC_GetTimeAsync	med	locks busy flag (0x2129d50+4), cmd index [0x18]=1(time), stores dst/callback/arg, RTCi_ReadRawTimeAsync; returns 0 ok / 1 busy / 3 send fail
+0x0201a430	RTC_GetTime	med	RTC_GetTimeAsync with sync callback 0x201a920, then spin-wait on busy flag, returns result at +0x24
+0x0201a468	SDK_GetRtcState_0201a468	low	returns constant address 0x2129d54 (RTC busy flag address)
+0x0201a474	RTCi_CommonCallback	high	PXI tag-5 recv callback: jump table on command index [0x18]; BCD-decodes 0x2fffde8/0x2fffdec date/time regs, sync/async completion, error mapping
+0x0201a8b8	RTCi_ConvertBcdToBin	med	rejects any nibble>=10 (returns 0), else sum(nibble*10^i) over 8 nibbles
+0x0201a920	RTCi_SyncCallback	med	stores result r0 to [0x2129d50+0x24]
+0x0201a930	RTCi_WaitBusy	med	spin while busy flag (0x2129d54)==1
+0x0201a948	RTCi_ReadRawTimeAsync	high	mov r0,#0x12 (18) then RtcSendPxiCommand
+0x0201a958	RTCi_WriteRawStatus2Async	high	mov r0,#0x27 (39) then RtcSendPxiCommand
+0x0201a968	RtcSendPxiCommand	high	PXI_SendWordByFifo(5=RTC, (cmd<<8)&0x7f00, 0)>=0 -> BOOL
+0x0201a994	RTCi_ConvertDateToWeek	low	day-of-week calc: year+2000, month adjust (+12 if <3), *26/10 (0x66666667), 400/100/4 leap terms, %7 via 0x92492493
+0x0201aa50	SDK_PXI_tag23_Init	low	PXI_SetFifoRecvCallback(0x17,0x201aa78); clears busy 0x2129d78
+0x0201aa78	SDK_PXI_tag23_RecvCallback	low	assembles 64-bit value from four 16-bit PXI chunks (type1) or single u16 (type2), then calls user cb at +0x10(arg +0x14); else OS_Terminate
+0x0201ab90	SND_StopSeq	high	PushCommand_impl(cmd 1=STOP_SEQ, player)
+0x0201abb0	SND_PrepareSeq	high	PushCommand_impl(cmd 2=PREPARE_SEQ, 4 args)
+0x0201abd8	SND_StartPreparedSeq	high	PushCommand_impl(cmd 3, player)
+0x0201abf8	SND_PauseSeq	high	PushCommand_impl(cmd 4, player, flag)
+0x0201ac18	SND_SetPlayerTempoRatio	med	tail-calls SNDi_SetPlayerParam(player, offset 0x1a, val, size 2)
+0x0201ac30	SND_SetPlayerVolume	high	SNDi_SetPlayerParam(player, 6, volume, 2) matches pokediamond
+0x0201ac48	SND_SetPlayerChannelPriority	high	SNDi_SetPlayerParam(player, 4, prio, 1) matches pokediamond
+0x0201ac60	SND_SetTrackPan	high	SNDi_SetTrackParam(player, mask, 9, pan, 1)
+0x0201ac7c	SND_SetTrackAllocatableChannel	high	PushCommand_impl(cmd 9, player, trackMask, chnMask)
+0x0201aca4	SND_StartTimer	high	PushCommand_impl(cmd 0xc, 4 args)
+0x0201accc	SND_StopTimer	high	loops alarmBitMask calling SNDi_IncAlarmId(0x201b738), then PushCommand cmd 0xd
+0x0201ad30	SND_LockChannel	high	PushCommand_impl(cmd 0x1a, mask, flags)
+0x0201ad50	SND_UnlockChannel	high	PushCommand_impl(cmd 0x1b, mask, flags)
+0x0201ad70	SND_SetChannelVolume	high	PushCommand_impl(cmd 0x14, 3 args)
+0x0201ad98	SND_SetChannelPan	high	PushCommand_impl(cmd 0x15, mask, pan)
+0x0201adb8	SND_SetupChannelPcm	high	packs chn|timer<<16, volume<<24|shift<<22|len, loopMode<<26|fmt<<24|pan<<16|loopStart; cmd 0xe
+0x0201ae04	SND_InvalidateSeqData	high	PushCommand_impl(cmd 0x1e, start, end)
+0x0201ae24	SND_InvalidateBankData	high	PushCommand_impl(cmd 0x1f, start, end)
+0x0201ae44	SND_InvalidateWaveData	high	PushCommand_impl(cmd 0x20, start, end)
+0x0201ae64	SND_SetMasterVolume	high	PushCommand_impl(cmd 0x17, volume)
+0x0201ae84	SND_SetOutputSelector	high	PushCommand_impl(cmd 0x19, left,right,ch1,ch3)
+0x0201aeac	SND_SetMasterPan	high	PushCommand_impl(cmd 0x18, pan)
+0x0201aecc	SND_ResetMasterPan	high	PushCommand_impl(cmd 0x18, -1)
+0x0201aeec	SND_ReadDriverInfo	high	PushCommand_impl(cmd 0x21, info ptr)
+0x0201af0c	SNDi_SetPlayerParam	high	PushCommand_impl(cmd 6, player, offset, data, size)
+0x0201af34	SNDi_SetTrackParam	high	PushCommand_impl(cmd 7, player|size<<24, mask, offset, data)
+0x0201af5c	SNDi_SetSurroundDecay	high	PushCommand_impl(cmd 0x16, decay)
+0x0201af7c	SND_PushCommand_impl	high	static PushCommand_impl: SND_AllocCommand(BLOCK), fill id+4 args, SND_PushCommand
+0x0201afc0	SND_Init	high	once-flag 0x2129d90; OS_InitMutex(0x2129d94); SND_CommandInit; SND_AlarmInit
+0x0201aff8	SNDi_LockMutex	high	tail-calls OS_LockMutex(0x2129d94)
+0x0201b00c	SNDi_UnlockMutex	high	tail-calls OS_UnlockMutex(0x2129d94)
+0x0201b020	SND_CommandInit	high	InitPXI, builds free list of 256 commands (0x18 stride) at 0x212a080, tag=1, shared work at 0x212b8e0, pushes SND_CMD_SET_SHARED_WORK(0x1d) and flushes
+0x0201b0f0	SND_RecvCommandReply	high	blocking/non-blocking wait on finished tag, OS_SpinWaitSysCycles(0x32), moves waiting list to free list, tag++
+0x0201b1f0	SND_AllocCommand	high	IsCommandAvailable, AllocCommand, else drain/flush/RequestCommandProc/RecvCommandReply loop
+0x0201b278	SND_PushCommand	high	append cmd to reserve list (head/tail at 0x2129dac+8/+0xc) under irq-disable
+0x0201b2b0	SND_FlushCommand	high	irq-disable, empty reserve list -> TRUE, waits if 8 waiting, DC_FlushRange(cmdArray), PXI_SendWordByFifo(7,reserveHead), queue ring of 9 slots, tag++
+0x0201b44c	SND_WaitForCommandProc	high	IsFinishedCommandTag/RecvCommandReply/RequestCommandProc sequence matching pokediamond
+0x0201b4b8	SND_GetCurrentCommandTag	high	reserve list empty ? finishedTag : currentTag under irq-disable
+0x0201b4e4	SND_IsFinishedCommandTag	high	wraparound compare of tag vs finishedTag using 0x80000000, under irq-disable
+0x0201b534	SND_CountFreeCommand	high	walks free list (0x2129dac) counting under irq-disable
+0x0201b570	SND_CountReservedCommand	high	walks reserve list (+8) counting
+0x0201b5ac	SND_CountWaitingCommand	high	0x100 - CountFree - CountReserved
+0x0201b5c8	SND_PxiFifoCallback	high	static PxiFifoCallback: irq disable, SNDi_CallAlarmHandler(data), restore
+0x0201b5ec	SND_InitPXI	high	static InitPXI: PXI_SetFifoRecvCallback(7=SOUND, 0x201b5c8), wait PXI_IsCallbackReady(7,ARM7) with SpinWait
+0x0201b650	SND_RequestCommandProc	high	static RequestCommandProc: while(PXI_SendWordByFifo(7,0,0)<0)
+0x0201b678	SND_AllocCommandFromFreeList	high	static AllocCommand: pops sFreeList head, clears end if empty
+0x0201b6c0	SND_IsCommandAvailable	high	static: OS_IsRunOnEmulator()==0 -> TRUE else pokes 0x4fff200=0x10 and tests readback
+0x0201b700	SND_AlarmInit	high	zeroes 8 alarm entries (stride 0xc) at 0x212b880 (handler,arg,id)
+0x0201b738	SNDi_IncAlarmId	high	alarm[idx].id++ (byte at +8)
+0x0201b758	SNDi_CallAlarmHandler	high	idx=data&0xff, id=data>>8 compare with alarm id, calls handler(arg)
+0x0201b79c	SND_GetPlayerStatus	high	DC_InvalidateRange(sharedwork+4,4); return [+4]
+0x0201b7c4	SND_GetChannelStatus	high	DC_InvalidateRange(sharedwork+8,2); return u16 [+8]
+0x0201b7ec	SND_ReadChannelInfo	med	fills channel info struct from driver info (0x54 stride, 16 channels, bit tests +0x1c4/+0x180)
+0x0201b968	SNDi_GetFinishedCommandTag	high	DC_InvalidateRange(sharedwork,4); return [+0]
+0x0201b98c	SNDi_InitSharedWork	high	zeroes status words, player tickCounters (stride 0x24), localVars=-1 (16x16), globalVars=-1 (16), DC_FlushRange(sw,0x280)
+0x0201ba08	SND_CalcChannelVolume	high	clamp x to [-723,0], byte table at 0x20cd380 + shift class 0..3 in high byte (matches SND_util.c)
+0x0201ba78	SND_AssignWaveArc	high	SNDi_LockMutex, links waveArc into bankData->waveArc[index] list (+0x18, stride 8), DC_StoreRange 8/0x3c, unlock
+0x0201bb48	SND_DestroyBank	high	for 4 wave arc slots unlink bank from waveArc list, DC_StoreRange
+0x0201bbe0	SND_DestroyWaveArc	high	walks list at +0x18 clearing next/prev, DC_StoreRange 8
+0x0201bc28	SND_GetFirstInstDataPos	high	zero-initialises instPos {0,0} outputs
+0x0201bc48	SND_GetNextInstData	high	switch on inst type 0..0x11 (drumset/key-split/…), fills SNDInstData 0xc bytes, advances instPos
+0x0201bdf4	SND_GetWaveDataCount	high	ldr [waveArc+0x38]
+0x0201bdfc	SND_SetWaveDataAddress	high	lock, waveArc->wave[index]=addr (+0x3c), DC_StoreRange 4, unlock
+0x0201be30	SND_GetWaveDataAddress	high	lock, returns waveArc+offset if offset nonzero and <0x2000000 else NULL, unlock
+0x0201be6c	TPi_PxiCallback	med	PXI tag-6 (touch panel) recv callback: reads touch sample 0x2ffffaa (x12/y12/valid/validity), ring buffer at +0x14 index wrap, calls user cb; switch on error code 0..4 else OS_Terminate
+0x0201c0e0	TP_Init	high	flag 0x212b8e4, PXI_Init, waits PXI_IsCallbackReady(tag 6=TP), PXI_SetFifoRecvCallback(6, TPi_PxiCallback)
+0x0201c154	TP_GetUserInfo	med	reads calibration words from NVRAM user info 0x2fffc80+0x58..0x63, TP_CalcCalibrateParam, else zeroes param, returns TRUE
+0x0201c1e8	TP_SetCalibrateParam	high	hardware divider (0x04000280 DIVCNT, 0x10000000 numerator, denominators from param, result 0x040002a0) precomputes x/y scale; sets flag +0x34
+0x0201c2d8	TP_RequestAutoSamplingStart	high	stores buffer/size/vcount, PXI_SendWordByFifo(tag 6, 0x2000100|freq) then (0x1010000|vcount)
+0x0201c3e0	TP_RequestAutoSamplingStop	high	PXI_SendWordByFifo(tag 6, 0x3000200), sets/clears busy flag bits +0x38/+0x3a
+0x0201c480	TP_GetLatestIndexInAuto	high	returns u16 [0x212b8e4+0x10] (latest auto-sampling index)
+0x0201c490	TP_CalcCalibrateParam	high	range checks (raw<0x1000, disp x<0x100 y<0xc0), hw divider 0x04000280 scale computation in 8.8 fixed, writes param x0,y0,xDotSize,yDotSize; returns 0 ok/1 err
+0x0201c67c	TP_GetCalibratedPoint	high	if calibration prepared (+0x34) maps raw x/y via umull scale and clamps to 0..0xff / 0..0xbf, else copies raw
+0x0201c798	TP_WaitBusy	high	spin while ([0x212b8e4+0x3a] & flag)
+0x0201c7b0	TP_CheckBusy	high	returns [0x212b8e4+0x38] & flag
+0x0201c7c4	PXI_PollFifoWhileBusy	low	loops while flag@0x212b950 set: calls PXIi_HandlerRecvFifoNotEmpty when in IRQ mode/IRQ-disabled/IME=0 conditions (per mask 0x20dfbe4)
+0x0201c848	PMi_SyncResultCallback	low	if r1 != 0 then *r1 = r0 (stores result)
+0x0201c854	PMi_CallCallback	med	clears busy [0x212b920+0x30], calls saved callback [0x34](arg [0x38], result r0)
+0x0201c884	OSi_WaitVBlankCountChange	low	reads 0x2fffc3c (vblank count) into volatile and spins until it changes
+0x0201c8b8	PM_Init	high	guard 0x212b920, PXI_Init, wait PXI_IsCallbackReady(8=PM) using SVC_WaitByLoop(100), PXI_SetFifoRecvCallback(8, 0x201c958), caches vblank count
+0x0201c958	PMi_PxiCallback	med	PXI tag-8 recv: decode cmd (0x60..0x63,0x70) and subcommand, sets result/flag, calls PMi_CallCallback; cmd 0x70 handles shutdown/sleep requests via 0x218a76c and user hook 0x21bfaf4
+0x0201ca78	PMi_SendPxiCommandAsync	med	sets busy [0x30], result ptr [0x3c], callback [0x34], arg [0x38]; sends each command word via 0x201cf70
+0x0201cafc	PMi_SendPxiCommandSync	med	loops PMi_SendPxiCommandAsync with PMi_SyncResultCallback until sent, spin-waits with OS_SpinWaitSysCycles(0x51d23) until result != -0x10000
+0x0201cbc0	PMi_WriteRegister	low	SendPxiCommandSync(0x3006000) then waits 0x201d314, then sends (0x2006200|reg) and (0x1010000|value)
+0x0201cc4c	PMi_SendCommandAsync	med	builds 2-word PXI msg (0x2006100|cmd8, 0x1010000|data16), calls PMi_SendPxiCommandAsync(msg,2,result,cb,arg)
+0x0201cc94	PMi_SendCommandSync	med	PMi_SendCommandAsync with PMi_SyncResultCallback, PXI_PollFifoWhileBusy, returns result
+0x0201cccc	PM_SetLEDPatternAsync	med	maps pattern 1,2,3 -> cmd 1,3,2, invalid -> 0xffff, then PMi_SendCommandAsync(cmd,0,0,cb,arg)
+0x0201cd30	PM_SetLEDPattern	med	sync wrapper: PM_SetLEDPatternAsync with sync callback, polls, returns result
+0x0201cd58	PM_SetBackLightAsync	med	(target 0/1/2, sw 0/1) -> cmd 6/7,4/5,8/9 else 0xffff, PMi_SendCommandAsync
+0x0201cde0	PM_SetBackLight	med	sync wrapper of PM_SetBackLightAsync
+0x0201ce08	PM_ForceToPowerOffAsync	med	sets state [0x212b920+0x14]=3, runs hooks (0x201d70c, 0x201d650), sends cmd 0xe
+0x0201ce54	PMi_ForceToPowerOffSync	low	PM_ForceToPowerOffAsync with sync cb; temporarily sets mask 0x20dfbe4=0xc, polls, restores 2
+0x0201cea0	PM_ForceToPowerOff	med	retry until sync call succeeds (SpinWaitSysCycles 0x51d23), then irq disable, 0x2015918, 0x21894e4, OS_Halt forever
+0x0201cee0	PM_SetAmpGain	low	if 0x201d550 (amp enabled) then PMi_SendCommandSync(0x10, gain(u16), 0)
+0x0201cf10	PM_GetBackLight	med	PMi_SendCommandSync(0xf,3,&val): top = bit3, bottom = bit2 of PMIC reg0
+0x0201cf70	PMi_SendPxiWord	med	loop PXI_SendWordByFifo(8=PM, word) until it succeeds
+0x0201cf9c	PMi_StopAllDmaForSleep	low	for DMA0-3 (0x040000b8+i*12): saves CNT, if timing is card/GXFIFO waits ROMCTRL busy (0x040001a4 bit31) else 0x2015854/0x20158b0, calls 0x218a6b0(i); used by PM_GoSleepMode
+0x0201d038	PM_GoSleepMode	high	saves IME, masks IRQs, disables backlight/LCD (PM_SetBackLight, POWCNT), writes wake trigger via PMi_WriteRegister, OS_Halt until wake flag, restores; runs pre/post-sleep callback lists
+0x0201d314	PMi_SetLCDPowerCore	med	sw 0: PM_SetAmpGain(0), wait vblank, clear POWCNT1 bit0 (0x04000304); sw 1: set bit0, restore gain [+0x18]; optional PM_SetLEDPattern with retry
+0x0201d514	PM_SetLCDPower	med	if sw!=1: sw=0 and if GX display on (0x2012e58) turn off (0x2012e68); then PMi_SetLCDPowerCore(sw,0,0,1)
+0x0201d550	PMi_IsLCDPowerOn	low	returns POWCNT1 (0x04000304) bit0
+0x0201d56c	PMi_InsertCallbackInfo	med	sorted insert into singly linked callback list by priority (info+8), mode 0/1 changes tie-break; under irq disable
+0x0201d5f8	PMi_DeleteCallbackInfo	med	removes info from singly linked list under irq disable
+0x0201d650	PMi_CallCallbackList	med	walks list calling info->func(info->arg) (+0/+4), next at +0xc
+0x0201d678	PM_PrependPreSleepCallback	med	PMi_InsertCallbackInfo(0x212b93c, info, -255, 1)
+0x0201d698	PM_AppendPostSleepCallback	med	PMi_InsertCallbackInfo(0x212b924, info, 255, 0)
+0x0201d6b8	PM_InsertPreSleepCallback	med	PMi_InsertCallbackInfo(0x212b93c, info, priority, 0)
+0x0201d6dc	PM_DeletePreSleepCallback	med	PMi_DeleteCallbackInfo(0x212b93c, info)
+0x0201d6f4	PM_DeletePostSleepCallback	med	PMi_DeleteCallbackInfo(0x212b924, info)
+0x0201d70c	PMi_ForceToPowerOffPrepare	low	SpinWait 0x360000 cycles, sets mask 0x20dfbe4=0xe, PM_SetBackLight(2,0) with retry, PM_SetLCDPower(1) with retry, restore mask
+0x0201d7b4	PMi_RecordVBlankCount	low	state[0x10] = [0x2fffc3c]
+0x0201d7d0	STD_CopyString	high	copies bytes until NUL, terminates dst, returns original dst (matches TwlSDK std string)
+0x0201d804	STD_CopyLString	high	strlcpy-style: alignment-aware 0x7f7f7f7f NUL scan, bounded copy, returns strlen(src) via STD_GetStringLength
+0x0201d908	STD_SearchString	high	naive strstr(haystack, needle) returning pointer or NULL
+0x0201d96c	STD_GetStringLength	high	strlen with 4-byte 0x7f7f7f7f zero-byte test
+0x0201d9f0	STD_CompareString	high	strcmp with word-wise fast path 0x7f7f7f7f
+0x0201daa8	STD_CompareNString	high	strncmp with word fast path 0x7f7f7f7f, n==0 returns 0
+0x0201db90	STDi_PutChar	low	vsnprintf sink: if remaining>0 store char, --remaining, ++ptr (struct {remain,ptr})
+0x0201dbbc	STDi_PutPadding	low	vsnprintf sink: repeat fill char count times bounded by remaining, advance ptr
+0x0201dc10	STDi_PutString	low	vsnprintf sink: copy up to n bytes bounded by remaining, advance ptr
+0x0201dc68	STD_TSPrintf	high	va_list setup then STD_TVSNPrintf(buf, 0x7fffffff, fmt, va)
+0x0201dc94	STD_TSNPrintf	high	va_list setup then STD_TVSNPrintf(buf, len, fmt, va)
+0x0201dcbc	STD_TVSNPrintf	high	large printf formatter using _ll_udiv (0x200d900), sink helpers 0x201db90/dbbc/dc10
+0x0201e498	STD_GetUnicodeConversionTables	low	returns two table pointers ([0x20dfbec] and [0x20dfbf0]) via out params if non-NULL
+0x0201e4c4	STD_ConvertStringSjisToUnicode	high	decodes ASCII/half-width kana/2-byte SJIS via table 0x20dfbf0, writes u16 LE, length in/out params, fallback callback (r4) for unmappable
+0x0201e6f8	STD_ConvertStringUnicodeToSjis	high	inverse: PUA range 0xe000+ split via 0xae4c415d/188, range table 0x20cd658 and table 0x20dfbec, fallback callback
+0x0201e94c	WM_Init	med	calls WmInitCore(buf,dmaNo,0xf00); on failure clears wm sys buf field +0x16; 0x212b960 = WM sys-buf pointer holder
+0x0201e974	WmInitCore	high	OS_DisableInterrupts, checks state/flag, buf valid (align 32, not in VRAM/IO), dmaNo<=3, PXI_IsCallbackReady(tag 10=WM), DC_InvalidateRange, sets up 0x200/0x300/0x800/0x100 sub-buffers, clears 16 ring slots, inits OS message queue (0x2017fd4/0x2017ffc), registers PXI tag 10 callback 0x201eedc
+0x0201ebd8	WM_Finish	high	OS_DisableInterrupts, WMi_CheckInitialized, WMi_CheckStateEx(1,...), WmClearFifoRecvFlag, PXI_SetFifoRecvCallback(10,NULL), clears sys-buf ptr/flag
+0x0201ec48	WMi_SetCallbackTable	high	sysBuf->callbackTable[id]=cb (sysBuf+0x18+id*4)
+0x0201ec60	WmGetCommandBuffer4Arm7	high	OS_ReceiveMessage(queue 0x212b978, noblock), DC_InvalidateRange 2, if busy-bit 0x8000 set returns buf else OS_JamMessage back and returns NULL
+0x0201ecc0	WMi_SendCommand	high	variadic (id, paramNum, ...) copies params to cmd buf, DC_StoreRange 0x100, PXI_SendWordByFifo(10), OS_SendMessage
+0x0201ed6c	WMi_SendCommandDirect	high	gets command buffer, MI_CpuCopy of raw data, DC_StoreRange, PXI_SendWordByFifo(10)
+0x0201eddc	WMi_GetSystemWork	high	returns [0x212b960+4] (WM sys buffer pointer)
+0x0201edec	WMi_CheckInitialized	high	flag@0x212b960 !=0 ? 0(WM_ERRCODE_SUCCESS) : 3(WM_ERRCODE_ILLEGAL_STATE-uninitialized)
+0x0201ee08	WMi_CheckIdle	high	initialized check, DC_InvalidateRange status, state<=1 -> 3 else 0
+0x0201ee4c	WMi_CheckStateEx	high	variadic (n, state...): init check, invalidate status, returns 0 if current state matches any listed else 3
+0x0201eedc	WmReceiveFifo	high	PXI tag-10 recv callback: invalidate cmd buf, indication ids 0x80/0x81/0x82 special cases, dispatch callbackTable[id], connect/disconnect (ids 7/9/0x1a) update aid bitmap +0x14c, re-send buffer flag 0x8000
+0x0201f2c4	WmClearFifoRecvFlag	high	clears bit0 of halfword at 0x2ffff96 if set
+0x0201f2e8	WM_GetAID	high	irq-disable, returns u16 sysBuf+0x150 (own AID) or 0 if uninit
+0x0201f318	WM_GetConnectedAIDs	high	irq-disable, returns u16 sysBuf+0x14c bitmap (matches pokediamond)
+0x0201f348	WMi_InsertPreSleepCallback	low	sets sleep-callback fields in 0x212b960 and PM_InsertPreSleepCallback(0x212b968, prio 0x3e8)
+0x0201f37c	WMi_DeletePreSleepCallback	low	PM_DeletePreSleepCallback(0x212b968)
+0x0201f390	WMi_PreSleepCallback_veneer	low	veneer ldr ip,=0x2019dd4 (OS_Terminate wrapper); WM pre-sleep hook terminates
+0x0201f39c	WMi_IsTwlWirelessAvailable	low	veneer1()==1 && veneer2()==0 (TWL-only wireless mode checks via 0x218a5d4/0x218a5fc)
+0x0201f3c4	WM_SetPortCallback	high	(port,cb,arg): irq-disable, checks init/state, stores cb (+0xcc) arg (+0x10c), invokes cb with WM_STATECODE_PORT_INIT struct (id 0x82, MAC via OS_GetMacAddress, aids, link)
+0x0201f49c	WM_GetMPSendBufferSize	high	Chk(2,7,8), status invalidate, returns size from sys buffer
+0x0201f50c	WM_GetMPReceiveBufferSize	high	Chk(2,7,8), status invalidate, computes receive size
+0x0201f5d8	WM_GetAllowedChannel	high	if TWL check false return 0; if not initialised 0x8000 else u16 at 0x2fffcfa
+0x0201f608	WM_GetLinkLevel	high	state 9: [+0x182] check then falls to [+0xbc]; state 10/11 return [+0xbc] with DC_InvalidateRange (matches pokediamond)
+0x0201f69c	WM_GetDispersionBeaconPeriod	med	sum of MAC bytes + vblank count, *7 mod 20 + 0xc8
+0x0201f730	WM_GetDispersionScanPeriod	med	sum of MAC bytes + vblank count, *13 mod 10 + 0x1e
+0x0201f7c8	WM_GetNextTgid	med	lazy init from RTC (RTC_Init/RTC_GetTime) into static 0x20f24c0 then increments and returns u16
+0x0201f838	WM_Enable	med	tail-calls WMi_Enable(cb, 0)
+0x0201f848	WMi_Enable	med	Chk(1,0), sets cb[3], SendCommand(3, 4 params), WMi_InsertPreSleepCallback
+0x0201f8b4	WM_Disable	med	Chk(1), SetCallbackTable, SendCommand(4,0)
+0x0201f8f8	WM_PowerOn	med	Chk(1), SendCommand(5,0)
+0x0201f93c	WM_PowerOff	med	Chk(1,2), SendCommand(6,0)
+0x0201f984	WM_Reset	high	WMi_CheckIdle, SetCallbackTable(1), SendCommand(1,0) - identical to pokediamond
+0x0201f9c0	WM_SetParentParameter	high	Chk(1,2), WmCheckParentParameter, DC_StoreRange 0x40, SetCallbackTable(7), SendCommand(7,1)
+0x0201faac	WmCheckParentParameter	high	checks ssidLen<=0x70, beaconPeriod in [10,1000], channel in [1,14]
+0x0201fafc	WMi_StartParentEx	high	Chk(1,2), clears sys+0x14c/+0x150, SetCallbackTable(8), SendCommand(8,1)
+0x0201fb74	WM_StartParent	high	tail-call WMi_StartParentEx(cb, 1)
+0x0201fb84	WM_EndParent	high	Chk(1,7), SetCallbackTable(9), SendCommand(9,0)
+0x0201fbc8	WM_StartScanEx	high	Chk(3,2), copies 60-byte scan param, SendCommandDirect (cb id 38)
+0x0201fd2c	WM_EndScan	high	Chk(1,5), SetCallbackTable(11), SendCommand(11,0)
+0x0201fd70	WM_StartConnectEx	high	Chk(1,2), copies 40-byte connect param, SendCommandDirect (cb 12)
+0x0201fe50	WM_Disconnect	high	Chk(5,7,9), SetCallbackTable(13), SendCommand(13,1)
+0x0201ff40	WMi_StartMP	high	Chk(2,7,8), MP param copy 48 bytes, DC_InvalidateRange, SendCommandDirect (cb 14)
+0x020200c0	WM_StartMPEx	med	small wrapper calling WMi_StartMP with extended args
+0x02020128	WM_SetMPDataToPortEx	high	Chk(2,9,10), DC_InvalidateRange, SendCommand(15,7)
+0x02020260	WM_EndMP	high	Chk(2,9,10), SetCallbackTable(16), SendCommand(16,0)
+0x020202d8	WM_StartDataSharing	high	Chk(2,9,10), WM_GetAID/GetConnectedAIDs, MI_CpuClear, WM_SetPortCallback with Parent/Child callback, size checks (171 lines in pokediamond)
+0x02020518	WM_EndDataSharing	high	checks ptr/flag(+0x80e), WM_SetPortCallback(port,NULL,NULL), clears flags (+0x80e,+0x81c)
+0x02020564	WM_StepDataSharing	high	Chk(2,9,10), ring index logic, WM_SetMPDataToPortEx, copies received data (238 lines in pokediamond)
+0x02020894	WmDataSharingSetDataCallback	high	callback registered in port table must be ReceiveCallback_Parent/Child (0x202096c/0x2020aa0), matches arg, updates ring index (+0x80a) or state (+0x81c)
+0x0202096c	WmDataSharingReceiveCallback_Parent	high	port callback: state switch 7/9/0x15/0x19/0x1a, clears received bit for aid, calls WmDataSharingReceiveData / SendDataSet
+0x02020aa0	WmDataSharingReceiveCallback_Child	high	copies received data (<=0x200) into ring slot (+0x800 idx*0x200), records timestamp, advances ring index &3
+0x02020b84	WmDataSharingReceiveData	med	irq-disable, gathers per-aid shared data using WmGetSharedDataAddress and MI_CpuCopy, clears/fills
+0x02020c54	WmDataSharingSendDataSet	med	irq-disable, WM_GetConnectedAIDs, builds shared data set, WM_SetMPDataToPortEx, restores
+0x02020da4	WM_GetSharedDataAddress	med	wrapper computing address of aid's slot via WmGetSharedDataAddress
+0x02020df8	WmGetSharedDataAddress	med	small helper calling 0x2015528 (MI_CpuFill/Clear) to compute/clear shared slot address
+0x02020e28	WM_SetGameInfo	high	Chk(7,9), copies gameInfo, DC_StoreRange, SetCallbackTable(24), SendCommand(24,5)
+0x02020eec	WM_MeasureChannel	high	Chk(1,2), SetCallbackTable(30), SendCommandDirect(30,size 10)
+0x02020f68	WM_SetEntry	high	Chk(7,9), SetCallbackTable(33), SendCommand(33,1)
+0x02020fbc	SDK_veneer_to_0200df54_0x02020fbc	low	ldr ip,=0x200df54; bx ip; result compared with 3 in WmInitCore (console/mode check)
+0x02020fc8	GAME_vtable_method_02020fc8	low	not SDK: referenced from data pointer table at 0x2116594; if byte@0x212c4b8==0 calls fnptr table[obj+0x14] (0x20cd698) then thumb 0x20857c8

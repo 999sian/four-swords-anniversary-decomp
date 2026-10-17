@@ -1,0 +1,46 @@
+# R12 - 0x02060000-0x02070000. Six 4-byte leaves; the rest of the range already had rows.
+# Legs, per the brief. Instrument named here so every claim below is re-runnable:
+#   gate   python3 tools/verify_matches.py docs/decomp/r12.tsv   -> VERIFIED 6/6
+#   leg 2  build/scratch/r12/d.py, strict_unmasked_diffs=0. The coverage set is EMPTY
+#          (0 relocations, 0 blx sites), so this is plain byte equality on all 4
+#          bytes, not a masked pass. Independently confirmed: the compiled object
+#          has zero relocation sections.
+#   leg 3  python3 tools/pool_check.py -> VACUOUS, 0 checked. Zero R_ARM_ABS32
+#          relocations means no pool exists, so the leg cannot discriminate.
+#          pool_check itself prints `unresolved 6`, marks all six AMBIGUOUS
+#          (identical 4-byte bodies) and ends `FAIL: unresolved symbols`.
+#          No pool pass is claimed; the pool carries none of the weight here.
+# link-src: unavailable. src/regions/r12_trivial.cpp is in neither dsd/arm9/delinks.txt
+#          nor build/arm9.lcf, so make link-src would hard-error by its own guard.
+#          Established by grep, not by running make, which rm -rf's shared build state.
+# Over-claim control: filing 8 claims against these 6 byte-identical bodies yields
+# "FAILED: 2 of 8" and exit 1. The gate consumes bodies, so the 6/6 above is a real
+# six-of-six, not six rows reusing one function. A plain duplicate address is only
+# ADVISED, not failed: it prints "N redundant claim(s)" and still exits 0.
+# LIMIT OF THIS CLAIM, measured, and it is narrower than "empty function".
+# At the pinned flags these rows cannot distinguish a nullary function from one
+# taking one or two UNUSED arguments - all three compile to the same 4 bytes:
+#     void f(void)      -> 4B MATCH      void f(void*)   -> 4B MATCH
+#     void f(int,int)   -> 4B MATCH      int  f(void)    -> 8B DIFF (mov r0,#0)
+# So the return type IS pinned (a non-void return is 8 bytes and fails) but the
+# arity is NOT. The honest statement of what these six rows establish is: a leaf
+# function with a void return whose parameters are all unused.
+# Two clarifications, so this table is not misread:
+#  - The table is NOT a discriminating test, it is a demonstration that the
+#    question is unanswerable here. Appending an unused parameter never moves
+#    the object whatever the body does - mwcc emits nothing for a parameter the
+#    body never names - so no spelling of the parameter list can produce a
+#    difference. A perturbation that only appends a dummy is therefore not
+#    evidence of anything.
+#  - The perturbation that DOES discriminate is shifting or swapping a *used*
+#    argument (prepend a dummy, watch r0->r1). That is inapplicable to these six
+#    rows for the same reason: they use no argument. The two facts are one fact.
+#  - This is not the "wrong signature passes a green gate" category, which was
+#    retracted: a wrong arity on a function that USES its argument is a loud
+#    first-words residue. The distinction is use, not arity.
+0x02064bec	func_02064bec	0x4	arm	MATCH	src/regions/regiona18.cpp	byte-exact; empty leaf `bx lr`, ROM asm transcription in the carved unit it belongs to (was EntBase_Noop in src/regions/r12_trivial.cpp). 0 relocations, 0 blx.
+0x02064bf0	func_02064bf0	0x4	arm	MATCH	src/regions/regiona18.cpp	byte-exact; empty leaf `bx lr`, ROM asm transcription in the carved unit it belongs to (was EntBase_Noop2 in src/regions/r12_trivial.cpp). 0 relocations, 0 blx.
+0x02067f74	func_02067f74	0x4	arm	MATCH	src/carve/g_20678e4.cpp	byte-exact; empty leaf `bx lr`. Plain equality: 0 relocations, 0 blx, all 4 bytes compared unmasked. Pool leg vacuous (0 checked). Instruments in the header comment.
+0x02068408	func_02068408	0x4	arm	MATCH	src/regions/s10_g2.cpp	byte-exact; empty leaf `bx lr`. Plain equality: 0 relocations, 0 blx, all 4 bytes compared unmasked. Pool leg vacuous (0 checked). Instruments in the header comment.
+0x0206bab8	EntBase_Noop5	0x4	arm	MATCH	src/regions/s10_g5.cpp	byte-exact; empty leaf `bx lr`. Plain equality: 0 relocations, 0 blx, all 4 bytes compared unmasked. Pool leg vacuous (0 checked). Instruments in the header comment.
+0x0206f3e0	func_0206f3e0	0x4	arm	MATCH	src/carve/g_0206dc1c.cpp	byte-exact; empty leaf `bx lr`. Plain equality: 0 relocations, 0 blx, all 4 bytes compared unmasked. Pool leg vacuous (0 checked). Instruments in the header comment.

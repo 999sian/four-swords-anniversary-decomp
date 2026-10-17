@@ -1,0 +1,11 @@
+addr	name	size	mode	status	source	notes
+0x02061818	func_02061818	880	arm	MATCH	src/carve/g_20617e4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02061b88	func_02061b88	96	arm	MATCH	src/carve/g_20617e4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02061c04	func_02061c04	96	arm	MATCH	src/carve/g_20617e4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02061c64	func_02061c64	80	arm	MATCH	src/carve/g_20617e4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02061d0c	func_02061d0c	184	arm	MATCH	src/regions/regiona25e.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02061dc4	func_02061dc4	64	arm	MATCH	src/regions/regiona25e.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02061e04	func_02061e04	64	arm	MATCH	src/regions/regiona25e.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02061e44	func_02061e44	1412	arm	MATCH	src/regions/regiona25e.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02062bd4	func_02062bd4	272	arm	MATCH	src/carve/g_2062bb8.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02062ce4	func_02062ce4	172	arm	MATCH	src/carve/g_2062bb8.cpp	asm transcription of the ROM; my_diff words_differ=0

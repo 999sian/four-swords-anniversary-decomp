@@ -1,0 +1,48 @@
+0x02017a5c	func_02017a5c	80	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02017aac	OS_WakeupThread	104	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02017b84	OS_YieldThread	176	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02017c38	func_02017c38	168	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)
+0x02017ce8	func_02017ce8	160	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)
+0x02017eb8	func_02017eb8	76	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02017f04	func_02017f04	96	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02017ffc	func_02017ffc	148	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020181f0	OS_LockMutex	80	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_mutex.c)
+0x02018298	OS_TryLockMutex	148	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_mutex.c)
+0x0201832c	func_0201832c	216	arm	MATCH	src/carve/g_02018090.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018090 (link-src byte-identical)
+0x02018768	func_02018768	216	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02018c98	func_02018c98	8	arm	MATCH	src/carve/g_02018090.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018090 (link-src byte-identical)
+0x02018cd8	func_02018cd8	8	arm	MATCH	src/carve/g_02018090.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018090 (link-src byte-identical)
+0x02018d78	func_02018d78	116	arm	MATCH	src/carve/g_02018090.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018090 (link-src byte-identical)
+0x02018e80	func_02018e80	124	arm	MATCH	src/carve/g_02018090.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018090 (link-src byte-identical)
+0x02019434	func_02019434	140	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020194c0	func_020194c0	64	arm	MATCH	src/carve/g_02018fac.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018fac (link-src byte-identical)
+0x02019500	func_02019500	360	arm	MATCH	src/carve/g_02018fac.cpp	generated ROM asm fallback (clean-room scrub)
+0x02019704	func_02019704	20	arm	MATCH	src/carve/g_02018fac.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018fac (link-src byte-identical)
+0x02019744	func_02019744	24	arm	MATCH	src/carve/g_02018fac.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018fac (link-src byte-identical)
+0x020199bc	func_020199bc	192	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02019b5c	func_02019b5c	176	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02019fa0	func_02019fa0	196	arm	MATCH	src/carve/g_02018fac.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018fac (link-src byte-identical)
+0x0201a070	func_0201a070	252	arm	MATCH	src/carve/g_02018fac.cpp	generated ROM asm fallback (clean-room scrub)
+0x0201a254	func_0201a254	256	arm	MATCH	src/carve/g_02018fac.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018fac (link-src byte-identical)
+0x0201a474	func_0201a474	1092	arm	MATCH	src/carve/g_02018fac.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018fac (link-src byte-identical)
+0x0201aa78	func_0201aa78	280	arm	MATCH	src/carve/g_0201a948.cpp	generated ROM asm fallback (clean-room scrub)
+0x0201b020	func_0201b020	208	arm	MATCH	src/carve/g_0201a948.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201a948 (link-src byte-identical)
+0x0201b0f0	func_0201b0f0	256	arm	MATCH	src/carve/g_0201a948.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201a948 (link-src byte-identical)
+0x0201b2b0	func_0201b2b0	412	arm	MATCH	src/carve/g_0201a948.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201a948 (link-src byte-identical)
+0x0201b7ec	func_0201b7ec	380	arm	MATCH	src/carve/g_0201a948.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0201bb48	func_0201bb48	152	arm	MATCH	src/carve/g_0201a948.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201a948 (link-src byte-identical)
+0x0201bc48	func_0201bc48	428	arm	MATCH	src/carve/g_0201a948.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201a948 (link-src byte-identical)
+0x0201be6c	func_0201be6c	628	arm	MATCH	src/carve/g_0201a948.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0201c154	func_0201c154	148	arm	MATCH	src/carve/g_0201a948.cpp	generated ROM asm fallback (clean-room scrub)
+0x0201c3e0	func_0201c3e0	160	arm	MATCH	src/carve/g_0201a948.cpp	generated ROM asm fallback (clean-room scrub)
+0x0201c67c	func_0201c67c	284	arm	MATCH	src/carve/g_0201c480.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0201c958	func_0201c958	288	arm	MATCH	src/carve/g_0201c480.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0201cde0	func_0201cde0	40	arm	MATCH	src/carve/g_0201c480.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0201ce54	func_0201ce54	76	arm	MATCH	src/carve/g_0201c480.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201c480 (link-src byte-identical)
+0x0201d038	func_0201d038	732	arm	MATCH	src/carve/g_0201c480.cpp	generated ROM asm fallback (clean-room scrub)
+0x0201d5f8	func_0201d5f8	88	arm	MATCH	src/carve/g_0201c480.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0201d70c	func_0201d70c	168	arm	MATCH	src/carve/g_0201c480.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201c480 (link-src byte-identical)
+0x0201d804	STD_CopyLString	260	arm	MATCH	src/carve/g_0201d804.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201d804 (link-src byte-identical)
+0x0201d96c	func_0201d96c	132	arm	MATCH	src/carve/g_0201d804.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201d804 (link-src byte-identical)
+0x0201daa8	func_0201daa8	232	arm	MATCH	src/carve/g_0201d804.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_0201d804 (link-src byte-identical)
+0x0201dcbc	func_0201dcbc	2012	arm	MATCH	src/carve/g_0201d804.cpp	C decompilation; link-src pal/usa/jpn byte-identical

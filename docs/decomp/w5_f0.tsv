@@ -1,0 +1,51 @@
+0x020105b4	func_020105b4	292	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020106d8	func_020106d8	80	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02010728	func_02010728	488	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02010a28	func_02010a28	132	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02010adc	func_02010adc	64	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02010b1c	func_02010b1c	132	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02010be0	FS_GetFileLength	88	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02010c84	FS_ReadFile	88	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/fs/fs_file.c)
+0x02010d54	func_02010d54	120	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02010ef8	func_02010ef8	228	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02011024	func_02011024	112	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020110cc	func_020110cc	96	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011158	FSi_SeekDirCommand	156	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020111f4	FSi_ReadDirCommand	300	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011320	FSi_FindPathCommand	532	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020119c4	FSi_TranslateCommand	208	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011b1c	FSi_RomArchive_SeekDirectory	88	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011b74	FSi_RomArchive_ReadDirectory	296	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011c9c	FSi_RomArchive_FindPath	140	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011d28	FSi_RomArchive_GetPath	68	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011db4	FSi_RomArchive_OpenFileDirect	84	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011f08	FSi_RomArchive_OpenFile	80	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011f58	FSi_RomArchive_SeekFile	108	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02012038	func_02012038	88	arm	MATCH	src/carve/g_0201202c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020120a8	func_020120a8	300	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02012264	func_02012264	344	arm	MATCH	src/carve/g_0201202c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02012410	func_02012410	108	arm	MATCH	src/carve/g_0201202c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0201258c	func_0201258c	320	arm	MATCH	src/carve/g_0201202c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020126cc	func_020126cc	132	arm	MATCH	src/carve/g_0201202c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02012810	func_02012810	176	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02012ad0	func_02012ad0	12	thumb	MATCH	src/carve/g_0201202c.cpp	thumb asm transcription of the ROM (C reorders the first store); my_diff words_differ=0
+0x02012c40	func_02012c40	384	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02012f98	func_02012f98	64	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02013f0c	GXS_LoadBG2Char	148	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02014f30	func_02014f30	220	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02015e3c	Mem_Copy1	752	arm	MATCH	src/carve/g_0201202c.cpp	ROM asm transcription; full-unit PAL link-src byte-identical
+0x0201612c	func_0201612c	788	arm	MATCH	src/carve/g_0201612c.cpp	ROM asm transcription; full-unit PAL link-src byte-identical
+0x020166e4	func_020166e4	164	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02016788	func_02016788	376	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02016900	func_02016900	388	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02016a84	func_02016a84	116	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02016c00	func_02016c00	124	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02016c80	func_02016c80	136	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02016de0	func_02016de0	164	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02016e84	func_02016e84	72	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02017160	func_02017160	140	arm	MATCH	src/carve/g_02016440.cpp	generated ROM asm fallback (clean-room scrub)
+0x020172cc	func_020172cc	108	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02017650	func_02017650	196	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)
+0x02017714	func_02017714	332	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)
+0x02017860	OS_CreateThread	240	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)
+0x02017970	func_02017970	88	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)

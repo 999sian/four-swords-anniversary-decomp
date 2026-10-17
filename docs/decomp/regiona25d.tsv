@@ -1,0 +1,13 @@
+addr	name	size	mode	status	source	notes
+0x02060dbc	Actor_OffsetBy	36	arm	MATCH	src/regions/regiona25d.cpp	36 bytes, byte-exact, 9/9 words identical with nothing masked
+0x02060de0	Actor_RunState	56	arm	MATCH	src/regions/regiona25d.cpp	56 bytes, verified byte-exact; 12/14 words strict, both differences are the two literal-pool address words
+0x02060e18	func_02060e18	116	arm	MATCH	src/regions/regiona25d.cpp	116 bytes, verified byte-exact; 27/29 words strict, differences literal-pool address word call
+0x02060e8c	Actor_GrowFire	348	arm	MATCH	src/regions/regiona25d.cpp	348 bytes, verified byte-exact; 76/87 words strict, all 11 differences at relocation/pool positions
+0x02060fe8	Actor_UpdateSpread	204	arm	MATCH	src/regions/regiona25d.cpp	204 bytes, verified byte-exact; 47/51 words strict, all 4 differences at relocation/pool positions
+0x020610b8	Actor_SpawnFlame	92	arm	MATCH	src/regions/regiona25d.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02061114	Actor_PickScript	128	arm	MATCH	src/regions/regiona25d.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: 128 bytes, verified byte-exact; 29/32 words strict, all 3 differences at relocation/pool positions
+0x02061194	Actor_RunScript	204	arm	MATCH	src/regions/regiona25d.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02061298	Actor_EnterStamp	152	arm	MATCH	src/regions/regiona25d.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02061330	Actor_StampStep	132	arm	MATCH	src/regions/regiona25d.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020613b4	Actor_StampHold	88	arm	MATCH	src/regions/regiona25d.cpp	asm transcription for link-src (ARM->Thumb blx sites as dcd words; the C that matched is kept as a comment above it). C-era note: 88 bytes, verified byte-exact; 18/22 words strict, all 4 differences at relocation/pool positions
+0x020614b0	Actor_StampPattern	820	arm	MATCH	src/regions/regiona25d.cpp	C decompilation; link-src pal/usa/jpn byte-identical

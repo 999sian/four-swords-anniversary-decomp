@@ -1,0 +1,327 @@
+0x020197d8	OS_GetBootType	med	(outside range) returns halfword read from a boot-info address; compared ==1 (ROM) in CARD_Init/CARDi_IsRomNormalMode where ref has !MB_IsMultiBootChild()
+0x0208e0b0	ntmv_HeapAllocIrqSafe	med	clears IME (0x4000208), calls NNS_FndAllocFromExpHeapEx(heap=[r0],size,align=4), restores IME; game wrapper class, not SDK
+0x0208e0e0	ntmv_HeapAllocExIrqSafe	med	same as 0x208e0b0 but forwards caller alignment; IME-protected NNS_FndAllocFromExpHeapEx
+0x0208e10c	ntmv_HeapFreeIrqSafe	med	IME-protected NNS_FndFreeToExpHeap(heap=[r0],ptr)
+0x020a3798	OSi_CardLockPollAlarmProc	low	VAlarm-style callback: calls fn ptr [r4+0x34](arg [r4+0x38]); on success OS_SignalEvent(ev,1) else re-arms alarm via OS_SetVAlarm(0xc0,0xc7,self,r4); used only by CARD_LockRom
+0x020a37f0	OSi_CardTryLockCheck	low	returns (OS_TryLockCard(lockID)==0) via thunk 0x2017364; the poll predicate stored in [ctx+0x34]
+0x020a380c	CARD_Init	high	sets init flag, copies ROM header buf->HW_CARD_ROM_HEADER (0x160B) if BootType==1, zeroes src/dst/len, dma=-1, cb=NULL, creates card thread (stack 0x400,prio 4) + InitPulledOutCallback; = CARD_Init+CARDi_InitCommon inlined
+0x020a3900	CARD_IsEnabled	high	returns static CARDi_EnableFlag
+0x020a3910	CARD_CheckEnabled	high	if !CARD_IsEnabled() call OS_Terminate (0x2019dd4)
+0x020a3928	CARD_Enable	high	stores arg into CARDi_EnableFlag
+0x020a3938	CARDi_GetCardRomHeaderAddr	med	returns constant 0x02fffa80 (HW_CARD_ROM_HEADER)
+0x020a3944	CARDi_GetRomHeaderAddr	med	returns constant 0x02fffe00 (HW_ROM_HEADER_BUF, TWL map)
+0x020a3950	CARDi_GetTwlRomHeaderAddr	med	returns constant 0x02ffe000 (HW_TWL_ROM_HEADER_BUF); [+0x1b4]=access control read by callers
+0x020a395c	CARD_LockRom	high	variadic-style stub: CARDi_LockResource(lock_id,ROM=1) then OS_LockCard inlined (OS_InitEvent, OS_InitAlarm, VAlarm poll, OS_WaitEvent 0x2019e94)
+0x020a39cc	CARD_UnlockRom	high	OS_UnlockCard thunk (0x2017348) + CARDi_UnlockResource(lock_id,1)
+0x020a39e8	CARDi_LockResource	high	disable irq; if owner==id check target else sleep on queue until owner==-3; set owner/target, ++lock_ref; matches ref CARDi_LockResource
+0x020a3a60	CARDi_UnlockResource	high	checks owner/ref/target (OS_Terminate on mismatch), --lock_ref, at 0 sets owner=-3,target=0 and OS_WakeupThread; matches ref
+0x020a3ae0	CARDi_GetAccessLevel	low	returns 7 if BootType==1 else bitmask (4,1,2) built from TWL header access-control word [0x1b4]; caller requires bit2 before ROM read
+0x020a3b54	CARDi_WaitAsync	med	tail-calls CARDi_WaitTask(&cardi_common,0,0,0) (wait for idle, return result==SUCCESS)
+0x020a3b74	CARDi_InitResourceLock	low	sets lock_owner=-3, lock_ref=0, lock_target=0, lock counters in cardi_common (the first block of CARDi_InitCommon)
+0x020a3b9c	CARDi_InitCommandArg	low	zero-fills 0x60B cardi_arg, DC_FlushRange, PXI_SetFifoRecvCallback(tag 0xb=FS, CARDi_OnFifoRecv) (rest of CARDi_InitCommon)
+0x020a3be8	CARDi_NotifyEventHooks	low	irq-safe walk of a callback list, calls node->cb(node->arg,r0,r1); invoked from pulled-out callback with event 1/2
+0x020a3c58	CARDi_SetTask	med	async: OS_SetThreadPriority+store task+flag|=8+WakeupThreadDirect; sync: call task then CARDi_EndTask; returns async?1:result==0
+0x020a3ccc	CARDi_TaskThread	high	thread proc: loop { irq off; while !(flag&8) OS_SleepThread; irq restore; CARDi_SetTask(task,0) }
+0x020a3d18	CARDi_WaitTask	high	while flag&4 sleep on busy queue; if is_async store callback/arg and flag|=4; returns cmd->result==0
+0x020a3d90	CARDi_ReadEnd	med	clears flag bits 0x4c, OS_WakeupThread(busy_q), then invokes stored callback(arg)
+0x020a3ddc	CARDi_GetDmaFuncTable	low	maps DMA no (bit4=alt) to one of two function tables (0x20de6f0/next); [tbl+4] used as stop-DMA fn
+0x020a3e14	CARDi_InvalidateICache	low	len>=threshold ? IC_InvalidateAll : IC_InvalidateRange (0x20184e8/0x20184f4)
+0x020a3e30	CARDi_InvalidateDCache	low	len>=threshold ? DC_StoreAll-like : 32B-align + DC_StoreRange edges + DC_Invalidate + WaitWriteBufferEmpty
+0x020a3e8c	CARDi_OnFifoRecv	high	PXI recv callback: tag==0xb && err -> clear flag bit5, OS_WakeupThreadDirect([common+0x51c])
+0x020a3ec0	CARDi_SetRomOp	high	waits ROMCTRL(0x40001a4) bit31 clear, MASTERCNT(0x40001a0)=SEL_ROM|ENABLE|IF, writes 8 command bytes big-endian into 0x40001a8..; identical to ref CARDi_SetRomOp
+0x020a3f40	CARDi_IsRomNormalMode	low	0 if BootType==1 else TWL header access ctrl bit5 set && bit8 clear; selects NTR-normal vs game-mode command opcodes
+0x020a3f80	CARDi_SetRomOpReadPage	med	opcode 0xB7 (or 0x00 in normal mode) + page addr via CARDi_SetRomOp, then ROMCTRL = [HW_ROMCTRL_ARG]|0xA1000000 (start)
+0x020a3fc8	CARDi_ReadRomIDCore	high	opcode 0xB8 (0x90 normal mode), starts ROMCTRL, polls DATA_READY(0x800000), returns 0x4100010; matches ref
+0x020a4030	CARDi_ReadRomStatusCore	low	opcode 0xD6 (only if header flag 0x20000000), ROMCTRL 0xA7.. start, returns REG_CARD_DATA (status)
+0x020a4098	CARDi_WaitRomStatus	low	polls 0xD6 status until masked bits clear, issuing 0xB5 (0x20a40f8) once and yielding (0x2017ce8) while busy
+0x020a40f8	CARDi_SendRomOpB5	low	opcode 0xB5 via SetRomOp, ROMCTRL 0xA0.. start, waits busy clear (bit31)
+0x020a4144	CARDi_ReadCard	high	512B page loop: SetRomOpReadPage(page), poll ROMCTRL DATA_READY reading 0x4100010 into dst or 512B cache (0x217e0c0, cache_page @0x212498c+4), copy from cache; matches ref CARDi_ReadCard
+0x020a4260	CARDi_OnReadCard	high	IRQ handler: advance src/dst/len by 0x200, next page via SetRomOpReadPage; at end OS_DisableIrqMask/ResetRequestIrqMask(0x80000=CARD_DATA), read-end
+0x020a4300	CARDi_SetCardDma	high	irq off, set OS_SetIrqFunction(0x80000,CardiOnReadCard), ResetRequest+EnableIrqMask, start DMA fn [tbl] from 0x4100010 len 0x200, then SetRomOpReadPage
+0x020a437c	CARDi_ReadRomAsyncEnd	low	ReadRomIDCore + CheckPulledOut, WaitRomStatus(8), clear cmd result, CARDi_ReadEnd
+0x020a43ac	CARDi_IsAsyncReadOk	med	dma<=3 && len!=0 && dst 32B aligned && dst..dst+len not TCM && (src|len)&0x1ff==0 -> TRUE; equals is_async computation of ref CARDi_TryReadCardDma
+0x020a4460	CARDi_ReadRomSyncCore	med	calls rom_stat.read_func(ctx) with saved src/dst/len, ReadRomID, CheckPulledOut, WaitRomStatus(8), CARDi_ReadEnd
+0x020a44ac	CARDi_ReadRom	high	CARD_CheckEnabled, access-level check, CARDi_WaitTask, sets src+=rom_base/dst/len/dma, cache maintenance, DMA (SetCardDma) or task/sync path; matches ref CARDi_ReadRom(dma,src,dst,len,cb,arg,async)
+0x020a4634	CARDi_InitRomAccess	low	sets rom_stat.read_func=CARDi_ReadCard; if BootType==1 && hdr[0x80]: CARD_LockRom, CARDi_ReadCard 0x88 bytes (signature) to 0x217e030, CARD_UnlockRom
+0x020a46b0	CARD_WaitRomAsync	high	tail-thunk to CARDi_WaitAsync (0x20a3b54)
+0x020a46bc	CARDi_GetRomSignature	low	tail-calls MI copy with src=0x217e030 (signature buffer) len 0x88
+0x020a46d4	CARD_InitPulledOutCallback	high	PXI_Init, user cb=NULL, flag=0, PXI_SetFifoRecvCallback(tag 0xe=CARD, CARDi_PulledOutCallback); matches ref
+0x020a4708	CARDi_PulledOutCallback	high	(data&0x3f)==0x11 -> set pulled-out flag, invoke user cb, CARD_TerminateForPulledOut; ==2 -> ++counter; else OS_Terminate; matches ref
+0x020a4798	CARD_IsPulledOut	high	returns pulled-out flag word [+4] of static block 0x217e2c0
+0x020a47a8	CARD_TerminateForPulledOut	med	checks fold bit 0x8000 of HW_BUTTON_XY(0x2ffffa8), PM_ForceToPowerOff(0x201cea0), then finalize/halt chain, ends in OS_Terminate 0x2019dd4
+0x020a47e8	CARDi_CheckPulledOut	med	irq off; compares current HW_ROM_ID(0x2fffc00) with arg, on mismatch calls CARDi_PulledOutCallback(0xe,0x11,0)
+0x020a4838	CARDi_SendtoPxi	high	PXI_SendWordByFifo(0xe=CARD,data,0) retry loop with OS_SpinWait(wait) (0x20046b8); matches ref CARDi_SendtoPxi
+0x020bf184	NNS_SndInit	high	once-only guard; SND_Init(0x201afc0), sets callbacks, NNS_SndCallbackInit(0x201d678/0x201d698 pool init), player/capture/stream init
+0x020bf200	NNS_SndMain	high	while (SND_RecvCommandReply(NOBLOCK)) ; player main, capture main, stream main, SND_FlushCommand(0)
+0x020bf230	NNS_Snd_unknown_020bf230	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf23c	NNS_Snd_unknown_020bf23c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf25c	NNS_SndStopAll	low	stops players/streams, SND_StopTimer(0xffff,0xffff,0xffff,0) cmd 0xd, flush and wait reply
+0x020bf2b4	NNS_SndUpdateDriverInfo	low	double-buffers 0x11e0B SND driver info block via SND_UpdateDriverInfo/DC_Invalidate
+0x020bf388	NNS_Snd_unknown_020bf388	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf3d4	NNS_Snd_unknown_020bf3d4	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf40c	NNS_Snd_unknown_020bf40c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf418	NNS_Snd_unknown_020bf418	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf45c	NNS_Snd_unknown_020bf45c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf48c	NNS_Snd_unknown_020bf48c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf4a8	NNS_Snd_unknown_020bf4a8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf4c8	NNS_Snd_unknown_020bf4c8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf4e4	NNS_Snd_unknown_020bf4e4	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf528	NNS_Snd_unknown_020bf528	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf540	NNS_Snd_unknown_020bf540	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf66c	NNS_Snd_unknown_020bf66c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf6a8	NNS_Snd_unknown_020bf6a8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf6d0	NNS_Snd_unknown_020bf6d0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf6f4	NNS_Snd_unknown_020bf6f4	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf750	NNS_Snd_unknown_020bf750	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf7c8	NNS_Snd_unknown_020bf7c8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf7e0	NNS_Snd_unknown_020bf7e0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf800	NNS_Snd_unknown_020bf800	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf818	NNS_Snd_unknown_020bf818	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf89c	NNS_Snd_unknown_020bf89c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf8ac	NNS_Snd_unknown_020bf8ac	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf8ec	NNS_Snd_unknown_020bf8ec	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf8fc	NNS_Snd_unknown_020bf8fc	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf954	NNS_Snd_unknown_020bf954	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf960	NNS_Snd_unknown_020bf960	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf97c	NNS_Snd_unknown_020bf97c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf994	NNS_Snd_unknown_020bf994	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf9a8	NNS_Snd_unknown_020bf9a8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf9bc	NNS_Snd_unknown_020bf9bc	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf9dc	NNS_Snd_unknown_020bf9dc	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bf9fc	NNS_Snd_unknown_020bf9fc	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfa1c	NNS_Snd_unknown_020bfa1c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfa3c	NNS_Snd_unknown_020bfa3c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfa68	NNS_Snd_unknown_020bfa68	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfb1c	NNS_Snd_unknown_020bfb1c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfc80	NNS_Snd_unknown_020bfc80	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfd1c	NNS_Snd_unknown_020bfd1c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfd28	NNS_Snd_unknown_020bfd28	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfd78	NNS_Snd_unknown_020bfd78	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfdc8	NNS_Snd_unknown_020bfdc8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfdf0	NNS_Snd_unknown_020bfdf0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfe48	NNS_Snd_unknown_020bfe48	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfe90	NNS_Snd_unknown_020bfe90	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bfee0	NNS_Snd_unknown_020bfee0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bff34	NNS_Snd_unknown_020bff34	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bff6c	NNS_Snd_unknown_020bff6c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020bffd8	NNS_Snd_unknown_020bffd8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0058	NNS_Snd_unknown_020c0058	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c00a8	NNS_Snd_unknown_020c00a8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0108	NNS_Snd_unknown_020c0108	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0130	NNS_Snd_unknown_020c0130	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0184	NNS_Snd_unknown_020c0184	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c01a0	NNS_Snd_unknown_020c01a0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c020c	NNS_Snd_unknown_020c020c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0280	NNS_Snd_unknown_020c0280	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c02b0	NNS_Snd_unknown_020c02b0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c02d0	NNS_Snd_unknown_020c02d0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0350	NNS_Snd_unknown_020c0350	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0434	NNS_Snd_unknown_020c0434	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c048c	NNS_Snd_unknown_020c048c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c050c	NNS_SndArcInitImpl	low	copies 0x30B arc header, resolves SYMB/INFO/FAT offsets to pointers (+0x98/+0x90/+0x94), rewrites FAT entries (+8 = file addr ptr), sets current arc 0x21848b0
+0x020c05c4	NNS_SndArcSetCurrent	med	swap global current arc (0x21848b0), returns previous
+0x020c05dc	NNS_SndArcGetCurrent	med	returns global current arc
+0x020c05ec	NNS_SndArcGetSeqInfo	med	arc[0x98]=INFO; record table [INFO+8] (SEQ), idx bounds-checked, returns record ptr
+0x020c0650	NNS_SndArcGetSeqArcInfo	med	INFO record table [+0xc]
+0x020c06b4	NNS_SndArcGetBankInfo	med	INFO record table [+0x10]
+0x020c0718	NNS_SndArcGetWaveArcInfo	med	INFO record table [+0x14]
+0x020c077c	NNS_SndArcGetPlayerInfo	med	INFO record table [+0x18]
+0x020c07e0	NNS_SndArcGetGroupInfo	med	INFO record table [+0x1c]
+0x020c0844	NNS_SndArcGetFirstSymbol	low	returns first entry of SYMB table
+0x020c0874	NNS_Snd_unknown_020c0874	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c08a4	NNS_SndArcGetFileSize	med	FAT[idx].size ([arc+0x90] +0xc+idx*16 +4)
+0x020c08cc	NNS_SndArcReadFile	med	FS_SeekFile(0x2010c38)+FS_ReadFile(0x2010c84) chunked by [arc+0x9c], updates offsets; -1 on failure
+0x020c0994	NNS_SndArcGetFileAddress	med	FAT[idx] +0x14 loaded-file ptr (13 callers)
+0x020c09bc	NNS_SndArcSetFileAddress	med	FAT[idx] +0x14 = ptr
+0x020c09d8	NNS_Snd_unknown_020c09d8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0a4c	NNS_Snd_unknown_020c0a4c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0a64	NNS_Snd_unknown_020c0a64	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0b20	NNS_Snd_unknown_020c0b20	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0b88	NNS_Snd_unknown_020c0b88	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0b98	NNS_Snd_unknown_020c0b98	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0bcc	NNS_Snd_unknown_020c0bcc	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0c08	NNS_Snd_unknown_020c0c08	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0c28	NNS_Snd_unknown_020c0c28	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0c40	NNS_Snd_unknown_020c0c40	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0c70	NNS_Snd_unknown_020c0c70	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0d6c	NNS_Snd_unknown_020c0d6c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0df0	NNS_Snd_unknown_020c0df0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0e50	NNS_Snd_unknown_020c0e50	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c0f90	NNS_Snd_unknown_020c0f90	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1014	NNS_Snd_unknown_020c1014	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c10b8	NNS_Snd_unknown_020c10b8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1124	NNS_Snd_unknown_020c1124	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1190	NNS_Snd_unknown_020c1190	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c11fc	NNS_Snd_unknown_020c11fc	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1268	NNS_Snd_unknown_020c1268	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1390	NNS_Snd_unknown_020c1390	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c13e8	NNS_Snd_unknown_020c13e8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1410	NNS_Snd_unknown_020c1410	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1440	NNS_Snd_unknown_020c1440	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1470	NNS_Snd_unknown_020c1470	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1490	NNS_Snd_unknown_020c1490	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c14d8	NNS_Snd_unknown_020c14d8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c15a0	NNS_Snd_unknown_020c15a0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1660	NNS_Snd_unknown_020c1660	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c16f8	NNS_Snd_unknown_020c16f8	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1740	NNS_Snd_unknown_020c1740	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c17c0	NNS_Snd_unknown_020c17c0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c186c	NNS_Snd_unknown_020c186c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1970	NNS_Snd_unknown_020c1970	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1a38	NNS_Snd_unknown_020c1a38	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1a7c	NNS_Snd_unknown_020c1a7c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1b88	NNS_Snd_unknown_020c1b88	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1bb4	NNS_Snd_unknown_020c1bb4	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1c0c	NNS_Snd_unknown_020c1c0c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1ca4	NNS_Snd_unknown_020c1ca4	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1d0c	NNS_Snd_unknown_020c1d0c	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1d30	NNS_Snd_unknown_020c1d30	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1da0	NNS_Snd_unknown_020c1da0	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1dcc	NNS_Snd_unknown_020c1dcc	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1dd4	NNS_Snd_unknown_020c1dd4	low	in NitroSystem sound (NNS_Snd) block: SND_* command wrappers/NNS_SndArc use (0x201a-0x201d), globals 0x2181964/0x21848b0
+0x020c1eb8	NNS_FndInitList	high	head=tail=0,num=0 (u16),offset=r1 (u16)
+0x020c1ed0	NNSi_FndInitListWithObject	med	first-object insert helper: prev=next=NULL, head=tail=obj, ++num
+0x020c1efc	NNS_FndAppendListObject	high	links object at tail using offset field; empty-list case -> 0x20c1ed0
+0x020c1f50	NNS_FndPrependListObject	high	links object at head; empty case -> 0x20c1ed0
+0x020c1fa0	NNS_FndInsertListObject	high	NULL target->Append, target==head->Prepend, else inserts before target
+0x020c2004	NNS_FndRemoveListObject	high	unlinks object updating head/tail, clears prev/next, --num
+0x020c2064	NNS_FndGetNextListObject	high	obj==NULL ? head : *(obj+offset+4)
+0x020c207c	NNS_FndGetPrevListObject	high	obj==NULL ? tail : *(obj+offset)
+0x020c2090	NNSi_FndFindContainHeap	med	recursive search of child-heap list for heap whose [start,end) contains block (static FindContainHeap)
+0x020c20f8	NNSi_FndFindListContainHeap	med	returns child list of containing heap or root list 0x2186000 (static)
+0x020c2120	NNSi_FndInitHeapHead	high	stores signature,start,end,attribute(opt), inits child list (offset 4), lazily inits root list 0x2186000, appends heap to parent list
+0x020c219c	NNSi_FndFinalizeHeap	high	removes heap from its parent list (FindListContainHeap + RemoveListObject)
+0x020c21b4	NNSi_FndExpHeapGetMBlockRegion	med	region.start=blk-alignPad(bits 8..14 of [blk+2]), region.end=blk+0x10+size
+0x020c21e0	NNSi_FndExpHeapRemoveMBlock	med	unlinks doubly linked block (prev/next at +8/+0xc) from list head/tail
+0x020c2208	NNSi_FndExpHeapInsertMBlock	med	inserts block after given prev in list head/tail
+0x020c2238	NNSi_FndExpHeapInitMBlock	med	fills block header: signature(u16), attrs=0, size=end-start-0x10, prev=next=0
+0x020c2264	NNS_FndCreateExpHeapEx	high	InitHeapHead with 'EXPH'(0x45585048), free block 'FR'(0x4652) covering heap, group id/flags cleared
+0x020c22d4	NNSi_FndExpHeapAllocUsedBlockFromFree	med	splits a free block into leading free / used 'UD'(0x5544) / trailing free blocks, optionally DC fill on alloc mode bit0
+0x020c2440	NNSi_FndExpHeapAllocFromHead	med	best-fit (bit0 of mode) search free list with alignment, then AllocUsedBlockFromFree
+0x020c24f4	NNSi_FndExpHeapAllocFromTail	med	mirror of AllocFromHead scanning free list from tail (called when align<0)
+0x020c25a4	NNSi_FndExpHeapRecycleRegion	med	merges freed region with adjacent free blocks in free list, re-inserts 'FR' block; returns 0 if <0x10 bytes
+0x020c2694	NNS_FndCreateExpHeap	high	aligns start/end to 4, fails if size<0x4c, calls CreateExpHeapEx
+0x020c26cc	NNS_FndAllocFromExpHeapEx	high	align size to 4 (min 1); align>=0 -> AllocFromHead else AllocFromTail(-align)
+0x020c26fc	NNS_FndFreeToExpHeap	high	block=ptr-0x10; GetRegionOfMBlock, RemoveMBlock from used list [heap+0x2c], RecycleRegion into free list [heap+0x24]
+0x020c273c	NNS_FndCreateFrmHeapEx	high	InitHeapHead with 'FRMH'(0x46524d48), head=start,tail=end,state=0
+0x020c2784	NNSi_FndFrmHeapAllocFromHead	med	aligned head bump alloc, fail if > tail, optional zero-fill
+0x020c27e0	NNSi_FndFrmHeapAllocFromTail	med	tail-side bump alloc with negative alignment
+0x020c2838	NNSi_FndFrmHeapFreeHead	med	head=heap start, clears state list
+0x020c284c	NNSi_FndFrmHeapFreeTail	med	walks saved-state list resetting tail to heap end
+0x020c2878	NNS_FndCreateFrmHeap	high	aligns 4, requires >=0x30, calls CreateFrmHeapEx
+0x020c28b0	NNS_FndDestroyFrmHeap	med	tail thunk to NNSi_FndFinalizeHeap (0x20c219c)
+0x020c28bc	NNS_FndAllocFromFrmHeapEx	high	size align 4, align>=0 -> head else tail
+0x020c28f0	NNS_FndFreeToFrmHeap	high	mode&1 free head, mode&2 free tail
+0x020c291c	NNSi_FndUnitHeapPopFree	med	pops first free unit from free list head
+0x020c2934	NNS_FndAllocFromUnitHeap	high	pop unit, optional memset/fill if heap flag bit0 (0x2015ae4)
+0x020c2974	NNS_FndFreeToUnitHeap	high	push unit on free list head
+0x020c2c78	NNS_G2dGetUnpackedAnimBank	high	finds 'KNBA'(ABNK) block and unpacks (fixes offsets), *out=block+8
+0x020c2cb4	NNSi_G2dUnpackNANR_thunk	low	tail thunk to another unpacker (0x20c2c78 sibling)
+0x020c2cc0	NNSi_G2dUnpackANIM	med	relocates ABNK: sequence/frame/pat tables offset->pointer (loops of 16B seq, 8B frame)
+0x020c2e00	NNSi_G2dGetAnimSequenceByIdx	low	idx<count ? base+idx*16 : NULL
+0x020c2e18	NNSi_G2dGetCellBankCellArray	low	returns cell array base + count*(16 or 8) depending on flag bit0 (CEBK extended)
+0x020c2e34	NNSi_G2dUnpackNCER_vram	low	tail thunk (+8) to 0x20c3bxx unpack of vram transfer block
+0x020c2e44	NNS_G2dGetUnpackedCellBank	high	finds 'KBEC'(CEBK) block, unpacks, *out=block+8
+0x020c2e80	NNSi_G2dGetCellByIdx	low	idx<count ? base+idx*(16|8) : NULL depending on flag bit0
+0x020c2ea8	NNSi_G2dUnpackCEBK	med	relocates CEBK: cell array oam pointers, vramTransfer and mapping-mode tables
+0x020c2f44	NNS_G2dGetUnpackedBGCharacterData	med	finds 'RAHC'(CHAR) block, relocates pixel-data pointer [+0x14]+=base
+0x020c2f80	NNSi_G2dUnpackBGChar	med	[r0+0x14] += r0 (pixel data offset->pointer)
+0x020c2f90	NNS_G2dGetUnpackedCharacterData	med	identical body to BG variant: 'RAHC' find + relocate
+0x020c2fcc	NNSi_G2dUnpackChar	med	[r0+0x14] += r0
+0x020c2fdc	NNS_G2dGetUnpackedPaletteData	high	finds 'TTLP'(PLTT) block, relocates [+0xc]
+0x020c3018	NNSi_G2dUnpackPltt	med	[r0+0xc] += r0
+0x020c3028	NNS_G2dGetUnpackedScreenData	high	finds 'NRCS'(SCRN) block, *out=block+8, no unpack
+0x020c3058	NNS_G2dFindBinaryBlock	high	walks NNS binary header blocks (count u16 [+0xe], first at [+0xc]) comparing signature, returns block or NULL
+0x020c30a0	NNSi_G2dUnpackOffsetTable	low	converts array of offsets to pointers (u16 count at [0])
+0x020c30e8	NNSi_G2dAnimCtrlHandleBoundary	low	AnimController: handles loop/ping-pong/reverse at sequence end, fires callback [+0x28]
+0x020c31f8	NNS_G2dSetAnimCtrlCurrentElement	low	sets current/active frame ptr from index in sequence table
+0x020c3230	NNSi_G2dAnimCtrlGetCurrentFrameData	low	*[r0+4] deref
+0x020c323c	NNS_G2dTickAnimCtrl	med	fixed-point (12bit) tick of AnimController: time+=speed*dt, steps frames, callbacks; NNSG2dAnimController layout
+0x020c33d0	NNS_G2d_unknown_020c33d0	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c33ec	NNS_G2d_unknown_020c33ec	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c342c	NNS_G2d_unknown_020c342c	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c3444	NNS_G2dResetAnimCtrlState	med	reset to first (or last if reversed) frame, time=0, then tick 0 via 0x20c323c
+0x020c349c	NNS_G2dBindAnimCtrl_seq	low	stores sequence ptr [+0x1c] then resets state (tail 0x20c3444)
+0x020c34ac	GXS_LoadOBJ_thunk1	low	r1 += 0x7000400: OAM engine B affine area then tail
+0x020c34c0	GXS_LoadOAM_thunk	low	r1 += 0x7000000 (OAM engine B) then tail
+0x020c34d0	NNS_G2dInitOamManagerModule	high	fills three 0x400B OAM buffers with 0xC0 and three 0x100 word affine buffers etc with 0xFFFF via MI_CpuFill16 (0x2015ab0), state 0x2186010.. (0x540/instance)
+0x020c35a4	NNSi_G2dOamManagerReserveRanges	med	checks OAM/affine index ranges free (0xFFFF) then claims them in per-manager buffers (stride 0x540)
+0x020c36fc	NNS_G2dEntryOamManagerOam	high	copies N 8-byte OAM entries into manager buffer at current position, ++count, checks capacity
+0x020c37c8	NNS_G2dApplyOamManagerToHW	high	DC_FlushRange of OAM buf then GX_LoadOAM/GXS_LoadOAM (table 0x2127194) for main/sub; also affine 0x20B chunks
+0x020c39c4	NNS_G2dResetOamManagerBuffer	med	fills unused OAM attr0 with 0xC0 (hidden) via DC/MI fill, resets counters
+0x020c3b04	NNS_G2dGetOamManagerOamCapacity	low	computes free slot count from range (u16 fields +4/+6/+8)
+0x020c3b44	NNSi_G2dInitPlttRefs	low	fills 3 dwords with -1
+0x020c3b60	NNSi_G2dSetPlttRef	low	arr[idx]=val
+0x020c3b68	NNSi_G2dInitPlttRefs2	low	fills 3 dwords at +8 with -1
+0x020c3b88	NNSi_G2dSetPlttRef2	low	arr[8+idx*4]=val
+0x020c3b94	NNS_G2dLoadImageCore	low	sets DISPCNT obj mapping bits (0x4000000/0x4001000), DC_FlushRange, then GX(S)_LoadOBJ/BeginLoad/EndLoad by engine
+0x020c3dac	NNS_G2dLoadPaletteCore	low	DC_FlushRange + GX(S)_LoadOBJPltt/BGPltt via 0x20136cc.. by proxy type
+0x020c3ea4	NNSi_G2dRndSetPosOffsetFlag	low	if type==1 store pos, flags|=8
+0x020c3ec4	NNSi_G2dRndSetRotFlag	low	if type==1 store rot, flags|=4
+0x020c3ee0	NNSi_G2dRndSetScaleFlag	low	if type==1 store scale x/y, flags|=2
+0x020c3efc	NNSi_G2dRndSetType	low	store type then tail into 0x20c349c?
+0x020c3f0c	NNSi_G2dRndInitTransform	low	MI_CpuFill16 zero 0x18 bytes at +4, then +4/+8 = 0x1000 (1.0 fx)
+0x020c3f34	NNSi_G2dCellAnimApplyCurrentFrame	low	fetches current frame data, sets per-frame transform (rot/scale/trans) and oam anim callback
+0x020c4010	NNS_G2dInitCellAnimation	low	stores bank/sequence ptr, init transform, ResetAnimCtrl, ApplyCurrentFrame
+0x020c404c	NNS_G2dSetCellAnimationSequence	low	bind sequence then apply frame
+0x020c4064	NNS_G2dTickCellAnimation	low	if AnimCtrl tick returns changed, apply frame
+0x020c4084	NNS_G2dSetCellAnimationCurrentFrame	low	SetAnimCtrlCurrentElement then apply frame
+0x020c40a4	NNSi_G2dMakeCellToOams	med	copies cell OAM attrs (6B each) to 8B OAM entries with flip/affine/mosaic transform via tables 0x20df03c/0x20df054
+0x020c4408	NNSi_G2dGetVramTransferTask	low	0x2186fd0[8] + idx*0x30
+0x020c4420	NNSi_G2dSetVramTransferTask	low	sets [task+0x24]=-1, [+0x28],[+0x2c]
+0x020c4444	NNSi_G2dLoadCharacterByEngine	low	DC_FlushRange, selects GX/GXS BeginLoadBG/OBJ fn triple (0x2014034/0x20140c0/0x2014154 main; 0x20142dc.. sub) and copies char data in rows/chunks
+0x020c4574	NNS_G2d_unknown_020c4574	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c46a0	NNSi_G2dGetBGIndexOffset	low	adds 2 to bg idx if BGCNT (table 0x20df07c) has 256-color bit 0x2000
+0x020c46cc	NNSi_G2dLoadCharDispatch	low	chooses 1D/2D mapping loader
+0x020c4704	NNSi_G2dLoadCharacterDispatch	low	reads DISPCNT (0x4000000/0x4001000) bit30 (1D-mapping) and forwards
+0x020c4774	NNS_G2d_unknown_020c4774	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c4850	NNS_G2d_unknown_020c4850	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c491c	NNS_G2d_unknown_020c491c	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c4b44	NNSi_G2dCopyCharRows8	low	row copy loop using MI_CpuCopy8 (0x2015d0c): src stride from header width>>3
+0x020c4bac	NNSi_G2dCopyCharRows16	low	row copy loop using 16-bit copy (0x2015ac8)
+0x020c4c18	NNS_G2d_unknown_020c4c18	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c4c74	NNS_G2d_unknown_020c4c74	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c4dc8	NNSi_G2dFontGetGlyphIndexFromCMAP	high	switch on CMAP type 0 direct,1 table,2 scan(binary search over {code,idx} pairs): matches NNS_G2d NFTR PAMC lookup
+0x020c4e90	NNS_G2dFontInitAuto	med	unpack NFTR (0x20c6c30) then set getChar fn = table[0x20df104][encoding byte]
+0x020c4ec0	NNS_G2dFontInitUTF16	low	unpack NFTR then fixed getChar fn (0x20c6f2c UTF16)
+0x020c4ee4	NNS_G2dFontGetGlyphIndex	high	walks CMAP list ([font+0x10]) with range check then 0x20c4dc8, returns [font+2] default (0xffff) if none
+0x020c4f2c	NNS_G2dFontGetCharWidthsFromIndex	high	walks CWDH list ([font+0xc], 3 bytes per entry) else default widths at font+4
+0x020c4f74	NNS_G2dFontGetTextWidthEx	med	sum of per-char advance+hspace over string via getChar fn ptr; stops at '\n'(0xa), writes next-line ptr
+0x020c5020	NNS_G2dFontGetTextHeight	med	counts '\n' lines: (lines*(lineHeight+vspace))-vspace
+0x020c5094	NNS_G2d_unknown_020c5094	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c50ec	NNS_G2d_unknown_020c50ec	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c5180	NNSi_G2dCharCanvasCalcTileOffset	low	z-order/tiled offset of (x,y) using per-size shift table 0x20df144
+0x020c5268	NNSi_G2dGetGlyphDrawFunc	low	returns fn ptr from table 0x20df164[height][width] (4 bytes each)
+0x020c5284	NNSi_G2dCharCanvasClearRect	low	fills tile-row rect with pattern (4bpp/8bpp masks, shifts)
+0x020c53b4	NNSi_G2dCharCanvasBlit	low	large per-bpp blit with glyph bit masks; callers 0x20c6ecc bit reader
+0x020c55e8	NNS_G2d_unknown_020c55e8	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c577c	NNS_G2d_unknown_020c577c	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c5984	NNS_G2d_unknown_020c5984	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c59d4	NNS_G2d_unknown_020c59d4	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c5a54	NNS_G2d_unknown_020c5a54	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c5bec	NNS_G2d_unknown_020c5bec	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c5dd8	NNSi_G2dCharCanvasInit	med	stores 5 fields (vram ptr,w,h,format,funcs) into canvas struct
+0x020c5e00	NNS_G2dCharCanvasDrawChar	med	glyph index+width lookup, alignment by font flags, calls canvas->funcs[0](canvas,font,x,y,color,&glyph)
+0x020c5f1c	NNS_G2dCharCanvasInitForBG	low	InitCharCanvas with BG glyph func table 0x20df12c
+0x020c5f48	NNS_G2dCharCanvasInitForOBJ1D	low	computes log2 size indices, table 0x20df144, glyph fn 0x20df138
+0x020c5fcc	NNS_G2dCharCanvasInitForOBJ2DRect	low	tile size 0x20/0x10 by bpp, fn table 0x20df120
+0x020c6008	NNS_G2d_unknown_020c6008	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c60b8	NNS_G2d_unknown_020c60b8	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c6198	NNS_G2d_unknown_020c6198	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c61f4	NNS_G2d_unknown_020c61f4	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c6250	NNS_G2d_unknown_020c6250	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c6550	NNS_G2d_unknown_020c6550	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c6828	NNS_G2d_unknown_020c6828	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c68dc	NNS_G2d_unknown_020c68dc	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c6a2c	NNS_G2d_unknown_020c6a2c	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c6b50	NNS_G2d_unknown_020c6b50	low	in NitroSystem G2D block: magic-number unpackers, OAM manager, AnimCtrl, CharCanvas, Font
+0x020c6c30	NNS_G2dGetUnpackedFont	high	validates 'NFTR'(0x4e465452) version>=0x100/0x101/0x102 (assert-macro style), unpacks CWDH/PAMC/PLGC, finds 'FNIF'(FINF), *out=block+8
+0x020c6df4	NNSi_G2dUnpackNFTR	med	relocates FINF/CWDH/PAMC/PLGC pointers (magic FNIF,HDWC,PAMC,PLGC)
+0x020c6ecc	NNSi_G2dGetBits	low	recursive bit-stream reader: consumes r1 bits from byte stream with carry state
+0x020c6f2c	NNSi_G2dFontGetCharUTF16	med	reads u16 from *cursor, advances 2
+0x020c6f40	NNSi_G2dFontGetCharUTF8	med	decodes 1-3 byte UTF-8 sequence to UTF-16 unit
+0x020c6fb0	NNSi_G2dFontGetCharShiftJIS	med	lead bytes 0x81-0x9f/0xe0+ two-byte, else single
+0x020c7004	NNSi_G2dFontGetCharCP1252	med	reads single byte, advances 1
+0x020c7018	NNS_G2dGetBGScreenSizeFromCNT	low	reads BGxCNT (table 0x20df1a4) size bits + DISPCNT BG mode -> width/height (16*2^n or 0x20/0x40)
+0x020c8314	ntmv_RefCountIncIrqSafe	low	IME saved/cleared, ++[r0+8], IME restored; game refcount (3 callers), pattern of mwcc-inlined OS_DisableInterrupts
+0x020c8340	ntmv_RefCountDecIrqSafe	low	IME saved/cleared, --[r0+8], IME restored; game refcount

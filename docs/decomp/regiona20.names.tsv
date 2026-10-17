@@ -1,0 +1,13 @@
+0x02022110	Scan_GlyphLane	Four-way glyph-run scanner: reads the packed Desc word, walks the canvas glyph table back/forward to the run's marker glyph (classes 0x140..0x145 in the 0x02083E68 map), then claims the run in the 8-slot pool at 0x02134E70 and spawns a type-6 cell object.
+0x020227b4	Scan_ShiftJisLane	Twin of 0x02022110 for the two-byte font pages: normalises a Shift-JIS lead/trail pair (classes 0x27/0x28/0x29 -> markers 0xEA/0xEE/0xF7) over the same 4-way lane switch, then joins the same pool with records 5..8.
+0x02022dfc	Pool_Reset	Zeroes the two used-counters of the cluster: 0x021348E4 (the 16-entry deferred request ring) and 0x021348F0 (the 8-entry glyph pool).
+0x02022e1c	Update_Cell	Per-character dispatcher. Glyph_Class names the kind of glyph under the cursor; the return value is how many 8.8 units the cursor advanced (0 = nothing drawn, 1 = one cell emitted, 2 = the engine rebuilt the layout and the caller must re-run its own pass).
+0x020233f0	Request_Cell	Queues a cell into the 16-entry ring at 0x02134BB0. Classes 0x27/0x28/0x29 (tag 0x02000000) are re-issued every frame; class 0x3D (tag 0x01000000) is one-shot. Returns 1 for the one-shot form.
+0x0202357c	Lane_Dispatch	A class of 0x131..0x135 selects which of the four column offsets the cell sits in; only the matching offset is emitted.
+0x02023608	Lane_Emit	Materialise one cell object for a glyph column, unless the slot is already held by one of the four lanes (0x0213493C) or the canvas says the glyph is already present.
+0x0202375c	Lane_Finish	Closes a run: allocates the cell carrying the closing glyph, offsets it by the 0x020CD6E4 pair, and zeroes the entry in the canvas table.
+0x0202382c	Layout_Expand	Blows a 4-entry index list up into the 0x8000-byte layout table - 64 blocks x 16 slots, each indexed 8-byte record copied both at the block head and 0x100 bytes further on.
+0x02023940	Layout_EmitFrames	Walks the frame-layout tables (0x020CD744 for the 0x8000 page, 0x020CD798 for 0x4000) one glyph slot at a time and spawns a cell for every frame marker the slot holds.
+0x02023b50	Ring_Update	Decrement every pending entry's timer in the threaded ring at 0x02134A68; an entry that hits zero uploads its chain, re-arms itself from the next glyph, and advances the back-link.
+0x02023c1c	Chain_Glyph	Resolves the next frame delay for a chain entry: either the fixed 0x20 tick, or a per-lane value looked up in the sub-table selected by the low byte of the entry.
+0x02023c60	Chain_Upload	Uploads one deferred 8-byte chain record: either a 32-byte block copy from 0x06080000 or a call into 0x02029C60, then follows the chain while bit 31 is set.

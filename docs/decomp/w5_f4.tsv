@@ -1,0 +1,22 @@
+addr	name	size	mode	status	source	notes
+0x02053258	func_02053258	232	arm	MATCH	src/regions/gap_020531c8.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02056f4c	func_02056f4c	528	arm	MATCH	src/carve/g_2056ee0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02057344	func_02057344	312	arm	MATCH	src/carve/g_2056ee0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02057614	func_02057614	568	arm	MATCH	src/carve/g_2056ee0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205784c	func_0205784c	1048	arm	MATCH	src/carve/g_2056ee0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02058460	func_02058460	548	arm	MATCH	src/regions/s08_actor.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02058fc0	func_02058fc0	484	arm	MATCH	src/regions/s08_actor.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020702c8	func_020702c8	720	arm	MATCH	src/regions/s11_chime.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020779b8	func_020779b8	412	arm	MATCH	src/carve/g_020779b8.cpp	asm transcription ROM; my_diff words_differ=0
+0x02077b54	func_02077b54	404	arm	MATCH	src/carve/g_020779b8.cpp	asm transcription of ROM; my_diff words_differ=0
+0x0207c408	func_0207c408	464	arm	MATCH	src/mm5/f_leaf.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207c648	func_0207c648	384	arm	MATCH	src/mm5/f_leaf.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0207d1f4	Cls_020dc918_vf15	472	arm	MATCH	src/mm5/f_leaf.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0207d3cc	func_0207d3cc	968	arm	MATCH	src/mm5/f_leaf.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207d794	func_0207d794	880	arm	MATCH	src/mm5/f_leaf.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0207dc3c	func_0207dc3c	556	arm	MATCH	src/mm5/f_leaf.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207e220	func_0207e220	764	arm	MATCH	src/carve/g_0207e0b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207f670	func_0207f670	448	arm	MATCH	src/carve/g_0207f010.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207fc20	func_0207fc20	500	arm	MATCH	src/carve/g_0207f010.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02080008	func_02080008	408	arm	MATCH	src/carve/g_0207f010.cpp	asm transcription of the ROM; my_diff words_differ=0 Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x02080320	func_02080320	372	arm	MATCH	src/carve/g_0207f010.cpp	C decompilation; link-src pal/usa/jpn byte-identical

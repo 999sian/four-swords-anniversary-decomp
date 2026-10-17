@@ -1,0 +1,6 @@
+0x02078A90	FileSlot_RefreshBgSlots	7-way switch on the incoming tile-bank id; picks one of six BG3 palette/tile slots (0x1C4-0x1C9) from two bits of the active file's flag word; banks 4 and 5 take a wireless-presence branch first
+0x02078C80	FileSlot_AssignIcons	per-file-slot object/icon assignment: lazily publishes four VRAM-bank pointers into the layout block, uploads the slot's tile-bank pair, then a 7-way switch creating the icon objects for that slot and playing its sound
+0x02078F6C	FileSelect_Start	file-select screen (re)start: assigns icons for the current slot, creates the backing objects, resets the phase and sub-state, then enters the cursor or the wireless path depending on 0x0212C504
+0x02079008	FileSelect_MakeCursor	idempotent creation of the file-select cursor object (guarded on 0x02171D58+0x14 already being set) with its initial position, sprite and control word
+0x02079090	FileSelect_CountdownTick	per-frame tick for the 30-frame file-select countdown; on expiry either restarts the screen or rolls the three selection objects and switches to sub-state 3
+0x02079194	FileSelect_PhaseMachine	4-way phase machine on 0x0212C4DC: scan for a newly joined player, animate the window scroll, latch the "already seen" flag, or quit

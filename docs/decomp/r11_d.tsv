@@ -1,0 +1,3 @@
+0x02043760	Spawn_pick	340	arm	MATCH	src/regions/gap_0204370c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020438b4	Spawn_try	320	arm	MATCH	src/regions/gap_0204370c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020439f4	Spawn_shape	352	arm	MATCH	src/regions/gap_0204370c.cpp	C decompilation; link-src pal/usa/jpn byte-identical

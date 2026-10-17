@@ -1,0 +1,2 @@
+    .text       start:0x021870c0 end:0x0218b840 kind:code align:4
+    .bss        start:0x0218b840 end:0x021bfc60 kind:bss  align:4

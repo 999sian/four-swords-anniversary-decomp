@@ -1,0 +1,44 @@
+0x0202604c	Msg_AddHp	96	arm	MATCH	src/regions/regiona23.cpp	MATCH (W7 2026-10-02): compound `g_0212c82c[i] += (u8)n` on the global array (no u8*/sum locals) restores the ROM store-after-compare schedule; strict=3 masked=0 managed=3; was NEAR: register tie, cast folded in place so the store landed before the compare.
+0x020260c8	Msg_ShakeHp	492	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020262b4	Msg_Attach	84	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags)
+0x02026308	Msg_Detach	148	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags); closes the prior cached-index/narrowing NEAR by re-reading actor f0A after helper calls and using HP byte +0x5D (the former note's +0x6E offset was incorrect).
+0x0202639c	Msg_PlayerStep	216	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02026474	Msg_PlayerRelease	128	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020264f4	Msg_Init	308	arm	MATCH	src/regions/regiona23.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02026628	Msg_Refresh	208	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02026720	Msg_StartBank	84	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags); closes the prior register tie by using direct global fields for the bit shift and copy bases, reproducing ROM's r1 shift and reuse for slot^1 (previous source used r0/ip).
+0x02026788	Msg_FlushBank	80	arm	MATCH	src/regions/regiona23.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02026824	Msg_TilesReset	44	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags)
+0x02026850	Msg_SetMode	60	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags)
+0x0202688c	Msg_DrawBox	424	arm	MATCH	src/regions/regiona23.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02026a34	Msg_WindowStep	356	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02026b98	Msg_Update	276	arm	MATCH	src/regions/regiona23.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02026cac	Msg_PlayCursor	72	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags)
+0x02026cf4	Msg_HasActive	120	arm	MATCH	src/regions/regiona23.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02026dd4	Msg_SyncPalette	120	arm	MATCH	src/regions/regiona23.cpp	4 bytes short. ROM re-reads palette-bank byte and reloads offset tables after GetGlobalContext; build hoisted them before the call. MATCH: explicit bank extraction, post-call table reads, pools resolve to data_020f2530/data_020f2524.
+0x02026e4c	Msg_UpdateLive	736	arm	MATCH	src/regions/regiona23.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x0202712c	Msg_TweenHp	200	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020271f4	Msg_SetIndex	180	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020272d8	Msg_Swap	136	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02027360	Msg_DrawColumn	96	arm	MATCH	src/regions/regiona23.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020273c0	Msg_DrawNumber	272	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020274d0	Msg_DrawGauge	396	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202765c	Msg_DrawBars	284	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202777c	Msg_BlitIcon	132	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02027800	Msg_DrawFrame	148	arm	MATCH	src/regions/regiona23.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02027894	Msg_DrawDigits	156	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02027930	Msg_DrawBarIcons	160	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020279d0	Msg_SetTile	64	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/verify_matches.py (dsi/1.2p1). Was a NEAR register-tie; flipped to exact by the TU-context effect (docs/CODegen.md 4) when Msg_DrawBox's loop counters were made u16 and Msg_Refresh was rewritten - unrelated edits in the same unit shifted register allocation here.
+0x02027a10	Msg_SetPalA	84	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags)
+0x02027a64	Msg_SetPalB	84	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags)
+0x02027ab8	Msg_DrawIconA	140	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02027b44	Msg_DrawIconB	140	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02027bd0	Msg_Collect	372	arm	MATCH	src/regions/regiona23.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02027d44	Msg_PushIndex	128	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags)
+0x02027dc4	Msg_ClearCounters	88	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/verify_matches.py (dsi/1.2p1). Was a NEAR register-tie; flipped to exact by the TU-context effect (docs/CODegen.md 4) when Msg_DrawBox's loop counters were made u16 and Msg_Refresh was rewritten - unrelated edits in the same unit shifted register allocation here.
+0x02027e1c	Msg_Lookup	128	arm	MATCH	src/regions/regiona23.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02027e9c	Msg_PushRow	40	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags)
+0x02027ec4	Msg_Select	292	arm	MATCH	src/regions/regiona23.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x02027fe8	Msg_AgeAll	60	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/verify_matches.py (dsi/1.2p1). Was a NEAR register-tie; flipped to exact by the TU-context effect (docs/CODegen.md 4) when Msg_DrawBox's loop counters were made u16 and Msg_Refresh was rewritten - unrelated edits in the same unit shifted register allocation here.
+0x02028024	Msg_ResetAll	68	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags)
+0x02028078	Msg_ClearBank	36	arm	MATCH	src/regions/regiona23.cpp	byte-exact per tools/verify_matches.py (dsi/1.2p1). Was a NEAR register-tie; flipped to exact by the TU-context effect (docs/CODegen.md 4) when Msg_DrawBox's loop counters were made u16 and Msg_Refresh was rewritten - unrelated edits in the same unit shifted register allocation here.

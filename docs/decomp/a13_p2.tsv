@@ -1,0 +1,13 @@
+0x0203432c	F_0203432c	476	arm	MATCH	src/carve/g_0203432c.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02034508	F_02034508	324	arm	MATCH	src/carve/g_0203432c.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x0203464c	F_0203464c	228	arm	MATCH	src/carve/g_0203432c.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x020347dc	F_020347dc	156	arm	MATCH	src/carve/g_0203432c.cpp	exact size, no relocations in the function, so this is plain byte equality. The two calls to F_02093b5c() must both be present (the second inside the `if`), and g_021348c0 is a u32[2] so the pair of stores fuses into the ROM's `stm r4,{r0,r1}`.
+0x02034878	F_02034878	492	arm	MATCH	src/carve/g_0203432c.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02034a64	F_02034a64	224	arm	MATCH	src/carve/g_0203432c.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02034b44	F_02034b44	112	arm	MATCH	src/carve/g_0203432c.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02034c2c	F_02034c2c	76	arm	MATCH	src/carve/g_0203432c.cpp	exact size, no relocations, plain byte equality. Straight transcription.
+0x02034cf4	F_02034cf4	112	arm	MATCH	src/carve/g_0203432c.cpp	exact size, no relocations, plain byte equality. The shared `tst r0,#0x80 / popeq` exit needs the flag test written against self->f28.s.flag29 itself, not a bound local.
+0x02034d64	F_02034d64	80	arm	MATCH	src/carve/g_0203432c.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02034db4	F_02034db4	236	arm	MATCH	src/carve/g_0203432c.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02034ea0	F_02034ea0	212	arm	MATCH	src/carve/g_0203432c.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x02034fd8	F_02034fd8	72	arm	MATCH	src/carve/g_0203432c.cpp	exact size, no relocations, plain byte equality. Straight transcription.

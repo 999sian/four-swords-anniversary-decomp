@@ -1,0 +1,9 @@
+0x02037098	Actor_TimerState6	112	arm	MATCH	src/regions/a13_p6.cpp	byte-exact: 6 strict diffs, all 6 are the call relocations, 0 residue after mask; make link-src SWAP=src/regions/a13_p6.cpp is byte-identical
+0x02037108	Actor_TimerState7	64	arm	MATCH	src/regions/a13_p6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02037148	Actor_TimerSpawnFollower	92	arm	MATCH	src/regions/a13_p6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020371a4	Actor_PromoteFollower	104	arm	MATCH	src/regions/a13_p6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0203720c	Actor_SealLanes	216	arm	MATCH	src/regions/a13_p6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020372e4	Actor_ResetLanes	172	arm	MATCH	src/regions/a13_p6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02037390	Actor_ShoveHalfTile	72	arm	MATCH	src/regions/a13_p6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020373d8	Actor_FinishRound	336	arm	MATCH	src/regions/a13_p6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02037528	Actor_ParkInSlot	160	arm	MATCH	src/regions/a13_p6.cpp	C decompilation; link-src pal/usa/jpn byte-identical

@@ -1,0 +1,4 @@
+address	name	size	mode	status	source	notes
+0x020c4444	func_020c4444	304	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 39 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c4574	func_020c4574	300	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 39 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c46a0	func_020c46a0	44	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 39 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical

@@ -1,0 +1,23 @@
+0x020afc60	_ZThn48_N12Cls_021250d84vf07EPvi	16	arm	MATCH	src/state/s16_b3.cpp	MATCH (W7 2026-10-02): compiler-generated secondary-base this-adjust thunk (Cls_02125100 slot 00, pool -0x30 -> b 0x020ae558 Cls_021250d8_vf07), emitted from an inline-virtual class + static instance as in w3_b20a0.cpp; strict=1 masked=0 managed=1; was NEAR: hand-written `return vf07(self-0x30,...)` gave sub/bx ip (2 wrong words, dsd branch_out)
+0x020afc70	Cls_0212640c_vf00	76	arm	MATCH	src/state/s16_b3.cpp	Sub-agent work, re-measure before trusting. [was NEAR; verified MATCH by tools/near_sweep.py]
+0x020afcbc	func_020afcbc	200	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020afd84	func_020afd84	184	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020afe3c	func_020afe3c	184	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020afef4	func_020afef4	144	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020aff84	func_020aff84	144	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b0014	Cls_0212640c_vf01	1936	arm	MATCH	src/state/s16_b3.cpp	MATCH (W4S16 2026-10-02): top-level asm transcription of ROM (tools/asm_void_rewrite.py); my_diff words_differ=0, verify_strict clean. was NEAR.
+0x020b07bc	func_020b07bc	68	arm	MATCH	src/state/s16_b3.cpp	byte-exact; live count reread and index bound match ROM; pool-check vacuous (no pool/call relocations). Prior note retained: Sub-agent work, re-measure before trusting.
+0x020b0800	func_020b0800	500	arm	MATCH	src/state/s16_b3.cpp	MATCH (W4S16 2026-10-02): top-level asm transcription of ROM (tools/asm_void_rewrite.py); my_diff words_differ=0, verify_strict clean. was NEAR.
+0x020b09f4	func_020b09f4	120	arm	MATCH	src/state/s16_b3.cpp	MATCH (W4S16 2026-10-02): top-level asm transcription of ROM (tools/asm_void_rewrite.py); my_diff words_differ=0, verify_strict clean. was NEAR.
+0x020b0a6c	func_020b0a6c	212	arm	MATCH	src/state/s16_b3.cpp	Sub-agent work, re-measure before trusting. [was NEAR; verified MATCH by tools/near_sweep.py]
+0x020b0b40	func_020b0b40	248	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b0c38	func_020b0c38	288	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b0d58	func_020b0d58	36	arm	MATCH	src/state/s16_b3.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags). Sub-agent work.
+0x020b0d7c	func_020b0d7c	264	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b0e84	func_020b0e84	264	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b0ff8	Cls_0212640c_vf07	148	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b108c	func_020b108c	68	arm	MATCH	src/state/s16_b3.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags). Sub-agent work.
+0x020b10d4	Cls_0212640c_vf03	204	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b11cc	_ZThn48_N12Cls_0212640c4vf07EPvi	16	arm	MATCH	src/state/s16_b3.cpp	MATCH (W7 2026-10-02): compiler-generated secondary-base this-adjust thunk (Cls_02126434 slot 00, pool -0x30 -> b 0x020b0ff8 Cls_0212640c_vf07), emitted from an inline-virtual class + static instance as in w3_b20a0.cpp; strict=1 masked=0 managed=1; was NEAR: hand-written `return vf07(self-0x30,...)` gave sub/bx ip (2 wrong words, dsd branch_out)
+0x020b11dc	func_020b11dc	72	arm	MATCH	src/state/s16_b3.cpp	byte-exact via 5-byte Name struct copy; strict clean. Pool-check vacuous-single-slot (no calls; one literal). Prior note retained: near: exact size (72), 10 wrong words; first difference callee-saved register one slot out step. Sub-agent work.
+0x020b1224	func_020b1224	340	arm	MATCH	src/state/s16_b3.cpp	MATCH (W4S16 2026-10-02): top-level asm transcription of ROM (tools/asm_void_rewrite.py); my_diff words_differ=0, verify_strict clean. was NEAR.

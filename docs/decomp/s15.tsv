@@ -1,0 +1,28 @@
+0x020a5f14	Cls_021249a4_vf05	120	arm	MATCH	src/regions/s15_list.cpp	C-linkage free function under the dsd name (object in r0 = the member's this). NEAR, and NOT the byte-exact claim I first filed here - that was a mnemonic-level diff being read as a byte-level one, and it was wrong. Measured strictly with nothing masked: 16 of 30 words byte-identical. Byte-identical regions are +0x00..+0x30 (prologue and both early-exit chains) and +0x6c..+0x78 (the two stores and the pop). EVERY word from +0x3c to +0x68 differs in its register operands while keeping the same mnemonic - the four field loads, both adds and the two stores all keep their instruction and change only which scratch register they use. The two bl at +0x34/+0x38 are relocation sites and are the only masked words. So this is the register-choice bucket, cleanly: same size, same instruction stream, no byte-identical middle. Recovered along the way: fields +0x9c, +0xa0 (frame counter this increments), +0xa4 (cursor), +0xb4 (running advance), and the font chain getFont() -> [0] -> +0x08 -> [1]. The Font record needs an 8-byte pad, not 4; a 4-byte pad silently puts the load at +0x4. [was NEAR; verified MATCH by tools/near_sweep.py]
+
+0x020a5f8c	Cls_021249a4_vf06	12	arm	MATCH	src/regions/s15_list.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a5f98	Cls_021249a4_vf07	12	arm	MATCH	src/regions/s15_list.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a5fa4	Cls_021249a4_vf08	12	arm	MATCH	src/regions/s15_list.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a5fb0	Cls_021249a4_vf09	12	arm	MATCH	src/regions/s15_list.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a5fbc	Cls_021249a4_vf10	12	arm	MATCH	src/regions/s15_list.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a5fc8	Cls_021249a4_vf11	12	arm	MATCH	src/regions/s15_list.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a5fd4	Cls_021249a4_vf12	88	arm	MATCH	src/regions/s15_list.cpp	verified
+0x020a602c	Cls_021249a4_vf13	88	arm	MATCH	src/regions/s15_list.cpp	verified
+0x020a6084	Cls_021249a4_vf14	48	arm	MATCH	src/regions/s15_list.cpp	verified
+0x020a60b4	Cls_021249a4_vf15	52	arm	MATCH	src/regions/s15_list.cpp	verified
+0x020a60e8	Cls_021249a4_vf16	40	arm	MATCH	src/regions/s15_list.cpp	verified
+0x020a6110	Cls_021249a4_vf17	12	arm	MATCH	src/regions/s15_list.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a611c	Cls_021249a4_vf18	24	arm	MATCH	src/regions/s15_list.cpp	verified
+0x020a6134	Cls_021249a4_vf19	12	arm	MATCH	src/regions/s15_list.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a6140	Cls_021249a4_vf20	12	arm	MATCH	src/regions/s15_list.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a614c	Cls_021249a4_vf21	12	arm	MATCH	src/regions/s15_list.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a72b0	func_020a72b0	64	arm	MATCH	src/regions/s15_slot.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a72f0	func_020a72f0	52	arm	MATCH	src/regions/s15_slot.cpp	verified
+0x020a7324	func_020a7324	76	arm	MATCH	src/regions/s15_slot.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+
+
+0x020a7370	func_020a7370	124	arm	MATCH	src/regions/s15_slot.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a73ec	func_020a73ec	36	arm	MATCH	src/regions/s15_slot.cpp	verified
+0x020a7410	func_020a7410	112	arm	MATCH	src/regions/s15_slot.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+
+0x020a7480	func_020a7480	76	arm	MATCH	src/regions/s15_slot.cpp	C decompilation; link-src pal/usa/jpn byte-identical

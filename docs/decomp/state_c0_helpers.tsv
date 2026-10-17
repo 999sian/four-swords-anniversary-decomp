@@ -1,0 +1,21 @@
+0x0209ca38	Gfx_LoadTileSet	120	arm	MATCH	src/state/c0_helpers.cpp	load tile set (kind 4, size arg2) at (x,y) into object slot arg3 via 0x0209B078, then map runs at x-2 and x+6-n (mode 5, opcode 0x7E)
+0x0209cab0	Gfx_LoadTileSetB	64	arm	MATCH	src/state/c0_helpers.cpp	load tile set (kind 1) via 0x0209B1E0 with size / 3 / 0
+0x0209caf0	MapRange6E	80	arm	MATCH	src/state/c0_helpers.cpp	if (flag == 0) 0x0209B570(dst,chr,len); else 0x0209B3D8(dst,chr,len,1,0x6E)
+0x0209cb40	MapRange70	80	arm	MATCH	src/state/c0_helpers.cpp	same, mode 1 / opcode 0x70
+0x0209cb90	MapRange72	80	arm	MATCH	src/state/c0_helpers.cpp	same, mode 3 / opcode 0x72
+0x0209cbe0	MapRange74	80	arm	MATCH	src/state/c0_helpers.cpp	same, mode 3 / opcode 0x74
+0x0209cc30	MapRange76	80	arm	MATCH	src/state/c0_helpers.cpp	same, mode 4 / opcode 0x76
+0x0209cc80	MapMode7B	152	arm	MATCH	src/state/c0_helpers.cpp	switch (mode) 1/2/3 -> 0x0209B680(dst,chr,len,4|3|5,0x7B); mode 0 does nothing
+0x0209cd18	MapMode7C	152	arm	MATCH	src/state/c0_helpers.cpp	same, widths 4/3/7, opcode 0x7C
+0x0209cdb0	MapMode7D	152	arm	MATCH	src/state/c0_helpers.cpp	same, widths 4/3/6, opcode 0x7D
+0x0209ce48	Dl_MakeCmd	52	arm	MATCH	src/state/c0_helpers.cpp	build 6-byte command: p[0] = extra | (flags & 0xff) | ((value << 23) >> 7), ((u16*)p)[2] = (attr | 0x400) | (size << 12); return 1. The u32*/u16* casts of the same `out` pointer (not out and out+4) are what puts the OR accumulator in r1 and the pointer in r2 as the ROM has
+0x0209ce7c	Dl_MakeCmdEx	60	arm	MATCH	src/state/c0_helpers.cpp	same builder with a 7th argument ORed into p[0]; same u32*/u16* cast form
+0x0209ceb8	Dl_MakeCmd80	44	arm	MATCH	src/state/c0_helpers.cpp	wrapper: Dl_MakeCmd(value, flags, 320, size, 0x80004000, out)
+0x0209cee4	func_0209cee4	132	arm	MATCH	src/state/c0_helpers.cpp	NNSi_G2dMakeCellToOams(dst,4,src->cell (src+0x30),0,&{a0,a1},0,0) - 7 args; pair is a local at sp+0xc; NNS_G2dTickCellAnimation(src,cb); set attr2 priority 1 in each emitted OAM. Uses a true 7-argument call and int i,n order.
+0x0209cf68	Panel_Reset	16	arm	MATCH	src/state/c0_helpers.cpp	one-argument thunk: func_020A2DF4(a, 0) tail-called as `ldr ip; mov r1,#0; bx ip`
+0x0209cf78	Panel_Set	16	arm	MATCH	src/state/c0_helpers.cpp	g_0217D1B4[i] = v
+0x0209cf88	Panel_Get	16	arm	MATCH	src/state/c0_helpers.cpp	return (s8)g_0217D1B4[i]
+0x0209cf98	Panel_Build	400	arm	MATCH	src/state/c0_helpers.cpp	builds a whole panel from a packed layout word ((cfg->flags >> 4) selects the five single-bit runs for MapRange6E/70/72/74/76 and the three 2-bit modes for MapMode7B/7C/7D): Gfx_LoadTileSet(21,base+6,cfg->f0c,slot); Gfx_MapB(slot,19,base+4,3,0x78); Gfx_FillB(slot,21,base+5,1,0x55); Gfx_LoadTileSetB(22,base+5,cfg->f8,slot); then the eight run mappers; finally Panel_Commit(a1,2,base+4,28,4,extra) (5th arg is u16, read with ldrh)
+0x0209d128	func_0209d128	1384	arm	MATCH	src/state/c0_helpers.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0209d690	Obj_Free	132	arm	MATCH	src/state/c0_helpers.cpp	free the 4 buffers of object slot i (base 0x0217A2B8 + i*0x20), zeroing each buffer pointer and its parsed-view neighbour
+0x0209d714	Obj_FreeGfx	120	arm	MATCH	src/state/c0_helpers.cpp	same teardown for a raw gfx block (called with &g_sub.a): frees the buffers at +0,+8,+0x10,+0x18 (also clearing +0x1C) and +0x20

@@ -1,0 +1,62 @@
+0x020a0dc0	Cls_0211ed28_vf11	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a0dc4	Cls_0211ed28_vf12	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a0dc8	Cls_0211ed28_vf13	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a0ed4	Cls_0211ed28_vf15	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a0ed8	Cls_0211ed28_vf16	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a1330	Cls_0211ed88_vf02	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a1334	Cls_0211ed88_vf03	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a1338	Cls_0211ed88_vf04	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a133c	Cls_0211ed88_vf05	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a1390	Cls_0211ed88_vf07	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a1600	Cls_0211ed88_vf12	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a1604	Cls_0211ed88_vf13	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a1608	Cls_0211ed88_vf14	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a160c	Cls_0211ed88_vf15	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a1610	Cls_0211ed88_vf16	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a16c0	Cls_0211ed78_vf01	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a237c	Cls_0211ed88_vf17	4	arm	MATCH	src/carve/g_020a0dac.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a2380	Cls_0211edd8_vf16	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a2384	Cls_0211edd8_vf15	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a2388	Cls_0211edd8_vf14	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a238c	Cls_0211edd8_vf13	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a2390	Cls_0211edd8_vf12	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a2394	Cls_0211edd8_vf11	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a2398	Cls_0211edd8_vf10	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a239c	Cls_0211edd8_vf09	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a23a0	Cls_0211edd8_vf08	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a23a4	Cls_0211edd8_vf07	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a23a8	Cls_0211edd8_vf06	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a23ac	Cls_0211edd8_vf05	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a23b0	Cls_0211edd8_vf04	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a23b4	Cls_0211edd8_vf03	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a23b8	Cls_0211edd8_vf02	4	arm	MATCH	src/carve/g_020a2380.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a48cc	Cls_02124994_vf00	4	arm	MATCH	src/carve/g_020a3a60.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a6158	_ZThn4_N12Cls_021249a44vf21Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a614c; ROM asm.
+0x020a6168	_ZThn4_N12Cls_021249a44vf20Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a6140; ROM asm.
+0x020a6178	_ZThn4_N12Cls_021249a44vf19Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a6134; ROM asm.
+0x020a6188	_ZThn4_N12Cls_021249a44vf18Ei	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a611c; ROM asm.
+0x020a6198	_ZThn4_N12Cls_021249a44vf17Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a6110; ROM asm.
+0x020a61a8	_ZThn4_N12Cls_021249a44vf16Ei	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a60e8; ROM asm.
+0x020a61b8	_ZThn4_N12Cls_021249a44vf15Ei	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a60b4; ROM asm.
+0x020a61c8	_ZThn4_N12Cls_021249a44vf14Ei	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a6084; ROM asm.
+0x020a61d8	_ZThn4_N12Cls_021249a44vf13Ei	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a602c; ROM asm.
+0x020a61e8	_ZThn4_N12Cls_021249a44vf12Ei	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a5fd4; ROM asm.
+0x020a61f8	_ZThn4_N12Cls_021249a44vf11Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a5fc8; ROM asm.
+0x020a6208	_ZThn4_N12Cls_021249a44vf10Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a5fbc; ROM asm.
+0x020a6218	_ZThn4_N12Cls_021249a44vf09Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a5fb0; ROM asm.
+0x020a6228	_ZThn4_N12Cls_021249a44vf08Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a5fa4; ROM asm.
+0x020a6238	_ZThn4_N12Cls_021249a44vf07Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a5f98; ROM asm.
+0x020a6248	_ZThn4_N12Cls_021249a44vf06Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a5f8c; ROM asm.
+0x020a6258	_ZThn4_N12Cls_021249a44vf05Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a5f14; ROM asm.
+0x020a6268	_ZThn4_N12Cls_021249a44vf04Ev	16	arm	MATCH	src/carve/g_020a6158.cpp	Secondary-base -4 this-adjust thunk to 0x020a5e28; ROM asm.
+0x020a74cc	func_020a74cc	4	arm	MATCH	src/carve/g_020a74cc.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020a74d0	func_020a74d0	4	arm	MATCH	src/carve/g_020a74cc.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020ab520	Cls_02124af0_vf02	4	arm	MATCH	src/carve/g_020ab4c4.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020ab6cc	Cls_02124b14_vf04	4	arm	MATCH	src/carve/g_020ab4c4.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020ac014	Cls_02124b14_vf02	4	arm	MATCH	src/carve/g_020ab4c4.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020ac018	Cls_02124b38_vf04	4	arm	MATCH	src/carve/g_020ab4c4.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020ac01c	Cls_02124b38_vf03	4	arm	MATCH	src/carve/g_020ab4c4.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020ac020	Cls_02124b38_vf02	4	arm	MATCH	src/carve/g_020ab4c4.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020ac024	Cls_02124b38_vf01	4	arm	MATCH	src/carve/g_020ab4c4.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020ac028	_ZThn48_N12Cls_02124b804vf07EP7Vf07Outi	16	arm	MATCH	src/carve/g_020ab4c4.cpp	Cls_02124ba8 slot 00: this-adjust thunk (pool -0x30) -> b 0x020a8d78 Cls_02124b80::vf07 (a3_class_02124b80.cpp)
+0x020afc5c	Cls_021250d8_vf02	4	arm	MATCH	src/carve/g_020afb4c.cpp	empty body (bx lr); 0 relocs, plain byte equality

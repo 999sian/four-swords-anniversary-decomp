@@ -1,0 +1,1249 @@
+0x0200b10c	Tail_fn_0200b128	12	arm	MATCH	src/carve/g_0200aeac.cpp	12 bytes, 1 relocs masked
+0x0200b43c	Tiny_1C_0200b43c	28	arm	MATCH	src/carve/g_0200b1c8.cpp	28 bytes, 0 relocs masked
+0x0200c550	func_0200c550	12	arm	MATCH	src/libc/f_cxxrt.c	12 bytes, 1 relocs masked; duhandler, transcribed `ldr r12,=func_0200c55c; bx r12` veneer
+0x0200c748	Calls_fn_02005628	20	arm	MATCH	src/carve/g_0200c574.cpp	20 bytes, 1 relocs masked
+0x0200c8c8	Call_fn_0200c8c4_0200c8c8	20	arm	MATCH	src/carve/g_0200c574.cpp	20 bytes, 1 relocs masked
+0x0200c8dc	Call_fn_0200c748_0200c8dc	28	arm	MATCH	src/carve/g_0200c574.cpp	28 bytes, 2 relocs masked
+0x0200c8f8	Call_fn_0200c8c4_0200c8f8	20	arm	MATCH	src/carve/g_0200c574.cpp	20 bytes, 1 relocs masked
+0x0200c90c	Call_fn_0200c8f8	20	arm	MATCH	src/carve/g_0200c574.cpp	20 bytes, 1 relocs masked
+0x0200c920	Call_fn_0200c748_0200c920	28	arm	MATCH	src/carve/g_0200c574.cpp	28 bytes, 2 relocs masked
+0x0200df54	Tiny_1C_0200df54	28	arm	MATCH	src/carve/g_0200dedc.cpp	28 bytes, 0 relocs masked
+0x0200df70	Tail_fn_0201e498	12	arm	MATCH	src/carve/g_0200dedc.cpp	12 bytes, 1 relocs masked
+0x0200e000	Calls_fn_020184b8	56	arm	MATCH	src/carve/g_0200dedc.cpp	56 bytes, 2 relocs masked
+0x0200e038	Calls_fn_0200e220	40	arm	MATCH	src/carve/g_0200dedc.cpp	40 bytes, 2 relocs masked
+0x0200e060	Calls_fn_02019768	32	arm	MATCH	src/carve/g_0200dedc.cpp	32 bytes, 1 relocs masked
+0x0200e1a4	Calls_fn_0200e0c8	72	arm	MATCH	src/carve/g_0200dedc.cpp	72 bytes, 2 relocs masked
+0x0200e214	Tail_fn_0200e000	12	arm	MATCH	src/carve/g_0200dedc.cpp	12 bytes, 1 relocs masked
+0x0200e3e0	Calls_fn_0200df70	76	arm	MATCH	src/carve/g_0200dedc.cpp	76 bytes, 5 relocs masked
+0x0200e4b4	Calls_fn_0201d804	32	arm	MATCH	src/carve/g_0200dedc.cpp	32 bytes, 1 relocs masked
+0x0200e4d4	Tiny_4C_0200e4d4	76	arm	MATCH	src/carve/g_0200dedc.cpp	76 bytes, 0 relocs masked
+0x0200e568	Tiny_10_0200e568	16	arm	MATCH	src/carve/g_0200dedc.cpp	16 bytes, 0 relocs masked
+0x0200e5f8	Tiny_10_0200e5f8	16	arm	MATCH	src/carve/g_0200dedc.cpp	16 bytes, 1 relocs masked
+0x0200e6c4	Call_fn_0200e0c8_0200e6c4	84	arm	MATCH	src/carve/g_0200dedc.cpp	84 bytes, 4 relocs masked
+0x0200e718	Call_fn_0200e0c8_0200e718	84	arm	MATCH	src/carve/g_0200dedc.cpp	84 bytes, 4 relocs masked
+0x0200ed94	Call_fn_0200e0c8_0200ed94	104	arm	MATCH	src/carve/g_0200dedc.cpp	104 bytes, 6 relocs masked
+0x0200edfc	Call_fn_0200e0c8_0200edfc	104	arm	MATCH	src/carve/g_0200dedc.cpp	104 bytes, 6 relocs masked
+0x0200ef44	Tiny_28_0200ef44	40	arm	MATCH	src/carve/g_0200ee64.cpp	40 bytes, 0 relocs masked
+0x0200f860	Calls_fn_0200f9fc	104	arm	MATCH	src/carve/g_0200ee64.cpp	104 bytes, 3 relocs masked
+0x0200fce4	Calls_fn_02015b94	36	arm	MATCH	src/carve/g_0200ee64.cpp	36 bytes, 1 relocs masked
+0x0200feb4	Tiny_10	16	arm	MATCH	src/carve/g_0200ee64.cpp	16 bytes, 0 relocs masked
+0x020100b8	Calls_fn_0200ef6c	108	arm	MATCH	src/carve/g_0201005c.cpp	108 bytes, 6 relocs masked
+0x020101c8	Tiny_40_020101c8	64	arm	MATCH	src/carve/g_0201005c.cpp	64 bytes, 0 relocs masked
+0x02010290	Call_fn_020101c8	68	arm	MATCH	src/carve/g_0201005c.cpp	68 bytes, 2 relocs masked
+0x02010ba0	Tail_fn_0200f69c	20	arm	MATCH	src/carve/g_0201005c.cpp	20 bytes, 1 relocs masked
+0x02010e50	Call_fn_0200f69c	40	arm	MATCH	src/carve/g_0201005c.cpp	40 bytes, 1 relocs masked
+0x02010edc	Tail_fn_02010b1c	16	arm	MATCH	src/carve/g_0201005c.cpp	16 bytes, 1 relocs masked
+0x02010eec	Tail_fn_02010be0	12	arm	MATCH	src/carve/g_0201005c.cpp	12 bytes, 1 relocs masked
+0x02010fdc	Calls_fn_02017ffc	32	arm	MATCH	src/carve/g_0201005c.cpp	32 bytes, 1 relocs masked
+0x02011094	Call_fn_02010c38	56	arm	MATCH	src/carve/g_0201005c.cpp	56 bytes, 2 relocs masked
+0x02011938	FSi_OpenFileDirectCommand	36	arm	MATCH	src/carve/g_0201005c.cpp	36 bytes, 0 relocs masked
+0x020119bc	Cls_020c90c0_vf08	8	arm	MATCH	src/carve/g_0201005c.cpp	8 bytes, 0 relocs masked
+0x02011a94	Cls_020c90c0_vf13	68	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011ad8	Cls_020c90c0_vf14	68	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011fc4	Cls_020c90c0_vf28	28	arm	MATCH	src/carve/g_0201005c.cpp	28 bytes, 0 relocs masked
+0x02011fe0	Cls_020c90c0_vf29	28	arm	MATCH	src/carve/g_0201005c.cpp	28 bytes, 0 relocs masked
+0x02011ffc	Calls_fn_0201276c	48	arm	MATCH	src/carve/g_0201005c.cpp	48 bytes, 1 relocs masked
+0x0201202c	Tiny_0C_0201202c	12	arm	MATCH	src/carve/g_0201202c.cpp	12 bytes, 0 relocs masked
+0x02012090	Tiny_18_02012090	24	arm	MATCH	src/carve/g_0201202c.cpp	24 bytes, 0 relocs masked
+0x02012224	Calls_fn_02012750	44	arm	MATCH	src/carve/g_0201202c.cpp	44 bytes, 2 relocs masked
+0x020123bc	Calls_fn_0201275c_020123bc	40	arm	MATCH	src/carve/g_0201202c.cpp	40 bytes, 2 relocs masked
+0x020123e4	Calls_fn_0201275c_020123e4	44	arm	MATCH	src/carve/g_0201202c.cpp	44 bytes, 2 relocs masked
+0x0201247c	Tail_fn_0200ff0c	12	arm	MATCH	src/carve/g_0201202c.cpp	12 bytes, 1 relocs masked
+0x02012488	Call_Cls_020c90c0_vf28	64	arm	MATCH	src/carve/g_0201202c.cpp	64 bytes, 2 relocs masked
+0x020124c8	Call_Cls_020c90c0_vf29	64	arm	MATCH	src/carve/g_0201202c.cpp	64 bytes, 2 relocs masked
+0x02012750	Copy_20_0	12	arm	MATCH	src/carve/g_0201202c.cpp	12 bytes, 0 relocs masked
+0x0201275c	Tiny_10_0201275c	16	arm	MATCH	src/carve/g_0201202c.cpp	16 bytes, 0 relocs masked
+0x0201276c	Tiny_14_0201276c	20	arm	MATCH	src/carve/g_0201202c.cpp	20 bytes, 0 relocs masked
+0x02012780	GetInt_24	8	arm	MATCH	src/carve/g_0201202c.cpp	8 bytes, 0 relocs masked
+0x02012788	Calls_fn_0200feb4	28	arm	MATCH	src/carve/g_0201202c.cpp	28 bytes, 3 relocs masked
+0x020127a4	FSi_OnRomReadDone	36	arm	MATCH	src/carve/g_0201202c.cpp	36 bytes, 2 relocs masked
+0x020128d4	Init_020128d4	8	arm	MATCH	src/carve/g_0201202c.cpp	8 bytes, 0 relocs masked
+0x020128dc	Init_020128dc	8	arm	MATCH	src/carve/g_0201202c.cpp	8 bytes, 0 relocs masked
+0x02012a38	FS_TryLoadTable	32	arm	MATCH	src/carve/g_0201202c.cpp	32 bytes, 1 relocs masked
+0x02012a58	Calls_fn_02011024	56	arm	MATCH	src/carve/g_0201202c.cpp	56 bytes, 3 relocs masked
+0x02012a90	Calls_fn_02188f10	40	arm	MATCH	src/carve/g_0201202c.cpp	40 bytes, 1 relocs masked
+0x02012b30	FX_Sqrt	52	arm	MATCH	src/carve/g_0201202c.cpp	52 bytes, 1 relocs masked
+0x02012e58	Tiny_10_02012e58	16	arm	MATCH	src/carve/g_0201202c.cpp	16 bytes, 1 relocs masked
+0x02012f70	GXx_SetMasterBrightness	40	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020130ec	Tiny_24_020130ec	36	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02013144	G2S_GetBG0ScrPtr	32	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02013198	G2S_GetBG1ScrPtr	32	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020133dc	G2S_GetBG0CharPtr	32	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02013430	G2S_GetBG1CharPtr	32	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020134a0	G2S_GetBG2CharPtr	64	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02013538	G2S_GetBG3CharPtr	72	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02014154	Calls_fn_02014c24	84	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020141a8	GX_BeginLoadOBJExtPltt	72	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x0201428c	Calls_fn_02014d1c	80	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020142dc	GXS_BeginLoadBGExtPltt	24	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02014388	Calls_fn_02015190	76	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020143d4	GXS_BeginLoadOBJExtPltt	24	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02014480	Calls_fn_02015210	76	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020146e0	Calls_fn_02014db8	88	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02014808	Calls_fn_02014f30	80	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x0201500c	GX_SetBankForLCDC	36	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02015290	Call_fn_02014858	56	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020152c8	GX_DisableBankForBGExtPltt	36	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x020152ec	GX_DisableBankForOBJExtPltt	36	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02015310	Tail_fn_02015290_02015310	20	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02015324	Tail_fn_02015290_02015324	20	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02015338	GX_DisableBankForSubBGExtPltt	40	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02015360	GX_DisableBankForSubOBJExtPltt	40	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x02015448	Tail_fn_02015388	20	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
+0x0201545c	Tiny_54	84	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020154b0	Tail_fn_0201545c	24	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020154c8	GX_InitGXState	96	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02015578	MI_SetWramBank	16	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02015918	Calls_fn_020158b0	40	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/mi/mi_unk1.c)
+0x020159cc	Calls_fn_02019dd4_020159cc	112	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/mi/mi_unk1.c)
+0x020166c8	Calls_fn_02015578	28	arm	MATCH	src/carve/g_02016440.cpp	28 bytes, 3 relocs masked
+0x02016af8	Calls_fn_02016b4c	84	arm	MATCH	src/carve/g_02016440.cpp	84 bytes, 1 relocs masked
+0x02016d08	Tail_fn_02016c80_02016d08	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016d18	OSi_IrqDma1	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016d28	OSi_IrqDma2	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016d38	OSi_IrqDma3	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016d48	Tail_fn_02016c80_02016d48	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016d58	Tail_fn_02016c80_02016d58	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016d68	Tail_fn_02016c80_02016d68	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016d78	Tail_fn_02016c80_02016d78	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016d88	OSi_IrqTimer0	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016d98	OSi_IrqTimer1	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016da8	OSi_IrqTimer2	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016db8	OSi_IrqTimer3	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02016dc8	OS_InitIrqTable	24	arm	MATCH	src/carve/g_02016440.cpp	24 bytes, 0 relocs masked
+0x02017008	Calls_fn_02019dd4	76	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02017054	OSi_SendToPxi	44	arm	MATCH	src/carve/g_02016440.cpp	44 bytes, 1 relocs masked
+0x020171ec	Calls_fn_020046b8_020171ec	76	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02017238	Tail_fn_020171ec	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x020172bc	Tail_fn_02017248	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02017338	Tail_fn_020172cc	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
+0x02017348	Tail_fn_020172bc	28	arm	MATCH	src/carve/g_02016440.cpp	28 bytes, 2 relocs masked
+0x02017364	Tail_fn_02017338	28	arm	MATCH	src/carve/g_02016440.cpp	28 bytes, 2 relocs masked
+0x02017380	Tiny_44	68	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020173c4	OSi_FreeCardBus	24	arm	MATCH	src/carve/g_02016440.cpp	24 bytes, 0 relocs masked
+0x02017464	Tiny_18_02017464	24	arm	MATCH	src/carve/g_02016440.cpp	24 bytes, 0 relocs masked
+0x020174f4	OSi_RemoveLinkFromQueue	52	arm	MATCH	src/carve/g_02016440.cpp	52 bytes, 0 relocs masked
+0x0201757c	OSi_RemoveMutexLinkFromQueue	48	arm	MATCH	src/carve/g_02016440.cpp	48 bytes, 0 relocs masked
+0x020175ac	Tiny_5C	92	arm	MATCH	src/carve/g_02016440.cpp	92 bytes, 0 relocs masked
+0x02017608	Tiny_48_02017608	72	arm	MATCH	src/carve/g_02016440.cpp	72 bytes, 0 relocs masked
+0x02017950	Calls_fn_02017970	32	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)
+0x020179c8	Calls_fn_02017a00	56	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)
+0x02017a00	Calls_fn_02017528	92	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)
+0x02017b14	OS_WakeupThreadDirect	40	arm	MATCH	src/carve/g_02016440.cpp	40 bytes, 3 relocs masked
+0x02017b3c	Tiny_2C_02017b3c	44	arm	MATCH	src/carve/g_02016440.cpp	44 bytes, 0 relocs masked
+0x02017b68	OS_RescheduleThread	28	arm	MATCH	src/carve/g_02016440.cpp	28 bytes, 3 relocs masked
+0x02017ce0	OS_GetThreadPriority	8	arm	MATCH	src/carve/g_02016440.cpp	8 bytes, 0 relocs masked
+0x02017d88	OSi_SleepAlarmCallback	32	arm	MATCH	src/carve/g_02016440.cpp	32 bytes, 1 relocs masked
+0x02017da8	Call_fn_02019704_02017da8	40	arm	MATCH	src/carve/g_02016440.cpp	40 bytes, 2 relocs masked
+0x02017dd0	Calls_fn_020196f0	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 2 relocs masked
+0x02017e44	OS_SetThreadDestructor	8	arm	MATCH	src/carve/g_02016440.cpp	8 bytes, 0 relocs masked
+0x02017f9c	Calls_fn_020197d8	24	arm	MATCH	src/carve/g_02016440.cpp	24 bytes, 2 relocs masked
+0x02017fb4	Calls_fn_02017f64	24	arm	MATCH	src/carve/g_02016440.cpp	24 bytes, 1 relocs masked
+0x02017fcc	Init_02017fcc	8	arm	MATCH	src/carve/g_02016440.cpp	8 bytes, 0 relocs masked
+0x02017fd4	OS_InitMessageQueue	40	arm	MATCH	src/carve/g_02016440.cpp	40 bytes, 0 relocs masked
+0x02018240	OS_UnlockMutex	16	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_mutex.c)
+0x02018250	func_02018250	72	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_mutex.c)
+0x02018428	OSi_DequeueItem	36	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_mutex.c)
+0x02018530	OS_Init_veneer	12	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02018704	func_02018704	60	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02018990	DLExtract	40	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_heap.c)
+0x02018bd0	func_02018bd0	28	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02018bec	func_02018bec	36	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02018c54	func_02018c54	28	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02018d18	func_02018d18	96	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02018efc	func_02018efc	16	arm	MATCH	src/carve/g_02018090.cpp	16 bytes, 0 relocs masked; asm transcription moved into its carved unit g_02018090 (link-src); trivial lift deleted
+0x02018fac	OS_GetTickLo	16	arm	MATCH	src/carve/g_02018fac.cpp	16 bytes, 0 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x02019044	func_02019044	16	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02019054	OS_CreateAlarm	16	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02019334	func_02019334	124	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020193b0	func_020193b0	56	arm	MATCH	src/carve/g_02018fac.cpp	56 bytes, 1 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x02019420	func_02019420	20	arm	MATCH	src/carve/g_02018fac.cpp	20 bytes, 0 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x02019668	func_02019668	76	arm	MATCH	src/carve/g_02018fac.cpp	76 bytes, 0 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x02019780	func_02019780	56	arm	MATCH	src/carve/g_02018fac.cpp	56 bytes, 1 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x020197b8	OS_WaitVBlankIntr	32	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020197d8	func_020197d8	16	arm	MATCH	src/carve/g_02018fac.cpp	16 bytes, 1 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x020197e8	func_020197e8	12	arm	MATCH	src/carve/g_02018fac.cpp	12 bytes, 0 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x020197f4	func_020197f4	84	arm	MATCH	src/carve/g_02018fac.cpp	84 bytes, 4 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x02019848	func_02019848	28	arm	MATCH	src/carve/g_02018fac.cpp	28 bytes, 1 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x02019864	OS_GetOwnerInfo	128	arm	MATCH	src/carve/g_02018fac.cpp	128 bytes, 2 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x020198e4	func_020198e4	132	arm	MATCH	src/carve/g_02018fac.cpp	132 bytes, 2 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x02019c0c	func_02019c0c	172	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02019cb8	func_02019cb8	20	arm	MATCH	src/carve/g_02018fac.cpp	20 bytes, 0 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x02019cf0	func_02019cf0	24	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02019dd4	func_02019dd4	128	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02019e54	func_02019e54	16	arm	MATCH	src/carve/g_02018fac.cpp	16 bytes, 2 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x02019e70	OS_InitEvent	20	arm	MATCH	src/carve/g_02018fac.cpp	20 bytes, 0 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x02019e84	OS_WaitEvent	16	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0201a064	func_0201a064	12	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0201a354	func_0201a354	108	arm	MATCH	src/carve/g_02018fac.cpp	108 bytes, 4 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x0201a430	func_0201a430	56	arm	MATCH	src/carve/g_02018fac.cpp	56 bytes, 3 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x0201a468	func_0201a468	12	arm	MATCH	src/carve/g_02018fac.cpp	12 bytes, 0 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x0201a920	func_0201a920	16	arm	MATCH	src/carve/g_02018fac.cpp	16 bytes, 0 relocs masked; asm transcription moved into its carved unit g_02018fac (link-src); trivial lift deleted
+0x0201a948	RTCi_ReadRawTimeAsync	16	arm	MATCH	src/carve/g_0201a948.cpp	16 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201a958	RTCi_WriteRawStatus2Async	16	arm	MATCH	src/carve/g_0201a948.cpp	16 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201a968	RtcSendPxiCommand	44	arm	MATCH	src/carve/g_0201a948.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x0201aa50	func_0201aa50	40	arm	MATCH	src/carve/g_0201a948.cpp	40 bytes, 2 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ab90	SND_StopSeq	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201abd8	SND_StartPreparedSeq	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201abf8	SND_PauseSeq	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ac18	func_0201ac18	24	arm	MATCH	src/carve/g_0201a948.cpp	24 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ac30	SND_SetPlayerVolume	24	arm	MATCH	src/carve/g_0201a948.cpp	24 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ac48	SND_SetPlayerChannelPriority	24	arm	MATCH	src/carve/g_0201a948.cpp	24 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ac60	SND_SetTrackPan	28	arm	MATCH	src/carve/g_0201a948.cpp	28 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ac7c	SND_SetTrackAllocatableChannel	40	arm	MATCH	src/carve/g_0201a948.cpp	40 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201accc	SND_StopTimer	100	arm	MATCH	src/carve/g_0201a948.cpp	100 bytes, 2 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ad30	SND_LockChannel	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ad50	SND_UnlockChannel	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ad70	SND_SetChannelVolume	40	arm	MATCH	src/carve/g_0201a948.cpp	40 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ad98	SND_SetChannelPan	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ae04	SND_InvalidateSeqData	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ae24	SND_InvalidateBankData	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ae44	SND_InvalidateWaveData	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201ae64	func_0201ae64	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201aeac	SND_SetMasterPan	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201aecc	SND_ResetMasterPan	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201aeec	func_0201aeec	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201af5c	func_0201af5c	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201af7c	PushCommand_impl	68	arm	MATCH	src/carve/g_0201a948.cpp	68 bytes, 2 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201aff8	func_0201aff8	20	arm	MATCH	src/carve/g_0201a948.cpp	20 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b00c	func_0201b00c	20	arm	MATCH	src/carve/g_0201a948.cpp	20 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b1f0	SND_AllocCommand	136	arm	MATCH	src/carve/g_0201a948.cpp	136 bytes, 9 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b44c	SND_WaitForCommandProc	108	arm	MATCH	src/carve/g_0201a948.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x0201b4e4	SND_IsFinishedCommandTag	80	arm	MATCH	src/carve/g_0201a948.cpp	80 bytes, 2 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b534	SND_CountFreeCommand	60	arm	MATCH	src/carve/g_0201a948.cpp	60 bytes, 2 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b570	SND_CountReservedCommand	60	arm	MATCH	src/carve/g_0201a948.cpp	60 bytes, 2 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b5ac	SND_CountWaitingCommand	28	arm	MATCH	src/carve/g_0201a948.cpp	28 bytes, 2 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b5c8	PxiFifoCallback	36	arm	MATCH	src/carve/g_0201a948.cpp	36 bytes, 3 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b5ec	func_0201b5ec	100	arm	MATCH	src/carve/g_0201a948.cpp	100 bytes, 6 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b650	RequestCommandProc	40	arm	MATCH	src/carve/g_0201a948.cpp	40 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b738	SNDi_IncAlarmId	32	arm	MATCH	src/carve/g_0201a948.cpp	32 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b758	SNDi_CallAlarmHandler	68	arm	MATCH	src/carve/g_0201a948.cpp	68 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b79c	SND_GetPlayerStatus	40	arm	MATCH	src/carve/g_0201a948.cpp	40 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b7c4	SND_GetChannelStatus	40	arm	MATCH	src/carve/g_0201a948.cpp	40 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201b968	SNDi_GetFinishedCommandTag	36	arm	MATCH	src/carve/g_0201a948.cpp	36 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201bdf4	SND_GetWaveDataCount	8	arm	MATCH	src/carve/g_0201a948.cpp	8 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201bdfc	SND_SetWaveDataAddress	52	arm	MATCH	src/carve/g_0201a948.cpp	52 bytes, 3 relocs masked; asm transcription moved into its carved unit g_0201a948 (link-src); trivial lift deleted
+0x0201c0e0	func_0201c0e0	116	arm	MATCH	src/carve/g_0201a948.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x0201c480	GX_GetBankForOBJExtPltt	16	arm	MATCH	src/carve/g_0201c480.cpp	16 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201c848	func_0201c848	12	arm	MATCH	src/carve/g_0201c480.cpp	12 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201c854	func_0201c854	48	arm	MATCH	src/carve/g_0201c480.cpp	48 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201c8b8	func_0201c8b8	160	arm	MATCH	src/carve/g_0201c480.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0201cea0	func_0201cea0	64	arm	MATCH	src/carve/g_0201c480.cpp	64 bytes, 7 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201cee0	func_0201cee0	48	arm	MATCH	src/carve/g_0201c480.cpp	48 bytes, 2 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201cf70	func_0201cf70	44	arm	MATCH	src/carve/g_0201c480.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x0201d514	func_0201d514	60	arm	MATCH	src/carve/g_0201c480.cpp	60 bytes, 3 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201d550	func_0201d550	28	arm	MATCH	src/carve/g_0201c480.cpp	28 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201d678	func_0201d678	32	arm	MATCH	src/carve/g_0201c480.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201d698	func_0201d698	32	arm	MATCH	src/carve/g_0201c480.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201d6b8	func_0201d6b8	36	arm	MATCH	src/carve/g_0201c480.cpp	36 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201d6dc	func_0201d6dc	24	arm	MATCH	src/carve/g_0201c480.cpp	24 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201d6f4	func_0201d6f4	24	arm	MATCH	src/carve/g_0201c480.cpp	24 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201d7b4	func_0201d7b4	28	arm	MATCH	src/carve/g_0201c480.cpp	28 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201c480 (link-src); trivial lift deleted
+0x0201db90	string_put_char	44	arm	MATCH	src/carve/g_0201d804.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x0201e498	func_0201e498	44	arm	MATCH	src/carve/g_0201d804.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x0201e94c	func_0201e94c	40	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 39 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201ebd8	func_0201ebd8	112	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 39 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201ec48	func_0201ec48	24	arm	MATCH	src/carve/g_0201e4c4.cpp	24 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201e4c4 (link-src); trivial lift deleted
+0x0201ed6c	func_0201ed6c	112	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201eddc	func_0201eddc	16	arm	MATCH	src/carve/g_0201e4c4.cpp	16 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201e4c4 (link-src); trivial lift deleted
+0x0201edec	func_0201edec	28	arm	MATCH	src/carve/g_0201e4c4.cpp	28 bytes, 0 relocs masked; asm transcription moved into its carved unit g_0201e4c4 (link-src); trivial lift deleted
+0x0201ee08	func_0201ee08	68	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201f2e8	func_0201f2e8	48	arm	MATCH	src/carve/g_0201e4c4.cpp	48 bytes, 2 relocs masked; asm transcription moved into its carved unit g_0201e4c4 (link-src); trivial lift deleted
+0x0201f318	func_0201f318	48	arm	MATCH	src/carve/g_0201e4c4.cpp	48 bytes, 2 relocs masked; asm transcription moved into its carved unit g_0201e4c4 (link-src); trivial lift deleted
+0x0201f37c	func_0201f37c	20	arm	MATCH	src/carve/g_0201e4c4.cpp	20 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201e4c4 (link-src); trivial lift deleted
+0x0201f390	func_0201f390	12	arm	MATCH	src/carve/g_0201e4c4.cpp	12 bytes, 1 relocs masked; asm transcription moved into its carved unit g_0201e4c4 (link-src); trivial lift deleted
+0x0201f39c	func_0201f39c	40	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201f49c	func_0201f49c	112	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201f5d8	func_0201f5d8	48	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201f838	WM_Enable	16	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; Enable WM with the default zero setting. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: WM_Enable.
+0x0201f8b4	WM_Disable	68	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; Check WM state, register the operation callback, enqueue the command and return its result. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: WM_Disable.
+0x0201f8f8	WM_PowerOn	68	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; Check WM state, register the operation callback, enqueue the command and return its result. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: WM_PowerOn.
+0x0201f93c	WM_PowerOff	72	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; Check WM state, register the operation callback, enqueue the command and return its result. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: WM_PowerOff.
+0x0201f984	WM_Reset	60	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; Check WM state, register the operation callback, enqueue the command and return its result. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: WM_Reset.
+0x0201faac	func_0201faac	80	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201fafc	func_0201fafc	120	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x0201fb74	WM_StartParent	16	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; Start a parent with power saving enabled. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: WM_StartParent.
+0x0201fb84	WM_EndParent	68	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; Check WM state, register the parent-stop callback and enqueue its command. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: WM_EndParent.
+0x0201fd2c	WM_EndScan	68	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; Check WM state, register the scan-stop callback and enqueue its command. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: WM_EndScan.
+0x02020260	WM_EndMP	120	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x02020df8	func_02020df8	48	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x02020f68	WM_SetEntry	84	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; Check WM state and enqueue the parent-entry enable setting. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: WM_SetEntry.
+0x02020fbc	func_02020fbc	12	arm	MATCH	src/carve/g_02020fbc.cpp	12 bytes, 1 relocs masked; asm transcription moved into its carved unit g_02020fbc (link-src); trivial lift deleted
+0x02020fc8	func_02020fc8	60	arm	MATCH	src/carve/g_02020fbc.cpp	60 bytes, 2 relocs masked, 1 blx sites; asm transcription moved into its carved unit g_02020fbc (link-src); trivial lift deleted
+0x020216d0	func_020216d0	68	arm	MATCH	src/carve/g_02020fbc.cpp	68 bytes, 3 relocs masked, 2 blx sites; asm transcription moved into its carved unit g_02020fbc (link-src); trivial lift deleted
+0x02021714	func_02021714	52	arm	MATCH	src/carve/g_02020fbc.cpp	52 bytes, 4 relocs masked, 2 blx sites; asm transcription moved into its carved unit g_02020fbc (link-src); trivial lift deleted
+0x02021748	func_02021748	60	arm	MATCH	src/carve/g_02020fbc.cpp	60 bytes, 2 relocs masked, 1 blx sites; asm transcription moved into its carved unit g_02020fbc (link-src); trivial lift deleted
+0x02021b78	func_02021b78	24	arm	MATCH	src/carve/g_02020fbc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020220c0	func_020220c0	80	arm	MATCH	src/carve/g_02020fbc.cpp	80 bytes, 1 relocs masked, 1 blx sites; asm transcription moved into its carved unit g_02020fbc (link-src); trivial lift deleted
+0x02023cc0	Calls_fn_02023c1c	84	arm	MATCH	src/carve/g_02023cc0.cpp	84 bytes, 2 relocs masked
+0x02023d14	Tiny_40_02023d14	64	arm	MATCH	src/carve/g_02023cc0.cpp	64 bytes, 3 relocs masked, 3 blx sites
+0x02023d54	Tiny_24_02023d54	36	arm	MATCH	src/carve/g_02023cc0.cpp	36 bytes, 2 relocs masked, 2 blx sites
+0x0202406c	Tail_fn_02085ccc	36	arm	MATCH	src/carve/g_02023cc0.cpp	36 bytes, 1 relocs masked
+0x02024090	Dispatch_15	36	arm	MATCH	src/carve/g_02023cc0.cpp	36 bytes, 1 relocs masked
+0x020241c8	Init_2E_020241c8	12	arm	MATCH	src/carve/g_02023cc0.cpp	12 bytes, 0 relocs masked
+0x020241d4	Init_2E_020241d4	12	arm	MATCH	src/carve/g_02023cc0.cpp	12 bytes, 0 relocs masked
+0x02024208	Tail_fn_0204be88_02024208	12	arm	MATCH	src/carve/g_02023cc0.cpp	12 bytes, 1 relocs masked
+0x02024214	Calls_fn_0204be88_02024214	32	arm	MATCH	src/carve/g_02023cc0.cpp	32 bytes, 1 relocs masked
+0x02024400	Calls_fn_02076858	152	arm	MATCH	src/carve/g_02023cc0.cpp	152 bytes, 2 relocs masked, 1 blx sites
+0x02024498	IndirectCall_fn_020857c8_02024498	60	arm	MATCH	src/carve/g_02023cc0.cpp	60 bytes, 2 relocs masked, 1 blx sites
+0x02024b20	Init_02024b20	8	arm	MATCH	src/carve/g_02023cc0.cpp	8 bytes, 0 relocs masked
+0x02024b28	FS_UnloadOverlayImage	16	arm	MATCH	src/carve/g_02023cc0.cpp	16 bytes, 1 relocs masked
+0x020250c4	Tiny_10_020250c4	16	arm	MATCH	src/carve/g_020250c4.cpp	16 bytes, 1 relocs masked, 1 blx sites
+0x020254c8	Tiny_24_020254c8	36	arm	MATCH	src/carve/g_02025470.cpp	36 bytes, 0 relocs masked
+0x020254ec	Tiny_2C_020254ec	44	arm	MATCH	src/carve/g_02025470.cpp	44 bytes, 0 relocs masked
+0x02025d2c	Calls_GetGlobalContext_02025d2c	96	arm	MATCH	src/carve/g_02025470.cpp	96 bytes, 4 relocs masked
+0x02025d8c	Tiny_10_02025d8c	16	arm	MATCH	src/carve/g_02025470.cpp	16 bytes, 1 relocs masked
+0x020260ac	func_020260ac	28	arm	MATCH	src/regions/regiona23.cpp	28 bytes, 0 relocs masked
+0x020266f8	func_020266f8	40	arm	MATCH	src/regions/regiona23.cpp	40 bytes, 0 relocs masked
+0x02026774	Tiny_14_02026774	20	arm	MATCH	src/regions/regiona23.cpp	20 bytes, 0 relocs masked
+0x020267d8	func_020267d8	76	arm	MATCH	src/regions/regiona23.cpp	76 bytes, 6 relocs masked
+0x02026d6c	func_02026d6c	104	arm	MATCH	src/regions/regiona23.cpp	104 bytes, 4 relocs masked, 1 blx sites
+0x020272a8	func_020272a8	48	arm	MATCH	src/regions/regiona23.cpp	48 bytes, 5 relocs masked
+0x02028068	Calls_fn_02028068	16	arm	MATCH	src/regions/regiona23.cpp	16 bytes, 2 relocs masked
+0x0202809c	Tail_fn_020280ac	16	arm	MATCH	src/carve/g_0202809c.cpp	16 bytes, 1 relocs masked
+0x020280ac	Tiny_24	36	arm	MATCH	src/carve/g_0202809c.cpp	36 bytes, 0 relocs masked
+0x020280d0	Tiny_10_020280d0	16	arm	MATCH	src/carve/g_0202809c.cpp	16 bytes, 0 relocs masked
+0x020280e0	Tiny_10_020280e0	16	arm	MATCH	src/carve/g_0202809c.cpp	16 bytes, 0 relocs masked
+0x020280f0	Calls_fn_02028068	44	arm	MATCH	src/carve/g_0202809c.cpp	44 bytes, 2 relocs masked
+0x0202811c	Calls_fn_02028068_0202811c	36	arm	MATCH	src/carve/g_0202809c.cpp	36 bytes, 2 relocs masked
+0x02028184	func_02028184	36	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Calls_fn_02029a50_02028184 in src/trivial/gen/t0_016.c
+0x020286d4	func_020286d4	124	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Calls_fn_020280ac in src/trivial/gen/t0_013.c
+0x02028750	func_02028750	44	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Calls_fn_02029968 in src/trivial/gen/t0_007.c
+0x02028fe8	func_02028fe8	84	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Calls_GetGlobalContext in src/trivial/gen/t0_006.c
+0x020296e8	func_020296e8	160	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Tiny_A0_020296e8 in src/trivial/gen/t0_004.c
+0x02029788	func_02029788	160	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Tiny_A0_02029788 in src/trivial/gen/t0_004.c
+0x02029a44	func_02029a44	12	arm	MATCH	src/regions/s1_drv.cpp	C under the dsd symbol in the carved unit; my_diff words_differ=0; was Tiny_0C_02029a44 in src/trivial/gen/t0_000.c
+0x02029a50	func_02029a50	24	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Tail_fn_02015b10 in src/trivial/gen/t0_000.c
+0x02029ab8	func_02029ab8	128	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Tiny_80 in src/trivial/gen/t0_016.c
+0x02029eac	Calls_fn_02015b5c	100	arm	MATCH	src/carve/g_02029dd8.cpp	100 bytes, 1 relocs masked
+0x0202a5f4	Tail_fn_02029a50	24	arm	MATCH	src/carve/g_0202a39c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202a700	Calls_fn_02029a50_0202a700	40	arm	MATCH	src/carve/g_0202a700.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202a92c	Calls_fn_02015ae4	60	arm	MATCH	src/carve/g_0202a8bc.cpp	60 bytes, 2 relocs masked
+0x0202abb8	Tiny_44_0202abb8	68	arm	MATCH	src/carve/g_0202a8bc.cpp	68 bytes, 0 relocs masked
+0x0202bb4c	func_0202bb4c	20	arm	MATCH	src/regions/regiona26_b.cpp	20 bytes, 2 relocs masked
+0x0202bb60	func_0202bb60	28	arm	MATCH	src/regions/regiona26_b.cpp	28 bytes, 1 relocs masked
+0x0202bb7c	func_0202bb7c	20	arm	MATCH	src/regions/regiona26_b.cpp	20 bytes, 2 relocs masked
+0x0202bc80	func_0202bc80	40	arm	MATCH	src/regions/regiona26_b.cpp	40 bytes, 1 relocs masked
+0x0202bdb0	Tail_fn_02084700_0202bdb0	68	arm	MATCH	src/carve/g_0202bdb0.cpp	68 bytes, 3 relocs masked, 2 blx sites
+0x0202bdf4	Dispatch_14_0202bdf4	28	arm	MATCH	src/carve/g_0202bdb0.cpp	28 bytes, 1 relocs masked
+0x0202be10	Calls_fn_0204be88_0202be10	68	arm	MATCH	src/carve/g_0202bdb0.cpp	68 bytes, 4 relocs masked, 1 blx sites
+0x0202c5c0	Tail_fn_02084700	60	arm	MATCH	src/regions/regiona21.cpp	60 bytes, 2 relocs masked, 1 blx sites; moved into its carved unit as an asm transcription (func_0202c5c0)
+0x0202caf8	Dispatch_A_0202caf8	28	arm	MATCH	src/regions/regiona21.cpp	28 bytes, 1 relocs masked; moved into its carved unit as an asm transcription (func_0202caf8)
+0x0202cb14	Dispatch_14_0202cb14	28	arm	MATCH	src/regions/regiona21.cpp	28 bytes, 1 relocs masked; moved into its carved unit as an asm transcription (func_0202cb14)
+0x0202cd50	Dec_14_0202cd50	16	arm	MATCH	src/regions/regiona21.cpp	16 bytes, 0 relocs masked; moved into its carved unit as an asm transcription (func_0202cd50)
+0x0202cd60	Dispatch_14_0202cd60	28	arm	MATCH	src/regions/regiona21.cpp	28 bytes, 1 relocs masked; moved into its carved unit as an asm transcription (func_0202cd60)
+0x0202cdd8	Tail_fn_02050840_0202cdd8	44	arm	MATCH	src/regions/regiona21.cpp	44 bytes, 2 relocs masked; moved into its carved unit as an asm transcription (func_0202cdd8)
+0x0202cec4	Dec_14_0202cec4	16	arm	MATCH	src/regions/regiona21.cpp	16 bytes, 0 relocs masked; moved into its carved unit as an asm transcription (func_0202cec4)
+0x0202d1f4	Tiny_9C	156	arm	MATCH	src/regions/regiona21.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202d514	Dispatch_14_0202d514	28	arm	MATCH	src/regions/regiona21.cpp	28 bytes, 1 relocs masked; moved into its carved unit as an asm transcription (func_0202d514)
+0x0202dad8	Tail_fn_02085294	40	arm	MATCH	src/carve/g_0202dad8.cpp	40 bytes, 2 relocs masked, 1 blx sites
+0x0202db00	Dispatch_7F	48	arm	MATCH	src/carve/g_0202dad8.cpp	48 bytes, 2 relocs masked
+0x0202e0b8	func_0202e0b8	52	arm	MATCH	src/regions/regiona26_c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202e16c	Tail_fn_02085980_0202e16c	64	arm	MATCH	src/carve/g_0202e16c.cpp	C decompilation; my_diff words_differ=0
+0x0202e26c	Tail_fn_02085980_0202e26c	48	arm	MATCH	src/regions/regiona26_d.cpp	48 bytes, 1 relocs masked; moved into its carved unit as an asm transcription (Thumb tail call through ip)
+0x0202e2e4	Tail_fn_02085980	48	arm	MATCH	src/regions/regiona26_d.cpp	48 bytes, 1 relocs masked; moved into its carved unit as an asm transcription (Thumb tail call through ip)
+0x0202e648	Tail_fn_020859e0_0202e648	44	arm	MATCH	src/regions/regiona26_d.cpp	44 bytes, 1 relocs masked; moved into its carved unit as an asm transcription (Thumb tail call through ip)
+0x0202e904	IndirectCall_fn_02084700_0202e904	80	arm	MATCH	src/carve/g_0202e904.cpp	80 bytes, 4 relocs masked, 3 blx sites
+0x0202e954	Dispatch_14_0202e954	28	arm	MATCH	src/carve/g_0202e904.cpp	28 bytes, 1 relocs masked
+0x0202eabc	Calls_fn_0202eb54	112	arm	MATCH	src/regions/regiona26_e.cpp	C decompilation; my_diff words_differ=0
+0x0202eb88	Tail_fn_02084700_0202eb88	68	arm	MATCH	src/regions/regiona26_e.cpp	C decompilation; my_diff words_differ=0
+0x0202ebcc	Dispatch_14_0202ebcc	28	arm	MATCH	src/regions/regiona26_e.cpp	28 bytes, 1 relocs masked; moved into its carved unit as an asm transcription
+0x0202edb4	Calls_fn_0202ef7c_0202edb4	44	arm	MATCH	src/regions/regiona26_e.cpp	C decompilation; my_diff words_differ=0
+0x0202ee20	Calls_fn_0202ef7c_0202ee20	44	arm	MATCH	src/regions/regiona26_e.cpp	C decompilation; my_diff words_differ=0
+0x0202ee88	Calls_fn_0202ef7c_0202ee88	44	arm	MATCH	src/regions/regiona26_e.cpp	C decompilation; my_diff words_differ=0
+0x0202eef4	Calls_fn_0202ef7c_0202eef4	44	arm	MATCH	src/regions/regiona26_e.cpp	C decompilation; my_diff words_differ=0
+0x0202ef5c	Calls_fn_0202ef7c	32	arm	MATCH	src/regions/regiona26_e.cpp	C decompilation; my_diff words_differ=0
+0x0202f098	Dispatch_A_0202f098	28	arm	MATCH	src/carve/g_0202f098.cpp	28 bytes, 1 relocs masked
+0x0202f0b4	Calls_fn_0202f554	48	arm	MATCH	src/carve/g_0202f098.cpp	48 bytes, 3 relocs masked, 1 blx sites
+0x0202f0e4	Dispatch_14_0202f0e4	28	arm	MATCH	src/carve/g_0202f098.cpp	28 bytes, 1 relocs masked
+0x0202f100	Tail_fn_020849f4_0202f100	56	arm	MATCH	src/carve/g_0202f098.cpp	56 bytes, 2 relocs masked
+0x0202f36c	Calls_fn_0204be88_0202f36c	120	arm	MATCH	src/regions/regiona26_f.cpp	120 bytes, 2 relocs masked; moved into its carved unit as an asm transcription
+0x0202f5e0	Tail_fn_02084a7c_0202f5e0	20	arm	MATCH	src/regions/regiona26_f.cpp	20 bytes, 2 relocs masked; moved into its carved unit as an asm transcription
+0x0202f5f4	Tail_fn_02045cb0	56	arm	MATCH	src/regions/regiona26_f.cpp	56 bytes, 2 relocs masked; moved into its carved unit as an asm transcription
+0x0202f62c	Tail_fn_020849f4_0202f62c	20	arm	MATCH	src/regions/regiona26_f.cpp	20 bytes, 2 relocs masked; moved into its carved unit as an asm transcription
+0x0202f9b4	Calls_fn_0202fa80_0202f9b4	60	arm	MATCH	src/regions/regiona26_f.cpp	60 bytes, 2 relocs masked, 1 blx sites; moved into its carved unit as an asm transcription
+0x0202fa50	Calls_fn_0202fa80_0202fa50	48	arm	MATCH	src/regions/regiona26_f.cpp	48 bytes, 2 relocs masked; moved into its carved unit as an asm transcription
+0x0202fb70	Dispatch_14_0202fb70	28	arm	MATCH	src/regions/regiona26_f.cpp	28 bytes, 1 relocs masked; moved into its carved unit as an asm transcription
+0x0202fc74	Tiny_3C_0202fc74	60	arm	MATCH	src/regions/regiona26_f.cpp	60 bytes, 3 relocs masked, 3 blx sites; moved into its carved unit as an asm transcription
+0x0202fd78	Calls_fn_020300b4_0202fd78	120	arm	MATCH	src/carve/g_0202fd78.cpp	120 bytes, 6 relocs masked, 4 blx sites
+0x0202fdf0	Calls_fn_020300b4	168	arm	MATCH	src/carve/g_0202fd78.cpp	168 bytes, 7 relocs masked, 5 blx sites
+0x020301f0	func_020301f0	20	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030204	func_02030204	28	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x0203050c	func_0203050c	56	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030544	func_02030544	36	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030630	func_02030630	60	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030728	func_02030728	72	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x02030790	func_02030790	20	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x020307a4	func_020307a4	28	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x0203084c	func_0203084c	88	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x020308a4	func_020308a4	140	arm	MATCH	src/regions/regiona26_g.cpp	C decompilation; my_diff words_differ=0
+0x020309c0	Tiny_54_020309c0	84	arm	MATCH	src/carve/g_020309c0.cpp	84 bytes, 3 relocs masked, 3 blx sites
+0x02032f90	Dispatch_15_02032f90	28	arm	MATCH	src/carve/g_02032f90.cpp	28 bytes, 1 relocs masked
+0x02032fac	Calls_fn_02033174_02032fac	44	arm	MATCH	src/carve/g_02032f90.cpp	44 bytes, 2 relocs masked
+0x02034730	Calls_fn_0203464c	120	arm	MATCH	src/carve/g_0203432c.cpp	120 bytes, 5 relocs masked
+0x020347a8	Calls_fn_0204bd80_020347a8	52	arm	MATCH	src/carve/g_0203432c.cpp	52 bytes, 2 relocs masked
+0x02034bb4	Calls_fn_02035a8c	120	arm	MATCH	src/carve/g_0203432c.cpp	120 bytes, 2 relocs masked
+0x02034c78	Calls_fn_020358c4	124	arm	MATCH	src/carve/g_0203432c.cpp	124 bytes, 5 relocs masked, 1 blx sites
+0x02034f74	Calls_fn_02035a8c_02034f74	100	arm	MATCH	src/carve/g_0203432c.cpp	100 bytes, 4 relocs masked, 1 blx sites
+0x02035020	Calls_fn_020358c4_02035020	92	arm	MATCH	src/carve/g_0203432c.cpp	92 bytes, 3 relocs masked
+0x02035148	Calls_fn_02035a8c_02035148	76	arm	MATCH	src/carve/g_0203432c.cpp	76 bytes, 4 relocs masked
+0x02035588	Calls_fn_02035a8c_02035588	120	arm	MATCH	src/carve/g_0203432c.cpp	120 bytes, 5 relocs masked, 1 blx sites
+0x02035600	Calls_fn_0204fd40	88	arm	MATCH	src/carve/g_0203432c.cpp	88 bytes, 3 relocs masked, 1 blx sites
+0x0203569c	Calls_fn_02035f18	32	arm	MATCH	src/carve/g_0203432c.cpp	32 bytes, 1 relocs masked
+0x020375c8	Calls_fn_0203808c	88	arm	MATCH	src/carve/g_020375c8.cpp	88 bytes, 6 relocs masked, 2 blx sites
+0x02037f54	func_02037f54	24	arm	MATCH	src/regions/s4_g1.cpp	24 bytes, 2 relocs masked, 1 blx sites
+0x0203808c	func_0203808c	172	arm	MATCH	src/regions/s4_g1.cpp	172 bytes, 6 relocs masked
+0x020385b0	func_020385b0	28	arm	MATCH	src/regions/s4_g1.cpp	28 bytes, 1 relocs masked
+0x020386d8	func_020386d8	80	arm	MATCH	src/regions/s4_g1.cpp	80 bytes, 3 relocs masked, 3 blx sites
+0x020387b4	func_020387b4	92	arm	MATCH	src/regions/s4_g1.cpp	92 bytes, 4 relocs masked, 4 blx sites
+0x02038810	func_02038810	60	arm	MATCH	src/regions/s4_g1.cpp	60 bytes, 3 relocs masked, 3 blx sites
+0x0203884c	func_0203884c	64	arm	MATCH	src/regions/s4_g1.cpp	64 bytes, 3 relocs masked, 3 blx sites
+0x02038ab4	func_02038ab4	20	arm	MATCH	src/regions/s4_g1.cpp	20 bytes, 2 relocs masked
+0x02038ac8	func_02038ac8	28	arm	MATCH	src/regions/s4_g1.cpp	28 bytes, 1 relocs masked
+0x02038ae4	func_02038ae4	56	arm	MATCH	src/regions/s4_g1.cpp	56 bytes, 2 relocs masked
+0x02038b68	func_02038b68	84	arm	MATCH	src/regions/s4_g1.cpp	84 bytes, 4 relocs masked, 3 blx sites
+0x02038cb0	func_02038cb0	20	arm	MATCH	src/regions/s4_g1.cpp	20 bytes, 2 relocs masked
+0x02038cc4	func_02038cc4	36	arm	MATCH	src/regions/s4_g1.cpp	36 bytes, 1 relocs masked
+0x02038e54	func_02038e54	72	arm	MATCH	src/regions/s4_g1.cpp	72 bytes, 4 relocs masked, 3 blx sites
+0x02038e9c	func_02038e9c	76	arm	MATCH	src/regions/s4_g1.cpp	76 bytes, 4 relocs masked, 4 blx sites
+0x02039444	IndirectCall_fn_02084700_02039444	80	arm	MATCH	src/carve/g_02039278.cpp	80 bytes, 4 relocs masked, 3 blx sites
+0x02039494	Dispatch_14_02039494	28	arm	MATCH	src/carve/g_02039278.cpp	28 bytes, 1 relocs masked
+0x020394b0	Tail_fn_020849f4_020394b0	20	arm	MATCH	src/carve/g_02039278.cpp	20 bytes, 2 relocs masked
+0x0203956c	Tail_fn_02084a7c_0203956c	20	arm	MATCH	src/carve/g_02039278.cpp	20 bytes, 2 relocs masked
+0x02039580	Dispatch_14_02039580	28	arm	MATCH	src/carve/g_02039278.cpp	28 bytes, 1 relocs masked
+0x02039640	Tiny_34	52	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x02039674	Tiny_90	144	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x02039790	Tiny_44_02039790	68	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x020397d4	Tiny_44_020397d4	68	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x020399d8	Tail_fn_02084a7c_020399d8	20	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x02039b70	Calls_fn_02039f24	24	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x02039bdc	Calls_fn_02039e8c	100	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x02039c40	Calls_fn_0203a07c_02039c40	40	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x02039d4c	Calls_fn_0203a168	24	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x02039d64	Calls_fn_0203a07c_02039d64	44	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x02039e08	Calls_fn_02039e8c_02039e08	80	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x02039e58	Calls_fn_0204be88_02039e58	52	arm	MATCH	src/carve/g_020395cc.cpp	C decompilation; my_diff words_differ=0
+0x0203a21c	Dispatch_14_0203a21c	28	arm	MATCH	src/carve/g_0203a21c.cpp	28 bytes, 1 relocs masked
+0x0203a430	Tail_fn_02084788	12	arm	MATCH	src/carve/g_0203a21c.cpp	12 bytes, 1 relocs masked
+0x0203a608	Calls_fn_0203aa40	68	arm	MATCH	src/carve/g_0203a21c.cpp	68 bytes, 4 relocs masked, 3 blx sites
+0x0203a9dc	func_0203a9dc	28	arm	MATCH	src/regions/s4_g3.cpp	28 bytes, 1 relocs masked
+0x0203aa40	func_0203aa40	24	arm	MATCH	src/regions/s4_g3.cpp	24 bytes, 2 relocs masked, 2 blx sites
+0x0203ab30	func_0203ab30	24	arm	MATCH	src/regions/s4_g3.cpp	24 bytes, 1 relocs masked
+0x0203ab48	func_0203ab48	20	arm	MATCH	src/regions/s4_g3.cpp	20 bytes, 2 relocs masked
+0x0203ab5c	func_0203ab5c	28	arm	MATCH	src/regions/s4_g3.cpp	28 bytes, 1 relocs masked
+0x0203ad40	func_0203ad40	124	arm	MATCH	src/regions/s4_g3.cpp	124 bytes, 4 relocs masked, 3 blx sites
+0x0203b17c	func_0203b17c	20	arm	MATCH	src/regions/s4_g3.cpp	20 bytes, 2 relocs masked
+0x0203b190	func_0203b190	28	arm	MATCH	src/regions/s4_g3.cpp	28 bytes, 1 relocs masked
+0x0203b1ac	func_0203b1ac	20	arm	MATCH	src/regions/s4_g3.cpp	20 bytes, 2 relocs masked
+0x0203b1c0	func_0203b1c0	48	arm	MATCH	src/regions/s4_g3.cpp	48 bytes, 2 relocs masked
+0x0203b1f0	func_0203b1f0	56	arm	MATCH	src/regions/s4_g3.cpp	56 bytes, 2 relocs masked, 2 blx sites
+0x0203b228	func_0203b228	48	arm	MATCH	src/regions/s4_g3.cpp	48 bytes, 2 relocs masked, 2 blx sites
+0x0203b2ac	func_0203b2ac	76	arm	MATCH	src/regions/s4_g3.cpp	76 bytes, 4 relocs masked, 4 blx sites
+0x0203b2f8	func_0203b2f8	36	arm	MATCH	src/regions/s4_g3.cpp	36 bytes, 2 relocs masked, 1 blx sites
+0x0203b31c	func_0203b31c	56	arm	MATCH	src/regions/s4_g3.cpp	56 bytes, 3 relocs masked, 2 blx sites
+0x0203b354	func_0203b354	20	arm	MATCH	src/regions/s4_g3.cpp	20 bytes, 2 relocs masked
+0x0203b368	func_0203b368	28	arm	MATCH	src/regions/s4_g3.cpp	28 bytes, 1 relocs masked
+0x0203c208	func_0203c208	36	arm	MATCH	src/regions/s4_g3.cpp	36 bytes, 2 relocs masked
+0x0203c22c	func_0203c22c	28	arm	MATCH	src/regions/s4_g3.cpp	28 bytes, 1 relocs masked
+0x0203c248	func_0203c248	20	arm	MATCH	src/regions/s4_g3.cpp	20 bytes, 2 relocs masked
+0x0203d508	func_0203d508	20	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203d51c	func_0203d51c	28	arm	MATCH	src/regions/s4_g5.cpp	28 bytes, 1 relocs masked
+0x0203d5f0	func_0203d5f0	56	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203d7a8	func_0203d7a8	52	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203daac	func_0203daac	40	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203dc04	func_0203dc04	100	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203dc68	func_0203dc68	28	arm	MATCH	src/regions/s4_g5.cpp	28 bytes, 1 relocs masked
+0x0203dc84	func_0203dc84	20	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203dc98	func_0203dc98	24	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203dcb0	func_0203dcb0	24	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203dcc8	func_0203dcc8	28	arm	MATCH	src/regions/s4_g5.cpp	28 bytes, 1 relocs masked
+0x0203dea8	func_0203dea8	108	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e038	func_0203e038	36	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e05c	func_0203e05c	80	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e0ac	func_0203e0ac	28	arm	MATCH	src/regions/s4_g5.cpp	28 bytes, 1 relocs masked
+0x0203e2d8	func_0203e2d8	76	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e410	func_0203e410	88	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e4c0	func_0203e4c0	36	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e55c	func_0203e55c	64	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e63c	func_0203e63c	28	arm	MATCH	src/regions/s4_g5.cpp	28 bytes, 1 relocs masked
+0x0203e6a0	func_0203e6a0	36	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e720	func_0203e720	68	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e784	func_0203e784	28	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e7d8	func_0203e7d8	56	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e810	func_0203e810	48	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203e840	func_0203e840	20	arm	MATCH	src/regions/s4_g5.cpp	C decompilation; my_diff words_differ=0
+0x0203eed4	Calls_fn_02050390	80	arm	MATCH	src/regions/gap_0203eed4.cpp	80 bytes, 2 relocs masked
+0x0203f1d0	Tail_fn_02084a30	40	arm	MATCH	src/regions/s05_b1.cpp	C decompilation; my_diff words_differ=0
+0x0203f1f8	Dispatch_14_0203f1f8	28	arm	MATCH	src/regions/s05_b1.cpp	28 bytes, 1 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203f214	Tail_fn_020849f4_0203f214	20	arm	MATCH	src/regions/s05_b1.cpp	20 bytes, 2 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203f740	Tail_fn_02084a7c_0203f740	20	arm	MATCH	src/regions/s05_b1.cpp	20 bytes, 2 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203f754	Calls_fn_0203f99c	88	arm	MATCH	src/regions/s05_b1.cpp	88 bytes, 4 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203f924	Calls_fn_0203fa1c	120	arm	MATCH	src/regions/s05_b1.cpp	120 bytes, 6 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203f99c	Calls_fn_020859e0	128	arm	MATCH	src/regions/s05_b1.cpp	128 bytes, 4 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203fa4c	Calls_fn_0203fcd8	116	arm	MATCH	src/regions/s05_b1.cpp	116 bytes, 7 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203fac0	Dispatch_14_0203fac0	28	arm	MATCH	src/regions/s05_b1.cpp	28 bytes, 1 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203fc5c	Tiny_3C_0203fc5c	60	arm	MATCH	src/regions/s05_b1.cpp	60 bytes, 3 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203fe40	Calls_fn_020401f4	32	arm	MATCH	src/regions/s05_b1.cpp	32 bytes, 3 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203fe60	Dispatch_14_0203fe60	28	arm	MATCH	src/regions/s05_b1.cpp	28 bytes, 1 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203fe7c	Calls_fn_02040254_0203fe7c	88	arm	MATCH	src/regions/s05_b1.cpp	88 bytes, 3 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203ff48	Calls_fn_02040304	32	arm	MATCH	src/regions/s05_b1.cpp	32 bytes, 1 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0203ff68	Calls_fn_02040254	180	arm	MATCH	src/regions/s05_b1.cpp	180 bytes, 8 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0204017c	Tiny_38_0204017c	56	arm	MATCH	src/regions/s05_b1.cpp	56 bytes, 2 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x020401b4	Calls_fn_020402e0	64	arm	MATCH	src/regions/s05_b1.cpp	64 bytes, 4 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x020402e0	Tail_fn_020859e0_020402e0	36	arm	MATCH	src/regions/s05_b1.cpp	36 bytes, 1 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x0204048c	Tail_fn_02084a7c_0204048c	20	arm	MATCH	src/regions/s05_b1.cpp	20 bytes, 2 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x020404a0	Dispatch_14_020404a0	28	arm	MATCH	src/regions/s05_b1.cpp	28 bytes, 1 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x020404bc	Calls_fn_02040254_020404bc	56	arm	MATCH	src/regions/s05_b1.cpp	56 bytes, 3 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x02040708	Tiny_3C_02040708	60	arm	MATCH	src/regions/s05_b1.cpp	60 bytes, 1 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x02040744	Calls_fn_0204bdb8_02040744	76	arm	MATCH	src/regions/s05_b1.cpp	76 bytes, 1 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x02040834	Dispatch_14_02040834	28	arm	MATCH	src/regions/s05_b1.cpp	28 bytes, 1 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x02040880	Calls_fn_02040d00_02040880	44	arm	MATCH	src/regions/s05_b1.cpp	44 bytes, 3 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x02040ad8	Calls_fn_02040be0	100	arm	MATCH	src/regions/s05_b1.cpp	100 bytes, 7 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x02040b3c	Calls_fn_02040d60	164	arm	MATCH	src/regions/s05_b1.cpp	164 bytes, 7 relocs masked; asm transcription moved into its carved unit s05_b1 (link-src); trivial lift deleted
+0x02040d00	Calls_fn_0204bd80_02040d00	96	arm	MATCH	src/regions/gap_02040d00.cpp	96 bytes, 2 relocs masked, 1 blx sites
+0x02041344	Tiny_48_02041344	72	arm	MATCH	src/regions/gap_02041344.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020421f8	Ent_ClearCells	40	arm	MATCH	src/regions/s05_b3.cpp	40 bytes, 0 relocs masked; asm transcription moved into its carved unit s05_b3 (link-src); trivial lift deleted
+0x02042c18	Calls_fn_0204bcc8_02042c18	176	arm	MATCH	src/regions/s05_b3.cpp	176 bytes, 6 relocs masked; asm transcription moved into its carved unit s05_b3 (link-src); trivial lift deleted
+0x020431b8	Tail_fn_02084a7c_020431b8	20	arm	MATCH	src/regions/s05_b3.cpp	20 bytes, 2 relocs masked; asm transcription moved into its carved unit s05_b3 (link-src); trivial lift deleted
+0x020431cc	Dispatch_14_020431cc	28	arm	MATCH	src/regions/s05_b3.cpp	28 bytes, 1 relocs masked; asm transcription moved into its carved unit s05_b3 (link-src); trivial lift deleted
+0x0204361c	Tail_fn_02043520	32	arm	MATCH	src/regions/s05_b3.cpp	32 bytes, 2 relocs masked; asm transcription moved into its carved unit s05_b3 (link-src); trivial lift deleted
+0x0204370c	Tail_fn_02044324	28	arm	MATCH	src/regions/gap_0204370c.cpp	28 bytes, 1 relocs masked
+0x02043728	Dispatch_12	56	arm	MATCH	src/regions/gap_0204370c.cpp	56 bytes, 1 relocs masked
+0x02043cb8	Calls_fn_02043bf8_02043cb8	56	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02043cf0	Calls_fn_02043bf8_02043cf0	56	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02043f00	Calls_fn_02043dc8_02043f00	56	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02043f38	Calls_fn_02043dc8_02043f38	56	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0204435c	Calls_fn_02082ee0	32	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02045030	Calls_fn_02076858_02045030	48	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0204581c	func_0204581c	88	arm	MATCH	src/regions/s05_b5.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02045a8c	func_02045a8c	20	arm	MATCH	src/regions/s05_b5.cpp	20 bytes, 0 relocs masked
+0x02045aa0	func_02045aa0	32	arm	MATCH	src/regions/s05_b5.cpp	32 bytes, 0 relocs masked
+0x02045b74	Tiny_60_02045b74	96	arm	MATCH	src/carve/g_02045b74.cpp	96 bytes, 0 relocs masked
+0x02045bd4	Call_fn_0204bcc8_02045bd4	76	arm	MATCH	src/carve/g_02045b74.cpp	76 bytes, 3 relocs masked
+0x020461e0	Calls_fn_02029a50_020461e0	52	arm	MATCH	src/carve/g_02045b74.cpp	52 bytes, 2 relocs masked
+0x020462c4	Cls_020f2b14__vptr_user1	48	arm	MATCH	src/carve/g_02045b74.cpp	48 bytes, 1 relocs masked
+0x020470e8	Calls_fn_02021a94_020470e8	52	arm	MATCH	src/carve/g_02045b74.cpp	52 bytes, 2 relocs masked
+0x02047414	Calls_fn_0204e690_02047414	60	arm	MATCH	src/carve/g_02045b74.cpp	60 bytes, 5 relocs masked, 1 blx sites
+0x02047478	Tiny_18_02047478	24	arm	MATCH	src/carve/g_02045b74.cpp	24 bytes, 0 relocs masked
+0x02047814	Tail_D_02103668	36	arm	MATCH	src/carve/g_02045b74.cpp	36 bytes, 1 relocs masked
+0x0204942c	Tiny_28_0204942c	40	arm	MATCH	src/regions/s6_mode2_tail.cpp	40 bytes, 1 relocs masked, 1 blx sites
+0x020499c8	Calls_fn_0208cb74	56	arm	MATCH	src/regions/s6_mode2_tail.cpp	56 bytes, 3 relocs masked
+0x02049a00	Tail_fn_0208cbe8	40	arm	MATCH	src/regions/s6_mode2_tail.cpp	40 bytes, 2 relocs masked
+0x02049bd8	Calls_fn_02016f48	36	arm	MATCH	src/regions/s6_ent1.cpp	36 bytes, 2 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x02049bfc	Calls_fn_02012dc0	44	arm	MATCH	src/regions/s6_ent1.cpp	44 bytes, 3 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x02049c28	Tail_fn_0204f7ac	12	arm	MATCH	src/regions/s6_ent1.cpp	12 bytes, 1 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x02049c34	Calls_fn_0208e164	32	arm	MATCH	src/regions/s6_ent1.cpp	32 bytes, 2 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x02049c54	Calls_fn_0208e188	40	arm	MATCH	src/regions/s6_ent1.cpp	40 bytes, 2 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x02049ca0	IndirectCall_fn_020857c8_02049ca0	60	arm	MATCH	src/regions/s6_ent1.cpp	60 bytes, 2 relocs masked, 1 blx sites; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x02049f0c	Calls_fn_02015af8	44	arm	MATCH	src/regions/s6_ent1.cpp	44 bytes, 2 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x0204a23c	Tiny_14_0204a23c	20	arm	MATCH	src/regions/s6_ent1.cpp	20 bytes, 0 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x0204a250	Init_0204a250	8	arm	MATCH	src/regions/s6_ent1.cpp	8 bytes, 0 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x0204a4b4	Calls_fn_0204ab00	80	arm	MATCH	src/regions/s6_ent1.cpp	80 bytes, 3 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x0204a504	Calls_fn_0204a87c_0204a504	40	arm	MATCH	src/regions/s6_ent1.cpp	40 bytes, 1 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x0204a52c	Calls_fn_0204ab00_0204a52c	104	arm	MATCH	src/regions/s6_ent1.cpp	104 bytes, 3 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x0204a594	Calls_fn_0204a87c	40	arm	MATCH	src/regions/s6_ent1.cpp	40 bytes, 1 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x0204a5bc	Calls_fn_0204ab00_0204a5bc	44	arm	MATCH	src/regions/s6_ent1.cpp	44 bytes, 1 relocs masked; asm transcription moved into its carved unit s6_ent1 (link-src); trivial lift deleted
+0x0204a61c	Init_0204a61c	8	arm	MATCH	src/carve/g_0204a61c.cpp	8 bytes, 0 relocs masked
+0x0204a624	Call_fn_0204a87c	52	arm	MATCH	src/carve/g_0204a61c.cpp	52 bytes, 2 relocs masked
+0x0204a658	Call_fn_0204ab00	68	arm	MATCH	src/carve/g_0204a61c.cpp	68 bytes, 3 relocs masked
+0x0204b488	WinHideCheck	84	arm	MATCH	src/regions/s6_ent2.cpp	84 bytes, 0 relocs masked; the s6_ent2 C (WinHideCheck) carries it; trivial lift deleted
+0x0204bb9c	func_0204bb9c	28	arm	MATCH	src/regions/s6_ent3.cpp	28 bytes, 1 relocs masked; asm transcription in carved unit
+0x0204bd80	func_0204bd80	56	arm	MATCH	src/regions/s6_ent3.cpp	56 bytes, 2 relocs masked; asm transcription in carved unit
+0x0204bdb8	func_0204bdb8	56	arm	MATCH	src/regions/s6_ent3.cpp	56 bytes, 2 relocs masked; asm transcription in carved unit
+0x0204bdf0	func_0204bdf0	56	arm	MATCH	src/regions/s6_ent3.cpp	56 bytes, 2 relocs masked; asm transcription in carved unit
+0x0204c250	func_0204c250	60	arm	MATCH	src/regions/s6_ent3.cpp	60 bytes, 0 relocs masked; asm transcription in carved unit
+0x0204c28c	func_0204c28c	64	arm	MATCH	src/regions/s6_ent3.cpp	64 bytes, 0 relocs masked; asm transcription in carved unit
+0x0204cb20	Calls_fn_0204caf4	84	arm	MATCH	src/regions/s6_ent3_tail.cpp	84 bytes, 4 relocs masked, 2 blx sites
+0x0204cd0c	CallEntryHook7	36	arm	MATCH	src/regions/regiona17.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0204ebdc	Calls_fn_02076858_0204ebdc	92	arm	MATCH	src/regions/a16b.cpp	92 bytes, 2 relocs masked, 1 blx sites
+0x0204ecf8	Init_0204ecf8	8	arm	MATCH	src/regions/a16b.cpp	8 bytes, 0 relocs masked
+0x0204ee08	Calls_fn_020909c8_0204ee08	92	arm	MATCH	src/regions/a16b.cpp	92 bytes, 3 relocs masked
+0x0204f978	Tail_fn_02015ab0	28	arm	MATCH	src/regions/a16b.cpp	28 bytes, 1 relocs masked
+0x0204fa60	Tiny_10_0204fa60	16	arm	MATCH	src/regions/a16b.cpp	16 bytes, 0 relocs masked
+0x0204fa70	SetInt_10	8	arm	MATCH	src/regions/a16b.cpp	8 bytes, 0 relocs masked
+0x0204fae4	Init_0204fae4	8	arm	MATCH	src/regions/a16b.cpp	8 bytes, 0 relocs masked
+0x0204faec	Tiny_1C_0204faec	28	arm	MATCH	src/regions/a16b.cpp	28 bytes, 0 relocs masked
+0x0204fb08	Tiny_1C_0204fb08	28	arm	MATCH	src/regions/a16b.cpp	28 bytes, 0 relocs masked
+0x0204fb80	Calls_fn_02076fe0_0204fb80	48	arm	MATCH	src/regions/a16b.cpp	48 bytes, 1 relocs masked
+0x0204fbfc	Tiny_1C_0204fbfc	28	arm	MATCH	src/regions/a16b.cpp	28 bytes, 0 relocs masked
+0x0204fc18	Tiny_1C_0204fc18	28	arm	MATCH	src/regions/a16b.cpp	28 bytes, 0 relocs masked
+0x0204fca8	Calls_fn_0204fa70	32	arm	MATCH	src/regions/a16b.cpp	32 bytes, 1 relocs masked
+0x0204fcec	Init_0204fcec	8	arm	MATCH	src/regions/a16b.cpp	8 bytes, 0 relocs masked
+0x0204fd20	Calls_fn_02049eb8	32	arm	MATCH	src/regions/a16b.cpp	32 bytes, 1 relocs masked
+0x0204fdf0	Tail_fn_02086078	12	arm	MATCH	src/regions/a16b.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020502e0	Tiny_18_020502e0	24	arm	MATCH	src/regions/a16b.cpp	24 bytes, 0 relocs masked
+0x020502f8	Calls_fn_0200d948	36	arm	MATCH	src/regions/a16b.cpp	36 bytes, 1 relocs masked
+0x0205031c	Tail_fn_0208ae78	56	arm	MATCH	src/regions/a16b.cpp	56 bytes, 1 relocs masked
+0x0205063c	Calls_fn_02083000	96	arm	MATCH	src/regions/w5_f3_tail.cpp	96 bytes, 1 relocs masked
+0x02050910	func_02050910	20	arm	MATCH	src/regions/regiona7.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Tiny_14_02050910 in src/trivial/gen/t0_002.c
+0x020510f0	func_020510f0	28	arm	MATCH	src/regions/regiona7.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Tiny_1C_020510f0 in src/trivial/gen/t0_002.c
+0x02052a70	func_02052a70	16	arm	MATCH	src/regions/regiona7.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Calls_GetGlobalContext_02052a70 in src/trivial/gen/t0_007.c
+0x020531c8	Calls_fn_0202a60c_020531c8	72	arm	MATCH	src/regions/gap_020531c8.cpp	72 bytes, 3 relocs masked
+0x02053210	Calls_fn_0202a60c_02053210	72	arm	MATCH	src/regions/gap_020531c8.cpp	72 bytes, 4 relocs masked
+0x02053428	Calls_fn_0204e690_02053428	92	arm	MATCH	src/regions/gap_020531c8.cpp	92 bytes, 7 relocs masked, 1 blx sites
+0x02053484	Calls_fn_0204e690_02053484	92	arm	MATCH	src/regions/gap_020531c8.cpp	92 bytes, 7 relocs masked, 1 blx sites
+0x020534e0	Calls_fn_0204e690_020534e0	92	arm	MATCH	src/regions/gap_020531c8.cpp	92 bytes, 7 relocs masked, 1 blx sites
+0x020537bc	Calls_fn_0204e690_020537bc	60	arm	MATCH	src/regions/gap_020531c8.cpp	60 bytes, 5 relocs masked, 1 blx sites
+0x020537f8	Calls_fn_0204e690_020537f8	60	arm	MATCH	src/regions/gap_020531c8.cpp	60 bytes, 5 relocs masked, 1 blx sites
+0x02053834	Calls_fn_0204e690_02053834	60	arm	MATCH	src/regions/gap_020531c8.cpp	60 bytes, 5 relocs masked, 1 blx sites
+0x02053870	Calls_fn_0204e690_02053870	60	arm	MATCH	src/regions/gap_020531c8.cpp	60 bytes, 5 relocs masked, 1 blx sites
+0x020538ac	Calls_fn_0204e690_020538ac	60	arm	MATCH	src/regions/gap_020531c8.cpp	60 bytes, 5 relocs masked, 1 blx sites
+0x020538e8	Calls_fn_0204e690_020538e8	60	arm	MATCH	src/regions/gap_020531c8.cpp	60 bytes, 5 relocs masked, 1 blx sites
+0x02053924	Calls_fn_02029a50	52	arm	MATCH	src/regions/gap_020531c8.cpp	52 bytes, 2 relocs masked
+0x02053958	Tiny_14_02053958	20	arm	MATCH	src/regions/gap_020531c8.cpp	20 bytes, 0 relocs masked
+0x0205396c	Tiny_14_0205396c	20	arm	MATCH	src/regions/gap_020531c8.cpp	20 bytes, 0 relocs masked
+0x02053980	Tail_D_0211474c	36	arm	MATCH	src/regions/gap_020531c8.cpp	36 bytes, 1 relocs masked
+0x0205614c	Tail_fn_0205687c_0205614c	20	arm	MATCH	src/carve/g_0205614c.cpp	20 bytes, 1 relocs masked
+0x02056160	Tail_fn_020562ec	20	arm	MATCH	src/carve/g_0205614c.cpp	20 bytes, 1 relocs masked
+0x02056174	Tail_fn_0205687c	20	arm	MATCH	src/carve/g_0205614c.cpp	20 bytes, 1 relocs masked
+0x02056188	Calls_fn_020562ec	28	arm	MATCH	src/carve/g_0205614c.cpp	28 bytes, 1 relocs masked
+0x020561a4	Calls_Save_GetRegionDesc	44	arm	MATCH	src/carve/g_0205614c.cpp	44 bytes, 4 relocs masked
+0x02056564	Save_GetRegionDesc	24	arm	MATCH	src/carve/g_0205614c.cpp	24 bytes, 1 relocs masked
+0x02056998	Calls_Save_GetRegionDesc_02056998	52	arm	MATCH	src/carve/g_0205614c.cpp	52 bytes, 3 relocs masked
+0x02056b40	Calls_fn_0200f860	52	arm	MATCH	src/carve/g_0205614c.cpp	52 bytes, 2 relocs masked
+0x02056d00	Calls_GetGlobalContext_02056d00	68	arm	MATCH	src/carve/g_0205614c.cpp	68 bytes, 1 relocs masked
+0x02056ddc	Calls_GetGlobalContext_02056ddc	64	arm	MATCH	src/carve/g_0205614c.cpp	64 bytes, 1 relocs masked
+0x02056ee0	func_02056ee0	16	arm	MATCH	src/carve/g_2056ee0.cpp	16 bytes, 0 relocs masked
+0x02056ef0	func_02056ef0	28	arm	MATCH	src/carve/g_2056ee0.cpp	28 bytes, 0 relocs masked
+0x02056f0c	func_02056f0c	36	arm	MATCH	src/carve/g_2056ee0.cpp	36 bytes, 1 relocs masked
+0x02056f30	Func_02056f30	28	arm	MATCH	src/carve/g_2056ee0.cpp	28 bytes, 0 relocs masked
+0x0205747c	func_0205747c	24	arm	MATCH	src/carve/g_2056ee0.cpp	24 bytes, 0 relocs masked
+0x02057c64	func_02057c64	68	arm	MATCH	src/carve/g_2056ee0.cpp	68 bytes, 2 relocs masked
+0x02057ca8	func_02057ca8	36	arm	MATCH	src/carve/g_2056ee0.cpp	36 bytes, 1 relocs masked
+0x02057ccc	func_02057ccc	32	arm	MATCH	src/carve/g_2056ee0.cpp	32 bytes, 1 relocs masked
+0x02057cec	func_02057cec	108	arm	MATCH	src/carve/g_2056ee0.cpp	108 bytes, 5 relocs masked, 3 blx sites
+0x02057e4c	func_02057e4c	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_14_02057e4c in src/trivial/gen/t0_009.c
+0x02057e68	func_02057e68	12	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); tail veneer into Ms_EnterB; was Tail_fn_02057e74 in src/trivial/gen/t0_001.c
+0x02057f30	func_02057f30	16	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Tail_fn_0205784c in src/trivial/gen/t0_004.c
+0x02057fcc	func_02057fcc	32	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Calls_fn_0204be88_02057fcc in src/trivial/gen/t0_008.c
+0x02057fec	func_02057fec	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_14_02057fec in src/trivial/gen/t0_009.c
+0x0205819c	func_0205819c	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_A_0205819c in src/trivial/gen/t0_009.c
+0x020581b8	func_020581b8	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_14_020581b8 in src/trivial/gen/t0_009.c
+0x02058280	func_02058280	96	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Calls_fn_02076858_02058280 in src/trivial/gen/t0_019.c
+0x0205831c	func_0205831c	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_14_0205831c in src/trivial/gen/t0_009.c
+0x020583a4	func_020583a4	36	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Tail_fn_02058280 in src/trivial/gen/t0_004.c
+0x020583c8	func_020583c8	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_14_020583c8 in src/trivial/gen/t0_009.c
+0x020583e4	func_020583e4	124	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical; the ARM->Thumb blx is a raw word); was Tiny_7C in src/trivial/gen/t0_008.c
+0x020587b0	func_020587b0	44	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Calls_fn_020586e8_020587b0 in src/trivial/gen/t0_019.c
+0x020587dc	func_020587dc	44	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Calls_fn_020586e8_020587dc in src/trivial/gen/t0_019.c
+0x02058808	func_02058808	44	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Calls_fn_020586e8_02058808 in src/trivial/gen/t0_019.c
+0x02058834	func_02058834	44	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Calls_fn_020586e8_02058834 in src/trivial/gen/t0_019.c
+0x02058860	func_02058860	48	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Calls_fn_020586e8_02058860 in src/trivial/gen/t0_019.c
+0x02058890	func_02058890	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_14_02058890 in src/trivial/gen/t0_009.c
+0x02058a64	func_02058a64	60	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Calls_fn_02058948 in src/trivial/gen/t0_017.c
+0x02058d50	func_02058d50	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_14_02058d50 in src/trivial/gen/t0_009.c
+0x020591a4	func_020591a4	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_14_020591a4 in src/trivial/gen/t0_009.c
+0x020591cc	func_020591cc	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_A_020591cc in src/trivial/gen/t0_009.c
+0x02059258	func_02059258	28	arm	MATCH	src/regions/s08_actor.cpp	ROM asm transcription under the dsd symbol in the carved unit (make link-src byte-identical); was Dispatch_14_02059258 in src/trivial/gen/t0_009.c
+0x02059410	func_02059410	28	arm	MATCH	src/carve/g_2059410.cpp	28 bytes, 1 relocs masked
+0x020594a4	func_020594a4	28	arm	MATCH	src/carve/g_2059410.cpp	28 bytes, 1 relocs masked
+0x0205965c	func_0205965c	28	arm	MATCH	src/carve/g_2059410.cpp	28 bytes, 1 relocs masked
+0x02059678	func_02059678	28	arm	MATCH	src/carve/g_2059410.cpp	28 bytes, 1 relocs masked
+0x0205982c	func_0205982c	28	arm	MATCH	src/carve/g_2059410.cpp	28 bytes, 1 relocs masked
+0x02059ae8	func_02059ae8	60	arm	MATCH	src/carve/g_2059ae8.cpp	C decompilation; my_diff words_differ=0
+0x02059b24	func_02059b24	28	arm	MATCH	src/carve/g_2059ae8.cpp	28 bytes, 1 relocs masked
+0x02059c58	func_02059c58	32	arm	MATCH	src/regions/s08_c02.cpp	32 bytes, 0 relocs masked
+0x02059d74	func_02059d74	28	arm	MATCH	src/regions/s08_c02.cpp	28 bytes, 1 relocs masked
+0x02059ee8	func_02059ee8	28	arm	MATCH	src/regions/s08_c02.cpp	28 bytes, 1 relocs masked
+0x02059f04	func_02059f04	36	arm	MATCH	src/regions/s08_c02.cpp	36 bytes, 1 relocs masked
+0x02059fbc	func_02059fbc	28	arm	MATCH	src/regions/s08_c02.cpp	28 bytes, 1 relocs masked
+0x0205a090	func_0205a090	64	arm	MATCH	src/regions/s08_c02.cpp	64 bytes, 2 relocs masked
+0x0205a4ec	func_0205a4ec	28	arm	MATCH	src/regions/s08_c02.cpp	28 bytes, 1 relocs masked
+0x0205a73c	Cls_02115724__vptr_user1	28	arm	MATCH	src/regions/s08_c02.cpp	28 bytes, 1 relocs masked
+0x0205a9f8	func_0205a9f8	28	arm	MATCH	src/regions/s08_c02.cpp	28 bytes, 1 relocs masked
+0x0205ad24	func_0205ad24	28	arm	MATCH	src/regions/s08_c02.cpp	28 bytes, 1 relocs masked
+0x0205adcc	func_0205adcc	28	arm	MATCH	src/regions/s08_c02.cpp	28 bytes, 1 relocs masked
+0x0205aed8	func_0205aed8	44	arm	MATCH	src/carve/g_205aed8.cpp	C decompilation; my_diff words_differ=0
+0x0205b0bc	func_0205b0bc	28	arm	MATCH	src/carve/g_205aed8.cpp	28 bytes, 1 relocs masked
+0x0205b630	func_0205b630	76	arm	MATCH	src/carve/g_205b630.cpp	C decompilation; my_diff words_differ=0
+0x0205d874	func_0205d874	36	arm	MATCH	src/carve/g_205d874.cpp	36 bytes, 1 relocs masked
+0x0205d898	func_0205d898	76	arm	MATCH	src/carve/g_205d874.cpp	76 bytes, 3 relocs masked
+0x0205d8e4	func_0205d8e4	92	arm	MATCH	src/carve/g_205d874.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205d9c8	func_0205d9c8	12	arm	MATCH	src/carve/g_205d874.cpp	12 bytes, 0 relocs masked
+0x0205d9d4	func_0205d9d4	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205dc1c	func_0205dc1c	116	arm	MATCH	src/carve/g_205d874.cpp	116 bytes, 6 relocs masked, 2 blx sites
+0x0205dc90	func_0205dc90	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205dcf0	func_0205dcf0	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205de34	func_0205de34	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205e05c	func_0205e05c	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 0 relocs masked
+0x0205e18c	func_0205e18c	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205e280	func_0205e280	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205e3b8	func_0205e3b8	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205e53c	func_0205e53c	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205e558	func_0205e558	40	arm	MATCH	src/carve/g_205d874.cpp	40 bytes, 1 relocs masked
+0x0205e620	func_0205e620	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205e714	func_0205e714	68	arm	MATCH	src/carve/g_205d874.cpp	68 bytes, 4 relocs masked, 2 blx sites
+0x0205e87c	func_0205e87c	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205e9c0	func_0205e9c0	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205ed90	func_0205ed90	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205f0a8	func_0205f0a8	12	arm	MATCH	src/carve/g_205d874.cpp	12 bytes, 1 relocs masked
+0x0205f224	func_0205f224	44	arm	MATCH	src/carve/g_205d874.cpp	44 bytes, 2 relocs masked
+0x0205f448	func_0205f448	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205f464	func_0205f464	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205f78c	func_0205f78c	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205f84c	func_0205f84c	28	arm	MATCH	src/carve/g_205d874.cpp	28 bytes, 1 relocs masked
+0x0205f9b8	func_0205f9b8	28	arm	MATCH	src/carve/g_205f9b8.cpp	28 bytes, 1 relocs masked
+0x0205fa50	func_0205fa50	60	arm	MATCH	src/carve/g_205f9b8.cpp	60 bytes, 3 relocs masked, 1 blx sites
+0x0205fb38	func_0205fb38	48	arm	MATCH	src/carve/g_205f9b8.cpp	48 bytes, 3 relocs masked
+0x0205fca4	func_0205fca4	28	arm	MATCH	src/carve/g_205f9b8.cpp	28 bytes, 1 relocs masked
+0x0205fcc0	func_0205fcc0	56	arm	MATCH	src/carve/g_205f9b8.cpp	56 bytes, 1 relocs masked
+0x0205fd34	func_0205fd34	28	arm	MATCH	src/carve/g_205fd34.cpp	28 bytes, 1 relocs masked
+0x0205fdf0	func_0205fdf0	52	arm	MATCH	src/carve/g_205fd34.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0205feb0	func_0205feb0	12	arm	MATCH	src/regions/regiona25b.cpp	12 bytes, 1 relocs masked
+0x0205febc	func_0205febc	28	arm	MATCH	src/regions/regiona25b.cpp	28 bytes, 1 relocs masked
+0x0205fed8	func_0205fed8	28	arm	MATCH	src/regions/regiona25b.cpp	28 bytes, 1 relocs masked
+0x0205ff38	func_0205ff38	28	arm	MATCH	src/regions/regiona25b.cpp	28 bytes, 1 relocs masked
+0x0205ffb0	func_0205ffb0	36	arm	MATCH	src/regions/regiona25b.cpp	36 bytes, 1 relocs masked, 1 blx sites
+0x0205ffd4	func_0205ffd4	28	arm	MATCH	src/regions/regiona25b.cpp	28 bytes, 1 relocs masked
+0x02060104	func_02060104	28	arm	MATCH	src/regions/regiona25b.cpp	28 bytes, 1 relocs masked
+0x02060120	func_02060120	32	arm	MATCH	src/regions/regiona25b.cpp	32 bytes, 2 relocs masked
+0x02060a70	func_02060a70	44	arm	MATCH	src/regions/regiona25c.cpp	C decompilation; my_diff words_differ=0
+0x02060a9c	func_02060a9c	28	arm	MATCH	src/regions/regiona25c.cpp	28 bytes, asm transcription of the ROM (was t0_010.c Dispatch_14_02060a9c), 1 reloc masked
+0x02061260	func_02061260	28	arm	MATCH	src/regions/regiona25d.cpp	ROM asm transcription under the dsd symbol in the carved unit (blx site as dcd); my_diff words_differ=0; was Tiny_1C_02061260 in src/trivial/gen/t0_007.c
+0x0206127c	func_0206127c	28	arm	MATCH	src/regions/regiona25d.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_0206127c in src/trivial/gen/t0_010.c
+0x0206140c	func_0206140c	136	arm	MATCH	src/regions/regiona25d.cpp	ROM asm transcription under the dsd symbol in the carved unit (blx sites as dcd); my_diff words_differ=0; was Calls_fn_0204be88_0206140c in src/trivial/gen/t0_020.c
+0x02061494	func_02061494	28	arm	MATCH	src/regions/regiona25d.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_02061494 in src/trivial/gen/t0_010.c
+0x020617e4	func_020617e4	52	arm	MATCH	src/carve/g_20617e4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02061be8	func_02061be8	28	arm	MATCH	src/carve/g_20617e4.cpp	28 bytes, 1 relocs masked
+0x02061cb4	func_02061cb4	64	arm	MATCH	src/carve/g_20617e4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02061cf4	func_02061cf4	24	arm	MATCH	src/carve/g_20617e4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02062bb8	func_02062bb8	28	arm	MATCH	src/carve/g_2062bb8.cpp	28 bytes, 1 relocs masked
+0x02062d90	func_02062d90	52	arm	MATCH	src/carve/g_2062bb8.cpp	52 bytes, 2 relocs masked, 1 blx sites
+0x02062dc4	func_02062dc4	80	arm	MATCH	src/carve/g_2062bb8.cpp	80 bytes, 2 relocs masked, 1 blx sites
+0x020630b0	func_020630b0	28	arm	MATCH	src/regions/regiona18.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_020630b0 in src/trivial/gen/t0_010.c
+0x020635bc	func_020635bc	28	arm	MATCH	src/regions/regiona18.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_020635bc in src/trivial/gen/t0_010.c
+0x020637c8	func_020637c8	44	arm	MATCH	src/regions/regiona18.cpp	ROM asm transcription under the dsd symbol in the carved unit (blx sites as dcd); my_diff words_differ=0; was Calls_fn_0204be88_020637c8 in src/trivial/gen/t0_018.c
+0x020644cc	func_020644cc	28	arm	MATCH	src/regions/regiona18.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_020644cc in src/trivial/gen/t0_010.c
+0x02064880	func_02064880	28	arm	MATCH	src/regions/regiona18.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_02064880 in src/trivial/gen/t0_010.c
+0x02064bd0	func_02064bd0	28	arm	MATCH	src/regions/regiona18.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_02064bd0 in src/trivial/gen/t0_010.c
+0x02064e74	func_02064e74	44	arm	MATCH	src/carve/g_2064e74.cpp	44 bytes, 2 relocs masked
+0x02064ea0	func_02064ea0	44	arm	MATCH	src/carve/g_2064e74.cpp	44 bytes, 2 relocs masked
+0x02064ecc	func_02064ecc	44	arm	MATCH	src/carve/g_2064e74.cpp	44 bytes, 2 relocs masked
+0x02064ef8	func_02064ef8	44	arm	MATCH	src/carve/g_2064e74.cpp	44 bytes, 2 relocs masked
+0x020650a0	func_020650a0	84	arm	MATCH	src/regions/regiona25f.cpp	C decompilation; my_diff words_differ=0
+0x020654c0	func_020654c0	28	arm	MATCH	src/regions/regiona25f.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_020654c0 in src/trivial/gen/t0_010.c
+0x02065634	func_02065634	28	arm	MATCH	src/carve/g_2065634.cpp	28 bytes, 1 relocs masked
+0x02065834	func_02065834	28	arm	MATCH	src/regions/regiona25g.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_02065834 in src/trivial/gen/t0_010.c
+0x0206596c	func_0206596c	28	arm	MATCH	src/regions/regiona25g.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_0206596c in src/trivial/gen/t0_010.c
+0x02065a28	func_02065a28	80	arm	MATCH	src/regions/regiona25g.cpp	ROM asm transcription under the dsd symbol in the carved unit (blx sites as dcd); my_diff words_differ=0; was Calls_fn_0204be88_02065a28 in src/trivial/gen/t0_018.c
+0x02065a78	func_02065a78	28	arm	MATCH	src/regions/regiona25g.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_02065a78 in src/trivial/gen/t0_010.c
+0x02065e94	func_02065e94	28	arm	MATCH	src/regions/regiona25g.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_02065e94 in src/trivial/gen/t0_010.c
+0x02065f5c	func_02065f5c	56	arm	MATCH	src/regions/regiona25g.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Calls_fn_02066020 in src/trivial/gen/t0_020.c
+0x02066190	func_02066190	28	arm	MATCH	src/regions/regiona25g.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_02066190 in src/trivial/gen/t0_010.c
+0x020664c8	func_020664c8	28	arm	MATCH	src/regions/regiona25g.cpp	ROM asm transcription under the dsd symbol in the carved unit; my_diff words_differ=0; was Dispatch_14_020664c8 in src/trivial/gen/t0_010.c
+0x020665c0	func_020665c0	28	arm	MATCH	src/carve/g_20665c0.cpp	28 bytes, 1 relocs masked
+0x0206672c	func_0206672c	80	arm	MATCH	src/regions/regiona25h.cpp	80 bytes, 4 relocs masked; asm transcription in carved unit
+0x02067890	Dispatch_B	28	arm	MATCH	src/regions/s10_tramp.cpp	28 bytes, 1 relocs masked
+0x020678ac	Dispatch_14_020678ac	28	arm	MATCH	src/regions/s10_tramp.cpp	28 bytes, 1 relocs masked
+0x020678c8	Dispatch_14_020678c8	28	arm	MATCH	src/regions/s10_tramp.cpp	28 bytes, 1 relocs masked
+0x02067a3c	func_02067a3c	36	arm	MATCH	src/carve/g_20678e4.cpp	36 bytes, 1 relocs masked
+0x02067b44	func_02067b44	28	arm	MATCH	src/carve/g_20678e4.cpp	28 bytes, 1 relocs masked
+0x02067bdc	func_02067bdc	28	arm	MATCH	src/carve/g_20678e4.cpp	28 bytes, 1 relocs masked
+0x02067d68	func_02067d68	28	arm	MATCH	src/carve/g_20678e4.cpp	28 bytes, 1 relocs masked
+0x02067d84	func_02067d84	28	arm	MATCH	src/carve/g_20678e4.cpp	28 bytes, 1 relocs masked
+0x02067ed0	func_02067ed0	28	arm	MATCH	src/carve/g_20678e4.cpp	28 bytes, 1 relocs masked
+0x02067f78	func_02067f78	28	arm	MATCH	src/carve/g_20678e4.cpp	28 bytes, 1 relocs masked
+0x02068044	func_02068044	176	arm	MATCH	src/carve/g_20678e4.cpp	176 bytes, 1 relocs masked
+0x02068224	func_02068224	108	arm	MATCH	src/carve/g_20678e4.cpp	108 bytes, 5 relocs masked
+0x02068290	func_02068290	28	arm	MATCH	src/carve/g_20678e4.cpp	28 bytes, 1 relocs masked
+0x02068360	func_02068360	28	arm	MATCH	src/regions/s10_g2.cpp	28 bytes, 1 relocs masked
+0x020683dc	func_020683dc	44	arm	MATCH	src/regions/s10_g2.cpp	44 bytes, 3 relocs masked, 1 blx sites
+0x0206840c	func_0206840c	28	arm	MATCH	src/regions/s10_g2.cpp	28 bytes, 1 relocs masked
+0x020685f8	func_020685f8	44	arm	MATCH	src/regions/s10_g2.cpp	44 bytes, 2 relocs masked, 1 blx sites
+0x02068624	func_02068624	28	arm	MATCH	src/regions/s10_g2.cpp	28 bytes, 1 relocs masked
+0x020687dc	func_020687dc	16	arm	MATCH	src/regions/s10_g2.cpp	16 bytes, 0 relocs masked
+0x020688d8	func_020688d8	28	arm	MATCH	src/regions/s10_g2.cpp	28 bytes, 1 relocs masked
+0x02068bd8	func_02068bd8	28	arm	MATCH	src/regions/s10_g2.cpp	28 bytes, 1 relocs masked
+0x02068d04	func_02068d04	84	arm	MATCH	src/regions/s10_g2.cpp	84 bytes, 4 relocs masked, 3 blx sites
+0x02068dd0	func_02068dd0	72	arm	MATCH	src/regions/s10_g2.cpp	72 bytes, 2 relocs masked, 1 blx sites
+0x02069270	func_02069270	28	arm	MATCH	src/regions/s10_g2.cpp	28 bytes, 1 relocs masked
+0x0206928c	func_0206928c	28	arm	MATCH	src/regions/s10_g2.cpp	28 bytes, 1 relocs masked
+0x020693fc	func_020693fc	48	arm	MATCH	src/regions/s10_g2.cpp	48 bytes, 1 relocs masked
+0x0206942c	func_0206942c	28	arm	MATCH	src/regions/s10_g2.cpp	28 bytes, 1 relocs masked
+0x0206959c	func_0206959c	44	arm	MATCH	src/carve/g_20694f4.cpp	44 bytes, 2 relocs masked, 1 blx sites
+0x02069630	func_02069630	28	arm	MATCH	src/carve/g_20694f4.cpp	28 bytes, 1 relocs masked
+0x020696e0	func_020696e0	32	arm	MATCH	src/carve/g_20694f4.cpp	32 bytes, 0 relocs masked
+0x02069700	func_02069700	36	arm	MATCH	src/carve/g_20694f4.cpp	36 bytes, 1 relocs masked
+0x02069724	func_02069724	28	arm	MATCH	src/carve/g_20694f4.cpp	28 bytes, 1 relocs masked
+0x020697cc	func_020697cc	28	arm	MATCH	src/carve/g_20694f4.cpp	28 bytes, 1 relocs masked
+0x02069e0c	func_02069e0c	56	arm	MATCH	src/regions/s10_g3.cpp	56 bytes, 2 relocs masked
+0x0206a0c8	func_0206a0c8	28	arm	MATCH	src/carve/g_2069e44.cpp	28 bytes, 1 relocs masked
+0x0206ab6c	func_0206ab6c	28	arm	MATCH	src/carve/g_206ab6c.cpp	28 bytes, 1 relocs masked
+0x0206b068	func_0206b068	28	arm	MATCH	src/carve/g_206b068.cpp	28 bytes, 1 relocs masked
+0x0206b34c	func_0206b34c	28	arm	MATCH	src/carve/g_206b068.cpp	28 bytes, 1 relocs masked
+0x0206b5b8	func_0206b5b8	28	arm	MATCH	src/carve/g_206b068.cpp	28 bytes, 1 relocs masked
+0x0206b730	func_0206b730	56	arm	MATCH	src/carve/g_206b068.cpp	56 bytes, 3 relocs masked
+0x0206b7d4	func_0206b7d4	28	arm	MATCH	src/carve/g_206b068.cpp	28 bytes, 1 relocs masked
+0x0206ba64	func_0206ba64	28	arm	MATCH	src/carve/g_206b068.cpp	28 bytes, 1 relocs masked
+0x0206ba80	Tiny_38_0206ba80	56	arm	MATCH	src/regions/s10_g5.cpp	56 bytes, 2 relocs masked, 2 blx sites
+0x0206babc	Calls_fn_0206bae4	40	arm	MATCH	src/regions/s10_g5.cpp	40 bytes, 1 relocs masked
+0x0206bb28	Tail_fn_0206bae4	12	arm	MATCH	src/regions/s10_g5.cpp	12 bytes, 1 relocs masked
+0x0206bcb8	Calls_fn_0204be88_0206bcb8	44	arm	MATCH	src/regions/s10_g5.cpp	44 bytes, 2 relocs masked, 1 blx sites
+0x0206bec4	Calls_fn_0204fd40_0206bec4	56	arm	MATCH	src/regions/s10_g5.cpp	56 bytes, 3 relocs masked, 1 blx sites
+0x0206befc	Tail_fn_02050840_0206befc	44	arm	MATCH	src/regions/s10_g5.cpp	44 bytes, 2 relocs masked
+0x0206c02c	Tiny_3C_0206c02c	60	arm	MATCH	src/regions/s10_g5.cpp	60 bytes, 1 relocs masked, 1 blx sites
+0x0206c4c0	Tail_fn_020768d8	32	arm	MATCH	src/regions/s10_g5.cpp	32 bytes, 1 relocs masked
+0x0206c850	Tiny_44_0206c850	68	arm	MATCH	src/regions/s10_g5.cpp	68 bytes, 2 relocs masked, 2 blx sites
+0x0206cac8	Calls_fn_0206cc9c	84	arm	MATCH	src/regions/s10_g5.cpp	84 bytes, 4 relocs masked, 1 blx sites
+0x0206cf74	func_0206cf74	28	arm	MATCH	src/regions/s10_g6.cpp	28 bytes, 1 relocs masked
+0x0206d3d0	func_0206d3d0	44	arm	MATCH	src/regions/s10_g6.cpp	44 bytes, 2 relocs masked, 2 blx sites
+0x0206d3fc	func_0206d3fc	28	arm	MATCH	src/regions/s10_g6.cpp	28 bytes, 1 relocs masked
+0x0206d5c4	func_0206d5c4	28	arm	MATCH	src/regions/s10_g6.cpp	28 bytes, 1 relocs masked
+0x0206d5e0	func_0206d5e0	48	arm	MATCH	src/regions/s10_g6.cpp	48 bytes, 1 relocs masked
+0x0206d610	func_0206d610	28	arm	MATCH	src/regions/s10_g6.cpp	28 bytes, 1 relocs masked
+0x0206d678	func_0206d678	56	arm	MATCH	src/regions/s10_g6.cpp	56 bytes, 1 relocs masked
+0x0206d6b0	func_0206d6b0	28	arm	MATCH	src/regions/s10_g6.cpp	28 bytes, 1 relocs masked
+0x0206d6cc	func_0206d6cc	56	arm	MATCH	src/regions/s10_g6.cpp	56 bytes, 1 relocs masked
+0x0206d704	func_0206d704	28	arm	MATCH	src/regions/s10_g6.cpp	28 bytes, 1 relocs masked
+0x0206d8f0	func_0206d8f0	28	arm	MATCH	src/regions/s10_g6.cpp	28 bytes, 1 relocs masked
+0x0206da58	func_0206da58	28	arm	MATCH	src/regions/s10_g6.cpp	28 bytes, 1 relocs masked
+0x0206db30	func_0206db30	60	arm	MATCH	src/regions/s10_g6.cpp	60 bytes, 3 relocs masked
+0x0206dbb0	func_0206dbb0	48	arm	MATCH	src/regions/s10_g6.cpp	48 bytes, 2 relocs masked, 1 blx sites
+0x0206dbe0	func_0206dbe0	60	arm	MATCH	src/regions/s10_g6.cpp	60 bytes, 3 relocs masked
+0x0206eba0	Dispatch_14_0206eba0	28	arm	MATCH	src/carve/g_0206dc1c.cpp	28 bytes, 1 relocs masked
+0x0206ecdc	Dispatch_14_0206ecdc	28	arm	MATCH	src/carve/g_0206dc1c.cpp	28 bytes, 1 relocs masked
+0x0206ee40	Dispatch_14_0206ee40	28	arm	MATCH	src/carve/g_0206dc1c.cpp	28 bytes, 1 relocs masked
+0x0206ef6c	Dispatch_14_0206ef6c	28	arm	MATCH	src/carve/g_0206dc1c.cpp	28 bytes, 1 relocs masked
+0x0206f0a8	Dispatch_14_0206f0a8	28	arm	MATCH	src/carve/g_0206dc1c.cpp	28 bytes, 1 relocs masked
+0x0206f174	Dispatch_14_0206f174	28	arm	MATCH	src/carve/g_0206dc1c.cpp	28 bytes, 1 relocs masked
+0x0206f3e4	func_0206f3e4	28	arm	MATCH	src/carve/g_0206dc1c.cpp	28 bytes, 1 relocs masked
+0x0206f680	func_0206f680	28	arm	MATCH	src/carve/g_0206dc1c.cpp	28 bytes, 1 relocs masked
+0x0207005c	func_0207005c	60	arm	MATCH	src/regions/s11_chime.cpp	60 bytes, 2 relocs masked
+0x02070194	func_02070194	32	arm	MATCH	src/regions/s11_chime.cpp	32 bytes, 1 relocs masked, 1 blx sites
+0x020701b8	func_020701b8	28	arm	MATCH	src/regions/s11_chime.cpp	28 bytes, 1 relocs masked
+0x02070718	Calls_fn_0204be88_02070718	36	arm	MATCH	src/carve/g_02070718.cpp	36 bytes, 2 relocs masked, 1 blx sites
+0x0207073c	Dispatch_14_0207073c	28	arm	MATCH	src/carve/g_02070718.cpp	28 bytes, 1 relocs masked
+0x02070dbc	func_02070dbc	20	arm	MATCH	src/regions/a8_actor.cpp	20 bytes, 1 relocs masked
+0x02071ae4	func_02071ae4	28	arm	MATCH	src/regions/a8_actor.cpp	28 bytes, 1 relocs masked
+0x02071f4c	func_02071f4c	60	arm	MATCH	src/regions/a8_actor.cpp	60 bytes, 2 relocs masked
+0x02072608	func_02072608	48	arm	MATCH	src/regions/a8_actor.cpp	48 bytes, 3 relocs masked
+0x02072798	func_02072798	28	arm	MATCH	src/regions/a8_actor.cpp	28 bytes, 1 relocs masked
+0x02072860	func_02072860	28	arm	MATCH	src/regions/a8_actor.cpp	28 bytes, 1 relocs masked
+0x02072900	func_02072900	28	arm	MATCH	src/regions/a8_actor.cpp	28 bytes, 1 relocs masked
+0x020729d4	func_020729d4	28	arm	MATCH	src/regions/a8_actor.cpp	28 bytes, 1 relocs masked
+0x02072a1c	func_02072a1c	16	arm	MATCH	src/regions/a8_actor.cpp	16 bytes, 1 relocs masked
+0x02072a2c	func_02072a2c	28	arm	MATCH	src/regions/a8_actor.cpp	28 bytes, 1 relocs masked
+0x02072ae0	func_02072ae0	28	arm	MATCH	src/regions/a8_actor.cpp	28 bytes, 1 relocs masked
+0x02072bac	func_02072bac	28	arm	MATCH	src/regions/a8_actor.cpp	28 bytes, 1 relocs masked, 1 blx sites
+0x02072bc8	func_02072bc8	28	arm	MATCH	src/regions/a8_actor.cpp	28 bytes, 1 relocs masked
+0x02072c70	func_02072c70	28	arm	MATCH	src/regions/a8_actor.cpp	28 bytes, 1 relocs masked
+0x02073094	Dispatch_15_02073094	28	arm	MATCH	src/carve/g_02073094.cpp	28 bytes, 1 relocs masked
+0x020730b0	Calls_fn_0205069c	48	arm	MATCH	src/carve/g_02073094.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict5/5 each, data222/222; 12 isolated regional links; complete semantic goal unfinished
+0x020731d4	Dispatch_14_020731d4	28	arm	MATCH	src/carve/g_02073094.cpp	28 bytes, 1 relocs masked
+0x02073390	Dispatch_A_02073390	28	arm	MATCH	src/carve/g_02073094.cpp	28 bytes, 1 relocs masked
+0x020733ac	Cls_020dbcac__vptr_user1	28	arm	MATCH	src/carve/g_02073094.cpp	28 bytes, 1 relocs masked
+0x02073588	Cls_020dbcac_vf02	64	arm	MATCH	src/carve/g_02073588.cpp	Native C/C++; installed complete regional bytes exact; focused/strict 9/9 per region, data186/186 and36 isolated links pass; main/fresh CI19/19 with exact complete links and ROM rebuilds
+0x02073780	func_02073780	28	arm	MATCH	src/regions/s11_c3.cpp	28 bytes, 1 relocs masked
+0x0207382c	func_0207382c	100	arm	MATCH	src/regions/s11_c3.cpp	100 bytes, 2 relocs masked, 1 blx sites
+0x02073894	func_02073894	28	arm	MATCH	src/regions/s11_c3.cpp	28 bytes, 1 relocs masked
+0x020738dc	func_020738dc	12	arm	MATCH	src/regions/s11_c3.cpp	12 bytes, 1 relocs masked
+0x020738e8	func_020738e8	28	arm	MATCH	src/regions/s11_c3.cpp	28 bytes, 1 relocs masked
+0x02073a18	func_02073a18	52	arm	MATCH	src/regions/s11_c3.cpp	52 bytes, 3 relocs masked, 1 blx sites
+0x02073a4c	func_02073a4c	28	arm	MATCH	src/regions/s11_c3.cpp	28 bytes, 1 relocs masked
+0x02073b48	func_02073b48	116	arm	MATCH	src/regions/s11_c3.cpp	116 bytes, 2 relocs masked, 1 blx sites
+0x02073bbc	func_02073bbc	28	arm	MATCH	src/regions/s11_c3.cpp	28 bytes, 1 relocs masked
+0x02073c1c	func_02073c1c	36	arm	MATCH	src/regions/s11_c3.cpp	36 bytes, 2 relocs masked, 1 blx sites
+0x02073c40	func_02073c40	28	arm	MATCH	src/regions/s11_c3.cpp	28 bytes, 1 relocs masked
+0x02073c88	func_02073c88	40	arm	MATCH	src/regions/s11_c3.cpp	40 bytes, 2 relocs masked, 1 blx sites
+0x02073cb0	func_02073cb0	28	arm	MATCH	src/regions/s11_c3.cpp	28 bytes, 1 relocs masked
+0x02073d3c	func_02073d3c	108	arm	MATCH	src/regions/s11_c3.cpp	108 bytes, 4 relocs masked, 1 blx sites
+0x02073da8	func_02073da8	28	arm	MATCH	src/regions/s11_c3.cpp	28 bytes, 1 relocs masked
+0x02073df4	func_02073df4	36	arm	MATCH	src/regions/s11_c3.cpp	36 bytes, 2 relocs masked, 1 blx sites
+0x02073e18	func_02073e18	72	arm	MATCH	src/regions/s11_c3.cpp	72 bytes, 3 relocs masked, 1 blx sites
+0x02074020	func_02074020	52	arm	MATCH	src/regions/s11_c3.cpp	52 bytes, 1 relocs masked
+0x0207415c	func_0207415c	32	arm	MATCH	src/regions/s11_c3.cpp	32 bytes, 1 relocs masked
+0x0207417c	func_0207417c	28	arm	MATCH	src/regions/s11_c3.cpp	28 bytes, 1 relocs masked
+0x020742cc	func_020742cc	24	arm	MATCH	src/regions/s11_c4.cpp	24 bytes, 1 relocs masked
+0x020742e4	func_020742e4	72	arm	MATCH	src/regions/s11_c4.cpp	72 bytes, 2 relocs masked
+0x0207432c	func_0207432c	28	arm	MATCH	src/regions/s11_c4.cpp	28 bytes, 1 relocs masked
+0x020743f0	func_020743f0	40	arm	MATCH	src/regions/s11_c4.cpp	40 bytes, 1 relocs masked
+0x02074418	func_02074418	28	arm	MATCH	src/regions/s11_c4.cpp	28 bytes, 1 relocs masked
+0x02074680	func_02074680	28	arm	MATCH	src/regions/s11_c4.cpp	28 bytes, 1 relocs masked
+0x0207469c	func_0207469c	28	arm	MATCH	src/regions/s11_c4.cpp	28 bytes, 1 relocs masked
+0x0207478c	func_0207478c	28	arm	MATCH	src/regions/s11_c4.cpp	28 bytes, 1 relocs masked
+0x02074aa4	func_02074aa4	104	arm	MATCH	src/regions/s11_c4.cpp	104 bytes, 3 relocs masked, 1 blx sites
+0x02074c6c	func_02074c6c	28	arm	MATCH	src/regions/s11_c4.cpp	28 bytes, 1 relocs masked
+0x02074c88	func_02074c88	36	arm	MATCH	src/regions/s11_c4.cpp	36 bytes, 1 relocs masked
+0x02074cf8	func_02074cf8	28	arm	MATCH	src/regions/s11_c4.cpp	28 bytes, 1 relocs masked
+0x02074e8c	func_02074e8c	84	arm	MATCH	src/regions/s11_c4.cpp	84 bytes, 3 relocs masked
+0x0207502c	func_0207502c	28	arm	MATCH	src/regions/s11_c4.cpp	28 bytes, 1 relocs masked
+0x02075048	func_02075048	28	arm	MATCH	src/regions/s11_c4.cpp	28 bytes, 1 relocs masked
+0x020751e4	func_020751e4	52	arm	MATCH	src/regions/s11_c4.cpp	52 bytes, 2 relocs masked, 1 blx sites
+0x02075218	func_02075218	40	arm	MATCH	src/regions/s11_c4.cpp	40 bytes, 3 relocs masked
+0x02075240	func_02075240	28	arm	MATCH	src/regions/s11_c4.cpp	28 bytes, 1 relocs masked
+0x02075528	func_02075528	20	arm	MATCH	src/regions/s11_c5.cpp	20 bytes, 0 relocs masked
+0x0207553c	func_0207553c	104	arm	MATCH	src/regions/s11_c5.cpp	104 bytes, 0 relocs masked
+0x020755a4	func_020755a4	28	arm	MATCH	src/regions/s11_c5.cpp	28 bytes, 1 relocs masked
+0x02075604	func_02075604	12	arm	MATCH	src/regions/s11_c5.cpp	12 bytes, 1 relocs masked
+0x02075610	func_02075610	28	arm	MATCH	src/regions/s11_c5.cpp	28 bytes, 1 relocs masked
+0x020756d8	func_020756d8	28	arm	MATCH	src/regions/s11_c5.cpp	28 bytes, 1 relocs masked
+0x020757fc	func_020757fc	64	arm	MATCH	src/regions/s11_c5.cpp	64 bytes, 3 relocs masked, 1 blx sites
+0x02075a60	func_02075a60	28	arm	MATCH	src/regions/s11_c5.cpp	28 bytes, 1 relocs masked
+0x02075a7c	func_02075a7c	32	arm	MATCH	src/regions/s11_c5.cpp	32 bytes, 2 relocs masked
+0x02075aec	func_02075aec	24	arm	MATCH	src/regions/s11_c5.cpp	24 bytes, 1 relocs masked
+0x020761e0	func_020761e0	64	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02076220	func_02076220	28	arm	MATCH	src/regions/s11_c6.cpp	28 bytes, 1 relocs masked; asm transcription in carved unit
+0x02076804	f2076804	84	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02076858	F_02076858	64	arm	MATCH	src/regions/s11_c6.cpp	64 bytes, 2 relocs masked; asm transcription in carved unit
+0x02076898	Func_02076898	64	arm	MATCH	src/regions/s11_c6.cpp	64 bytes, 2 relocs masked; asm transcription in carved unit
+0x020768d8	Ent_CommitDir	44	arm	MATCH	src/regions/s11_c6.cpp	44 bytes, 2 relocs masked; asm transcription in carved unit
+0x02076904	f2076904	44	arm	MATCH	src/regions/s11_c6.cpp	44 bytes, 2 relocs masked; asm transcription in carved unit
+0x02076930	func_02076930	44	arm	MATCH	src/regions/s11_c6.cpp	44 bytes, 2 relocs masked; asm transcription in carved unit
+0x0207695c	func_0207695c	44	arm	MATCH	src/regions/s11_c6.cpp	44 bytes, 2 relocs masked; asm transcription in carved unit
+0x020769d4	func_020769d4	76	arm	MATCH	src/regions/s11_c6.cpp	76 bytes, 2 relocs masked, 1 blx sites; asm transcription in carved unit (raw blx word)
+0x02076a20	func_02076a20	48	arm	MATCH	src/regions/s11_c6.cpp	48 bytes, 2 relocs masked; asm transcription in carved unit
+0x02076b24	func_02076b24	44	arm	MATCH	src/regions/s11_c6.cpp	44 bytes, 1 relocs masked; asm transcription in carved unit
+0x02076b50	func_02076b50	12	arm	MATCH	src/regions/s11_c6.cpp	12 bytes, 1 relocs masked; asm transcription in carved unit
+0x02076f40	func_02076f40	44	arm	MATCH	src/regions/s11_c7.cpp	44 bytes, 1 relocs masked; asm transcription in carved unit
+0x020781e8	func_020781e8	68	arm	MATCH	src/carve/g_020779b8.cpp	68 bytes, 4 relocs masked
+0x02078394	func_02078394	68	arm	MATCH	src/carve/g_020779b8.cpp	68 bytes, 2 relocs masked
+0x02079068	func_02079068	40	arm	MATCH	src/mm5/mm5_sliceB.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207af58	func_0207af58	60	arm	MATCH	src/mm5/d_phase.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207bff8	Tail_fn_0207bde0	28	arm	MATCH	src/carve/g_0207bff8.cpp	28 bytes, 1 relocs masked
+0x0207c014	Calls_fn_0207bde0_0207c014	44	arm	MATCH	src/carve/g_0207bff8.cpp	44 bytes, 3 relocs masked
+0x0207c0cc	Calls_fn_0207bde0_0207c0cc	44	arm	MATCH	src/mm5/f_leaf.cpp	44 bytes, 3 relocs masked
+0x0207c180	Calls_fn_0207bde0	96	arm	MATCH	src/mm5/f_leaf.cpp	96 bytes, 5 relocs masked, 1 blx sites
+0x0207c1e0	Tail_fn_0207bde0_0207c1e0	28	arm	MATCH	src/mm5/f_leaf.cpp	28 bytes, 1 relocs masked
+0x0207c7c8	Cls_020dc918_vf00	40	arm	MATCH	src/mm5/f_leaf.cpp	40 bytes, 2 relocs masked, 1 blx sites
+0x0207c7f0	Dispatch_14_0207c7f0	28	arm	MATCH	src/mm5/f_leaf.cpp	28 bytes, 1 relocs masked
+0x0207c80c	Calls_fn_0204be88_0207c80c	40	arm	MATCH	src/mm5/f_leaf.cpp	40 bytes, 2 relocs masked
+0x0207c8f8	Calls_fn_0204be88_0207c8f8	52	arm	MATCH	src/mm5/f_leaf.cpp	52 bytes, 4 relocs masked, 2 blx sites
+0x0207c974	Cls_020dc918_vf10	52	arm	MATCH	src/mm5/f_leaf.cpp	52 bytes, 2 relocs masked
+0x0207cb1c	Cls_020dc918_vf11	60	arm	MATCH	src/mm5/f_leaf.cpp	60 bytes, 2 relocs masked
+0x0207cd98	Cls_020dc918_vf12	28	arm	MATCH	src/mm5/f_leaf.cpp	28 bytes, 1 relocs masked
+0x0207ce9c	Tail_fn_0204be88_0207ce9c	12	arm	MATCH	src/mm5/f_leaf.cpp	12 bytes, 1 relocs masked
+0x0207cea8	Cls_020dc918_vf13	156	arm	MATCH	src/mm5/f_leaf.cpp	156 bytes, 8 relocs masked, 1 blx sites
+0x0207df44	Calls_fn_020769d4	24	arm	MATCH	src/mm5/f_leaf.cpp	24 bytes, 1 relocs masked
+0x0207df5c	Cls_020dc918_vf01	60	arm	MATCH	src/mm5/f_leaf.cpp	60 bytes, 2 relocs masked
+0x0207e5c0	Cls_020dc918_vf03	28	arm	MATCH	src/carve/g_0207e0b4.cpp	28 bytes, 1 relocs masked Moved to src/carve/g_0207e0b4.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207e5e4	Cls_020dc918_vf04	40	arm	MATCH	src/carve/g_0207e0b4.cpp	40 bytes, 2 relocs masked, 1 blx sites Moved to src/carve/g_0207e0b4.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207e60c	Dispatch_14_0207e60c	28	arm	MATCH	src/carve/g_0207e0b4.cpp	28 bytes, 1 relocs masked Moved to src/carve/g_0207e0b4.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207e628	Calls_fn_0204be88_0207e628	40	arm	MATCH	src/carve/g_0207e0b4.cpp	40 bytes, 2 relocs masked Moved to src/carve/g_0207e0b4.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207e700	Calls_fn_0204be88_0207e700	52	arm	MATCH	src/carve/g_0207e0b4.cpp	52 bytes, 4 relocs masked, 2 blx sites Moved to src/carve/g_0207e0b4.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207e8e4	Calls_fn_0204bdb8	160	arm	MATCH	src/carve/g_0207e0b4.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict5/5 each, data219/219; 27 isolated regional links; complete semantic goal unfinished
+0x0207eba0	Dispatch_14_0207eba0	28	arm	MATCH	src/carve/g_0207e0b4.cpp	28 bytes, 1 relocs masked Moved to src/carve/g_0207e0b4.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207f120	Dispatch_14_0207f120	28	arm	MATCH	src/carve/g_0207f010.cpp	28 bytes, 1 relocs masked Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207f230	Dispatch_14_0207f230	28	arm	MATCH	src/carve/g_0207f010.cpp	28 bytes, 1 relocs masked Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207f488	Cls_020dc918_vf07	40	arm	MATCH	src/carve/g_0207f010.cpp	40 bytes, 2 relocs masked, 1 blx sites Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207f4b0	Dispatch_54	56	arm	MATCH	src/carve/g_0207f010.cpp	56 bytes, 1 relocs masked Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207f830	Tail_fn_0204be88	28	arm	MATCH	src/carve/g_0207f010.cpp	28 bytes, 1 relocs masked Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207f84c	Cls_020dc918_vf08	40	arm	MATCH	src/carve/g_0207f010.cpp	40 bytes, 2 relocs masked, 1 blx sites Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207f874	Dispatch_14_0207f874	28	arm	MATCH	src/carve/g_0207f010.cpp	28 bytes, 1 relocs masked Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207fa2c	Calls_fn_0204be88_0207fa2c	44	arm	MATCH	src/carve/g_0207f010.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict6/6 per region, data210/210,12 isolated links and main/fresh CI19/19 pass; all nine native ARM7/ARM7i/ARM9i images and whole ROMs exact
+0x0207fa58	Calls_fn_0204be88_0207fa58	52	arm	MATCH	src/carve/g_0207f010.cpp	52 bytes, 4 relocs masked, 2 blx sites Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207fa8c	Cls_020dc918_vf09	108	arm	MATCH	src/carve/g_0207f010.cpp	108 bytes, 1 relocs masked Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x0207faf8	Cls_020dc918_vf16	64	arm	MATCH	src/carve/g_0207f010.cpp	64 bytes, 3 relocs masked Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x020802e4	IndirectCall_fn_020857c8_020802e4	60	arm	MATCH	src/carve/g_0207f010.cpp	60 bytes, 2 relocs masked, 1 blx sites Moved to src/carve/g_0207f010.cpp (C5a 2026-10-03; generated asm unit, link-src byte-identical PAL/USA/JPN).
+0x02080b54	Tail_fn_0204be88_02080b54	12	arm	MATCH	src/carve/g_02080560.cpp	12 bytes, 1 relocs masked
+0x02081160	Tiny_48_02081160	72	arm	MATCH	src/carve/g_02080560.cpp	72 bytes, 0 relocs masked
+0x02081360	IndirectCall_fn_020857c8_02081360	60	arm	MATCH	src/carve/g_02080560.cpp	60 bytes, 2 relocs masked, 1 blx sites
+0x02081b64	Tiny_40_02081b64	64	arm	MATCH	src/carve/g_02080560.cpp	64 bytes, 0 relocs masked
+0x02082054	Tiny_40	64	arm	MATCH	src/carve/g_02080560.cpp	64 bytes, 0 relocs masked
+0x02082094	Calls_fn_02049f0c	56	arm	MATCH	src/carve/g_02080560.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0208265c	Calls_fn_0202a60c_0208265c	84	arm	MATCH	src/carve/g_02080560.cpp	84 bytes, 6 relocs masked
+0x020828b8	Tiny_1C_020828b8	28	arm	MATCH	src/carve/g_02080560.cpp	28 bytes, 0 relocs masked
+0x020828d4	Calls_fn_0201500c_020828d4	120	arm	MATCH	src/carve/g_02080560.cpp	120 bytes, 7 relocs masked
+0x02082994	Calls_fn_02015084	68	arm	MATCH	src/carve/g_02080560.cpp	68 bytes, 4 relocs masked
+0x02082c54	Tiny_10_02082c54	16	arm	MATCH	src/carve/g_02080560.cpp	16 bytes, 0 relocs masked
+0x02082f90	Calls_fn_020c7c3c	44	arm	MATCH	src/carve/g_02080560.cpp	44 bytes, 2 relocs masked
+0x02082fbc	Cls_02117f24_vf01	24	arm	MATCH	src/carve/g_02080560.cpp	24 bytes, 1 relocs masked
+0x02082fd4	Cls_02117f24_vf00	20	arm	MATCH	src/carve/g_02080560.cpp	20 bytes, 1 relocs masked
+0x02082fe8	Tail_fn_02016528	24	arm	MATCH	src/carve/g_02080560.cpp	24 bytes, 1 relocs masked
+0x0208e6b4	Cls_0211af74_vf00	8	arm	MATCH	src/carve/C6B_MsgBuilder.cpp	8 bytes, 0 relocs masked
+0x02090ecc	func_02090ecc	12	arm	MATCH	src/carve/c6_02090ecc.cpp	12 bytes, 0 relocs masked
+0x02091d38	func_02091d38	8	arm	MATCH	src/carve/c6_02090ecc.cpp	8 bytes, 0 relocs masked
+0x020921b0	func_020921b0	12	arm	MATCH	src/carve/c6_02090ecc.cpp	12 bytes, 0 relocs masked
+0x020922d0	func_020922d0	16	arm	MATCH	src/carve/c6_02090ecc.cpp	16 bytes, 2 relocs masked
+0x020922e0	func_020922e0	12	arm	MATCH	src/carve/c6_02090ecc.cpp	12 bytes, 1 relocs masked
+0x020922f0	Cls_0211b09c__ct	32	arm	MATCH	src/carve/c6_02090ecc.cpp	32 bytes, 2 relocs masked
+0x02092310	Cls_0211b0ac__ct	32	arm	MATCH	src/carve/c6_02090ecc.cpp	32 bytes, 2 relocs masked
+0x020923b4	Cls_0211b0bc_vf00	72	arm	MATCH	src/carve/c6_02090ecc.cpp	72 bytes, 4 relocs masked
+0x020923fc	Cls_0211b0bc_vf01	80	arm	MATCH	src/carve/c6_02090ecc.cpp	80 bytes, 5 relocs masked
+0x020929dc	func_020929dc	24	arm	MATCH	src/carve/c6_02090ecc.cpp	24 bytes, 1 relocs masked
+0x02093340	func_02093340	76	arm	MATCH	src/carve/c6_02090ecc.cpp	76 bytes, 2 relocs masked
+0x0209338c	func_0209338c	112	arm	MATCH	src/carve/c6_02090ecc.cpp	112 bytes, 3 relocs masked
+0x020933fc	func_020933fc	76	arm	MATCH	src/carve/c6_02090ecc.cpp	76 bytes, 2 relocs masked
+0x02093584	func_02093584	76	arm	MATCH	src/carve/c6_02090ecc.cpp	76 bytes, 2 relocs masked
+0x02093644	func_02093644	76	arm	MATCH	src/carve/c6_02090ecc.cpp	76 bytes, 2 relocs masked
+0x0209377c	func_0209377c	76	arm	MATCH	src/carve/c6_02090ecc.cpp	76 bytes, 2 relocs masked
+0x020938e4	func_020938e4	76	arm	MATCH	src/carve/c6_02090ecc.cpp	76 bytes, 2 relocs masked
+0x02093a1c	func_02093a1c	76	arm	MATCH	src/carve/c6_02090ecc.cpp	76 bytes, 2 relocs masked
+0x02093adc	func_02093adc	36	arm	MATCH	src/regions/a22_guard.cpp	36 bytes, 2 relocs masked
+0x02093b34	Cls_0211b0ac_vf01	20	arm	MATCH	src/regions/a22_guard.cpp	20 bytes, 1 relocs masked
+0x02093b48	Cls_0211b09c_vf01	20	arm	MATCH	src/regions/a22_guard.cpp	20 bytes, 1 relocs masked
+0x02094b94	func_02094b94	48	arm	MATCH	src/regions/a22_guard.cpp	48 bytes, 1 relocs masked, 1 blx sites
+0x020954f0	func_020954f0	92	arm	MATCH	src/carve/c6d_020954f0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020956ec	func_020956ec	8	arm	MATCH	src/regions/a1_rules.cpp	8 bytes, 0 relocs masked
+0x02096e40	func_02096e40	8	arm	MATCH	src/regions/a1_rules.cpp	8 bytes, 0 relocs masked
+0x020995f8	func_020995f8	40	arm	MATCH	src/regions/a1_rules.cpp	40 bytes, 2 relocs masked
+0x02099620	func_02099620	16	arm	MATCH	src/regions/a1_rules.cpp	16 bytes, 0 relocs masked
+0x02099cec	func_02099cec	60	arm	MATCH	src/regions/a1_rules.cpp	60 bytes, 1 relocs masked
+0x02099f5c	Calls_fn_02029a44	72	arm	MATCH	src/carve/c6d_02099f5c.cpp	72 bytes, 2 relocs masked
+0x02099fa4	Call_fn_02099fb8	20	arm	MATCH	src/carve/c6d_02099f5c.cpp	20 bytes, 1 relocs masked
+0x02099fb8	Tiny_20_02099fb8	32	arm	MATCH	src/carve/c6d_02099f5c.cpp	32 bytes, 0 relocs masked
+0x0209a060	Tiny_24_0209a060	36	arm	MATCH	src/carve/c6d_02099f5c.cpp	36 bytes, 0 relocs masked
+0x0209a31c	Tiny_14_0209a31c	20	arm	MATCH	src/carve/c6d_02099f5c.cpp	20 bytes, 0 relocs masked
+0x0209a63c	Cls_0211c138__ct	32	arm	MATCH	src/carve/c6d_02099f5c.cpp	32 bytes, 2 relocs masked
+0x0209a660	Cls_0211c138_vf01	20	arm	MATCH	src/carve/c6d_02099f5c.cpp	20 bytes, 1 relocs masked
+0x0209a6a8	Init_4_5_6_8_10_C_14	36	arm	MATCH	src/carve/c6d_02099f5c.cpp	36 bytes, 0 relocs masked
+0x0209a818	Calls_fn_02015d0c	60	arm	MATCH	src/carve/c6d_02099f5c.cpp	60 bytes, 2 relocs masked
+0x0209ae98	Tail_fn_0209ad3c	32	arm	MATCH	src/carve/c6d_02099f5c.cpp	32 bytes, 1 relocs masked
+0x0209b4c0	Calls_fn_02015b94_0209b4c0	72	arm	MATCH	src/carve/c6d_02099f5c.cpp	72 bytes, 1 relocs masked
+0x0209b700	Tiny_14_0209b700	20	arm	MATCH	src/carve/c6d_02099f5c.cpp	20 bytes, 0 relocs masked
+0x0209b714	Tiny_20_0209b714	32	arm	MATCH	src/carve/c6d_02099f5c.cpp	32 bytes, 0 relocs masked
+0x0209b734	Tiny_14_0209b734	20	arm	MATCH	src/carve/c6d_02099f5c.cpp	20 bytes, 0 relocs masked
+0x0209b748	Tiny_20_0209b748	32	arm	MATCH	src/carve/c6d_02099f5c.cpp	32 bytes, 0 relocs masked
+0x0209b768	Calls_fn_020c34d0	36	arm	MATCH	src/carve/c6d_02099f5c.cpp	36 bytes, 2 relocs masked
+0x0209b78c	Tiny_10_0209b78c	16	arm	MATCH	src/carve/c6d_02099f5c.cpp	16 bytes, 0 relocs masked
+0x0209b810	Calls_fn_0209b7dc_0209b810	32	arm	MATCH	src/carve/c6d_02099f5c.cpp	32 bytes, 1 relocs masked
+0x0209b860	Calls_fn_0209b7dc_0209b860	32	arm	MATCH	src/carve/c6d_02099f5c.cpp	32 bytes, 1 relocs masked
+0x0209b8c0	Calls_fn_0209b7dc_0209b8c0	76	arm	MATCH	src/carve/c6d_02099f5c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0209ddfc	Dispatch_14_0209ddfc	28	arm	MATCH	src/carve/g_0209dbc8.cpp	ROM asm transcription.
+0x0209dfc4	Cls_0211c6f0__ct	28	arm	MATCH	src/carve/g_0209dbc8.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x0209dfe4	Cls_0211c6f0__vptr_user1	28	arm	MATCH	src/carve/g_0209dbc8.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x0209e004	Cls_0211c6e0__dt1	80	arm	MATCH	src/carve/g_0209dbc8.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x0209e054	Cls_0211c6e0__dt2	88	arm	MATCH	src/carve/g_0209dbc8.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x0209e0ac	Calls_fn_0209e0c4	24	arm	MATCH	src/carve/g_0209dbc8.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020a0dac	Cls_0211ed28_vf10	20	arm	MATCH	src/carve/g_020a0dac.cpp	20 bytes, 0 relocs masked
+0x020a0dcc	Cls_0211ed28_vf14	48	arm	MATCH	src/carve/g_020a0dac.cpp	48 bytes, 3 relocs masked
+0x020a1100	SetU8_77	8	arm	MATCH	src/carve/g_020a0dac.cpp	8 bytes, 0 relocs masked
+0x020a1108	SetU8_76	8	arm	MATCH	src/carve/g_020a0dac.cpp	8 bytes, 0 relocs masked
+0x020a15e0	Cls_0211ed88_vf10	20	arm	MATCH	src/carve/g_020a0dac.cpp	20 bytes, 0 relocs masked
+0x020a15f4	Cls_0211ed88_vf11	12	arm	MATCH	src/carve/g_020a0dac.cpp	12 bytes, 0 relocs masked
+0x020a1644	SetU8_83	8	arm	MATCH	src/carve/g_020a0dac.cpp	8 bytes, 0 relocs masked
+0x020a164c	IndirectCall_020a164c	28	arm	MATCH	src/carve/g_020a0dac.cpp	28 bytes, 0 relocs masked
+0x020a1704	Cls_0211edd8_vf17	68	arm	MATCH	src/carve/g_020a0dac.cpp	68 bytes, 0 relocs masked
+0x020a1a1c	Tail_fn_02015b94	20	arm	MATCH	src/carve/g_020a0dac.cpp	20 bytes, 1 relocs masked
+0x020a1d20	Tiny_14_020a1d20	20	arm	MATCH	src/carve/g_020a0dac.cpp	20 bytes, 0 relocs masked
+0x020a20e0	Calls_fn_020a1ebc	40	arm	MATCH	src/carve/g_020a0dac.cpp	40 bytes, 1 relocs masked
+0x020a2138	Tiny_1C_020a2138	28	arm	MATCH	src/carve/g_020a0dac.cpp	28 bytes, 0 relocs masked
+0x020a23bc	Cls_0211ee28__ct	44	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was trivial lift Cls_0211ee28__ct in src/trivial/gen/t0_019.c
+0x020a23e8	Cls_0211ee28__dt1	32	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was trivial lift Cls_0211ee28__dt1 in src/trivial/gen/t0_016.c
+0x020a2408	Cls_0211ee28__dt2	40	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was trivial lift Cls_0211ee28__dt2 in src/trivial/gen/t0_016.c
+0x020a25f8	func_020a25f8	20	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was Tiny_14_020a25f8 in src/trivial/gen/t0_005.c
+0x020a260c	func_020a260c	40	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was Init_4_5_6_7_8_C_10_14 in src/trivial/gen/t0_006.c
+0x020a2dd4	Cls_0212497c__dt1	32	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was trivial lift Cls_0212497c__dt1 in src/trivial/gen/t0_016.c
+0x020a2efc	func_020a2efc	32	arm	MATCH	src/carve/g_020a2380.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a3134	func_020a3134	44	arm	MATCH	src/carve/g_020a2380.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a3160	Cls_0212497c__dt2	40	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was trivial lift Cls_0212497c__dt2 in src/trivial/gen/t0_016.c
+0x020a3188	func_020a3188	36	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was Tail_fn_0200c868 in src/trivial/gen/t0_001.c
+0x020a3778	func_020a3778	16	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was Tiny_10_020a3778 in src/trivial/gen/t0_003.c
+0x020a3788	func_020a3788	16	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was Tiny_10_020a3788 in src/trivial/gen/t0_001.c
+0x020a37f0	func_020a37f0	28	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was Calls_fn_02017364 in src/trivial/gen/t0_012.c
+0x020a3900	func_020a3900	16	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was Tiny_10_020a3900 in src/trivial/gen/t0_001.c
+0x020a3910	func_020a3910	24	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was CARD_CheckEnabled in src/trivial/gen/t0_007.c
+0x020a3928	func_020a3928	16	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was Tiny_10_020a3928 in src/trivial/gen/t0_003.c
+0x020a3938	func_020a3938	12	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was GetInt_0_020a3938 in src/trivial/gen/t0_002.c
+0x020a3944	func_020a3944	12	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was GetInt_0_020a3944 in src/trivial/gen/t0_002.c
+0x020a3950	func_020a3950	12	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was GetInt_0_020a3950 in src/trivial/gen/t0_002.c
+0x020a39cc	func_020a39cc	28	arm	MATCH	src/carve/g_020a2380.cpp	ROM asm transcription under the dsd symbol in the carved unit (link-src byte-identical); was CARD_UnlockRom in src/trivial/gen/t0_017.c
+0x020a3b54	Tail_fn_020a3d18	32	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a3ccc	Calls_fn_02017a5c	76	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a3d90	Calls_fn_02017aac	76	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a3e14	Calls_fn_020184e8	28	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a3e30	Calls_fn_0201844c	92	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a3f80	Calls_fn_020a3ec0	72	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020a4300	Calls_fn_02016de0	124	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a437c	Calls_fn_020a3d90	48	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a4460	Calls_fn_020a3fc8	76	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a46b0	Tail_fn_020a3b54	12	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a46bc	Tail_fn_02015d0c	24	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a46d4	Calls_fn_0201a064_020a46d4	52	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020a4708	Calls_fn_02019dd4_020a4708	144	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x020a4798	Tiny_10_020a4798	16	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a47a8	Calls_fn_02015918	64	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
+0x020a4838	Calls_fn_020046b8	80	arm	MATCH	src/carve/g_020a3a60.cpp	ROM asm transcription
+0x020a48d0	Cls_02124994_vf01	20	arm	MATCH	src/carve/g_020a3a60.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a4904	Calls_fn_02015d0c_020a4904	36	arm	MATCH	src/carve/g_020a3a60.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a4ad8	Cls_0212497c__ct	24	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020a4e8c	func_020a4e8c	84	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict9/9 per region, data201/201,39 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
+0x020a4f30	func_020a4f30	12	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was Init_50_54 in src/trivial/gen/t0_021.c
+0x020a4f3c	func_020a4f3c	8	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was SetInt_58 in src/trivial/gen/t0_021.c
+0x020a4f80	Cls_021249a4__dt1	52	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020a4fb4	Cls_021249a4__dt2	60	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020a510c	func_020a510c	8	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was SetInt_64 in src/trivial/gen/t0_021.c
+0x020a5114	func_020a5114	8	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was SetInt_68 in src/trivial/gen/t0_021.c
+0x020a520c	List_FillFromItems	20	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was Tail_fn_020a5220 in src/trivial/gen/t0_001.c
+0x020a5340	func_020a5340	20	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020a5354	func_020a5354	24	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020a536c	func_020a536c	24	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was Init_A4_B4_B0_B8 in src/trivial/gen/t0_006.c
+0x020a58ac	func_020a58ac	8	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was Init_020a58ac in src/trivial/gen/t0_005.c
+0x020a58b4	func_020a58b4	28	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was IndirectCall in src/trivial/gen/t0_007.c
+0x020a590c	func_020a590c	160	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was Calls_fn_020a59ac in src/trivial/gen/t0_015.c
+0x020a5a44	func_020a5a44	20	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was Tiny_14_020a5a44 in src/trivial/gen/t0_004.c
+0x020a5d38	Cls_021249a4_vf00	12	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was a generated C body in src/trivial/gen/t0_000.c
+0x020a6658	Calls_fn_0209b3d8_020a6658	152	arm	MATCH	src/carve/g_020a6480.cpp	ROM asm transcription.
+0x020a66f0	Calls_fn_0209b3d8_020a66f0	152	arm	MATCH	src/carve/g_020a6480.cpp	ROM asm transcription.
+0x020a74d4	Calls_fn_020a723c	40	arm	MATCH	src/carve/g_020a74cc.cpp	40 bytes, 5 relocs masked
+0x020a78f4	Cls_02124b80_vf04	36	arm	MATCH	src/carve/g_020a74cc.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a8138	Tail_fn_020a7a60_020a8138	16	arm	MATCH	src/carve/g_020a74cc.cpp	16 bytes, 1 relocs masked
+0x020a8148	Tail_fn_020a7a60_020a8148	16	arm	MATCH	src/carve/g_020a74cc.cpp	16 bytes, 1 relocs masked
+0x020a8158	CARD_LockBackup	16	arm	MATCH	src/carve/g_020a74cc.cpp	16 bytes, 1 relocs masked
+0x020a8168	Tail_fn_020a7a60_020a8168	16	arm	MATCH	src/carve/g_020a74cc.cpp	16 bytes, 1 relocs masked
+0x020a8178	Calls_fn_020acd74	32	arm	MATCH	src/carve/g_020a74cc.cpp	32 bytes, 1 relocs masked
+0x020ab4c4	Calls_fn_02015ae4_020ab4c4	92	arm	MATCH	src/carve/g_020ab4c4.cpp	92 bytes, 4 relocs masked
+0x020ac40c	Calls_fn_0209b714	28	arm	MATCH	src/carve/g_020ab4c4.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020ac594	Calls_fn_02015b5c_020ac594	184	arm	MATCH	src/carve/g_020ab4c4.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020ac64c	Calls_fn_02015b5c_020ac64c	100	arm	MATCH	src/carve/g_020ab4c4.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020ac898	Tiny_1C_020ac898	28	arm	MATCH	src/carve/g_020ab4c4.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020acc2c	func_020acc2c	80	arm	MATCH	src/regions/s16_vram.cpp	80 bytes, 2 relocs masked
+0x020acd74	Vram_LayerFree	36	arm	MATCH	src/regions/s16_vram.cpp	36 bytes, 1 relocs masked
+0x020ad020	Calls_fn_02015b94_020ad020	80	arm	MATCH	src/carve/g_020ad020.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020ad668	Calls_fn_02015e3c_020ad668	84	arm	MATCH	src/carve/g_020ad020.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020ad6bc	Calls_fn_02015e3c_020ad6bc	84	arm	MATCH	src/carve/g_020ad020.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020ae540	func_020ae540	24	arm	MATCH	src/state/s16_b2.cpp	24 bytes, 2 relocs masked; moved into carved TU as top-level asm transcription of ROM (W12F 2026-10-02)
+0x020ae72c	func_020ae72c	124	arm	MATCH	src/state/s16_b2.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020ae824	Cls_021250d8_vf04	12	arm	MATCH	src/state/s16_b2.cpp	12 bytes, 1 relocs masked; moved into carved TU as top-level asm transcription of ROM (W12F 2026-10-02)
+0x020ae954	func_020ae954	20	arm	MATCH	src/state/s16_b2.cpp	20 bytes, 1 relocs masked; moved into carved TU as top-level asm transcription of ROM (W12F 2026-10-02)
+0x020af050	func_020af050	96	arm	MATCH	src/state/s16_b2.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020af17c func_020af17c 120 arm NEAR src/state/s16_b2.cpp PAL/USA function exact; JPN DSD entry is interior to a region-specific C body starting at 0x020af140; full unit link passes all regions.
+0x020afb4c	Tiny_48	72	arm	MATCH	src/carve/g_020afb4c.cpp	C decompilation; my_diff words_differ=0
+0x020afb94	func_020afb94	120	arm	MATCH	src/carve/g_020afb4c.cpp	C decompilation; my_diff words_differ=0
+0x020afc0c	Calls_fn_020afa1c	80	arm	MATCH	src/carve/g_020afb4c.cpp	C decompilation; my_diff words_differ=0
+0x020b07a4	func_020b07a4	24	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b0f8c	func_020b0f8c	92	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b0fe8	func_020b0fe8	16	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b11a0	Cls_0212640c_vf04	44	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b2560	Tiny_20_020b2560	32	arm	MATCH	src/carve/g_020b2560.cpp	32 bytes, 0 relocs masked
+0x020b2580	Tiny_40_020b2580	64	arm	MATCH	src/carve/g_020b2560.cpp	64 bytes, 0 relocs masked
+0x020b3ea0	func_020b3ea0	8	arm	MATCH	src/state/c4_Entity.cpp	8 bytes, 0 relocs masked
+0x020b4d68	Call_fn_020184b8	72	arm	MATCH	src/carve/g_020b4d68.cpp	72 bytes, 3 relocs masked
+0x020b6ff0	_ZN4ntmv3m2d7TextBox6vAlignEv	56	arm	MATCH	src/m2d/window.cpp	56 bytes, 0 relocs masked; asm transcription of the ROM
+0x020bdabc	clearVideoMemory	120	arm	MATCH	src/m2d/manual.cpp	120 bytes, 7 relocs masked
+0x020be128	func_020be128	44	arm	MATCH	src/m2d/manual.cpp	44 bytes, 2 relocs masked
+0x020be1f4	showGuide	80	arm	MATCH	src/m2d/manual.cpp	C decompilation; my_diff words_differ=0
+0x020be244	Calls_fn_02012c40	180	arm	MATCH	src/carve/g_020be244.cpp	180 bytes, 11 relocs masked
+0x020be32c	Calls_fn_020130ec	68	arm	MATCH	src/carve/g_020be244.cpp	68 bytes, 2 relocs masked
+0x020be470	Tiny_48_020be470	72	arm	MATCH	src/carve/g_020be244.cpp	72 bytes, 0 relocs masked
+0x020be4bc	SetInt_0	8	arm	MATCH	src/carve/g_020be244.cpp	8 bytes, 0 relocs masked
+0x020be4c4	Calls_fn_020be4e8	36	arm	MATCH	src/carve/g_020be244.cpp	36 bytes, 2 relocs masked
+0x020be70c	Calls_fn_020be434	68	arm	MATCH	src/carve/g_020be244.cpp	68 bytes, 1 relocs masked
+0x020be854	Copy_20_22	12	arm	MATCH	src/carve/g_020be244.cpp	12 bytes, 0 relocs masked
+0x020be8c0	Calls_fn_020be860	32	arm	MATCH	src/carve/g_020be244.cpp	32 bytes, 1 relocs masked
+0x020be8e0	SetInt_18	8	arm	MATCH	src/carve/g_020be244.cpp	8 bytes, 0 relocs masked
+0x020be9e4	Copy_4_10	12	arm	MATCH	src/carve/g_020be244.cpp	12 bytes, 0 relocs masked
+0x020bec6c	Tiny_10_020bec6c	16	arm	MATCH	src/carve/g_020be244.cpp	16 bytes, 0 relocs masked
+0x020bee6c	Calls_fn_020befb4	104	arm	MATCH	src/carve/g_020be244.cpp	104 bytes, 1 relocs masked
+0x020befb4	Tiny_1C_020befb4	28	arm	MATCH	src/carve/g_020be244.cpp	28 bytes, 0 relocs masked
+0x020bf05c	Tail_fn_020bce14	16	arm	MATCH	src/carve/g_020be244.cpp	16 bytes, 1 relocs masked
+0x020bf06c	Calls_fn_020bc6c4	48	arm	MATCH	src/carve/g_020be244.cpp	48 bytes, 2 relocs masked
+0x020bf200	Calls_fn_0201b0f0	48	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020bf230	Tail_fn_0201ae64	12	arm	MATCH	src/carve/g_020be244.cpp	12 bytes, 1 relocs masked
+0x020bf23c	Calls_fn_0201aeac	32	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020bf25c	Calls_fn_0201accc_020bf25c	88	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020bf3d4	Calls_fn_0201accc	56	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020bf40c	Tail_fn_020c048c	12	arm	MATCH	src/carve/g_020be244.cpp	12 bytes, 1 relocs masked
+0x020bf418	Calls_fn_0201ad30	68	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; Acquire nonzero hardware-channel bits when none are already owned and publish the sound lock command. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: func_020bf418.
+0x020bf4c8	Tiny_1C_020bf4c8	28	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; Clear channel, capture and alarm ownership masks. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: func_020bf4c8.
+0x020bf528	Tail_fn_020bf45c	24	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; Release the channel owned by a wave-output handle. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: NNS_Snd_unknown_020bf528.
+0x020bf6d0	Calls_fn_0201ad98	36	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; Set pan for an active wave-output channel. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: NNS_Snd_unknown_020bf6d0.
+0x020bf750	Calls_fn_0201b2b0	120	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; Wait for the wave-output start command and hardware channel completion. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: NNS_Snd_unknown_020bf750.
+0x020bf818	Calls_fn_020c09d8	132	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020bf89c	Tail_fn_020bfd78	16	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020bf8ac	Calls_fn_020bfd78	64	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020bf8ec	Tail_fn_020bfdc8	16	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020bf954	Tiny_0C_020bf954	12	arm	MATCH	src/carve/g_020be244.cpp	12 bytes, 0 relocs masked
+0x020bfd1c	Tail_fn_020bffd8	12	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020bfdf0	Calls_fn_020c0a64	88	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020bfe90	Calls_fn_020c1fa0_020bfe90	80	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020bfee0	Calls_fn_020c1fa0_020bfee0	84	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020bff34	Calls_fn_0201ab90	56	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0058	Calls_fn_020c0a4c	80	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020c00a8	Calls_fn_020bfe90	96	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020c0108	Calls_fn_020bf45c	40	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0184	Calls_fn_020c020c	28	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c020c	Calls_fn_0201accc_020c020c	116	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020c0280	Calls_fn_020bf4a8	48	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020c0874	Calls_fn_020c0650	48	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c08a4	Tiny_28_020c08a4	40	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0994	Tiny_28_020c0994	40	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c09bc	Tiny_1C_020c09bc	28	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c09d8	Call_fn_020c0b98	116	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0a4c	Calls_fn_020c0a64_020c0a4c	24	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0a64	Calls_fn_020c0bcc_020c0a64	188	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0b20	Calls_fn_020c1efc	104	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0b88	Tail_fn_020c1eb8	16	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0b98	Calls_fn_020c0bcc	52	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0bcc	Calls_fn_020c0b88	60	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0c08	Calls_fn_0201b2b0_020c0c08	32	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0c28	Calls_fn_020c0c70	24	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0c40	Call_fn_020c0d6c	48	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c0df0	Calls_fn_020c0650_020c0df0	96	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c1390	Calls_fn_02019704_020c1390	88	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c13e8	Calls_fn_0201ae04	40	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c1410	Calls_fn_0201ae24	48	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c1440	Calls_fn_0201ae44	48	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c1470	Calls_fn_0201bbe0	32	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c1a38	Calls_fn_020c1bb4	68	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020c1bb4	Calls_fn_020c1c0c	88	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c1c0c	Calls_fn_020181f0	152	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020c1d0c	Calls_fn_020c0108	36	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c1d30	Calls_fn_02019704_020c1d30	112	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c1da0	Calls_fn_02019704_020c1da0	44	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c1dcc	GetInt_1C	8	arm	MATCH	src/carve/g_020be244.cpp	8 bytes, 0 relocs masked
+0x020c1e14	Tiny_18_020c1e14	24	arm	MATCH	src/carve/g_020be244.cpp	24 bytes, 0 relocs masked
+0x020c1e88	Tiny_18_020c1e88	24	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; Advance an unfinished sound fader by one frame. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: func_020c1e88.
+0x020c1ea0	Tiny_18_020c1ea0	24	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; Report whether a sound fader reached its duration. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: func_020c1ea0.
+0x020c1eb8	NNS_FndInitList	24	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; Initialize an empty intrusive list with its node offset. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: NNS_FndInitList.
+0x020c2090	FindContainHeap	104	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c20f8	FindListContainHeap	40	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c219c	NNSi_FndFinalizeHeap	24	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c21e0	RemoveMBlock	40	arm	MATCH	src/carve/g_020be244.cpp	40 bytes, 0 relocs masked
+0x020c2208	InsertMBlock	48	arm	MATCH	src/carve/g_020be244.cpp	48 bytes, 0 relocs masked
+0x020c2694	NNS_FndCreateExpHeapEx	56	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c26cc	NNS_FndAllocFromExpHeapEx	48	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c2878	Calls_fn_020c273c	56	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c28b0	Tail_fn_020c219c	12	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020c291c	Tiny_18_020c291c	24	arm	MATCH	src/carve/g_020be244.cpp	24 bytes, 0 relocs masked
+0x020c2974	Rmw_24	16	arm	MATCH	src/carve/g_020be244.cpp	16 bytes, 0 relocs masked
+0x020c2984	parse_NARC	68	arm	MATCH	src/carve/g_020be244.cpp	68 bytes, 0 relocs masked
+0x020c2b10	Calls_fn_0200fe08	40	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c2ba4	Tail_fn_020c26fc	16	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020c2bcc	Calls_fn_020c2934	32	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020c2bec	Tail_fn_020c2974	16	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020c2bfc	Tail_fn_02018a60	28	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020c2c18	Tail_fn_02018b68	28	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020c2c34	NNS_FndAllocFromAllocator	20	arm	MATCH	src/carve/g_020be244.cpp	20 bytes, 0 relocs masked
+0x020c2c48	NNS_FndFreeToAllocator	20	arm	MATCH	src/carve/g_020be244.cpp	20 bytes, 0 relocs masked
+0x020c2c78	NNS_G2dGetUnpackedAnimBank	60	arm	MATCH	src/carve/g_020be244.cpp	60 bytes, 2 relocs masked
+0x020c2cb4	parse_NANR	12	arm	MATCH	src/carve/g_020be244.cpp	12 bytes, 1 relocs masked
+0x020c2e00	Tiny_18_020c2e00	24	arm	MATCH	src/carve/g_020be244.cpp	24 bytes, 0 relocs masked
+0x020c2e34	Tail_fn_020c30a0	16	arm	MATCH	src/carve/g_020be244.cpp	16 bytes, 1 relocs masked
+0x020c2e44	parse_NCER	60	arm	MATCH	src/carve/g_020be244.cpp	60 bytes, 2 relocs masked
+0x020c2e80	Tiny_28_020c2e80	40	arm	MATCH	src/carve/g_020be244.cpp	40 bytes, 0 relocs masked
+0x020c2f44	parse_NCGR_a	60	arm	MATCH	src/carve/g_020be244.cpp	60 bytes, 2 relocs masked
+0x020c2f80	Inc_14_020c2f80	16	arm	MATCH	src/carve/g_020be244.cpp	16 bytes, 0 relocs masked
+0x020c2f90	parse_NCGR_b	60	arm	MATCH	src/carve/g_020be244.cpp	60 bytes, 2 relocs masked
+0x020c2fcc	Inc_14_020c2fcc	16	arm	MATCH	src/carve/g_020be244.cpp	16 bytes, 0 relocs masked
+0x020c2fdc	parse_NCLR	60	arm	MATCH	src/carve/g_020be244.cpp	60 bytes, 2 relocs masked
+0x020c3018	Inc_C	16	arm	MATCH	src/carve/g_020be244.cpp	16 bytes, 0 relocs masked
+0x020c3028	parse_NSCR	48	arm	MATCH	src/carve/g_020be244.cpp	48 bytes, 1 relocs masked
+0x020c31f8	Tiny_38_020c31f8	56	arm	MATCH	src/carve/g_020be244.cpp	56 bytes, 0 relocs masked
+0x020c3230	Copy_4_0	12	arm	MATCH	src/carve/g_020be244.cpp	12 bytes, 0 relocs masked
+0x020c33d0	Calls_fn_020c31f8	28	arm	MATCH	src/carve/g_020be244.cpp	28 bytes, 1 relocs masked
+0x020c342c	Tiny_18_020c342c	24	arm	MATCH	src/carve/g_020be244.cpp	24 bytes, 0 relocs masked
+0x020c349c	Tail_fn_020c3444	16	arm	MATCH	src/carve/g_020be244.cpp	16 bytes, 1 relocs masked
+0x020c34ac	Tail_fn_02015ac8_020c34ac	20	arm	MATCH	src/carve/g_020be244.cpp	20 bytes, 1 relocs masked
+0x020c34c0	Tail_fn_02015ac8_020c34c0	16	arm	MATCH	src/carve/g_020be244.cpp	16 bytes, 1 relocs masked
+0x020c3b04	Tiny_40_020c3b04	64	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020c3b44	Tiny_1C_020c3b44	28	arm	MATCH	src/carve/g_020be244.cpp	28 bytes, 0 relocs masked
+0x020c3b60	Tiny_08_020c3b60	8	arm	MATCH	src/carve/g_020be244.cpp	8 bytes, 0 relocs masked
+0x020c3b88	Tiny_0C_020c3b88	12	arm	MATCH	src/carve/g_020be244.cpp	12 bytes, 0 relocs masked
+0x020c3ea4	Tiny_20_020c3ea4	32	arm	MATCH	src/carve/g_020be244.cpp	32 bytes, 0 relocs masked
+0x020c3ec4	Tiny_1C_020c3ec4	28	arm	MATCH	src/carve/g_020be244.cpp	28 bytes, 0 relocs masked
+0x020c3efc	Tail_fn_020c3f0c	16	arm	MATCH	src/carve/g_020be244.cpp	16 bytes, 1 relocs masked
+0x020c3f0c	Calls_fn_02015ab0	40	arm	MATCH	src/carve/g_020be244.cpp	40 bytes, 1 relocs masked
+0x020c404c	Calls_fn_020c349c	24	arm	MATCH	src/carve/g_020be244.cpp	24 bytes, 2 relocs masked
+0x020c4064	Calls_fn_020c323c	32	arm	MATCH	src/carve/g_020be244.cpp	32 bytes, 2 relocs masked
+0x020c4084	Calls_fn_020c33d0	32	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020c4408	Tiny_18_020c4408	24	arm	MATCH	src/carve/g_020be244.cpp	24 bytes, 0 relocs masked
+0x020c4420	Calls_fn_020c4408	36	arm	MATCH	src/carve/g_020be244.cpp	36 bytes, 1 relocs masked
+0x020c46cc	Calls_fn_020c4444	56	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020c4ec0	Calls_parse_NFTR_header	36	arm	MATCH	src/carve/g_020be244.cpp	36 bytes, 2 relocs masked
+0x020c7e28	Tail_fn_020bf05c	20	arm	MATCH	src/carve/g_020c7da0.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c8094	Calls_fn_020c2c48	28	arm	MATCH	src/carve/g_020c7da0.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c8158	Calls_fn_020c8170	24	arm	MATCH	src/carve/g_020c7da0.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c8198	GetU8_4	8	arm	MATCH	src/carve/g_020c7da0.cpp	8 bytes, 0 relocs masked
+0x020c8314	Tiny_2C_020c8314	44	arm	MATCH	src/carve/g_020c7da0.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c8340	Tiny_2C_020c8340	44	arm	MATCH	src/carve/g_020c7da0.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
+0x020c83a4	Cls_021271bc_vf01	20	arm	MATCH	src/carve/g_020c7da0.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical

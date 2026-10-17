@@ -1,0 +1,1 @@
+0x020934dc	func_020934dc	168	arm	MATCH	src/carve/c6_02090ecc.cpp	WM message handler; loop bound must be s32 n (not u16) to get r6=n/r7=i. strict=verify_matches

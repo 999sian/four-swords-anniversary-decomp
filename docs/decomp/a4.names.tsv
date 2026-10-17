@@ -1,0 +1,16 @@
+0x020899c8	LookupPair	lookupTable	Linear search over a {u16 key, u16 value} pair table with a zero key terminator; returns {found,value} in r2/r3
+0x0208994c	LookupPairDefault	lookupTableDefault	10-byte wrapper over 0x020899c8 taking the value from r3
+0x020899bc	LookupPairAlt	lookupTableAlt	Second 10-byte wrapper over 0x020899c8, byte-identical to 0x0208994c
+0x0208712c	Chan::dispatch	Chan_DispatchState	Computed jump through the handler table at 0x02118758 indexed by the byte at descriptor +0x15
+0x020871f4	Chan::dispatchAlt	Chan_DispatchStateAlt	Same shape as 0x0208712c over the table at 0x02118774
+0x02089270	Chan::orFlags4	Chan_SetFlags4	ORs the nibble-expanded mask (lsl #4 / orr) into descriptor byte +4
+0x02089288	Chan::andFlags4	Chan_ClearFlags4	ANDs the complement of the nibble-expanded mask into descriptor byte +4
+0x020892a4	Chan::orFlags10	Chan_SetFlags10	ORs the mask into descriptor byte +10
+0x020892b8	Chan::andFlags10	Chan_ClearFlags10	ANDs the complemented mask into descriptor byte +10
+0x020892d0	Chan::orFlags11	Chan_SetFlags11	ORs the mask into descriptor byte +11
+0x020892e4	Chan::andFlags11	Chan_ClearFlags11	ANDs the complemented mask into descriptor byte +11
+0x020899e4	Chan::pump	Chan_PumpMain	8-byte forwarder to the 0x020899ec state-machine step
+0x020898a0	Chan::pumpArm	Chan_PumpArmInterworking	8-byte forwarder reaching the ARM routine 0x02076f6c by blx
+0x020898a8	Chan::lookup	Chan_LookupEntry	Forwarder to 0x02089bd8, returns the callee's r3
+0x020898b4	Chan::lookupDefault	Chan_LookupDefaultTable	Forwarder to 0x020899c8 with the table address loaded from the literal pool
+0x020898c4	Chan::pumpSlot	Chan_PumpSlot	Forwarder to 0x02089aec, saving and restoring sl

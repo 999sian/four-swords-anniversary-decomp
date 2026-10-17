@@ -1,0 +1,10 @@
+source	symbol	pal_address	usa_address	jpn_address	bytes	status	notes
+src/carve/g_0201a948.cpp	SND_StopTimer	0x0201accc	0x0201accc	0x0201accc	100	MATCH_ALL_REGIONS	Invalidate selected alarm generations and enqueue the timer-stop command.
+src/carve/g_0201a948.cpp	_Z12R1c_PackArgsjjjjjjjjjj	0x0201adb8	0x0201adb8	0x0201adb8	76	MATCH_ALL_REGIONS	Pack PCM channel format, loop, data, volume, shift, timer and pan into the command words.
+src/carve/g_0201a948.cpp	PushCommand_impl	0x0201af7c	0x0201af7c	0x0201af7c	68	MATCH_ALL_REGIONS	Allocate a blocking sound command, populate its ID/four arguments and reserve it.
+src/carve/g_0201a948.cpp	_Z12R1i_OnceInitv	0x0201afc0	0x0201afc0	0x0201afc0	56	MATCH_ALL_REGIONS	Initialize the sound mutex, command state and alarm table once.
+src/carve/g_0201a948.cpp	_Z15R1e_TableSplicePvjS_	0x0201ba78	0x0201ba78	0x0201ba78	208	MATCH_ALL_REGIONS	Replace a bank wave-archive binding, unlink the old backlink and publish both new link ends.
+src/carve/g_0201a948.cpp	_Z13func_0201bb48v	0x0201bb48	0x0201bb48	0x0201bb48	152	MATCH_ALL_REGIONS	Unlink all four wave-archive backlinks from a bank and flush the changed records.
+src/carve/g_0201a948.cpp	_Z13func_0201bc48v	0x0201bc48	0x0201bc48	0x0201bc48	428	MATCH_ALL_REGIONS	Iterate simple, drum-set and key-split instrument records with typed serialized record copies.
+src/carve/g_0201a948.cpp	SND_SetWaveDataAddress	0x0201bdfc	0x0201bdfc	0x0201bdfc	52	MATCH_ALL_REGIONS	Publish one wave-data pointer with sound mutex/cache protection.
+src/carve/g_0201a948.cpp	_Z11R1b_ResolvePhi	0x0201be30	0x0201be30	0x0201be30	60	MATCH_ALL_REGIONS	Resolve an optional wave offset relative to its archive or retain an absolute RAM address under the sound mutex.

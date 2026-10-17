@@ -1,0 +1,4 @@
+addr	name	size	mode	status	source	notes
+0x02041c50	func_02041c50	224	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02041d30	func_02041d30	296	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02041e58	Ent_LandTest	132	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM; my_diff words_differ=0

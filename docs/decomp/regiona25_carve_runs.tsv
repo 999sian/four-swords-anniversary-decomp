@@ -1,0 +1,18 @@
+# regiona25 carve runs — 9 of 10 units are NOT contiguous.
+# A gap is a dsd function inside the unit's span that no regiona25 tsv claims; almost all
+# are already MATCH-claimed in trivial.tsv, so carve.py from-src must either include them or
+# the unit must be carved per contiguous run. Only regiona25j is contiguous.
+# unit	lo	hi	contiguous_runs	gap_functions_inside_span
+regiona25a	0x0205f868	0x0205fdf0	6	0x205f9b8 0x205fa50 0x205fb38 0x205fca4 0x205fcc0 0x205fd2c 0x205fd30 0x205fd34
+regiona25b	0x0205fe24	0x02060404	5	0x205feb0 0x205febc 0x205fed8 0x205ff38 0x205ffb0 0x205ffd4 0x2060104 0x2060120
+regiona25c	0x02060404	0x02060dbc	2	0x2060a70 0x2060a9c
+regiona25d	0x02060dbc	0x020617e4	4	0x20610b4 0x2061260 0x206127c 0x206140c 0x2061494
+regiona25e	0x02061818	0x02062d90	4	0x2061be8 0x2061cb4 0x2061cf4 0x20623c8 0x2062bb8
+regiona25f	0x02064f24	0x02065634	3	0x20650a0 0x20654c0
+regiona25g	0x02065650	0x020665c0	8	0x2065834 0x206596c 0x2065a28 0x2065a78 0x2065e94 0x2065f5c 0x2066190 0x20664c8
+regiona25h	0x020665dc	0x02067040	2	0x206672c
+# NOTE regiona25i is 4 single-function runs, NOT one span: 0x0205f848, 0x0205fd2c,
+# 0x0205fd30, 0x020610b4. Its apparent "gaps" are every other a25 unit's functions, so the
+# span figure below is meaningless for it — carve each stub separately.
+regiona25i	0x0205f848	0x020610b8	4 (scattered; carve individually)	-
+regiona25j	0x020623c8	0x02062bb8	1	-

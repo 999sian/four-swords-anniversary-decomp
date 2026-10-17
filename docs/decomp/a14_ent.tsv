@@ -1,0 +1,12 @@
+0x0204138c	Ent_tick	48	arm	MATCH	src/regions/a14_ent.cpp	timer--; on zero set state 1, facing 0x100, cells[2]=60
+0x020413bc	Ent_alloc	156	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM: the Ent_AllocRaw call is an ARM->Thumb blx (raw word), which mwldarm never makes from a C bl; the C (kept as a comment) was alloc 0x68/0x40; GetGlobalContext() then Game_IsBusy(); g_entDesc[type] stride 0x94
+0x02041458	Ent_spawnAt	64	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM: the Obj_SetTile call is an ARM->Thumb blx (raw word), which mwldarm never makes from a C bl; the C (kept as a comment) was state 4, timer 8; tileAlt=ret, tile=ret>>3 via u8 temp
+0x02041498	Ent_cornerFree	348	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020415f4	Ent_state4	384	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02041774	Ent_pushAnim	116	arm	MATCH	src/regions/a14_ent.cpp	anim&7 selects clear/set of prev->flags3c bit 7 plus g_entBox index
+0x020417e8	Ent_update	212	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020418bc	Ent_state1	208	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0204198c	Ent_grow	176	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02041a3c	Ent_place	220	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02041b18	Ent_shrink	232	arm	MATCH	src/regions/a14_ent.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02041c00	Ent_state5	80	arm	MATCH	src/regions/a14_ent.cpp	size now EXACT (80) after adding the flags7d field; 1 word off at +0x28, mwcc emits a byte clear where the ROM has mov r0,#0 / mov r1,#30 [was NEAR; timer-- form ported from w3_puzzleB_a14_ent.cpp; verified by tools/near_sweep.py]

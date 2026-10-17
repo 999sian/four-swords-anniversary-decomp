@@ -1,0 +1,24 @@
+# a13_p7 claims: python3 tools/verify_matches.py docs/decomp/a13_p7.tsv; make link-src SWAP=src/regions/a13_p7.cpp
+# is byte-identical.  Every function is an asm transcription of the ROM: they call Thumb code (F_02085980
+# and friends) and mwldarm never turns a bl into the ROM's blx, so those words are spelled as dcd.  The C
+# spellings, which matched only under the interworking mask, are in git history; the notes keep what each
+# function does.
+0x02037620	Actor_S17_Wait	52	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. Tail of the state machine: tick, and on f70==0 latch f70=3 / f14=16 / f17=60
+0x02037654	Actor_S17_Tick	112	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. f70==15 countdown; on expiry clears f70, f14=17, f0c=0x100, then the +0x1C mirror write v=(f1c&~0xC0000000)|0x40000000; f1c=(v&~0xC000)|((v>>30)&3)<<14
+0x020376c4	Actor_S17_Chase	108	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. st==0 -> Ent_move_sel, 0 sets f70=7; st==4 -> f14=18/f17=20 plus the 0x80000000 mirror; both fall into the shared F_02085980
+0x02037730	F_02037730	56	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM with the dcd pool (moved from src/trivial/gen/t0_005.c Tail_fn_02085980_02037730): f17 countdown, on zero f14=0x13 / f17=60 / f70=0, then tail-calls Thumb 0x02085980 through ip
+0x02037768	Actor_S17_Step	76	arm	MATCH	src/regions/a13_p7.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020377b4	Actor_S17_Settle	32	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. f70==0 -> f14=21
+0x020377d4	Actor_S17_Hold	60	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. Sub-timer f18; nonzero -> Ent_pick_from_table71, zero -> f14=22 / f70=0xFF / F_020859e0(4)
+0x02037810	Actor_S17_Lead	64	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. Tests f28+0x29 bit 7 (ldrb, not the word)
+0x02037850	Actor_S17_Cross	112	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. f17 countdown -> f14=24 / f70=0 / f70+0x72=32, F_020859e0(3), F_02085f80(0xB2) with ONE argument, then the 0x40000000 mirror
+0x020378c0	Actor_S17_Follow	112	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. f28+0x29 bit 0 -> Ent_spawn_sparkles + f0b=0; bit 7 -> f14=25 / f17=60 / f6e=0 and f7c+0x7d = (F_0208455c()&1)?1:-1
+0x02037930	F_02037930	60	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM (moved from src/trivial/gen/t0_018.c Calls_fn_020383bc)
+0x0203796c	F_0203796c	60	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM (moved from src/trivial/gen/t0_018.c Calls_fn_020381ec)
+0x020379a8	Actor_S17_Animate	48	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. Calls F_02085980 then Ent_anim_advance; f6e==0 -> f14=28 / f17=30
+0x020379d8	Actor_S17_Advance	148	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. Inlined copy of Ent_anim_advance: ldrsb f7c+0x7d then &0xFF, f70+0x73 += it; f6e<32 -> f6e++, g_020d7e58[f6e]*32>>8, f70+0x72 = 32 - that (rsb form)
+0x02037a6c	Actor_S17_Retreat	140	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. f17 then f18; f18!=0 -> f14=23/f17=60, else f14=13/f17=60/f0c=0x100/F_020859e0(0); then the 0x80000000 mirror
+0x02037af8	Actor_S17_Pause	48	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. f17-- ; on zero f14=31 and f0c=0x100
+0x02037b28	Actor_S17_Collide	176	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. (u16)(x-503)<=2 && (u16)(y-503)<=2 -> f14=32/f17=60 and both coords 0x1F8; else f28+0x2B = F_02086080(x,y,0x1F8,0x1F8), the g_0212c5bc gate, F_0204fd40, F_02060a70
+0x02037bd8	Actor_S17_Scatter	76	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. f17-- -> f14=33 / f17=0xD2, f6e = ((u8*)g_020d1440)[F_0208455c()&7]
+0x02037c24	Actor_S17_Despawn	144	arm	MATCH	src/regions/a13_p7.cpp	asm transcription of the ROM, blx as dcd. f17==0 -> f6e!=0 decrements f6e and reloads f17=0xF0, else f14=34 + Ent_read_path3b; f17==0x78 -> F_0204bdb8(10) with the +0x0B=1 variant on the f6e==0 path

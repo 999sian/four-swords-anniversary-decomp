@@ -1,0 +1,41 @@
+0x0209e0c4	Cls_0211c6e0::reset	common destructor body called from __dt1/__dt2; re-initialises both Sub records, m70/item/m160 and the 16 Ent rows
+0x0209e26c	Cls_0211c6e0::setup	per-frame entry: clears 24 window rects, then dispatches on m170
+0x0209e31c	Cls_0211c6e0::config	layer switch: picks the lerp callbacks and the weight step from (old m08, new m08)
+0x0209e794	Cls_0211c6e0::itemInit1	item[i].state = 1 and install the fixed edge endpoints
+0x0209e8cc	Cls_0211c6e0::itemInit2	item[i].state = 2
+0x0209ea04	Cls_0211c6e0::itemInit3	item[i].state = 3
+0x0209eb3c	Cls_0211c6e0::takeFrame	m160[i] < 0 -> clear and report true
+0x0209eb7c	Cls_0211c6e0::buildEnts	resolve the 16 Ent rows against the 0xc0-byte language row table
+0x0209ece8	Cls_0211c6e0::rowPos	row x/y of item i as 16.16 relative to the header globals at 0x02158fa0
+0x0209ed74	sizeValid	language id 5, 6 or 7 selects the second table half
+0x0209ed8c	Cls_0211c6e0::setMode	push the mode entry in the 0x14-slot command queue
+0x0209ede0	Cls_0211c6e0::updateSubs	advance both Sub weights by m6c and re-evaluate
+0x0209eef4	Cls_0211c6e0::drawSub0	write the two sub windows into the BG attribute table
+0x0209f174	Cls_0211c6e0::drawSub1	busy-mode variant of the above, single window
+0x0209f2e8	Cls_0211c6e0::updateItems	lerp the four item positions and emit their window rects
+0x0209f5c0	Cls_0211c6e0::drawItems	per-item screen-edge clamp and window write
+0x0209f834	Cls_0211c6e0::runEnts	scroll the Ent rows (mode 2) or cycle the banner (mode 3)
+0x0209fa70	lerpScrollY	the scroll callback pair: a linear extrapolation on x and a lerp on y
+0x0209fb00	lerpScalar	twice-applied 12.4 lerp with round-to-nearest
+0x0209fb40	pickVec	t < 1.0 ? a : b
+0x0209fb58	lerpVec	standard 12.4 lerp of a Vec3
+0x0209fbec	lerpVecRev	lerp with the endpoints swapped (extrapolation past 1.0)
+0x0209fcdc	repByte	splat a byte across a word, 4bpp (0x11) or 8bpp (0x101) format
+0x0209fcfc	blitPixels	stencil a value into 4bpp or 8bpp pixels
+0x0209fe2c	Cls_0211ed28::blitRect	two-level 8-pixel-tall stencil loop
+0x0209ffb8	Cls_0211ed28::fillSrc	clear the whole tile surface
+0x0209ffec	a5_bits	recursive 4-bit bit-stream reader (state = {u32* cur; s8 have; u8 depth})
+0x020a004c	Cls_0211ed28::blit4	4bpp/8bpp blit of a 40-byte descriptor
+0x020a02a0	a5_addr	pixel rect -> pointer into the tile surface, 0 if it does not fit
+0x020a0378	Cls_0211ed28::blit	quadrant blit driver
+0x020a0508	Cls_0211ed28::fill	fill a rect of the tile surface
+0x020a0574	Cls_0211ed28::alloc	build the Gfx surface and take the font
+0x020a0640	Cls_0211ed28::vf00	advance the pen one glyph
+0x020a0788	Cls_0211ed28::vf01	end the current line
+0x020a0844	Cls_0211ed28::vf04	start a line
+0x020a089c	Cls_0211ed28::vf06	latch the 20-byte pattern table on first use
+0x020a08f0	Cls_0211ed28::vf07	set the 0..3 host style selector
+0x020a0918	a5_expand	splice 4-bit nibbles into the destination blocks
+0x020a0a18	blitPattern	four-quadrant pattern blit
+0x020a0b64	Cls_0211ed28::vf08	draw window rect 0..0x1c
+0x020a0c90	Cls_0211ed28::vf09	draw window rect 0..7

@@ -1,0 +1,10 @@
+0x02060404	func_02060404	76	arm	MATCH	src/regions/regiona25c.cpp	C decompilation; my_diff words_differ=0
+0x02060450	func_02060450	364	arm	MATCH	src/regions/regiona25c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020605bc	func_020605bc	180	arm	MATCH	src/regions/regiona25c.cpp	180 bytes, verified byte-exact; 4 strict-diff words, all call relocations (0x74, 0xa4, 0xac, 0xb0); 2 literal-pool words, order checked (0x020d90ac, 0x020d90c0)
+0x02060670	func_02060670	340	arm	MATCH	src/regions/regiona25c.cpp	C decompilation; my_diff words_differ=0
+0x020607c4	func_020607c4	160	arm	MATCH	src/regions/regiona25c.cpp	C decompilation; my_diff words_differ=0
+0x02060864	func_02060864	104	arm	MATCH	src/regions/regiona25c.cpp	C decompilation; my_diff words_differ=0
+0x020608cc	func_020608cc	420	arm	MATCH	src/regions/regiona25c.cpp	420 bytes, verified byte-exact; 1 strict-diff word, the En_table pool slot (0x1a0); 0x0212c7c8 has no dsd symbol and is spelled as the raw constant, which lands in the same slot (0x19c). En_table must be declared with a bound ([4]): unsized, mwcc stops re-loading the +0x28 sub-object pointer after each store and the body comes out short
+0x02060ab8	func_02060ab8	248	arm	MATCH	src/regions/regiona25c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02060bb0	func_02060bb0	284	arm	MATCH	src/regions/regiona25c.cpp	C decompilation; my_diff words_differ=0
+0x02060ccc	func_02060ccc	240	arm	MATCH	src/regions/regiona25c.cpp	C decompilation; my_diff words_differ=0

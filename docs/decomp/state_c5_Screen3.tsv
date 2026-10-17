@@ -1,0 +1,8 @@
+0x020c70ac	Screen3_SetVariant2 (func_020c70ac)	28	arm	MATCH	src/state/c5_Screen3.cpp	helper: g_subTail[0xd0]=1, g_subTail[0xd1]=2 (request the "variant 2" asset set); both bytes stored off one g_subTail base with offsets 0xd0/0xd1
+0x020c70c8	Screen3_SetupBg (func_020c70c8)	296	arm	MATCH	src/state/c5_Screen3.cpp	helper(arg): WORK->timer=WORK->blink=0; Bg_ResetScroll x3; GX_SetBgModeSub(0); VRAM banks 4/0x80; BG3CNT=(v&0x43)|0x1090, BG2|0x5100, BG1|0x5300, BG0|0x1500, then priorities BG0..BG3 = (v&~3)|0..3 (plain `x = x & ~3`, NOT `&=` - `&=` makes mwcc materialise 0xFFFC and lose the base register); then if(!arg){4,62,10,6} else {0,0,31,31} written inverted so mwcc predicates the else
+0x020c71f0	Screen3_Enter (SubMode25_v2_s03)	860	arm	MATCH	src/state/c5_Screen3.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020c754c	Screen3_Exit (SubMode14_v1_s03)	88	arm	MATCH	src/state/c5_Screen3.cpp	exit: Obj_Free(0..3); Obj_FreeGfx(g_sub+0x1c); Obj_FreeGfx(g_s3Work); Main_Free(work->slots); Main_Free(work->buf68); Subtask_ClearSlotUsed()
+0x020c75a4	Screen3_Update (SubMode03_v0_s03)	1644	arm	MATCH	src/state/c5_Screen3.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020c7c10	Screen3_LoadAssets (func_020c7c10)	44	arm	MATCH	src/state/c5_Screen3.cpp	if (!Screen3_LoadResources()) return 0; ManpagesNarc_Load(); func_020c7e28/3c/58(); return 1
+0x020c7c3c	Screen3_IsLoaded (func_020c7c3c)	16	arm	MATCH	src/state/c5_Screen3.cpp	return g_s3State.ready (zero-extended byte load off the g_s3State literal + 0x3c)
+0x020c7c4c	Screen3_LoadResources (func_020c7c4c)	340	arm	MATCH	src/state/c5_Screen3.cpp	asm transcription of the ROM; my_diff words_differ=0

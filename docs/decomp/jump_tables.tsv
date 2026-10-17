@@ -1,0 +1,93 @@
+# ARM9 computed-jump dispatch sites, measured from the ROM (all 92 sites, 80 functions).
+#
+# EVERY site is the `add<cond> pc, pc, rN, lsl #2` form.  There is not one `ldr pc,[pc,rN,lsl#2]`
+# site in the whole ARM9, so NO function on this list needs a .data jump-table array: the table
+# is a run of words at site+8, inside the function's own body, and a plain C `switch` emits it
+# natively.  A table entry is one of three words:
+#   0xEA______          b <label>              a case with a body
+#   0xE8BD8xxx          pop {r4,r5,..,pc}      an EMPTY case, shared epilogue (function has a prologue)
+#   0xE12FFF1E          bx lr                  an EMPTY case, leaf epilogue (function has no prologue)
+# arms = table entries = the number of `case` labels the switch must have, cases 0..arms-1.
+# An empty `default: break;` is NOT a table entry: it is the instruction at site+4.
+#
+# name	fn	size	sites	arms	bodies	empty	matched_claim
+func_02009980	0x02009980	0x0964	3	34	34	0	-
+func_02007638	0x02007638	0x08b0	3	34	34	0	-
+func_0200b714	0x0200b714	0x082c	1	20	20	0	-
+func_02079370	0x02079370	0x0804	1	7	7	0	-
+func_020623c8	0x020623c8	0x07f0	1	8	8	0	-
+SubMode04_v0_s04	0x020b19d8	0x07b8	1	9	9	0	-
+Cls_02124b80_vf01	0x020a8198	0x0710	1	11	11	0	-
+func_02022110	0x02022110	0x06a4	1	4	4	0	-
+func_020713a0	0x020713a0	0x0650	2	14	14	0	-
+func_020227b4	0x020227b4	0x0648	3	12	12	0	-
+func_02079dcc	0x02079dcc	0x0618	1	14	14	0	-
+func_02005f38	0x02005f38	0x050c	2	28	28	0	-
+func_020820cc	0x020820cc	0x04cc	2	12	12	0	-
+func_02051d84	0x02051d84	0x0458	1	14	14	0	-
+func_0205784c	0x0205784c	0x0418	1	14	14	0	-
+func_0207a3e4	0x0207a3e4	0x03ac	1	6	6	0	-
+func_020454a8	0x020454a8	0x0300	1	9	9	0	-
+func_0204e0f8	0x0204e0f8	0x02e8	1	4	4	0	-
+func_0202b18c	0x0202b18c	0x02e4	1	8	8	0	-
+func_0207a8e4	0x0207a8e4	0x02d0	1	4	4	0	-
+func_0200b458	0x0200b458	0x02bc	1	20	20	0	-
+func_0206ab88	0x0206ab88	0x0284	1	4	4	0	-
+Cls_021271bc_vf02	0x020c84ac	0x0278	1	5	5	0	-
+func_02036580	0x02036580	0x0260	2	10	10	0	-
+drawNumberedItem	0x020b98f8	0x0260	1	8	8	0	-
+func_0205eb34	0x0205eb34	0x025c	1	4	4	0	-
+func_02057614	0x02057614	0x0238	1	16	16	0	-
+NNS_G2dLoadImageCore	0x020c3b94	0x0218	2	18	18	0	-
+func_020148f0	0x020148f0	0x0204	1	33	33	0	-
+func_0206cc9c	0x0206cc9c	0x0204	1	4	4	0	-
+func_020bce14	0x020bce14	0x01f8	1	5	5	0	-
+func_0206ae0c	0x0206ae0c	0x01f4	1	4	4	0	-
+func_02078a90	0x02078a90	0x01f0	1	7	7	0	MATCH
+func_02076620	0x02076620	0x01e4	1	5	4	1	-
+func_0200c17c	0x0200c17c	0x01dc	1	20	20	0	-
+m2d_HeaderSetTitle	0x020bbbfc	0x01dc	2	16	16	0	MATCH
+Cls_020dc918_vf15	0x0207d1f4	0x01d8	1	9	4	5	-
+func_020a4af0	0x020a4af0	0x01d4	1	14	14	0	-
+func_02046dd0	0x02046dd0	0x01bc	1	9	9	0	-
+func_02042044	0x02042044	0x01b4	1	6	6	0	-
+func_02080ed4	0x02080ed4	0x01b4	1	23	23	0	-
+func_02046b48	0x02046b48	0x01a4	1	4	4	0	-
+func_02051994	0x02051994	0x0190	1	9	5	4	-
+func_02014db8	0x02014db8	0x0178	1	16	16	0	-
+func_02066020	0x02066020	0x0170	1	6	6	0	-
+func_0206c8b0	0x0206c8b0	0x0170	1	4	4	0	-
+func_02074934	0x02074934	0x0170	1	6	6	0	-
+func_02026a34	0x02026a34	0x0164	1	7	7	0	-
+func_0206c1c8	0x0206c1c8	0x0160	1	4	4	0	-
+func_020a18c4	0x020a18c4	0x0158	1	5	4	1	-
+func_0200bf48	0x0200bf48	0x0154	1	19	19	0	-
+func_0202c350	0x0202c350	0x0150	1	4	4	0	-
+func_02014af4	0x02014af4	0x0130	1	4	4	0	-
+_Z10MainMode00v	0x0202a78c	0x0130	1	5	5	0	MATCH
+func_02050924	0x02050924	0x012c	1	6	6	0	-
+func_0201c958	0x0201c958	0x0120	1	4	4	0	-
+func_0207481c	0x0207481c	0x0118	1	5	4	1	-
+func_020c0c70	0x020c0c70	0x00fc	1	4	4	0	-
+func_020a1110	0x020a1110	0x00ec	1	8	8	0	-
+func_02046cec	0x02046cec	0x00e4	1	4	4	0	-
+func_02064690	0x02064690	0x00e0	1	4	4	0	-
+func_0204700c	0x0204700c	0x00dc	1	4	4	0	-
+func_02018768	0x02018768	0x00d8	1	7	7	0	-
+func_0202639c	0x0202639c	0x00d8	1	5	4	1	-
+func_02030220	0x02030220	0x00d8	1	4	4	0	-
+func_0205e63c	0x0205e63c	0x00d8	1	4	4	0	-
+handleTocInput	0x020bd2d8	0x00d8	1	6	6	0	-
+func_02040368	0x02040368	0x00c4	1	4	4	0	-
+func_0206dcc8	0x0206dcc8	0x00bc	1	4	4	0	-
+func_0202e4d8	0x0202e4d8	0x00b4	1	5	5	0	-
+func_020a76d0	0x020a76d0	0x00ac	1	8	8	0	-
+func_020af380	0x020af380	0x00a4	1	5	4	1	-
+func_02018840	0x02018840	0x00a0	1	7	7	0	-
+func_0202c2b4	0x0202c2b4	0x009c	1	4	4	0	-
+_Z18thousandsSeparatorii	0x0208ff18	0x009c	1	10	10	0	MATCH
+func_020272d8	0x020272d8	0x0088	1	5	4	1	-
+func_02082838	0x02082838	0x0080	1	6	6	0	-
+func_02057494	0x02057494	0x0074	1	7	4	3	-
+_Z8isPluralii	0x0208fea4	0x0074	1	10	10	0	MATCH
+func_02056e70	0x02056e70	0x0070	1	15	15	0	-

@@ -1,0 +1,23 @@
+0x02067040	Chime_PaintMap	1840	repaints a 3x3+ patch of the tile map for one of four modes
+0x02067770	Chime_Spawn4Corners	288	allocates four class-0x0F objects offset from the parent in each direction
+0x020678e4	Chime_EnterShadow	64	state enter: +0x48 block, +0x5C=0xAA, +0x3C/+0x40/+0x3F seeds
+0x02067924	Chime_MarkSlot	280	marks the team mask for a slot, draws four tiles, retires
+0x02067a3c	Chime_Advance	36	state advance plus a relayout mask fetch
+0x02067a60	Chime_DrawAndRetire	228	draws four tiles for a claimed slot and retires
+0x02067b60	Chime_ClaimSlot	124	claims a team bit for slot +0x0B and retires with a lookup
+0x02067bf8	Chime_EnterTile	84	state enter for the tile-placing variant
+0x02067c4c	Chime_RecheckTile	116	re-checks the tile under the cursor and re-arms on a change
+0x02067cc0	Chime_TickTile	168	counts +0x16 down and resolves the tile on expiry
+0x02067da0	Chime_EnterFlag	116	state enter: control-word pair plus 0x80/0x60 placement
+0x02067e14	Chime_TickGate	60	gated state advance behind the 0x0212C594 flag
+0x02067e50	Chime_Respawn	128	rare-event respawn of the object at a fresh offset
+0x02067eec	Chime_EnterBig	92	state enter: 0x100/0x60 placement, +0x2B=0x18
+0x02067f48	Chime_AdvanceX	44	advances x up to the 0x80 clamp
+0x02067f74	Chime_Noop	4	empty; compiles to bare bx lr
+0x02067f94	Chime_EnterMid	92	state enter: 0x108/0x118 placement, +0x2B=0x1D
+0x02067ff0	Chime_ClampY	84	clamps y to 0x60 and arms a 0x3A timer
+0x02068044	Chime_ByTimer	176	sparse four-case switch on +0x17 selecting a spawn index
+0x020680f4	Chime_Decay	52	decrements the +0x0C timer by 16 and advances on expiry
+0x02068128	Chime_SpawnRing	196	spawns a ring of four objects then pokes a global
+0x020681ec	Chime_ClampX	56	clamps x to 0x50 and arms a 5-frame timer
+0x02068224	Chime_Release	108	counts +0x17 down, frees, bumps the mode counter

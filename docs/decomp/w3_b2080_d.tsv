@@ -1,0 +1,1 @@
+0x02082f3c	func_02082f3c	84	arm	MATCH	src/carve/g_02080560.cpp	GetWirelessSession/Game_MgrCheck gate; base ptr local hoisted before GetGlobalContext

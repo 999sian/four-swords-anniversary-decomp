@@ -1,0 +1,174 @@
+    .blob       start:0x02004000 end:0x02004800 kind:data align:4
+    .text       start:0x02004800 end:0x020c8de0 kind:code align:32
+    .data       start:0x020c8de0 end:0x02127600 kind:data align:32
+    .bss        start:0x02127600 end:0x0218b780 kind:bss align:32
+
+src/crt0.c:
+    .text       start:0x02004800 end:0x02005084
+
+src/main.cpp:
+    .text       start:0x02005084 end:0x02005470
+
+src/libc/a_crt.c:
+    .text       start:0x02005470 end:0x020056e8
+    .data       start:0x020df5dc end:0x020df6f8
+
+src/libc/a_newline.c:
+    .text       start:0x020056e8 end:0x020056ec
+
+src/libc/a_stdio.c:
+    .text       start:0x020056ec end:0x02005b1c
+
+src/libc/a_float.c:
+    .text       start:0x02005b1c end:0x02005c3c
+
+src/libc/a_wcs.c:
+    .text       start:0x02005c3c end:0x02005dc0
+    .data       start:0x020df6f8 end:0x020df914
+
+src/libc/a_mem.c:
+    .text       start:0x02005dc0 end:0x02005f38
+
+src/libc/b_printf.c:
+    .text       start:0x02005f38 end:0x02007ee8
+    .data       start:0x020df914 end:0x020df94c
+
+src/libc/printf_pub.c:
+    .text       start:0x02007ee8 end:0x02008110
+
+src/libc/raise.c:
+    .text       start:0x02008110 end:0x02008264
+
+src/libc/string.c:
+    .text       start:0x02008264 end:0x020083d0
+
+src/libc/wchar_io.c:
+    .text       start:0x020083d0 end:0x02008478
+
+src/libc/d_wprintf.c:
+    .text       start:0x02008478 end:0x0200a2e4
+    .data       start:0x020df94c end:0x020df9cc
+
+src/libc/wstring.c:
+    .text       start:0x0200a2e4 end:0x0200a41c
+
+src/libc/e_num2dec.c:
+    .text       start:0x0200a41c end:0x0200b10c
+    .data       start:0x020df9cc end:0x020dfaa0
+
+src/data/s1_DataMgr.cpp:
+    .text       start:0x0208bce4 end:0x0208be04
+
+src/data/DataManager.cpp:
+    .text       start:0x0208be04 end:0x0208beac
+    .data       start:0x0211ab2c end:0x0211ab5c
+
+src/data/s1_Fade.cpp:
+    .text       start:0x0208beac end:0x0208c3a0
+    .data       start:0x0211ab5c end:0x0211ab80
+
+src/data/s1_Sound.cpp:
+    .text       start:0x0208c528 end:0x0208c690
+
+src/data/s1_StreamArr.cpp:
+    .text       start:0x0208c690 end:0x0208c6b4
+
+src/data/s1_FileTask.cpp:
+    .text       start:0x0208c6b4 end:0x0208ca28
+    .data       start:0x0211abb4 end:0x0211abd4
+
+src/data/s2_SoundData.cpp:
+    .text       start:0x0208ca34 end:0x0208d790
+    .data       start:0x0211abd4 end:0x0211abfc
+
+src/data/s3_Sound.cpp:
+    .text       start:0x0208d7c8 end:0x0208d9c4
+
+src/data/s3_Context.cpp:
+    .text       start:0x0208da4c end:0x0208dfc8
+    .data       start:0x0211abfc end:0x0211ad24
+
+src/data/s3_File.cpp:
+    .text       start:0x0208dfc8 end:0x0208e1a4
+
+src/data/s3_Kmsg.cpp:
+    .text       start:0x0208e1a4 end:0x0208e5c4
+    .data       start:0x0211af7c end:0x0211afe8
+
+src/data/s4_MsgBuilder.cpp:
+    .text       start:0x0208e854 end:0x0208e8d4
+
+src/data/s5_Values.cpp:
+    .text       start:0x0208f394 end:0x0208f8a4
+
+src/data/s5_Text.cpp:
+    .text       start:0x0208f9c8 end:0x0208ffec
+    .data       start:0x0211b050 end:0x0211b078
+
+src/data/s6_TextCodec.cpp:
+    .text       start:0x0209003c end:0x020904b0
+
+src/data/s6_SoundChannel.cpp:
+    .text       start:0x020904b0 end:0x02090708
+    .data       start:0x0211b078 end:0x0211b09c
+
+src/data/s6_WmBeacon.cpp:
+    .text       start:0x02090708 end:0x020909c8
+
+src/data/s6_WmManager.cpp:
+    .text       start:0x020909c8 end:0x02090c88
+
+src/data/s7_Subtask.cpp:
+    .text       start:0x0209bbb4 end:0x0209c6c8
+    .data       start:0x0211c5c4 end:0x0211c69c
+
+src/state/c0_Screen0.cpp:
+    .text       start:0x0209c6c8 end:0x0209ca38
+
+src/data/DatalinkReader.cpp:
+    .text       start:0x020a6278 end:0x020a6480
+    .data       start:0x02124a54 end:0x02124ac8
+
+src/state/c2_Screen6.cpp:
+    .text       start:0x020a6d68 end:0x020a723c
+
+src/state/c4_Screen4.cpp:
+    .text       start:0x020b1378 end:0x020b2190
+
+src/m2d/page_pane.cpp:
+    .text       start:0x020b5578 end:0x020b5950
+    .data       start:0x02126a80 end:0x02126a98
+
+src/m2d/resource.cpp:
+    .text       start:0x020b70e4 end:0x020b7378
+    .data       start:0x02126b80 end:0x02126bcc
+
+src/m2d/texelpicker.cpp:
+    .text       start:0x020b7378 end:0x020b7b00
+    .data       start:0x02126c10 end:0x02126c6c
+
+src/m2d/uielement.cpp:
+    .text       start:0x020b7c50 end:0x020b7f28
+    .data       start:0x02126d08 end:0x02126d1c
+
+src/m2d/itemspanel.cpp:
+    .text       start:0x020b8f0c end:0x020ba004
+    .data       start:0x02126eb8 end:0x02126ed4
+
+src/m2d/manualtoc.cpp:
+    .text       start:0x020ba71c end:0x020ba9a4
+
+src/m2d/manualbutton.cpp:
+    .text       start:0x020bba00 end:0x020bbb78
+    .data       start:0x02126f30 end:0x02126f4c
+
+src/m2d/manual.cpp:
+    .text       start:0x020bd00c end:0x020be244
+    .data       start:0x02127178 end:0x02127194
+
+src/state/c5_Screen3.cpp:
+    .text       start:0x020c71f0 end:0x020c7da0
+    .data       start:0x021271a8 end:0x021271ac
+
+src/state/c6_Screen10.cpp:
+    .text       start:0x020c8c60 end:0x020c8de0

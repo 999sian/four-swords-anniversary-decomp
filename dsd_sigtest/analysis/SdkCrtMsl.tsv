@@ -1,0 +1,168 @@
+0x02004800	_start	high	crt0 entry: IME=0, init_cp15, clears DTCM/PLTT/OAM via INITi_CpuClear32, sets SVC/IRQ/SYS stacks, autoload, TWL branches, then jumps to NitroMain (0x2005084) with lr=0xffff0000
+0x02004a28	_start_HaltOnNtr_veneer	low	arm veneer (ldr ip,=0x2005485; bx ip) called from _start only when OS_IsRunOnTwl fails; target is thumb 'b .' loop (TWL-limited ROM refusing to run on NTR)
+0x02004a34	INITi_CpuClear32	high	add ip,r1,r2; str r0,[r1],#4 loop; anchor and matches NitroSDK crt0.c INITi_CpuClear32
+0x02004a48	init_cp15	high	mrc c1,c0,0 / clean DC by set-way loop / disable TCM+cache+MPU / set ITCM/DTCM size regs (c9); matches crt0.c init_cp15 (TWL flavour)
+0x02004acc	init_cp15_mpu_regions	med	programs CP15 c6 protection regions 0-7 and c2/c3/c5 permissions, separate TWL/NTR (OS_IsRunOnTwl) tables, enables MPU+caches (TwlSDK crt0 protection setup)
+0x02004be8	do_autoload	high	walks autoload list, copies blocks (ldm/stm copy), zero-fills bss, flushes DC/IC lines, then repeats for TWL autoload list (ModuleParams+0xc list at 0x2004fb0) if running on TWL
+0x02004d84	INITi_ShelterStaticInitializer	med	appends null-terminated static-initializer pointer list (r0) to DTCM table at DTCM_END-0x40-0x40-0x400+4; matches TwlSDK crt0 sheltering of autoload .sinit lists
+0x02004dd4	INITi_CallStaticInitializers	med	walks the DTCM sheltered table, blx each non-zero entry then zeroes it; called from _start right after __call_static_initializers
+0x02004e28	MIi_UncompressBackward	high	LZ77 backward decompressor (ldmdb header, flag byte bit7, len/disp decode), then DC/IC flush loop; byte-identical shape to NitroSDK MIi_UncompressBackward
+0x02004edc	_start_AutoloadDoneCallback	high	single bx lr, called (tail b) at end of do_autoload
+0x02004ee0	NitroStartUp	high	single bx lr, called from _start after _fp_init (empty NitroStartUp in crt0.c)
+0x02004ee4	OSi_ReferSymbol	high	single bx lr following NitroStartUp (void OSi_ReferSymbol(void*) in crt0.c)
+0x02004ee8	OS_IsRunOnTwl	high	anchor: reads REG_SCFG_A9ROM 0x04004000 and compares (&3)==1; used by crt0/init_cp15_mpu_regions/do_autoload
+0x02004f08	MI_CpuCopyFast	high	anchor: ldm/stm 32-byte-block word copy with tail loops
+0x02004f54	MI_CpuFillFast	high	anchor: stm 8-register fill loop (r0 dst r1 val r2 size)
+0x02005084	NitroMain	high	GAME main loop; only referenced from _start (ldr r1,=NitroMain; bx r1); big loop calling game/SDK subsystems
+0x02005470	TWL_thumb_bool_wrapper_02005470	low	thumb stub: bl 0x2187338 (outside arm9.bin, autoload region), returns (r0!=0); single caller in game code 0x201299c-0x20129a0
+0x02005484	_start_HaltOnNtr_loop	low	thumb 'b .' infinite loop, target of the veneer at 0x2004a28
+0x02005488	abort	high	mov r0,#1; bl raise(0x200813c); str 1 -> __aborting (0x2127280+0xc); bl exit; matches MSL abort()
+0x020054b0	exit	high	if(!__aborting){__destroy_global_chain; if(__stdio_exit){(*__stdio_exit)(); =0}} then __exit; matches MSL exit()
+0x020054f4	__exit	high	OS_TryLockMutex(__cs)/thread-id recursion via [OSi_ThreadInfo+4]+0x6c, runs atexit stack (0x2127290) in reverse, OS_UnlockMutex, __console_exit, fflush(0), _ExitProcess; identical to ref __exit
+0x02005610	free	med	tail-call OS_FreeToHeap(arenaId=0, heap=-1, ptr) (mov r2,r0; mov r0,#0; sub r1,r0,#1; bx 0x2018b68)
+0x02005628	operator_delete	med	if(ptr!=NULL) free(ptr) (calls 0x2005610); C++ operator delete(void*)
+0x0200563c	__flush_all	high	loops over __files (0x20df5dc, stride 0x4c, 3 files) and calls fflush() on each with open bits; returns 0/-1; matches MSL __flush_all
+0x020056a0	abs	high	cmp r0,#0; rsblt r0,r0,#0; bx lr
+0x020056ac	__msl_assertion_failed	high	anchor: printf(\"Assertion (%s) failed in \\\"%s\\\", function \\\"%s\\\", line %d\\n\") then abort()
+0x020056e8	__convert_from_newlines	high	single bx lr (binary/text conversion stub; __convert_to_newlines folded into same body), called from __flush_buffer
+0x020056ec	__prep_buffer	high	buffer_ptr=buffer; buffer_len=size-(position&alignment); buffer_pos=position; matches MSL __prep_buffer
+0x02005714	__flush_buffer	high	computes bytes pending, calls __convert_from_newlines then file->write_proc(fileID,buf,&n,ref); advances position; matches MSL __flush_buffer
+0x02005798	__fwrite	high	fwide(file) orientation check, elem count = size*n, line-buffer memchr('\\n') via __memrchr, memcpy into buffer, __flush_buffer, final divide by size (_u32_div_f); matches MSL __fwrite
+0x02005a38	fflush	high	if(file==0) return __flush_all(); state checks, mode bits, __flush_buffer, clear position; matches MSL fflush
+0x02005b1c	__msl_generic_count_bits64	high	SWAR popcount on 64-bit (0x55555555/0x33333333/0x0f0f0f0f masks); called from __num2dec_internal
+0x02005bb0	__signbitd	high	tests bit31 of high word of double (arg in r0..r3 spilled), returns 0/1
+0x02005bcc	__fpclassifyd	high	masks exp 0x7ff00000/mantissa 0xfffff: returns 1 NAN,2 INFINITE,3 ZERO,4 NORMAL,5 SUBNORMAL
+0x02005c3c	mbtowc	med	thunk: (*_current_locale.ctype_cmpt->decode)(pwc,s,n) via 0x20df74c[8][0]
+0x02005c58	__mbtowc_noconv	high	s==0->0; n==0->-1; *pwc=*s; return *s!=0; matches MSL
+0x02005c90	__wctomb_noconv	high	if(!s) return 0; *s=wc; return 1
+0x02005ca4	wctomb	med	thunk via 0x20df74c[8][4] (ctype_cmpt encode function)
+0x02005cc0	mbstowcs	high	strlen + loop of mbtowc storing 16-bit wchar_t, NUL terminates; matches MSL mbstowcs
+0x02005d48	wcstombs	high	loop wctomb into a stack buffer, memcpy-like (0x2008348 strncpy) bounded by n; matches MSL wcstombs
+0x02005dc0	memcpy	high	byte copy loop, preserves r0; callers fwrite/__StringWrite/wmemcpy
+0x02005de0	memset	high	calls __fill_mem then returns original dst
+0x02005df4	memchr	high	loop ldrb vs (r1&0xff); returns ptr or 0
+0x02005e20	__memrchr	high	backward loop ldrb [r0,#-1]! vs char; matches MSL __memrchr
+0x02005e4c	memcmp	high	byte compare loop returning -1/1/0 (unsigned)
+0x02005e8c	__fill_mem	high	aligns to 4, replicates byte into word, 8-word store loop, tail; matches MSL __fill_mem
+0x02005f38	parse_format	high	printf format-spec parser (flags -+ #0, width/precision incl '*', length h hh l ll L j t z); only caller __pformatter
+0x02006444	long2str	high	integer->ascii core using _u32_div_f for %d/%u/%x/%o; only caller __pformatter
+0x02006694	longlong2str	high	64-bit integer->ascii using _ll_udiv/_ull_mod (0x200d900/0x200d90c)
+0x02006968	double2hex	high	%a formatter: __num2dec classification, 'INF'/'NAN' text, hex digit generation
+0x02006e14	round_decimal	high	decimal digit-string round-up helper w/o callees (called by float2str)
+0x02006f28	float2str	high	%e/%f/%g formatter using __num2dec, round_decimal and _dls; called from __pformatter
+0x02007638	__pformatter	high	main printf engine; calls parse_format, long2str, longlong2str, double2hex, float2str, wcstombs, memchr, strlen, output callback blx
+0x02007ee8	__FileWrite	high	calls __fwrite(buf,1,n,file) and returns file or 0 on short write
+0x02007f14	__StringWrite	high	memcpy into bounded buffer, advances write pos, returns 1
+0x02007f58	printf	high	fwide(stdout=0x20df628,-1), lock __cs+0x48 (0x2127420) with thread-id recursion, __pformatter(__FileWrite,stdout,fmt,va), unlock; matches MSL printf
+0x02008080	vsnprintf	high	context {buf,size,pos} to __pformatter(__StringWrite); NUL-terminates at min(n,size)-1; matches MSL vsnprintf
+0x020080e4	sprintf	high	va_start then vsnprintf(buf,-1,fmt,args)
+0x02008110	__msl_runtime_constraint_violation_s	high	if(__msl_constraint_handler @0x21277b0) call it(msg,ptr,err) else ignore_handler_s; called by __pformatter/__wpformatter for %s/%n NULL checks in _s variants
+0x02008138	ignore_handler_s	high	single bx lr default constraint handler
+0x0200813c	raise	high	range 1..7 check; lock __cs+0xa8 (0x2127480); signal_funcs=0x21277b4; call handler / exit(0); identical to ref raise
+0x02008264	strlen	high	mvn r2,#0; ldrb loop; return count
+0x02008280	strcpy	high	word-aligned strcpy using 0xfefefeff/0x80808080 zero-byte trick
+0x02008348	strncpy	high	copy loop then zero pad remaining bytes
+0x02008398	strchr	high	ldrb loop until char or NUL; NUL search returns end pointer
+0x020083d0	fwide	high	checks file open mode bits, sets orientation bits 0xc00 (wide/byte) and returns orientation
+0x02008440	wmemcpy	high	shl r2,#1; tail-call memcpy (0x2005dc0)
+0x02008450	wmemchr	high	halfword compare loop returning ptr or 0
+0x02008478	parse_format_wchar	high	wide-char (ldrh) printf format parser from wprintf.c; same structure as parse_format but 16-bit
+0x02008990	long2str_wchar	high	wide integer->text using _u32_div_f
+0x02008bdc	longlong2str_wchar	high	wide 64-bit integer->text using _ll_udiv/_ull_mod
+0x02008eb4	double2hex_wchar	high	wide %a formatter (uses long2str_wchar, wcscpy, __num2dec, fabs)
+0x02009274	round_decimal_wchar	high	wide-string decimal round-up helper
+0x02009388	float2str_wchar	high	wide %e/%f/%g formatter (mbstowcs, wcscpy, __num2dec, round_decimal_wchar)
+0x02009980	__wpformatter	high	wide printf engine; calls parse_format_wchar, long2str_wchar, longlong2str_wchar, float2str_wchar, double2hex_wchar, mbtowc, wmemchr, strlen and the constraint-violation handler
+0x0200a2e4	__wStringWrite	high	wmemcpy into wide buffer, advance pos, return 1
+0x0200a324	swprintf	high	va_start then vswprintf(buf,n,fmt,args)
+0x0200a34c	vswprintf	high	context {buf,size,pos} to __wpformatter(__wStringWrite); wide NUL termination; returns -1 on overflow
+0x0200a3ac	wcslen	high	ldrh loop counting to 0
+0x0200a3c8	wcscpy	high	ldrh/strh copy loop until 0
+0x0200a3e8	wcschr	high	halfword search loop, wc==0 returns terminator address
+0x0200a41c	__must_round	high	decimal struct sig digits compare vs 5 with trailing-zero/odd check, returns -1/1
+0x0200a488	__dorounddecup	high	carry-propagating +1 on decimal digit array, bumps exp on overflow
+0x0200a4d4	__dorounddecup_tail	med	unreachable trailing bx lr after b-loop of __dorounddecup (present in ref asm too); dsd split it out
+0x0200a4d8	__rounddec	high	len check, __must_round, store new length, __dorounddecup; identical to ref
+0x0200a518	__ull2dec	high	64-bit to decimal digits via _ll_udiv/_ull_mod by 10, digit reversal
+0x0200a5dc	__timesdec	high	decimal long multiplication using umull by 0xcccccccd (div 10)
+0x0200a75c	__str2dec	high	copies ASCII digit string into decimal struct (max 32 digits) with rounding via __dorounddecup
+0x0200a7f8	__two_exp	high	switch over exponents -0x35..-0x14... returns constant decimal strings (5^n table at 0x20df9cc..); recursive squaring via __timesdec
+0x0200ab78	__num2dec_internal	high	__signbitd/__fpclassifyd, negate via _dsub, frexp, __msl_generic_count_bits64, ldexp, __ull2dec, __timesdec, __two_exp
+0x0200acf8	__num2dec	high	calls __num2dec_internal, __rounddec to requested digits, pad zeros, adds '0'
+0x0200ada4	copysign	high	clears sign bit of x, or in sign of y
+0x0200adcc	fabs	high	clears bit31 of high word
+0x0200adec	frexp	high	extracts exponent via 0x7ff00000/0xfffffc02, subnormal scaling by 2^54 (0x43500000, _dmul)
+0x0200aeac	ldexp	high	scales double by 2^n using __fpclassifyd, copysign, _dadd, _dmul and _deq; matches MSL ldexp shape
+0x0200b10c	_ExitProcess	high	ldr ip,=sys_exit; bx ip (matches RUNTIME_NITRO_eabi_init _ExitProcess)
+0x0200b118	sys_writec	med	bx lr (semihost writec stubbed out), called by __write_console
+0x0200b11c	sys_write0	med	bx lr (semihost write0 stub), called by __write_console
+0x0200b120	sys_readc	high	mov r0,#0; bx lr (stubbed sys_readc), called by __read_console
+0x0200b128	sys_exit	high	bx lr (stubbed sys_exit), target of _ExitProcess
+0x0200b12c	__read_console	high	loop sys_readc until \\r/\\n, return 0; matches ref __read_console
+0x0200b17c	__write_console	med	null-terminates last char, sys_write0 + sys_writec; variant of ref __write_console
+0x0200b1c0	__close_console	high	mov r0,#0; bx lr
+0x0200b1c8	__cweh_ReadSignedVarInt	med	EH table varint decode (bit0/1/2 length prefix) with ldrsb sign extension
+0x0200b24c	__cweh_ReadUnsignedVarInt	med	same as 0x200b1c8 but unsigned (ldrb, lsr)
+0x0200b2d0	__cweh_BinarySearchFunctionTable	med	binary search over 12-byte {start,size|flag,ptr} entries for pc
+0x0200b334	__cweh_FindFunctionExceptionInfo	med	gets table range via 0x200ca38, binary searches 12-byte entries (/12 via 0x2aaaaaab), decodes header varints
+0x0200b43c	__cweh_GetActionOpcode	med	returns *(ctx+8) & 0x1f (0 if null)
+0x0200b458	__cweh_SkipAction	med	switch over exception action opcodes 0..0x13 advancing ctx+8 by varint operands; returns 0xff at end
+0x0200b714	__cweh_ExecuteCleanupActions	med	switch over the same opcodes but blx destructor(obj,-1) for local/array/heap objects, _u32_div_f for array count
+0x0200bf40	__cweh_ExecuteCleanupActions_tail	low	shared epilogue (add sp,#0xa4; pop) split from 0x200b714
+0x0200bf48	__cweh_FindCatchAction	med	copies frame ctx to stack (0x8c bytes), loops SkipAction until catch-action (opcode 0x0e) and records catch block
+0x0200c09c	__cweh_MatchCatchTypeList	med	iterates handler type entries (u32 LE) calling __cweh_MatchTypeName
+0x0200c11c	__cweh_EnterCatchBlock	med	runs cleanups then stores exception object/type/dtor into frame slot, jumps to handler via 0x200ca80
+0x0200c17c	__cweh_FindHandler	med	steps actions until opcode 0x0d (try-catch) matching type, returns action pointer
+0x0200c358	__cweh_SaveCatchInfo	med	stores {location,type,dtor,ptr} into frame slot; special case for pointer-throw types starting with 0x2a('*')
+0x0200c3b4	__cweh_ThrowImpl	med	core of throw/rethrow: find frame info via pc, parse header, find handler, unwind, enter catch; called by __rethrow
+0x0200c4a8	__end_catch	high	if(catchinfo->location && catchinfo->dtor) dtor(location,-1); matches MSL __end_catch
+0x0200c4d0	__call_static_initializers	high	r4=__sinit__ (0x20df56c); while(r4&&*r4) blx *r4++; identical to ref
+0x0200c500	__destroy_global_chain	high	walks chain head 0x21277d0 calling dtor(obj,-1); identical to ref
+0x0200c544	dthandler	med	default terminate handler: veneer to abort; stored at __terminate_handler (0x20dfaa0)
+0x0200c550	duhandler	med	default unexpected handler: veneer to terminate (0x200c55c); stored at 0x20dfaa4
+0x0200c55c	terminate	high	(*__terminate_handler)() via 0x20dfaa0; 5 callers in EH code
+0x0200c574	__register_global_object	high	{next=head, dtor, obj}: stores r2->[0]=head,[4]=r1,[8]=r0; head=0x21277d0
+0x0200c594	__cweh_MatchTypeName	med	compares mangled type-name strings ('P','K','V','R' qualifiers, '!' delimited, '*' prefix) for catch matching
+0x0200c748	operator_delete_array	low	if(p) operator delete(p) (calls 0x2005628); 43 callers (used by delete[]/dtor thunks)
+0x0200c75c	__destroy_arr_range	low	dtor loop destroying elements from hi down to lo (size in r2) with sp registered in EH frame
+0x0200c7a4	__destroy_arr_range_catch	low	landing pad: terminate(); __end_catch(frame) belongs to 0x200c75c
+0x0200c7b8	__construct_array	med	for n elements blx ctor(p); p+=size; with dtor!=0 uses try-frame and on exception calls destroy-range then __rethrow
+0x0200c868	__destroy_arr	med	p=block+n*size; loop {p-=size; dtor(p);} with EH frame around; 5 callers
+0x0200c8b0	__destroy_arr_catch	low	landing pad: terminate(); __end_catch(frame) belongs to 0x200c868
+0x0200c8c4	std_type_info_dtor_base	low	empty bx lr; called by type_info dtors
+0x0200c8c8	std::type_info::~type_info	med	D1 dtor; vtable 0x20dfaf0 slot0; typeinfo string 'std::type_info' at 0x20dfac8
+0x0200c8dc	std::type_info::~type_info_deleting	med	D0 dtor: base dtor + operator_delete_array; vtable 0x20dfaf0 slot1
+0x0200c8f8	__cxxabiv1::__class_type_info::~__class_type_info_base	low	calls type_info base dtor; called by __class_type_info dtors
+0x0200c90c	__cxxabiv1::__class_type_info::~__class_type_info	med	vtable 0x20dfae0 slot0 (typeinfo '__cxxabiv1::__class_type_info' at 0x20dfaf8)
+0x0200c920	__cxxabiv1::__class_type_info::~__class_type_info_deleting	med	vtable 0x20dfae0 slot1: dtor + delete
+0x0200c93c	__cweh_RestoreCalleeSavedRegs	med	loops 16 regs by mask [ctx+0x68], pops saved values from frame into ctx+0x1c.. and returns [ctx+0x54]
+0x0200c998	__cweh_ParseFrameHeader	med	decodes function header flags (0x40/0x20/0x80) and two varints into ctx+0x60/0x64, sets frame base ctx+0x18
+0x0200ca38	__cweh_GetExceptionTableRange	med	stores 0x20c8cfc into ctx+0xc/+0x10 (table start/end), returns 1
+0x0200ca58	__cweh_SkipFrameHeader	med	reads flag byte then 1-2 varints, discarding results
+0x0200ca80	__cweh_JumpToHandler	med	reloads r4-r11, sp from ctx and bx r2 (resume at catch/cleanup handler)
+0x0200cab0	__rethrow	med	saves r4-r11/sp/lr into a ThrowContext with catchinfo {0,0,0} and branches to __cweh_ThrowImpl
+0x0200cafc	_dadd	high	IEEE double add (same-sign path; falls into sub path with sign flip); matches RUNTIME _dadd
+0x0200ce2c	_dsub	high	IEEE double subtract, shares tail with _dadd (eors/eormi sign handling)
+0x0200d1e0	_dmul	high	umull x4 partial products, exponent add 0x400 bias, NaN/Inf/zero handling
+0x0200d544	_dls	high	double a<b returns 1/0 with NaN handling; identical to ref _dls
+0x0200d5e0	_deq	high	double a==b; identical to ref _deq
+0x0200d66c	_dneq	high	double a!=b; identical to ref _dneq
+0x0200d6f8	_ffltu	high	uint32 -> float (0x9e exponent bias, clz, round to nearest even); identical to ref _ffltu
+0x0200d740	_ll_mod	high	signed 64-bit remainder (entry sets r4=r1|1); second entry at 0x200d750 is _ll_sdiv (r4=r1^r3); shift-subtract loop with 32-bit fast path via _s32_div_f
+0x0200d900	_ll_udiv	high	anchor: unsigned 64-bit divide (second entry 0x200d90c = _ull_mod); fast path via _u32_div_not_0_f
+0x0200d948	_s32_div_f	high	anchor: signed 32-bit divmod (unrolled)
+0x0200db54	_u32_div_f	high	anchor: unsigned 32-bit divmod; 0x200db5c = _u32_div_not_0_f
+0x0200dd38	_ffixu	high	float->uint32: exponent 0x9e, negatives->0, overflow->0xffffffff; matches ref _ffixu
+0x0200dd78	_ll_ufrom_d	high	double->uint64 (0x43e exponent, 0x40/0x20 shifts); identical to ref _ll_ufrom_d
+0x0200de04	_fp_init	high	single bx lr; called from _start before NitroStartUp (RUNTIME_ieee_status.s)
+0x0200de08	TWL_thumb_guarded_stub_0200de08	low	thumb: if(!OS_IsRunOnTwl()[0x2017fcc]) OS_Terminate[0x2019dd4]; tail bl 0x21876f4 (3 args)
+0x0200de28	TWL_thumb_guarded_stub_0200de28	low	same guard pattern then blx 0x2187720 (4 args)
+0x0200de4c	TWL_thumb_guarded_stub_0200de4c	low	same guard pattern then bl 0x21876fc (1 arg)
+0x0200de64	TWL_thumb_guarded_stub_0200de64	low	same guard pattern then bl 0x2187708 (3 args)
+0x0200de84	TWL_thumb_guarded_stub_0200de84	low	same guard pattern then bl 0x218770c (2 args)
+0x0200dea0	TWL_thumb_guarded_stub_0200dea0	low	same guard pattern then bl 0x2187718 (3 args)
+0x0200dec0	TWL_thumb_guarded_stub_0200dec0	low	same guard pattern then bl 0x218771c (2 args)
+0x0200dedc	RTCi_ReadRawDataCallback_0200dedc	low	reads request block (0x201a468) cmd [0x14]==0x10/0x11/0x12 and copies 3 bytes/2 bytes from RTC shared area 0x2fffdec to result buffer; belongs to next module (RTC)
+0x0200df54	RTC_result_status_0200df54	low	returns 0 if byte flag 0x21277d4 set else 3; next module (RTC-like)
+0x0200df70	RTC_tail_thunk_0200df70	low	ldr ip,=0x201e498; bx ip veneer; next module
+0x0200df7c	RTC_PxiInit_0200df7c	low	OS_InitMutex-like 0x20181cc, sets up 0x21277e0 struct with 0x800-byte stack region, waits PXI_IsCallbackReady(tag 0x14) with sleep 50 loop, registers PXI callback 0x200e038; next module

@@ -1,0 +1,15 @@
+0x02004800	Entry	552	arm	MATCH	src/carve/g_02004800.c	asm transcription ROM; my_diff words_differ=0
+0x02004a28	func_02004a28	12	arm	MATCH	src/carve/g_02004800.c	tail call into Thumb spin loop at 0x02005484 (`ldr ip,=0x205485 / bx ip`)
+0x02004a34	CpuFill32	20	arm	MATCH	src/carve/g_02004800.c	word fill loop (`for (p = dst; p < dst + size; p += 4) *p = value`); top-level asm transcription, C spelling tied on end-pointer register (ROM ip, mwcc r2); exact 20-byte object match.
+0x02004a48	InitCp15Control	132	arm	MATCH	src/carve/g_02004800.c	asm transcription ROM; my_diff words_differ=0
+0x02004acc	InitProtectionUnit	284	arm	MATCH	src/carve/g_02004800.c	asm transcription ROM; my_diff words_differ=0
+0x02004be8	func_02004be8	412	arm	MATCH	src/carve/g_02004800.c	asm transcription ROM; my_diff words_differ=0
+0x02004d84	func_02004d84	80	arm	MATCH	src/carve/g_02004800.c	append null-terminated u32 ctor list master list 0x02FE3F84; top-level asm transcription, C spelling constant-folded computed LIST_HEAD (60 bytes vs 80); exact 80-byte object match.
+0x02004dd4	func_02004dd4	84	arm	MATCH	src/carve/g_02004800.c	call every entry master ctor list null slot; top-level asm transcription keeping computed LIST_HEAD `stmdb sp!,{r1}` around register-indirect `blx r0` (the C spelling 44 bytes vs 84); exact 84-byte object match.
+0x02004e28	func_02004e28	180	arm	MATCH	src/carve/g_02004800.c	asm transcription ROM; my_diff words_differ=0
+0x02004edc	AutoloadCallback	4	arm	MATCH	src/carve/g_02004800.c	empty (bx lr); called by func_02004be8 with (0x02004FE4, 0x02004FB0)
+0x02004ee0	func_02004ee0	4	arm	MATCH	src/carve/g_02004800.c	empty (bx lr): weak crt0 hook, called Entry between func_0200de04 func_0200c4d0
+0x02004ee4	func_02004ee4	4	arm	MATCH	src/carve/g_02004800.c	empty (bx lr): weak crt0 hook, not called from range
+0x02004ee8	func_02004ee8	32	arm	MATCH	src/carve/g_02004800.c	`return (*(volatile u8*)0x04004000 & 3) == 1;` - DSi-mode test, byte 1 TWL header at 0x04004000
+0x02004f08	CpuCopy	76	arm	MATCH	src/carve/g_02004800.c	top-level asm transcription ROM's 32-byte copy blocks conditional 16/8/4-byte tails; exact 76-byte object match.
+0x02004f54	CpuFill	92	arm	MATCH	src/carve/g_02004800.c	word fill: fill word copied into r4-r11, 32-byte `stmia` blocks then conditional 16/8/4-byte `stmneia` tails; top-level asm transcription; exact 92-byte object match.

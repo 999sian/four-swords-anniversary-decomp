@@ -1,0 +1,4 @@
+address	name	bytes	mode	result	source	notes
+0x2069e44	EntA_Follow	92	arm	MATCH	src/carve/g_2069e44.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict3/3 each, data228/228; 21 isolated regional links; complete semantic goal unfinished
+0x2069f5c	EntA_Stick2	160	arm	MATCH	src/carve/g_2069e44.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict3/3 each, data228/228; 21 isolated regional links; complete semantic goal unfinished
+0x2069ffc	EntA_Stick3	204	arm	MATCH	src/carve/g_2069e44.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict3/3 each, data228/228; 21 isolated regional links; complete semantic goal unfinished

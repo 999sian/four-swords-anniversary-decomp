@@ -1,0 +1,10 @@
+0x020909c8	GetWirelessSession	0x020909C8 is the call whose result main keeps in r6 for the whole frame loop and hands to 0x02090C88 / 0x02090EA4 / 0x02090ECC / 0x02090FF4 / 0x020921B0 / 0x02091184 and offsets +0x1000 and +0x1000+0xC9C from. Its result is NOT the one 0x0208DA4C returns: main calls GetGlobalContext separately three more times in the same loop. So it is the WM session object, not the game context. MEDIUM
+0x0208da4c	GetGlobalContext	the global-context singleton accessor (docs/CODegen.md section 6; byte +0xCB0 is the live player/character). Called from main six times, each result consumed immediately. HIGH
+0x02171e20	SessionState	the 0x02171E20 block main treats as a struct: +0x04 is a state word cycling 0 -> 1 -> 2 -> 4 (1 increments +0x08, a value >= 2 forces 4; 2 is the wireless-join state that retries through 0x02090ECC), +0x08 is a u8 tick counter. Layout read directly off the ldr/ldrb offsets in main. HIGH
+0x02117ef0	MainModeTable	13-entry ARM function-pointer table indexed by the u8 at 0x0212C4E4; dispatched with blx in main (docs/GAME_STRUCTURE.md). HIGH
+0x02117e6c	SubModeTable	33-entry ARM function-pointer table indexed by the u8 at 0x0212C4D0, ending exactly where MainModeTable begins; dispatched with blx in main. HIGH
+0x0212c4e4	g_mainMode	main-mode index byte read by main before the MainModeTable dispatch. HIGH
+0x0212c4d0	g_subMode	sub-mode index byte read by main before the SubModeTable dispatch. HIGH
+0x0212ca44	SubModeValueTable	u32 array at 0x0212CA44 indexed with a 52-byte (0x34) stride and reduced to its low 2 bits (lsl #30 / lsr #30); reached from main when SessionState.state == 0. The stride is the record size, so each mode owns a 52-byte record here. MEDIUM
+0x0212c594	g_frameCounter	u16 at 0x0212C594, incremented once per frame by main right before the dispatch tail. MEDIUM
+0x020561d0	DSiModeQuery	already named func_020561d0; main compares the result against 1 to pick the DSi init pair (0x02082EE0(0) + 0x020827A8(2)) over the NTR one (0x02082EE0(11)), which pins the contract to "1 = DSi". HIGH

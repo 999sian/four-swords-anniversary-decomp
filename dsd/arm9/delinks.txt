@@ -1,0 +1,1436 @@
+    .blob       start:0x02004000 end:0x02004800 kind:data align:4
+    .text       start:0x02004800 end:0x020c8de0 kind:code align:32
+    .data       start:0x020c8de0 end:0x02127600 kind:data align:32
+    .bss        start:0x02127600 end:0x0218b780 kind:bss align:32
+
+src/carve/g_02004800.c:
+    .text       start:0x02004800 end:0x02005084
+
+src/main.cpp:
+    .text       start:0x02005084 end:0x02005470
+
+src/carve_data/auto_data_00.s:
+    .data       start:0x020c8de0 end:0x020c8e7c
+
+src/data/wide_character_classes.c:
+    .data       start:0x020c8e7c end:0x020c8f7c
+
+src/carve_data/auto_data_00_after_wctype.s:
+    .data       start:0x020c8f7c end:0x020c90c8
+
+src/data/fs_command_handlers.c:
+    .data       start:0x020c90c8 end:0x020c90fc
+
+src/carve_data/auto_data_after_fs_command_handlers.s:
+    .data       start:0x020c90fc end:0x020c91fc
+
+src/data/fx_sincos.c:
+    .data       start:0x020c91fc end:0x020cd1fc
+
+src/data/texture_vram_pages.c:
+    .data       start:0x020cd1fc end:0x020cd26c
+
+src/data/console_type_flags.c:
+    .data       start:0x020cd26c end:0x020cd280
+
+src/data/sound_decibels.c:
+    .data       start:0x020cd280 end:0x020cd380
+
+src/data/sound_channel_amplitudes.c:
+    .data       start:0x020cd380 end:0x020cd654
+
+src/carve_data/auto_data_00_after_console.s:
+    .data       start:0x020cd654 end:0x020cd744
+
+src/data/layout_frame_markers_8000.c:
+    .data       start:0x020cd744 end:0x020cd798
+
+src/data/layout_frame_markers_4000.c:
+    .data       start:0x020cd798 end:0x020cd7fc
+
+src/carve_data/auto_data_after_layout_frame_markers.s:
+    .data       start:0x020cd7fc end:0x020cf868
+
+src/data/message_digit_tile_rows.c:
+    .data       start:0x020cf868 end:0x020cf8d4
+
+src/carve_data/auto_data_after_message_digit_tile_rows.s:
+    .data       start:0x020cf8d4 end:0x020cf924
+
+src/data/resource_copy_variants.c:
+    .data       start:0x020cf924 end:0x020cf9b8
+
+src/data/entity_bit_masks.c:
+    .data       start:0x020cf9b8 end:0x020cfa38
+
+src/data/palette_resource_low_variants.c:
+    .data       start:0x020cfa38 end:0x020cfabc
+
+src/data/palette_rgb555_mode0_tables.c:
+    .data       start:0x020cfabc end:0x020cfb7c
+
+src/data/palette_rgb555_mode2_tables.c:
+    .data       start:0x020cfb7c end:0x020cfc3c
+
+src/carve_data/auto_data_00_after_console_after_resource_copy_variants_after_palette_resource_low_variants.s:
+    .data       start:0x020cfc3c end:0x020cfc6c
+
+src/data/ent26b_tick_countdown_reloads.c:
+    .data       start:0x020cfc6c end:0x020cfc70
+
+src/data/ent26b_roll_countdown_reloads.c:
+    .data       start:0x020cfc70 end:0x020cfc74
+
+src/carve_data/auto_data_after_ent26b_countdown_reloads.s:
+    .data       start:0x020cfc74 end:0x020cfd50
+
+src/data/actor_phase_y_steps.c:
+    .data       start:0x020cfd50 end:0x020cfd54
+
+src/carve_data/auto_data_after_actor_phase_y_steps.s:
+    .data       start:0x020cfd54 end:0x020cfdfc
+
+src/data/actor_direction_hit_probes.c:
+    .data       start:0x020cfdfc end:0x020cfe0c
+
+src/carve_data/auto_data_after_actor_direction_hit_probes.s:
+    .data       start:0x020cfe0c end:0x020cfe48
+
+src/data/actor_drop_spawn_selectors.c:
+    .data       start:0x020cfe48 end:0x020cfe50
+
+src/carve_data/auto_data_after_actor_drop_spawn_selectors.s:
+    .data       start:0x020cfe50 end:0x020cffac
+
+src/data/node_restart_event_counts.c:
+    .data       start:0x020cffac end:0x020cffb0
+
+src/carve_data/auto_data_after_node_restart_event_counts.s:
+    .data       start:0x020cffb0 end:0x020cffb4
+
+src/data/node_countdown_reload_ticks.c:
+    .data       start:0x020cffb4 end:0x020cffbc
+
+src/carve_data/auto_data_after_node_countdown_reload_ticks.s:
+    .data       start:0x020cffbc end:0x020d0a42
+
+src/data/actor_movement_retry_counts.c:
+    .data       start:0x020d0a42 end:0x020d0a4a
+
+src/carve_data/auto_data_after_actor_movement_retry_counts.s:
+    .data       start:0x020d0a4a end:0x020d0ab2
+
+src/data/actor_split_target_offsets.c:
+    .data       start:0x020d0ab2 end:0x020d0ac2
+
+src/data/actor_movement_duration_ticks.c:
+    .data       start:0x020d0ac2 end:0x020d0ad2
+
+src/carve_data/auto_data_after_actor_movement_duration_ticks.s:
+    .data       start:0x020d0ad2 end:0x020d0d40
+
+src/data/actor_child_selector_permutations.c:
+    .data       start:0x020d0d40 end:0x020d0d80
+
+src/carve_data/auto_data_after_actor_child_selector_permutations.s:
+    .data       start:0x020d0d80 end:0x020d22e0
+
+src/data/actor_grid_cell_deltas.c:
+    .data       start:0x020d22e0 end:0x020d2320
+
+src/carve_data/auto_data_after_actor_grid_cell_deltas.s:
+    .data       start:0x020d2320 end:0x020d2560
+
+src/data/actor_relative_slot_offsets.c:
+    .data       start:0x020d2560 end:0x020d25a0
+
+src/carve_data/auto_data_after_actor_relative_slot_offsets.s:
+    .data       start:0x020d25a0 end:0x020d2958
+
+src/data/ent_random_direction_offsets.c:
+    .data       start:0x020d2958 end:0x020d2968
+
+src/carve_data/auto_data_after_ent_random_direction_offsets.s:
+    .data       start:0x020d2968 end:0x020d310c
+
+src/data/object_anchor_pointer_selector.c:
+    .data       start:0x020d310c end:0x020d314c
+
+src/carve_data/auto_data_after_object_anchor_pointer_selector.s:
+    .data       start:0x020d314c end:0x020d42b4
+
+src/data/packed_bit_run_masks.c:
+    .data       start:0x020d42b4 end:0x020d42d4
+
+src/carve_data/auto_data_after_packed_bit_run_masks.s:
+    .data       start:0x020d42d4 end:0x020d4860
+
+src/data/palette_copy_primary.c:
+    .data       start:0x020d4860 end:0x020d491c
+
+src/data/resource_copy_single_lists.c:
+    .data       start:0x020d491c end:0x020d497c
+
+src/data/palette_copy_single.c:
+    .data       start:0x020d497c end:0x020d4988
+
+src/data/resource_copy_obj_single_lists.c:
+    .data       start:0x020d4988 end:0x020d49ac
+
+src/data/palette_copy_objects.c:
+    .data       start:0x020d49ac end:0x020d4a1c
+
+src/data/resource_copy_pair_lists.c:
+    .data       start:0x020d4a1c end:0x020d4adc
+
+src/data/palette_copy_pair.c:
+    .data       start:0x020d4adc end:0x020d4b00
+
+src/data/main_vram_resource_copy_lists.c:
+    .data       start:0x020d4b00 end:0x020d4e6c
+
+src/carve_data/auto_data_00_after_console_after_main_vram_resource_copy_lists.s:
+    .data       start:0x020d4e6c end:0x020d7e58
+
+src/data/actor_sine_q8.c:
+    .data       start:0x020d7e58 end:0x020d80d8
+
+src/carve_data/auto_data_00_after_actor_sine.s:
+    .data       start:0x020d80d8 end:0x020d8918
+
+src/data/actor_cell_coordinate_offsets.c:
+    .data       start:0x020d8918 end:0x020d8948
+
+src/carve_data/auto_data_after_actor_cell_coordinate_offsets.s:
+    .data       start:0x020d8948 end:0x020d91f4
+
+src/data/actor_spawn_coordinate_pairs.c:
+    .data       start:0x020d91f4 end:0x020d9274
+
+src/carve_data/auto_data_after_actor_spawn_coordinate_pairs.s:
+    .data       start:0x020d9274 end:0x020db84c
+
+src/data/actor_speed_directions.c:
+    .data       start:0x020db84c end:0x020db854
+
+src/carve_data/auto_data_00_after_actor_directions.s:
+    .data       start:0x020db854 end:0x020db920
+
+src/data/kind84_tile_patches.c:
+    .data       start:0x020db920 end:0x020dbb60
+
+src/carve_data/auto_data_00_after_kind84_patches.s:
+    .data       start:0x020dbb60 end:0x020dd1f0
+
+src/data/object_vram_resource_variants.c:
+    .data       start:0x020dd1f0 end:0x020dd4b4
+
+src/data/object_vram_resource_size_lists.c:
+    .data       start:0x020dd4b4 end:0x020dd8ec
+
+src/carve_data/auto_data_00_after_object_vram.s:
+    .data       start:0x020dd8ec end:0x020dd9ac
+
+src/data/language_columns.c:
+    .data       start:0x020dd9ac end:0x020dd9d4
+
+src/data/fullwidth_chars.c:
+    .data       start:0x020dd9d4 end:0x020dda98
+
+src/carve_data/auto_data_00_after_fullwidth.s:
+    .data       start:0x020dda98 end:0x020ddbac
+
+src/data/screen45_bg_text_display_records.c:
+    .data       start:0x020ddbac end:0x020ddc7c
+
+src/carve_data/auto_data_00_after_fullwidth_after_screen45_bg_text_display_records.s:
+    .data       start:0x020ddc7c end:0x020ddd8c
+
+src/data/game_over_words.c:
+    .data       start:0x020ddd8c end:0x020ddeac
+
+src/carve_data/auto_data_after_game_over_words.s:
+    .data       start:0x020ddeac end:0x020ddecc
+
+src/data/game_over_glyph_oam.c:
+    .data       start:0x020ddecc end:0x020de04c
+
+src/carve_data/auto_data_after_game_over_glyph_oam.s:
+    .data       start:0x020de04c end:0x020de1dc
+
+src/data/game_over_letter_x.c:
+    .data       start:0x020de1dc end:0x020de41c
+
+src/carve_data/auto_data_after_game_over_letter_x.s:
+    .data       start:0x020de41c end:0x020de674
+
+src/data/message_opcode_operand_kinds.c:
+    .data       start:0x020de674 end:0x020de6c4
+
+src/carve_data/auto_data_after_message_operand_kinds.s:
+    .data       start:0x020de6c4 end:0x020de6fc
+
+src/data/bg_screen_entry_formats.c:
+    .data       start:0x020de6fc end:0x020de77c
+
+src/carve_data/auto_data_00_after_bg_screen_formats.s:
+    .data       start:0x020de77c end:0x020de7d8
+
+src/data/slot_page_draw_configuration.c:
+    .data       start:0x020de7d8 end:0x020de834
+
+src/carve_data/auto_data_00_after_slot_page_draw.s:
+    .data       start:0x020de834 end:0x020de964
+
+src/data/node_b38_animation_sequence_ids.c:
+    .data       start:0x020de964 end:0x020de997
+
+src/carve_data/auto_data_after_b38_animation_sequences.s:
+    .data       start:0x020de997 end:0x020df02c
+
+src/data/exp_heap_allocator_callbacks.c:
+    .data       start:0x020df02c end:0x020df034
+
+src/carve_data/auto_data_after_exp_heap_allocator_callbacks.s:
+    .data       start:0x020df034 end:0x020df104
+
+src/data/font_decoders.cpp:
+    .data       start:0x020df104 end:0x020df114
+
+src/carve_data/auto_data_00_after_font_decoders.s:
+    .data       start:0x020df114 end:0x020df1c4
+
+src/data/screen3_animation_positions.c:
+    .data       start:0x020df1c4 end:0x020df1e8
+
+src/carve_data/auto_data_after_screen3_animation_positions.s:
+    .data       start:0x020df1e8 end:0x020df200
+
+src/data/manual_prompt_y_offsets.c:
+    .data       start:0x020df200 end:0x020df208
+
+src/carve_data/auto_data_after_manual_prompt_y_offsets.s:
+    .data       start:0x020df208 end:0x020df56c
+
+src/data/static_constructor_list.c:
+    .data       start:0x020df56c end:0x020df5a0
+
+src/carve_data/auto_data_after_static_constructor_list.s:
+    .data       start:0x020df5a0 end:0x020df5dc
+
+src/libc/a_crt.c:
+    .text       start:0x02005470 end:0x020056e8
+    .data       start:0x020df5dc end:0x020df6f8
+
+src/libc/a_newline.c:
+    .text       start:0x020056e8 end:0x020056ec
+
+src/libc/a_stdio.c:
+    .text       start:0x020056ec end:0x02005b1c
+
+src/libc/a_float.c:
+    .text       start:0x02005b1c end:0x02005c3c
+
+src/libc/a_wcs.c:
+    .text       start:0x02005c3c end:0x02005dc0
+
+src/libc/a_mem.c:
+    .text       start:0x02005dc0 end:0x02005f38
+
+src/carve_data/auto_data_01.s:
+    .data       start:0x020df6f8 end:0x020df914
+
+src/libc/b_printf.c:
+    .text       start:0x02005f38 end:0x02007ee8
+    .data       start:0x020df914 end:0x020df94c
+
+src/libc/printf_pub.c:
+    .text       start:0x02007ee8 end:0x02008110
+
+src/libc/raise.c:
+    .text       start:0x02008110 end:0x02008264
+
+src/libc/libc_string.c:
+    .text       start:0x02008264 end:0x020083d0
+
+src/libc/wchar_io.c:
+    .text       start:0x020083d0 end:0x02008478
+
+src/libc/d_wprintf.c:
+    .text       start:0x02008478 end:0x0200a3ac
+    .data       start:0x020df94c end:0x020df9cc
+
+src/libc/wstring.c:
+    .text       start:0x0200a3ac end:0x0200a41c
+
+src/libc/e_num2dec.c:
+    .text       start:0x0200a41c end:0x0200aeac
+    .data       start:0x020df9cc end:0x020dfaa0
+
+src/carve/g_0200aeac.cpp:
+    .text       start:0x0200aeac end:0x0200b118
+
+src/libc/f_crtstub.c:
+    .text       start:0x0200b118 end:0x0200b1c8
+
+src/carve/g_0200b1c8.cpp:
+    .text       start:0x0200b1c8 end:0x0200c4a8
+
+src/libc/f_cxxrt.c:
+    .text       start:0x0200c4a8 end:0x0200c574
+
+src/carve/g_0200c574.cpp:
+    .text       start:0x0200c574 end:0x0200cafc
+
+src/carve/g_0200cafc.cpp:
+    .text       start:0x0200cafc end:0x0200de04
+
+src/carve/g_0200de04.cpp:
+    .text       start:0x0200de04 end:0x0200dedc
+
+src/carve/g_0200dedc.cpp:
+    .text       start:0x0200dedc end:0x0200ee64
+
+src/carve/g_0200ee64.cpp:
+    .text       start:0x0200ee64 end:0x0201005c
+
+src/carve/g_0201005c.cpp:
+    .text       start:0x0201005c end:0x0201202c
+
+src/carve/g_0201202c.cpp:
+    .text       start:0x0201202c end:0x0201612c
+
+src/carve/g_0201612c.cpp:
+    .text       start:0x0201612c end:0x02016440
+
+src/carve/g_02016440.cpp:
+    .text       start:0x02016440 end:0x02018090
+
+src/carve/g_02018090.cpp:
+    .text       start:0x02018090 end:0x02018fac
+
+src/carve/g_02018fac.cpp:
+    .text       start:0x02018fac end:0x0201a948
+
+src/carve/g_0201a948.cpp:
+    .text       start:0x0201a948 end:0x0201c480
+
+src/carve/g_0201c480.cpp:
+    .text       start:0x0201c480 end:0x0201d804
+
+src/carve/g_0201d804.cpp:
+    .text       start:0x0201d804 end:0x0201e4c4
+
+src/carve/g_0201e4c4.cpp:
+    .text       start:0x0201e4c4 end:0x02020fbc
+
+src/carve/g_02020fbc.cpp:
+    .text       start:0x02020fbc end:0x02022110
+
+src/regions/regiona20.cpp:
+    .text       start:0x02022110 end:0x02023cc0
+
+src/carve/g_02023cc0.cpp:
+    .text       start:0x02023cc0 end:0x02024e9c
+
+src/regions/s1_ai.cpp:
+    .text       start:0x02024e9c end:0x020250c4
+
+src/carve/g_020250c4.cpp:
+    .text       start:0x020250c4 end:0x02025344
+
+src/regions/s1_spawn.cpp:
+    .text       start:0x02025344 end:0x02025470
+
+src/carve/g_02025470.cpp:
+    .text       start:0x02025470 end:0x0202604c
+
+src/regions/regiona23.cpp:
+    .text       start:0x0202604c end:0x0202809c
+
+src/carve/g_0202809c.cpp:
+    .text       start:0x0202809c end:0x02028140
+
+src/regions/s1_drv.cpp:
+    .text       start:0x02028140 end:0x02029dd8
+
+src/carve/g_02029dd8.cpp:
+    .text       start:0x02029dd8 end:0x0202a190
+
+src/regions/regiona26_a.cpp:
+    .text       start:0x0202a190 end:0x0202a39c
+
+src/carve/g_0202a39c.cpp:
+    .text       start:0x0202a39c end:0x0202a60c
+
+src/regions/regiona26.cpp:
+    .text       start:0x0202a60c end:0x0202a700
+
+src/carve/g_0202a700.cpp:
+    .text       start:0x0202a700 end:0x0202a78c
+
+src/state/m_MainMode.cpp:
+    .text       start:0x0202a78c end:0x0202a8bc
+
+src/carve/g_0202a8bc.cpp:
+    .text       start:0x0202a8bc end:0x0202abfc
+
+src/regions/regiona26_b.cpp:
+    .text       start:0x0202abfc end:0x0202bdb0
+
+src/carve/g_0202bdb0.cpp:
+    .text       start:0x0202bdb0 end:0x0202be54
+
+src/carve_data/auto_data_02.s:
+    .data       start:0x020dfaa0 end:0x020f2630
+
+src/regions/regiona21.cpp:
+    .text       start:0x0202be54 end:0x0202dad8
+    .data       start:0x020f2630 end:0x020f263c
+
+src/carve/g_0202dad8.cpp:
+    .text       start:0x0202dad8 end:0x0202db30
+
+src/regions/regiona26_c.cpp:
+    .text       start:0x0202db30 end:0x0202e16c
+
+src/carve/g_0202e16c.cpp:
+    .text       start:0x0202e16c end:0x0202e1ac
+
+src/regions/regiona26_d.cpp:
+    .text       start:0x0202e1ac end:0x0202e904
+
+src/carve/g_0202e904.cpp:
+    .text       start:0x0202e904 end:0x0202e9c8
+
+src/regions/regiona26_e.cpp:
+    .text       start:0x0202e9c8 end:0x0202f098
+
+src/carve/g_0202f098.cpp:
+    .text       start:0x0202f098 end:0x0202f138
+
+src/regions/regiona26_h.cpp:
+    .text       start:0x0202f138 end:0x0202f29c
+
+src/regions/regiona26_f.cpp:
+    .text       start:0x0202f29c end:0x0202fd78
+
+src/carve/g_0202fd78.cpp:
+    .text       start:0x0202fd78 end:0x020300b4
+
+src/regions/regiona26_g.cpp:
+    .text       start:0x020300b4 end:0x020309c0
+
+src/carve/g_020309c0.cpp:
+    .text       start:0x020309c0 end:0x02030a14
+
+src/regions/a12_actor.cpp:
+    .text       start:0x02030a14 end:0x02032f90
+
+src/carve/g_02032f90.cpp:
+    .text       start:0x02032f90 end:0x02032fd8
+
+src/regions/a13_actor.cpp:
+    .text       start:0x02032fd8 end:0x0203386c
+
+src/regions/a13_p1.cpp:
+    .text       start:0x0203386c end:0x0203432c
+
+src/carve/g_0203432c.cpp:
+    .text       start:0x0203432c end:0x02035ff8
+
+src/regions/a13_p4.cpp:
+    .text       start:0x02035ff8 end:0x020367e0
+
+src/regions/a13_p5.cpp:
+    .text       start:0x020367e0 end:0x02037094
+
+src/carve/g_02037094.cpp:
+    .text       start:0x02037094 end:0x02037098
+
+src/regions/a13_p6.cpp:
+    .text       start:0x02037098 end:0x020375c8
+
+src/carve/g_020375c8.cpp:
+    .text       start:0x020375c8 end:0x02037620
+
+src/regions/a13_p7.cpp:
+    .text       start:0x02037620 end:0x02037cb4
+
+src/carve_data/auto_data_03.s:
+    .data       start:0x020f263c end:0x020f26a8
+
+src/regions/s4_g1.cpp:
+    .text       start:0x02037cb4 end:0x02039278
+    .data       start:0x020f26a8 end:0x020f26b8
+
+src/carve/g_02039278.cpp:
+    .text       start:0x02039278 end:0x0203959c
+
+src/regions/s4_a.cpp:
+    .text       start:0x0203959c end:0x020395cc
+
+src/carve/g_020395cc.cpp:
+    .text       start:0x020395cc end:0x02039e8c
+
+src/regions/s4_g2.cpp:
+    .text       start:0x02039e8c end:0x0203a21c
+
+src/carve/g_0203a21c.cpp:
+    .text       start:0x0203a21c end:0x0203a8ec
+
+src/regions/s4_g3.cpp:
+    .text       start:0x0203a8ec end:0x0203c430
+
+src/regions/s4_g4.cpp:
+    .text       start:0x0203c430 end:0x0203d474
+
+src/regions/s4_g5.cpp:
+    .text       start:0x0203d474 end:0x0203e950
+
+src/regions/s05_a.cpp:
+    .text       start:0x0203e950 end:0x0203eed4
+
+src/regions/gap_0203eed4.cpp:
+    .text       start:0x0203eed4 end:0x0203ef24
+
+src/regions/s05_b1.cpp:
+    .text       start:0x0203ef24 end:0x02040d00
+
+src/regions/gap_02040d00.cpp:
+    .text       start:0x02040d00 end:0x02040d60
+
+src/regions/s05_b2.cpp:
+    .text       start:0x02040d60 end:0x02041344
+
+src/regions/gap_02041344.cpp:
+    .text       start:0x02041344 end:0x0204138c
+
+src/regions/a14_ent.cpp:
+    .text       start:0x0204138c end:0x02041edc
+
+src/regions/s05_b3.cpp:
+    .text       start:0x02041edc end:0x0204370c
+
+src/regions/gap_0204370c.cpp:
+    .text       start:0x0204370c end:0x02043b54
+
+src/regions/s05_b4.cpp:
+    .text       start:0x02043b54 end:0x02045418
+
+src/carve_data/auto_data_04.s:
+    .data       start:0x020f26b8 end:0x020f29e4
+
+src/regions/s05_b5.cpp:
+    .text       start:0x02045418 end:0x02045b74
+    .data       start:0x020f29e4 end:0x020f29f0
+
+src/carve/g_02045b74.cpp:
+    .text       start:0x02045b74 end:0x020483f8
+
+src/carve_data/auto_data_05.s:
+    .data       start:0x020f29f0 end:0x02103664
+
+src/regions/s6_mode2.cpp:
+    .text       start:0x020483f8 end:0x02048de8
+    .data       start:0x02103664 end:0x02103668
+
+src/state/m_Mode2InGame.cpp:
+    .text       start:0x02048de8 end:0x02048fa0
+
+src/regions/s6_mode2_tail.cpp:
+    .text       start:0x02048fa0 end:0x02049a28
+
+src/carve_data/auto_data_06.s:
+    .data       start:0x02103668 end:0x0210389c
+
+src/data/resource_copy_staging_list.c:
+    .data       start:0x0210389c end:0x0210392c
+
+src/data/resource_copy_list_heads.c:
+    .data       start:0x0210392c end:0x021039d8
+
+src/carve_data/auto_data_06_after_resource_copy_list_heads.s:
+    .data       start:0x021039d8 end:0x02103abc
+
+src/data/resource_copy_icon_page_list.c:
+    .data       start:0x02103abc end:0x02103be8
+
+src/carve_data/auto_data_06_after_resource_copy_icon_page_list.s:
+    .data       start:0x02103be8 end:0x02103c00
+
+src/regions/s6_ent1.cpp:
+    .text       start:0x02049a28 end:0x0204a61c
+    .data       start:0x02103c00 end:0x02103c34
+
+src/carve/g_0204a61c.cpp:
+    .text       start:0x0204a61c end:0x0204a69c
+
+src/regions/s6_ent2.cpp:
+    .text       start:0x0204a69c end:0x0204ba1c
+
+src/carve_data/auto_data_07.s:
+    .data       start:0x02103c34 end:0x02103c74
+
+src/regions/s6_ent3.cpp:
+    .text       start:0x0204ba1c end:0x0204caf4
+    .data       start:0x02103c74 end:0x02103cd4
+
+src/regions/s6_ent3_tail.cpp:
+    .text       start:0x0204caf4 end:0x0204cb74
+
+src/carve_data/auto_data_08.s:
+    .data       start:0x02103cd4 end:0x02103cdc
+
+src/regions/regiona17.cpp:
+    .text       start:0x0204cb74 end:0x0204ebdc
+    .data       start:0x02103cdc end:0x02103cf0
+
+src/regions/a16b.cpp:
+    .text       start:0x0204ebdc end:0x02050354
+
+src/regions/regiona7b.cpp:
+    .text       start:0x02050354 end:0x020503d0
+
+src/regions/w5_f3_tail.cpp:
+    .text       start:0x020503d0 end:0x0205069c
+
+src/regions/regiona7.cpp:
+    .text       start:0x0205069c end:0x020531c8
+
+src/regions/gap_020531c8.cpp:
+    .text       start:0x020531c8 end:0x020539a4
+
+src/carve_data/auto_data_09.s:
+    .data       start:0x02103cf0 end:0x02115278
+
+src/regions/regiona10.cpp:
+    .text       start:0x020539a4 end:0x0205610c
+    .data       start:0x02115278 end:0x021152d0
+
+src/state/m6_Mode6Save.cpp:
+    .text       start:0x0205610c end:0x0205614c
+
+src/carve/g_0205614c.cpp:
+    .text       start:0x0205614c end:0x02056e70
+
+src/regions/a19_sw01.cpp:
+    .text       start:0x02056e70 end:0x02056ee0
+
+src/carve/g_2056ee0.cpp:
+    .text       start:0x02056ee0 end:0x02057d58
+
+src/regions/s08_actor.cpp:
+    .text       start:0x02057d58 end:0x02059410
+
+src/carve/g_2059410.cpp:
+    .text       start:0x02059410 end:0x02059848
+
+src/regions/s08_c1.cpp:
+    .text       start:0x02059848 end:0x02059ae8
+
+src/carve/g_2059ae8.cpp:
+    .text       start:0x02059ae8 end:0x02059c30
+
+src/carve_data/auto_data_10.s:
+    .data       start:0x021152d0 end:0x0211565c
+
+src/regions/s08_c02.cpp:
+    .text       start:0x02059c30 end:0x0205aed8
+    .data       start:0x0211565c end:0x02115724
+
+src/carve/g_205aed8.cpp:
+    .text       start:0x0205aed8 end:0x0205b0d8
+
+src/regions/s08_c3.cpp:
+    .text       start:0x0205b0d8 end:0x0205b630
+
+src/carve/g_205b630.cpp:
+    .text       start:0x0205b630 end:0x0205b67c
+
+src/carve_data/auto_data_11.s:
+    .data       start:0x02115724 end:0x02115864
+
+src/regions/a16.cpp:
+    .text       start:0x0205b67c end:0x0205d874
+    .data       start:0x02115864 end:0x02115870
+
+src/carve/g_205d874.cpp:
+    .text       start:0x0205d874 end:0x0205f868
+
+src/regions/regiona25a.cpp:
+    .text       start:0x0205f868 end:0x0205f9b8
+
+src/carve/g_205f9b8.cpp:
+    .text       start:0x0205f9b8 end:0x0205fd2c
+
+src/regions/regiona25i.cpp:
+    .text       start:0x0205fd2c end:0x0205fd34
+
+src/carve/g_205fd34.cpp:
+    .text       start:0x0205fd34 end:0x0205fe24
+
+src/regions/regiona25b.cpp:
+    .text       start:0x0205fe24 end:0x02060404
+
+src/regions/regiona25c.cpp:
+    .text       start:0x02060404 end:0x02060dbc
+
+src/regions/regiona25d.cpp:
+    .text       start:0x02060dbc end:0x020617e4
+
+src/carve/g_20617e4.cpp:
+    .text       start:0x020617e4 end:0x02061d0c
+
+src/regions/regiona25e.cpp:
+    .text       start:0x02061d0c end:0x020623c8
+
+src/regions/regiona25j.cpp:
+    .text       start:0x020623c8 end:0x02062bb8
+
+src/carve/g_2062bb8.cpp:
+    .text       start:0x02062bb8 end:0x02062e14
+
+src/regions/regiona18.cpp:
+    .text       start:0x02062e14 end:0x02064e74
+
+src/carve/g_2064e74.cpp:
+    .text       start:0x02064e74 end:0x02064f24
+
+src/regions/regiona25f.cpp:
+    .text       start:0x02064f24 end:0x02065634
+
+src/carve/g_2065634.cpp:
+    .text       start:0x02065634 end:0x02065650
+
+src/carve_data/auto_data_12.s:
+    .data       start:0x02115870 end:0x02115ad8
+
+src/regions/regiona25g.cpp:
+    .text       start:0x02065650 end:0x020665c0
+    .data       start:0x02115ad8 end:0x02115b04
+
+src/carve/g_20665c0.cpp:
+    .text       start:0x020665c0 end:0x020665dc
+
+src/regions/regiona25h.cpp:
+    .text       start:0x020665dc end:0x02067040
+
+src/regions/s10_g1.cpp:
+    .text       start:0x02067040 end:0x02067890
+
+src/regions/s10_tramp.cpp:
+    .text       start:0x02067890 end:0x020678e4
+
+src/carve/g_20678e4.cpp:
+    .text       start:0x020678e4 end:0x020682ac
+
+src/regions/s10_g2.cpp:
+    .text       start:0x020682ac end:0x020694f4
+
+src/carve/g_20694f4.cpp:
+    .text       start:0x020694f4 end:0x02069d64
+
+src/carve_data/auto_data_13.s:
+    .data       start:0x02115b04 end:0x02115cf8
+
+src/regions/s10_g3.cpp:
+    .text       start:0x02069d64 end:0x02069e44
+    .data       start:0x02115cf8 end:0x02115d08
+
+src/carve/g_2069e44.cpp:
+    .text       start:0x02069e44 end:0x0206a0e4
+
+src/regions/a15_entity.cpp:
+    .text       start:0x0206a0e4 end:0x0206ab6c
+
+src/carve/g_206ab6c.cpp:
+    .text       start:0x0206ab6c end:0x0206ae0c
+
+src/regions/s10_g4.cpp:
+    .text       start:0x0206ae0c end:0x0206b068
+
+src/carve/g_206b068.cpp:
+    .text       start:0x0206b068 end:0x0206ba80
+
+src/regions/s10_g5.cpp:
+    .text       start:0x0206ba80 end:0x0206cc9c
+
+src/regions/s10_g6.cpp:
+    .text       start:0x0206cc9c end:0x0206dc1c
+
+src/carve/g_0206dc1c.cpp:
+    .text       start:0x0206dc1c end:0x0206ffbc
+
+src/regions/s11_chime.cpp:
+    .text       start:0x0206ffbc end:0x02070718
+
+src/carve/g_02070718.cpp:
+    .text       start:0x02070718 end:0x02070758
+
+src/regions/a8_actor.cpp:
+    .text       start:0x02070758 end:0x02073094
+
+src/carve/g_02073094.cpp:
+    .text       start:0x02073094 end:0x020733c8
+
+src/regions/s11_c2.cpp:
+    .text       start:0x020733c8 end:0x02073588
+
+src/carve/g_02073588.cpp:
+    .text       start:0x02073588 end:0x02073640
+
+src/regions/s11_c3.cpp:
+    .text       start:0x02073640 end:0x02074218
+
+src/regions/s11_c4.cpp:
+    .text       start:0x02074218 end:0x0207528c
+
+src/regions/s11_c5.cpp:
+    .text       start:0x0207528c end:0x02075e44
+
+src/regions/s11_c6.cpp:
+    .text       start:0x02075e44 end:0x02076cd4
+
+src/regions/s11_c7.cpp:
+    .text       start:0x02076cd4 end:0x020779b8
+
+src/carve/g_020779b8.cpp:
+    .text       start:0x020779b8 end:0x020783d8
+
+src/mm5/a_icon.cpp:
+    .text       start:0x020783d8 end:0x02078a90
+
+src/mm5/mm5_sliceB.cpp:
+    .text       start:0x02078a90 end:0x02079370
+
+src/mm5/c_mainmode5_update.cpp:
+    .text       start:0x02079370 end:0x0207a3e4
+
+src/mm5/d_phase.cpp:
+    .text       start:0x0207a3e4 end:0x0207b190
+
+src/carve_data/auto_data_14.s:
+    .data       start:0x02115d08 end:0x02117a88
+
+src/mm5/e_entity.cpp:
+    .text       start:0x0207b190 end:0x0207bff8
+    .data       start:0x02117a88 end:0x02117ad4
+
+src/carve/g_0207bff8.cpp:
+    .text       start:0x0207bff8 end:0x0207c040
+
+src/carve_data/auto_data_15.s:
+    .data       start:0x02117ad4 end:0x02117b20
+
+src/mm5/f_leaf.cpp:
+    .text       start:0x0207c040 end:0x0207e0b4
+    .data       start:0x02117b20 end:0x02117b90
+
+src/carve/g_0207e0b4.cpp:
+    .text       start:0x0207e0b4 end:0x0207f010
+
+src/carve/g_0207f010.cpp:
+    .text       start:0x0207f010 end:0x02080560
+
+src/carve/g_02080560.cpp:
+    .text       start:0x02080560 end:0x02083000
+
+src/regions/a6_actor.cpp:
+    .text       start:0x02083000 end:0x0208309c
+
+src/carve/g_0208309c.s:
+    .text       start:0x0208309c end:0x020840c4
+
+src/asm/Asm2.s:
+    .text       start:0x020840c4 end:0x020846b0
+
+src/asm/Asm3.s:
+    .text       start:0x020846b0 end:0x020852f8
+
+src/asm/Asm4.s:
+    .text       start:0x020852f8 end:0x02085cf8
+
+src/carve/g_02085cf8.s:
+    .text       start:0x02085cf8 end:0x0208712c
+
+src/carve_data/auto_data_16.s:
+    .data       start:0x02117b90 end:0x02117ba0
+
+src/data/random_balance_loss_amounts.c:
+    .data       start:0x02117ba0 end:0x02117ba8
+
+src/carve_data/auto_data_16_after_random_loss.s:
+    .data       start:0x02117ba8 end:0x02117bc4
+
+src/data/object_vram_resource_size_heads.c:
+    .data       start:0x02117bc4 end:0x02117e0c
+
+src/carve_data/auto_data_16_after_object_vram_heads.s:
+    .data       start:0x02117e0c end:0x02118758
+
+src/regions/a4.cpp:
+    .text       start:0x0208712c end:0x0208713c
+    .data       start:0x02118758 end:0x02118774
+
+src/asm/g_0208713c.s:
+    .text       start:0x0208713c end:0x02087868
+
+src/asm/g_02087868.s:
+    .text       start:0x02087868 end:0x02088138
+
+src/asm/g_02088138.s:
+    .text       start:0x02088138 end:0x020892d0
+
+src/asm/g_020892d0.s:
+    .text       start:0x020892d0 end:0x02089964
+
+src/asm/g_02089964.s:
+    .text       start:0x02089964 end:0x02089e34
+
+src/carve_data/auto_data_17.s:
+    .data       start:0x02118774 end:0x0211a10c
+
+src/data/channel_default_mappings.c:
+    .data       start:0x0211a10c end:0x0211a20c
+
+src/carve_data/auto_data_after_channel_default_mappings.s:
+    .data       start:0x0211a20c end:0x0211a344
+
+src/regions/regiona19.cpp:
+    .text       start:0x02089e34 end:0x0208bc9c
+    .data       start:0x0211a344 end:0x0211a370
+
+src/carve/g_0208bc9c.cpp:
+    .text       start:0x0208bc9c end:0x0208bce4
+
+src/data/s1_DataMgr.cpp:
+    .text       start:0x0208bce4 end:0x0208be04
+
+src/carve_data/auto_data_18.s:
+    .data       start:0x0211a370 end:0x0211ab2c
+
+src/data/DataManager.cpp:
+    .text       start:0x0208be04 end:0x0208beac
+    .data       start:0x0211ab2c end:0x0211ab5c
+
+src/carve/g_0208beac.cpp:
+    .text       start:0x0208beac end:0x0208c528
+
+src/data/s1_Sound.cpp:
+    .text       start:0x0208c528 end:0x0208c690
+
+src/data/s1_StreamArr.cpp:
+    .text       start:0x0208c690 end:0x0208c6b4
+
+src/carve_data/auto_data_19.s:
+    .data       start:0x0211ab5c end:0x0211abb4
+
+src/data/s1_FileTask.cpp:
+    .text       start:0x0208c6b4 end:0x0208ca28
+    .data       start:0x0211abb4 end:0x0211abd4
+
+src/data/s1_Yield.cpp:
+    .text       start:0x0208ca28 end:0x0208ca34
+
+src/data/s2_SoundData.cpp:
+    .text       start:0x0208ca34 end:0x0208d7c8
+    .data       start:0x0211abd4 end:0x0211abfc
+
+src/data/s3_Sound.cpp:
+    .text       start:0x0208d7c8 end:0x0208d9c4
+
+src/carve/C6B_FileLoadAll.cpp:
+    .text       start:0x0208d9c4 end:0x0208da4c
+
+src/data/s3_Context.cpp:
+    .text       start:0x0208da4c end:0x0208dfc8
+    .data       start:0x0211abfc end:0x0211ad24
+    .bss        start:0x021763dc end:0x0217709c
+
+src/data/s3_File.cpp:
+    .text       start:0x0208dfc8 end:0x0208e1a4
+
+src/carve_data/auto_data_20.s:
+    .data       start:0x0211ad24 end:0x0211ad34
+
+src/data/message_token_method_tables.c:
+    .data       start:0x0211ad34 end:0x0211af74
+
+src/carve_data/auto_data_20_after_token_methods.s:
+    .data       start:0x0211af74 end:0x0211af7c
+
+src/data/s3_Kmsg.cpp:
+    .text       start:0x0208e1a4 end:0x0208e5c4
+    .data       start:0x0211af7c end:0x0211afe8
+
+src/carve/C6B_MsgBuilder.cpp:
+    .text       start:0x0208e5c4 end:0x0208f29c
+
+src/carve/C6B_Pool.cpp:
+    .text       start:0x0208f29c end:0x0208f394
+
+src/carve/C6B_Values.cpp:
+    .text       start:0x0208f394 end:0x0208f9c8
+
+src/carve_data/auto_data_21.s:
+    .data       start:0x0211afe8 end:0x0211b050
+
+src/data/s5_Text.cpp:
+    .text       start:0x0208f9c8 end:0x0208ffec
+    .data       start:0x0211b050 end:0x0211b078
+
+src/carve/C6B_Utf32Decode.cpp:
+    .text       start:0x0208ffec end:0x0209003c
+
+src/data/s6_TextCodec.cpp:
+    .text       start:0x0209003c end:0x020904b0
+
+src/data/s6_SoundChannel.cpp:
+    .text       start:0x020904b0 end:0x02090708
+    .data       start:0x0211b078 end:0x0211b09c
+
+src/data/s6_WmBeacon.cpp:
+    .text       start:0x02090708 end:0x020909c8
+
+src/data/s6_WmManager.cpp:
+    .text       start:0x020909c8 end:0x02090c88
+
+src/carve/c6_02090c88.cpp:
+    .text       start:0x02090c88 end:0x02090e80
+
+src/regions/s13_wifi.cpp:
+    .text       start:0x02090e80 end:0x02090ecc
+
+src/carve/c6_02090ecc.cpp:
+    .text       start:0x02090ecc end:0x02093a68
+
+src/regions/a22_guard.cpp:
+    .text       start:0x02093a68 end:0x020954f0
+
+src/carve/c6d_020954f0.cpp:
+    .text       start:0x020954f0 end:0x0209554c
+
+src/regions/a1_rules.cpp:
+    .text       start:0x0209554c end:0x02099f5c
+
+src/carve/c6d_02099f5c.cpp:
+    .text       start:0x02099f5c end:0x0209b90c
+
+src/regions/s14_gfx.cpp:
+    .text       start:0x0209b90c end:0x0209bad8
+
+src/carve/g_0209bad8.cpp:
+    .text       start:0x0209bad8 end:0x0209bbb4
+
+src/carve_data/auto_data_22.s:
+    .data       start:0x0211b09c end:0x0211c168
+
+src/data/screen45_text_display_descriptor.c:
+    .data       start:0x0211c168 end:0x0211c5bc
+
+src/carve_data/auto_data_22_after_screen45_text_descriptor.s:
+    .data       start:0x0211c5bc end:0x0211c5c4
+
+src/data/s7_Subtask.cpp:
+    .text       start:0x0209bbb4 end:0x0209c6c8
+    .data       start:0x0211c5c4 end:0x0211c69c
+
+src/state/c0_Screen0.cpp:
+    .text       start:0x0209c6c8 end:0x0209ca38
+
+src/state/c0_helpers.cpp:
+    .text       start:0x0209ca38 end:0x0209d78c
+
+src/state/c1_Screen5.cpp:
+    .text       start:0x0209d78c end:0x0209dbc8
+
+src/carve/g_0209dbc8.cpp:
+    .text       start:0x0209dbc8 end:0x0209e0c4
+
+src/carve_data/auto_data_23.s:
+    .data       start:0x0211c69c end:0x0211c700
+
+src/regions/a5_class_0211c6e0.cpp:
+    .text       start:0x0209e0c4 end:0x020a0dac
+    .data       start:0x0211c700 end:0x0211c748
+
+src/carve/g_020a0dac.cpp:
+    .text       start:0x020a0dac end:0x020a2380
+
+src/carve/g_020a2380.cpp:
+    .text       start:0x020a2380 end:0x020a3a60
+
+src/carve/g_020a3a60.cpp:
+    .text       start:0x020a3a60 end:0x020a4a80
+
+src/carve/g_020a4a80.cpp:
+    .text       start:0x020a4a80 end:0x020a5f14
+
+src/regions/s15_list.cpp:
+    .text       start:0x020a5f14 end:0x020a6158
+
+src/carve/g_020a6158.cpp:
+    .text       start:0x020a6158 end:0x020a6278
+
+src/data/DatalinkReader.cpp:
+    .text       start:0x020a6278 end:0x020a6480
+
+src/carve/g_020a6480.cpp:
+    .text       start:0x020a6480 end:0x020a6d68
+
+src/state/c2_Screen6.cpp:
+    .text       start:0x020a6d68 end:0x020a723c
+
+src/carve/g_020a723c.cpp:
+    .text       start:0x020a723c end:0x020a72b0
+
+src/regions/s15_slot.cpp:
+    .text       start:0x020a72b0 end:0x020a74cc
+
+src/carve/g_020a74cc.cpp:
+    .text       start:0x020a74cc end:0x020a8198
+
+src/carve_data/auto_data_24.s:
+    .data       start:0x0211c748 end:0x02124b1c
+
+src/regions/a3_class_02124b80.cpp:
+    .text       start:0x020a8198 end:0x020ab4c4
+    .data       start:0x02124b1c end:0x02124b38
+
+src/carve/g_020ab4c4.cpp:
+    .text       start:0x020ab4c4 end:0x020acab4
+
+src/regions/s16_vram.cpp:
+    .text       start:0x020acab4 end:0x020ad020
+
+src/carve/g_020ad020.cpp:
+    .text       start:0x020ad020 end:0x020ad710
+
+src/regions/s16_b1.cpp:
+    .text       start:0x020ad710 end:0x020ad954
+
+src/carve_data/auto_data_25.s:
+    .data       start:0x02124b38 end:0x02124bb4
+
+src/data/slot_bg_text_display_records.c:
+    .data       start:0x02124bb4 end:0x02124c50
+
+src/data/slot_text_display_descriptor.c:
+    .data       start:0x02124c50 end:0x021250a4
+
+src/carve_data/auto_data_25_after_slot_text_descriptor.s:
+    .data       start:0x021250a4 end:0x021250c8
+
+src/state/c3_Screens789.cpp:
+    .text       start:0x020ad954 end:0x020ae318
+    .data       start:0x021250c8 end:0x021250d8
+
+src/state/s16_b2.cpp:
+    .text       start:0x020ae318 end:0x020afb4c
+
+src/carve/g_020afb4c.cpp:
+    .text       start:0x020afb4c end:0x020afc60
+
+src/state/s16_b3.cpp:
+    .text       start:0x020afc60 end:0x020b1378
+
+src/state/c4_Screen4.cpp:
+    .text       start:0x020b1378 end:0x020b2190
+
+src/state/s16_c.cpp:
+    .text       start:0x020b2190 end:0x020b2560
+
+src/carve/g_020b2560.cpp:
+    .text       start:0x020b2560 end:0x020b25c0
+
+src/state/c4_Entity.cpp:
+    .text       start:0x020b25c0 end:0x020b4d68
+
+src/carve/g_020b4d68.cpp:
+    .text       start:0x020b4d68 end:0x020b4f00
+
+src/m2d/layout.cpp:
+    .text       start:0x020b4f00 end:0x020b5578
+
+src/m2d/page_pane.cpp:
+    .text       start:0x020b5578 end:0x020b5ba4
+
+src/m2d/window.cpp:
+    .text       start:0x020b5ba4 end:0x020b7080
+
+src/m2d/resource.cpp:
+    .text       start:0x020b7080 end:0x020b7378
+
+src/m2d/texelpicker.cpp:
+    .text       start:0x020b7378 end:0x020b7b00
+
+src/carve/g_020b7b00.cpp:
+    .text       start:0x020b7b00 end:0x020b7c50
+
+src/m2d/uielement.cpp:
+    .text       start:0x020b7c50 end:0x020b7f28
+
+src/m2d/uicontrols.cpp:
+    .text       start:0x020b7f28 end:0x020b8f0c
+
+src/m2d/itemspanel.cpp:
+    .text       start:0x020b8f0c end:0x020ba004
+
+src/carve_data/auto_data_26.s:
+    .data       start:0x021250d8 end:0x0212510c
+
+src/data/name_entry_text_display_descriptor.c:
+    .data       start:0x0212510c end:0x02125560
+
+src/data/name_entry_display_records.c:
+    .data       start:0x02125560 end:0x021263cc
+
+src/carve_data/auto_data_26_after_name_entries.s:
+    .data       start:0x021263cc end:0x02126440
+
+src/data/provider_obj_text_display_records.c:
+    .data       start:0x02126440 end:0x021265e0
+
+src/data/provider_obj_text_display_descriptor.c:
+    .data       start:0x021265e0 end:0x02126a34
+
+src/carve_data/auto_data_26_after_provider_obj_text_descriptor.s:
+    .data       start:0x02126a34 end:0x02126e88
+
+src/m2d/manualtoc.cpp:
+    .text       start:0x020ba004 end:0x020bba00
+    .data       start:0x02126e88 end:0x02126e9c
+
+src/m2d/manualbutton.cpp:
+    .text       start:0x020bba00 end:0x020bbf20
+
+src/m2d/loader.cpp:
+    .text       start:0x020bbf20 end:0x020bce14
+
+src/carve/g_020bce14.cpp:
+    .text       start:0x020bce14 end:0x020bd00c
+
+src/m2d/manual.cpp:
+    .text       start:0x020bd00c end:0x020be244
+
+src/carve/g_020be244.cpp:
+    .text       start:0x020be244 end:0x020c70ac
+
+src/carve_data/auto_data_27.s:
+    .data       start:0x02126e9c end:0x021271a8
+
+src/state/c5_Screen3.cpp:
+    .text       start:0x020c70ac end:0x020c7da0
+    .data       start:0x021271a8 end:0x021271ac
+
+src/carve/g_020c7da0.cpp:
+    .text       start:0x020c7da0 end:0x020c8c60
+
+src/state/c6_Screen10.cpp:
+    .text       start:0x020c8c60 end:0x020c8de0
+
+src/carve_data/auto_data_28.s:
+    .data       start:0x021271ac end:0x02127600
+
+src/data/bss_pad.s:
+ .bss start:0x02127600 end:0x021277b0
+
+src/data/bss___signal_hook.c:
+ .bss start:0x021277b0 end:0x021277b4
+
+src/data/bss___signal_handlers.c:
+ .bss start:0x021277b4 end:0x02129938
+
+src/data/bss_OSi_ThreadInfo.c:
+ .bss start:0x02129938 end:0x0212c4d0
+
+src/data/bss_g_subMode.c:
+ .bss start:0x0212c4d0 end:0x0212c4e4
+
+src/data/bss_g_mainMode.c:
+ .bss start:0x0212c4e4 end:0x0212c500
+
+src/data/bss_g_mode500.c:
+ .bss start:0x0212c500 end:0x0212c55c
+
+src/data/bss_g_subtaskPack.c:
+ .bss start:0x0212c55c end:0x0212c560
+
+src/data/bss_g_subtaskVariant.c:
+ .bss start:0x0212c560 end:0x0212c574
+
+src/data/bss_g_win.c:
+ .bss start:0x0212c574 end:0x0212c594
+
+src/data/bss_g_frameCounter.c:
+ .bss start:0x0212c594 end:0x0212c5bc
+
+src/data/bss_g_entTick.c:
+ .bss start:0x0212c5bc end:0x0212c618
+
+src/data/bss_g_0212c618.c:
+ .bss start:0x0212c618 end:0x0212c7c8
+
+src/data/bss_g_0212c7c8.c:
+ .bss start:0x0212c7c8 end:0x0212c824
+
+src/data/bss_g_0212c824.c:
+ .bss start:0x0212c824 end:0x0212c82c
+
+src/data/bss_g_0212c82c.c:
+ .bss start:0x0212c82c end:0x0212ca20
+
+src/data/bss_g_stageSlots.c:
+ .bss start:0x0212ca20 end:0x0212ca44
+
+src/data/bss_SubModeValueTable.c:
+ .bss start:0x0212ca44 end:0x0212ceb0
+
+src/data/bss_En_table.c:
+ .bss start:0x0212ceb0 end:0x0212ceb8
+
+src/data/bss_En_animId.c:
+ .bss start:0x0212ceb8 end:0x0212cebc
+
+src/data/bss_En_dirtyByte.c:
+ .bss start:0x0212cebc end:0x0212ced8
+
+src/data/bss_En_fxTable.c:
+ .bss start:0x0212ced8 end:0x0212cee6
+
+src/data/bss_En_flags.c:
+ .bss start:0x0212cee6 end:0x0212cee8
+
+src/data/bss_En_slotA.c:
+ .bss start:0x0212cee8 end:0x0212cee9
+
+src/data/bss_En_slotB.c:
+ .bss start:0x0212cee9 end:0x02134924
+
+src/data/bss_En_sharedState.c:
+ .bss start:0x02134924 end:0x02134aa8
+
+src/data/bss_g_02134aa8.c:
+ .bss start:0x02134aa8 end:0x02134ad4
+
+src/data/bss_g_02134ad4.c:
+ .bss start:0x02134ad4 end:0x02134ae4
+
+src/data/bss_g_02134ae4.c:
+ .bss start:0x02134ae4 end:0x02134ae8
+
+src/data/bss_g_02134ae8.c:
+ .bss start:0x02134ae8 end:0x021350b0
+
+src/data/bss_Slot50_table.c:
+ .bss start:0x021350b0 end:0x021361a0
+
+src/data/bss_g_tiles.c:
+ .bss start:0x021361a0 end:0x02171e20
+
+src/data/bss_SessionState.c:
+ .bss start:0x02171e20 end:0x021763dc
+
+src/data/bss_contextBssAfter.c:
+ .bss start:0x0217709c end:0x0218b780

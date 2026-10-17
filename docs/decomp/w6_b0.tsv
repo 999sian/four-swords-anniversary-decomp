@@ -1,0 +1,15 @@
+0x020bec80	m2d_SoundInit	148	arm	MATCH	src/carve/g_020be244.cpp	m2d sound player init: sound archive on the in-memory sdat, 16 effect slots + bgm handle, seq count of seqarc 0
+0x020bed14	m2d_SoundUpdate	140	arm	MATCH	src/carve/g_020be244.cpp	per-frame slot housekeeping then func_020bf200; the delay==0 path is the fall-through (if/else order matters)
+0x020beda0	func_020beda0	204	arm	MATCH	src/carve/g_020be244.cpp	m2d_PlaySound: returns the slot (ROM keeps it in r0), pan 0x80 = centre skips the track-pan call
+0x020beed4	func_020beed4	148	arm	MATCH	src/carve/g_020be244.cpp	round-robin free slot finder; steal returns slots[next] directly (a result local costs an extra register)
+0x020bf09c	func_020bf09c	232	arm	MATCH	src/carve/g_020be244.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020bf540	NNS_Snd_unknown_020bf540	300	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020bf6f4	NNS_Snd_unknown_020bf6f4	92	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; Poll start-command completion and report hardware channel activity. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: NNS_Snd_unknown_020bf6f4.
+0x020bf8fc	NNS_Snd_unknown_020bf8fc	88	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020bfa68	func_020bfa68	180	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020bfb1c	func_020bfb1c	356	arm	MATCH	src/carve/g_020be244.cpp	per-frame seq update; the three plain decibel lookups are separate locals loaded before the fader call (one summed expression hoists the call first)
+0x020bfc80	func_020bfc80	156	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020bfd28	func_020bfd28	80	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020bfd78	func_020bfd78	80	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; Stop an active sequence immediately or fade its volume to zero before stopping. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: func_020bfd78.
+0x020bff6c	func_020bff6c	108	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
+0x020bffd8	func_020bffd8	128	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)

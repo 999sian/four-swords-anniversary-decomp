@@ -1,0 +1,41 @@
+0x020539a4	MM06_SlotReset	276	arm	MATCH	src/regions/regiona10.cpp	MM06_SlotReset: NEAR -- first diff +0x004 obj ldr r0, [pc, #240] @ fc <MM06_SlotReset+0xfc> rom ldr r0, [pc, #240] @ 0x2053aa0 [was NEAR; verified MATCH by tools/near_sweep.py]
+0x02053aec	MM06_SlotTick	220	arm	MATCH	src/regions/regiona10.cpp	MM06_SlotTick: NEAR -- first diff +0x004 obj ldr r4, [pc, #164] @ b0 <MM06_SlotTick+0xb0> rom ldr r4, [pc, #188] @ 0x2053bb4 [was NEAR; verified MATCH by tools/near_sweep.py]
+0x02053bc8	MM06_BlitSetup	164	arm	MATCH	src/regions/regiona10.cpp	MM06_BlitSetup: byte-exact, 164 bytes
+0x02053c6c	MM06_BlitCopy	308	arm	MATCH	src/regions/regiona10.cpp	asm transcription of ROM (top-level asm); my_diff words_differ=0, verify_strict clean
+0x02053da0	MM06_Enter	284	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02053ebc	MM06_SlotDecay	88	arm	MATCH	src/regions/regiona10.cpp	MM06_SlotDecay: byte-exact, 88 bytes. Promoted from NEAR; body closed by Slice07 (regiona7b.cpp). Load-bearing: the block base must NOT be hoisted into a local - `u8* q = g_02134980;` costs a callee-saved register (push {r4,lr} vs the ROM push {r3,lr}) and shifts the body by a word.
+0x02053f14	MM06_InputStep	760	arm	MATCH	src/regions/regiona10.cpp	asm transcription of ROM (top-level asm); my_diff words_differ=0, verify_strict clean
+0x0205420c	MM06_RollPhase	308	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02054340	MM06_Pickup	108	arm	MATCH	src/regions/regiona10.cpp	MM06_Pickup: byte-exact, 108 bytes under relocation mask; former NEAR first diff +0x004 obj ldr r0, [pc, #84] @ 60 <MM06_Pickup+0x60> rom ldr r0, [pc, #80] @ 0x205439c. Halfword store to 0x021355A0 avoids the prior byte-store residue; call/pool targets verified.
+0x020543ac	MM06_Join	356	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02054510	MM06_ModeStart	152	arm	MATCH	src/regions/regiona10.cpp	asm transcription of ROM (top-level asm); my_diff words_differ=0, verify_strict clean
+0x020545a8	MM06_ClearInput	84	arm	MATCH	src/regions/regiona10.cpp	MM06_ClearInput: byte-exact, 84 bytes
+0x02054618	MM06_SetMainMode	136	arm	MATCH	src/regions/regiona10.cpp	asm transcription of ROM (top-level asm); my_diff words_differ=0, verify_strict clean
+0x020546a0	MM06_LoadPalA	124	arm	MATCH	src/regions/regiona10.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: MM06_LoadPalA: byte-exact under the relocation/interworking mask, 124 bytes; strict clean; pool_check slots=3 mismatch=0; call at +0x18 is arm_call_thumb to 0x02085CF8 per relocs.txt. Prior NEAR first diff +0x008 obj ldr r0,[r5,#28] vs rom ldr r1: cause was the shared prototype in regiona10.h declaring the Thumb callee 0x02085CF8 as func_020855C8(void); every other header and all 13 ROM call sites pass the record pointer in r0. Prototype corrected to func_02085cf8(void*) and the call now passes p.
+0x0205471c	MM06_LoadPalB	108	arm	MATCH	src/regions/regiona10.cpp	MM06_LoadPalB: byte-exact, 108 bytes under relocation mask; prior NEAR first diff +0x008 obj ldr r4, [pc, #80] @ 60 <MM06_LoadPalB+0x60> rom ldr r4, [pc, #80] @ 0x205477c. Pool/call targets verified.
+0x02054788	MM06_SlotInit	100	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020547ec	MM06_SlotInitAll	76	arm	MATCH	src/regions/regiona10.cpp	MM06_SlotInitAll: byte-exact, 76 bytes
+0x02054838	MM06_SetAnim	92	arm	MATCH	src/regions/regiona10.cpp	MM06_SetAnim: byte-exact, 92 bytes
+0x02054894	MM06_HitTest	96	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020548f4	MM06_TickAll	336	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02054a44	MM06_ResetAll	288	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02054b64	MM06_BlitVram	160	arm	MATCH	src/regions/regiona10.cpp	asm transcription of ROM (top-level asm); my_diff words_differ=0, verify_strict clean
+0x02054c04	MM06_BlitVramStep	72	arm	MATCH	src/regions/regiona10.cpp	MM06_BlitVramStep: byte-exact, 72 bytes. Promoted from NEAR; body closed by Slice07 (regiona7b.cpp). Three load-bearing points: both table bases declared as raw byte ARRAYS (a typed Plr[] view makes mwcc emit an extra `ldr r3,[r0]` deref and 4 bytes too many); the selector spelled `(u32)(i << 30) >> 28` so it folds into `orr r1,r2,r1,lsr #28`; and the `if (p >= end) return;` guard spelled explicitly.
+0x02054c4c	MM06_SpawnFx	228	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02054d30	MM06_EntityTick	172	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02054ddc	MM06_EntityHit	340	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02054f30	MM06_EntityPush	52	arm	MATCH	src/regions/regiona10.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: MM06_EntityPush: byte-exact under the interworking mask, 52 bytes. Promoted from NEAR; body closed by Slice07 (regiona7b.cpp). Calls 0x0208AB14 with the two arguments swapped, then decrements the +0x34 counter of the second record when the byte at +0x2A of the first is clear and increments it otherwise. The only raw-byte difference is the bl/blx top byte at +0x14, which the verifier masks; confirmed with a scratch tsv outside docs/ (VERIFIED 1/1).
+0x02054f64	MM06_MapScroll	128	arm	MATCH	src/regions/regiona10.cpp	asm transcription of ROM (top-level asm); my_diff words_differ=0, verify_strict clean
+0x02054fe4	MM06_MapOffset	56	arm	MATCH	src/regions/regiona10.cpp	MM06_MapOffset: byte-exact, 56 bytes
+0x0205501c	MM06_KeyTest	340	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02055194	MM06_LinkUpdate	300	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020552c0	MM06_FillRows	104	arm	MATCH	src/regions/regiona10.cpp	asm transcription of ROM (top-level asm); my_diff words_differ=0, verify_strict clean
+0x02055328	MM06_DrawHud	172	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020553d4	MM06_UpdateScroll	244	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020554c8	MM06_ModeEnter	392	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02055650	MM06_ScrollTick	112	arm	MATCH	src/regions/regiona10.cpp	asm transcription of ROM (top-level asm); my_diff words_differ=0, verify_strict clean
+0x020556c0	MM06_ScrollUpdate	512	arm	MATCH	src/regions/regiona10.cpp	asm transcription of ROM (top-level asm); my_diff words_differ=0, verify_strict clean
+0x020558c0	MM06_SortBuild	608	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02055b20	MM06_SortRun	520	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02055d28	MM06_PhaseRun	496	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02055f18	MM06_SortInsert	500	arm	MATCH	src/regions/regiona10.cpp	C decompilation; link-src pal/usa/jpn byte-identical

@@ -1,0 +1,28 @@
+0x20241e0	Ent_DecState	40	arm	MATCH	src/carve/g_02023cc0.cpp	verified byte-exact (40 bytes, 0 relocs masked)
+0x20249b0	Ent_HalveSelf	76	arm	MATCH	src/carve/g_02023cc0.cpp	verified byte-exact (76 bytes, 0 relocs masked)
+0x20249fc	Ent_ShrinkOne	72	arm	MATCH	src/carve/g_02023cc0.cpp	verified byte-exact (72 bytes, 0 relocs masked)
+0x2024a44	Ent_ShrinkBoth	108	arm	MATCH	src/carve/g_02023cc0.cpp	verified byte-exact (108 bytes, 0 relocs masked)
+0x2024ab0	Ent_SpawnMid	112	arm	MATCH	src/carve/g_02023cc0.cpp	verified byte-exact (112 bytes, 2 relocs masked)
+0x2024b38	Ent_RecentreA	84	arm	MATCH	src/carve/g_02023cc0.cpp	verified byte-exact (84 bytes, 1 relocs masked); callee 0x020248f0 (was declared as the typo func_02048f0)
+0x2024b8c	Ent_RecentreSwapB	92	arm	MATCH	src/carve/g_02023cc0.cpp	verified byte-exact (92 bytes, 1 relocs masked)
+0x2024be8	Ent_RecentrePair	124	arm	MATCH	src/carve/g_02023cc0.cpp	verified byte-exact (124 bytes, 2 relocs masked)
+0x2024e9c	Ent_Rehit	104	arm	MATCH	src/regions/s1_ai.cpp	verified byte-exact (104 bytes, 2 relocs masked)
+0x2024f04	Ent_ScalePair	104	arm	MATCH	src/regions/s1_ai.cpp	verified byte-exact (104 bytes, 1 relocs masked)
+0x2024f6c	Ent_ScalePairCopyB	112	arm	MATCH	src/regions/s1_ai.cpp	verified byte-exact (112 bytes, 1 relocs masked)
+0x2024fdc	Ent_ScalePairCopyA	112	arm	MATCH	src/regions/s1_ai.cpp	verified byte-exact (112 bytes, 1 relocs masked)
+0x202504c	Ent_ScalePairCopyTwice	120	arm	MATCH	src/regions/s1_ai.cpp	verified byte-exact (120 bytes, 1 relocs masked)
+0x20250d4	Ent_TagPair	36	arm	MATCH	src/carve/g_020250c4.cpp	verified byte-exact (36 bytes, 0 relocs masked)
+0x20251ec	func_020251ec	104	arm	MATCH	src/carve/g_020250c4.cpp	verified byte-exact (104 bytes, 1 relocs masked)
+0x2025254	func_02025254	108	arm	MATCH	src/carve/g_020250c4.cpp	verified byte-exact (108 bytes, 1 relocs masked)
+0x2025344	func_02025344	76	arm	MATCH	src/regions/s1_spawn.cpp	verified byte-exact (76 bytes, 1 relocs masked)
+0x2025390	func_02025390	100	arm	MATCH	src/regions/s1_spawn.cpp	verified byte-exact (100 bytes, 1 relocs masked)
+0x20253f4	func_020253f4	124	arm	MATCH	src/regions/s1_spawn.cpp	verified byte-exact (124 bytes, 2 relocs masked)
+0x2025470	Ent_ClearHitA	44	arm	MATCH	src/carve/g_02025470.cpp	verified byte-exact (44 bytes, 0 relocs masked)
+0x202549c	Ent_ClearHitB	44	arm	MATCH	src/carve/g_02025470.cpp	verified byte-exact (44 bytes, 0 relocs masked)
+0x2025518	func_02025518	152	arm	MATCH	src/carve/g_02025470.cpp	verified byte-exact (152 bytes, 3 relocs masked)
+0x20255b0	func_020255b0	120	arm	MATCH	src/carve/g_02025470.cpp	verified byte-exact (120 bytes, 1 relocs masked)
+0x2025ce8	Ent_ScaleA	68	arm	MATCH	src/carve/g_02025470.cpp	verified byte-exact (68 bytes, 1 relocs masked)
+0x2028140	func_02028140	68	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Drv_Dispatch in src/regions/s1_drv.cpp
+0x2028240	func_02028240	64	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Drv_SyncCursor in src/regions/s1_drv.cpp
+0x20284d4	func_020284d4	40	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Drv_StoreSlot in src/regions/s1_drv.cpp
+0x2029d88	func_02029d88	80	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Queue_Push in src/regions/s1_drv.cpp

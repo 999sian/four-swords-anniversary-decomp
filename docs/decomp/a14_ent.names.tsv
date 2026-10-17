@@ -1,0 +1,34 @@
+0x0204138c	Ent_tick	decrements the per-state countdown; on zero resets to state 1 with facing 0x100
+0x020413bc	Ent_alloc	spawns an entity of the current type; rejects it when the game is busy and the singleton does not match
+0x02041458	Ent_spawnAt	sets state 4 and attaches `next`, then seeds the tile pair from func_0204fdf0
+0x02041498	Ent_cornerFree	probes the two opposite corners of the hit box; true when neither map cell is solid
+0x020415f4	Ent_state4	state 4: chase/attach logic, picks the partner slot and swaps the tile pair
+0x02041774	Ent_pushAnim	pushes this entity's animation row onto its parent (prev) as a hit-box override
+0x020417e8	Ent_update	the per-frame update: snaps to the room, dispatches g_entState[state], then runs the type-2 tail
+0x020418bc	Ent_state1	state 1: the spawn/initialise state, sets the draw rect and the window globals
+0x0204198c	Ent_grow	state 2: shrinks the drawn rect each frame, clamped to the per-type minimum size
+0x02041a3c	Ent_place	drifts the entity by its room-map nibbles and records the delta back into the parent
+0x02041b18	Ent_shrink	the mirror of Ent_grow: grows the rect and advances the z-order
+0x02041c00	Ent_state5	state 5: waits for the room to settle, then steps the facing by 0x30 per tick
+0x020d341c	g_entBox	per-(anim,tile) hit-box pointer table
+0x020d346c	g_entOfs	s8[0x14] per-type z-order table
+0x020d347a	g_entSize	{u16 w,h}[0x14] per-type minimum draw size
+0x020d34a4	g_entState	the 6-entry state dispatch indexed by Ent::state
+0x020d34c4	g_entDepth	s8[8] per-(room anim) depth table
+0x020cf9b8	g_entSlots	u32[8] per-follow-slot bitmask table
+0x0212c574	g_win	the 3-halfword hardware window every state function writes
+0x0212c5bc	g_entTick	16-bit frame cursor; the room-map cell index is (this & 7)
+0x0204fdf0	Ent_tilePair	returns the packed tile index pair for this entity's current position
+0x0205063c	Win_Apply	applies a 3-halfword window rectangle
+0x02083d4c	MapTileAt	returns non-zero when the map cell at `cell` on `layer` is solid
+0x02083ca8	MapTileAt2	the variant returning 0x138 for a cell the entity may occupy
+0x020859e0	Obj_SetTile	sets an object's gfx tile index
+0x02085980	Obj_Commit	flushes an object's draw state
+0x0205031c	Ent_RecalcBox	recomputes the caller's hit box
+0x0204be88	Ent_Free	tears an entity down
+0x020410e4	Ent_Abort	aborts an entity in progress
+0x020421f8	Ent_ClearCells	clears all 8 room-map occupancy nibbles to 0x88
+0x02042044	Ent_Attach	attaches this entity to every valid candidate in the global lists
+0x02041e58	Ent_LandTest	tests whether the entity has landed; plays the landing effect
+0x02093b5c	Game_CurrentType	returns a pointer whose byte 0 is the entity type being spawned
+0x02084f98	Ent_AllocRaw	raw entity allocation (0x68 bytes, 0x40 aligned)

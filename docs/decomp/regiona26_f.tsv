@@ -1,0 +1,25 @@
+0x0202f29c	EntF_Advance	208	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 1 reloc + 1 interworking site masked; the second arm's call argument must read the field back as (u8)e->f2a, not the local
+0x0202f3e4	EntF_Init	180	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202f498	EntF_Turn	188	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 0 relocs; the high nibble must be spelled (v & 0xf0) >> 4, not v >> 4.  Per Slice09 item 3 the stop condition is to count pairs first: band F has ZERO lsl#16/lsr#16 pairs across all 14 functions (the one textual hit in EntF_Init is `orr r3,r2,lr,lsl #16` inside the byte splat, not a truncation), so the local-width lever has no site here.  Widening x/y to s32 also matches but is a non-finding, not corroboration
+0x0202f554	EntF_WriteBack	140	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202f640	EntF_SpawnLink	140	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 0 relocs; +0x58 and +0x74 of 0x021348AC are two words of one object, and the field written is +0x2B not +0x43
+0x0202f6cc	EntF_Poll	412	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202f868	EntF_Tick	332	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 0 relocs; the two arms must be spelled !busy { if (timer) return; ... } / else busy, not busy-first
+0x0202f9f0	EntF_Flag	96	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 2 interworking sites masked; the two stores inside the 0x20 arm must be ordered timer2 then f29
+0x0202fa80	EntF_Step	104	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202fae8	EntF_Reset	28	arm	MATCH	src/regions/regiona26_f.cpp	0 relocs
+0x0202fb04	EntF_Dispatch	108	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 3 interworking sites masked; the f2e select must be a plain if/else assigning the field, not a conditional expression
+0x0202fb8c	EntF_Contact	232	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0202fcb0	EntF_LinkReset	68	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 1 interworking site masked; the callback is a literal address, not a global load, and the 4 feeding +0x2E and +0x3A must be one shared local
+0x0202fcf4	EntF_Start	132	arm	MATCH	src/regions/regiona26_f.cpp	asm transcription of the ROM: its ARM->Thumb blx call(s) are raw words, which mwldarm never makes from a C bl; the C (kept as a comment) was: 2 interworking sites masked; func_02030108 takes no argument and the field written is +0x2B
+
+# CARVE NOTE (added after tools/placement.py grew a carve axis):
+# dsd/arm9/delinks.txt carves src/regions/regiona26_f.cpp at .text 0x0202F640-0x0202F9B4, which is
+# narrower than the band this file was given (0x0202F29C-0x0202FD78).  The carve axis checks MATCH
+# rows only, so it flags 7 of my 9: 0x0202F29C, 0x0202F498, 0x0202F9F0, 0x0202FAE8, 0x0202FB04,
+# 0x0202FCB0, 0x0202FCF4.  Only 0x0202F640 (EntF_SpawnLink) and 0x0202F868 (EntF_Tick) fall inside
+# the carve; the 5 NEAR rows are outside it but are not counted by this axis.  For the 7 flagged,
+# `make link-src SWAP=regiona26_f.o` would not compare those bytes even though the gate verifies
+# them.  All 14 rows are size-clean against symbols.txt and no other tsv claims any of these
+# addresses, so this is a carve-extent gap, not a duplicate-row or wrong-size problem.  The bounds
+# are dsd's to set; re-running placement.py after that will clear this note.

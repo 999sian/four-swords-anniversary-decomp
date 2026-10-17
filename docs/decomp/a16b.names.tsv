@@ -1,0 +1,52 @@
+# Follow-on slice 0x0204ec38..0x02050924 (29 functions, 6140 bytes) - STARTED, 3 of 29 done.
+#
+# Why this slice: the two follow-on ranges named in the task do not correspond to any unclaimed
+# work.  0x0204cb74-0x0204ebdc reports 0 unclaimed functions (67 existing tsv rows already cover
+# it), and 0x02058008-0x02058000 is not a valid range at all (LO > HI); its neighbourhood is a
+# 79-function / 19776-byte block, not the 37 fn / 4508 B described.  This slice is the contiguous
+# unclaimed run that begins at the exact end address of the first named range (0x0204ebdc), so it
+# is the closest real work to what was asked for.  It is NOT a substitute claim on 0x02058008.
+#
+# Subsystem: display / video / power management.  Configures the ARM9 CP15 power register through
+# the halfword at 0x02171E44, drives a VCOUNT-interrupt scanline dispatcher (handler ids at
+# 0x020D7D7C paired with addresses at 0x0216F82C), allocates the per-mode record block at
+# 0x0216FB38, and runs a 6-arm display state machine.  The block's own named symbols confirm it:
+# Display_ApplyMode, Display_RestoreCP15, Palette_InitFromGameContext, Video_InitAll,
+# Video_FrameStart, Video_ApplyPaletteFrame, Video_StartTransition, Video_VCountDispatch,
+# Video_InitVRAM, Anim_AllFinished, Anim_FreeFinished, StateMachine_A..F, StateMachine_Advance,
+# Sprite_InitScrollTargets, Sprite_SetScrollTarget, Sprite_SetMode, Scroll_EaseStep,
+# Wireless_Update, Wireless_UpdateFlags, Palette_CheckConsistency.
+#
+# DONE (src/regions/a16b.cpp, docs/decomp/a16b.tsv, VERIFIED 2/2):
+0x0204eca4	VHook_Dispatch	4-entry scanline-handler dispatch
+0x0204ed00	Pwr_Init	NEAR - mwcc folds the adjacent CP15 |3 and |8 into one `orr #11`
+0x0204edc4	Pwr_WakeCheck	wake-state check
+#
+# NOT YET ATTEMPTED (26):
+0x0204ec38	?	0x6c	2-pointer compaction over a 4-byte-stride free list with a zero sentinel.  The dsd entry opens with `b` to the next instruction (0x0204ec38 -> 0x0204ec3c), which no loop spelling reproduces - needs the entry point explained before it can be written
+0x0204ee64	?	0x35c	the 6-arm display state machine
+0x0204f1c0	?	0x2e8
+0x0204f4a8	?	0x1ec
+0x0204f694	?	0x118
+0x0204f7ac	?	0x1cc
+0x0204f994	?	0x8c
+0x0204fa20	?	0x40
+0x0204fa78	?	0x6c
+0x0204fb24	?	0x5c
+0x0204fbb0	?	0x4c
+0x0204fc34	?	0x38
+0x0204fc6c	?	0x3c
+0x0204fcc8	?	0x24
+0x0204fcf4	?	0x2c
+0x0204fd40	?	0x50
+0x0204fd90	?	0x60
+0x0204fdfc	?	0x58
+0x0204fe54	?	0x114
+0x0204ff68	?	0x298
+0x02050200	?	0x80
+0x02050280	?	0x60
+0x02050354	?	0x3c
+0x02050390	?	0x40
+0x020503d0	?	0x134
+0x02050504	?	0x138
+0x02050924	Display_ApplyMode	0x12c	already named in dsd/arm9/symbols.txt

@@ -1,0 +1,1056 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 0b01c06..0dfeb24 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -752,8 +752,6 @@ dependencies = [
+ [[package]]
+ name = "ds-rom"
+ version = "0.8.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1198474d0a87563e36273f87278d1fddf595e88f8c4c5fe4c51ca28e264409e1"
+ dependencies = [
+  "bitfield-struct",
+  "bitreader",
+diff --git a/Cargo.toml b/Cargo.toml
+index e1c3ee9..00bf99e 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -8,3 +8,6 @@ lto = true
+ [profile.release-fast]
+ inherits = "release"
+ lto = false
++
++[patch.crates-io]
++ds-rom = { path = "../ds-rom/lib" }
+diff --git a/assets/arm9.lcf.template b/assets/arm9.lcf.template
+index 635d66e..b0d9fde 100644
+--- a/assets/arm9.lcf.template
++++ b/assets/arm9.lcf.template
+@@ -30,6 +30,7 @@ SECTIONS \{
+     {{ for module in modules -}}
+     {module.link_section} : \{
+         ALIGNALL(4);
++        . = {module.start_address};
+         {{ for section in module.sections -}}
+         . = ALIGN({section.alignment});
+         {section.start_symbol} = .;
+diff --git a/cli/src/analysis/data.rs b/cli/src/analysis/data.rs
+index 8b92f88..2fa94c3 100644
+--- a/cli/src/analysis/data.rs
++++ b/cli/src/analysis/data.rs
+@@ -176,6 +176,17 @@ fn add_function_calls_as_relocations(
+         }
+ 
+         if matches!(called_function.ins, Ins::B { .. }) {
++            // A Thumb function cannot branch into ARM code: switching instruction sets needs
++            // `bx`, which isn't a branch dsd tracks. So an ARM-mode branch recorded here is a
++            // misparse of Thumb bytes, and relocating it would rewrite real instructions.
++            if function.is_thumb() {
++                log::warn!(
++                    "Skipping ARM branch from {address:#010x} to {:#010x} in Thumb function {}",
++                    called_function.address,
++                    modules[*module_index].kind(),
++                );
++                continue;
++            }
+             result.relocations.push(Relocation::new_branch(
+                 address,
+                 called_function.address,
+diff --git a/cli/src/cmd/delink.rs b/cli/src/cmd/delink.rs
+index d40c580..1172255 100644
+--- a/cli/src/cmd/delink.rs
++++ b/cli/src/cmd/delink.rs
+@@ -256,8 +256,8 @@ struct DelinkObject<'a> {
+     object: object::write::Object<'a>,
+     // Maps address to ObjSection
+     obj_sections: BTreeMap<u32, object::write::SectionId>,
+-    // Maps address and module to ObjSymbol
+-    obj_symbols: BTreeMap<(u32, ModuleKind), object::write::SymbolId>,
++    // Maps address and module to (ObjSymbol, symbol address)
++    obj_symbols: BTreeMap<(u32, ModuleKind), (object::write::SymbolId, u32)>,
+     // Maps overlay ID to ObjSymbol
+     overlay_id_symbols: BTreeMap<u32, object::write::SymbolId>,
+     link_time_const_symbols: BTreeMap<LinkTimeConst, object::write::SymbolId>,
+@@ -358,7 +358,7 @@ impl<'a> DelinkObject<'a> {
+                     | SymbolKind::Label(SymLabel { mode: InstructionMode::Thumb, .. })
+             );
+             let thumb_bit = if is_thumb { 1 } else { 0 };
+-            self.obj_symbols.insert((symbol.addr | thumb_bit, symbol_module), symbol_id);
++            self.obj_symbols.insert((symbol.addr | thumb_bit, symbol_module), (symbol_id, symbol.addr));
+ 
+             if all_mapping_symbols
+                 || matches!(
+@@ -413,6 +413,8 @@ impl<'a> DelinkObject<'a> {
+             let offset = relocation.from_address() - file_section.start_address();
+             let dest_addr = relocation.to_address();
+ 
++            // Address of the symbol the relocation resolves to, needed to correct the addend
++            let mut symbol_addr = dest_addr;
+             let symbol_id = match relocation.kind() {
+                 RelocationKind::ArmCall
+                 | RelocationKind::ThumbCall
+@@ -434,9 +436,10 @@ impl<'a> DelinkObject<'a> {
+                     // Get destination symbol
+                     let thumb_bit = if relocation.kind().calls_thumb_fn() { 1 } else { 0 };
+                     let symbol_key = (dest_addr | thumb_bit, reloc_module);
+-                    if let Some(obj_symbol) = self.obj_symbols.get(&symbol_key) {
++                    if let Some(&(obj_symbol, obj_symbol_addr)) = self.obj_symbols.get(&symbol_key) {
+                         // Use existing symbol
+-                        *obj_symbol
++                        symbol_addr = obj_symbol_addr;
++                        obj_symbol
+                     } else {
+                         // Get external symbol data
+                         let external_symbol_map =
+@@ -506,7 +509,8 @@ impl<'a> DelinkObject<'a> {
+                             section: symbol_section,
+                             flags: object::SymbolFlags::None,
+                         });
+-                        self.obj_symbols.insert(symbol_key, symbol_id);
++                        symbol_addr = symbol.addr;
++                        self.obj_symbols.insert(symbol_key, (symbol_id, symbol.addr));
+                         symbol_id
+                     }
+                 }
+@@ -553,7 +557,22 @@ impl<'a> DelinkObject<'a> {
+ 
+             // Create relocation
+             let r_type = relocation.kind().as_elf_relocation_type();
+-            let addend = relocation.addend();
++            // ponytail: an absolute relocation to a Thumb function carries the Thumb bit in its
++            // target address, but the ELF symbol holds the even address, so fold the difference
++            // into the addend or the pointer loses its low bit on link.
++            let addend = relocation.addend()
++                + match relocation.kind() {
++                    // An absolute relocation to a Thumb function carries the Thumb bit in its
++                    // target address, but the ELF symbol holds the even address, so fold the
++                    // difference into the addend or the pointer loses its low bit on link.
++                    RelocationKind::Load => i64::from(dest_addr) - i64::from(symbol_addr),
++                    // mwldarm bases a Thumb PC-relative relocation on `instruction + 4`, but the
++                    // hardware uses `Align(instruction + 4, 4)`. The two only differ for the
++                    // unaligned 32-bit Thumb instructions this build contains, and only the
++                    // blx-to-ARM path is affected.
++                    RelocationKind::ThumbCallArm if relocation.from_address() % 4 == 2 => 2,
++                    _ => 0,
++                };
+             self.object.add_relocation(obj_section_id, object::write::Relocation {
+                 offset: u64::from(offset),
+                 symbol: symbol_id,
+diff --git a/cli/src/cmd/dump/elf_function.rs b/cli/src/cmd/dump/elf_function.rs
+index ef571e3..abfdf44 100644
+--- a/cli/src/cmd/dump/elf_function.rs
++++ b/cli/src/cmd/dump/elf_function.rs
+@@ -172,7 +172,7 @@ impl DumpElfFunction {
+             existing_functions: None,
+             dsprot_encrypted_ranges: &[],
+             check_defs_uses: false,
+-            parse_options: ParseFunctionOptions { thumb: None },
++            parse_options: ParseFunctionOptions { thumb: None, ..Default::default() },
+         })
+         .context("Failed to parse function")?;
+ 
+diff --git a/cli/src/cmd/init.rs b/cli/src/cmd/init.rs
+index c848eae..eec31f7 100644
+--- a/cli/src/cmd/init.rs
++++ b/cli/src/cmd/init.rs
+@@ -112,11 +112,21 @@ impl Init {
+             program.analyze_cross_references(&analysis_options)?;
+         }
+ 
++        // The module configs write their delinks/symbols/relocs files into the output directory,
++        // so it has to exist before they are generated, not just before config.yaml is written.
++        if !self.dry {
++            create_dir_all(&arm9_output_path)?;
++        }
++
+         // Generate configs
+         let mut rom_config: RomConfig = serde_saphyr::from_reader(open_file(&self.rom_config)?)?;
+         rom_config.arm9_bin = self.build_path.join("build/arm9.bin");
+-        rom_config.itcm.bin = self.build_path.join("build/itcm.bin");
+-        rom_config.dtcm.bin = self.build_path.join("build/dtcm.bin");
++        if let Some(itcm) = rom_config.itcm.as_mut() {
++            itcm.bin = self.build_path.join("build/itcm.bin");
++        }
++        if let Some(dtcm) = rom_config.dtcm.as_mut() {
++            dtcm.bin = self.build_path.join("build/dtcm.bin");
++        }
+         rom_config.unknown_autoloads.iter_mut().for_each(|autoload| {
+             autoload.files.bin =
+                 self.build_path.join(format!("build/autoload_{}.bin", autoload.index));
+@@ -158,7 +168,6 @@ impl Init {
+         };
+ 
+         if !self.dry {
+-            create_dir_all(&arm9_output_path)?;
+             serde_saphyr::to_io_writer(&mut create_file(arm9_config_path)?, &config)?;
+         }
+ 
+@@ -223,8 +232,8 @@ impl Init {
+                 bail!("Expected autoload module");
+             };
+             let (name, code_path) = match kind {
+-                AutoloadKind::Itcm => ("itcm".into(), &rom_config.itcm.bin),
+-                AutoloadKind::Dtcm => ("dtcm".into(), &rom_config.dtcm.bin),
++                AutoloadKind::Itcm => ("itcm".into(), &rom_config.itcm.as_ref().expect("itcm autoload").bin),
++                AutoloadKind::Dtcm => ("dtcm".into(), &rom_config.dtcm.as_ref().expect("dtcm autoload").bin),
+                 AutoloadKind::Unknown(index) => {
+                     let Some(rom_autoload) =
+                         rom_config.unknown_autoloads.iter().find(|a| a.index == index)
+diff --git a/cli/src/cmd/lcf.rs b/cli/src/cmd/lcf.rs
+index c27c4be..20ed291 100644
+--- a/cli/src/cmd/lcf.rs
++++ b/cli/src/cmd/lcf.rs
+@@ -48,8 +48,11 @@ struct LcfModule {
+     output_file: String,
+     link_section: String,
+     object: String,
+-    sections: Vec<LcfSection>,
++    /// Absolute address of the module's first section, which is not necessarily the region
++    /// origin (an ARM9 main module can start with bytes that belong to no section).
++    start_address: u32,
+     in_tcm: bool,
++    sections: Vec<LcfSection>,
+ }
+ 
+ #[derive(Serialize, Clone)]
+@@ -141,10 +144,15 @@ impl Lcf {
+ 
+     fn generate_lcf_variables(config: &Config) -> Vec<LcfVariable> {
+         let overlay_count = config.overlays.len();
++        // ponytail: the DTCM/ITCM memory regions only exist if the ROM has those autoloads, so
++        // their link-time constants have to be left out or the linker aborts on an unknown region.
++        let has_autoload = |kind: AutoloadKind| config.autoloads.iter().any(|a| a.kind == kind);
+         LinkTimeConst::iter()
+             .filter_map(|var| {
+                 let value = match var {
++                    LinkTimeConst::DtcmLo if !has_autoload(AutoloadKind::Dtcm) => return None,
+                     LinkTimeConst::DtcmLo => "ADDR(DTCM)".to_string(),
++                    LinkTimeConst::ItcmHi if !has_autoload(AutoloadKind::Itcm) => return None,
+                     LinkTimeConst::ItcmHi => "ADDR(ITCM) + SIZEOF(ITCM)".to_string(),
+                     LinkTimeConst::CodeHi => "ADDR(SPACE)".to_string(),
+                     LinkTimeConst::OverlayCount => overlay_count.to_string(),
+@@ -230,6 +238,10 @@ impl Lcf {
+                 // Migrated files will have the same name as the original, that is intentional
+                 continue;
+             }
++            if file.gap() {
++                // Gap files share a base name; their object names carry the gap id (`_dsd_gap@main_<id>.o`)
++                continue;
++            }
+             let filename = file.name.rsplit_once(['/', '\\']).unwrap_or(("", &file.name)).1;
+             match delink_files.entry(filename.to_string()) {
+                 hash_map::Entry::Occupied(occupied_entry) => {
+@@ -338,6 +350,7 @@ impl LcfModule {
+             .collect::<Vec<_>>();
+ 
+         let end_address = delinks.sections.end_address().unwrap();
++        let start_address = delinks.sections.base_address().unwrap();
+ 
+         let in_tcm = matches!(kind, ModuleKind::Autoload(AutoloadKind::Itcm | AutoloadKind::Dtcm));
+ 
+@@ -348,6 +361,7 @@ impl LcfModule {
+             output_file,
+             link_section,
+             object,
++            start_address,
+             sections,
+             in_tcm,
+         })
+diff --git a/cli/src/cmd/rom/config.rs b/cli/src/cmd/rom/config.rs
+index 296c517..9ab9e48 100644
+--- a/cli/src/cmd/rom/config.rs
++++ b/cli/src/cmd/rom/config.rs
+@@ -18,7 +18,7 @@ use ds_decomp::config::{
+ use ds_rom::{
+     crypto::dsprot::{self, DsProtDecryptResult, DsProtFunction, DsProtState},
+     rom::{
+-        Arm9BuildConfig, Arm9Offsets, OverlayConfig, OverlayTableConfig, Rom, RomConfig,
++        Arm9BuildConfig, Arm9Offsets, OverlayConfig, OverlayTableConfig, Rom, RomConfig, RomConfigAutoload,
+         RomLoadOptions, raw::AutoloadKind,
+     },
+ };
+@@ -321,12 +321,18 @@ impl ConfigRom {
+ 
+             match autoload.kind {
+                 AutoloadKind::Itcm => {
+-                    rom_paths.itcm.bin = Self::make_path(binary_path, rom_paths_dir);
+-                    rom_paths.itcm.config = Self::make_path(yaml_path, rom_paths_dir);
++                    let itcm = RomConfigAutoload {
++                        bin: Self::make_path(binary_path, rom_paths_dir),
++                        config: Self::make_path(yaml_path, rom_paths_dir),
++                    };
++                    rom_paths.itcm = Some(itcm);
+                 }
+                 AutoloadKind::Dtcm => {
+-                    rom_paths.dtcm.bin = Self::make_path(binary_path, rom_paths_dir);
+-                    rom_paths.dtcm.config = Self::make_path(yaml_path, rom_paths_dir);
++                    let dtcm = RomConfigAutoload {
++                        bin: Self::make_path(binary_path, rom_paths_dir),
++                        config: Self::make_path(yaml_path, rom_paths_dir),
++                    };
++                    rom_paths.dtcm = Some(dtcm);
+                 }
+                 AutoloadKind::Unknown(index) => {
+                     let autoload = rom_paths
+@@ -381,11 +387,11 @@ impl ConfigRom {
+             },
+             encrypted: rom.arm9().originally_encrypted(),
+             compressed: rom.arm9().originally_compressed(),
+-            build_info: ds_rom::rom::BuildInfo {
++            build_info: rom.arm9().build_info().ok().map(|info| ds_rom::rom::BuildInfo {
+                 bss_start: bss_range.start,
+                 bss_end: bss_range.end,
+-                sdk_version: rom.arm9().build_info()?.sdk_version,
+-            },
++                sdk_version: info.sdk_version,
++            }),
+             dsprot_state: create_dsprot_state(
+                 rom.arm9().dsprot_state().as_option(),
+                 object_cache,
+diff --git a/cli/src/cmd/sig/new_elf.rs b/cli/src/cmd/sig/new_elf.rs
+index 5c4e8f5..7d6961d 100644
+--- a/cli/src/cmd/sig/new_elf.rs
++++ b/cli/src/cmd/sig/new_elf.rs
+@@ -54,7 +54,7 @@ impl NewElfSignature {
+             existing_functions: None,
+             dsprot_encrypted_ranges: &[],
+             check_defs_uses: false,
+-            parse_options: ParseFunctionOptions { thumb: None },
++            parse_options: ParseFunctionOptions { thumb: None, ..Default::default() },
+         })?;
+ 
+         let relocations = function_section
+diff --git a/cli/src/config/section.rs b/cli/src/config/section.rs
+index fc97134..25dfd38 100644
+--- a/cli/src/config/section.rs
++++ b/cli/src/config/section.rs
+@@ -44,15 +44,19 @@ impl SectionExt for Section {
+                 }
+                 RelocationKind::ArmCallThumb => {
+                     // R_ARM_XPC25
+-                    &[0xfe, 0xff, 0xff, 0xeb] // bl #0
++                    // blx #0. The opcode differs from `bl`: the bit 24 swap and the NV condition
++                    // field are what make the CPU switch instruction sets, so reusing `bl` here
++                    // would change every ARM-to-Thumb call in the module.
++                    &[0xfe, 0xff, 0xff, 0xfa] // blx #0
+                 }
+                 RelocationKind::ThumbCall => {
+                     // R_ARM_THM_PC22
++                    // bl (T1)
+                     &[0xff, 0xf7, 0xfe, 0xff] // bl #0
+                 }
+                 RelocationKind::ThumbCallArm => {
+                     // R_ARM_THM_XPC22
+-                    &[0xff, 0xf7, 0xfe, 0xff] // bl #0
++                    &[0xff, 0xf7, 0xfe, 0xef] // blx #0
+                 }
+                 RelocationKind::ArmBranch => {
+                     // R_ARM_PC24
+diff --git a/lib/src/analysis/ctor.rs b/lib/src/analysis/ctor.rs
+index 302ea7d..6af7675 100644
+--- a/lib/src/analysis/ctor.rs
++++ b/lib/src/analysis/ctor.rs
+@@ -141,13 +141,24 @@ impl CtorRange {
+             .pool_constants()
+             .first_key_value()
+             .ok_or_else(|| NoInitPoolConstantsSnafu.build())?;
+-        let ctor_start_data = &run_inits_code[(p_ctor_start - run_inits_addr) as usize..];
++        // ponytail: builds without Nitro build info can have a .ctor runner we cannot follow;
++        // treat an out-of-range pointer as "no static initializers" instead of panicking.
++        if *p_ctor_start < run_inits_addr {
++            return Ok(Self { start: 0, end: 0 });
++        }
++        let ctor_start_data = run_inits_code.get((*p_ctor_start - run_inits_addr) as usize..);
++        let Some(ctor_start_data) = ctor_start_data.filter(|d| d.len() >= 4) else {
++            return Ok(Self { start: 0, end: 0 });
++        };
+         let ctor_start = u32::from_le_bytes([
+             ctor_start_data[0],
+             ctor_start_data[1],
+             ctor_start_data[2],
+             ctor_start_data[3],
+         ]);
++        if ctor_start < arm9.base_address() || ctor_start >= arm9.base_address() + code.len() as u32 {
++            return Ok(Self { start: 0, end: 0 });
++        }
+ 
+         let num_ctors = code[(ctor_start - arm9.base_address()) as usize..]
+             .as_chunks::<4>()
+@@ -155,7 +166,7 @@ impl CtorRange {
+             .iter()
+             .map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+             .position(|ctor| ctor == 0)
+-            .unwrap();
++            .unwrap_or(code.len() / 4);
+ 
+         let ctor_end = ctor_start + num_ctors as u32 * 4 + 4;
+ 
+diff --git a/lib/src/analysis/data.rs b/lib/src/analysis/data.rs
+index 475eafa..f62e158 100644
+--- a/lib/src/analysis/data.rs
++++ b/lib/src/analysis/data.rs
+@@ -249,9 +249,16 @@ pub fn find_function_labels(
+ ) -> Result<(), FindLocalDataError> {
+     for section in module.sections().iter() {
+         for function in section.functions().values() {
+-            if options.allow_unknown_function_calls {
+-                insert_unknown_function_symbols(function, module, symbol_map)?;
+-            }
++            // ponytail: a build with no build-info block gives function analysis no rodata
++            // boundary to stop at, so some call targets legitimately resolve to nothing. Always
++            // give them a placeholder symbol instead of aborting the whole init; the option only
++            // controls whether the extra warnings are worth printing.
++            insert_unknown_function_symbols(
++                function,
++                module,
++                symbol_map,
++                options.allow_unknown_function_calls,
++            )?;
+             add_external_labels(function, module, symbol_map)?;
+         }
+     }
+@@ -270,6 +277,7 @@ fn insert_unknown_function_symbols(
+     function: &Function,
+     module: &Module,
+     symbol_map: &mut SymbolMap,
++    allow_unknown: bool,
+ ) -> Result<(), FindLocalDataError> {
+     for (&address, called_function) in iter_function_calls(function) {
+         let local_module = module;
+@@ -283,12 +291,14 @@ fn insert_unknown_function_symbols(
+         if symbol_map.get_function_containing(called_function.address).is_none()
+             && symbol_map.get_label(called_function.address)?.is_none()
+         {
+-            log::warn!(
+-                "Local function call from {:#010x} in {} to {:#010x} leads to no function, inserting an unknown function symbol",
+-                address,
+-                module_kind,
+-                called_function.address
+-            );
++            if allow_unknown {
++                log::warn!(
++                    "Local function call from {:#010x} in {} to {:#010x} leads to no function, inserting an unknown function symbol",
++                    address,
++                    module_kind,
++                    called_function.address
++                );
++            }
+ 
+             let thumb_bit = if called_function.thumb { 1 } else { 0 };
+             let function_address = called_function.address | thumb_bit;
+diff --git a/lib/src/analysis/exception.rs b/lib/src/analysis/exception.rs
+index 6dc036a..02f3152 100644
+--- a/lib/src/analysis/exception.rs
++++ b/lib/src/analysis/exception.rs
+@@ -158,6 +158,23 @@ impl<'a> ExceptionData<'a> {
+                 &code[find_exception_table_fn.exceptix_end_offset as usize
+                     ..find_exception_table_fn.exceptix_end_offset as usize + 4],
+             );
++            // ponytail: a non-Nitro build can contain a byte-for-byte match of the pattern in
++            // unrelated data. An empty or out-of-module table carries no information, so treat
++            // it as "this build has no exception table" rather than emitting a bogus section.
++            if exceptix_end <= exceptix_start
++                || exceptix_start < base_address
++                || exceptix_end > end_address
++            {
++                log::debug!(
++                    "Ignoring {} match at {:#010x} with implausible .exceptix range {:#010x}..{:#010x}",
++                    FIND_EXCEPTION_TABLE_SYMBOL_NAME,
++                    address,
++                    exceptix_start,
++                    exceptix_end
++                );
++                continue;
++            }
++
+ 
+             log::debug!(
+                 "Found {} function at {:#010x} with .exceptix start {:#010x} and end {:#010x}",
+diff --git a/lib/src/analysis/function_start.rs b/lib/src/analysis/function_start.rs
+index dd97ad3..0845542 100644
+--- a/lib/src/analysis/function_start.rs
++++ b/lib/src/analysis/function_start.rs
+@@ -13,7 +13,7 @@ pub fn is_valid_function_start_arm(ins: &Ins) -> bool {
+     }
+ }
+ 
+-pub fn is_valid_function_start_thumb(ins: &Ins) -> bool {
++pub fn is_valid_function_start_thumb(ins: &Ins, is_call_target: bool) -> bool {
+     if ins.is_data_operation()
+         && let Some(rn) = ins.rn()
+         && !matches!(rn, Reg::R0 | Reg::R1 | Reg::R2 | Reg::R3 | Reg::Sp | Reg::Pc)
+@@ -28,15 +28,22 @@ pub fn is_valid_function_start_thumb(ins: &Ins) -> bool {
+             // Useless mov
+             false
+         }
+-        Ins::Lsl { rd, rn, op2: Op2Shift::Imm(0), .. } if rd == rn => {
++        Ins::Lsl { rd, rn, op2: Op2Shift::Imm(0), .. } if rd == rn && !is_call_target => {
+             // Useless data op
+             false
+         }
+         Ins::Lsr { op2: Op2Shift::Imm(shift), .. }
+-            if (shift % 4) == 0 && *shift != 16 && *shift != 24 =>
++            if !is_call_target && (shift % 4) == 0 && *shift != 16 && *shift != 24 =>
+         {
+             // Table of bytes with values 0-7 got interpreted as Thumb code
+             // Shift by 16 or 24 is allowed since they may be used for integer type casts
++            //
++            // ponytail: skipped when the address is a known call target. Both of these arms are
++            // heuristics against a *data table* being misread as code; an address a relocation
++            // branches to is by definition not a table of bytes, so the heuristic cannot
++            // legitimately reject it. Without the exemption a perfectly good function entry that
++            // happens to open with `lsrs r4, r2, #4` makes `Module::import_functions` abort the
++            // whole run, and the relocation that named it then has no symbol to land on.
+             false
+         }
+         Ins::Ldr { addr, .. }
+@@ -78,12 +85,12 @@ pub fn is_valid_function_start_thumb(ins: &Ins) -> bool {
+     }
+ }
+ 
+-pub fn is_valid_function_start(ins: &Ins, thumb: bool) -> bool {
++pub fn is_valid_function_start(ins: &Ins, thumb: bool, is_call_target: bool) -> bool {
+     if ins.is_conditional() {
+         return false;
+     }
+     if thumb {
+-        is_valid_function_start_thumb(ins)
++        is_valid_function_start_thumb(ins, is_call_target)
+     } else {
+         is_valid_function_start_arm(ins)
+     }
+diff --git a/lib/src/analysis/functions.rs b/lib/src/analysis/functions.rs
+index 5919d71..1178718 100644
+--- a/lib/src/analysis/functions.rs
++++ b/lib/src/analysis/functions.rs
+@@ -87,7 +87,7 @@ impl Function {
+         } else if code.len() < 4 {
+             // Can't contain a full ARM instruction
+             true
+-        } else if code[3] & 0xf0 == 0xe0 {
++        } else if code[3] & 0xf0 == 0xe0 && !Self::starts_with_thumb_push(code) {
+             // First instruction has the AL condition code, must be ARM
+             false
+         } else {
+@@ -96,6 +96,15 @@ impl Function {
+         }
+     }
+ 
++    /// A CodeWarrior Thumb function almost always starts with `push {.., lr}`, whose second
++    /// halfword frequently has a top nibble of 0xE and so mimics an ARM condition code. A
++    /// halfword that only decodes as a Thumb push is a stronger signal than that coincidence.
++    fn starts_with_thumb_push(code: &[u8]) -> bool {
++        let halfword = u16::from_le_bytes([code[0], code[1]]);
++        let (ins, size) = parse_thumb(halfword as u32, 0, &UNARM_OPTIONS);
++        size == 2 && matches!(ins, Ins::Push { .. })
++    }
++
+     #[allow(clippy::match_like_matches_macro)]
+     fn is_entry_instruction(ins: &Ins) -> bool {
+         if ins.is_conditional() {
+@@ -190,7 +199,12 @@ impl Function {
+             existing_functions: None,
+             dsprot_encrypted_ranges: &[],
+             check_defs_uses: true,
+-            parse_options: ParseFunctionOptions { thumb: Some(thumb) },
++            parse_options: ParseFunctionOptions {
++                thumb: Some(thumb),
++                // A branch destination that parses is already treated as valid here; the shift
++                // heuristics must not veto a real target either.
++                is_call_target: true,
++            },
+         })
+         .is_ok();
+         if !valid_destination {
+@@ -268,7 +282,7 @@ impl Function {
+             });
+         };
+         let ins_size = parser.pc() - address;
+-        if !is_valid_function_start(&ins, thumb) {
++        if !is_valid_function_start(&ins, thumb, options.parse_options.is_call_target) {
+             return Err(FunctionAnalysisError::IntoFunction {
+                 source: InvalidStartSnafu { address, ins }.build().into(),
+             });
+@@ -354,7 +368,8 @@ impl Function {
+         let start_offset = start_address - base_address;
+         let end_address =
+             search_options.end_address.unwrap_or(base_address + module_code.len() as u32);
+-        let end_offset = end_address - base_address;
++        // Clamp: analysis on a build without a Nitro build-info block can hand us bogus bounds.
++        let end_offset = (end_address.wrapping_sub(base_address)).min(module_code.len() as u32);
+         let module_code = &module_code[..end_offset as usize];
+         let mut function_code = &module_code[start_offset as usize..end_offset as usize];
+ 
+@@ -443,7 +458,10 @@ impl Function {
+                     // Some DS Protect function's sizes are overriden, and there are instances of
+                     // "illegal" register usage  in DS Protect functions (obfuscated code)
+                     check_defs_uses: search_options.check_defs_uses && overriden_size.is_none(),
+-                    parse_options: Default::default(),
++                    parse_options: ParseFunctionOptions {
++                        is_call_target: search_options.function_addresses.is_some(),
++                        ..Default::default()
++                    },
+                 },
+                 &functions,
+             );
+@@ -608,7 +626,7 @@ impl Function {
+                             );
+                             parser.set_pc(pointer_value);
+                             let ins = parser.next().unwrap();
+-                            if is_valid_function_start(&ins, thumb) {
++                            if is_valid_function_start(&ins, thumb, false) {
+                                 continue;
+                             }
+                         }
+@@ -1001,6 +1019,22 @@ impl<'a> ParseFunctionContext<'a> {
+             return ParseFunctionState::Continue;
+         }
+ 
++        // ponytail: CodeWarrior Thumb pads the gap after an unconditional branch with a
++        // `mov r0, r0` no-op (0x0000), which dsd otherwise rejects as illegal code. That address
++        // is unreachable, so end the function here instead.
++        if self.thumb
++            && ins_size == 2
++            && ins_code == 0
++            && self
++                .prev_ins
++                .as_ref()
++                .is_some_and(|prev| matches!(prev, Ins::B { cond: Cond::Al, .. }))
++        {
++            log::debug!("ZERONOP-END: ending fn {:?} at {:#010x}", self.start_address, address);
++            self.end_address = Some(address);
++            return ParseFunctionState::Done;
++        }
++
+         self.illegal_code_state = self.illegal_code_state.handle(ins, self.thumb);
+         if let IllegalCodeState::Illegal { reason } = self.illegal_code_state {
+             return ParseFunctionState::IllegalIns {
+@@ -1375,6 +1409,21 @@ impl<'a> ParseFunctionContext<'a> {
+         Function::is_entry_instruction(&ins)
+     }
+ 
++    /// True if a function prologue (`push {.., lr}`) decodes at any address in `from..to`.
++    /// Used to decide whether a literal pool reached by `last_pool_address` is this function's own
++    /// trailing pool, or one shared by a group of following functions.
++    fn prologue_between(&self, from: u32, to: u32) -> bool {
++        let step = if self.thumb { 2 } else { 4 };
++        let mut address = from.next_multiple_of(step);
++        while address < to {
++            if self.is_entry_instruction_at(address) {
++                return true;
++            }
++            address += step;
++        }
++        false
++    }
++
+     fn into_function(self, state: ParseFunctionState) -> Result<Function, IntoFunctionError> {
+         match state {
+             ParseFunctionState::Continue => {
+@@ -1390,9 +1439,26 @@ impl<'a> ParseFunctionContext<'a> {
+         };
+ 
+         let last_instruction_address = end_address;
+-        let end_address = self
+-            .known_end_address
+-            .unwrap_or(end_address.max(self.last_pool_address.map(|a| a + 4).unwrap_or(0)));
++        let end_address = self.known_end_address.unwrap_or_else(|| {
++            let Some(pool_end) = self.last_pool_address.map(|a| a + 4) else {
++                return end_address;
++            };
++            if pool_end <= end_address {
++                return end_address;
++            }
++            // ponytail: a trailing literal pool belongs to this function only while it is
++            // contiguous with the function's code. CodeWarrior instead emits ONE pool at the end
++            // of a whole group of small Thumb functions, and every `ldr rX,[pc,#imm]` in the group
++            // reaches forward across all of them -- so `last_pool_address` can land hundreds of
++            // bytes past the return, inside functions the linear scan has not reached yet.
++            // Absorbing it makes this entry swallow every function in between. So: extend to the
++            // pool only if no other function prologue sits between the last instruction and it.
++            if self.prologue_between(end_address, pool_end) {
++                end_address
++            } else {
++                end_address.max(pool_end)
++            }
++        });
+         if end_address > self.module_end_address {
+             return NoEpilogueSnafu.fail()?;
+         }
+@@ -1509,6 +1575,13 @@ impl<'a> ParseFunctionContext<'a> {
+ pub struct ParseFunctionOptions {
+     /// Whether the function is in Thumb or ARM mode, or None if it should be detected automatically.
+     pub thumb: Option<bool>,
++    /// The start address is a known target of a call or branch relocation.
++    ///
++    /// This relaxes the Thumb-only "this is a data table, not code" heuristics in
++    /// `is_valid_function_start_thumb`: an address a relocation branches to cannot be one.
++    /// Without it, a function entry that opens with `lsrs r4, r2, #4` is rejected, and every
++    /// call site pointing at it loses its symbol.
++    pub is_call_target: bool,
+ }
+ 
+ enum ParseFunctionState {
+@@ -1642,3 +1715,5 @@ pub fn instruction_size(mode: ParseMode) -> u32 {
+         ParseMode::Data => 4,
+     }
+ }
++
++
+diff --git a/lib/src/analysis/illegal_code.rs b/lib/src/analysis/illegal_code.rs
+index e8f58f9..86b1c7f 100644
+--- a/lib/src/analysis/illegal_code.rs
++++ b/lib/src/analysis/illegal_code.rs
+@@ -1,4 +1,4 @@
+-use unarm::{Ins, LdrStrOffset, Op2, Reg, ShiftImm};
++use unarm::{Ins, LdrStrOffset, Reg};
+ 
+ /// Detects illegal code sequences that never appears in any game.
+ #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+@@ -14,18 +14,10 @@ pub enum IllegalCodeState {
+ }
+ 
+ impl IllegalCodeState {
+-    pub fn handle(self, ins: &Ins, thumb: bool) -> Self {
+-        if thumb
+-            && let Ins::Mov {
+-                rd: Reg::R0,
+-                op2: Op2::ShiftImm(ShiftImm { rm: Reg::R0, imm: 0, .. }),
+-                ..
+-            } = ins
+-        {
+-            // In Thumb with unified syntax, 0000 disassembles into movs r0, r0 and is a no-op
+-            return Self::Illegal { reason: "Thumb no-op 'lsl r0, r0, #0' or 0000 in hex" };
+-        }
+-
++    pub fn handle(self, ins: &Ins, _thumb: bool) -> Self {
++        // ponytail: in Thumb-1 `0000` is `mov r0, r0`, a genuine no-op that CodeWarrior emits in
++        // real code, so it is not evidence of data. It still can't start a function, because
++        // `is_valid_function_start_thumb` rejects a useless mov, so the linear search skips it.
+         match (self, ins) {
+             (_, Ins::Illegal) => Self::Illegal { reason: "illegal opcode" },
+ 
+diff --git a/lib/src/config/config.rs b/lib/src/config/config.rs
+index e89f881..dd9658a 100644
+--- a/lib/src/config/config.rs
++++ b/lib/src/config/config.rs
+@@ -118,6 +118,7 @@ impl Config {
+             relocations,
+             sections: delinks.sections,
+             code: &code,
++            base_address: rom.get_base_address(module_kind)?,
+             signed: false,
+         })?;
+ 
+diff --git a/lib/src/config/module.rs b/lib/src/config/module.rs
+index 73ea986..d2c8005 100644
+--- a/lib/src/config/module.rs
++++ b/lib/src/config/module.rs
+@@ -138,16 +138,24 @@ pub struct ModuleOptions<'a> {
+     pub sections: Sections,
+     pub code: &'a [u8],
+     pub signed: bool,
++    /// Address that `code[0]` is loaded at.
++    ///
++    /// This is not necessarily the start of the first section: an ARM9 main module always starts
++    /// with a secure area and a build info block that are not part of any section.
++    pub base_address: u32,
+ }
+ 
+ impl Module {
+     pub fn new(symbol_map: &mut SymbolMap, options: ModuleOptions) -> Result<Module, ModuleError> {
+-        let ModuleOptions { kind, name, relocations, mut sections, code, signed } = options;
++        let ModuleOptions { kind, name, relocations, mut sections, code, signed, base_address } =
++            options;
+ 
+-        let base_address = sections.base_address().ok_or_else(|| NoSectionsSnafu.build())?;
++        if sections.base_address().is_none() {
++            return Err(NoSectionsSnafu.build());
++        }
+         let end_address = sections.end_address().ok_or_else(|| NoSectionsSnafu.build())?;
+         let bss_size = sections.bss_size();
+-        Self::import_functions(symbol_map, &mut sections, base_address, end_address, code)?;
++        Self::import_functions(symbol_map, &mut sections, base_address, end_address, code, &relocations)?;
+ 
+         let (default_func_prefix, default_data_prefix, default_sinit_prefix) = match kind {
+             ModuleKind::Overlay(id) => (
+@@ -187,7 +195,7 @@ impl Module {
+         let base_address = sections.base_address().ok_or_else(|| NoSectionsSnafu.build())?;
+         let end_address = sections.end_address().ok_or_else(|| NoSectionsSnafu.build())?;
+         let bss_size = sections.bss_size();
+-        Self::import_functions(symbol_map, &mut sections, base_address, end_address, code)?;
++        Self::import_functions(symbol_map, &mut sections, base_address, end_address, code, &relocations)?;
+         Ok(Self {
+             name,
+             kind: ModuleKind::Arm9,
+@@ -253,15 +261,17 @@ impl Module {
+         if let Some(dsprot_result) = dsprot_result {
+             module.add_dsprot_bss_and_relocations(symbol_map, dsprot_result, options)?;
+         }
+-        module.find_data_from_pools(
+-            symbol_map,
+-            options,
+-            Some(BTreeMap::from([
+-                // Empty .ctor sections won't be detected by relocation analysis, so instead
+-                // override any pointer to .ctor to a link-time constant relocation
+-                (ctor_range.start, RelocationKind::LinkTimeConst(LinkTimeConst::Arm9CtorStart)),
+-            ])),
+-        )?;
++        // Empty .ctor sections won't be detected by relocation analysis, so instead
++        // override any pointer to .ctor to a link-time constant relocation.
++        // ponytail: with no .ctor section at all there is nothing to override, and the override
++        // map's key (ctor start 0) would otherwise capture every zero pool constant.
++        let ctor_start_override = (ctor_range.end > ctor_range.start).then(|| {
++            BTreeMap::from([(
++                ctor_range.start,
++                RelocationKind::LinkTimeConst(LinkTimeConst::Arm9CtorStart),
++            )])
++        });
++        module.find_data_from_pools(symbol_map, options, ctor_start_override)?;
+         module.find_data_from_sections(symbol_map, options)?;
+ 
+         symbol_map.rename_by_address(arm9.entry_function(), ENTRY_FN_SYMBOL_NAME)?;
+@@ -286,7 +296,7 @@ impl Module {
+         let base_address = sections.base_address().ok_or_else(|| NoSectionsSnafu.build())?;
+         let end_address = sections.end_address().ok_or_else(|| NoSectionsSnafu.build())?;
+         let bss_size = sections.bss_size();
+-        Self::import_functions(symbol_map, &mut sections, base_address, end_address, code)?;
++        Self::import_functions(symbol_map, &mut sections, base_address, end_address, code, &relocations)?;
+         Ok(Self {
+             name,
+             kind: ModuleKind::Overlay(id),
+@@ -366,7 +376,7 @@ impl Module {
+         let base_address = sections.base_address().ok_or_else(|| NoSectionsSnafu.build())?;
+         let end_address = sections.end_address().ok_or_else(|| NoSectionsSnafu.build())?;
+         let bss_size = sections.bss_size();
+-        Self::import_functions(symbol_map, &mut sections, base_address, end_address, code)?;
++        Self::import_functions(symbol_map, &mut sections, base_address, end_address, code, &relocations)?;
+         Ok(Self {
+             name,
+             kind: ModuleKind::Autoload(kind),
+@@ -473,6 +483,7 @@ impl Module {
+         base_address: u32,
+         end_address: u32,
+         code: &[u8],
++        relocations: &Relocations,
+     ) -> Result<(), ModuleError> {
+         for (sym_function, symbol) in symbol_map.clone_functions() {
+             if sym_function.unknown {
+@@ -490,7 +501,12 @@ impl Module {
+                 existing_functions: None,
+                 dsprot_encrypted_ranges: &[],
+                 check_defs_uses: false,
+-                parse_options: ParseFunctionOptions { thumb: sym_function.mode.into_thumb() },
++                parse_options: ParseFunctionOptions {
++                    thumb: sym_function.mode.into_thumb(),
++                    // A symbol an existing relocation branches to is a real entry point, so the
++                    // "this is a data table, not code" heuristics must not reject it.
++                    is_call_target: relocations.is_call_target(symbol.addr),
++                },
+             });
+             let function = match parse_result {
+                 Ok(function) => function,
+@@ -547,6 +563,10 @@ impl Module {
+         ctor_range: &CtorRange,
+         symbol_map: &mut SymbolMap,
+     ) -> Result<Option<InitFunctions>, ModuleError> {
++        if ctor_range.end <= ctor_range.start {
++            // No static initializers found (e.g. a build without a Nitro build-info block).
++            return Ok(None);
++        }
+         // Every .ctor section ends with a zero written by the linker, so we subtract the end
+         // address by 4 to prevent users from including the final zero in their delinked files.
+         // This may cause the .ctor section to be empty, but it should not be omitted from the
+@@ -889,9 +909,14 @@ impl Module {
+             dsprot_result.map(|r| r.encrypted_ranges.as_slice()).unwrap_or(&[]);
+ 
+         // .ctor and .init
+-        let (read_only_end, rodata_start) = if let Some(init_functions) =
+-            self.add_ctor_section(ctor, symbol_map)?
+-        {
++        // ponytail: builds with no recoverable static-initializer table (non-Nitro TWL builds)
++        // have no .ctor section; text then simply starts at the main function.
++        let ctor_absent = ctor.end <= ctor.start;
++        let (read_only_end, rodata_start) = if ctor_absent {
++            // ponytail: with no .ctor section there is no known rodata start, so let the function
++            // search run to the end of the code and use its own data heuristic as the bound.
++            (self.end_address(), None)
++        } else if let Some(init_functions) = self.add_ctor_section(ctor, symbol_map)? {
+             if let Some(init_range) = self.add_init_section(symbol_map, AddInitSectionOptions {
+                 ctor,
+                 init_functions,
+@@ -912,15 +937,22 @@ impl Module {
+         let secure_area = &self.code[..0x800];
+         let mut functions =
+             Function::find_secure_area_functions(secure_area, self.base_address, symbol_map);
++        let has_secure_area = !functions.is_empty();
+ 
+         // Build info
+-        let build_info_offset = arm9.build_info_offset();
+-        let build_info_address = arm9.base_address() + build_info_offset;
+-        symbol_map.add_data(
+-            Some(BUILD_INFO_SYMBOL_NAME.to_string()),
+-            build_info_address,
+-            SymData::Any,
+-        )?;
++        let build_info_address = if arm9.has_build_info() {
++            let build_info_address = arm9.base_address() + arm9.build_info_offset();
++            symbol_map.add_data(
++                Some(BUILD_INFO_SYMBOL_NAME.to_string()),
++                build_info_address,
++                SymData::Any,
++            )?;
++            build_info_address
++        } else {
++            // ponytail: no Nitro build-info trailer, so the entry-function region simply runs to
++            // the end of the module (which is where a Nitro build info would live anyway).
++            self.end_address()
++        };
+ 
+         // Autoload callback
+         let autoload_callback_address = arm9.autoload_callback();
+@@ -1010,7 +1042,13 @@ impl Module {
+         )?;
+         let FoundFunctions { functions: text_functions, end: mut text_end, .. } = functions_result;
+ 
+-        let text_start = self.base_address;
++        // ponytail: a build with no Nitro secure area has no code in the first 0x800 bytes, so
++        // .text has to start at the first function we actually found instead of the base address.
++        let text_start = if has_secure_area {
++            self.base_address
++        } else {
++            functions.keys().min().copied().unwrap_or(self.base_address)
++        };
+         functions.extend(text_functions);
+ 
+         // Look for functions between the build info and the main function
+@@ -1042,6 +1080,21 @@ impl Module {
+ 
+         self.add_text_section(FoundFunctions { functions, start: text_start, end: text_end })?;
+ 
++        // A build with no secure area and no code before the first function still has bytes at the
++        // very start of the module (vendor data). They belong to no section, so give them one or
++        // the delinked module cannot reproduce them on relink.
++        if self.base_address < text_start {
++            self.sections.add(Section::new(SectionOptions {
++                name: ".blob".to_string(),
++                kind: SectionKind::Data,
++                start_address: self.base_address,
++                end_address: text_start,
++                alignment: 4,
++                functions: None,
++                comments: Comments::new(),
++            })?)?;
++        }
++
+         // Add .exception and .exceptix sections if they exist
+         let text_exceptix_end = if let Some(exception_data) = exception_data {
+             if let Some(exception_start) = exception_data.exception_start {
+@@ -1091,10 +1144,17 @@ impl Module {
+ 
+         // .rodata
+         let rodata_start = rodata_start.unwrap_or(text_exceptix_end);
+-        self.add_rodata_section(rodata_start, ctor.start)?;
++        // ponytail: without a .ctor section there is no rodata/data boundary to find, so leave
++        // .rodata empty and let .data start right after .text.
++        let rodata_end = if ctor_absent { rodata_start } else { ctor.start };
++        self.add_rodata_section(rodata_start, rodata_end)?;
+ 
+         // .data and .bss
+-        let data_start = ctor.end.next_multiple_of(32);
++        let data_start = if ctor_absent {
++            rodata_end.next_multiple_of(32)
++        } else {
++            ctor.end.next_multiple_of(32)
++        };
+         let data_end = self.base_address + self.code.len() as u32;
+         self.add_data_section(data_start, data_end)?;
+         let bss_start = data_end.next_multiple_of(32);
+@@ -1182,6 +1242,11 @@ impl Module {
+     }
+ 
+     fn find_build_info_end_address(&self, arm9: &Arm9) -> Result<u32, ModuleError> {
++        // ponytail: with no build info there is nothing between the code and the end of the
++        // module, so point at the end of the code to avoid a wrapped-around offset.
++        if !arm9.has_build_info() {
++            return Ok(self.base_address + self.code.len() as u32);
++        }
+         let end_address = if let Some(last_library) = arm9.libraries()?.last() {
+             (last_library.address() + last_library.version_string().len() as u32)
+                 .next_multiple_of(4)
+diff --git a/lib/src/config/relocations.rs b/lib/src/config/relocations.rs
+index 3e5bb87..c4e69be 100644
+--- a/lib/src/config/relocations.rs
++++ b/lib/src/config/relocations.rs
+@@ -108,6 +108,34 @@ impl Relocations {
+         Ok(())
+     }
+ 
++    /// Whether a CALL relocation branches to `address`.
++    ///
++    /// Deliberately narrower than "any relocation to this address": a `load` relocation is a data
++    /// pointer and is not a code entry point. The exemption this feeds exists to stop a heuristic
++    /// ("this byte pattern is a table, not Thumb code") from rejecting a real function entry, and
++    /// a data pointer is exactly the case that heuristic is right about.
++    pub fn is_call_target(&self, address: u32) -> bool {
++        // `relocations` is keyed by from_address, so go through the to_address index.
++        self.relocations_by_to_address.get(&address).is_some_and(|froms| {
++            froms.iter().any(|from| {
++                self.relocations.get(from).is_some_and(|reloc| {
++                    matches!(
++                        reloc.kind,
++                        RelocationKind::ArmCall
++                            | RelocationKind::ThumbCall
++                            | RelocationKind::ArmCallThumb
++                            | RelocationKind::ThumbCallArm
++                    )
++                })
++            })
++        })
++    }
++
++    /// Whether any relocation of any kind branches to `address`.
++    pub fn is_target(&self, address: u32) -> bool {
++        self.relocations_by_to_address.contains_key(&address)
++    }
++
+     pub fn add(&mut self, relocation: Relocation) -> Result<&mut Relocation, RelocationsError> {
+         let relocation = match self.relocations.entry(relocation.from) {
+             btree_map::Entry::Vacant(entry) => entry.insert(relocation),
+diff --git a/lib/src/rom/rom.rs b/lib/src/rom/rom.rs
+index 73c2079..56daa93 100644
+--- a/lib/src/rom/rom.rs
++++ b/lib/src/rom/rom.rs
+@@ -23,6 +23,8 @@ pub trait RomExt {
+     /// This function will return an error if the given module does not exist in the ROM or if
+     /// [`ds_rom::rom::Arm9::code`] or [`ds_rom::rom::Arm9::autoloads`] fail.
+     fn get_code(&self, kind: ModuleKind) -> Result<Cow<'_, [u8]>, RomGetCodeError>;
++    /// Returns the address that the module's code from [`Self::get_code`] is loaded at.
++    fn get_base_address(&self, kind: ModuleKind) -> Result<u32, RomGetCodeError>;
+ }
+ 
+ impl RomExt for Rom<'_> {
+@@ -45,4 +47,23 @@ impl RomExt for Rom<'_> {
+             }
+         }
+     }
++
++    fn get_base_address(&self, kind: ModuleKind) -> Result<u32, RomGetCodeError> {
++        match kind {
++            ModuleKind::Arm9 => Ok(self.arm9().base_address()),
++            ModuleKind::Overlay(id) => Ok(self
++                .arm9_overlays()
++                .get(id as usize)
++                .ok_or_else(|| RomGetCodeError::ModuleNotFound { module_kind: kind })?
++                .base_address()),
++            ModuleKind::Autoload(autoload_kind) => {
++                let autoloads = self.arm9().autoloads()?;
++                let autoload = autoloads
++                    .iter()
++                    .find(|a| a.kind() == autoload_kind)
++                    .ok_or_else(|| RomGetCodeError::ModuleNotFound { module_kind: kind })?;
++                Ok(autoload.base_address())
++            }
++        }
++    }
+ }

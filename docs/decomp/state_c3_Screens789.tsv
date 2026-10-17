@@ -1,0 +1,21 @@
+0x020ad954	Scene7_ClearAnim	16	arm	MATCH	src/state/c3_Screens789.cpp	scene anim accumulator (+0x25A8) = 0; 16 bytes, 0 relocs masked
+0x020ad964	Scene7_AddEntry	64	arm	MATCH	src/state/c3_Screens789.cpp	func_020AC8B4(scene->handle1, 0x40, &scene->entry[idx]) added to the u16 anim; 64 bytes, 1 reloc masked
+0x020ad9a4	Scene7_Measure	284	arm	MATCH	src/state/c3_Screens789.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020adac0	Screen7_Enter	20	arm	MATCH	src/state/c3_Screens789.cpp	SubMode29_v2_s07: tail call func_020AD070(&g_scene); 20 bytes, 2 relocs masked
+0x020adad4	Screen7_Exit	20	arm	MATCH	src/state/c3_Screens789.cpp	SubMode18_v1_s07: tail call func_020AD710(&g_scene); 20 bytes, 2 relocs masked
+0x020adae8	Screen7_Update	20	arm	MATCH	src/state/c3_Screens789.cpp	SubMode07_v0_s07: tail call func_020AD87C(&g_scene); 20 bytes, 2 relocs masked
+0x020adafc	Screen7_NoopA	4	arm	MATCH	src/state/c3_Screens789.cpp	empty callback slot of the screen-7 operation block; 4 bytes, 0 relocs
+0x020adb00	Screen7_NoopB	4	arm	MATCH	src/state/c3_Screens789.cpp	empty callback slot of the screen-7 operation block; 4 bytes, 0 relocs
+0x020adb04	Screen8_Enter	100	arm	MATCH	src/state/c3_Screens789.cpp	SubMode30_v2_s08: InitBgSub(1); LoadGfxSetA(43,42,-1,-1); Obj_Init0(0); Gfx2_0(4); ctx[16]=ctx[20]=0; DISPCNT_SUB=(x&~0x1F00)|0x1000; Dl_Op4(0x2000); 100 bytes, 6 relocs masked
+0x020adb68	Screen8_Exit	80	arm	MATCH	src/state/c3_Screens789.cpp	SubMode19_v1_s08: Obj_Free(0..3); Obj_FreeGfx(&g_sub+0x1C); if (TAIL->unkD0==1 && TAIL->unkD1==2) return; Dl_Op3(0x1000); 80 bytes, 5 relocs masked
+0x020adbb8	Screen8_Update	324	arm	MATCH	src/state/c3_Screens789.cpp	save-slot list layout: skip row `sel`, y = 128 - (n-2)*25 + drawn*50, g_stageSlots[i].kind (2-bit at +0x24 of a 0x34-stride record) picks the tile offset (+7/+3/+11 by the mode byte at g_stageInfo[0x8E]) and column (0/8/16); emits via func_0209CE48 + m2d_G2dFlushOam into WORK+0x3E0 and accumulates at WORK+0x460. Two fixes over the earlier NEAR: the StageSlot struct needs its 0xC trailing pad so the array stride is 0x34, and the work area must be reached through the state.h WORK macro (g_dl+0x110C) rather than the g_work symbol - the latter is what makes mwcc put the hoisted pointer in sl as the ROM has
+0x020adcfc	Screen9_Enter	648	arm	MATCH	src/state/c3_Screens789.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020adf84	Screen9_Cleanup	96	arm	MATCH	src/state/c3_Screens789.cpp	tear the screen-9 list down: func_02082C54(0); func_020A507C(g_list); func_0208E670(ctx+0x44,bufB,bufA); Main_Free(ctx+0x58); 96 bytes, 5 relocs masked
+0x020adfe4	Screen9_Exit	12	arm	MATCH	src/state/c3_Screens789.cpp	SubMode20_v1_s09: tail call Screen9_Cleanup(); 12 bytes, 1 reloc masked
+0x020adff0	Screen9_Frame	320	arm	MATCH	src/state/c3_Screens789.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020ae130	Screen9_Update	336	arm	MATCH	src/state/c3_Screens789.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020ae280	Screen9_SpinBack	20	arm	MATCH	src/state/c3_Screens789.cpp	g_screen9.spin = -1; 20 bytes, 1 reloc masked
+0x020ae294	Screen9_SpinStop	36	arm	MATCH	src/state/c3_Screens789.cpp	g_screen9.spin = 0; TAIL->bgRot = -16; 36 bytes, 2 relocs masked
+0x020ae2b8	Screen9_SpinFwd	44	arm	MATCH	src/state/c3_Screens789.cpp	g_screen9.spin = 1; DISPCNT_SUB = (x & ~0x1F00) | 0x1000; 44 bytes, 2 relocs masked
+0x020ae2e4	Screen9_IsActive	16	arm	MATCH	src/state/c3_Screens789.cpp	return g_screen9.active; 16 bytes, 1 reloc masked
+0x020ae2f4	Screen9_DestroyItems	36	arm	MATCH	src/state/c3_Screens789.cpp	func_0200C868(g_listItems, 16, 104, Cls_0212497c_dt1); 36 bytes, 2 relocs masked

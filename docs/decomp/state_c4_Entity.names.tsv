@@ -1,0 +1,19 @@
+0x020b25c0	Field_AllTeamsActive	true when every team currently on the field has raised its action flag; drives the "everyone is done" test used by Phase5
+0x020b2614	Field_PackTeamBits	packs the four per-player byte fields into one 32-bit network word and clears them
+0x020b26d0	Field_SetPhaseCode	selects SCENE->w2c, the per-player action code, for the current sub-mode phase
+0x020b2898	Field_AccumEdgeBits	turns four level-triggered bit fields into rising-edge pulses
+0x020b292c	Field_SyncNameTags	copies changed wide name tags into the live block and clears the packet flag
+0x020b2a5c	Field_LeaveField	clears the exit flag and switches to sub-mode 3
+0x020b2a90	Field_IsBusy	1 while the field is still busy
+0x020b2ab0	Field_StartOutro	flag 8 plus a sweep of the 32 entity pool slots
+0x020b2b54	Phase0_Update	flag28 == 0: the field-opening phase
+0x020b32cc	Phase1_Update	flag28 == 1: the network hand-off phase
+0x020b3998	Phase2_Update	flag28 == 2: team placed
+0x020b3a84	Phase3_Update	flag28 == 3: team leaving
+0x020b3b28	Phase4_Update	flag28 == 4: round in progress
+0x020b3d70	Phase5_Update	flag28 == 5: results / next-slot hand-off
+0x020b3ea8	Phase7_Update	flag28 == 7: the three-stage countdown driver
+0x020b3fcc	Phase8_Update	flag28 == 8: the epilogue
+0x020b4044	Field_ResetSlots	re-uploads the two sub-task banks and re-points the four screen-object slots
+0x020b4150	Field_ObjTick	rebuilds the four per-player OAM banks from the entity records
+0x020b4bf0	Field_CopyNetState	builds and sends the network "your team moved" packet

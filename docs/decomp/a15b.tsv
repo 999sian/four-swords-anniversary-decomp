@@ -1,0 +1,7 @@
+0x02069030	func_02069030	0x70	arm	MATCH	src/regions/s10_g2.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02069378	func_02069378	0x84	arm	MATCH	src/regions/s10_g2.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02069498	func_02069498	0x5c	arm	MATCH	src/regions/s10_g2.cpp	byte-exact under tools/verify_matches.py, from src/regions/a15b_page.cpp alone. The single differing word is +0x38, where mwcc emits `bl` and the ROM `blx 0x0204BE88`; that site is an arm_call_thumb entry in dsd/arm9/relocs.txt so the verifier masks the opcode byte, and the function is otherwise instruction-identical. An earlier revision of this row was filed NEAR on the belief that the site was unlisted; it is listed, and the row is verified.
+0x020694f4	func_020694f4	0xa8	arm	MATCH	src/carve/g_20694f4.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020695c8	func_020695c8	0x68	arm	MATCH	src/carve/g_20694f4.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0206964c	func_0206964c	0x5c	arm	MATCH	src/carve/g_20694f4.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020696a8	func_020696a8	0x38	arm	MATCH	src/carve/g_20694f4.cpp	byte-exact under tools/verify_matches.py, from src/regions/a15b_page.cpp alone

@@ -1,0 +1,4 @@
+addr	name	size	mode	status	source	notes
+0x0204fdfc	Act_PlacePair	88	arm	MATCH	src/regions/a16b.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0204fe54	Act_CanPlace3	276	arm	MATCH	src/regions/a16b.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0204ff68	Act_CanPlace9	664	arm	MATCH	src/regions/a16b.cpp	C decompilation; link-src pal/usa/jpn byte-identical

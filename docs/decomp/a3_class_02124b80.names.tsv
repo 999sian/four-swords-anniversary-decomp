@@ -1,0 +1,33 @@
+0x02124b38	Cls_02124b38__vtable	Base vtable of the node family: 7 slots, [0][0][ctor=0x020acd98, 4 four-byte thunks, vf05=0x020ace9c, vf06=0x020acf5c]. All four derived vtables keep vf05/vf06 unchanged, so 0x020ace9c/0x020acf5c are the base's save-stream load/store, not Cls_02124af0's.
+0x020acd98	Node_Reset	base "create": this->kind=7, this->owner=0, this->childCount=0. Every derived slot-0 chains to it, which is why slot 0 is a virtual method and not a C++ constructor (no member of the family ever stores its own vptr).
+0x020acdb0	Node_ClearChild	clears the child list: this->child = c, this->childCount = 0, c->owner = this, then calls c->vf03().
+0x020acdd8	Node_Attach	appends a child at child[childCount++], clears the old slot, links both ways and calls child->vf04() on the evicted and vf03() on the new one.
+0x020acd74	Vram_LayerFree	0x1000 when the layer's [0x28] size is 0, else the bank returned by 0x0200d948 for [0x2C] << (size>>12). Used as "is this layer resident?" by every painter here.
+0x020acca0	Vram_Blit	dst-layer, two bank numbers (<<12), a tex/VRAM-base pointer and a mode; the five passes at 0x0217F1B4/20C/264/2BC/314 are its fixed destination slots.
+0x020ac898	Node_Sync2	3-arg (ptr, a, b) copy-back used as "apply the pending 1/2-byte state field".
+0x020ac038	Node_Scroll	4-arg (sel, a, b, c) selector: a non-zero third argument picks a new entry, zero clears it.
+0x02015e3c	Mem_Copy1	byte-wise memcpy(src, dst, n) - the unrolled 1/4/32-byte worker vf05/vf06 use.
+0x020a8198	PageState_vf01	Cls_02124b80::vf01, 11 arms: the page state machine of the 0x021350B0 slot viewer.
+0x020a8d78	Slot50_Resolve	vf07: fills {node, &g_021350b0[idx - 9000].sub, 16} - the three words that address one save slot.
+0x020a8dbc	Node_SaveTo	vf05: pushes the three children then the 1+1+1+1+4+32 byte body through the cursor.
+0x020a8e9c	Node_LoadFrom	vf06: the mirror, pulling the same bytes through the cursor.
+0x020a88a8	Slot50_Step	per-slot tick: state 6 -> two calls then clear, state 8 -> one call then clear.
+0x020a8904	Slot50_Paint	paints all three pages of one slot: 80-byte dispatch table, 10-entry blit loop, then two Vram_LoadScr.
+0x020a92e0	TileBlock_SetBanks	mode 0 marks a triple of 0x0217EB2C blocks visible with new banks; mode 1 blits them.
+0x020a9494	TileBlock_SetBanks0	thunk -> func_020a92e0(p, 0)
+0x020a94a4	TileBlock_SetBanks1	thunk -> func_020a92e0(p, 1)
+0x020a9064	Page3_Paint	the three-page painter behind Cls_02124b5c::vf01 case 4.
+0x020a94b4	Palette_Picker	7-arm picker state machine (the 0x020DE798 / 0x020DE7A0 character tables).
+0x020aa4ac	Palette_Picker2	7-arm sibling picker (0x020DE784 / 0x020DE7B0), two pages instead of three.
+0x020a9e0c	Layer_PushPop	the push/pop painter: stacks two layer pointers on f34/f38/f3c and pops them back.
+0x020a9aa0	Layer_Repaint	re-runs the page loop after a pop and flushes both banks.
+0x020a9ce0	Layer_BuildDesc	fills the two 0x34-byte display descriptors in 0x02124BB4 from the global context.
+0x020aad08	Blit_SetA	five Vram_Blit passes with bank+0x100, plus the 0xAEC..0xC58 descriptor block in 0x0217E6F0.
+0x020aaf4c	Blit_SetB	same with bank-0x100.
+0x020aae54	Blit_OnlyA	five Vram_Blit passes with bank-0x100, no descriptor writes.
+0x020ab098	Blit_OnlyB	five Vram_Blit passes with bank+0x100, no descriptor writes.
+0x020ab190	Picker_vf01	Cls_02124af0::vf01, 8 arms: the picker's input state machine.
+0x020aaaf8	PageDispatch	Cls_02124b5c::vf01: 6-way compare+branch over the page painters, then the pending-state commit.
+0x021350b0	Slot50_table	0x50-byte per-slot records; state at +0x47 is the one func_020a88a8 and vf07 both read.
+0x020de7e4	PageDrawTable	80-byte table of 5 {u8 ch_a; u8 ch_b; u16 pad; void(*fn)(u8,int,int,void*)} records copied to the stack by func_020a8904 and dispatched 10x per page.
+0x020de7d8	Picker4Table	12 s8 values read as t1[self->f5b * 4 + 0..3] by func_020a94b4's D-pad handling.

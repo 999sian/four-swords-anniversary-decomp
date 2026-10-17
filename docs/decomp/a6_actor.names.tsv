@@ -1,0 +1,17 @@
+0x02083000	FX_SetRotMatrix	builds the 2x2 rotation/scale sub-matrix from {x,y,angle} into dst+6/0xE/0x16/0x1E via FX_SinCos/FX_SinCos4
+0x0208365c	A6_TileStore8	store a byte into the tile table selected by layer>>14
+0x0208366c	A6_TileStore16	store a u16 into the tile table selected by layer>>14
+0x0208367c	A6_TileLoad16	load a u16 from the tile table selected by layer>>14
+0x020840c8	A6_DeltaX	shared inlined fragment: returns (self.x-other.x)-off.x and (self.y-other.y)-off.y in r0/r1; reads r4/r5/r7 set by its caller, so not standalone
+0x020840e4	A6_DeltaAdd	same fragment with the offsets added rather than subtracted; reads r4/r5/r6
+0x02084100	A6_DeltaXY	same fragment returning the raw r4/r5 coordinate deltas with no offset applied
+0x0208455c	Rand32	the xorshift PRNG behind the global random source: state = state*3 ror 13
+0x02084600	Rand_Spread	fold a word down to a byte with the 0x0F0F0F0F/0x00FF00FF/0x0000FFFF/0x000000FF mask chain
+0x02084634	Rand_Log2	round a value up to the next power of two, 0xFF for zero
+0x02085314	A6_Anim_Tick	shared tail: if p42 is zero it returns immediately
+0x02085700	A6_BoxOverlaps	the core three-axis AABB overlap test on x/y/z with the layer bitfield
+0x02085764	A6_BoxOverlaps_bool	A6_CheckAndReact reduced to a 0/1 result
+0x02085774	A6_CheckAndReact	test the box, then run the reaction handler if it overlapped
+0x020857a0	A6_React_around	test a box centred on `other` rather than on the actor, then react
+0x02085a9c	A6_BoxOverlaps_self	same overlap test but with the self/other roles of the axes swapped
+0x020852ec	A6_Recompute	chain two calls through r0; prologue saves r4-r7 and uses none, which mwcc never emits = wrong entry point, not a codegen bug

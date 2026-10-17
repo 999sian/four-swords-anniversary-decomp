@@ -1,0 +1,5 @@
+source	endpoint	symbol	anchor	offset
+src/data/static_constructor_list.c	end	data_020df5a0	data_020df56c	52
+src/carve_data/auto_data_after_static_constructor_list.s	start	data_020df5a0	data_020df56c	52
+src/data/exp_heap_allocator_callbacks.c	end	data_020df034	data_020df02c	8
+src/carve_data/auto_data_after_exp_heap_allocator_callbacks.s	start	data_020df034	data_020df02c	8

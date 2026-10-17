@@ -1,0 +1,73 @@
+0x02005470	func_02005470	18	thumb	MATCH	src/libc/a_crt.c	18 bytes, 1 relocs masked; Thumb; tail of the CRT, calls 0x02187338 (TWL block outside arm9.bin)
+0x02005484	func_02005484	2	thumb	MATCH	src/libc/a_crt.c	2 bytes, 0 relocs masked; Thumb idle loop (2 bytes)
+0x02005488	abort	40	arm	MATCH	src/libc/a_crt.c	40 bytes, 3 relocs masked
+0x020054b0	exit	68	arm	MATCH	src/libc/a_crt.c	68 bytes, 3 relocs masked
+0x020054f4	__exit	284	arm	MATCH	src/libc/a_crt.c	284 bytes, 11 relocs masked; own copy of the __cs[0] recursive lock
+0x02005610	free	24	arm	MATCH	src/libc/a_crt.c	24 bytes, 1 relocs masked; OS_FreeToHeap(0,-1,ptr)
+0x02005628	__dl__FPv	20	arm	MATCH	src/libc/a_crt.c	20 bytes, 1 relocs masked; operator-delete helper; body is byte-equal to 0x0200c748 (different TU, allocator)
+0x0200563c	__flush_all	100	arm	MATCH	src/libc/a_crt.c	100 bytes, 2 relocs masked
+0x020056a0	abs	12	arm	MATCH	src/libc/a_crt.c	12 bytes, 0 relocs masked
+0x020056ac	__msl_assertion_failed	60	arm	MATCH	src/libc/a_crt.c	60 bytes, 3 relocs masked; delinks folds the old assert.c into a_crt.c (unit .text 0x02005470-0x020056e8)
+0x020056e8	__convert_from_newlines	4	arm	MATCH	src/libc/a_newline.c	4 bytes, 0 relocs masked; empty hook (4 bytes); called by __fwrite
+0x020056ec	__prep_buffer	40	arm	MATCH	src/libc/a_stdio.c	40 bytes, 0 relocs masked
+0x02005714	__flush_buffer	132	arm	MATCH	src/libc/a_stdio.c	132 bytes, 2 relocs masked
+0x02005798	__fwrite	672	arm	MATCH	src/libc/a_stdio.c	672 bytes, 9 relocs masked
+0x02005a38	fflush	228	arm	MATCH	src/libc/a_stdio.c	228 bytes, 2 relocs masked
+0x02005b1c	__msl_generic_count_bits64	148	arm	MATCH	src/libc/a_float.c	148 bytes, 0 relocs masked; SWAR 64-bit popcount
+0x02005bb0	__signbitd	28	arm	MATCH	src/libc/a_float.c	28 bytes, 0 relocs masked
+0x02005bcc	__fpclassifyd	112	arm	MATCH	src/libc/a_float.c	112 bytes, 0 relocs masked
+0x02005c3c	mbtowc	28	arm	MATCH	src/libc/a_wcs.c	28 bytes, 1 relocs masked; jump through __locale_data.convert (0x020df74c -> 0x020df720)
+0x02005c58	__mbtowc_noconv	56	arm	MATCH	src/libc/a_wcs.c	56 bytes, 0 relocs masked
+0x02005c90	__wctomb_noconv	20	arm	MATCH	src/libc/a_wcs.c	20 bytes, 0 relocs masked
+0x02005ca4	wctomb	28	arm	MATCH	src/libc/a_wcs.c	28 bytes, 1 relocs masked
+0x02005cc0	mbstowcs	136	arm	MATCH	src/libc/a_wcs.c	Exact size 136; strict 2 / managed 2 (2 x R_ARM_PC24: bl strlen 0x02008264 at +0x14, bl mbtowc 0x02005c3c at +0x48; no interworking site), unmasked 0. No pool (tools/pool_check.py VACUOUS-NO-POOL: 0 R_ARM_ABS32, no pc-relative ldr in the ROM body). Call targets resolved independently: the object's relocation symbols strlen/mbtowc map through dsd/arm9/symbols.txt to 0x02008264/0x02005c3c and the resolved bl words eb000962/ebffffcb equal the ROM words. CLOSED by source SHAPE (block layout), not scheduling: (1) a counted loop, whose entry test is the constant-propagated 0<n = `cmp r6,#0 / bls` (a hand-written `n==0` guard gives beq); (2) the terminator store is the plain else of `if (*s != 0)`, which keeps it out of line between the failure return and the loop increment (inline it if-converts to moveq/strheq, behind a goto label it lands at the end of the function); (3) `count` declared before `remaining` puts count in r4 and remaining in r5; (4) `count = 0` AFTER the strlen call (an initialiser or an earlier assignment hoists `mov r4,#0` above the call) yet before the pwcs guard. s is `const u8*` (ldrb; `const char*` gives ldrsb, 1 word). Return type is u32/size_t, not u16*. PRIOR NEAR CAUSE (kept): EXACT SIZE, 14 raw differing words of which 2 are R_ARM_PC24 (bl strlen 0x02008264, bl mbtowc 0x02005c3c), so 12 real at +0x20..+0x2c, +0x38, +0x5c, +0x68..+0x7c. No pool (VACUOUS). Four controls all moved the object; one (`if (n>0)` -> `if (n>1)`) moved the count 14->34, the other three moved 4 bytes of the object while the count stayed 14 because the change landed inside the already-differing region - recorded as no-ops on the count, not as variants. The earlier 'scheduling difference in identical code' reading was wrong: the 12 words were the goto-structured body's guard shape and tail block order.
+0x02005d48	wcstombs	120	arm	MATCH	src/libc/a_wcs.c	120 bytes, 2 relocs masked
+0x02005dc0	memcpy	32	arm	MATCH	src/libc/a_mem.c	32 bytes, 0 relocs masked
+0x02005de0	memset	20	arm	MATCH	src/libc/a_mem.c	20 bytes, 1 relocs masked; tail call to __fill_mem
+0x02005df4	memchr	44	arm	MATCH	src/libc/a_mem.c	44 bytes, 0 relocs masked
+0x02005e20	__memrchr	44	arm	MATCH	src/libc/a_mem.c	44 bytes, 0 relocs masked
+0x02005e4c	memcmp	64	arm	MATCH	src/libc/a_mem.c	64 bytes, 0 relocs masked
+0x02005e8c	__fill_mem	172	arm	MATCH	src/libc/a_mem.c	172 bytes, 0 relocs masked
+0x02006444	long2str	592	arm	MATCH	src/libc/b_printf.c	592 bytes, 2 relocs masked; narrow printf engine, base conversion
+0x02006694	longlong2str	724	arm	MATCH	src/libc/b_printf.c	724 bytes, 2 relocs masked
+0x02006e14	round_decimal	276	arm	MATCH	src/libc/b_printf.c	276 bytes, 0 relocs masked
+0x02007ee8	__file_put	44	arm	MATCH	src/libc/printf_pub.c	44 bytes, 1 relocs masked; narrow printf write callback: __fwrite(buf,1,n,file)
+0x02007f14	__string_put	68	arm	MATCH	src/libc/printf_pub.c	68 bytes, 1 relocs masked; narrow sprintf write callback, ref = {buf,cap,len}
+0x02008080	vsnprintf	100	arm	MATCH	src/libc/printf_pub.c	100 bytes, 2 relocs masked; vsnprintf, ref = &state.buf of a {mode,buf,cap,len} block
+0x020080e4	sprintf	44	arm	MATCH	src/libc/printf_pub.c	44 bytes, 1 relocs masked; vsnprintf(s, -1, fmt, va)
+0x02008110	__msl_runtime_constraint_violation_s	40	arm	MATCH	src/libc/raise.c	40 bytes, 2 relocs masked; three forwarded arguments (arity proven by r3 scratch)
+0x02008138	ignore_handler_s	4	arm	MATCH	src/libc/raise.c	4 bytes, 0 relocs masked; empty default signal body (4 bytes)
+0x0200813c	raise	296	arm	MATCH	src/libc/raise.c	296 bytes, 9 relocs masked; own copy of the __cs[7] recursive lock; handler table 0x021277b4
+0x02008264	strlen	28	arm	MATCH	src/libc/libc_string.c	28 bytes, 0 relocs masked
+0x02008280	strcpy	200	arm	MATCH	src/libc/libc_string.c	200 bytes, 0 relocs masked; MSL word-at-a-time copy
+0x02008348	strncpy	80	arm	MATCH	src/libc/libc_string.c	80 bytes, 0 relocs masked
+0x02008398	strchr	56	arm	MATCH	src/libc/libc_string.c	56 bytes, 0 relocs masked
+0x020083d0	fwide	112	arm	MATCH	src/libc/wchar_io.c	112 bytes, 0 relocs masked
+0x02008440	wmemcpy	16	arm	MATCH	src/libc/wchar_io.c	16 bytes, 1 relocs masked; tail call to memcpy with n*2
+0x02008450	wmemchr	40	arm	MATCH	src/libc/wchar_io.c	40 bytes, 0 relocs masked
+0x02008990	long2str_wchar	588	arm	MATCH	src/libc/d_wprintf.c	588 bytes, 2 relocs masked; wide printf engine, base conversion
+0x02008bdc	longlong2str_wchar	728	arm	MATCH	src/libc/d_wprintf.c	728 bytes, 2 relocs masked
+0x02009274	round_decimal_wchar	276	arm	MATCH	src/libc/d_wprintf.c	276 bytes, 0 relocs masked
+0x0200a2e4	__wide_put	64	arm	MATCH	src/libc/d_wprintf.c	64 bytes, 1 relocs masked; wide sprintf write callback (wmemcpy + len update)
+0x0200a324	swprintf	40	arm	MATCH	src/libc/d_wprintf.c	40 bytes, 1 relocs masked; swprintf -> vswprintf(s, n, fmt, va)
+0x0200a34c	vswprintf	96	arm	MATCH	src/libc/d_wprintf.c	96 bytes, 2 relocs masked; vswprintf, returns -1 on truncation
+0x0200a3ac	wcslen	28	arm	MATCH	src/libc/wstring.c	28 bytes, 0 relocs masked
+0x0200a3c8	wcscpy	32	arm	MATCH	src/libc/wstring.c	32 bytes, 0 relocs masked
+0x0200a3e8	wcschr	52	arm	MATCH	src/libc/wstring.c	52 bytes, 0 relocs masked
+0x0200a41c	__must_round	108	arm	MATCH	src/libc/e_num2dec.c	108 bytes, 0 relocs masked
+0x0200a488	func_0200a488 __dorounddecup (true start 0x0200a488, size 0x50)	76	arm	MATCH	src/libc/e_num2dec.c	80 bytes, 0 relocs masked; true start 0x0200a488, size 0x50 -- dsd mis-splits the function tail (a bare `bx lr`) as the bogus symbol func_0200a4d4
+0x0200a4d8	__rounddec	64	arm	MATCH	src/libc/e_num2dec.c	64 bytes, 2 relocs masked
+0x0200a518	__ull2dec	196	arm	MATCH	src/libc/e_num2dec.c	196 bytes, 2 relocs masked
+0x0200a75c	__str2dec	156	arm	MATCH	src/libc/e_num2dec.c	156 bytes, 1 relocs masked
+0x0200ada4	copysign	40	arm	MATCH	src/libc/e_num2dec.c	40 bytes, 0 relocs masked
+0x0200adcc	fabs	32	arm	MATCH	src/libc/e_num2dec.c	32 bytes, 0 relocs masked
+0x0200adec	frexp	192	arm	MATCH	src/libc/e_num2dec.c	192 bytes, 1 relocs masked
+0x0200b118	func_0200b118	4	arm	MATCH	src/libc/f_crtstub.c	sys_writec: bx lr, semihosting compiled out
+0x0200b11c	func_0200b11c	4	arm	MATCH	src/libc/f_crtstub.c	sys_write0: bx lr, semihosting compiled out
+0x0200b120	func_0200b120	8	arm	MATCH	src/libc/f_crtstub.c	sys_readc stub: mov r0,#0; bx lr
+0x0200b128	func_0200b128	4	arm	MATCH	src/libc/f_crtstub.c	sys_exit: bx lr; target of _ExitProcess 0x0200b10c
+0x0200b1c0	func_0200b1c0	8	arm	MATCH	src/libc/f_crtstub.c	__close_console: mov r0,#0; bx lr
+0x0200c4a8	func_0200c4a8	40	arm	MATCH	src/libc/f_cxxrt.c	__end_catch: if (p[0] && p[2]) p[2](p[0], -1)
+0x0200c4d0	func_0200c4d0	48	arm	MATCH	src/libc/f_cxxrt.c	__call_static_initializers: walk the table at 0x020df56c
+0x0200c544	func_0200c544	12	arm	MATCH	src/libc/f_cxxrt.c	dthandler: ldr ip,=abort; bx ip veneer
+0x0200c55c	func_0200c55c	24	arm	MATCH	src/libc/f_cxxrt.c	terminate: calls the handler stored at 0x020dfaa0

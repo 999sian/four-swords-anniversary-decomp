@@ -1,0 +1,17 @@
+0x02093b00	Cls_0211b0cc::dt2	deleting destructor of the guard class; vtable slot 1, vtable at 0x0211B0CC (address point 0x0211B0D4). Body is: reset vptr, g_wmState = this->saved, operator delete(this), return this.
+0x02090e80	Cls_0211b0cc::dt1	complete dtor, same body without operator delete. Lives in the unit 0x02090C88-0x020922D0 (other agent).
+0x02093b5c	WmManager::instance	lazy singleton accessor for the manager at 0x02178DF4; the guard word is the second word of the sentinel at 0x02178DE0. Its return value is the base pointer every function in this block indexes at +0x1000.
+0x020909c8	WmManager::instance	second copy of the same accessor reached from the unit below; both must agree on the singleton.
+0x0209099c	WmManager::sub_release	sub-object release: if +0xC4 set, return; else --+0xCC and re-arm when it hits 0.
+0x0209096c	WmManager::sub_construct	constructs one 0xC0-byte sub-record at +0x04, sets +0xC4 = 1, clears +0xC8 and +0xCC.
+0x02093a68	Actor::touch	touches the manager: clears sub+0xCDC, re-seeds via 0x020927C0, then either mirrors sub+0x1AE into sub+0x1CCC or writes sub+0x1AE from sub+0x1CCC depending on the actor's half-word at +0x02.
+0x02093bbc	Actor::Actor	the actor constructor. Writes only 27 fields, in the order below, then tail-calls the sweep sub-object constructor at this+0x34. Object is at least 0xC3C bytes (sweep end at +0xC38).
+0x02094ca0	Actor::sameKindChain	walks the entry-2 parent chain of the record in r2 and returns the first node whose kind byte (+0x0A) equals the kind of the actor in r1; 0 if none. Loops via 0x0204C250 then 0x0204C28C.
+0x02094a88	Actor::queryTile21	for kinds 0x21/0x25 only: runs the tile query 0x02083C8C and compares the result against the low two bits of the 0x94-stride record table at 0x0212CEB0 indexed by the record's +0x0A, after subtracting 0x176; then re-tests the same value as a 16-bit window around 0x176.
+0x02094b08	Actor::queryMode	same cell test as above but reading the cell from the record itself (+0x24) and the mode from its +0x12 (must be 4 or 0x94).
+0x02094b64	Actor::overlapAt	tests the cell at (record+0x32+dx, record+0x36+dy) through 0x02094B94. VERIFIED byte-exact.
+0x02094c0c	Actor::maskCells	builds the 2-bit-per-quadrant cell mask for (x,y) and intersects it with a mask after remapping 0x1E/0x1F to 10/5. Cells are permuted up by one bit for kind<2 and two bits otherwise.
+0x02094bc4	Actor::maskTest	forwards to maskCells with the cell at (record+0x32+dx, record+0x36+dy) and the record's +0x50 as the sixth argument.
+0x0212ceb0	g_rec94	the 0x94-stride per-kind record table. Only byte +0x8B is read here (its low two bits are the cell index). Same table as the one regiona7/regiona21 describe.
+0x04000208	g_wmMgrState	IWRAM half-word saved and restored by the Cls_0211b0cc guard. Its two live values are compared as `x != 0x4016` and `x != 0x4017` in 0x02094D08 / 0x02095148.
+0x02078de0	g_wmSentinel	word 0: an s16 swept-limit constant (compared against 3). word 1: the singleton-built flag.

@@ -1,0 +1,3 @@
+0x020c8c60	Screen10_Enter (SubMode32_v2_s10)	100	arm	MATCH	src/state/c6_Screen10.cpp	screen 10 enter: InitBgSub(1); LoadGfxSetA(43,42,-1,-1); Obj_Init0(0); Gfx2_0(4); ctx[16]=ctx[20]=0; DISPCNT_SUB=(x&~0x1f00)|0x1000; Dl_Op4(0x1000)
+0x020c8cc4	Screen10_Exit (SubMode21_v1_s10)	52	arm	MATCH	src/state/c6_Screen10.cpp	screen 10 exit: Obj_Free(0..3); Obj_FreeGfx(&g_sub.a); Dl_Op3(0x1000)
+0x020c8cf8	Screen10_Update (SubMode10_v0_s10)	4	arm	MATCH	src/state/c6_Screen10.cpp	empty update (bx lr): screen 10 has no per-frame work

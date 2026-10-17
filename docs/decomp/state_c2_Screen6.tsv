@@ -1,0 +1,5 @@
+0x020a6a50	func_020a6a50	624	arm	MATCH	src/carve/g_020a6480.cpp	Screen 6 OAM helper; ROM asm transcription, regional pool pointers use REGW.
+0x020a6cc0	func_020a6cc0	168	arm	MATCH	src/carve/g_020a6480.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020a6d68	SubMode28_v2_s06 (Screen6_Enter)	560	arm	MATCH	src/state/c2_Screen6.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a6f98	SubMode17_v1_s06 (Screen6_Exit)	88	arm	MATCH	src/state/c2_Screen6.cpp	verified byte-exact by tools/codegen_matrix.py (88 bytes, 6 relocs masked): for i<4 Obj_Free(i); Obj_FreeGfx(g_sub+0x1c); if (stage-result +0x8C == 0 && 0x0212C5BC+0x11 == 0) Dl_Op3(0x1000)
+0x020a6ff0	SubMode06_v0_s06 (Screen6_Update)	588	arm	MATCH	src/state/c2_Screen6.cpp	verified byte-exact by tools/codegen_matrix.py (588 bytes, 18 relocs masked): refresh objects 2..6 from the layer-B map, flush+clear the map, func_02015854, then (main mode 2 && mode500 in 9..10 && g_0212C618) the four-slot loop, the slot-cursor search and the mod-24 counter

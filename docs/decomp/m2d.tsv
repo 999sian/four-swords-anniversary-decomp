@@ -1,0 +1,212 @@
+0x020b4e60	m2d_PageCtor	44	arm	MATCH	src/carve/g_020b4d68.cpp	Native C/C++; complete unmasked resolved bytes exact in PAL/USA/JPN; batch17
+0x020b4e8c	_ZN4ntmv3m2d4Page7destroyEPNS0_9AllocatorE	40	arm	MATCH	src/carve/g_020b4d68.cpp	Native C/C++; complete unmasked resolved bytes exact in PAL/USA/JPN; batch17
+0x020b4eb4	_ZN4ntmv3m2d7freePtrEPNS0_9AllocatorEPv	24	arm	MATCH	src/carve/g_020b4d68.cpp	Native C/C++; complete unmasked resolved bytes exact in PAL/USA/JPN; batch17
+0x020b4ecc	_ZN4ntmv3m2d11destroyPaneEPNS0_9AllocatorEPNS0_4PaneE	52	arm	MATCH	src/carve/g_020b4d68.cpp	Native C/C++; complete unmasked resolved bytes exact in PAL/USA/JPN; batch17
+0x020b51c8	func_020b51c8	76	arm	MATCH	src/m2d/layout.cpp	76 bytes, 1 reloc masked; recovered texture-pointer array allocator called by m2d_LayoutParse_a. Previously borrowed itemspanel.cpp's UIElement allocator body.
+0x020b5214	ntmv::m2d::m2d_pageUpdateRoot	40	arm	MATCH	src/m2d/layout.cpp	40 bytes, 1 relocs masked
+0x020b523c	ntmv::m2d::m2d_pageDraw	40	arm	MATCH	src/m2d/layout.cpp	40 bytes, 2 relocs masked
+0x020b52f8	ntmv::m2d::m2d_boundsFromHeader	32	arm	MATCH	src/m2d/layout.cpp	32 bytes, 0 relocs masked
+0x020b5318	ntmv::m2d::m2d_LayoutParse_b	268	arm	MATCH	src/m2d/layout.cpp	268 bytes, 4 relocs masked
+0x020b5424	ntmv::m2d::m2d_MakeWindow	88	arm	MATCH	src/m2d/layout.cpp	88 bytes, 2 relocs masked
+0x020b547c	ntmv::m2d::m2d_MakeTextBox	84	arm	MATCH	src/m2d/layout.cpp	84 bytes, 2 relocs masked
+0x020b54d0	ntmv::m2d::m2d_MakePicture	84	arm	MATCH	src/m2d/layout.cpp	84 bytes, 2 relocs masked
+0x020b5524	ntmv::m2d::m2d_MakePane	84	arm	MATCH	src/m2d/layout.cpp	84 bytes, 2 relocs masked
+0x020b5578	_ZN4ntmv3m2d4PaneC1EPKNS0_8PaneDescE	96	arm	MATCH	src/m2d/page_pane.cpp	96 bytes, 2 relocs masked
+0x020b55d8	_ZN4ntmv3m2d4PaneC2EPKNS0_8PaneDescE	96	arm	MATCH	src/m2d/page_pane.cpp	96 bytes, 2 relocs masked
+0x020b5638	ntmv::m2d::Pane::resetChildren	28	arm	MATCH	src/m2d/page_pane.cpp	28 bytes, 0 relocs masked
+0x020b5654	ntmv::m2d::Pane::destroy	76	arm	MATCH	src/m2d/page_pane.cpp	76 bytes, 2 relocs masked
+0x020b56a0	ntmv::m2d::freeKids	24	arm	MATCH	src/m2d/page_pane.cpp	24 bytes, 1 relocs masked; identical body also in itemspanel.cpp, uicontrols.cpp
+0x020b56b8	ntmv::m2d::Pane::allocKids	36	arm	MATCH	src/m2d/page_pane.cpp	36 bytes, 1 relocs masked
+0x020b56dc	_ZN4ntmv3m2d18m2d_allocKidsArrayEPNS0_9AllocatorEj	76	arm	MATCH	src/m2d/page_pane.cpp	76 bytes, 1 reloc masked; recovered full-width count and placement initialization in the owning Pane allocator. Previously borrowed identical itemspanel.cpp bytes instead of verifying this implementation.
+0x020b5728	ntmv::m2d::Pane::addChild	28	arm	MATCH	src/m2d/page_pane.cpp	28 bytes, 0 relocs masked
+0x020b5840	ntmv::m2d::Pane::draw	4	arm	MATCH	src/m2d/page_pane.cpp	4 bytes, 0 relocs masked; identical body also in loader.cpp, resource.cpp, uielement.cpp, window.cpp
+0x020b5844	ntmv::m2d::Pane::getTypeName	12	arm	MATCH	src/m2d/page_pane.cpp	12 bytes, 1 relocs masked; identical body also in window.cpp
+0x020b5850	_ZN4ntmv3m2d7PictureC2EPKNS0_8PaneDescEPKv	76	arm	MATCH	src/m2d/page_pane.cpp	76 bytes, 2 relocs masked; C1/C2 constructors share the start, DSD owns size 0x4c, compiled exact C2 symbol selected.
+0x020b5944	ntmv::m2d::Picture::getTypeName	12	arm	MATCH	src/m2d/page_pane.cpp	12 bytes, 1 relocs masked; identical body also in window.cpp
+0x020b5950	ntmv::m2d::m2d_rgn5950	52	arm	MATCH	src/m2d/page_pane.cpp	52 bytes, 0 relocs masked
+0x020b5984	ntmv::m2d::m2d_rgn5984	20	arm	MATCH	src/m2d/page_pane.cpp	20 bytes, 1 relocs masked
+0x020b5ba4	ntmv::m2d::WindowPiece::release	4	arm	MATCH	src/m2d/window.cpp	4 bytes, 0 relocs masked; identical body also in loader.cpp, resource.cpp, uielement.cpp
+0x020b5c58	ntmv::m2d::Window::allocPieces	44	arm	MATCH	src/m2d/window.cpp	44 bytes, 1 relocs masked
+0x020b5c84	ntmv::m2d::m2d_newPieces	80	arm	MATCH	src/m2d/window.cpp	80 bytes, 1 relocs masked
+0x020b5cd4	ntmv::m2d::Window::destroy	44	arm	MATCH	src/m2d/window.cpp	44 bytes, 2 relocs masked
+0x020b5d00	ntmv::m2d::m2d_deletePieces	72	arm	MATCH	src/m2d/window.cpp	72 bytes, 2 relocs masked
+0x020b64f0	ntmv::m2d::Window::getTypeName	12	arm	MATCH	src/m2d/window.cpp	12 bytes, 1 relocs masked
+0x020b6868	_ZN4ntmv3m2d3nns14CharCanvasNop1EPNS1_10CharCanvasE	4	arm	MATCH	src/m2d/window.cpp	Exact ELF symbol for nns::CharCanvasNop1; source body and ROM address agree.
+0x020b686c	ntmv::m2d::nns::CharCanvasNop2	4	arm	MATCH	src/m2d/window.cpp	4 bytes, 0 relocs masked; identical body also in loader.cpp, resource.cpp, uielement.cpp
+0x020b7074	ntmv::m2d::TextBox::getTypeName	12	arm	MATCH	src/m2d/window.cpp	12 bytes, 1 relocs masked
+0x020b7080	ntmv::m2d::m2d_AlphaStateInit	64	arm	MATCH	src/m2d/resource.cpp	64 bytes, 0 relocs masked
+0x020b70c0	ntmv::m2d::m2d_AlphaStatePick	36	arm	MATCH	src/m2d/resource.cpp	36 bytes, 0 relocs masked
+0x020b70e4	_ZN4ntmv3m2d16ResourceAccessorD1Ev	4	arm	MATCH	src/m2d/resource.cpp	4 bytes, 0 relocs masked; identical body also in loader.cpp, uielement.cpp
+0x020b70e8	_ZN4ntmv3m2d16ResourceAccessorD0Ev	20	arm	MATCH	src/m2d/resource.cpp	20 bytes, 1 relocs masked
+0x020b70fc	_ZN4ntmv3m2d16ResourceAccessorD2Ev	4	arm	MATCH	src/m2d/resource.cpp	4 bytes, 0 relocs masked; identical body also in loader.cpp, uielement.cpp
+0x020b7100	_ZN4ntmv3m2d16ResourceAccessorC2Ev	16	arm	MATCH	src/m2d/resource.cpp	16 bytes, 1 relocs masked
+0x020b7110	ntmv::m2d::m2d_FourCCToString	44	arm	MATCH	src/m2d/resource.cpp	44 bytes, 0 relocs masked
+0x020b713c	ntmv::m2d::m2d_ShortToString	24	arm	MATCH	src/m2d/resource.cpp	24 bytes, 0 relocs masked
+0x020b7154	ntmv::m2d::Path_Join3	88	arm	MATCH	src/m2d/resource.cpp	88 bytes, 4 relocs masked
+0x020b71ac	ntmv::m2d::Path_Join4	108	arm	MATCH	src/m2d/resource.cpp	108 bytes, 5 relocs masked
+0x020b7218	_ZN4ntmv3m2d19ArcResourceAccessorC2Ev	48	arm	MATCH	src/m2d/resource.cpp	48 bytes, 2 relocs masked
+0x020b7248	ntmv::m2d::ArcResourceAccessor::registerArchive	32	arm	MATCH	src/m2d/resource.cpp	32 bytes, 1 relocs masked
+0x020b7268	ntmv::m2d::ArcResourceAccessor::find	36	arm	MATCH	src/m2d/resource.cpp	36 bytes, 1 relocs masked
+0x020b728c	ntmv::m2d::ArcResourceAccessor::findSub	84	arm	MATCH	src/m2d/resource.cpp	84 bytes, 2 relocs masked
+0x020b72e0	ntmv::m2d::ArcResourceAccessor::setSub	12	arm	MATCH	src/m2d/resource.cpp	12 bytes, 0 relocs masked
+0x020b72ec	ntmv::m2d::ArcResourceAccessor::exists	92	arm	MATCH	src/m2d/resource.cpp	92 bytes, 2 relocs masked
+0x020b7348	_ZN4ntmv3m2d19ArcResourceAccessorD1Ev	20	arm	MATCH	src/m2d/resource.cpp	20 bytes, 1 relocs masked
+0x020b735c	_ZN4ntmv3m2d19ArcResourceAccessorD0Ev	28	arm	MATCH	src/m2d/resource.cpp	28 bytes, 2 relocs masked
+0x020b7378	ntmv::m2d::m2d_CheckHeader	64	arm	MATCH	src/m2d/texelpicker.cpp	64 bytes, 0 relocs masked
+0x020b73b8	ntmv::m2d::Surface::fillRect	208	arm	MATCH	src/m2d/texelpicker.cpp	208 bytes, 2 relocs masked
+0x020b7488	ntmv::m2d::m2d_Clip	128	arm	MATCH	src/m2d/texelpicker.cpp	128 bytes, 0 relocs masked
+0x020b7508	ntmv::m2d::Surface::row	32	arm	MATCH	src/m2d/texelpicker.cpp	32 bytes, 0 relocs masked
+0x020b7528	ntmv::m2d::detail::CreateTexelPicker	72	arm	MATCH	src/m2d/texelpicker.cpp	72 bytes, 2 relocs masked
+0x020b7570	ntmv::m2d::detail::TexelPicker::pick	8	arm	MATCH	src/m2d/texelpicker.cpp	8 bytes, 0 relocs masked
+0x020b75d0	ntmv::m2d::detail::DirectTexelPicker::pick	32	arm	MATCH	src/m2d/texelpicker.cpp	32 bytes, 0 relocs masked
+0x020b766c	ntmv::m2d::detail::Palette256TexelPicker::pick	80	arm	MATCH	src/m2d/texelpicker.cpp	80 bytes, 0 relocs masked
+0x020b76bc	ntmv::m2d::m2d_GetFlipEntry	20	arm	MATCH	src/m2d/texelpicker.cpp	20 bytes, 1 relocs masked
+0x020b76d0	ntmv::m2d::m2d_FlipStart	76	arm	MATCH	src/m2d/texelpicker.cpp	76 bytes, 0 relocs masked
+0x020b7b00	m2d_GetFavoriteColor	28	arm	MATCH	src/carve/g_020b7b00.cpp	Native C/C++; complete unmasked resolved bytes exact in PAL/USA/JPN; batch17
+0x020b7b1c	m2d_LoadBLZFile	308	arm	MATCH	src/carve/g_020b7b00.cpp	Native C/C++; complete unmasked resolved bytes exact in PAL/USA/JPN; batch17
+0x020b7c50	_ZN4ntmv3m2d9UIElementC2Ev	48	arm	MATCH	src/m2d/uielement.cpp	48 bytes, 1 relocs masked
+0x020b7c80	_ZN4ntmv3m2d9UIElementC2ENS0_5PointES2_	80	arm	MATCH	src/m2d/uielement.cpp	80 bytes, 1 relocs masked
+0x020b7cd0	ntmv::m2d::UIElement::vf00	4	arm	MATCH	src/m2d/uielement.cpp	4 bytes, 0 relocs masked; identical body also in loader.cpp
+0x020b7cd4	ntmv::m2d::UIElement::vf01	52	arm	MATCH	src/m2d/uielement.cpp	52 bytes, 0 relocs masked
+0x020b7d08	ntmv::m2d::UIElement::isOnScreen	108	arm	MATCH	src/m2d/uielement.cpp	108 bytes, 1 relocs masked
+0x020b7d74	ntmv::m2d::UIElement::updateAbs	64	arm	MATCH	src/m2d/uielement.cpp	64 bytes, 1 relocs masked
+0x020b7e48	ntmv::m2d::UIElement::setPos	20	arm	MATCH	src/m2d/uielement.cpp	20 bytes, 0 relocs masked
+0x020b7e5c	ntmv::m2d::UIElement::setSize	20	arm	MATCH	src/m2d/uielement.cpp	20 bytes, 0 relocs masked
+0x020b7e70	ntmv::m2d::UIElement::setVisible	36	arm	MATCH	src/m2d/uielement.cpp	36 bytes, 0 relocs masked
+0x020b7e94	ntmv::m2d::UIElement::updatePressed	100	arm	MATCH	src/m2d/uielement.cpp	100 bytes, 1 relocs masked
+0x020b7ef8	ntmv::m2d::UIElement::getOrigin	48	arm	MATCH	src/m2d/uielement.cpp	48 bytes, 0 relocs masked
+0x020b7f28	_ZN4ntmv3m2d8UIStaticC2Ev	40	arm	MATCH	src/m2d/uicontrols.cpp	40 bytes, 2 relocs masked
+0x020b7f50	_ZN4ntmv3m2d8UIStaticC1Ev	40	arm	MATCH	src/m2d/uicontrols.cpp	40 bytes, 2 relocs masked
+0x020b7f78	ntmv::m2d::UIStatic::init	40	arm	MATCH	src/m2d/uicontrols.cpp	40 bytes, 0 relocs masked
+0x020b7fa0	ntmv::m2d::UIStatic::vf01	76	arm	MATCH	src/m2d/uicontrols.cpp	76 bytes, 2 relocs masked
+0x020b7fec	ntmv::m2d::UIStatic::setFrame	24	arm	MATCH	src/m2d/uicontrols.cpp	24 bytes, 1 relocs masked
+0x020b8004	ntmv::m2d::UIStatic::resetScale	28	arm	MATCH	src/m2d/uicontrols.cpp	28 bytes, 1 relocs masked
+0x020b8020	_ZN4ntmv3m2d7UIPanelC2Ev	44	arm	MATCH	src/m2d/uicontrols.cpp	44 bytes, 2 relocs masked
+0x020b804c	_ZN4ntmv3m2d7UIPanelC1Ev	44	arm	MATCH	src/m2d/uicontrols.cpp	44 bytes, 2 relocs masked
+0x020b8078	ntmv::m2d::UIPanel::init	116	arm	MATCH	src/m2d/uicontrols.cpp	116 bytes, 1 relocs masked
+0x020b80ec	func_020b80ec	76	arm	MATCH	src/m2d/uicontrols.cpp	76 bytes, 1 relocs masked
+0x020b8138	ntmv::m2d::UIPanel::vf00	88	arm	MATCH	src/m2d/uicontrols.cpp	88 bytes, 3 relocs masked
+0x020b8190	_ZN4ntmv3m2d13m2d_freeArrayIPNS0_9UIElementEEEvPNS0_9AllocatorEPT_	24	arm	MATCH	src/m2d/uicontrols.cpp	24 bytes, 1 relocs masked; identical body also in itemspanel.cpp
+0x020b81a8	_ZN4ntmv3m2d15m2d_freeElementINS0_9UIElementEEEvPNS0_9AllocatorEPT_	52	arm	MATCH	src/m2d/uicontrols.cpp	52 bytes, 1 relocs masked; identical body also in loader.cpp
+0x020b81dc	ntmv::m2d::UIPanel::vf01	144	arm	MATCH	src/m2d/uicontrols.cpp	144 bytes, 0 relocs masked
+0x020b826c	_ZN4ntmv3m2d9ObjButtonC2Ev	48	arm	MATCH	src/m2d/uicontrols.cpp	48 bytes, 2 relocs masked
+0x020b829c	_ZN4ntmv3m2d9ObjButtonC1Ev	48	arm	MATCH	src/m2d/uicontrols.cpp	48 bytes, 2 relocs masked
+0x020b82cc	ntmv::m2d::ObjButton::init	40	arm	MATCH	src/m2d/uicontrols.cpp	40 bytes, 0 relocs masked
+0x020b82f4	ntmv::m2d::ObjButton::vf01	144	arm	MATCH	src/m2d/uicontrols.cpp	144 bytes, 3 relocs masked
+0x020b8384	ntmv::m2d::ObjButton::tick	20	arm	MATCH	src/m2d/uicontrols.cpp	20 bytes, 0 relocs masked
+0x020b8398	_ZN4ntmv3m2d11m2d_hitTestEPPNS0_9UIElementEiPNS0_5PointE	112	arm	MATCH	src/m2d/uicontrols.cpp	112 bytes, 1 reloc masked; named internal-linkage hit-test body used by ScrollButton.
+0x020b8408	_ZN4ntmv3m2d12ScrollButtonC2Ev	56	arm	MATCH	src/m2d/uicontrols.cpp	56 bytes, 2 relocs masked
+0x020b8440	ntmv::m2d::ScrollButton::init	232	arm	MATCH	src/m2d/uicontrols.cpp	232 bytes, 5 relocs masked
+0x020b8528	_ZN4ntmv3m2d12UIStatic_NewEPNS0_9AllocatorE	44	arm	MATCH	src/m2d/uicontrols.cpp	44 bytes, 2 relocs masked; identical body also in manualtoc.cpp
+0x020b8554	ntmv::m2d::ScrollButton::handleInput	356	arm	MATCH	src/m2d/uicontrols.cpp	356 bytes, 2 relocs masked
+0x020b86b8	ntmv::m2d::ScrollButton::setArrowsPressed	60	arm	MATCH	src/m2d/uicontrols.cpp	60 bytes, 0 relocs masked
+0x020b86f4	ntmv::m2d::ScrollButton::setOffset	108	arm	MATCH	src/m2d/uicontrols.cpp	108 bytes, 0 relocs masked
+0x020b8760	ntmv::m2d::ScrollButton::tickButtons	36	arm	MATCH	src/m2d/uicontrols.cpp	36 bytes, 2 relocs masked
+0x020b8784	_ZN4ntmv3m2d15ScrollIndicatorC2Ev	48	arm	MATCH	src/m2d/uicontrols.cpp	48 bytes, 2 relocs masked
+0x020b87b4	ntmv::m2d::ScrollIndicator::init	252	arm	MATCH	src/m2d/uicontrols.cpp	252 bytes, 5 relocs masked
+0x020b88b0	_ZN4ntmv3m2d13ObjButton_NewEPNS0_9AllocatorE	44	arm	MATCH	src/m2d/uicontrols.cpp	44 bytes, 2 relocs masked; identical body also in manualtoc.cpp
+0x020b88dc	ntmv::m2d::ScrollIndicator::layout	128	arm	MATCH	src/m2d/uicontrols.cpp	128 bytes, 0 relocs masked
+0x020b895c	ntmv::m2d::ScrollIndicator::setOffset	8	arm	MATCH	src/m2d/uicontrols.cpp	8 bytes, 0 relocs masked
+0x020b8964	ntmv::m2d::ScrollIndicator::refresh	128	arm	MATCH	src/m2d/uicontrols.cpp	128 bytes, 2 relocs masked
+0x020b89e4	ntmv::m2d::m2d_TocItem_ctor	32	arm	MATCH	src/m2d/uicontrols.cpp	32 bytes, 0 relocs masked
+0x020b8a04	ntmv::m2d::m2d_TocItem_free	40	arm	MATCH	src/m2d/uicontrols.cpp	40 bytes, 2 relocs masked
+0x020b8a2c	_ZN4ntmv3m2d13m2d_freeArrayIPKtEEvPNS0_9AllocatorEPT_	24	arm	MATCH	src/m2d/uicontrols.cpp	24 bytes, 1 relocs masked; identical body also in itemspanel.cpp
+0x020b8a44	_ZN4ntmv3m2d13m2d_freeArrayIPKcEEvPNS0_9AllocatorEPT_	24	arm	MATCH	src/m2d/uicontrols.cpp	24 bytes, 1 relocs masked; identical body also in itemspanel.cpp
+0x020b8b68	_ZN4ntmv3m2d12m2d_newArrayIPKcEEPT_PNS0_9AllocatorEj	76	arm	MATCH	src/m2d/uicontrols.cpp	76 bytes, 1 relocs masked
+0x020b8bb4	_ZN4ntmv3m2d12m2d_newArrayIPKtEEPT_PNS0_9AllocatorEj	76	arm	MATCH	src/m2d/uicontrols.cpp	76 bytes, 1 relocs masked
+0x020b8c00	ntmv::m2d::m2d_TocData_ctor	16	arm	MATCH	src/m2d/uicontrols.cpp	16 bytes, 0 relocs masked
+0x020b8c10	ntmv::m2d::m2d_TocData_free	28	arm	MATCH	src/m2d/uicontrols.cpp	28 bytes, 1 relocs masked
+0x020b8c2c	ntmv::m2d::m2d_TocItems_free	76	arm	MATCH	src/m2d/uicontrols.cpp	76 bytes, 2 relocs masked
+0x020b8c78	ntmv::m2d::m2d_TocData_load	68	arm	MATCH	src/m2d/uicontrols.cpp	68 bytes, 1 relocs masked
+0x020b8e28	ntmv::m2d::m2d_TocItems_New	96	arm	MATCH	src/m2d/uicontrols.cpp	96 bytes, 2 relocs masked
+0x020b8ef8	ntmv::m2d::m2d_TocItemDefaultChild	20	arm	MATCH	src/m2d/uicontrols.cpp	20 bytes, 0 relocs masked
+0x020b8f0c	_ZN4ntmv3m2d6detail10ItemsPanelC2Ev	92	arm	MATCH	src/m2d/itemspanel.cpp	92 bytes, C-linkage function under the dsd symbol: calls UIPanel C2, stores the vtable slot pointer data_02126ec0 explicitly (the vtable belongs to another unit), then the field defaults; my_diff words_differ=0
+0x020b8f68	ntmv::m2d::detail::ItemsPanel::init	752	arm	MATCH	src/m2d/itemspanel.cpp	752 bytes, 16 relocs masked
+0x020b9258	ntmv::m2d::ManualButton_New	44	arm	MATCH	src/m2d/itemspanel.cpp	ROM asm transcription: the ROM placement-new calls ManualButton C2 (_ZN4ntmv3m2d12ManualButtonC2Ev), which a C++ new-expression never names (it calls C1); my_diff words_differ=0
+0x020b9284	_ZN4ntmv3m2d12m2d_newArrayIsEEPT_PNS0_9AllocatorEj	76	arm	MATCH	src/m2d/itemspanel.cpp	76 bytes, 1 relocs masked
+0x020b931c	ntmv::m2d::detail::ItemsPanel::vf00	52	arm	MATCH	src/m2d/itemspanel.cpp	52 bytes, 3 relocs masked
+0x020b9350	_ZN4ntmv3m2d13m2d_freeArrayIsEEvPNS0_9AllocatorEPT_	24	arm	MATCH	src/m2d/itemspanel.cpp	24 bytes, C under the dsd symbol (the two m2d_freeArray instances have identical bodies; dsd names this one <short>)
+0x020b9368	_ZN4ntmv3m2d13m2d_freeArrayIPNS0_12ManualButtonEEEvPNS0_9AllocatorEPT_	24	arm	MATCH	src/m2d/itemspanel.cpp	24 bytes, C under the dsd symbol (the two m2d_freeArray instances have identical bodies; dsd names this one <ManualButton*>, vf00 frees slotItem through it)
+0x020b9380	ntmv::m2d::detail::ItemsPanel::setItemCount	164	arm	MATCH	src/m2d/itemspanel.cpp	164 bytes, 3 relocs masked
+0x020b9424	ntmv::m2d::detail::ItemsPanel::setSelected	84	arm	MATCH	src/m2d/itemspanel.cpp	84 bytes, 2 relocs masked
+0x020b9478	ntmv::m2d::detail::ItemsPanel::scrollToSelected	52	arm	MATCH	src/m2d/itemspanel.cpp	52 bytes, 2 relocs masked
+0x020b9688	ntmv::m2d::detail::ItemsPanel::updatePagerVisibility	152	arm	MATCH	src/m2d/itemspanel.cpp	152 bytes, 0 relocs masked
+0x020b9720	ntmv::m2d::detail::ItemsPanel::setPage	32	arm	MATCH	src/m2d/itemspanel.cpp	32 bytes, 1 relocs masked
+0x020b9740	ntmv::m2d::detail::ItemsPanel::scrollToPage	52	arm	MATCH	src/m2d/itemspanel.cpp	52 bytes, 1 relocs masked
+0x020b9774	ntmv::m2d::detail::ItemsPanel::setSelectedHighlight	96	arm	MATCH	src/m2d/itemspanel.cpp	96 bytes, 1 relocs masked
+0x020b97d4	ntmv::m2d::detail::ItemsPanel::updateScrollButtons	112	arm	MATCH	src/m2d/itemspanel.cpp	112 bytes, 0 relocs masked
+0x020b9844	ntmv::m2d::detail::ItemsPanel::fillNumbered	180	arm	MATCH	src/m2d/itemspanel.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b9d30	ntmv::m2d::detail::ItemsPanel::setExtraChild	40	arm	MATCH	src/m2d/itemspanel.cpp	40 bytes, 0 relocs masked
+0x020b9fac	ntmv::m2d::m2d_TocItemGetter	88	arm	MATCH	src/m2d/itemspanel.cpp	88 bytes, 1 relocs masked
+0x020ba0d0	func_020ba0d0	1612	arm	MATCH	src/m2d/manualtoc.cpp	asm transcription of ROM; my_diff words_differ=0
+0x020ba71c	ntmv::m2d::m2d_newScrollButton	44	arm	MATCH	src/m2d/manualtoc.cpp	44 bytes, 2 relocs masked; identical body also in loader.cpp
+0x020ba748	ntmv::m2d::m2d_newPanel	44	arm	MATCH	src/m2d/manualtoc.cpp	44 bytes, 2 relocs masked
+0x020ba774	ntmv::m2d::m2d_newElement	108	arm	MATCH	src/m2d/manualtoc.cpp	108 bytes, 2 relocs masked
+0x020ba7e0	ntmv::m2d::m2d_newItemsPanel	44	arm	MATCH	src/m2d/manualtoc.cpp	44 bytes, 2 relocs masked
+0x020ba80c	ntmv::m2d::ManualTocPanel::vf00	64	arm	MATCH	src/m2d/manualtoc.cpp	64 bytes, 1 relocs masked
+0x020ba948	ntmv::m2d::ManualTocPanel::setToc	92	arm	MATCH	src/m2d/manualtoc.cpp	92 bytes, 6 relocs masked
+0x020bac20	ntmv::m2d::ManualTocPanel::selectedRowA	12	arm	MATCH	src/m2d/manualtoc.cpp	12 bytes, 0 relocs masked
+0x020bac2c	ntmv::m2d::ManualTocPanel::confirmA	44	arm	MATCH	src/m2d/manualtoc.cpp	44 bytes, 3 relocs masked
+0x020bac58	ntmv::m2d::ManualTocPanel::selectedRowB	12	arm	MATCH	src/m2d/manualtoc.cpp	12 bytes, 0 relocs masked
+0x020bac64	ntmv::m2d::ManualTocPanel::confirmB	52	arm	MATCH	src/m2d/manualtoc.cpp	52 bytes, 3 relocs masked
+0x020bac98	ntmv::m2d::ManualTocPanel::setArrowsEnabled	32	arm	MATCH	src/m2d/manualtoc.cpp	32 bytes, 1 relocs masked
+0x020bafb4	ntmv::m2d::ManualTocPanel::refreshRowsA	204	arm	MATCH	src/m2d/manualtoc.cpp	204 bytes, 2 relocs masked
+0x020bb080	ntmv::m2d::ManualTocPanel::refreshRowsB	200	arm	MATCH	src/m2d/manualtoc.cpp	200 bytes, 2 relocs masked
+0x020bb148	rebuildChildList	116	arm	MATCH	src/m2d/manualtoc.cpp	asm transcription of ROM; my_diff words_differ=0
+0x020bb1bc	_ZN4ntmv3m2d14ManualTocPanel16setPagerDisabledEii	76	arm	MATCH	src/m2d/manualtoc.cpp	76 bytes, 0 relocs masked
+0x020bb208	updatePager	136	arm	MATCH	src/m2d/manualtoc.cpp	asm transcription of ROM; my_diff words_differ=0
+0x020bb290	_ZN4ntmv3m2d14ManualTocPanel11handleTouchEPNS0_5PointEPKNS0_10TouchInputE	448	arm	MATCH	src/m2d/manualtoc.cpp	448 bytes, 9 relocs masked
+0x020bb450	_ZN4ntmv3m2d14ManualTocPanel8stepPrevEv	284	arm	MATCH	src/m2d/manualtoc.cpp	284 bytes, 8 relocs masked
+0x020bb56c	stepNext	244	arm	MATCH	src/m2d/manualtoc.cpp	asm transcription of ROM; my_diff words_differ=0
+0x020bb660	_ZN4ntmv3m2d14ManualTocPanel13toggleFlag172Ev	56	arm	MATCH	src/m2d/manualtoc.cpp	56 bytes, 2 relocs masked
+0x020bb698	_ZN4ntmv3m2d14ManualTocPanel12handleToggleEPh	48	arm	MATCH	src/m2d/manualtoc.cpp	48 bytes, 2 relocs masked
+0x020bb6c8	_ZN4ntmv3m2d14ManualTocPanel12toggleArrowsEv	68	arm	MATCH	src/m2d/manualtoc.cpp	68 bytes, 2 relocs masked
+0x020bb70c	_ZN4ntmv3m2d14ManualTocPanel13playPageSoundEv	36	arm	MATCH	src/m2d/manualtoc.cpp	36 bytes, 1 reloc masked
+0x020bb730	_ZN4ntmv3m2d14ManualTocPanel11isScrollingEv	88	arm	MATCH	src/m2d/manualtoc.cpp	88 bytes, 0 relocs masked
+0x020bb788	_ZN4ntmv3m2d14ManualTocPanel7setModeEi	212	arm	MATCH	src/m2d/manualtoc.cpp	212 bytes, 2 relocs masked
+0x020bb85c	_ZN4ntmv3m2d14ManualTocPanel18updateScrollTargetEv	60	arm	MATCH	src/m2d/manualtoc.cpp	60 bytes, 0 relocs masked
+0x020bb898	showBanner	232	arm	MATCH	src/m2d/manualtoc.cpp	asm transcription of ROM; my_diff words_differ=0
+0x020bb980	_ZN4ntmv3m2d14ManualTocPanel10setFlag172Eh	128	arm	MATCH	src/m2d/manualtoc.cpp	128 bytes, 4 relocs masked
+0x020bba00	_ZN4ntmv3m2d12ManualButtonC2Ev	56	arm	MATCH	src/m2d/manualbutton.cpp	56 bytes, 2 relocs masked
+0x020bba88	ntmv::m2d::ManualButton::vf01	232	arm	MATCH	src/m2d/manualbutton.cpp	232 bytes, 5 relocs masked
+0x020bbb70	_ZN4ntmv3m2d12ManualButton7setKindEh	8	arm	MATCH	src/m2d/manualbutton.cpp	8 bytes, 0 relocs masked
+0x020bbb78	_ZN4ntmv3m2d15PageHeaderPanelC2Ev	40	arm	MATCH	src/m2d/manualbutton.cpp	40 bytes, 2 relocs masked
+0x020bbba0	ntmv::m2d::PageHeaderPanel::init	92	arm	MATCH	src/m2d/manualbutton.cpp	92 bytes, 2 relocs masked
+0x020bbbfc	ntmv::m2d::m2d_HeaderSetTitle	476	arm	MATCH	src/m2d/manualbutton.cpp	476 bytes, 5 relocs masked
+0x020bbe50	ntmv::m2d::LoadNCER	52	arm	MATCH	src/m2d/manualbutton.cpp	52 bytes, 2 relocs masked; identical body also in loader.cpp
+0x020bbe84	ntmv::m2d::LoadNANR	52	arm	MATCH	src/m2d/manualbutton.cpp	52 bytes, 2 relocs masked; identical body also in loader.cpp
+0x020bbeb8	ntmv::m2d::LoadNCGR	52	arm	MATCH	src/m2d/manualbutton.cpp	52 bytes, 2 relocs masked; identical body also in loader.cpp
+0x020bbeec	ntmv::m2d::LoadNCLR	52	arm	MATCH	src/m2d/manualbutton.cpp	52 bytes, 2 relocs masked; identical body also in loader.cpp
+0x020bbf20	ntmv::m2d::m2d_LoadNSCR	52	arm	MATCH	src/m2d/loader.cpp	52 bytes, 2 relocs masked; also LoadNSCR (in manualbutton.cpp); identical body also in manualbutton.cpp
+0x020bbfd0	ntmv::m2d::m2d_LoadSkinBg	276	arm	MATCH	src/m2d/loader.cpp	276 bytes, 18 relocs masked
+0x020bc0e4	ntmv::m2d::m2d_LoadSkinObj	140	arm	MATCH	src/m2d/loader.cpp	140 bytes, 9 relocs masked
+0x020bc170	ntmv::m2d::m2d_LoadSkinUpperObj	140	arm	MATCH	src/m2d/loader.cpp	140 bytes, 9 relocs masked
+0x020bc1fc	ntmv::m2d::m2d_DeleteHook	4	arm	MATCH	src/m2d/loader.cpp	4 bytes, 0 relocs masked
+0x020bc200	ntmv::m2d::ObjManager_AllocId	96	arm	MATCH	src/m2d/loader.cpp	96 bytes, 2 relocs masked
+0x020bc260	ntmv::m2d::ObjManager_Get	32	arm	MATCH	src/m2d/loader.cpp	32 bytes, 0 relocs masked
+0x020bc280	ntmv::m2d::ObjManager_SetScale	40	arm	MATCH	src/m2d/loader.cpp	40 bytes, 2 relocs masked
+0x020bc2a8	ntmv::m2d::ObjManager_SetFrame	40	arm	MATCH	src/m2d/loader.cpp	40 bytes, 2 relocs masked
+0x020bc36c	ntmv::m2d::m2d_SkinUpdate	36	arm	MATCH	src/m2d/loader.cpp	36 bytes, 2 relocs masked
+0x020bc390	ntmv::m2d::m2d_GetBlendSize	12	arm	MATCH	src/m2d/loader.cpp	12 bytes, 0 relocs masked
+0x020bc39c	ntmv::m2d::m2d_WaitVBlank	12	arm	MATCH	src/m2d/loader.cpp	12 bytes, 1 relocs masked; identical body also in manual.cpp
+0x020bc3a8	ntmv::m2d::m2d_SetMasterBrightness	44	arm	MATCH	src/m2d/loader.cpp	44 bytes, 2 relocs masked
+0x020bc3d4	ntmv::m2d::m2d_SetBlendWindow	40	arm	MATCH	src/m2d/loader.cpp	40 bytes, 1 relocs masked
+0x020bc3fc	ntmv::m2d::m2d_SetBackdrop	64	arm	MATCH	src/m2d/loader.cpp	64 bytes, 2 relocs masked
+0x020bc51c	ntmv::m2d::m2d_ImageFromPath	12	arm	MATCH	src/m2d/loader.cpp	12 bytes, 1 relocs masked; identical body also in manual.cpp
+0x020bc574	ntmv::m2d::m2d_TocBgOffset	20	arm	MATCH	src/m2d/loader.cpp	20 bytes, 0 relocs masked
+0x020bc78c	ntmv::m2d::m2d_DeleteHookObj	44	arm	MATCH	src/m2d/loader.cpp	44 bytes, 2 relocs masked
+0x020bc7b8	ntmv::m2d::m2d_DeletePage	52	arm	MATCH	src/m2d/loader.cpp	52 bytes, 1 relocs masked
+0x020bc7ec	ntmv::m2d::m2d_DeleteTocData	44	arm	MATCH	src/m2d/loader.cpp	44 bytes, 2 relocs masked
+0x020bc818	ntmv::m2d::m2d_DeleteTocPanel	52	arm	MATCH	src/m2d/loader.cpp	52 bytes, 1 relocs masked
+0x020bc84c	ntmv::m2d::m2d_AppStart	112	arm	MATCH	src/m2d/loader.cpp	112 bytes, 4 relocs masked
+0x020bcd34	ntmv::m2d::m2d_NewTocPanel	44	arm	MATCH	src/m2d/loader.cpp	44 bytes, 2 relocs masked
+0x020bcd60	ntmv::m2d::m2d_NewPage	44	arm	MATCH	src/m2d/loader.cpp	44 bytes, 2 relocs masked
+0x020bcd8c	ntmv::m2d::m2d_NewScrollIndicator	44	arm	MATCH	src/m2d/loader.cpp	44 bytes, 2 relocs masked
+0x020bcdb8	ntmv::m2d::m2d_NewPageHeader	44	arm	MATCH	src/m2d/loader.cpp	44 bytes, 2 relocs masked
+0x020bcde4	ntmv::m2d::m2d_NewObjManager	48	arm	MATCH	src/m2d/loader.cpp	48 bytes, 2 relocs masked
+0x020bd00c	_ZN4ntmv3m2d12ManualViewer12updateScrollEv	284	arm	MATCH	src/m2d/manual.cpp	284 bytes, 11 relocs masked
+0x020bd2c0	ntmv::m2d::m2d_LoadBGRowsThunk	12	arm	MATCH	src/m2d/manual.cpp	12 bytes, 1 relocs masked
+0x020bd2cc	ntmv::m2d::m2d_LoadBGRowsSubThunk	12	arm	MATCH	src/m2d/manual.cpp	12 bytes, 1 relocs masked
+0x020bda3c	_ZN4ntmv3m2d12ManualViewer12openSelectedEi	52	arm	MATCH	src/m2d/manual.cpp	52 bytes, 3 relocs masked
+0x020bda70	_ZN4ntmv3m2d12ManualViewer11requestExitEv	32	arm	MATCH	src/m2d/manual.cpp	32 bytes, 1 relocs masked
+0x020bda90	_ZN4ntmv3m2d12ManualViewer11setPalettesEPKPKv	44	arm	MATCH	src/m2d/manual.cpp	44 bytes, 0 relocs masked

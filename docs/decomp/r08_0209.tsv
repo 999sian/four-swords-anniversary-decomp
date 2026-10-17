@@ -1,0 +1,8 @@
+0x020922ec	Cls_0211b09c_vf00	4	arm	MATCH	src/carve/c6_02090ecc.cpp	empty void function is `bx lr` at -O4,p (docs/CODegen.md 9). ROM word at 0x020922ec is 0xe12fff1e, read directly from extract/arm9/arm9.bin. Strict subtraction: 0 unmasked differing words against 0 relocation/interworking positions - plain byte equality, the strongest kind of claim, no masking argument needed. Pool: 0 R_ARM_ABS32 slots, so leg 3 is VACUOUS here. [instrument: tools/verify_matches.py (gate); strict per-word diff via codegen_matrix.elf_func on the pinned dsi/1.2p1 object; ROM word via a direct struct.unpack of the .bin]
+0x02092330	Cls_0211b0ac_vf00	4	arm	MATCH	src/carve/c6_02090ecc.cpp	as 0x020922ec. ROM word 0xe12fff1e. Strict 0/0, byte equality. Pool 0 slots, VACUOUS.
+0x02092940	func_02092940	4	arm	MATCH	src/carve/c6_02090ecc.cpp	as 0x020922ec. ROM word 0xe12fff1e. Strict 0/0, byte equality. Pool 0 slots, VACUOUS.
+0x020932f4	func_020932f4	4	arm	MATCH	src/carve/c6_02090ecc.cpp	as 0x020922ec. ROM word 0xe12fff1e. Strict 0/0, byte equality. Pool 0 slots, VACUOUS.
+0x020932f8	func_020932f8	4	arm	MATCH	src/carve/c6_02090ecc.cpp	as 0x020922ec. ROM word 0xe12fff1e. Strict 0/0, byte equality. Pool 0 slots, VACUOUS.
+0x0209a65c	r08_0209a65c	4	arm	MATCH	src/carve/c6d_02099f5c.cpp	as 0x020922ec. ROM word 0xe12fff1e. Strict 0/0, byte equality. Pool 0 slots, VACUOUS.
+0x0209dfe0	r08_0209dfe0	4	arm	MATCH	src/carve/g_0209dbc8.cpp	ROM bx lr stub; byte-identical.
+0x0209e000	r08_0209e000	4	arm	MATCH	src/carve/g_0209dbc8.cpp	ROM bx lr stub; byte-identical.

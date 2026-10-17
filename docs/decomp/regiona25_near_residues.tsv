@@ -1,0 +1,45 @@
+# regiona25 NEAR residues — MEASURED differing-word sets, replacing first-offset summaries.
+# Method: elf_func(obj,sym) vs rom_func(addr,size), masked with the candidate's relocs and
+# interworking sites; unmasked differences at NON-relocation offsets, object vs ROM.
+# CONTROL: every MATCH row in a unit must measure 0 unmasked differences, or the
+# function-to-address pairing for that unit is untrustworthy. regiona25a FAILS that control
+# (its 12 markers do not pair positionally with its 12 symbols), so its 2 NEAR rows are
+# EXCLUDED below rather than reported. The other 9 units pass, giving 34 measured rows.
+# Cross-check: three rows reproduce peers' independent hand measurements exactly —
+#   0x02060450 -> 9 words (A25GroupC), 0x0206677c -> 2 words (A25GroupH),
+#   0x020623c8 -> 47 words (A25Gap623c8).
+addr	name	size	unmasked_diff	offsets
+0x02060050	Scroll_ApplyCell	180	17	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x02060450	Actor_Descent	364	9	c8 d8 dc ec f4 f8 104 108 10c
+0x02060ab8	Actor_InitStepMove	248	58	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x020610b8	Actor_SpawnFlame	92	19	4 8 c 10 14 18 20 24 28 2c 30 34
+0x02061194	Actor_RunScript	204	36	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x02061298	Actor_EnterStamp	152	29	0 8 c 10 14 18 1c 20 24 28 2c 30
+0x02061330	Actor_StampStep	132	19	4 8 c 10 14 1c 24 28 2c 30 34 38
+0x020614b0	Actor_StampPattern	820	50	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x02061818	Actor_EnterThrow	880	229	0 8 c 10 14 18 1c 20 24 28 2c 30
+0x02061c04	Actor_EnterTick	96	14	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x02061d0c	Actor_SearchTarget	184	19	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x02061e44	Actor_DrawTiles	1412	61	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x020623c8	Actor_DrawShadow	2032	47	4 c 10 14 1c 20 24 28 2c 30 34 38
+0x02062bd4	Actor_BeginThrow	272	85	0 8 c 10 14 18 1c 20 24 28 2c 30
+0x02062ce4	Actor_CheckSlot	172	24	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x02064f24	Actor_BlastAim	156	26	4 8 10 20 24 30 34 38 3c 40 44 48
+0x02064fc0	Actor_BlastInit	224	43	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x020650f4	Actor_BlastCollide	972	51	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x02065588	Actor_BlastGrid	172	71	4 8 c 10 14 18 1c 20 24 28 2c 30
+0x020656d4	Actor_GrabLand	144	32	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x02065764	Actor_GrabSettle	208	14	8 c 10 14 18 1c 20 24 28 2c 30 34
+0x020658dc	Actor_Cleanup	144	19	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x02065988	Actor_EnterLure	160	45	0 8 c 10 18 1c 20 24 28 2c 30 34
+0x02065a94	Actor_EnterCarry	428	27	4 8 c 10 14 18 1c 20 24 28 2c 30
+0x02065c40	Actor_CarryStep	468	66	0 8 c 10 14 18 1c 20 24 28 2c 30
+0x02065eb0	Actor_EnterFollow	172	30	0 8 c 10 14 18 1c 20 24 28 2c 30
+0x02065f94	Actor_FollowTick	140	33	0 8 c 10 14 18 1c 20 24 28 2c 30
+0x02066020	Actor_RunScript	368	78	0 4 8 c 10 1c 20 24 28 2c 3c 40
+0x020661ac	Actor_EnterDash	268	70	0 8 c 10 14 18 1c 20 24 28 2c 30
+0x02066330	Actor_GrabComplete	124	32	4 8 c 10 14 18 1c 20 24 28 2c 30
+0x02066424	Actor_HoldTick	100	28	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x020664e4	func_020664e4	72	15	8 c 10 14 18 1c 20 28 2c 30 34 38
+0x020665dc	Actor_EnterStamp	84	24	0 4 8 c 10 14 18 1c 20 24 28 2c
+0x0206677c	Actor_SpawnGlyph	156	2	4c 50

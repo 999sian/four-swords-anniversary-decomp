@@ -1,0 +1,766 @@
+address	name	size	mode	status	source_file	notes
+0x20a3910	CARD_CheckEnabled	0x18	arm	MATCH	CARD_CheckEnabled.yaml	sig-bytes:0x18 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	CARD_Enable			TODO	CARD_Enable.yaml	candidate-signature-hits:4
+	CARD_IsEnabled			TODO	CARD_IsEnabled.yaml	candidate-signature-hits:6
+	CARD_IsPulledOut			TODO	CARD_IsPulledOut.yaml	candidate-signature-hits:2
+0x20a8158	CARD_LockBackup	0x10	arm	MATCH	CARD_LockBackup.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20a47a8	CARD_TerminateForPulledOut	0x40	arm	MATCH	CARD_TerminateForPulledOut.yaml	sig-bytes:0x40 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20a39cc	CARD_UnlockRom	0x1c	arm	MATCH	CARD_UnlockRom.yaml	sig-bytes:0x1c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	CARD_WaitRomAsync			TODO	CARD_WaitRomAsync.yaml	candidate-signature-hits:50
+0x20a47e8	CARDi_CheckPulledOut	0x50	arm	MATCH	CARDi_CheckPulledOut.yaml	sig-bytes:0x50 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20a3ae0	CARDi_GetAccessLevel	0x74	arm	MATCH	CARDi_GetAccessLevel.yaml	sig-bytes:0x74 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	CARDi_GetCardRomHeaderAddr			TODO	CARDi_GetCardRomHeaderAddr.yaml	candidate-signature-hits:12
+0x20a3ddc	CARDi_GetDmaFuncTable	0x38	arm	MATCH	CARDi_GetDmaFuncTable.yaml	sig-bytes:0x38 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	CARDi_GetRomHeaderAddr			TODO	CARDi_GetRomHeaderAddr.yaml	candidate-signature-hits:12
+0x20a46bc	CARDi_GetRomSignature	0x18	arm	MATCH	CARDi_GetRomSignature.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	CARDi_GetTwlRomHeaderAddr			TODO	CARDi_GetTwlRomHeaderAddr.yaml	candidate-signature-hits:12
+0x20a3b9c	CARDi_InitCommandArg	0x4c	arm	MATCH	CARDi_InitCommandArg.yaml	sig-bytes:0x4c relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20a3b74	CARDi_InitResourceLock	0x28	arm	MATCH	CARDi_InitResourceLock.yaml	sig-bytes:0x28 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20a4634	CARDi_InitRomAccess	0x7c	arm	MATCH	CARDi_InitRomAccess.yaml	sig-bytes:0x7c relocs:9 hits:1 dsd:agrees reloc-targets:ok
+0x20a3e30	CARDi_InvalidateDCache	0x5c	arm	MATCH	CARDi_InvalidateDCache.yaml	sig-bytes:0x5c relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20a3e14	CARDi_InvalidateICache	0x1c	arm	MATCH	CARDi_InvalidateICache.yaml	sig-bytes:0x1c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20a43ac	CARDi_IsAsyncReadOk	0xb4	arm	MATCH	CARDi_IsAsyncReadOk.yaml	sig-bytes:0xb4 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20a3f40	CARDi_IsRomNormalMode	0x40	arm	MATCH	CARDi_IsRomNormalMode.yaml	sig-bytes:0x40 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20a3be8	CARDi_NotifyEventHooks	0x70	arm	MATCH	CARDi_NotifyEventHooks.yaml	sig-bytes:0x70 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20a3d90	CARDi_ReadEnd	0x4c	arm	MATCH	CARDi_ReadEnd.yaml	sig-bytes:0x4c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20a437c	CARDi_ReadRomAsyncEnd	0x30	arm	MATCH	CARDi_ReadRomAsyncEnd.yaml	sig-bytes:0x30 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20a4030	CARDi_ReadRomStatusCore	0x68	arm	MATCH	CARDi_ReadRomStatusCore.yaml	sig-bytes:0x68 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20a4460	CARDi_ReadRomSyncCore	0x4c	arm	MATCH	CARDi_ReadRomSyncCore.yaml	sig-bytes:0x4c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20a40f8	CARDi_SendRomOpB5	0x4c	arm	MATCH	CARDi_SendRomOpB5.yaml	sig-bytes:0x4c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20a3f80	CARDi_SetRomOpReadPage	0x48	arm	MATCH	CARDi_SetRomOpReadPage.yaml	sig-bytes:0x48 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20a3c58	CARDi_SetTask	0x74	arm	MATCH	CARDi_SetTask.yaml	sig-bytes:0x74 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20a3b54	CARDi_WaitAsync	0x20	arm	MATCH	CARDi_WaitAsync.yaml	sig-bytes:0x20 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20a4098	CARDi_WaitRomStatus	0x60	arm	MATCH	CARDi_WaitRomStatus.yaml	sig-bytes:0x60 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x2018480	DC_InvalidateRange	0x1c	arm	MATCH	DC_InvalidateRange.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201849c	DC_StoreRange	0x1c	arm	MATCH	DC_StoreRange.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20184dc	DC_WaitWriteBufferEmpty	0xc	arm	MATCH	DC_WaitWriteBufferEmpty.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018974	DLAddFront	0x1c	arm	MATCH	DLAddFront.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200ea3c	FATFS_Cmd06_PathGetInfo	0x78	arm	MATCH	FATFS_Cmd06_PathGetInfo.yaml	sig-bytes:0x78 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x200eab4	FATFS_Cmd07_PathSetInfo	0x74	arm	MATCH	FATFS_Cmd07_PathSetInfo.yaml	sig-bytes:0x74 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x200eb28	FATFS_Cmd08_OpenFile	0x74	arm	MATCH	FATFS_Cmd08_OpenFile.yaml	sig-bytes:0x74 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x200eb9c	FATFS_Cmd09_Path	0x58	arm	MATCH	FATFS_Cmd09_Path.yaml	sig-bytes:0x58 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x200ebf4	FATFS_Cmd0A_TwoPaths	0x6c	arm	MATCH	FATFS_Cmd0A_TwoPaths.yaml	sig-bytes:0x6c relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x200ec60	FATFS_Cmd0B_PathAndMode	0x6c	arm	MATCH	FATFS_Cmd0B_PathAndMode.yaml	sig-bytes:0x6c relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x200eccc	FATFS_Cmd0C_Path	0x58	arm	MATCH	FATFS_Cmd0C_Path.yaml	sig-bytes:0x58 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x200ed24	FATFS_Cmd0D_TwoPaths	0x70	arm	MATCH	FATFS_Cmd0D_TwoPaths.yaml	sig-bytes:0x70 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x200ed94	FATFS_Cmd0E_ModeAndPath	0x68	arm	MATCH	FATFS_Cmd0E_ModeAndPath.yaml	sig-bytes:0x68 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x200e680	FATFS_Cmd0F_Arg1	0x44	arm	MATCH	FATFS_Cmd0F_Arg1.yaml	sig-bytes:0x44 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200e6c4	FATFS_Cmd10_3Args_Ret	0x54	arm	MATCH	FATFS_Cmd10_3Args_Ret.yaml	sig-bytes:0x54 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200e718	FATFS_Cmd11_3Args_Ret	0x54	arm	MATCH	FATFS_Cmd11_3Args_Ret.yaml	sig-bytes:0x54 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200e818	FATFS_Cmd13_Arg1	0x44	arm	MATCH	FATFS_Cmd13_Arg1.yaml	sig-bytes:0x44 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200e85c	FATFS_Cmd14_Arg1_Ret	0x48	arm	MATCH	FATFS_Cmd14_Arg1_Ret.yaml	sig-bytes:0x48 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200e8a4	FATFS_Cmd15_2Args	0x4c	arm	MATCH	FATFS_Cmd15_2Args.yaml	sig-bytes:0x4c relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200edfc	FATFS_Cmd16_ModeAndPath	0x68	arm	MATCH	FATFS_Cmd16_ModeAndPath.yaml	sig-bytes:0x68 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x200e8f0	FATFS_Cmd17_Arg1	0x44	arm	MATCH	FATFS_Cmd17_Arg1.yaml	sig-bytes:0x44 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200ee64	FATFS_Cmd18_HandleGetInfo	0x64	arm	MATCH	FATFS_Cmd18_HandleGetInfo.yaml	sig-bytes:0x64 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200e608	FATFS_Cmd19_NoArg	0x3c	arm	MATCH	FATFS_Cmd19_NoArg.yaml	sig-bytes:0x3c relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200e644	FATFS_Cmd1A_NoArg	0x3c	arm	MATCH	FATFS_Cmd1A_NoArg.yaml	sig-bytes:0x3c relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200e76c	FATFS_Cmd1D_3Args	0x54	arm	MATCH	FATFS_Cmd1D_3Args.yaml	sig-bytes:0x54 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200e934	FATFS_Cmd1E_NameWithSeed	0x8c	arm	MATCH	FATFS_Cmd1E_NameWithSeed.yaml	sig-bytes:0x8c relocs:8 hits:1 dsd:agrees reloc-targets:ok
+0x200e9c0	FATFS_GetDriveResource	0x7c	arm	MATCH	FATFS_GetDriveResource.yaml	sig-bytes:0x7c relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x200e578	FATFS_Init	0x80	arm	MATCH	FATFS_Init.yaml	sig-bytes:0x80 relocs:7 hits:1 dsd:agrees reloc-targets:ok
+	FATFS_IsInitialized			TODO	FATFS_IsInitialized.yaml	candidate-signature-hits:6
+0x200e7c0	FATFS_SeekFile	0x58	arm	MATCH	FATFS_SeekFile.yaml	sig-bytes:0x58 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200e0c8	FATFSi_AllocCommandBuffer	0xdc	arm	MATCH	FATFSi_AllocCommandBuffer.yaml	sig-bytes:0xdc relocs:7 hits:1 dsd:agrees reloc-targets:ok
+0x200e1a4	FATFSi_AllocCommandBufferEx	0x48	arm	MATCH	FATFSi_AllocCommandBufferEx.yaml	sig-bytes:0x48 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x200e4d4	FATFSi_CopyDriveNameUtf16ToAscii	0x4c	arm	MATCH	FATFSi_CopyDriveNameUtf16ToAscii.yaml	sig-bytes:0x4c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200e4b4	FATFSi_CopyStringTerminated	0x20	arm	MATCH	FATFSi_CopyStringTerminated.yaml	sig-bytes:0x20 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x200e520	FATFSi_CopyUtf16Terminated	0x48	arm	MATCH	FATFSi_CopyUtf16Terminated.yaml	sig-bytes:0x48 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200e1ec	FATFSi_FreeCommandBuffer	0x28	arm	MATCH	FATFSi_FreeCommandBuffer.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x200e060	FATFSi_GetCommandOwnerId	0x20	arm	MATCH	FATFSi_GetCommandOwnerId.yaml	sig-bytes:0x20 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	FATFSi_GetInitParam			TODO	FATFSi_GetInitParam.yaml	candidate-signature-hits:6
+0x200e038	FATFSi_PxiRecvCallback	0x28	arm	MATCH	FATFSi_PxiRecvCallback.yaml	sig-bytes:0x28 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x200e080	FATFSi_RegisterThreadBuffer	0x48	arm	MATCH	FATFSi_RegisterThreadBuffer.yaml	sig-bytes:0x48 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x200e220	FATFSi_ResponseHandler	0x10c	arm	MATCH	FATFSi_ResponseHandler.yaml	sig-bytes:0x10c relocs:4 hits:1 dsd:agrees reloc-targets:ok
+	FATFSi_SendCommand			TODO	FATFSi_SendCommand.yaml	candidate-signature-hits:50
+0x200e000	FATFSi_SendCommandBuffer	0x38	arm	MATCH	FATFSi_SendCommandBuffer.yaml	sig-bytes:0x38 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x200e3e0	FATFSi_SendInitCommand	0x4c	arm	MATCH	FATFSi_SendInitCommand.yaml	sig-bytes:0x4c relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x200e42c	FATFSi_SetThreadCommandBuffer	0x88	arm	MATCH	FATFSi_SetThreadCommandBuffer.yaml	sig-bytes:0x88 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x200e32c	FATFSi_WaitCommandDone	0xb4	arm	MATCH	FATFSi_WaitCommandDone.yaml	sig-bytes:0xb4 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x200f8c8	FS_ChangeDir	0xd4	arm	MATCH	FS_ChangeDir.yaml	sig-bytes:0xd4 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x2010e50	FS_CloseDirectory	0x28	arm	MATCH	FS_CloseDirectory.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2010ba0	FS_CloseFile	0x14	arm	MATCH	FS_CloseFile.yaml	sig-bytes:0x14 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2010454	FS_CreateDirectory	0x74	arm	MATCH	FS_CreateDirectory.yaml	sig-bytes:0x74 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20105b4	FS_CreateDirectoryAuto	0x124	arm	MATCH	FS_CreateDirectoryAuto.yaml	sig-bytes:0x124 relocs:8 hits:1 dsd:agrees reloc-targets:ok
+0x2010300	FS_CreateFile	0x74	arm	MATCH	FS_CreateFile.yaml	sig-bytes:0x74 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20106d8	FS_CreateFileAuto	0x50	arm	MATCH	FS_CreateFileAuto.yaml	sig-bytes:0x50 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20104c8	FS_DeleteDirectory	0x6c	arm	MATCH	FS_DeleteDirectory.yaml	sig-bytes:0x6c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2010728	FS_DeleteDirectoryAuto	0x1e8	arm	MATCH	FS_DeleteDirectoryAuto.yaml	sig-bytes:0x1e8 relocs:18 hits:1 dsd:agrees reloc-targets:ok
+0x2010374	FS_DeleteFile	0x6c	arm	MATCH	FS_DeleteFile.yaml	sig-bytes:0x6c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x201275c	FS_GetArchiveOffset	0x10	arm	MATCH	FS_GetArchiveOffset.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2010910	FS_GetArchiveResource	0x60	arm	MATCH	FS_GetArchiveResource.yaml	sig-bytes:0x60 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x200f860	FS_GetArchiveResultCode	0x68	arm	MATCH	FS_GetArchiveResultCode.yaml	sig-bytes:0x68 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+	FS_GetLength			TODO	FS_GetLength.yaml	candidate-signature-hits:50
+0x20103e0	FS_GetPathInfo	0x74	arm	MATCH	FS_GetPathInfo.yaml	sig-bytes:0x74 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x201276c	FS_IsArchiveTableLoaded	0x14	arm	MATCH	FS_IsArchiveTableLoaded.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201258c	FS_LoadArchiveTables	0x140	arm	MATCH	FS_LoadArchiveTables.yaml	sig-bytes:0x140 relocs:11 hits:1 dsd:agrees reloc-targets:ok
+0x200fec4	FS_MountArchive	0x48	arm	MATCH	FS_MountArchive.yaml	sig-bytes:0x48 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2010dcc	FS_OpenDirectory	0x84	arm	MATCH	FS_OpenDirectory.yaml	sig-bytes:0x84 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2010edc	FS_OpenFile	0x10	arm	MATCH	FS_OpenFile.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2010e78	FS_ReadDirectory	0x64	arm	MATCH	FS_ReadDirectory.yaml	sig-bytes:0x64 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2010cdc	FS_ReadFileAsync	0x78	arm	MATCH	FS_ReadFileAsync.yaml	sig-bytes:0x78 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2011094	FS_SeekReadFile	0x38	arm	MATCH	FS_SeekReadFile.yaml	sig-bytes:0x38 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2010aac	FS_SetFileLength	0x30	arm	MATCH	FS_SetFileLength.yaml	sig-bytes:0x30 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2010bb4	FS_SetSeekCache	0x2c	arm	MATCH	FS_SetSeekCache.yaml	sig-bytes:0x2c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20126cc	FS_UnloadArchiveTables	0x84	arm	MATCH	FS_UnloadArchiveTables.yaml	sig-bytes:0x84 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+	FS_UnloadArchive_Thunk			TODO	FS_UnloadArchive_Thunk.yaml	candidate-signature-hits:50
+0x2010d54	FS_WriteFileAsync	0x78	arm	MATCH	FS_WriteFileAsync.yaml	sig-bytes:0x78 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2010ef8	FSi_AllocPathBuffer	0xe4	arm	MATCH	FSi_AllocPathBuffer.yaml	sig-bytes:0xe4 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x200f99c	FSi_AppendPathComponent	0x60	arm	MATCH	FSi_AppendPathComponent.yaml	sig-bytes:0x60 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2010970	FSi_CalcPathEntryClusterBytes	0xb8	arm	MATCH	FSi_CalcPathEntryClusterBytes.yaml	sig-bytes:0xb8 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+	FSi_CloseFileCommand			TODO	FSi_CloseFileCommand.yaml	candidate-signature-hits:63
+	FSi_ConvertSjisToUnicode			TODO	FSi_ConvertSjisToUnicode.yaml	candidate-signature-hits:2
+	FSi_ConvertUnicodeToSjis			TODO	FSi_ConvertUnicodeToSjis.yaml	candidate-signature-hits:2
+	FSi_EmptyArchiveProc			TODO	FSi_EmptyArchiveProc.yaml	candidate-signature-hits:2
+	FSi_EmptyArchiveProc2			TODO	FSi_EmptyArchiveProc2.yaml	candidate-signature-hits:2
+0x201025c	FSi_FindLastPathSeparator	0x34	arm	MATCH	FSi_FindLastPathSeparator.yaml	sig-bytes:0x34 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2010208	FSi_FindPathSeparator	0x54	arm	MATCH	FSi_FindPathSeparator.yaml	sig-bytes:0x54 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20101c8	FSi_FindPathTrailBytePos	0x40	arm	MATCH	FSi_FindPathTrailBytePos.yaml	sig-bytes:0x40 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2010fdc	FSi_FreePathBuffer	0x20	arm	MATCH	FSi_FreePathBuffer.yaml	sig-bytes:0x20 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2012750	FSi_GetArchiveBase	0xc	arm	MATCH	FSi_GetArchiveBase.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200feb4	FSi_GetArchiveNamePtr	0x10	arm	MATCH	FSi_GetArchiveNamePtr.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2012780	FSi_GetArchiveVtbl	0x8	arm	MATCH	FSi_GetArchiveVtbl.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	FSi_GetFileLengthFast			TODO	FSi_GetFileLengthFast.yaml	candidate-signature-hits:2
+	FSi_GetFilePositionFast			TODO	FSi_GetFilePositionFast.yaml	candidate-signature-hits:2
+0x20102d4	FSi_InitCommandFile	0x2c	arm	MATCH	FSi_InitCommandFile.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2012a90	FSi_InitOnce	0x28	arm	MATCH	FSi_InitOnce.yaml	sig-bytes:0x28 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2011024	FSi_InitRomArchiveInfoTwl	0x70	arm	MATCH	FSi_InitRomArchiveInfoTwl.yaml	sig-bytes:0x70 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200f068	FSi_InvokeArchiveInterface	0x380	arm	MATCH	FSi_InvokeArchiveInterface.yaml	sig-bytes:0x380 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x200ef44	FSi_IsArchiveLevelCommand	0x28	arm	MATCH	FSi_IsArchiveLevelCommand.yaml	sig-bytes:0x28 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2012788	FSi_IsRomArchive	0x1c	arm	MATCH	FSi_IsRomArchive.yaml	sig-bytes:0x1c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2012264	FSi_LoadArchiveFromFile	0x158	arm	MATCH	FSi_LoadArchiveFromFile.yaml	sig-bytes:0x158 relocs:11 hits:1 dsd:agrees reloc-targets:ok
+0x2010534	FSi_MakeFullPath	0x80	arm	MATCH	FSi_MakeFullPath.yaml	sig-bytes:0x80 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x200f3e8	FSi_NextCommand	0x1ac	arm	MATCH	FSi_NextCommand.yaml	sig-bytes:0x1ac relocs:12 hits:1 dsd:agrees reloc-targets:ok
+	FSi_ReadDummyCallback			TODO	FSi_ReadDummyCallback.yaml	candidate-signature-hits:2
+0x2012224	FSi_ReadFileArchiveCallback	0x2c	arm	MATCH	FSi_ReadFileArchiveCallback.yaml	sig-bytes:0x2c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2010a28	FSi_ReserveArchiveResource	0x84	arm	MATCH	FSi_ReserveArchiveResource.yaml	sig-bytes:0x84 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x200f9fc	FSi_ResolvePath	0x2e8	arm	MATCH	FSi_ResolvePath.yaml	sig-bytes:0x2e8 relocs:8 hits:1 dsd:agrees reloc-targets:ok
+0x2011e38	FSi_RomArchive_Activate	0x34	arm	MATCH	FSi_RomArchive_Activate.yaml	sig-bytes:0x34 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2012090	FSi_RomArchive_CloseDirectory	0x18	arm	MATCH	FSi_RomArchive_CloseDirectory.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2011e08	FSi_RomArchive_CloseFile	0x30	arm	MATCH	FSi_RomArchive_CloseFile.yaml	sig-bytes:0x30 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2011c9c	FSi_RomArchive_FindPath	0x8c	arm	MATCH	FSi_RomArchive_FindPath.yaml	sig-bytes:0x8c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201202c	FSi_RomArchive_GetArchiveCaps	0xc	arm	MATCH	FSi_RomArchive_GetArchiveCaps.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20121d4	FSi_RomArchive_GetArchiveResource	0x50	arm	MATCH	FSi_RomArchive_GetArchiveResource.yaml	sig-bytes:0x50 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2011fc4	FSi_RomArchive_GetFileLength	0x1c	arm	MATCH	FSi_RomArchive_GetFileLength.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2011fe0	FSi_RomArchive_GetFilePosition	0x1c	arm	MATCH	FSi_RomArchive_GetFilePosition.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2011d28	FSi_RomArchive_GetPath	0x44	arm	MATCH	FSi_RomArchive_GetPath.yaml	sig-bytes:0x44 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20120a8	FSi_RomArchive_GetPathInfo	0x12c	arm	MATCH	FSi_RomArchive_GetPathInfo.yaml	sig-bytes:0x12c relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x2011e6c	FSi_RomArchive_Idle	0x34	arm	MATCH	FSi_RomArchive_Idle.yaml	sig-bytes:0x34 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2012038	FSi_RomArchive_OpenDirectory	0x58	arm	MATCH	FSi_RomArchive_OpenDirectory.yaml	sig-bytes:0x58 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2011f08	FSi_RomArchive_OpenFile	0x50	arm	MATCH	FSi_RomArchive_OpenFile.yaml	sig-bytes:0x50 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2011db4	FSi_RomArchive_OpenFileDirect	0x54	arm	MATCH	FSi_RomArchive_OpenFileDirect.yaml	sig-bytes:0x54 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2011d6c	FSi_RomArchive_OpenFileFast	0x48	arm	MATCH	FSi_RomArchive_OpenFileFast.yaml	sig-bytes:0x48 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2011b74	FSi_RomArchive_ReadDirectory	0x128	arm	MATCH	FSi_RomArchive_ReadDirectory.yaml	sig-bytes:0x128 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x2011a94	FSi_RomArchive_ReadFile	0x44	arm	MATCH	FSi_RomArchive_ReadFile.yaml	sig-bytes:0x44 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2011ed4	FSi_RomArchive_Resume	0x34	arm	MATCH	FSi_RomArchive_Resume.yaml	sig-bytes:0x34 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2011b1c	FSi_RomArchive_SeekDirectory	0x58	arm	MATCH	FSi_RomArchive_SeekDirectory.yaml	sig-bytes:0x58 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2011f58	FSi_RomArchive_SeekFile	0x6c	arm	MATCH	FSi_RomArchive_SeekFile.yaml	sig-bytes:0x6c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2011ea0	FSi_RomArchive_Suspend	0x34	arm	MATCH	FSi_RomArchive_Suspend.yaml	sig-bytes:0x34 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2011ffc	FSi_RomArchive_Unmount	0x30	arm	MATCH	FSi_RomArchive_Unmount.yaml	sig-bytes:0x30 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2011ad8	FSi_RomArchive_WriteFile	0x44	arm	MATCH	FSi_RomArchive_WriteFile.yaml	sig-bytes:0x44 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2012508	FSi_SeekFileFast	0x64	arm	MATCH	FSi_SeekFileFast.yaml	sig-bytes:0x64 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2010290	FSi_TrimPathLastComponent	0x44	arm	MATCH	FSi_TrimPathLastComponent.yaml	sig-bytes:0x44 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x200f010	FSi_WaitAsyncCommandResult	0x58	arm	MATCH	FSi_WaitAsyncCommandResult.yaml	sig-bytes:0x58 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+	FSi_WriteDummyCallback			TODO	FSi_WriteDummyCallback.yaml	candidate-signature-hits:2
+	FX_Init			TODO	FX_Init.yaml	candidate-signature-hits:159
+	G2S_GetBG0CharPtr			TODO	G2S_GetBG0CharPtr.yaml	candidate-signature-hits:2
+	G2S_GetBG0ScrPtr			TODO	G2S_GetBG0ScrPtr.yaml	candidate-signature-hits:2
+	G2S_GetBG1CharPtr			TODO	G2S_GetBG1CharPtr.yaml	candidate-signature-hits:2
+	G2S_GetBG1ScrPtr			TODO	G2S_GetBG1ScrPtr.yaml	candidate-signature-hits:2
+	G2_GetBG0CharPtr			TODO	G2_GetBG0CharPtr.yaml	candidate-signature-hits:2
+	G2_GetBG0ScrPtr			TODO	G2_GetBG0ScrPtr.yaml	candidate-signature-hits:2
+	G2_GetBG1CharPtr			TODO	G2_GetBG1CharPtr.yaml	candidate-signature-hits:2
+	G2_GetBG1ScrPtr			TODO	G2_GetBG1ScrPtr.yaml	candidate-signature-hits:2
+0x20130d0	G2x_SetBlendAlpha_	0x1c	arm	MATCH	G2x_SetBlendAlpha_.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2049a28	GAME_InitIrqVBlankVCount	0x6c	arm	MATCH	GAME_InitIrqVBlankVCount.yaml	sig-bytes:0x6c relocs:8 hits:1 dsd:agrees reloc-targets:ok
+0x20829d8	GAME_InitSystem	0xd0	arm	MATCH	GAME_InitSystem.yaml	sig-bytes:0xd0 relocs:13 hits:1 dsd:agrees reloc-targets:ok
+0x208455c	GAME_Rand_Thumb	0x12c	thumb	MATCH	GAME_Rand_Thumb.yaml	sig-bytes:0x12c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20903d4	GAME_TextDec_Latin1	0x50	arm	MATCH	GAME_TextDec_Latin1.yaml	sig-bytes:0x50 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2090460	GAME_TextDec_SignedByte	0x50	arm	MATCH	GAME_TextDec_SignedByte.yaml	sig-bytes:0x50 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20900b4	GAME_TextDec_UTF16	0xb0	arm	MATCH	GAME_TextDec_UTF16.yaml	sig-bytes:0xb0 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2090290	GAME_TextDec_UTF8	0x108	arm	MATCH	GAME_TextDec_UTF8.yaml	sig-bytes:0x108 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2090424	GAME_TextEnc_ASCII_Encode	0x2c	arm	MATCH	GAME_TextEnc_ASCII_Encode.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2090398	GAME_TextEnc_Latin1_Encode	0x2c	arm	MATCH	GAME_TextEnc_Latin1_Encode.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x209003c	GAME_TextEnc_UTF16_Encode	0x78	arm	MATCH	GAME_TextEnc_UTF16_Encode.yaml	sig-bytes:0x78 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2090164	GAME_TextEnc_UTF8_Encode	0x12c	arm	MATCH	GAME_TextEnc_UTF8_Encode.yaml	sig-bytes:0x12c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2049a94	GAME_VBlankIrqHandler	0x144	arm	MATCH	GAME_VBlankIrqHandler.yaml	sig-bytes:0x144 relocs:13 hits:1 dsd:agrees reloc-targets:ok
+	GAME_vtable_method_02020fc8			TODO	GAME_vtable_method_02020fc8.yaml	candidate-signature-hits:6
+0x20142dc	GXS_BeginLoadBGExtPltt	0x18	arm	MATCH	GXS_BeginLoadBGExtPltt.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20143d4	GXS_BeginLoadOBJExtPltt	0x18	arm	MATCH	GXS_BeginLoadOBJExtPltt.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	GXS_LoadBG0Char			TODO	GXS_LoadBG0Char.yaml	candidate-signature-hits:4
+	GXS_LoadBG0Scr			TODO	GXS_LoadBG0Scr.yaml	candidate-signature-hits:5
+	GXS_LoadBG1Char			TODO	GXS_LoadBG1Char.yaml	candidate-signature-hits:4
+	GXS_LoadBG1Scr			TODO	GXS_LoadBG1Scr.yaml	candidate-signature-hits:5
+	GXS_LoadBG2Char			TODO	GXS_LoadBG2Char.yaml	candidate-signature-hits:4
+	GXS_LoadBG2Scr			TODO	GXS_LoadBG2Scr.yaml	candidate-signature-hits:5
+	GXS_LoadBG3Char			TODO	GXS_LoadBG3Char.yaml	candidate-signature-hits:4
+	GXS_LoadBG3Scr			TODO	GXS_LoadBG3Scr.yaml	candidate-signature-hits:5
+0x20c34c0	GXS_LoadOAM_thunk	0x10	arm	MATCH	GXS_LoadOAM_thunk.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c34ac	GXS_LoadOBJ_thunk1	0x14	arm	MATCH	GXS_LoadOBJ_thunk1.yaml	sig-bytes:0x14 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2012f54	GXS_SetGraphicsMode	0x1c	arm	MATCH	GXS_SetGraphicsMode.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	GX_DisableBankForLCDC			TODO	GX_DisableBankForLCDC.yaml	candidate-signature-hits:11
+	GX_DisableBankForTex			TODO	GX_DisableBankForTex.yaml	candidate-signature-hits:11
+	GX_DisableBankForTexPltt			TODO	GX_DisableBankForTexPltt.yaml	candidate-signature-hits:11
+0x201c480	GX_GetBankForOBJExtPltt	0x10	arm	MATCH	GX_GetBankForOBJExtPltt.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20154b0	GX_GetSizeOfARM7	0x18	arm	MATCH	GX_GetSizeOfARM7.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	GX_IsDispOn			TODO	GX_IsDispOn.yaml	candidate-signature-hits:4
+	GX_LoadBG3Scr			TODO	GX_LoadBG3Scr.yaml	candidate-signature-hits:5
+0x20152c8	GX_ResetBankForBGExtPltt	0x24	arm	MATCH	GX_ResetBankForBGExtPltt.yaml	sig-bytes:0x24 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20152ec	GX_ResetBankForOBJExtPltt	0x24	arm	MATCH	GX_ResetBankForOBJExtPltt.yaml	sig-bytes:0x24 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2015338	GX_ResetBankForSubBGExtPltt	0x28	arm	MATCH	GX_ResetBankForSubBGExtPltt.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2015360	GX_ResetBankForSubOBJExtPltt	0x28	arm	MATCH	GX_ResetBankForSubOBJExtPltt.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2012fd8	GX_SetDefaultDMA	0x58	arm	MATCH	GX_SetDefaultDMA.yaml	sig-bytes:0x58 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x2012dc0	GX_SetVCountEqVal	0x28	arm	MATCH	GX_SetVCountEqVal.yaml	sig-bytes:0x28 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2015030	GX_TrySetBankForLCDC	0x54	arm	MATCH	GX_TrySetBankForLCDC.yaml	sig-bytes:0x54 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201545c	GXi_GetBankSizeFromMask	0x54	arm	MATCH	GXi_GetBankSizeFromMask.yaml	sig-bytes:0x54 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2012f98	GXx_GetMasterBrightness_	0x40	arm	MATCH	GXx_GetMasterBrightness_.yaml	sig-bytes:0x40 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20184e8	IC_InvalidateAll	0xc	arm	MATCH	IC_InvalidateAll.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20184f4	IC_InvalidateRange	0x1c	arm	MATCH	IC_InvalidateRange.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2004dd4	INITi_CallStaticInitializers	0x54	arm	MATCH	INITi_CallStaticInitializers.yaml	sig-bytes:0x54 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2004a34	INITi_CpuClear32	0x14	arm	MATCH	INITi_CpuClear32.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2004d84	INITi_ShelterStaticInitializer	0x50	arm	MATCH	INITi_ShelterStaticInitializer.yaml	sig-bytes:0x50 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2029a50	MI_CpuClearFast	0x18	arm	MATCH	MI_CpuClearFast.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20166c8	MI_Init	0x1c	arm	MATCH	MI_Init.yaml	sig-bytes:0x1c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2015578	MI_SetWramBank	0x10	arm	MATCH	MI_SetWramBank.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2015918	MI_StopAllDma	0x28	arm	MATCH	MI_StopAllDma.yaml	sig-bytes:0x28 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x2016440	MI_SwapWord	0x8	arm	MATCH	MI_SwapWord.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	MI_UncompressBackward			TODO	MI_UncompressBackward.yaml	candidate-signature-hits:2
+0x2016528	MI_UncompressLZ16	0x124	arm	MATCH	MI_UncompressLZ16.yaml	sig-bytes:0x124 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2015ab0	MIi_CpuClear16	0x18	arm	MATCH	MIi_CpuClear16.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2015ae4	MIi_CpuClear32	0x14	arm	MATCH	MIi_CpuClear32.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2015ac8	MIi_CpuCopy16	0x1c	arm	MATCH	MIi_CpuCopy16.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2015af8	MIi_CpuCopy32	0x18	arm	MATCH	MIi_CpuCopy32.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2015e3c	MIi_CpuCopyBytes	0xa4	arm	MATCH	MIi_CpuCopyBytes.yaml	sig-bytes:0xa4 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2015c28	MIi_CpuFillBytes	0xe4	arm	MATCH	MIi_CpuFillBytes.yaml	sig-bytes:0xe4 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201612c	MIi_CpuMoveBytes	0xbc	arm	MATCH	MIi_CpuMoveBytes.yaml	sig-bytes:0xbc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	MIi_UncompressBackward			TODO	MIi_UncompressBackward.yaml	candidate-signature-hits:2
+0x2016af8	MIi_UncompressBackwardChecked	0x54	arm	MATCH	MIi_UncompressBackwardChecked.yaml	sig-bytes:0x54 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2012ab8	MTX_Identity22	0x18	arm	MATCH	MTX_Identity22.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2012ad0	MTX_Rot22_	0xc	thumb	MATCH	MTX_Rot22_.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	NNS_FndDestroyFrmHeap			TODO	NNS_FndDestroyFrmHeap.yaml	candidate-signature-hits:50
+0x20c2974	NNS_FndFreeToUnitHeap	0x10	arm	MATCH	NNS_FndFreeToUnitHeap.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c2064	NNS_FndGetNextListObject	0x18	arm	MATCH	NNS_FndGetNextListObject.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c207c	NNS_FndGetPrevListObject	0x14	arm	MATCH	NNS_FndGetPrevListObject.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c1eb8	NNS_FndInitList	0x18	arm	MATCH	NNS_FndInitList.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c349c	NNS_G2dBindAnimCtrl_seq	0x10	arm	MATCH	NNS_G2dBindAnimCtrl_seq.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	NNS_G2dCharCanvasDrawChar			TODO	NNS_G2dCharCanvasDrawChar.yaml	candidate-signature-hits:2
+0x20c5f1c	NNS_G2dCharCanvasInitForBG	0x2c	arm	MATCH	NNS_G2dCharCanvasInitForBG.yaml	sig-bytes:0x2c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c5f48	NNS_G2dCharCanvasInitForOBJ1D	0x84	arm	MATCH	NNS_G2dCharCanvasInitForOBJ1D.yaml	sig-bytes:0x84 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c5fcc	NNS_G2dCharCanvasInitForOBJ2DRect	0x3c	arm	MATCH	NNS_G2dCharCanvasInitForOBJ2DRect.yaml	sig-bytes:0x3c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c5020	NNS_G2dFontGetTextHeight	0x74	arm	MATCH	NNS_G2dFontGetTextHeight.yaml	sig-bytes:0x74 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c4f74	NNS_G2dFontGetTextWidthEx	0xac	arm	MATCH	NNS_G2dFontGetTextWidthEx.yaml	sig-bytes:0xac relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c4e90	NNS_G2dFontInitAuto	0x30	arm	MATCH	NNS_G2dFontInitAuto.yaml	sig-bytes:0x30 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c4ec0	NNS_G2dFontInitUTF16	0x24	arm	MATCH	NNS_G2dFontInitUTF16.yaml	sig-bytes:0x24 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c7018	NNS_G2dGetBGScreenSizeFromCNT	0x94	arm	MATCH	NNS_G2dGetBGScreenSizeFromCNT.yaml	sig-bytes:0x94 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c3b04	NNS_G2dGetOamManagerOamCapacity	0x40	arm	MATCH	NNS_G2dGetOamManagerOamCapacity.yaml	sig-bytes:0x40 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	NNS_G2dGetUnpackedAnimBank			TODO	NNS_G2dGetUnpackedAnimBank.yaml	candidate-signature-hits:5
+	NNS_G2dGetUnpackedBGCharacterData			TODO	NNS_G2dGetUnpackedBGCharacterData.yaml	candidate-signature-hits:5
+	NNS_G2dGetUnpackedCellBank			TODO	NNS_G2dGetUnpackedCellBank.yaml	candidate-signature-hits:5
+	NNS_G2dGetUnpackedCharacterData			TODO	NNS_G2dGetUnpackedCharacterData.yaml	candidate-signature-hits:5
+	NNS_G2dGetUnpackedPaletteData			TODO	NNS_G2dGetUnpackedPaletteData.yaml	candidate-signature-hits:5
+0x20c4010	NNS_G2dInitCellAnimation	0x3c	arm	MATCH	NNS_G2dInitCellAnimation.yaml	sig-bytes:0x3c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c3b94	NNS_G2dLoadImageCore	0x218	arm	MATCH	NNS_G2dLoadImageCore.yaml	sig-bytes:0x218 relocs:7 hits:1 dsd:agrees reloc-targets:ok
+0x20c3dac	NNS_G2dLoadPaletteCore	0xf8	arm	MATCH	NNS_G2dLoadPaletteCore.yaml	sig-bytes:0xf8 relocs:13 hits:1 dsd:agrees reloc-targets:ok
+0x20c3444	NNS_G2dResetAnimCtrlState	0x58	arm	MATCH	NNS_G2dResetAnimCtrlState.yaml	sig-bytes:0x58 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c39c4	NNS_G2dResetOamManagerBuffer	0x140	arm	MATCH	NNS_G2dResetOamManagerBuffer.yaml	sig-bytes:0x140 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c31f8	NNS_G2dSetAnimCtrlCurrentElement	0x38	arm	MATCH	NNS_G2dSetAnimCtrlCurrentElement.yaml	sig-bytes:0x38 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	NNS_G2dSetCellAnimationCurrentFrame			TODO	NNS_G2dSetCellAnimationCurrentFrame.yaml	candidate-signature-hits:2
+	NNS_G2dSetCellAnimationSequence			TODO	NNS_G2dSetCellAnimationSequence.yaml	candidate-signature-hits:4
+0x20c323c	NNS_G2dTickAnimCtrl	0x194	arm	MATCH	NNS_G2dTickAnimCtrl.yaml	sig-bytes:0x194 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	NNS_G2dTickCellAnimation			TODO	NNS_G2dTickCellAnimation.yaml	candidate-signature-hits:2
+0x20c33d0	NNS_G2d_unknown_020c33d0	0x1c	arm	MATCH	NNS_G2d_unknown_020c33d0.yaml	sig-bytes:0x1c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c33ec	NNS_G2d_unknown_020c33ec	0x40	arm	MATCH	NNS_G2d_unknown_020c33ec.yaml	sig-bytes:0x40 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c342c	NNS_G2d_unknown_020c342c	0x18	arm	MATCH	NNS_G2d_unknown_020c342c.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c4574	NNS_G2d_unknown_020c4574	0x12c	arm	MATCH	NNS_G2d_unknown_020c4574.yaml	sig-bytes:0x12c relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x20c4774	NNS_G2d_unknown_020c4774	0xdc	arm	MATCH	NNS_G2d_unknown_020c4774.yaml	sig-bytes:0xdc relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20c4850	NNS_G2d_unknown_020c4850	0xcc	arm	MATCH	NNS_G2d_unknown_020c4850.yaml	sig-bytes:0xcc relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c491c	NNS_G2d_unknown_020c491c	0x228	arm	MATCH	NNS_G2d_unknown_020c491c.yaml	sig-bytes:0x228 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c4c18	NNS_G2d_unknown_020c4c18	0x5c	arm	MATCH	NNS_G2d_unknown_020c4c18.yaml	sig-bytes:0x5c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c4c74	NNS_G2d_unknown_020c4c74	0x154	arm	MATCH	NNS_G2d_unknown_020c4c74.yaml	sig-bytes:0x154 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c5094	NNS_G2d_unknown_020c5094	0x58	arm	MATCH	NNS_G2d_unknown_020c5094.yaml	sig-bytes:0x58 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c50ec	NNS_G2d_unknown_020c50ec	0x94	arm	MATCH	NNS_G2d_unknown_020c50ec.yaml	sig-bytes:0x94 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c55e8	NNS_G2d_unknown_020c55e8	0x194	arm	MATCH	NNS_G2d_unknown_020c55e8.yaml	sig-bytes:0x194 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c577c	NNS_G2d_unknown_020c577c	0x208	arm	MATCH	NNS_G2d_unknown_020c577c.yaml	sig-bytes:0x208 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c5984	NNS_G2d_unknown_020c5984	0x50	arm	MATCH	NNS_G2d_unknown_020c5984.yaml	sig-bytes:0x50 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c59d4	NNS_G2d_unknown_020c59d4	0x80	arm	MATCH	NNS_G2d_unknown_020c59d4.yaml	sig-bytes:0x80 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c5a54	NNS_G2d_unknown_020c5a54	0x198	arm	MATCH	NNS_G2d_unknown_020c5a54.yaml	sig-bytes:0x198 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c5bec	NNS_G2d_unknown_020c5bec	0x1ec	arm	MATCH	NNS_G2d_unknown_020c5bec.yaml	sig-bytes:0x1ec relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c6008	NNS_G2d_unknown_020c6008	0xb0	arm	MATCH	NNS_G2d_unknown_020c6008.yaml	sig-bytes:0xb0 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c60b8	NNS_G2d_unknown_020c60b8	0xe0	arm	MATCH	NNS_G2d_unknown_020c60b8.yaml	sig-bytes:0xe0 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c6198	NNS_G2d_unknown_020c6198	0x5c	arm	MATCH	NNS_G2d_unknown_020c6198.yaml	sig-bytes:0x5c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c61f4	NNS_G2d_unknown_020c61f4	0x5c	arm	MATCH	NNS_G2d_unknown_020c61f4.yaml	sig-bytes:0x5c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c6250	NNS_G2d_unknown_020c6250	0x300	arm	MATCH	NNS_G2d_unknown_020c6250.yaml	sig-bytes:0x300 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20c6550	NNS_G2d_unknown_020c6550	0x2d8	arm	MATCH	NNS_G2d_unknown_020c6550.yaml	sig-bytes:0x2d8 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20c6828	NNS_G2d_unknown_020c6828	0xb4	arm	MATCH	NNS_G2d_unknown_020c6828.yaml	sig-bytes:0xb4 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c68dc	NNS_G2d_unknown_020c68dc	0x150	arm	MATCH	NNS_G2d_unknown_020c68dc.yaml	sig-bytes:0x150 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c6a2c	NNS_G2d_unknown_020c6a2c	0x124	arm	MATCH	NNS_G2d_unknown_020c6a2c.yaml	sig-bytes:0x124 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c6b50	NNS_G2d_unknown_020c6b50	0xe0	arm	MATCH	NNS_G2d_unknown_020c6b50.yaml	sig-bytes:0xe0 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c06b4	NNS_SndArcGetBankInfo	0x64	arm	MATCH	NNS_SndArcGetBankInfo.yaml	sig-bytes:0x64 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	NNS_SndArcGetCurrent			TODO	NNS_SndArcGetCurrent.yaml	candidate-signature-hits:6
+0x20c0994	NNS_SndArcGetFileAddress	0x28	arm	MATCH	NNS_SndArcGetFileAddress.yaml	sig-bytes:0x28 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c08a4	NNS_SndArcGetFileSize	0x28	arm	MATCH	NNS_SndArcGetFileSize.yaml	sig-bytes:0x28 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c0844	NNS_SndArcGetFirstSymbol	0x30	arm	MATCH	NNS_SndArcGetFirstSymbol.yaml	sig-bytes:0x30 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c07e0	NNS_SndArcGetGroupInfo	0x64	arm	MATCH	NNS_SndArcGetGroupInfo.yaml	sig-bytes:0x64 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c077c	NNS_SndArcGetPlayerInfo	0x64	arm	MATCH	NNS_SndArcGetPlayerInfo.yaml	sig-bytes:0x64 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c0650	NNS_SndArcGetSeqArcInfo	0x64	arm	MATCH	NNS_SndArcGetSeqArcInfo.yaml	sig-bytes:0x64 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c05ec	NNS_SndArcGetSeqInfo	0x64	arm	MATCH	NNS_SndArcGetSeqInfo.yaml	sig-bytes:0x64 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c0718	NNS_SndArcGetWaveArcInfo	0x64	arm	MATCH	NNS_SndArcGetWaveArcInfo.yaml	sig-bytes:0x64 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c050c	NNS_SndArcInitImpl	0xb8	arm	MATCH	NNS_SndArcInitImpl.yaml	sig-bytes:0xb8 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c08cc	NNS_SndArcReadFile	0xc8	arm	MATCH	NNS_SndArcReadFile.yaml	sig-bytes:0xc8 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c05c4	NNS_SndArcSetCurrent	0x18	arm	MATCH	NNS_SndArcSetCurrent.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c09bc	NNS_SndArcSetFileAddress	0x1c	arm	MATCH	NNS_SndArcSetFileAddress.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bf25c	NNS_SndStopAll	0x58	arm	MATCH	NNS_SndStopAll.yaml	sig-bytes:0x58 relocs:8 hits:1 dsd:agrees reloc-targets:ok
+0x20bf2b4	NNS_SndUpdateDriverInfo	0xd4	arm	MATCH	NNS_SndUpdateDriverInfo.yaml	sig-bytes:0xd4 relocs:8 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020bf230			TODO	NNS_Snd_unknown_020bf230.yaml	candidate-signature-hits:50
+0x20bf23c	NNS_Snd_unknown_020bf23c	0x20	arm	MATCH	NNS_Snd_unknown_020bf23c.yaml	sig-bytes:0x20 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20bf388	NNS_Snd_unknown_020bf388	0x4c	arm	MATCH	NNS_Snd_unknown_020bf388.yaml	sig-bytes:0x4c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20bf3d4	NNS_Snd_unknown_020bf3d4	0x38	arm	MATCH	NNS_Snd_unknown_020bf3d4.yaml	sig-bytes:0x38 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020bf40c			TODO	NNS_Snd_unknown_020bf40c.yaml	candidate-signature-hits:50
+0x20bf418	NNS_Snd_unknown_020bf418	0x44	arm	MATCH	NNS_Snd_unknown_020bf418.yaml	sig-bytes:0x44 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20bf45c	NNS_Snd_unknown_020bf45c	0x30	arm	MATCH	NNS_Snd_unknown_020bf45c.yaml	sig-bytes:0x30 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20bf48c	NNS_Snd_unknown_020bf48c	0x1c	arm	MATCH	NNS_Snd_unknown_020bf48c.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bf4a8	NNS_Snd_unknown_020bf4a8	0x20	arm	MATCH	NNS_Snd_unknown_020bf4a8.yaml	sig-bytes:0x20 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bf4c8	NNS_Snd_unknown_020bf4c8	0x1c	arm	MATCH	NNS_Snd_unknown_020bf4c8.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bf4e4	NNS_Snd_unknown_020bf4e4	0x44	arm	MATCH	NNS_Snd_unknown_020bf4e4.yaml	sig-bytes:0x44 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20bf528	NNS_Snd_unknown_020bf528	0x18	arm	MATCH	NNS_Snd_unknown_020bf528.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20bf540	NNS_Snd_unknown_020bf540	0x12c	arm	MATCH	NNS_Snd_unknown_020bf540.yaml	sig-bytes:0x12c relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20bf66c	NNS_Snd_unknown_020bf66c	0x3c	arm	MATCH	NNS_Snd_unknown_020bf66c.yaml	sig-bytes:0x3c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20bf6a8	NNS_Snd_unknown_020bf6a8	0x28	arm	MATCH	NNS_Snd_unknown_020bf6a8.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20bf6d0	NNS_Snd_unknown_020bf6d0	0x24	arm	MATCH	NNS_Snd_unknown_020bf6d0.yaml	sig-bytes:0x24 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20bf6f4	NNS_Snd_unknown_020bf6f4	0x5c	arm	MATCH	NNS_Snd_unknown_020bf6f4.yaml	sig-bytes:0x5c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20bf750	NNS_Snd_unknown_020bf750	0x78	arm	MATCH	NNS_Snd_unknown_020bf750.yaml	sig-bytes:0x78 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x20bf7c8	NNS_Snd_unknown_020bf7c8	0x18	arm	MATCH	NNS_Snd_unknown_020bf7c8.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bf7e0	NNS_Snd_unknown_020bf7e0	0x20	arm	MATCH	NNS_Snd_unknown_020bf7e0.yaml	sig-bytes:0x20 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bf800	NNS_Snd_unknown_020bf800	0x18	arm	MATCH	NNS_Snd_unknown_020bf800.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bf818	NNS_Snd_unknown_020bf818	0x84	arm	MATCH	NNS_Snd_unknown_020bf818.yaml	sig-bytes:0x84 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020bf89c			TODO	NNS_Snd_unknown_020bf89c.yaml	candidate-signature-hits:3
+0x20bf8ac	NNS_Snd_unknown_020bf8ac	0x40	arm	MATCH	NNS_Snd_unknown_020bf8ac.yaml	sig-bytes:0x40 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020bf8ec			TODO	NNS_Snd_unknown_020bf8ec.yaml	candidate-signature-hits:3
+0x20bf8fc	NNS_Snd_unknown_020bf8fc	0x58	arm	MATCH	NNS_Snd_unknown_020bf8fc.yaml	sig-bytes:0x58 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020bf954			TODO	NNS_Snd_unknown_020bf954.yaml	candidate-signature-hits:3
+0x20bf960	NNS_Snd_unknown_020bf960	0x1c	arm	MATCH	NNS_Snd_unknown_020bf960.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bf97c	NNS_Snd_unknown_020bf97c	0x18	arm	MATCH	NNS_Snd_unknown_020bf97c.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bf994	NNS_Snd_unknown_020bf994	0x14	arm	MATCH	NNS_Snd_unknown_020bf994.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bf9a8	NNS_Snd_unknown_020bf9a8	0x14	arm	MATCH	NNS_Snd_unknown_020bf9a8.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020bf9bc			TODO	NNS_Snd_unknown_020bf9bc.yaml	candidate-signature-hits:2
+0x20bf9dc	NNS_Snd_unknown_020bf9dc	0x20	arm	MATCH	NNS_Snd_unknown_020bf9dc.yaml	sig-bytes:0x20 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020bf9fc			TODO	NNS_Snd_unknown_020bf9fc.yaml	candidate-signature-hits:2
+0x20bfa1c	NNS_Snd_unknown_020bfa1c	0x20	arm	MATCH	NNS_Snd_unknown_020bfa1c.yaml	sig-bytes:0x20 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bfa3c	NNS_Snd_unknown_020bfa3c	0x2c	arm	MATCH	NNS_Snd_unknown_020bfa3c.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20bfa68	NNS_Snd_unknown_020bfa68	0xb4	arm	MATCH	NNS_Snd_unknown_020bfa68.yaml	sig-bytes:0xb4 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20bfb1c	NNS_Snd_unknown_020bfb1c	0x164	arm	MATCH	NNS_Snd_unknown_020bfb1c.yaml	sig-bytes:0x164 relocs:12 hits:1 dsd:agrees reloc-targets:ok
+0x20bfc80	NNS_Snd_unknown_020bfc80	0x9c	arm	MATCH	NNS_Snd_unknown_020bfc80.yaml	sig-bytes:0x9c relocs:5 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020bfd1c			TODO	NNS_Snd_unknown_020bfd1c.yaml	candidate-signature-hits:50
+0x20bfd28	NNS_Snd_unknown_020bfd28	0x50	arm	MATCH	NNS_Snd_unknown_020bfd28.yaml	sig-bytes:0x50 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20bfd78	NNS_Snd_unknown_020bfd78	0x50	arm	MATCH	NNS_Snd_unknown_020bfd78.yaml	sig-bytes:0x50 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20bfdc8	NNS_Snd_unknown_020bfdc8	0x28	arm	MATCH	NNS_Snd_unknown_020bfdc8.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20bfdf0	NNS_Snd_unknown_020bfdf0	0x58	arm	MATCH	NNS_Snd_unknown_020bfdf0.yaml	sig-bytes:0x58 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20bfe48	NNS_Snd_unknown_020bfe48	0x48	arm	MATCH	NNS_Snd_unknown_020bfe48.yaml	sig-bytes:0x48 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20bfe90	NNS_Snd_unknown_020bfe90	0x50	arm	MATCH	NNS_Snd_unknown_020bfe90.yaml	sig-bytes:0x50 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20bfee0	NNS_Snd_unknown_020bfee0	0x54	arm	MATCH	NNS_Snd_unknown_020bfee0.yaml	sig-bytes:0x54 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20bff34	NNS_Snd_unknown_020bff34	0x38	arm	MATCH	NNS_Snd_unknown_020bff34.yaml	sig-bytes:0x38 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20bff6c	NNS_Snd_unknown_020bff6c	0x6c	arm	MATCH	NNS_Snd_unknown_020bff6c.yaml	sig-bytes:0x6c relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20bffd8	NNS_Snd_unknown_020bffd8	0x80	arm	MATCH	NNS_Snd_unknown_020bffd8.yaml	sig-bytes:0x80 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c0058	NNS_Snd_unknown_020c0058	0x50	arm	MATCH	NNS_Snd_unknown_020c0058.yaml	sig-bytes:0x50 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c00a8	NNS_Snd_unknown_020c00a8	0x60	arm	MATCH	NNS_Snd_unknown_020c00a8.yaml	sig-bytes:0x60 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c0108	NNS_Snd_unknown_020c0108	0x28	arm	MATCH	NNS_Snd_unknown_020c0108.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c0130	NNS_Snd_unknown_020c0130	0x54	arm	MATCH	NNS_Snd_unknown_020c0130.yaml	sig-bytes:0x54 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c0184	NNS_Snd_unknown_020c0184	0x1c	arm	MATCH	NNS_Snd_unknown_020c0184.yaml	sig-bytes:0x1c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c01a0	NNS_Snd_unknown_020c01a0	0x6c	arm	MATCH	NNS_Snd_unknown_020c01a0.yaml	sig-bytes:0x6c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c020c	NNS_Snd_unknown_020c020c	0x74	arm	MATCH	NNS_Snd_unknown_020c020c.yaml	sig-bytes:0x74 relocs:7 hits:1 dsd:agrees reloc-targets:ok
+0x20c0280	NNS_Snd_unknown_020c0280	0x30	arm	MATCH	NNS_Snd_unknown_020c0280.yaml	sig-bytes:0x30 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c02b0	NNS_Snd_unknown_020c02b0	0x20	arm	MATCH	NNS_Snd_unknown_020c02b0.yaml	sig-bytes:0x20 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c02d0	NNS_Snd_unknown_020c02d0	0x80	arm	MATCH	NNS_Snd_unknown_020c02d0.yaml	sig-bytes:0x80 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20c0350	NNS_Snd_unknown_020c0350	0xe4	arm	MATCH	NNS_Snd_unknown_020c0350.yaml	sig-bytes:0xe4 relocs:9 hits:1 dsd:agrees reloc-targets:ok
+0x20c0434	NNS_Snd_unknown_020c0434	0x58	arm	MATCH	NNS_Snd_unknown_020c0434.yaml	sig-bytes:0x58 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c048c	NNS_Snd_unknown_020c048c	0x80	arm	MATCH	NNS_Snd_unknown_020c048c.yaml	sig-bytes:0x80 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20c0874	NNS_Snd_unknown_020c0874	0x30	arm	MATCH	NNS_Snd_unknown_020c0874.yaml	sig-bytes:0x30 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c09d8	NNS_Snd_unknown_020c09d8	0x74	arm	MATCH	NNS_Snd_unknown_020c09d8.yaml	sig-bytes:0x74 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c0a4c	NNS_Snd_unknown_020c0a4c	0x18	arm	MATCH	NNS_Snd_unknown_020c0a4c.yaml	sig-bytes:0x18 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c0a64	NNS_Snd_unknown_020c0a64	0xbc	arm	MATCH	NNS_Snd_unknown_020c0a64.yaml	sig-bytes:0xbc relocs:8 hits:1 dsd:agrees reloc-targets:ok
+0x20c0b20	NNS_Snd_unknown_020c0b20	0x68	arm	MATCH	NNS_Snd_unknown_020c0b20.yaml	sig-bytes:0x68 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020c0b88			TODO	NNS_Snd_unknown_020c0b88.yaml	candidate-signature-hits:5
+0x20c0b98	NNS_Snd_unknown_020c0b98	0x34	arm	MATCH	NNS_Snd_unknown_020c0b98.yaml	sig-bytes:0x34 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c0bcc	NNS_Snd_unknown_020c0bcc	0x3c	arm	MATCH	NNS_Snd_unknown_020c0bcc.yaml	sig-bytes:0x3c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c0c08	NNS_Snd_unknown_020c0c08	0x20	arm	MATCH	NNS_Snd_unknown_020c0c08.yaml	sig-bytes:0x20 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c0c28	NNS_Snd_unknown_020c0c28	0x18	arm	MATCH	NNS_Snd_unknown_020c0c28.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c0c40	NNS_Snd_unknown_020c0c40	0x30	arm	MATCH	NNS_Snd_unknown_020c0c40.yaml	sig-bytes:0x30 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c0c70	NNS_Snd_unknown_020c0c70	0xfc	arm	MATCH	NNS_Snd_unknown_020c0c70.yaml	sig-bytes:0xfc relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20c0d6c	NNS_Snd_unknown_020c0d6c	0x84	arm	MATCH	NNS_Snd_unknown_020c0d6c.yaml	sig-bytes:0x84 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c0df0	NNS_Snd_unknown_020c0df0	0x60	arm	MATCH	NNS_Snd_unknown_020c0df0.yaml	sig-bytes:0x60 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c0e50	NNS_Snd_unknown_020c0e50	0x140	arm	MATCH	NNS_Snd_unknown_020c0e50.yaml	sig-bytes:0x140 relocs:7 hits:1 dsd:agrees reloc-targets:ok
+0x20c0f90	NNS_Snd_unknown_020c0f90	0x84	arm	MATCH	NNS_Snd_unknown_020c0f90.yaml	sig-bytes:0x84 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c1014	NNS_Snd_unknown_020c1014	0xa4	arm	MATCH	NNS_Snd_unknown_020c1014.yaml	sig-bytes:0xa4 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020c10b8			TODO	NNS_Snd_unknown_020c10b8.yaml	candidate-signature-hits:4
+	NNS_Snd_unknown_020c1124			TODO	NNS_Snd_unknown_020c1124.yaml	candidate-signature-hits:4
+	NNS_Snd_unknown_020c1190			TODO	NNS_Snd_unknown_020c1190.yaml	candidate-signature-hits:4
+	NNS_Snd_unknown_020c11fc			TODO	NNS_Snd_unknown_020c11fc.yaml	candidate-signature-hits:4
+0x20c1268	NNS_Snd_unknown_020c1268	0x128	arm	MATCH	NNS_Snd_unknown_020c1268.yaml	sig-bytes:0x128 relocs:10 hits:1 dsd:agrees reloc-targets:ok
+0x20c1390	NNS_Snd_unknown_020c1390	0x58	arm	MATCH	NNS_Snd_unknown_020c1390.yaml	sig-bytes:0x58 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x20c13e8	NNS_Snd_unknown_020c13e8	0x28	arm	MATCH	NNS_Snd_unknown_020c13e8.yaml	sig-bytes:0x28 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	NNS_Snd_unknown_020c1410			TODO	NNS_Snd_unknown_020c1410.yaml	candidate-signature-hits:2
+	NNS_Snd_unknown_020c1440			TODO	NNS_Snd_unknown_020c1440.yaml	candidate-signature-hits:2
+0x20c1470	NNS_Snd_unknown_020c1470	0x20	arm	MATCH	NNS_Snd_unknown_020c1470.yaml	sig-bytes:0x20 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c1490	NNS_Snd_unknown_020c1490	0x48	arm	MATCH	NNS_Snd_unknown_020c1490.yaml	sig-bytes:0x48 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c14d8	NNS_Snd_unknown_020c14d8	0xc8	arm	MATCH	NNS_Snd_unknown_020c14d8.yaml	sig-bytes:0xc8 relocs:7 hits:1 dsd:agrees reloc-targets:ok
+0x20c15a0	NNS_Snd_unknown_020c15a0	0xc0	arm	MATCH	NNS_Snd_unknown_020c15a0.yaml	sig-bytes:0xc0 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c1660	NNS_Snd_unknown_020c1660	0x98	arm	MATCH	NNS_Snd_unknown_020c1660.yaml	sig-bytes:0x98 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x20c16f8	NNS_Snd_unknown_020c16f8	0x48	arm	MATCH	NNS_Snd_unknown_020c16f8.yaml	sig-bytes:0x48 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c1740	NNS_Snd_unknown_020c1740	0x80	arm	MATCH	NNS_Snd_unknown_020c1740.yaml	sig-bytes:0x80 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c17c0	NNS_Snd_unknown_020c17c0	0xac	arm	MATCH	NNS_Snd_unknown_020c17c0.yaml	sig-bytes:0xac relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c186c	NNS_Snd_unknown_020c186c	0x104	arm	MATCH	NNS_Snd_unknown_020c186c.yaml	sig-bytes:0x104 relocs:10 hits:1 dsd:agrees reloc-targets:ok
+0x20c1970	NNS_Snd_unknown_020c1970	0xc8	arm	MATCH	NNS_Snd_unknown_020c1970.yaml	sig-bytes:0xc8 relocs:8 hits:1 dsd:agrees reloc-targets:ok
+0x20c1a38	NNS_Snd_unknown_020c1a38	0x44	arm	MATCH	NNS_Snd_unknown_020c1a38.yaml	sig-bytes:0x44 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c1a7c	NNS_Snd_unknown_020c1a7c	0x10c	arm	MATCH	NNS_Snd_unknown_020c1a7c.yaml	sig-bytes:0x10c relocs:7 hits:1 dsd:agrees reloc-targets:ok
+0x20c1b88	NNS_Snd_unknown_020c1b88	0x2c	arm	MATCH	NNS_Snd_unknown_020c1b88.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c1bb4	NNS_Snd_unknown_020c1bb4	0x58	arm	MATCH	NNS_Snd_unknown_020c1bb4.yaml	sig-bytes:0x58 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c1c0c	NNS_Snd_unknown_020c1c0c	0x98	arm	MATCH	NNS_Snd_unknown_020c1c0c.yaml	sig-bytes:0x98 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x20c1ca4	NNS_Snd_unknown_020c1ca4	0x68	arm	MATCH	NNS_Snd_unknown_020c1ca4.yaml	sig-bytes:0x68 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c1d0c	NNS_Snd_unknown_020c1d0c	0x24	arm	MATCH	NNS_Snd_unknown_020c1d0c.yaml	sig-bytes:0x24 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c1d30	NNS_Snd_unknown_020c1d30	0x70	arm	MATCH	NNS_Snd_unknown_020c1d30.yaml	sig-bytes:0x70 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x20c1da0	NNS_Snd_unknown_020c1da0	0x2c	arm	MATCH	NNS_Snd_unknown_020c1da0.yaml	sig-bytes:0x2c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c1dcc	NNS_Snd_unknown_020c1dcc	0x8	arm	MATCH	NNS_Snd_unknown_020c1dcc.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c1dd4	NNS_Snd_unknown_020c1dd4	0x40	arm	MATCH	NNS_Snd_unknown_020c1dd4.yaml	sig-bytes:0x40 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c2440	NNSi_FndExpHeapAllocFromHead	0xb4	arm	MATCH	NNSi_FndExpHeapAllocFromHead.yaml	sig-bytes:0xb4 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c24f4	NNSi_FndExpHeapAllocFromTail	0xb0	arm	MATCH	NNSi_FndExpHeapAllocFromTail.yaml	sig-bytes:0xb0 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c22d4	NNSi_FndExpHeapAllocUsedBlockFromFree	0x16c	arm	MATCH	NNSi_FndExpHeapAllocUsedBlockFromFree.yaml	sig-bytes:0x16c relocs:9 hits:1 dsd:agrees reloc-targets:ok
+0x20c21b4	NNSi_FndExpHeapGetMBlockRegion	0x2c	arm	MATCH	NNSi_FndExpHeapGetMBlockRegion.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c2238	NNSi_FndExpHeapInitMBlock	0x2c	arm	MATCH	NNSi_FndExpHeapInitMBlock.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c2208	NNSi_FndExpHeapInsertMBlock	0x30	arm	MATCH	NNSi_FndExpHeapInsertMBlock.yaml	sig-bytes:0x30 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c25a4	NNSi_FndExpHeapRecycleRegion	0xf0	arm	MATCH	NNSi_FndExpHeapRecycleRegion.yaml	sig-bytes:0xf0 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c21e0	NNSi_FndExpHeapRemoveMBlock	0x28	arm	MATCH	NNSi_FndExpHeapRemoveMBlock.yaml	sig-bytes:0x28 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c219c	NNSi_FndFinalizeHeap	0x18	arm	MATCH	NNSi_FndFinalizeHeap.yaml	sig-bytes:0x18 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c2090	NNSi_FndFindContainHeap	0x68	arm	MATCH	NNSi_FndFindContainHeap.yaml	sig-bytes:0x68 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c20f8	NNSi_FndFindListContainHeap	0x28	arm	MATCH	NNSi_FndFindListContainHeap.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c2784	NNSi_FndFrmHeapAllocFromHead	0x5c	arm	MATCH	NNSi_FndFrmHeapAllocFromHead.yaml	sig-bytes:0x5c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c27e0	NNSi_FndFrmHeapAllocFromTail	0x58	arm	MATCH	NNSi_FndFrmHeapAllocFromTail.yaml	sig-bytes:0x58 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c2838	NNSi_FndFrmHeapFreeHead	0x14	arm	MATCH	NNSi_FndFrmHeapFreeHead.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c284c	NNSi_FndFrmHeapFreeTail	0x2c	arm	MATCH	NNSi_FndFrmHeapFreeTail.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c1ed0	NNSi_FndInitListWithObject	0x2c	arm	MATCH	NNSi_FndInitListWithObject.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c291c	NNSi_FndUnitHeapPopFree	0x18	arm	MATCH	NNSi_FndUnitHeapPopFree.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c3230	NNSi_G2dAnimCtrlGetCurrentFrameData	0xc	arm	MATCH	NNSi_G2dAnimCtrlGetCurrentFrameData.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c30e8	NNSi_G2dAnimCtrlHandleBoundary	0x110	arm	MATCH	NNSi_G2dAnimCtrlHandleBoundary.yaml	sig-bytes:0x110 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c3f34	NNSi_G2dCellAnimApplyCurrentFrame	0xdc	arm	MATCH	NNSi_G2dCellAnimApplyCurrentFrame.yaml	sig-bytes:0xdc relocs:7 hits:1 dsd:agrees reloc-targets:ok
+0x20c53b4	NNSi_G2dCharCanvasBlit	0x234	arm	MATCH	NNSi_G2dCharCanvasBlit.yaml	sig-bytes:0x234 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20c5180	NNSi_G2dCharCanvasCalcTileOffset	0xe8	arm	MATCH	NNSi_G2dCharCanvasCalcTileOffset.yaml	sig-bytes:0xe8 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	NNSi_G2dCharCanvasClearRect			TODO	NNSi_G2dCharCanvasClearRect.yaml	candidate-signature-hits:2
+	NNSi_G2dCharCanvasInit			TODO	NNSi_G2dCharCanvasInit.yaml	candidate-signature-hits:2
+0x20c4bac	NNSi_G2dCopyCharRows16	0x6c	arm	MATCH	NNSi_G2dCopyCharRows16.yaml	sig-bytes:0x6c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c4b44	NNSi_G2dCopyCharRows8	0x68	arm	MATCH	NNSi_G2dCopyCharRows8.yaml	sig-bytes:0x68 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c7004	NNSi_G2dFontGetCharCP1252	0x14	arm	MATCH	NNSi_G2dFontGetCharCP1252.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c6fb0	NNSi_G2dFontGetCharShiftJIS	0x54	arm	MATCH	NNSi_G2dFontGetCharShiftJIS.yaml	sig-bytes:0x54 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c6f2c	NNSi_G2dFontGetCharUTF16	0x14	arm	MATCH	NNSi_G2dFontGetCharUTF16.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c6f40	NNSi_G2dFontGetCharUTF8	0x70	arm	MATCH	NNSi_G2dFontGetCharUTF8.yaml	sig-bytes:0x70 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c2e00	NNSi_G2dGetAnimSequenceByIdx	0x18	arm	MATCH	NNSi_G2dGetAnimSequenceByIdx.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c46a0	NNSi_G2dGetBGIndexOffset	0x2c	arm	MATCH	NNSi_G2dGetBGIndexOffset.yaml	sig-bytes:0x2c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	NNSi_G2dGetBits			TODO	NNSi_G2dGetBits.yaml	candidate-signature-hits:2
+0x20c2e18	NNSi_G2dGetCellBankCellArray	0x1c	arm	MATCH	NNSi_G2dGetCellBankCellArray.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c2e80	NNSi_G2dGetCellByIdx	0x28	arm	MATCH	NNSi_G2dGetCellByIdx.yaml	sig-bytes:0x28 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c5268	NNSi_G2dGetGlyphDrawFunc	0x1c	arm	MATCH	NNSi_G2dGetGlyphDrawFunc.yaml	sig-bytes:0x1c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c4408	NNSi_G2dGetVramTransferTask	0x18	arm	MATCH	NNSi_G2dGetVramTransferTask.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c3b44	NNSi_G2dInitPlttRefs	0x1c	arm	MATCH	NNSi_G2dInitPlttRefs.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c3b68	NNSi_G2dInitPlttRefs2	0x20	arm	MATCH	NNSi_G2dInitPlttRefs2.yaml	sig-bytes:0x20 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c46cc	NNSi_G2dLoadCharDispatch	0x38	arm	MATCH	NNSi_G2dLoadCharDispatch.yaml	sig-bytes:0x38 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20c4444	NNSi_G2dLoadCharacterByEngine	0x130	arm	MATCH	NNSi_G2dLoadCharacterByEngine.yaml	sig-bytes:0x130 relocs:7 hits:1 dsd:agrees reloc-targets:ok
+0x20c4704	NNSi_G2dLoadCharacterDispatch	0x70	arm	MATCH	NNSi_G2dLoadCharacterDispatch.yaml	sig-bytes:0x70 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c40a4	NNSi_G2dMakeCellToOams	0x364	arm	MATCH	NNSi_G2dMakeCellToOams.yaml	sig-bytes:0x364 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c35a4	NNSi_G2dOamManagerReserveRanges	0x158	arm	MATCH	NNSi_G2dOamManagerReserveRanges.yaml	sig-bytes:0x158 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20c3f0c	NNSi_G2dRndInitTransform	0x28	arm	MATCH	NNSi_G2dRndInitTransform.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c3ea4	NNSi_G2dRndSetPosOffsetFlag	0x20	arm	MATCH	NNSi_G2dRndSetPosOffsetFlag.yaml	sig-bytes:0x20 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c3ec4	NNSi_G2dRndSetRotFlag	0x1c	arm	MATCH	NNSi_G2dRndSetRotFlag.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c3ee0	NNSi_G2dRndSetScaleFlag	0x1c	arm	MATCH	NNSi_G2dRndSetScaleFlag.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c3efc	NNSi_G2dRndSetType	0x10	arm	MATCH	NNSi_G2dRndSetType.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c3b60	NNSi_G2dSetPlttRef	0x8	arm	MATCH	NNSi_G2dSetPlttRef.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c3b88	NNSi_G2dSetPlttRef2	0xc	arm	MATCH	NNSi_G2dSetPlttRef2.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c4420	NNSi_G2dSetVramTransferTask	0x24	arm	MATCH	NNSi_G2dSetVramTransferTask.yaml	sig-bytes:0x24 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c2cc0	NNSi_G2dUnpackANIM	0x140	arm	MATCH	NNSi_G2dUnpackANIM.yaml	sig-bytes:0x140 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	NNSi_G2dUnpackBGChar			TODO	NNSi_G2dUnpackBGChar.yaml	candidate-signature-hits:2
+0x20c2ea8	NNSi_G2dUnpackCEBK	0x9c	arm	MATCH	NNSi_G2dUnpackCEBK.yaml	sig-bytes:0x9c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+	NNSi_G2dUnpackChar			TODO	NNSi_G2dUnpackChar.yaml	candidate-signature-hits:2
+	NNSi_G2dUnpackNANR_thunk			TODO	NNSi_G2dUnpackNANR_thunk.yaml	candidate-signature-hits:50
+0x20c2e34	NNSi_G2dUnpackNCER_vram	0x10	arm	MATCH	NNSi_G2dUnpackNCER_vram.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c6df4	NNSi_G2dUnpackNFTR	0xd8	arm	MATCH	NNSi_G2dUnpackNFTR.yaml	sig-bytes:0xd8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c30a0	NNSi_G2dUnpackOffsetTable	0x48	arm	MATCH	NNSi_G2dUnpackOffsetTable.yaml	sig-bytes:0x48 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c3018	NNSi_G2dUnpackPltt	0x10	arm	MATCH	NNSi_G2dUnpackPltt.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	NitroStartUp			TODO	NitroStartUp.yaml	candidate-signature-hits:159
+0x2019cb8	OS_ClearDeliverArgInfo	0x14	arm	MATCH	OS_ClearDeliverArgInfo.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019f78	OS_ClearEvent	0x28	arm	MATCH	OS_ClearEvent.yaml	sig-bytes:0x28 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2019054	OS_CreateAlarm	0x10	arm	MATCH	OS_CreateAlarm.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019420	OS_CreateVAlarm	0x14	arm	MATCH	OS_CreateVAlarm.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019c0c	OS_DecodeDeliverArg	0xac	arm	MATCH	OS_DecodeDeliverArg.yaml	sig-bytes:0xac relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x2019704	OS_DisableInterrupts	0x14	arm	MATCH	OS_DisableInterrupts.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019730	OS_DisableInterrupts_IrqAndFiq	0x14	arm	MATCH	OS_DisableInterrupts_IrqAndFiq.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018c44	OS_DisableProtectionUnit	0x10	arm	MATCH	OS_DisableProtectionUnit.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018c10	OS_EnableDTCM	0x10	arm	MATCH	OS_EnableDTCM.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20196f0	OS_EnableInterrupts	0x14	arm	MATCH	OS_EnableInterrupts.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018c34	OS_EnableProtectionUnit	0x10	arm	MATCH	OS_EnableProtectionUnit.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019b5c	OS_EncodeDeliverArg	0xb0	arm	MATCH	OS_EncodeDeliverArg.yaml	sig-bytes:0xb0 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2018740	OS_GetArenaHi	0x14	arm	MATCH	OS_GetArenaHi.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018754	OS_GetArenaLo	0x14	arm	MATCH	OS_GetArenaLo.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20197d8	OS_GetBootType	0x10	arm	MATCH	OS_GetBootType.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2017f64	OS_GetConsoleType	0x38	arm	MATCH	OS_GetConsoleType.yaml	sig-bytes:0x38 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201975c	OS_GetCpsrIrq	0xc	arm	MATCH	OS_GetCpsrIrq.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018c20	OS_GetDTCMAddress	0x14	arm	MATCH	OS_GetDTCMAddress.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019848	OS_GetMacAddress	0x1c	arm	MATCH	OS_GetMacAddress.yaml	sig-bytes:0x1c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20198e4	OS_GetOwnerInfo_TwlEx	0x84	arm	MATCH	OS_GetOwnerInfo_TwlEx.yaml	sig-bytes:0x84 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2019768	OS_GetProcMode	0xc	arm	MATCH	OS_GetProcMode.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018cb0	OS_GetProtectionRegion0	0x8	arm	MATCH	OS_GetProtectionRegion0.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018cb8	OS_GetProtectionRegion1	0x8	arm	MATCH	OS_GetProtectionRegion1.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018cc0	OS_GetProtectionRegion2	0x8	arm	MATCH	OS_GetProtectionRegion2.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018cc8	OS_GetProtectionRegion3	0x8	arm	MATCH	OS_GetProtectionRegion3.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018cd0	OS_GetProtectionRegion4	0x8	arm	MATCH	OS_GetProtectionRegion4.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018cd8	OS_GetProtectionRegion5	0x8	arm	MATCH	OS_GetProtectionRegion5.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018ce0	OS_GetProtectionRegion6	0x8	arm	MATCH	OS_GetProtectionRegion6.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018ce8	OS_GetProtectionRegion7	0x8	arm	MATCH	OS_GetProtectionRegion7.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2017ce0	OS_GetThreadPriority	0x8	arm	MATCH	OS_GetThreadPriority.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	OS_GetTickLo			TODO	OS_GetTickLo.yaml	candidate-signature-hits:4
+0x2019ccc	OS_GetTitleIdAgent	0x24	arm	MATCH	OS_GetTitleIdAgent.yaml	sig-bytes:0x24 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019e64	OS_Halt	0xc	arm	MATCH	OS_Halt.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019b00	OS_InitDeliverArg	0x5c	arm	MATCH	OS_InitDeliverArg.yaml	sig-bytes:0x5c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2019e70	OS_InitEvent	0x14	arm	MATCH	OS_InitEvent.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2016dc8	OS_InitIrqThreadQueue	0x18	arm	MATCH	OS_InitIrqThreadQueue.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	OS_Init_veneer			TODO	OS_Init_veneer.yaml	candidate-signature-hits:50
+	OS_IrqDummy			TODO	OS_IrqDummy.yaml	candidate-signature-hits:159
+	OS_IsAlarmAvailable			TODO	OS_IsAlarmAvailable.yaml	candidate-signature-hits:4
+0x2017fb4	OS_IsRunOnEmulator	0x18	arm	MATCH	OS_IsRunOnEmulator.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	OS_IsTickAvailable			TODO	OS_IsTickAvailable.yaml	candidate-signature-hits:4
+	OS_LockByWord			TODO	OS_LockByWord.yaml	candidate-signature-hits:4
+0x2017b68	OS_RescheduleThread	0x1c	arm	MATCH	OS_RescheduleThread.yaml	sig-bytes:0x1c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2019718	OS_RestoreInterrupts	0x18	arm	MATCH	OS_RestoreInterrupts.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019744	OS_RestoreInterrupts_IrqAndFiq	0x18	arm	MATCH	OS_RestoreInterrupts_IrqAndFiq.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20188e0	OS_SetArenaHi	0x14	arm	MATCH	OS_SetArenaHi.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20188f4	OS_SetArenaLo	0x14	arm	MATCH	OS_SetArenaLo.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018cf0	OS_SetProtectionRegion	0x28	arm	MATCH	OS_SetProtectionRegion.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2018c70	OS_SetProtectionRegion0	0x8	arm	MATCH	OS_SetProtectionRegion0.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018c78	OS_SetProtectionRegion1	0x8	arm	MATCH	OS_SetProtectionRegion1.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018c80	OS_SetProtectionRegion2	0x8	arm	MATCH	OS_SetProtectionRegion2.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018c88	OS_SetProtectionRegion3	0x8	arm	MATCH	OS_SetProtectionRegion3.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018c90	OS_SetProtectionRegion4	0x8	arm	MATCH	OS_SetProtectionRegion4.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018c98	OS_SetProtectionRegion5	0x8	arm	MATCH	OS_SetProtectionRegion5.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018ca0	OS_SetProtectionRegion6	0x8	arm	MATCH	OS_SetProtectionRegion6.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018ca8	OS_SetProtectionRegion7	0x8	arm	MATCH	OS_SetProtectionRegion7.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018c54	OS_SetProtectionRegionParam	0x1c	arm	MATCH	OS_SetProtectionRegionParam.yaml	sig-bytes:0x1c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2017e44	OS_SetThreadDestructor	0x8	arm	MATCH	OS_SetThreadDestructor.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019f3c	OS_SignalEvent	0x3c	arm	MATCH	OS_SignalEvent.yaml	sig-bytes:0x3c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2019774	OS_SpinWait	0xc	arm	MATCH	OS_SpinWait.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	OS_Terminate			TODO	OS_Terminate.yaml	candidate-signature-hits:2
+0x2019dd4	OS_Terminate_wrapper	0x80	arm	MATCH	OS_Terminate_wrapper.yaml	sig-bytes:0x80 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+	OS_TryLockByWord			TODO	OS_TryLockByWord.yaml	candidate-signature-hits:4
+	OS_TryLockCard			TODO	OS_TryLockCard.yaml	candidate-signature-hits:2
+	OS_UnlockByWord			TODO	OS_UnlockByWord.yaml	candidate-signature-hits:4
+	OS_UnlockCard			TODO	OS_UnlockCard.yaml	candidate-signature-hits:2
+0x2018240	OS_UnlockMutex	0x10	arm	MATCH	OS_UnlockMutex.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	OS_WaitEvent			TODO	OS_WaitEvent.yaml	candidate-signature-hits:4
+0x2019e94	OS_WaitEventEx	0xa8	arm	MATCH	OS_WaitEventEx.yaml	sig-bytes:0xa8 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20191f8	OSi_AlarmHandler_thunk	0x10	arm	MATCH	OSi_AlarmHandler_thunk.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20193b0	OSi_AppendVAlarm	0x38	arm	MATCH	OSi_AppendVAlarm.yaml	sig-bytes:0x38 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20194c0	OSi_ArrangeVAlarm	0x40	arm	MATCH	OSi_ArrangeVAlarm.yaml	sig-bytes:0x40 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x20a3798	OSi_CardLockPollAlarmProc	0x58	arm	MATCH	OSi_CardLockPollAlarmProc.yaml	sig-bytes:0x58 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20a37f0	OSi_CardTryLockCheck	0x1c	arm	MATCH	OSi_CardTryLockCheck.yaml	sig-bytes:0x1c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2019668	OSi_CompareVAlarmTime	0x4c	arm	MATCH	OSi_CompareVAlarmTime.yaml	sig-bytes:0x4c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20193e8	OSi_DetachVAlarm	0x38	arm	MATCH	OSi_DetachVAlarm.yaml	sig-bytes:0x38 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	OSi_EnterNDmaCallback			TODO	OSi_EnterNDmaCallback.yaml	candidate-signature-hits:50
+0x20173c4	OSi_FreeCardBus	0x18	arm	MATCH	OSi_FreeCardBus.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018dec	OSi_GetAndDisplayContext	0x14	arm	MATCH	OSi_GetAndDisplayContext.yaml	sig-bytes:0x14 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	OSi_GetBootCheckInfoBuf			TODO	OSi_GetBootCheckInfoBuf.yaml	candidate-signature-hits:12
+0x2017f9c	OSi_GetConsoleTypeFromTable	0x18	arm	MATCH	OSi_GetConsoleTypeFromTable.yaml	sig-bytes:0x18 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x2017464	OSi_GetUnusedThreadId	0x18	arm	MATCH	OSi_GetUnusedThreadId.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	OSi_IdleThreadProc			TODO	OSi_IdleThreadProc.yaml	candidate-signature-hits:2
+0x2019fa0	OSi_InitDeliverArgAndTitleIdAgent	0xc4	arm	MATCH	OSi_InitDeliverArgAndTitleIdAgent.yaml	sig-bytes:0xc4 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x2017080	OSi_InitLockHandshake	0xe0	arm	MATCH	OSi_InitLockHandshake.yaml	sig-bytes:0xe0 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2019334	OSi_InsertVAlarm	0x7c	arm	MATCH	OSi_InsertVAlarm.yaml	sig-bytes:0x7c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	OSi_IrqDma0			TODO	OSi_IrqDma0.yaml	candidate-signature-hits:3
+0x2016d18	OSi_IrqDma1	0x10	arm	MATCH	OSi_IrqDma1.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016d28	OSi_IrqDma2	0x10	arm	MATCH	OSi_IrqDma2.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016d38	OSi_IrqDma3	0x10	arm	MATCH	OSi_IrqDma3.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016d68	OSi_IrqHandler_irq10	0x10	arm	MATCH	OSi_IrqHandler_irq10.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016d78	OSi_IrqHandler_irq11	0x10	arm	MATCH	OSi_IrqHandler_irq11.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016d48	OSi_IrqHandler_irq8	0x10	arm	MATCH	OSi_IrqHandler_irq8.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016d58	OSi_IrqHandler_irq9	0x10	arm	MATCH	OSi_IrqHandler_irq9.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016d88	OSi_IrqTimer0	0x10	arm	MATCH	OSi_IrqTimer0.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016d98	OSi_IrqTimer1	0x10	arm	MATCH	OSi_IrqTimer1.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016da8	OSi_IrqTimer2	0x10	arm	MATCH	OSi_IrqTimer2.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016db8	OSi_IrqTimer3	0x10	arm	MATCH	OSi_IrqTimer3.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2018bd0	OSi_IsAddrIn_0D000000_0E000000	0x1c	arm	MATCH	OSi_IsAddrIn_0D000000_0E000000.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018bec	OSi_IsAddrValidForExceptionDump	0x24	arm	MATCH	OSi_IsAddrValidForExceptionDump.yaml	sig-bytes:0x24 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019cf0	OSi_IsDeliverArgFlagSet	0x18	arm	MATCH	OSi_IsDeliverArgFlagSet.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	OSi_NopStub_02017c34			TODO	OSi_NopStub_02017c34.yaml	candidate-signature-hits:159
+	OSi_ReferSymbol			TODO	OSi_ReferSymbol.yaml	candidate-signature-hits:159
+	OSi_ReturnTrue_02017fcc			TODO	OSi_ReturnTrue_02017fcc.yaml	candidate-signature-hits:5
+0x201832c	OSi_UnlockMutexCore	0xd8	arm	MATCH	OSi_UnlockMutexCore.yaml	sig-bytes:0xd8 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x20196b4	OSi_UpdateVFrame	0x3c	arm	MATCH	OSi_UpdateVFrame.yaml	sig-bytes:0x3c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201c884	OSi_WaitVBlankCountChange	0x34	arm	MATCH	OSi_WaitVBlankCountChange.yaml	sig-bytes:0x34 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2018510	OSi_WaitVCount0	0x20	arm	MATCH	OSi_WaitVCount0.yaml	sig-bytes:0x20 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2019980	OsCountZeroBits	0x8	arm	MATCH	OsCountZeroBits.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201d698	PM_AppendPostSleepCallback	0x20	arm	MATCH	PM_AppendPostSleepCallback.yaml	sig-bytes:0x20 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	PM_DeletePostSleepCallback			TODO	PM_DeletePostSleepCallback.yaml	candidate-signature-hits:4
+	PM_DeletePreSleepCallback			TODO	PM_DeletePreSleepCallback.yaml	candidate-signature-hits:4
+0x201cea0	PM_ForceToPowerOff	0x40	arm	MATCH	PM_ForceToPowerOff.yaml	sig-bytes:0x40 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x201ce08	PM_ForceToPowerOffAsync	0x4c	arm	MATCH	PM_ForceToPowerOffAsync.yaml	sig-bytes:0x4c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x201cf10	PM_GetBackLight	0x60	arm	MATCH	PM_GetBackLight.yaml	sig-bytes:0x60 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201d6b8	PM_InsertPreSleepCallback	0x24	arm	MATCH	PM_InsertPreSleepCallback.yaml	sig-bytes:0x24 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201d678	PM_PrependPreSleepCallback	0x20	arm	MATCH	PM_PrependPreSleepCallback.yaml	sig-bytes:0x20 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201cee0	PM_SetAmpGain	0x30	arm	MATCH	PM_SetAmpGain.yaml	sig-bytes:0x30 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201cde0	PM_SetBackLight	0x28	arm	MATCH	PM_SetBackLight.yaml	sig-bytes:0x28 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x201cd58	PM_SetBackLightAsync	0x88	arm	MATCH	PM_SetBackLightAsync.yaml	sig-bytes:0x88 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201d514	PM_SetLCDPower	0x3c	arm	MATCH	PM_SetLCDPower.yaml	sig-bytes:0x3c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x201cd30	PM_SetLEDPattern	0x28	arm	MATCH	PM_SetLEDPattern.yaml	sig-bytes:0x28 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x201cccc	PM_SetLEDPatternAsync	0x64	arm	MATCH	PM_SetLEDPatternAsync.yaml	sig-bytes:0x64 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201c854	PMi_CallCallback	0x30	arm	MATCH	PMi_CallCallback.yaml	sig-bytes:0x30 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201d650	PMi_CallCallbackList	0x28	arm	MATCH	PMi_CallCallbackList.yaml	sig-bytes:0x28 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201d5f8	PMi_DeleteCallbackInfo	0x58	arm	MATCH	PMi_DeleteCallbackInfo.yaml	sig-bytes:0x58 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201d70c	PMi_ForceToPowerOffPrepare	0xa8	arm	MATCH	PMi_ForceToPowerOffPrepare.yaml	sig-bytes:0xa8 relocs:9 hits:1 dsd:agrees reloc-targets:ok
+0x201ce54	PMi_ForceToPowerOffSync	0x4c	arm	MATCH	PMi_ForceToPowerOffSync.yaml	sig-bytes:0x4c relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x201d56c	PMi_InsertCallbackInfo	0x8c	arm	MATCH	PMi_InsertCallbackInfo.yaml	sig-bytes:0x8c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201d550	PMi_IsLCDPowerOn	0x1c	arm	MATCH	PMi_IsLCDPowerOn.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201c958	PMi_PxiCallback	0x120	arm	MATCH	PMi_PxiCallback.yaml	sig-bytes:0x120 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201d7b4	PMi_RecordVBlankCount	0x1c	arm	MATCH	PMi_RecordVBlankCount.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201cc4c	PMi_SendCommandAsync	0x48	arm	MATCH	PMi_SendCommandAsync.yaml	sig-bytes:0x48 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201cc94	PMi_SendCommandSync	0x38	arm	MATCH	PMi_SendCommandSync.yaml	sig-bytes:0x38 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x201ca78	PMi_SendPxiCommandAsync	0x84	arm	MATCH	PMi_SendPxiCommandAsync.yaml	sig-bytes:0x84 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x201cafc	PMi_SendPxiCommandSync	0xc4	arm	MATCH	PMi_SendPxiCommandSync.yaml	sig-bytes:0xc4 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x201cf70	PMi_SendPxiWord	0x2c	arm	MATCH	PMi_SendPxiWord.yaml	sig-bytes:0x2c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201d314	PMi_SetLCDPowerCore	0x200	arm	MATCH	PMi_SetLCDPowerCore.yaml	sig-bytes:0x200 relocs:20 hits:1 dsd:agrees reloc-targets:ok
+0x201cf9c	PMi_StopAllDmaForSleep	0x9c	arm	MATCH	PMi_StopAllDmaForSleep.yaml	sig-bytes:0x9c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201c848	PMi_SyncResultCallback	0xc	arm	MATCH	PMi_SyncResultCallback.yaml	sig-bytes:0xc relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201cbc0	PMi_WriteRegister	0x8c	arm	MATCH	PMi_WriteRegister.yaml	sig-bytes:0x8c relocs:3 hits:1 dsd:agrees reloc-targets:ok
+	PXI_Init			TODO	PXI_Init.yaml	candidate-signature-hits:50
+0x201c7c4	PXI_PollFifoWhileBusy	0x84	arm	MATCH	PXI_PollFifoWhileBusy.yaml	sig-bytes:0x84 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x201a430	RTC_GetTime	0x38	arm	MATCH	RTC_GetTime.yaml	sig-bytes:0x38 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x201a3c0	RTC_GetTimeAsync	0x70	arm	MATCH	RTC_GetTimeAsync.yaml	sig-bytes:0x70 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+0x200df7c	RTC_PxiInit_0200df7c	0x84	arm	MATCH	RTC_PxiInit_0200df7c.yaml	sig-bytes:0x84 relocs:7 hits:1 dsd:agrees reloc-targets:ok
+0x200df54	RTC_result_status_0200df54	0x1c	arm	MATCH	RTC_result_status_0200df54.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	RTC_tail_thunk_0200df70			TODO	RTC_tail_thunk_0200df70.yaml	candidate-signature-hits:50
+0x201a8b8	RTCi_ConvertBcdToBin	0x68	arm	MATCH	RTCi_ConvertBcdToBin.yaml	sig-bytes:0x68 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200dedc	RTCi_ReadRawDataCallback_0200dedc	0x78	arm	MATCH	RTCi_ReadRawDataCallback_0200dedc.yaml	sig-bytes:0x78 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201a948	RTCi_ReadRawTimeAsync	0x10	arm	MATCH	RTCi_ReadRawTimeAsync.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201a920	RTCi_SyncCallback	0x10	arm	MATCH	RTCi_SyncCallback.yaml	sig-bytes:0x10 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201a930	RTCi_WaitBusy	0x18	arm	MATCH	RTCi_WaitBusy.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201a958	RTCi_WriteRawStatus2Async	0x10	arm	MATCH	RTCi_WriteRawStatus2Async.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016788	SDK_BlockCache_Discard_02016788	0x178	arm	MATCH	SDK_BlockCache_Discard_02016788.yaml	sig-bytes:0x178 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2016a84	SDK_BlockCache_Fill_02016a84	0x70	arm	MATCH	SDK_BlockCache_Fill_02016a84.yaml	sig-bytes:0x70 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x20166e4	SDK_BlockCache_Init_020166e4	0xa4	arm	MATCH	SDK_BlockCache_Init_020166e4.yaml	sig-bytes:0xa4 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016900	SDK_BlockCache_Read_02016900	0x184	arm	MATCH	SDK_BlockCache_Read_02016900.yaml	sig-bytes:0x184 relocs:4 hits:1 dsd:agrees reloc-targets:ok
+	SDK_GetRtcState_0201a468			TODO	SDK_GetRtcState_0201a468.yaml	candidate-signature-hits:12
+0x201aa50	SDK_PXI_tag23_Init	0x28	arm	MATCH	SDK_PXI_tag23_Init.yaml	sig-bytes:0x28 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201aa78	SDK_PXI_tag23_RecvCallback	0x118	arm	MATCH	SDK_PXI_tag23_RecvCallback.yaml	sig-bytes:0x118 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2016af4	SDK_deadtail_02016af4	0x4	arm	MATCH	SDK_deadtail_02016af4.yaml	sig-bytes:0x4 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	SDK_thunk_to_02189868			TODO	SDK_thunk_to_02189868.yaml	candidate-signature-hits:50
+	SDK_veneer_218a5d4_0x02019968			TODO	SDK_veneer_218a5d4_0x02019968.yaml	candidate-signature-hits:50
+	SDK_veneer_218a5fc_0x02019974			TODO	SDK_veneer_218a5fc_0x02019974.yaml	candidate-signature-hits:50
+	SDK_veneer_to_0200df54_0x02020fbc			TODO	SDK_veneer_to_0200df54_0x02020fbc.yaml	candidate-signature-hits:50
+0x201b5ac	SND_CountWaitingCommand	0x1c	arm	MATCH	SND_CountWaitingCommand.yaml	sig-bytes:0x1c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201bdf4	SND_GetWaveDataCount	0x8	arm	MATCH	SND_GetWaveDataCount.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201b7ec	SND_ReadChannelInfo	0x17c	arm	MATCH	SND_ReadChannelInfo.yaml	sig-bytes:0x17c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201ac48	SND_SetPlayerChannelPriority	0x18	arm	MATCH	SND_SetPlayerChannelPriority.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201ac18	SND_SetPlayerTempoRatio	0x18	arm	MATCH	SND_SetPlayerTempoRatio.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201ac30	SND_SetPlayerVolume	0x18	arm	MATCH	SND_SetPlayerVolume.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201ac60	SND_SetTrackPan	0x1c	arm	MATCH	SND_SetTrackPan.yaml	sig-bytes:0x1c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	SNDi_LockMutex			TODO	SNDi_LockMutex.yaml	candidate-signature-hits:11
+	SNDi_UnlockMutex			TODO	SNDi_UnlockMutex.yaml	candidate-signature-hits:11
+0x201e498	STD_GetUnicodeConversionTables	0x2c	arm	MATCH	STD_GetUnicodeConversionTables.yaml	sig-bytes:0x2c relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	STD_TSNPrintf			TODO	STD_TSNPrintf.yaml	candidate-signature-hits:2
+0x201c7b0	TP_CheckBusy	0x14	arm	MATCH	TP_CheckBusy.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201c154	TP_GetUserInfo	0x94	arm	MATCH	TP_GetUserInfo.yaml	sig-bytes:0x94 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201c798	TP_WaitBusy	0x18	arm	MATCH	TP_WaitBusy.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x201be6c	TPi_PxiCallback	0x274	arm	MATCH	TPi_PxiCallback.yaml	sig-bytes:0x274 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2005470	TWL_thumb_bool_wrapper_02005470	0x12	thumb	MATCH	TWL_thumb_bool_wrapper_02005470.yaml	sig-bytes:0x12 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	TWL_thumb_guarded_stub_0200de08			TODO	TWL_thumb_guarded_stub_0200de08.yaml	candidate-signature-hits:3
+0x200de28	TWL_thumb_guarded_stub_0200de28	0x24	thumb	MATCH	TWL_thumb_guarded_stub_0200de28.yaml	sig-bytes:0x24 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x200de4c	TWL_thumb_guarded_stub_0200de4c	0x18	thumb	MATCH	TWL_thumb_guarded_stub_0200de4c.yaml	sig-bytes:0x18 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	TWL_thumb_guarded_stub_0200de64			TODO	TWL_thumb_guarded_stub_0200de64.yaml	candidate-signature-hits:3
+	TWL_thumb_guarded_stub_0200de84			TODO	TWL_thumb_guarded_stub_0200de84.yaml	candidate-signature-hits:2
+	TWL_thumb_guarded_stub_0200dea0			TODO	TWL_thumb_guarded_stub_0200dea0.yaml	candidate-signature-hits:3
+	TWL_thumb_guarded_stub_0200dec0			TODO	TWL_thumb_guarded_stub_0200dec0.yaml	candidate-signature-hits:2
+0x201f8b4	WM_Disable	0x44	arm	MATCH	WM_Disable.yaml	sig-bytes:0x44 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+	WM_Enable			TODO	WM_Enable.yaml	candidate-signature-hits:5
+0x201f69c	WM_GetDispersionBeaconPeriod	0x94	arm	MATCH	WM_GetDispersionBeaconPeriod.yaml	sig-bytes:0x94 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201f730	WM_GetDispersionScanPeriod	0x98	arm	MATCH	WM_GetDispersionScanPeriod.yaml	sig-bytes:0x98 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201f7c8	WM_GetNextTgid	0x70	arm	MATCH	WM_GetNextTgid.yaml	sig-bytes:0x70 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x2020da4	WM_GetSharedDataAddress	0x54	arm	MATCH	WM_GetSharedDataAddress.yaml	sig-bytes:0x54 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201e94c	WM_Init	0x28	arm	MATCH	WM_Init.yaml	sig-bytes:0x28 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x201f93c	WM_PowerOff	0x48	arm	MATCH	WM_PowerOff.yaml	sig-bytes:0x48 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x201f8f8	WM_PowerOn	0x44	arm	MATCH	WM_PowerOn.yaml	sig-bytes:0x44 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x20200c0	WM_StartMPEx	0x68	arm	MATCH	WM_StartMPEx.yaml	sig-bytes:0x68 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	WM_StartParent			TODO	WM_StartParent.yaml	candidate-signature-hits:3
+0x201edec	WMi_CheckInitialized	0x1c	arm	MATCH	WMi_CheckInitialized.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	WMi_DeletePreSleepCallback			TODO	WMi_DeletePreSleepCallback.yaml	candidate-signature-hits:11
+0x201f848	WMi_Enable	0x6c	arm	MATCH	WMi_Enable.yaml	sig-bytes:0x6c relocs:5 hits:1 dsd:agrees reloc-targets:ok
+	WMi_GetSystemWork			TODO	WMi_GetSystemWork.yaml	candidate-signature-hits:2
+0x201f348	WMi_InsertPreSleepCallback	0x34	arm	MATCH	WMi_InsertPreSleepCallback.yaml	sig-bytes:0x34 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x201f39c	WMi_IsTwlWirelessAvailable	0x28	arm	MATCH	WMi_IsTwlWirelessAvailable.yaml	sig-bytes:0x28 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	WMi_PreSleepCallback_veneer			TODO	WMi_PreSleepCallback_veneer.yaml	candidate-signature-hits:50
+0x201ec48	WMi_SetCallbackTable	0x18	arm	MATCH	WMi_SetCallbackTable.yaml	sig-bytes:0x18 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2020b84	WmDataSharingReceiveData	0xd0	arm	MATCH	WmDataSharingReceiveData.yaml	sig-bytes:0xd0 relocs:5 hits:1 dsd:agrees reloc-targets:ok
+0x2020c54	WmDataSharingSendDataSet	0x150	arm	MATCH	WmDataSharingSendDataSet.yaml	sig-bytes:0x150 relocs:7 hits:1 dsd:agrees reloc-targets:ok
+0x2020df8	WmGetSharedDataAddress	0x30	arm	MATCH	WmGetSharedDataAddress.yaml	sig-bytes:0x30 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	_ExitProcess			TODO	_ExitProcess.yaml	candidate-signature-hits:50
+	__close_console			TODO	__close_console.yaml	candidate-signature-hits:63
+0x200c7b8	__construct_array	0xb0	arm	MATCH	__construct_array.yaml	sig-bytes:0xb0 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+	__convert_from_newlines			TODO	__convert_from_newlines.yaml	candidate-signature-hits:159
+0x200b2d0	__cweh_BinarySearchFunctionTable	0x64	arm	MATCH	__cweh_BinarySearchFunctionTable.yaml	sig-bytes:0x64 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200c11c	__cweh_EnterCatchBlock	0x60	arm	MATCH	__cweh_EnterCatchBlock.yaml	sig-bytes:0x60 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x200b714	__cweh_ExecuteCleanupActions	0x82c	arm	MATCH	__cweh_ExecuteCleanupActions.yaml	sig-bytes:0x82c relocs:45 hits:1 dsd:agrees reloc-targets:ok
+0x200bf40	__cweh_ExecuteCleanupActions_tail	0x8	arm	MATCH	__cweh_ExecuteCleanupActions_tail.yaml	sig-bytes:0x8 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200bf48	__cweh_FindCatchAction	0x154	arm	MATCH	__cweh_FindCatchAction.yaml	sig-bytes:0x154 relocs:3 hits:1 dsd:agrees reloc-targets:ok
+0x200b334	__cweh_FindFunctionExceptionInfo	0x108	arm	MATCH	__cweh_FindFunctionExceptionInfo.yaml	sig-bytes:0x108 relocs:6 hits:1 dsd:agrees reloc-targets:ok
+0x200c17c	__cweh_FindHandler	0x1dc	arm	MATCH	__cweh_FindHandler.yaml	sig-bytes:0x1dc relocs:11 hits:1 dsd:agrees reloc-targets:ok
+0x200b43c	__cweh_GetActionOpcode	0x1c	arm	MATCH	__cweh_GetActionOpcode.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200ca38	__cweh_GetExceptionTableRange	0x20	arm	MATCH	__cweh_GetExceptionTableRange.yaml	sig-bytes:0x20 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200ca80	__cweh_JumpToHandler	0x30	arm	MATCH	__cweh_JumpToHandler.yaml	sig-bytes:0x30 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200c09c	__cweh_MatchCatchTypeList	0x80	arm	MATCH	__cweh_MatchCatchTypeList.yaml	sig-bytes:0x80 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x200c594	__cweh_MatchTypeName	0x1b4	arm	MATCH	__cweh_MatchTypeName.yaml	sig-bytes:0x1b4 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200c998	__cweh_ParseFrameHeader	0xa0	arm	MATCH	__cweh_ParseFrameHeader.yaml	sig-bytes:0xa0 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x200b1c8	__cweh_ReadSignedVarInt	0x84	arm	MATCH	__cweh_ReadSignedVarInt.yaml	sig-bytes:0x84 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200b24c	__cweh_ReadUnsignedVarInt	0x84	arm	MATCH	__cweh_ReadUnsignedVarInt.yaml	sig-bytes:0x84 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200c93c	__cweh_RestoreCalleeSavedRegs	0x5c	arm	MATCH	__cweh_RestoreCalleeSavedRegs.yaml	sig-bytes:0x5c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200c358	__cweh_SaveCatchInfo	0x5c	arm	MATCH	__cweh_SaveCatchInfo.yaml	sig-bytes:0x5c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200b458	__cweh_SkipAction	0x2bc	arm	MATCH	__cweh_SkipAction.yaml	sig-bytes:0x2bc relocs:30 hits:1 dsd:agrees reloc-targets:ok
+0x200ca58	__cweh_SkipFrameHeader	0x28	arm	MATCH	__cweh_SkipFrameHeader.yaml	sig-bytes:0x28 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+0x200c3b4	__cweh_ThrowImpl	0xf4	arm	MATCH	__cweh_ThrowImpl.yaml	sig-bytes:0xf4 relocs:11 hits:1 dsd:agrees reloc-targets:ok
+	__cxxabiv1::__class_type_info::~__class_type_info			TODO	__cxxabiv1::__class_type_info::~__class_type_info.yaml	candidate-signature-hits:38
+	__cxxabiv1::__class_type_info::~__class_type_info_base			TODO	__cxxabiv1::__class_type_info::~__class_type_info_base.yaml	candidate-signature-hits:38
+	__cxxabiv1::__class_type_info::~__class_type_info_deleting			TODO	__cxxabiv1::__class_type_info::~__class_type_info_deleting.yaml	candidate-signature-hits:6
+0x200c868	__destroy_arr	0x48	arm	MATCH	__destroy_arr.yaml	sig-bytes:0x48 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	__destroy_arr_catch			TODO	__destroy_arr_catch.yaml	candidate-signature-hits:2
+0x200c75c	__destroy_arr_range	0x48	arm	MATCH	__destroy_arr_range.yaml	sig-bytes:0x48 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	__destroy_arr_range_catch			TODO	__destroy_arr_range_catch.yaml	candidate-signature-hits:2
+	__dorounddecup_tail			TODO	__dorounddecup_tail.yaml	candidate-signature-hits:159
+0x200cab0	__rethrow	0x4c	arm	MATCH	__rethrow.yaml	sig-bytes:0x4c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2005bb0	__signbitd	0x1c	arm	MATCH	__signbitd.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2005c90	__wctomb_noconv	0x14	arm	MATCH	__wctomb_noconv.yaml	sig-bytes:0x14 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x200b17c	__write_console	0x44	arm	MATCH	__write_console.yaml	sig-bytes:0x44 relocs:2 hits:1 dsd:agrees reloc-targets:ok
+	_fp_init			TODO	_fp_init.yaml	candidate-signature-hits:159
+	_start_AutoloadDoneCallback			TODO	_start_AutoloadDoneCallback.yaml	candidate-signature-hits:159
+0x2005484	_start_HaltOnNtr_loop	0x2	thumb	MATCH	_start_HaltOnNtr_loop.yaml	sig-bytes:0x2 relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	_start_HaltOnNtr_veneer			TODO	_start_HaltOnNtr_veneer.yaml	candidate-signature-hits:50
+	abs			TODO	abs.yaml	candidate-signature-hits:2
+	dthandler			TODO	dthandler.yaml	candidate-signature-hits:50
+	duhandler			TODO	duhandler.yaml	candidate-signature-hits:50
+0x2005610	free	0x18	arm	MATCH	free.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	ignore_handler_s			TODO	ignore_handler_s.yaml	candidate-signature-hits:159
+0x2004acc	init_cp15_mpu_regions	0x11c	arm	MATCH	init_cp15_mpu_regions.yaml	sig-bytes:0x11c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2005c3c	mbtowc	0x1c	arm	MATCH	mbtowc.yaml	sig-bytes:0x1c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+	memset			TODO	memset.yaml	candidate-signature-hits:38
+0x208e0e0	ntmv_HeapAllocExIrqSafe	0x2c	arm	MATCH	ntmv_HeapAllocExIrqSafe.yaml	sig-bytes:0x2c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x208e0b0	ntmv_HeapAllocIrqSafe	0x30	arm	MATCH	ntmv_HeapAllocIrqSafe.yaml	sig-bytes:0x30 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x208e10c	ntmv_HeapFreeIrqSafe	0x2c	arm	MATCH	ntmv_HeapFreeIrqSafe.yaml	sig-bytes:0x2c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x20c8340	ntmv_RefCountDecIrqSafe	0x2c	arm	MATCH	ntmv_RefCountDecIrqSafe.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x20c8314	ntmv_RefCountIncIrqSafe	0x2c	arm	MATCH	ntmv_RefCountIncIrqSafe.yaml	sig-bytes:0x2c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	operator_delete			TODO	operator_delete.yaml	candidate-signature-hits:2
+	operator_delete_array			TODO	operator_delete_array.yaml	candidate-signature-hits:2
+	round_decimal			TODO	round_decimal.yaml	candidate-signature-hits:2
+	round_decimal_wchar			TODO	round_decimal_wchar.yaml	candidate-signature-hits:2
+	std::type_info::~type_info			TODO	std::type_info::~type_info.yaml	candidate-signature-hits:38
+	std::type_info::~type_info_deleting			TODO	std::type_info::~type_info_deleting.yaml	candidate-signature-hits:6
+	std_type_info_dtor_base			TODO	std_type_info_dtor_base.yaml	candidate-signature-hits:159
+0x2008264	strlen	0x1c	arm	MATCH	strlen.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+	swprintf			TODO	swprintf.yaml	candidate-signature-hits:2
+	sys_exit			TODO	sys_exit.yaml	candidate-signature-hits:159
+	sys_readc			TODO	sys_readc.yaml	candidate-signature-hits:63
+	sys_write0			TODO	sys_write0.yaml	candidate-signature-hits:159
+	sys_writec			TODO	sys_writec.yaml	candidate-signature-hits:159
+0x200c55c	terminate	0x18	arm	MATCH	terminate.yaml	sig-bytes:0x18 relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x200a3ac	wcslen	0x1c	arm	MATCH	wcslen.yaml	sig-bytes:0x1c relocs:0 hits:1 dsd:agrees reloc-targets:ok
+0x2005ca4	wctomb	0x1c	arm	MATCH	wctomb.yaml	sig-bytes:0x1c relocs:1 hits:1 dsd:agrees reloc-targets:ok
+0x2008440	wmemcpy	0x10	arm	MATCH	wmemcpy.yaml	sig-bytes:0x10 relocs:1 hits:1 dsd:agrees reloc-targets:ok

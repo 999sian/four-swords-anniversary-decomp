@@ -1,0 +1,2 @@
+from:0x02004800 kind:arm_call to:0x02004810 module:main
+from:0x0200480c kind:load to:0x0200481c module:main

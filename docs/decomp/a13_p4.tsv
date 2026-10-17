@@ -1,0 +1,8 @@
+0x02035ff8	F_02035ff8	108	arm	MATCH	src/regions/a13_p4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02036064	F_02036064	92	arm	MATCH	src/regions/a13_p4.cpp	C decompilation; my_diff words_differ=0
+0x020360c0	F_020360c0	140	arm	MATCH	src/regions/a13_p4.cpp	C decompilation; my_diff words_differ=0
+0x0203614c	F_0203614c	156	arm	MATCH	src/regions/a13_p4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020361e8	A13_DispatchOwner	144	arm	MATCH	src/regions/a13_p4.cpp	0 of 36 code words differ under the relocation mask; 3 masked positions, all literal-pool words, and the pool is verified in ROM order (0x020D1320 then 0x0212CEE6, at +0x88/+0x8c)
+0x02036278	A13_Enter	156	arm	MATCH	src/regions/a13_p4.cpp	C decompilation; my_diff words_differ=0
+0x02036314	A13_Tick	620	arm	MATCH	src/regions/a13_p4.cpp	C decompilation; my_diff words_differ=0
+0x02036580	A13_RowUpdate	608	arm	MATCH	src/regions/a13_p4.cpp	C decompilation; my_diff words_differ=0

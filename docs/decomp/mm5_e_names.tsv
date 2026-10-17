@@ -1,0 +1,15 @@
+# addr	name	why
+0x0207B190	Ent5_Tick	Per-frame player-entity tick: slot check, record-flag sync, facing flip, state transfer, AI step, then child spawn or the 0x1C effect.  The name I used in src/mm5/e_entity.cpp.
+0x0207B400	Ent5_TickAlt	Tick for the two attached record states; 0x80 retires the entity, 0x08 gates the 3x3 blit, +0x21 is clamped to 0x68.
+0x0207B560	Ent5_StateTransfer	Template -> live entity state transfer: facing pair, the 0x3D/0x3E/0x42 triple, child spawn, retirement and the name blit.
+0x0207B868	Ent5_HasFollower	Follower-capability test over the 0xFBC2 and 0xFC7B id windows against masks 0x02010004 / 0x00800201 / 0x801.  NOTE the task brief's 0x39C2/0x3C7B/0x80000001 are wrong; the ROM's `add r1,r1,#0xfb00` and `add r0,r0,#0x800` are byte-verified.
+0x0207B908	Ent5_AiStep	Entity AI step: facing-pair lookup, tile-free test, follower spawn, id-26 child.
+0x0207BC48	Ent5_Blit3x3	3x3 tile blit centred on the entity (func_0208A240 at +/-16 pixel steps).
+0x0207BCD4	Ent5_ClearKeys	Clears g_0213491C and fills the 0x80-byte key table at 0x02134C30 with -1.
+0x0207BD00	Ent5_KeyDispatch	Key handler: scans the 32-entry record table, tests the per-key bit mask, plays sound 0x21, dispatches through 0x02116800.
+0x0207BDE0	Ent5_BehaviourDispatch	Behaviour dispatcher on 14 / 15 / 17 over the descriptor tables at 0x02117A88 / 0x02117AA0 / 0x02117ABC.
+0x02076858	Alloc_Object	3-arg object builder; used as the follower/object factory in Ent5_AiStep and Ent5_BehaviourDispatch.  (Proposed; not defined here.)
+0x02076FE0	Sound_Play	Plays a sound id (0x21 in Ent5_KeyDispatch).  (Proposed; not defined here.)
+0x0207C5D8	Obj_Register	Hands a freshly built object over; the last call of behaviour 14.  (Proposed; not defined here.)
+0x0212C54C	g_0212C54C	Head pointer of the "only one at a time" chain; behaviour 15 returns early if it is non-null.  (Proposed name for the symbol my source declares.)
+0x0212CECB	g_0212CECB	Per-player behaviour byte at record +0x1B; the whole 0x0212CEB0..0x0212CEE8 window is one 0x94-stride record block.  (Proposed; mm5.h models it as a pointer variable, which is why the sources must take its address.)

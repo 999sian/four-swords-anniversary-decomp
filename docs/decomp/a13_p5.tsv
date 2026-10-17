@@ -1,0 +1,12 @@
+0x020367e0	Actor_TickChase	248	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM; blx sites as dcd because mwldarm never turns a bl into blx (the earlier C spelling, in git history, matched only under the interworking mask)
+0x020368d8	Actor_TickFollow	384	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02036a58	Actor_TickLead	188	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM; blx sites as dcd because mwldarm never turns a bl into blx (the earlier C spelling, in git history, matched only under the interworking mask)
+0x02036b14	F_02036b14	24	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM (moved from src/trivial/gen/t0_017.c Calls_fn_02045ac0)
+0x02036b2c	F_02036b2c	164	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM; blx sites as dcd because mwldarm never turns a bl into blx (the earlier C spelling, in git history, matched only under the interworking mask; F_0208dde0 takes three args with the F_0208da4c() result as arg0)
+0x02036bd0	F_02036bd0	148	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM; blx sites as dcd because mwldarm never turns a bl into blx (the earlier C spelling, in git history, matched only under the interworking mask)
+0x02036c64	F_02036c64	64	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM (moved from src/trivial/gen/t0_021.c Calls_fn_0204bdb8_02036c64)
+0x02036ca4	F_02036ca4	56	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM (moved from src/trivial/gen/t0_008.c Dispatch_45)
+0x02036cdc	Actor_EnterArena	280	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02036df4	Actor_TickSpawn	352	arm	MATCH	src/regions/a13_p5.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02036f54	Actor_TickStrafe	104	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM; blx sites as dcd because mwldarm never turns a bl into blx (the earlier C spelling, in git history, matched only under the interworking mask)
+0x02036fbc	Actor_TickHold	216	arm	MATCH	src/regions/a13_p5.cpp	asm transcription of the ROM; blx sites as dcd because mwldarm never turns a bl into blx (the earlier C spelling, in git history, matched only under the interworking mask)

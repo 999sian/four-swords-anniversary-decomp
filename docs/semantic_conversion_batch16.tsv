@@ -1,0 +1,16 @@
+address_pal	symbol	rom_bytes	source	validation
+0x0201accc	SND_StopTimer	100	src/carve/g_0201a948.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x0201adb8	_Z12R1c_PackArgsjjjjjjjjjj	76	src/carve/g_0201a948.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x0201af7c	PushCommand_impl	68	src/carve/g_0201a948.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x0201afc0	_Z12R1i_OnceInitv	56	src/carve/g_0201a948.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x0201ba78	_Z15R1e_TableSplicePvjS_	208	src/carve/g_0201a948.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x0201bb48	_Z13func_0201bb48v	152	src/carve/g_0201a948.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x0201bc48	_Z13func_0201bc48v	428	src/carve/g_0201a948.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x0201bdfc	SND_SetWaveDataAddress	52	src/carve/g_0201a948.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x0201be30	_Z11R1b_ResolvePhi	60	src/carve/g_0201a948.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x20904b0	_ZN8SndVoiceC2Ev	48	src/data/s6_SoundChannel.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x20904e0	_ZN8SndVoiceD1Ev	20	src/data/s6_SoundChannel.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x20904f4	_ZN8SndVoiceD0Ev	28	src/data/s6_SoundChannel.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x208d830	_Z15Sound_GetVolumej	116	src/data/s3_Sound.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x208d92c	_Z18Sound_GetBgmVolumev	24	src/data/s3_Sound.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged
+0x208d944	_Z13Sound_StopBgmii	36	src/data/s3_Sound.cpp	Complete regional resolved proof and installed isolated links exact; main/fresh CI 17/17 and exact all-region ROM rebuilds; computational input pins unchanged

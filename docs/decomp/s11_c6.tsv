@@ -1,0 +1,19 @@
+0x02075e44	func_02075e44	52	arm	MATCH	src/regions/s11_c6.cpp	Chime_ClampC; byte-exact under the verifier relocation mask
+0x02075e78	func_02075e78	120	arm	MATCH	src/regions/s11_c6.cpp	Chime_Gate4; asm transcription of the ROM; my_diff words_differ=0
+0x02075ef0	func_02075ef0	340	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02076044	func_02076044	80	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02076094	func_02076094	104	arm	MATCH	src/regions/s11_c6.cpp	Chime_Tail13; byte-exact; the countdown temp must be stored 32-bit wide and the byte mask WRITTEN in the source -- `u32 t = p->f17 - 1; p->f17 = t; if ((t & 0xff) == 5)` -- because the value tested is the value just stored. An explicit `(u8)t` cast is folded away by mwcc and leaves the countdown in the wrong register
+0x020760fc	func_020760fc	84	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02076150	func_02076150	100	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020761b4	func_020761b4	44	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207623c	func_0207623c	184	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020762f4	func_020762f4	104	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207635c	func_0207635c	320	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0207649c	func_0207649c	156	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02076538	func_02076538	168	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020765e0	func_020765e0	64	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02076620	func_02076620	484	arm	MATCH	src/regions/s11_c6.cpp	Chime_LayOut; byte-exact including the `addls pc,pc,r0,lsl #2` jump table and all four per-slot store groups
+0x02076988	func_02076988	76	arm	MATCH	src/regions/s11_c6.cpp	Chime_PairAt; byte-exact; the ROM's lsl/asr/lsl round trip needs `s32` parameters narrowed with an explicit `(s16)` cast -- s16 parameters let mwcc fold the sign extension away
+0x02076a50	func_02076a50	212	arm	MATCH	src/regions/s11_c6.cpp	Chime_CloneFlags; asm transcription of the ROM; my_diff words_differ=0
+0x02076b5c	func_02076b5c	148	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02076bf0	func_02076bf0	228	arm	MATCH	src/regions/s11_c6.cpp	C decompilation; link-src pal/usa/jpn byte-identical

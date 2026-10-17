@@ -1,0 +1,29 @@
+0x02047490	Mode2_Stage0Arm	entry handler of main-mode 2 sub-state 1: arms the stage load (calls 0x02049654), merges the per-slot 2-bit selector into the stage flag nibble, then caches &g_stageRec[0x0212C504] in 0x0212C53C
+0x02047564	Mode2_StageRecordLoad	mirror of the 0x94-byte stage records at 0x0212CEB0 to/from the 0x0212C5EC per-slot table, picking direction by 0x0212C7C8+0x8C
+0x02047794	Mode2_Phase2	sub-state 2 of main mode 2: arm frame 4, then wait for 0x02080D0 and latch 0x0212C550 -> 0x0212C554
+0x02047814	Mode2_SubTableDispatch	trampoline: PTR_0x02103668[*(u8*)0x0212C4DC]() (shares its 0x24 bytes with the neighbouring cluster)
+0x02047838	Mode2_Screen2Init	sub-state 3 entry: subsystem resets, BG/gfx register setup, fade counter 0x0212C5BE = 10
+0x0204794c	Mode2_Phase3	sub-state 4: three-phase fade driven by 0x0216EFA8
+0x020479d8	Mode2_StageClear	sub-state 5 entry: clears the BG control block at 0x0212C58C..0x0212C592, resets 0x0212C75C/0x0212C760, sets the stage-clear flag 0x0212C7C8+0x8C
+0x02047b14	Mode2_StageLoad	sub-state 7: arms the stage, then sets up the 0x80x0x60 window and 0x1740 BG mask
+0x02047c9c	Mode2_TileScrollAdvance	sub-state 8: advances the 0x0212C5C0 scroll offset by 3 or 4 and bumps the 0x0212C5BC counter
+0x02047e34	Mode2_ActorUpdate	sub-state 9: the per-frame actor pass (4 players, HP bars, facing bits, input)
+0x02048264	Mode2_AllReady	true when every stage record is loaded and the pressed button matches ST[0x6F]
+0x020482e4	Mode2_UpdateTimer	writes the hours/seconds/digit readouts at 0x0217D36C
+0x02048378	Mode2_TimerDigits	picks the digit row for the current elapsed time
+0x020483f8	Mode2_StagePhase7Way	the 7-way switch on 0x0212C4DC that drives stage transitions and the 0x0210364C reorder buffer
+0x02048948	Mode2_StageResult	sub-state 11: 4-way switch on 0x0212C4DC covering the stage-result reveal
+0x02048cb8	Mode2_FaceFieldAdvance	advances the 2-bit direction field of an actor (values 5 and 6 take different paths)
+0x02048de8	Mode2_FaceBlocked	returns 1/2/3 for the first unsatisfied direction constraint across all actors
+0x02048ea8	Mode2_FaceBits	tests one 2-bit direction field of a face byte
+0x02048ee4	Mode2_FaceCount	returns the highest direction all actors have fully set
+0x02048fa0	Mode2_ApplyFaceDir	ORs a direction bit into every actor's face byte
+0x02049020	Mode2_TimeGate	gates on 1000/3000/5000 elapsed frames according to ST[6]
+0x02049098	Mode2_ActorHasFlag2	tests bit 1 of the actor flag word
+0x020490b8	Mode2_ActorHasFlag1	tests bit 0 of the actor flag word
+0x020490d8	Mode2_UpdateHp	the HP-bar pass: clamps current HP, tracks the maximum, emits the bar OAM
+0x020493e0	Mode2_CycleDigit	cycles the digit slot every third call
+0x02049454	Mode2_ActorState7	the 7-way per-actor state machine keyed on ST[0x03]
+0x02049654	Mode2_StageSetup	builds the stage's actor and window tables from the 0x0212C858 record
+0x020497e4	Mode2_PickPalette	chooses the palette row for the current stage
+0x020498e0	Mode2_PaletteByType	15-way jump table mapping an element type to the palette at ST+0x8E

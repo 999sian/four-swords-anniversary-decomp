@@ -1,0 +1,81 @@
+# Chunk 0 of the 0x02080000 band: 0x02080008-0x02088566 (src/regions/r3_c0.cpp).
+# Rows are addr / name / size / isa / status / source / note.
+#
+# SCOPE.  34 dsd entries were assigned.  9 of them already carry a claim in someone else's tsv
+# and are deliberately absent here, because docs/decomp/PROMOTION_POLICY.md forbids a second row
+# for an address anyone claims: 0x02083692, 0x020839e0, 0x020840b0, 0x020840bc, 0x02084110 and
+# 0x02085344 in docs/decomp/a6_actor.tsv, 0x0208857c in docs/decomp/a4.tsv, 0x0208a4ec and
+# 0x0208ad78 in docs/decomp/regiona19.tsv.  0x020827a8 is also absent, for the same reason: it
+# already has a NEAR row at docs/decomp/orphaned.tsv:196 whose `source` column is this very
+# file, so the row is a promotion/move for whoever owns orphaned.tsv, not a new claim.
+#
+#
+# ROWS ABSORBED BY tools/promote_orphans.py -- READ THIS BEFORE COUNTING THE FILE.  This tsv
+# originally held 3 MATCH rows and verified 3/3.  It now holds ONE.  Between those two states a
+# `promote_orphans.py --apply` run moved two of them out of this file:
+#
+#   0x02082598  -> docs/decomp/orphaned.tsv:59   MATCH  src/regions/r3_c0.cpp
+#   0x0208294c  -> docs/decomp/orphaned.tsv:60   MATCH  src/regions/r3_c0.cpp
+#
+# The claim is NOT lost and the bytes are unchanged -- `src/regions/r3_c0.cpp` still carries all
+# 5 `// rom:` directives and still compiles, and both relocated rows VERIFY inside orphaned.tsv
+# (its failure list is 7 rows, all of them src/regions/r1b.cpp, R1's file, none of them mine).
+# They are deliberately NOT re-added here: a duplicate row on the same address is stripped
+# silently and the gate then reports a clean pass over whatever survives, so re-filing would
+# have looked like a recovery and been a deletion.  Whoever reconciles orphaned.tsv owns the
+# move; this header is here so the next reader does not read "1 MATCH" as the true count.
+#
+# EVIDENCE FOR 0x020827a8 (not filed here; see the SCOPE note above).  Body length 136 against
+# the ROM's 144; 22 of 34 halfwords differ.  Content fingerprint of the current object, so a
+# future spelling attempt can tell a real change from a no-op without relying on a count:
+#
+#   R3_ModeDispatch  len=136  sha1=7357ee96d3180a54  nrel=6
+#   must-move control   g_r3_modeFlags[0] = old  ->  (u8)(old+1)
+#     len 136 -> 140, ndiff 22 -> 23, differing-word SET localised to exactly one new offset:
+#       BECAME differing:  +0x74        (offset 116, one halfword)
+#       STOPPED differing: none
+#
+# The localised set is the witness, not the hash and not the count: it shows the change is the
+# one perturbed, at the offset that perturbation can reach, and that it cost nothing else.  A
+# hash only says "something changed"; a count can stay flat on a change confined to an
+# already-differing word.  Baseline and perturbed were produced in one session, one flag set,
+# one source.  (`sha1(perturbed)=97894b2bb1143daf`, kept so a future attempt can spot a change.)
+#
+#
+# LIMIT ON WHAT I CLAIMED.  Six parameter/destination spellings were tried (s32 / u16 / u8
+# parameter, `volatile u8[]` destination, `s8[]` destination, and a `u8 b` local).  All six
+# measured 136 B and ndiff=22.  That establishes each differs from the 140-byte pre-hoist
+# baseline by LENGTH, and the must-move above establishes the machinery is live -- but I never
+# hashed the six against each other, so I cannot claim they are mutually distinct.  Treat them
+# as six attempts landing on the same measurement, not as six proven variants.  The two levers
+# that DID move bytes are established independently: binding the global's address to a `u8* p`
+# local took the object 140 -> 136 with a visibly different prologue, and `!= 0` versus `== 0`
+# replaced an if-converted triad with the ROM's predicated pair.
+#
+# READ vs PRODUCE, because the hash above is only half a witness.  A hash fingerprints what the
+# compiler EMITTED, so it is immune to reading the result wrongly (a length, a count, a stale
+# differ) and completely exposed to producing it wrongly (a contaminated scratch blob, a missing
+# include, a stale build).  A hash of a wrongly-built object is a faithful hash of the wrong
+# bytes.  So:
+#   * producing-side witness for this row  -- the gate recompiled from source and returned
+#     `VERIFIED 0/1` ("no unused function reproduces 0x90 bytes at 0x20827a8"), from a scratch tsv
+#     outside docs/ so it created no claim.
+#   * producing-side witness for the MATCH rows -- `docs/decomp/r3_c0.tsv` VERIFIED 1/1 and
+#     `docs/decomp/orphaned.tsv` VERIFIED 63/63, both from the gate, after the two rows moved.
+#   * every expected offset in r3_c0.h is read out of extract/arm9/arm9.bin via
+#     codegen_matrix.rom_func(), not out of a tool's rendering.
+#
+# TOOLING NOTE.  The r3tool.py harness that ships with this chunk forces thumb=False, because
+# tools/codegen_matrix.py rom_func() only looks the mode up in dsd/arm9/symbols.txt when it is
+# NOT given an explicit size -- and this chunk's addresses all come with a size.  25 of the 34
+# entries are Thumb.  Every number below was produced by a wrapper that resolves the mode from
+# dsd's own symbols.txt and masks through tools/verify_matches.py's own
+# masked_with_extra()/interworking_sites(), so it cannot drift from the gate.  The gate, not the
+# wrapper, is the authority; the wrapper is symbol-keyed (cm.elf_func is given an explicit
+# symbol), so it has no unconsumed-candidate-pool defect.
+0x020825bc	R3_Mode2Step	160	arm	MATCH	src/carve/g_02080560.cpp	Two half-steps of the mode-2 entry sequence, `switch`ed on the byte at 0x0212C4DC. Strict unmasked differing words 0 of 40; 9 relocations (6 R_ARM_ABS32 pool entries at +0x94/+0x98/+0x9C and 3 R_ARM_CALL at +0x34/+0x48/+0x68). pool_check.py: 3 slots, 0 mismatches, 0 unresolved -- DISCRIMINATES on pool order. `switch` is load-bearing: the ROM has a real `beq` per arm at +0x10 and +0x14 plus a third `pop` for the fallthrough, which if-converted comparisons do not produce. The 2 and the 3 are hoisted into locals declared before the first call so mwcc keeps them in callee-saved r4/r5 across it; the ROM reloads neither at +0x30 and +0x44.
+0x020840c0	-	8	thumb	NEAR	src/regions/r3_c0.cpp	dsd boundary error: the entry starts on a literal-pool word, not on code. Bytes 8b40 0802 0x0208 are the two pool words 0x0208_408b and 0x0208_0280 that 0x020840b8's `b 0x02083c64` and 0x020840bc's `b 0x02083b40` reach; only the trailing `push {lr} ; pop {pc}` at +0x04 is code, and that 4-byte stub is a function of its own at 0x020840c4. Not matchable at this address under any C, and no body is written. NOT ATTEMPTED TO MATCH. Same shape as a6_actor.tsv's 0x02083654 row. | W5N0 asm pass: unreachable in a .cpp asm body -- the dsd entry starts on literal-pool words of a neighbouring function, so it is not code; closing it needs the dsd boundary fixed, not a transcription.
+0x02084c88	func_02084c88	4	thumb	MATCH	src/asm/Asm3.s	MATCH (Asm3 2026-10-01): hand-written Thumb in src/asm/Asm3.s; the unit 0x020846b0..0x020852f8 assembles to the ROM bytes exactly (0xc48 bytes; every literal word and every bl/blx target resolves to the ROM's). EXPORT func_02084c88 at the dsd extent (4 bytes) inside the data_02118184[2] wall-scan handler at 0x02084c40, whose {r4-r7,pc} frame was pushed by .L_02084ae8 before it dispatched there. Prior NEAR note: dsd boundary error: this is the not-found exit of the scan loop that starts at 0x02084c7c, reached only by that loop falling through. It is `movs r0,#0x90 ; pop {r4,r5,r6,r7,pc}` -- a return of 0x90 that has no `push` of its own, because the frame was built by the loop's real entry. No C function can produce it: the callee-saved pops belong to an enclosing function whose body is at 0x02084c6c or earlier. NOT ATTEMPTED TO MATCH; no body written. The 14-byte entry at 0x02084c90 below is a second tail of the same loop.
+0x02084c90	func_02084c90	14	thumb	MATCH	src/asm/Asm3.s	MATCH (Asm3 2026-10-01): hand-written Thumb in src/asm/Asm3.s (unit 0x020846b0..0x020852f8 byte-exact). EXPORT func_02084c90 at the dsd extent (14 bytes), the last-row test of the same 0x02084c40 handler; its beq goes back to func_02084c88. Prior NEAR note: dsd boundary error: second shared tail of the same 0x02084c7c scan loop -- `ldrb r4,[r1] ; movs r5,#0xfc ; ands r7,r5 ; ands r4,r7 ; beq 0x02084c88 ; movs r0,#0 ; pop {r4,r5,r6,r7,pc}`. It reads r1, r6 and r7 that the loop set up and never pushes the frame it pops, so it is not a function entry. The loop it belongs to has its own branch at +0x06 and +0x10 that make the real entry 0x02084c7c. NOT ATTEMPTED TO MATCH; no body written.
+0x02085314	A6_Anim_Tick	8	thumb	MATCH	src/asm/Asm4.s	MATCH (Asm4 2026-10-01): hand-written Thumb in src/asm/Asm4.s, EXPORT A6_Anim_Tick at the dsd extent (8 bytes); it falls through into func_0208531c and its beq exits to the shared push {lr}/pop {pc} stub at 0x02085338. The whole file links byte-identical to ROM 0x020852f8..0x02085cf8. Prior NEAR note: dsd boundary error: `movs r3,#0x42 ; ldrb r2,[r0,r3] ; cmp r2,#0 ; beq 0x02085338` is reached by a branch from earlier in the block and the `beq` at +0x06 skips *over* the `push {r4,r5,r6,r7,lr}` at 0x0208531c, so this entry has no frame of its own and its conditional exit leaves the range. The function dsd means starts at 0x0208531c (40 bytes, also FRESH and unclaimed). NOT ATTEMPTED TO MATCH; no body written.
+0x02088566	-	22	thumb	NEAR	src/regions/r3_c0.cpp	dsd boundary error: the entry starts on a literal-pool word. Bytes 1102 8c8a 1102 948a 1102 288a 1102 are four 4-byte pool words (0x8a8c0211, 0x948a0211, 0x288a0211, ...) that the code at 0x02088574 reaches; the only code in the range is the 10-byte tail at 0x02088574, which belongs to the function that starts at 0x0208856c's pool. NOT ATTEMPTED TO MATCH; no body written. | W5N0 asm pass: unreachable in a .cpp asm body -- the dsd entry starts on literal-pool words of a neighbouring function, so it is not code; closing it needs the dsd boundary fixed, not a transcription.

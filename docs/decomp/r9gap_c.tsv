@@ -1,0 +1,3 @@
+0x02029a68	func_02029a68	80	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was Set_Mode in src/regions/r9gap_c.cpp
+0x0202cc40	Ret_Nop2	4	arm	MATCH	src/regions/regiona21.cpp	empty body; no relocations, so plain byte equality; moved into its carved unit as asm (func_0202cc40); was in src/regions/r9gap_c.cpp
+0x0202cdd4	Ret_Nop3	4	arm	MATCH	src/regions/regiona21.cpp	empty body; no relocations, so plain byte equality; moved into its carved unit as asm (func_0202cdd4); was in src/regions/r9gap_c.cpp

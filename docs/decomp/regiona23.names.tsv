@@ -1,0 +1,44 @@
+0x0202604c	Msg_AddHp	clamp a per-actor HP counter (0x0212C82C[idx]) to 20, floor it at 3, and mirror it into the other player's slot when the game is idle
+0x020260c8	Msg_ShakeHp	apply an HP delta: pick the clamp direction, tween 0x0212C618+0x18/+0x1C, drain the per-actor deficit slots at 0x0212C7C8+0x0C, recompute cur, then Msg_HasActive
+0x020262b4	Msg_Attach	attach an actor to object 0x4B, bump 0x0212C824[id], mark the HUD dirty
+0x02026308	Msg_Detach	pop the attach counter 0x0212C824[id]; failing that fall back to 0x0212C7C8+0x6E; returns whether anything was released
+0x0202639c	Msg_PlayerStep	bump the per-actor release counter 0x0212C830[id] and drive its 4-step sound/flag sequence
+0x02026474	Msg_PlayerRelease	fire one release step: consume 4 from 0x0212C830[id], shake the HP gauge, set the 30-frame flag
+0x020264f4	Msg_Init	zero the 0x30-byte HUD record, reset the tile banks, init the 0x1F8 context sub-object, load the display-control shadow
+0x02026628	Msg_Refresh	recompute the HUD's cached cursor row, bar count and both palette bytes from the entity/actor records
+0x02026720	Msg_StartBank	open the window: set mode 0, redraw, copy the freshly drawn bank into the back buffer
+0x02026788	Msg_FlushBank	point the BG block at the freshly drawn tile bank and flip g->slot
+0x02026824	Msg_TilesReset	clear the sound list and copy tile bank 0 over bank 1
+0x02026850	Msg_SetMode	write the 2-bit window mode into both display-control words at 0x0212C4A0+0x08 and +0x10
+0x0202688c	Msg_DrawBox	fill a rect of the tile map with tile 10 and draw the 0x4C/0x4D/0x4E border frame with its four corners
+0x02026a34	Msg_WindowStep	the window open/close animation state machine (phases 0..5 on g->f05)
+0x02026b98	Msg_Update	per-frame window update: either arm a bank erase or run the live path, then swap and push the index
+0x02026cac	Msg_PlayCursor	play sound 0x25 when the cursor animation is enabled and the row is in range
+0x02026cf4	Msg_HasActive	scan the entity array for a live (f45 in 1..16) actor whose id beats the current HP
+0x02026dd4	Msg_SyncPalette	re-upload the 0x180-byte palette for the actor's state when the bank byte changed
+0x02026e4c	Msg_UpdateLive	the live per-frame HUD update: the two counter cascades, palette sync, HP tween, cursor, icon slots and the per-actor sound timers
+0x0202712c	Msg_TweenHp	step g->f10 toward the real HP value by 1000/100/10 or snap
+0x020271f4	Msg_SetIndex	move the cursor row toward the wanted row, playing sound 7 every eighth step
+0x020272d8	Msg_Swap	force a redraw when the HUD is dirty, otherwise add the missing bank bit on phase 1/2
+0x02027360	Msg_DrawColumn	draw one digit column pair (value%10 at rows n and n+32) and divide the value by 80
+0x020273c0	Msg_DrawNumber	draw the clamped 3..5-digit HP number plus its tile index
+0x020274d0	Msg_DrawGauge	clear the six-column gauge, then draw the signed value with its 0x1030/0x31 marker
+0x0202765c	Msg_DrawBars	draw the per-actor bar rows from the cursor level, ten bars per row
+0x0202777c	Msg_BlitIcon	copy a 3x2 halfword icon pair (four rows) into the tile bank
+0x02027800	Msg_DrawFrame	stamp the six frame tiles and blit the corner icon for the current player count
+0x02027894	Msg_DrawDigits	copy nine rows of six halfwords from the number tile table
+0x02027930	Msg_DrawBarIcons	draw the three bar-header icons for the actor's state byte
+0x020279d0	Msg_SetTile	write a two-halfword icon pair: 0x0C/0x0C when state 0, attr/0x0C when 1, attr/attr otherwise
+0x02027a10	Msg_SetPalA	write the palette-bank nibble for player A into 0x0212C4A0+0x0C bits 12..15
+0x02027a64	Msg_SetPalB	same, for player B, into 0x0212C4A0+0x14 bits 12..15
+0x02027ab8	Msg_DrawIconA	blit player A's 0x80-byte icon from the shared icon resource
+0x02027b44	Msg_DrawIconB	blit player B's 0x80-byte icon
+0x02027bd0	Msg_Collect	scan the eligible actors and play sound 0x232 once per icon that is still missing
+0x02027d44	Msg_PushIndex	advance the 0..47 frame counter and push the two icon indices plus the row into the context's 0x1F8 object
+0x02027dc4	Msg_ClearCounters	reset the 16 four-byte slot records at 0x02134AA8 and the 4 group records at 0x02134AD4
+0x02027e1c	Msg_Lookup	find id in a 12-byte-per-entry table and return the column selected by 0x0212C7C8+0x8E
+0x02027e9c	Msg_PushRow	append one 4-byte row (age++, id, count) to a slot table
+0x02027ec4	Msg_Select	find or allocate the slot for id, resolve its message id through the 0x020CF8D4 table and set it up
+0x02027fe8	Msg_AgeAll	decrement the age of every slot record whose id matches
+0x02028024	Msg_ResetAll	clear the 0x148-byte bank table, reset its allocator and zero the two globals
+0x02028078	Msg_ClearBank	initialise one 0x148-byte bank header

@@ -1,0 +1,33 @@
+0x02023d78	func_02023d78	480	arm	MATCH	src/carve/g_02023cc0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02023f58	func_02023f58	276	arm	MATCH	src/carve/g_02023cc0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020240b4	func_020240b4	276	arm	MATCH	src/carve/g_02023cc0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02024234	func_02024234	272	arm	MATCH	src/carve/g_02023cc0.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02024344	func_02024344	188	arm	MATCH	src/carve/g_02023cc0.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020244d4	func_020244d4	252	arm	MATCH	src/carve/g_02023cc0.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020245d0	func_020245d0	228	arm	MATCH	src/carve/g_02023cc0.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020246b4	func_020246b4	256	arm	MATCH	src/carve/g_02023cc0.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020248f0	func_020248f0	192	arm	MATCH	src/carve/g_02023cc0.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02024c64	func_02024c64	180	arm	MATCH	src/carve/g_02023cc0.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02024d18	func_02024d18	168	arm	MATCH	src/carve/g_02023cc0.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02024dc0	func_02024dc0	220	arm	MATCH	src/carve/g_02023cc0.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020250f8	func_020250f8	244	arm	MATCH	src/carve/g_020250c4.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020252c0	func_020252c0	132	arm	MATCH	src/carve/g_020250c4.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02025628	func_02025628	304	arm	MATCH	src/carve/g_02025470.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02025758	func_02025758	176	arm	MATCH	src/carve/g_02025470.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02025808	func_02025808	232	arm	MATCH	src/carve/g_02025470.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020258f0	func_020258f0	244	arm	MATCH	src/carve/g_02025470.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020259e4	func_020259e4	224	arm	MATCH	src/carve/g_02025470.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02025b28	func_02025b28	240	arm	MATCH	src/carve/g_02025470.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02025c18	func_02025c18	208	arm	MATCH	src/carve/g_02025470.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02025d9c	func_02025d9c	688	arm	MATCH	src/carve/g_02025470.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02028280	func_02028280	596	arm	MATCH	src/regions/s1_drv.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020284fc	func_020284fc	472	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was func_020284fc in src/regions/w5_f3.cpp
+0x02028b58	func_02028b58	236	arm	MATCH	src/regions/s1_drv.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02028c44	func_02028c44	556	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was func_02028c44 in src/regions/w5_f3.cpp
+0x02028e70	func_02028e70	376	arm	MATCH	src/regions/s1_drv.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0202903c	func_0202903c	1296	arm	MATCH	src/regions/s1_drv.cpp	ROM asm transcription under the dsd symbol in the carved unit (literal pool verbatim: .bss words have no dsd symbol or relocation); my_diff words_differ=0; was func_0202903c in src/regions/w5_f3.cpp
+0x02029968	func_02029968	220	arm	MATCH	src/regions/s1_drv.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02029b38	func_02029b38	296	arm	MATCH	src/regions/s1_drv.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02044700	func_02044700	1092	arm	MATCH	src/regions/s05_b4.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020503d0	func_020503d0	308	arm	MATCH	src/regions/w5_f3_tail.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02050504	func_02050504	312	arm	MATCH	src/regions/w5_f3_tail.cpp	C decompilation; link-src pal/usa/jpn byte-identical

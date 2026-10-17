@@ -1,0 +1,15 @@
+0x02117EF0	PTR_MainMode	main-mode dispatch table, 13 u32 entries, read from ROM bytes; ends where the sub-mode table +33*4 ends
+0x02117E6C	PTR_SubMode	sub-mode dispatch table, 33 u32 entries = 3 blocks of 11 (v0/v1/v2 per screen, stride 11)
+0x02117E98	PTR_SubModeExit	base of the v1 (exit) block; the literal func_020827a8 loads, which fixes the stride at 11
+0x0212C500	g_mode500	the main mode's own sub-state byte, indexed by all 11 per-mode trampolines
+0x0209CE48	Dl_MakeCmd	builds a 6-byte m2d command word: p[0] = extra|(flags&0xff)|((value<<23)>>7), ((u16*)p)[2] = (attr|0x400)|(size<<12); returns 1. The u32*/u16* casts of the SAME pointer (not out and out+4) are what put the OR accumulator in r1
+0x0209CE7C	Dl_MakeCmdEx	same builder with a 7th argument ORed into p[0]
+0x0209CEB8	Dl_MakeCmd80	fixed-size wrapper: Dl_MakeCmd(value, flags, 320, size, 0x80004000, out)
+0x020ADBB8	Screen8_Update	save-slot list layout; g_stageSlots has a 0x34 stride and the work area must be reached via the WORK macro (g_dl+0x110C), not the g_work symbol
+0x020AD9A4	Scene7_Measure	measures packed list items against the sprite-size table; the size index is (ref->a>>6)*4 + ref->sub, i.e. bits 14..15 of the packed word - NOT the low 2 bits of the 9-bit x field
+0x020A4AF0	ListItem_Configure	sets up one save-slot list row: (&item, 0, 0, 1, y=i*64, 0, i*2, 32, 2, i, cfg)
+0x020A5184	List_SetRowText	points a list row at a string (used with the two " " filler strings at 0x021250D0/0x021250D4)
+0x020A520C	List_FillFromItems	bulk-fills a list from an array of item pointers plus a count
+0x020C91FC	FX_SinCosTable_	interleaved (sin, cos) s16 pairs; screen 9 indexes it with a byte offset derived from a 5-bit angle
+0x0212CA20	g_stageSlots	per-slot records, stride 0x34, with a 2-bit "kind" at +0x24 (0x34 not 0x28 - the tail pad is load-bearing for the ROM's i*0x34 indexing)
+0x0202A8BC	Mode_WaitReady	polls whatever the boot screen's phases 1 and 3 wait on
