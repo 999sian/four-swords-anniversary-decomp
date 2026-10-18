@@ -1238,14 +1238,13 @@ void func_0206f034(void* p)
 
 
 // rom: 0x0206f0a8 Dispatch_14_0206f0a8
-extern "C" int Dispatch_14_0206f0a8(int r0)
+extern "C" int Chime_DispatchM(int r0)
 {
     int r1, r2;
     r2 = F(u8, r0, 20);
-    r1 = ((int)data_02115f28);
-    r1 = (((int*)r1)[r2]);
-    r0 = ((int (*)(int, int, int))(r1))(r0, r1, r2);
-    return r0;
+    r1 = (int)data_02115f28;
+    r1 = ((int*)r1)[r2];
+    return ((int (*)(int, int, int))(r1))(r0, r1, r2);
 }
 // rom: 0x0206f0c4 func_0206f0c4
 //   void func_0206f0c4(void* p)
