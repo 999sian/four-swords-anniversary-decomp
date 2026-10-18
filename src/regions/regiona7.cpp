@@ -106,7 +106,7 @@ void SetScrollTarget(Cam* c, const Point2* target, int total)
 }
 
 // rom: 0x020506d8 ScrollUpdate
-int ScrollUpdate(Cam* c)
+int Scroll_Update(Cam* c)
 {
     if (c->step >= c->total) {
         c->posX = c->toX;
