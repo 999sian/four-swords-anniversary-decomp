@@ -344,9 +344,9 @@ extern "C" void Chime_TickF17(void* p)
 }
 
 // rom: 0x0206ddc8 func_0206ddc8
-void func_0206ddc8(void* p)
+extern "C" void Chime_DispatchA(void* p)
 {
-    data_02115f10[F(u8, p, 0x14)](p);
+    data_02115f10[*((unsigned char*)p + 0x14)](p);
 }
 
 // rom: 0x0206dde4 func_0206dde4
@@ -976,7 +976,7 @@ extern "C" int Dispatch_14_0206eba0(int r0)
 //       F(u32, g_02171d24, F(u8, p, 0x0b) * 4) = 0;
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206ebbc(void* p)
+extern "C" void Chime_EnterI(void* p)
 {
     Chime_pos3 a;
     Chime_pos3 b;
