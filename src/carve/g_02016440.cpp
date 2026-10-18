@@ -816,14 +816,12 @@ asm void func_02016db8(void)
 }
 
 // rom: 0x2016dc8 func_02016dc8
-asm void func_02016dc8(void)
+void func_02016dc8(void)
 {
-    ldr r0, [pc, #0xc]
-    mov r1, #0
-    str r1, [r0, #4]
-    str r1, [r0]
-    bx lr
-    dcd 0x2fe00a0
+    unsigned int *p = (unsigned int *)0x02FE00A0;
+
+    p[1] = 0;
+    p[0] = 0;
 }
 
 // rom: 0x2016de0 func_02016de0
