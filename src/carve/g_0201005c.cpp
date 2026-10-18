@@ -1705,62 +1705,49 @@ int Cls_020c90c0_vf08()
 #pragma cplusplus on
 extern "C" {
 // rom: 0x020119c4 FSi_TranslateCommand
-extern "C" asm s32 FSi_TranslateCommand(void* self, s32 cmd, s32 arg)
+typedef s32 (*FSProc)(void*, s32);
+typedef s32 (*FSCmdProc)(void*);
+extern "C" s32 FSi_TranslateCommand(void* self, s32 cmd, s32 arg)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    mov sb, r0
-    ldr r3, [sb, #8]
-    ldr r5, =0x101
-    ldr r6, [r3, #0x20]
-    mov r8, r1
-    ldr r3, [r6, #0x30]
-    mov r4, #1
-    mov r7, r2
-    mov r2, r5
-    tst r3, r4, lsl r8
-    beq _L2011a40
-    ldr r2, [r6, #0x2c]
-    blx r2
-    mov r2, r0
-    cmp r2, #0x100
-    bgt _L2011a24
-    bge _L2011a40
-    cmp r2, #4
-    bgt _L2011a40
-    cmp r2, #0
-    blt _L2011a40
-    cmpne r2, #1
-    b _L2011a40
-_L2011a24:
-    add r0, r5, #1
-    cmp r2, r0
-    mvneq r0, r4, lsl r8
-    ldreq r1, [r6, #0x30]
-    moveq r2, r5
-    andeq r0, r1, r0
-    streq r0, [r6, #0x30]
-_L2011a40:
-    ldr r0, =0x101
-    cmp r2, r0
-    bne _L2011a6c
-    cmp r8, #0xd
-    movhs r2, #4
-    bhs _L2011a6c
-    ldr r1, =data_020c90c8
-    mov r0, sb
-    ldr r1, [r1, r8, lsl #2]
-    blx r1
-    mov r2, r0
-_L2011a6c:
-    cmp r7, #0
-    beq _L2011a84
-    mov r0, sb
-    mov r1, r2
-    bl func_0200f010
-    mov r2, r0
-_L2011a84:
-    mov r0, r2
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+    s32 ret = 0x101;
+    u8* fat = *(u8**)(*(u8**)((u8*)self + 8) + 0x20);
+
+    if (*(u32*)(fat + 0x30) & (1 << cmd))
+    {
+        ret = ((FSProc)(*(void**)(fat + 0x2c)))(self, cmd);
+        switch (ret)
+        {
+        case 0:
+        case 1:
+            break;
+        case 4:
+        case 0x100:
+            break;
+        case 0x102:
+            *(u32*)(fat + 0x30) &= ~(1 << cmd);
+            ret = 0x101;
+            break;
+        }
+    }
+
+    if (ret == 0x101)
+    {
+        if ((u32)cmd < 13)
+        {
+            ret = ((FSCmdProc*)data_020c90c8)[cmd](self);
+        }
+        else
+        {
+            ret = 4;
+        }
+    }
+
+    if (arg != 0)
+    {
+        ret = ((FSProc)func_0200f010)(self, ret);
+    }
+
+    return ret;
 }
 }
 #pragma cplusplus off
