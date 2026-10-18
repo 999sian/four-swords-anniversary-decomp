@@ -1249,15 +1249,11 @@ extern "C" void func_02017348(void* arg0)
 }
 
 // rom: 0x2017364 func_02017364
-asm void func_02017364(void* self)
+extern "C" void func_02017338(void* self, unsigned int bits, int mode);
+extern "C" void func_02017380(void);
+extern "C" void func_02017364(void* arg0)
 {
-    ldr r1, [pc, #0x8]
-    ldr r2, [pc, #0x8]
-    ldr ip, [pc, #0x8]
-    bx ip
-    dcd 0x2ffffe0
-    dcd 0x2017380
-    dcd 0x2017338
+    func_02017338(arg0, 0x02FFFFE0, (int)func_02017380);
 }
 
 // rom: 0x2017380 func_02017380
@@ -1853,7 +1849,7 @@ _L2017b08:
 }
 
 // rom: 0x2017b14 OS_WakeupThreadDirect
-asm void OS_WakeupThreadDirect(void)
+asm void OS_WakeupThreadDirect(void*)
 {
     stmfd sp!, {r3, r4, r5, lr}
     mov r5, r0
