@@ -731,42 +731,20 @@ _L2010a18:
     ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
 }
 // rom: 0x02010a28 func_02010a28
-asm void func_02010a28(void)
+extern "C" s32 func_02010a28(u8* self, s8* p, u32 n)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    mov r7, r0
-    ldr r3, [r7, #0x20]
-    ldr r0, [r7, #0x24]
-    mov r6, r2
-    muls r5, r3, r0
-    mov r4, #0
-    beq _L2010aa4
-    mov r0, r1
-    mov r1, r5
-    bl func_02010970
-    sub r1, r5, #1
-    mvn r2, r1
-    add r1, r6, r1
-    and r1, r2, r1
-    add r6, r1, r0
-    mov r0, r6
-    mov r1, r5
-    bl func_0200db54
-    ldr r1, [r7, #0x2c]
-    cmp r0, r1
-    bhi _L2010aa4
-    ldr r2, [r7, #8]
-    ldr r3, [r7, #0xc]
-    subs r2, r2, r6
-    sub r0, r1, r0
-    sbc r3, r3, #0
-    str r0, [r7, #0x2c]
-    str r2, [r7, #8]
-    str r3, [r7, #0xc]
-    mov r4, #1
-_L2010aa4:
-    mov r0, r4
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    s32 ret = 0;
+    u32 size = *(u32*)(self + 0x20) * *(u32*)(self + 0x24);
+    if (size != 0) {
+        n = func_02010970(p, size) + ((n + (size - 1)) & ~(size - 1));
+        u32 count = ((u32 (*)(u32, u32))func_0200db54)(n, size);
+        if (count <= *(u32*)(self + 0x2c)) {
+            *(u32*)(self + 0x2c) -= count;
+            *(unsigned long long*)(self + 8) -= n;
+            ret = 1;
+        }
+    }
+    return ret;
 }
 // rom: 0x02010aac R1i_StashAndRead
 s32 R1i_StashAndRead(R1Obj* p, s32 v) {
