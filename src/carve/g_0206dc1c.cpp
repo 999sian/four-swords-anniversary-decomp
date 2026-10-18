@@ -387,30 +387,53 @@ void func_0206dde4(void* p)
 }
 
 // rom: 0x0206de60 func_0206de60
-void Chime_SpinA(void* p) {
-    u8 st;
-    u8 lr;
-    if (F(u8, p, 0x18) < 0xC) {
-        F(u8, p, 0x18) = F(u8, p, 0x18) + 1;
-        return;
-    }
-    if (F(u8, p, 0x14) == 0) {
-        F(u8, p, 0x17) = 0;
-        F(u8, p, 0x14) = 1;
-    }
-    lr = F(u8, p, 0x17);
-    F(u16, g_0212c75c, 0x16) = F(u16, g_0212c75c, 0x16) + (u16)data_0211618e[lr * 2];
-    F(u16, g_0212c75c, 0x18) = F(u16, g_0212c75c, 0x18) + (u16)data_0211618e[lr * 2 + 1];
-    if (!(g_frameCounter & 0xF)) {
-        st = 0;
-        if (lr != 0x17) {
-            st = lr + 1;
-        }
-        F(u8, p, 0x17) = st;
-    }
-    if (F(u8, p, 0xB) != F(u8, GetGlobalContext(), 0xCB0)) {
-        Ent_Free(p);
-    }
+asm void func_0206de60(void* p)
+{
+    stmfd sp!, {r4, lr}
+    mov r4, r0
+    ldrb r0, [r4, #0x18]
+    cmp r0, #0xc
+    addlo r0, r0, #1
+    strlob r0, [r4, #0x18]
+    ldmlofd sp!, {r4, pc}
+    ldrb r0, [r4, #0x14]
+    ldr r3, =data_0211618e
+    cmp r0, #0
+    moveq r0, #0
+    streqb r0, [r4, #0x17]
+    ldrb lr, [r4, #0x17]
+    moveq r1, #1
+    streqb r1, [r4, #0x14]
+    ldr r1, =REGW(0x0212c75c, 0x0212c73c, 0x0212c81c)
+    mov r2, lr, lsl #1
+    ldrsb r0, [r3, r2]
+    ldrh ip, [r1, #0x16]
+    add r2, r2, #1
+    mov r0, r0, lsl #0x10
+    add r0, ip, r0, lsr #16
+    strh r0, [r1, #0x16]
+    ldrsb r3, [r3, r2]
+    ldr r0, =g_frameCounter
+    ldrh ip, [r1, #0x18]
+    ldrh r2, [r0]
+    mov r0, r3, lsl #0x10
+    add r0, ip, r0, lsr #16
+    strh r0, [r1, #0x18]
+    tst r2, #0xf
+    bne _L206def0
+    mov r0, #0
+    cmp lr, #0x17
+    addne r0, lr, #1
+    strb r0, [r4, #0x17]
+_L206def0:
+    bl GetGlobalContext
+    ldrb r1, [r4, #0xb]
+    ldrb r0, [r0, #0xcb0]
+    cmp r1, r0
+    ldmeqfd sp!, {r4, pc}
+    mov r0, r4
+    bl Ent_Free
+    ldmia sp!, {r4, pc}
 }
 
 // rom: 0x0206df1c func_0206df1c

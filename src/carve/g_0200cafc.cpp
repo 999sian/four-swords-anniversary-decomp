@@ -945,36 +945,138 @@ _L200d714:
     bx lr
 }
 // rom: 0x0200d740 _ll_mod
-extern "C" u64 func_0200d740(u64 a, u64 d)
+asm u64 _ll_mod(u64 a, u64 d)
 {
-    long long sa = (long long)a;
-    long long sd = (long long)d;
-    u64 ua, ud, rem;
-    s32 shift;
-    s32 sign = sa < 0;
-
-    if (d == 0) {
-        return a;
-    }
-    ua = sa < 0 ? (u64)(-sa) : (u64)sa;
-    ud = sd < 0 ? (u64)(-sd) : (u64)sd;
-    if (ua < ud) {
-        return a;
-    }
-    shift = 0;
-    while ((long long)ud > 0 && ud < ua) {
-        ud <<= 1;
-        shift++;
-    }
-    rem = ua;
-    while (shift >= 0) {
-        if (rem >= ud) {
-            rem -= ud;
-        }
-        ud >>= 1;
-        shift--;
-    }
-    return sign ? (u64)(-(long long)rem) : rem;
+    stmfd sp!, {r4, r5, r6, r7, r11, ip, lr}
+    mov r4, r1
+    orr r4, r4, #1
+    b _L200d760
+    stmfd sp!, {r4, r5, r6, r7, r11, ip, lr}
+    eor r4, r1, r3
+    mov r4, r4, asr #1
+    mov r4, r4, lsl #1
+_L200d760:
+    orrs r5, r3, r2
+    bne _L200d770
+    ldmia sp!, {r4, r5, r6, r7, r11, ip, lr}
+    bx lr
+_L200d770:
+    mov r5, r0, lsr #0x1f
+    add r5, r5, r1
+    mov r6, r2, lsr #0x1f
+    add r6, r6, r3
+    orrs r6, r5, r6
+    bne _L200d7a4
+    mov r1, r2
+    bl a5_alloc
+    ands r4, r4, #1
+    movne r0, r1
+    mov r1, r0, asr #0x1f
+    ldmia sp!, {r4, r5, r6, r7, r11, ip, lr}
+    bx lr
+_L200d7a4:
+    cmp r1, #0
+    bge _L200d7b4
+    rsbs r0, r0, #0
+    rsc r1, r1, #0
+_L200d7b4:
+    cmp r3, #0
+    bge _L200d7c4
+    rsbs r2, r2, #0
+    rsc r3, r3, #0
+_L200d7c4:
+    orrs r5, r1, r0
+    beq _L200d8e8
+    mov r5, #0
+    mov r6, #1
+    cmp r3, #0
+    bmi _L200d7f0
+_L200d7dc:
+    add r5, r5, #1
+    adds r2, r2, r2
+    adcs r3, r3, r3
+    bpl _L200d7dc
+    add r6, r6, r5
+_L200d7f0:
+    cmp r1, #0
+    blt _L200d810
+_L200d7f8:
+    cmp r6, #1
+    beq _L200d810
+    sub r6, r6, #1
+    adds r0, r0, r0
+    adcs r1, r1, r1
+    bpl _L200d7f8
+_L200d810:
+    mov r7, #0
+    mov ip, #0
+    mov r11, #0
+    b _L200d838
+_L200d820:
+    orr ip, ip, #1
+    subs r6, r6, #1
+    beq _L200d890
+    adds r0, r0, r0
+    adcs r1, r1, r1
+    adcs r7, r7, r7
+_L200d838:
+    subs r0, r0, r2
+    sbcs r1, r1, r3
+    sbcs r7, r7, #0
+    adds ip, ip, ip
+    adc r11, r11, r11
+    cmp r7, #0
+    bge _L200d820
+_L200d854:
+    subs r6, r6, #1
+    beq _L200d888
+    adds r0, r0, r0
+    adcs r1, r1, r1
+    adc r7, r7, r7
+    adds r0, r0, r2
+    adcs r1, r1, r3
+    adc r7, r7, #0
+    adds ip, ip, ip
+    adc r11, r11, r11
+    cmp r7, #0
+    bge _L200d820
+    b _L200d854
+_L200d888:
+    adds r0, r0, r2
+    adc r1, r1, r3
+_L200d890:
+    ands r7, r4, #1
+    moveq r0, ip
+    moveq r1, r11
+    beq _L200d8c8
+    subs r7, r5, #0x20
+    movge r0, r1, lsr r7
+    bge _L200d8ec
+    rsb r7, r5, #0x20
+    mov r0, r0, lsr r5
+    orr r0, r0, r1, lsl r7
+    mov r1, r1, lsr r5
+    b _L200d8c8
+    mov r0, r1, lsr r7
+    mov r1, #0
+_L200d8c8:
+    cmp r4, #0
+    blt _L200d8d8
+    ldmia sp!, {r4, r5, r6, r7, r11, ip, lr}
+    bx lr
+_L200d8d8:
+    rsbs r0, r0, #0
+    rsc r1, r1, #0
+    ldmia sp!, {r4, r5, r6, r7, r11, ip, lr}
+    bx lr
+_L200d8e8:
+    mov r0, #0
+_L200d8ec:
+    mov r1, #0
+    cmp r4, #0
+    blt _L200d8d8
+    ldmia sp!, {r4, r5, r6, r7, r11, ip, lr}
+    bx lr
 }
 // rom: 0x200d900 _ll_udiv
 //
@@ -1141,41 +1243,155 @@ _L200db40:
     bx lr
 }
 // rom: 0x0200db54 _u32_div_f
-extern "C" u64 _u32_div_f(u32 n, u32 d)
+asm u64 _u32_div_f(u32 n, u32 d)
 {
-    u32 q;
-    u32 r;
-    if (d == 0) {
-        return n;
-    }
-    if (n < d) {
-        return (u64)n << 32;
-    }
-    q = n / d;
-    r = n - q * d;
-    return q | ((u64)r << 32);
+    cmp r1, #0
+    bxeq lr
+    cmp r0, r1
+    movlo r1, r0
+    movlo r0, #0
+    bxlo lr
+    mov r2, #0x1c
+    mov r3, r0, lsr #4
+    cmp r1, r3, lsr #12
+    suble r2, r2, #0x10
+    movle r3, r3, lsr #0x10
+    cmp r1, r3, lsr #4
+    suble r2, r2, #8
+    movle r3, r3, lsr #8
+    cmp r1, r3
+    suble r2, r2, #4
+    movle r3, r3, lsr #4
+    mov r0, r0, lsl r2
+    rsb r1, r1, #0
+    adds r0, r0, r0
+    add r2, r2, r2, lsl #1
+    add pc, pc, r2, lsl #2
+    mov r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    adcs r3, r1, r3, lsl #1
+    sublo r3, r3, r1
+    adcs r0, r0, r0
+    mov r1, r3
+    bx lr
 }
 // rom: 0x200dd38 _ffixu
 //
 // The `goto` to one shared failure return is load-bearing: written as `if (sh < 0) return -1;`
 // mwcc if-converts the guard into `submi r0,r2,#159` plus a predicated lslpl/orrpl/lsrpl triple,
 // where the ROM branches once to a trailing `mvn r0,#0 / bx lr`.
-s32 func_0200dd38(u32 x)
+asm s32 _ffixu(u32 x)
 {
-    s32 e;
-    u32 m;
-
-    if (x & 0x80000000) {
-        return (0xFF000000 >= (x << 1)) ? 0 : -1;
-    }
-    e = 0x9E - (x >> 23);
-    if (e < 0) {
-        goto fail;
-    }
-    m = (x << 8) | 0x80000000;
-    return (s32)(m >> e);
-fail:
-    return -1;
+    tst r0, #0x80000000
+    bne _L200dd5c
+    mov r1, #0x9e
+    subs r1, r1, r0, lsr #23
+    blt _L200dd70
+    mov r2, r0, lsl #8
+    orr r0, r2, #0x80000000
+    mov r0, r0, lsr r1
+    bx lr
+_L200dd5c:
+    mov r2, #0xff000000
+    cmp r2, r0, lsl #1
+    movhs r0, #0
+    mvnlo r0, #0
+    bx lr
+_L200dd70:
+    mvn r0, #0
+    bx lr
 }
 // rom: 0x200dd78 _ll_ufrom_d
 //
@@ -1187,27 +1403,44 @@ fail:
 // e is 1086 - (hi >> 20): how far the significand still has to move to become a 64-bit fraction.
 // e < 0 means the value is already past the window (saturate high), e >= 64 means it has not
 // entered it yet (saturate low).
-u64 func_0200dd78(u32 lo, u32 hi)
+asm u64 _ll_ufrom_d(u32 lo, u32 hi)
 {
-    s32 e;
-    u32 t;
-
-    if (!(hi & 0x80000000)) {
-        e = 0x43E - (hi >> 20);
-        if (e < 0) {
-            return 0xFFFFFFFFFFFFFFFFULL;
-        }
-        if (e >= 0x40) {
-            return 0;
-        }
-        t = (hi << 11) | 0x80000000 | (lo >> 21);
-        if (e > 0x20) {
-            return (u64)(t >> (e - 0x20));
-        }
-        return ((u64)(lo << 11) >> e) | ((u64)t << (0x20 - e));
-    }
-    if (hi == 0xFFF00000 && lo == 0) {
-        return 0;
-    }
-    return 0xFFFFFFFFFFFFFFFFULL;
+    tst r1, #0x80000000
+    bne _L200dddc
+    ldr r2, =0x43e
+    subs r2, r2, r1, lsr #20
+    blt _L200ddf4
+    cmp r2, #0x40
+    bge _L200ddd0
+    mov ip, r1, lsl #0xb
+    orr ip, ip, #0x80000000
+    orr ip, ip, r0, lsr #21
+    cmp r2, #0x20
+    ble _L200ddb8
+    sub r2, r2, #0x20
+    mov r1, #0
+    mov r0, ip, lsr r2
+    bx lr
+_L200ddb8:
+    mov r3, r0, lsl #0xb
+    mov r1, ip, lsr r2
+    mov r0, r3, lsr r2
+    rsb r2, r2, #0x20
+    orr r0, r0, ip, lsl r2
+    bx lr
+_L200ddd0:
+    mov r1, #0
+    mov r0, #0
+    bx lr
+_L200dddc:
+    cmn r1, #0x100000
+    cmpeq r0, #0
+    bhi _L200ddf4
+    mov r1, #0
+    mov r0, #0
+    bx lr
+_L200ddf4:
+    mvn r1, #0
+    mvn r0, #0
+    bx lr
 }

@@ -462,7 +462,7 @@ extern "C" int func_020510f0(void)
 }
 
 // rom: 0x0205110c VCountDispatch
-extern "C" void Video_VCountDispatch(void)
+void VCountDispatch(void)
 {
     ((void (**)(void))data_02104a40)[g_0212c4dc[0]]();
     (*(void (**)(void))g_0212c564)();
@@ -945,6 +945,60 @@ void StateMachineD(void)
     switch (s) {
     case 0:
         data_021349c0.timer = (u16)(data_021349c0.timer - 1);
+        if (data_021349c0.timer == 0) {
+            data_021349c0.state++;
+            data_021349c0.f0e = 4;
+        }
+        break;
+    case 1:
+        *(u32*)g_0212c648 = *(u32*)(En_table + 0x28);
+        data_021349c0.timer = 0x78;
+        break;
+    case 2: {
+        Scroll_EaseStep();
+        data_021349c0.timer = (u16)(data_021349c0.timer - 1);
+        if (data_021349c0.timer != 0)
+            return;
+        data_021349c0.state++;
+        data_021349c0.f0e = 5;
+        u8* o = ((u8* (*)(int, int, int))F_02076858)(0x5a, 1, 0x14);
+        *(s16*)(o + 0x32) = *(s16*)(*(u8**)(En_table + 0x28) + 0x32) - 8;
+        *(s16*)(o + 0x36) = *(s16*)(*(u8**)(En_table + 0x28) + 0x36) - 8;
+        En_setKindFlags(0, 8, 8);
+        En_table[0xc] = 8;
+        break;
+    }
+    case 3:
+        Scroll_EaseStep();
+        data_021349c0.timer = 0xb4;
+        break;
+    case 4:
+        data_021349c0.timer = (u16)(data_021349c0.timer - 1);
+        if (data_021349c0.timer == 0)
+            data_021349c0.state++;
+        break;
+    case 5:
+        if (*(u16*)g_0212c594 & 3)
+            return;
+        {
+            u8 c = data_021349c0.ctr;
+            if (c < 0x10) {
+                *(vu32*)(g_0212c5ac + 0xc) = 0xffffffff;
+                data_021349c0.ctr = c + 1;
+                return;
+            }
+        }
+        data_021349c0.state++;
+        data_021349c0.timer = 0x5a;
+        func_02049eb8();
+        a5_sound(0x80040000);
+        break;
+    case 6:
+        data_021349c0.timer = (u16)(data_021349c0.timer - 1);
+        if (data_021349c0.timer != 0)
+            return;
+        g_0212c4dc[0]++;
+        data_021349c0.state = 0;
         break;
     }
 }

@@ -72,6 +72,8 @@ extern "C" void func_0201c0e0(void);
 // w3_b2010F: PXI fifo / RTC / SND ARM9 / TP, 0x0201a064-0x0201c1e8.
 #include "w3_b2010F.h"
 
+// (declarations found between functions in src/regions/w3_b2010F.cpp)
+extern const u8 sVolumeTable[724];
 // (forward declarations: ROM order differs from the old file order)
 RTCWeek RTC_GetDayOfWeek(RTCDate* date);
 u16 SND_CalcChannelVolume(s32 x);
@@ -115,9 +117,10 @@ extern "C" void func_02019dd4(...);
 extern "C" void func_02019780(u32 cycles);
 extern "C" void func_0201b650(...);
 extern "C" void func_0201b00c(...);
+extern "C" void func_0201c490(...);
 extern "C" void func_0201c7c4(...);
 extern "C" void func_0200d900(...);
-// w5_f1: functions 0x02017a5c-0x0201e498, asm transcriptions of the ROM
+// w5_f1: NitroSDK OS/PXI/SND/TP/PM/STD functions 0x02017a5c-0x0201e498, asm transcriptions of the ROM
 #define EXTERN_C_DECL extern "C"
 
 typedef unsigned char u8;
@@ -446,7 +449,7 @@ extern SNDCommandQueue sQ;  // 0x02129dac, the static command queue of SND_PushC
 void SND_PushCommand(SNDCommand* cmd);
 void R1e_TableSplice(void* tab, u32 slot, void* n);
 void R1e_LatchRects(R1eRect* r);
-void R1e_SetupDma(u32 a0, u16 a1, void* a2, u32 count);
+u32 R1e_SetupDma(u32 a0, u16 a1, void* a2, u32 count);
 
 // ===== declarations from src/regions/r1f.cpp =====
 #define g_04000208 R1F_g_04000208
@@ -592,6 +595,7 @@ SNDCommand* R1h_SndPop(void);
 // ARM7 publishes this status block; each reader invalidates its field before loading.
 struct SDKSoundSharedStatus { u32 finishedTag; u32 playerStatus; u16 channelStatus; };
 enum {
+    SDK_PXI_TAG_RTC = 5,
     RTC_PXI_COMMAND_READ_TIME = 0x12,
     RTC_PXI_COMMAND_WRITE_STATUS2 = 0x27,
     SDK_SOUND_PXI_TAG = 7,
@@ -667,25 +671,28 @@ extern "C" BOOL RTCi_WriteRawStatus2Async(void)
 // rom: 0x0201a968 RtcSendPxiCommand
 extern "C" BOOL RtcSendPxiCommand(u32 command)
 {
-    BOOL ok = 0;
-    if (_Z16R1b_WriteDispCntjjjjj(5, (command << 8) & 0x7f00, 0) >= 0) ok = 1;
-    return ok;
+    BOOL sent = FALSE;
+    if (_Z16R1b_WriteDispCntjjjjj(SDK_PXI_TAG_RTC, (command << 8) & 0x7f00, FALSE) >= 0)
+        sent = TRUE;
+    return sent;
 }
 
+// ---- RTC_convert.c
 // rom: 0x0201a994 RTC_GetDayOfWeek
-RTCWeek RTC_GetDayOfWeek(RTCDate* date)
-{
-    s32 year = (s32)date->year + 2000;
-    s32 month = (s32)date->month - 2;
-    s32 day = (s32)date->day;
-    s32 century, y;
+RTCWeek RTC_GetDayOfWeek(RTCDate* date) {
+    int cent;
+    int year = (int)(2000 + date->year);
+    int month = (int)date->month;
+    int day = (int)date->day;
+
+    month -= 2;
     if (month < 1) {
-        year--;
         month += 12;
+        --year;
     }
-    century = year / 100;
-    y = year % 100;
-    return (RTCWeek)((day + (26 * month - 2) / 10 + y + y / 4 + century / 4 + 5 * century) % 7);
+    cent = year / 100;
+    year %= 100;
+    return (RTCWeek)(((26 * month - 2) / 10 + day + year + year / 4 + cent / 4 + 5 * cent) % 7);
 }
 
 // rom: 0x0201aa50 func_0201aa50
@@ -696,49 +703,83 @@ extern "C" void func_0201aa50(void)
     *(u32*)REGW(0x02129d78, 0x02129d58, 0x02129e38) = 0;
 }
 
-// RTC reply accumulator at 0x02129D78 (no dsd symbol, so it is addressed per region).
-// A multi-word reply arrives as four tagged halfwords; the callback gets the assembled u64.
-union R1RtcReply { u64 dword; u16 hword; };
-typedef void (*R1RtcCallback)(u64 reply, void* arg);
-struct R1RtcState { u32 busy; u64 buf; u32 mask; R1RtcCallback cb; void* arg; };
-#define R1_RTC_STATE ((R1RtcState*)REGW(0x02129d78, 0x02129d58, 0x02129e38))
-
 // rom: 0x201aa78 func_0201aa78
-extern "C" void _Z13func_0201aa78v(u32 tag, u32 data, BOOL err)
+asm void func_0201aa78(void)
 {
-    u16 command = (u16)((data & 0x3f00000) >> 20);
-    u16 index = (u16)((data & 0xf0000) >> 16);
-    u16 value = (u16)data;
-    switch (command) {
-    case 1: {
-        R1RtcState* st = R1_RTC_STATE;
-        u64 buf = st->buf | ((u64)value << (index * 16));
-        st->buf = buf;
-        st->mask |= 1 << index;
-        if (st->mask == 0xf) {
-            if (st->cb) {
-                st->cb(buf, st->arg);
-                st->cb = 0;
-            }
-            R1_RTC_STATE->busy = 0;
-        }
-        break;
-    }
-    case 2: {
-        R1RtcState* st = R1_RTC_STATE;
-        R1RtcReply r;
-        r.hword = value;
-        if (st->cb) {
-            st->cb(r.dword, st->arg);
-            st->cb = 0;
-        }
-        R1_RTC_STATE->busy = 0;
-        break;
-    }
-    default:
-        func_02019dd4();
-        break;
-    }
+    stmfd sp!, {r3, r4, r5, lr}
+    sub sp, sp, #8
+    and r0, r1, #0x3f00000
+    and r2, r1, #0xf0000
+    mov r0, r0, lsr #0x14
+    mov r3, r2, lsr #0x10
+    mov r2, r0, lsl #0x10
+    mov r0, r3, lsl #0x10
+    mov r1, r1, lsl #0x10
+    mov r3, r2, lsr #0x10
+    cmp r3, #1
+    mov r2, r0, lsr #0x10
+    mov r5, r1, lsr #0x10
+    beq _L201aabc
+    cmp r3, #2
+    beq _L201ab40
+    b _L201ab80
+_L201aabc:
+    mov r1, r2, lsl #4
+    ldr r4, =REGW(0x02129d78, 0x02129d58, 0x02129e38)
+    mov r0, #0
+    mov r3, r0, lsl r1
+    rsb r0, r1, #0x20
+    orr r3, r3, r5, lsr r0
+    sub r0, r1, #0x20
+    ldr lr, [r4, #4]
+    orr r3, r3, r5, lsl r0
+    ldr ip, [r4, #8]
+    orr r0, lr, r5, lsl r1
+    orr r1, ip, r3
+    str r0, [r4, #4]
+    str r1, [r4, #8]
+    ldr ip, [r4, #0xc]
+    mov r3, #1
+    orr r2, ip, r3, lsl r2
+    cmp r2, #0xf
+    addne sp, sp, #8
+    str r2, [r4, #0xc]
+    ldmnefd sp!, {r3, r4, r5, pc}
+    ldr r3, [r4, #0x10]
+    cmp r3, #0
+    beq _L201ab2c
+    ldr r2, [r4, #0x14]
+    blx r3
+    mov r0, #0
+    str r0, [r4, #0x10]
+_L201ab2c:
+    ldr r0, =REGW(0x02129d78, 0x02129d58, 0x02129e38)
+    mov r1, #0
+    str r1, [r0]
+    add sp, sp, #8
+    ldmia sp!, {r3, r4, r5, pc}
+_L201ab40:
+    ldr r4, =REGW(0x02129d78, 0x02129d58, 0x02129e38)
+    strh r5, [sp]
+    ldr r3, [r4, #0x10]
+    cmp r3, #0
+    beq _L201ab6c
+    ldr r0, [sp]
+    ldr r1, [sp, #4]
+    ldr r2, [r4, #0x14]
+    blx r3
+    mov r0, #0
+    str r0, [r4, #0x10]
+_L201ab6c:
+    ldr r0, =REGW(0x02129d78, 0x02129d58, 0x02129e38)
+    mov r1, #0
+    str r1, [r0]
+    add sp, sp, #8
+    ldmia sp!, {r3, r4, r5, pc}
+_L201ab80:
+    bl func_02019dd4
+    add sp, sp, #8
+    ldmia sp!, {r3, r4, r5, pc}
 }
 
 // rom: 0x0201ab90 SND_StopSeq
@@ -1112,11 +1153,14 @@ extern "C" BOOL _Z13func_0201b2b0v(u32 flags)
 // rom: 0x0201b44c SND_WaitForCommandProc
 extern "C" void SND_WaitForCommandProc(u32 tag)
 {
-    if (SND_IsFinishedCommandTag(tag)) return;
+    if (SND_IsFinishedCommandTag(tag))
+        return;
     while (_Z13func_0201b0f0v(0)) {}
-    if (SND_IsFinishedCommandTag(tag)) return;
+    if (SND_IsFinishedCommandTag(tag))
+        return;
     RequestCommandProc();
-    if (SND_IsFinishedCommandTag(tag)) return;
+    if (SND_IsFinishedCommandTag(tag))
+        return;
     do {
         _Z13func_0201b0f0v(1);
     } while (!SND_IsFinishedCommandTag(tag));
@@ -1247,8 +1291,7 @@ s32 R1i_ReArm(void) {
 // i*sizeof(R1cPool), so the entry is exactly 12 bytes: two words and a byte plus pad.
 // ---------------------------------------------------------------------------------------
 // rom: 0x0201b700 R1c_ClearPoolTable
-void R1c_ClearPoolTable(void)
-{
+void R1c_ClearPoolTable(void) {
     s32 i;
     for (i = 0; i < 8; i++) {
         g_0212b880[i].key = 0;
@@ -1290,9 +1333,117 @@ extern "C" u16 SND_GetChannelStatus(void)
 }
 
 // rom: 0x201b7ec func_0201b7ec
-extern "C" asm void _Z13func_0201b7ecv(void)
+asm void func_0201b7ec(void)
 {
-#include "romasm/carve/g_0201a948/func_0201b7ec.inc"
+    stmfd sp!, {r3, r4, r5, lr}
+    cmp r1, #0
+    blt _L201b800
+    cmp r1, #0xf
+    ble _L201b808
+_L201b800:
+    mov r0, #0
+    ldmia sp!, {r3, r4, r5, pc}
+_L201b808:
+    add r3, r0, #0x1000
+    ldr r3, [r3, #0x1c4]
+    mov r5, #1
+    ldr r4, [r2]
+    tst r3, r5, lsl r1
+    moveq r5, #0
+    mov r3, r5, lsl #0x1f
+    bic r4, r4, #2
+    orr r3, r4, r3, lsr #30
+    mov r4, r3, lsl #0x1e
+    str r3, [r2]
+    movs r4, r4, asr #0x1f
+    beq _L201b8d0
+    add r0, r0, r1, lsl #2
+    add r0, r0, #0x1000
+    ldr r0, [r0, #0x180]
+    ldr r4, [r2]
+    and r1, r0, #0x7f
+    tst r0, #0x80000000
+    movne ip, #1
+    strh r1, [r2, #4]
+    ldrh r1, [r2, #4]
+    and r3, r0, #0x300
+    moveq ip, #0
+    bic r5, r4, #1
+    and r4, ip, #1
+    mov r3, r3, lsr #8
+    mov r1, r1, lsl #4
+    orr r4, r5, r4
+    str r4, [r2]
+    strh r1, [r2, #4]
+    cmp r3, #3
+    addls pc, pc, r3, lsl #2
+    b _L201b8c4
+    b _L201b8c4
+    b _L201b8a0
+    b _L201b8ac
+    b _L201b8b8
+_L201b8a0:
+    ldrh r1, [r2, #4]
+    mov r1, r1, asr #1
+    b _L201b8c0
+_L201b8ac:
+    ldrh r1, [r2, #4]
+    mov r1, r1, asr #2
+    b _L201b8c0
+_L201b8b8:
+    ldrh r1, [r2, #4]
+    mov r1, r1, asr #4
+_L201b8c0:
+    strh r1, [r2, #4]
+_L201b8c4:
+    and r0, r0, #0x7f0000
+    mov r0, r0, lsr #0x10
+    b _L201b95c
+_L201b8d0:
+    mov ip, #0x54
+    mla r0, r1, ip, r0
+    ldrh ip, [r0, #0x24]
+    ldrb r4, [r0, #3]
+    ldrb lr, [r0, #2]
+    and r1, ip, #0xff
+    strh r1, [r2, #4]
+    mov r4, r4, lsl #0x1f
+    ldrh r1, [r2, #4]
+    mov ip, ip, asr #8
+    mov r4, r4, lsr #0x1f
+    bic r5, r3, #1
+    and r3, r4, #1
+    mov r1, r1, lsl #4
+    orr r3, r5, r3
+    str r3, [r2]
+    str lr, [r2, #8]
+    strh r1, [r2, #4]
+    cmp ip, #3
+    addls pc, pc, ip, lsl #2
+    b _L201b958
+    b _L201b958
+    b _L201b934
+    b _L201b940
+    b _L201b94c
+_L201b934:
+    ldrh r1, [r2, #4]
+    mov r1, r1, asr #1
+    b _L201b954
+_L201b940:
+    ldrh r1, [r2, #4]
+    mov r1, r1, asr #2
+    b _L201b954
+_L201b94c:
+    ldrh r1, [r2, #4]
+    mov r1, r1, asr #4
+_L201b954:
+    strh r1, [r2, #4]
+_L201b958:
+    ldrb r0, [r0, #0x23]
+_L201b95c:
+    strb r0, [r2, #6]
+    mov r0, #1
+    ldmia sp!, {r3, r4, r5, pc}
 }
 
 // rom: 0x0201b968 SNDi_GetFinishedCommandTag
@@ -1321,91 +1472,109 @@ void R1i_TblClear(R1iTbl* t) {
 }
 
 // rom: 0x0201ba08 SND_CalcChannelVolume
-extern "C" const u8 data_020cd380[];
-u16 SND_CalcChannelVolume(s32 x)
-{
-    u8 vol;
-    s32 shift;
-    if (x < -723) x = -723;
-    else if (x > 0) x = 0;
-    vol = data_020cd380[x + 723];
-    if (x < -240) shift = 3;
-    else if (x < -120) shift = 2;
-    else if (x < -60) shift = 1;
-    else shift = 0;
-    return (u16)(vol | (shift << 8));
+u16 SND_CalcChannelVolume(s32 x) {
+    int decibels = (int)x;
+    if (decibels < -723)
+        decibels = -723;
+    else if (decibels > 0)
+        decibels = 0;
+
+    u32 resultLo = sVolumeTable[decibels + 723];
+    u32 resultHi;
+
+    if (decibels < -240) {
+        resultHi = 3;
+    } else {
+        if (decibels < -120) {
+            resultHi = 2;
+        } else {
+            if (decibels < -60) {
+                resultHi = 1;
+            } else {
+                resultHi = 0;
+            }
+        }
+    }
+
+    return (u16)((resultHi << 8u) | resultLo);
 }
 
-#define F_0201aff8 R1I_F_0201aff8
-#define F_0201849c R1I_F_0201849c
-#define F_0201b00c R1I_F_0201b00c
-// A sound bank's four wave-archive bindings; each binding is also a node in its archive's
-// +0x18 chain (R1iCtx), so rebinding or unloading unlinks the node from there.
-struct R1BankLinks { u8 pad[0x18]; R1iLink link[4]; };
-
+#define func_0201aff8 R1E_func_0201aff8
+#define func_0201b00c R1E_func_0201b00c
 // 0x0201ba78: replace a bank wave-archive binding and maintain both backlink chains.
 // rom: 0x0201ba78 R1e_TableSplice
 void R1e_TableSplice(void* tab, u32 slot, void* n)
 {
-    R1BankLinks* bank = (R1BankLinks*)tab;
-    R1iCtx* arc = (R1iCtx*)n;
-    R1iCtx* old;
-    F_0201aff8();
-    old = (R1iCtx*)bank->link[slot].r1i_f00;
-    if (old != 0) {
-        if (arc == old) {
-            F_0201b00c();
+    SDKSoundBankData* bank = (SDKSoundBankData*)tab;
+    SDKSoundWaveArchive* waveArc = (SDKSoundWaveArchive*)n;
+    SDKSoundWaveArcLink* next;
+    SDKSoundWaveArcLink* prev;
+    func_0201aff8();
+    if (bank->waveArcLink[slot].waveArc) {
+        if (waveArc == bank->waveArcLink[slot].waveArc) {
+            func_0201b00c();
             return;
         }
-        if (&bank->link[slot] == old->r1i_f18) {
-            old->r1i_f18 = bank->link[slot].r1i_next;
-            F_0201849c((R1iLink*)bank->link[slot].r1i_f00, 0x3c);
+        if (&bank->waveArcLink[slot] == bank->waveArcLink[slot].waveArc->topLink) {
+            bank->waveArcLink[slot].waveArc->topLink = bank->waveArcLink[slot].next;
+            func_0201849c(bank->waveArcLink[slot].waveArc, sizeof(SDKSoundWaveArchive));
         } else {
-            R1iLink* p;
-            for (p = old->r1i_f18; p != 0; p = p->r1i_next) {
-                if (&bank->link[slot] == p->r1i_next)
+            prev = bank->waveArcLink[slot].waveArc->topLink;
+            while (prev) {
+                if (&bank->waveArcLink[slot] == prev->next)
                     break;
+                prev = prev->next;
             }
-            p->r1i_next = bank->link[slot].r1i_next;
-            F_0201849c(p, 8);
+            prev->next = bank->waveArcLink[slot].next;
+            func_0201849c(prev, sizeof(SDKSoundWaveArcLink));
         }
     }
-    {
-        R1iLink* head = arc->r1i_f18;
-        arc->r1i_f18 = &bank->link[slot];
-        bank->link[slot].r1i_next = head;
-        bank->link[slot].r1i_f00 = (s32)arc;
-    }
-    F_0201b00c();
-    F_0201849c((R1iLink*)bank, 0x3c);
-    F_0201849c((R1iLink*)arc, 0x3c);
+    next = waveArc->topLink;
+    waveArc->topLink = &bank->waveArcLink[slot];
+    bank->waveArcLink[slot].next = next;
+    bank->waveArcLink[slot].waveArc = waveArc;
+    func_0201b00c();
+    func_0201849c(bank, sizeof(SDKSoundBankData));
+    func_0201849c(waveArc, sizeof(SDKSoundWaveArchive));
 }
+#undef func_0201aff8
+#undef func_0201b00c
 
+#define func_0201aff8 W5_F1_func_0201aff8
+#define func_0201b00c W5_F1_func_0201b00c
 // rom: 0x201bb48 func_0201bb48
-extern "C" void _Z13func_0201bb48v(R1BankLinks* bank)
+extern "C" void _Z13func_0201bb48v(SDKSoundBankData* bank)
 {
-    int i;
-    F_0201aff8();
-    for (i = 0; i < 4; i++) {
-        R1iCtx* arc = (R1iCtx*)bank->link[i].r1i_f00;
-        if (arc != 0) {
-            if (&bank->link[i] == arc->r1i_f18) {
-                arc->r1i_f18 = bank->link[i].r1i_next;
-                F_0201849c((R1iLink*)arc, 0x3c);
-            } else {
-                R1iLink* p;
-                for (p = arc->r1i_f18; p != 0; p = p->r1i_next) {
-                    if (&bank->link[i] == p->r1i_next)
-                        break;
-                }
-                p->r1i_next = bank->link[i].r1i_next;
-                F_0201849c(p, 8);
+    SDKSoundWaveArchive* waveArc;
+    SDKSoundWaveArcLink* prev;
+    s32 i;
+    func_0201aff8();
+    for (i = 0; i < 4; ++i) {
+        waveArc = bank->waveArcLink[i].waveArc;
+        if (!waveArc)
+            continue;
+        if (&bank->waveArcLink[i] == waveArc->topLink) {
+            waveArc->topLink = bank->waveArcLink[i].next;
+            func_0201849c(waveArc, sizeof(SDKSoundWaveArchive));
+        } else {
+            prev = waveArc->topLink;
+            while (prev) {
+                if (&bank->waveArcLink[i] == prev->next)
+                    break;
+                prev = prev->next;
             }
+            prev->next = bank->waveArcLink[i].next;
+            func_0201849c(prev, sizeof(SDKSoundWaveArcLink));
         }
     }
-    F_0201b00c();
+    func_0201b00c();
 }
+#undef func_0201aff8
+#undef func_0201b00c
 
+#define F_0201aff8 R1I_F_0201aff8
+#define F_0201849c R1I_F_0201849c
+#define F_0201b00c R1I_F_0201b00c
 // 0x0201bbe0 - drain the +0x18 chain, then one trailing call.
 // rom: 0x0201bbe0 R1i_DrainLink
 void R1i_DrainLink(R1iCtx* c) {
@@ -1526,135 +1695,251 @@ void* R1b_Resolve(register u8* tbl, register s32 id)
 #undef func_0201aff8
 #undef func_0201b00c
 
-struct R1TpSample { u16 x; u16 y; u16 f4; u16 f6; };
-struct R1TpState {
-    u16 f00; u16 pad02; u32 f04; R1TpSample f08;
-    u16 f10; u16 f12; R1TpSample* f14; u16 f18; u16 pad1a;
-    s32 f1c; s32 f20; s32 f24;   // first calibration rect: origin, size, 0x10000000 / size
-    s32 f28; s32 f2c; s32 f30;   // second
-    u16 f34; u16 f36; u16 f38; u16 f3a;
-};
-extern "C" R1TpState g_tpState;
-// the ARM7's touch sample in shared memory (0x02FFFFAA, only halfword aligned)
-struct R1TpRawBits { u32 x:12; u32 y:12; u32 touch:1; u32 validity:2; u32 :5; };
-union R1TpRaw { u16 h[2]; R1TpRawBits b; };
-typedef void (*R1TpCallback)(u16 cmd, u8 result, u8 index);
-
-// PXI receive callback for tag 6: bits 8..14 of the word are the command, bits 0..7 the
-// result code, bit 24 "finished"; command 0x10 is an auto-sampling notification.
 // rom: 0x201be6c func_0201be6c
-extern "C" void _Z13func_0201be6cv(u32 tag, u32 data, int err)
+asm void func_0201be6c(void)
 {
-    u16 d = (u16)data;
-    u16 cmd = (d & 0x7f00) >> 8;
-    if (err != 0) {
-        g_tpState.f38 |= 1 << cmd;
-        if (g_tpState.f04) ((R1TpCallback)g_tpState.f04)(cmd, 4, 0);
-        return;
-    }
-    if (cmd == 0x10) {
-        R1TpRaw raw;
-        if (++g_tpState.f10 >= g_tpState.f18) g_tpState.f10 = 0;
-        raw.h[0] = ((u16*)0x02ffffaa)[0];
-        raw.h[1] = ((u16*)0x02ffffaa)[1];
-        R1TpSample* out = &g_tpState.f14[g_tpState.f10];
-        out->x = raw.b.x;
-        out->y = raw.b.y;
-        out->f4 = (u8)raw.b.touch;
-        out->f6 = (u8)raw.b.validity;
-        if (g_tpState.f04) ((R1TpCallback)g_tpState.f04)(cmd, 0, g_tpState.f10);
-        return;
-    }
-    if (!(data & 0x1000000)) return;
-    int result;
-    switch ((u8)d) {
-    case 0:
-        switch (cmd) {
-        case 0: {
-            R1TpRaw raw;
-            raw.h[0] = ((u16*)0x02ffffaa)[0];
-            raw.h[1] = ((u16*)0x02ffffaa)[1];
-            g_tpState.f08.x = raw.b.x;
-            g_tpState.f08.y = raw.b.y;
-            g_tpState.f08.f4 = (u8)raw.b.touch;
-            g_tpState.f08.f6 = (u8)raw.b.validity;
-            g_tpState.f36 = 0;
-            break;
-        }
-        case 1:
-            g_tpState.f36 = 2;
-            break;
-        case 2:
-            g_tpState.f36 = 0;
-            break;
-        }
-        g_tpState.f3a &= ~(1 << cmd);
-        if (g_tpState.f04) ((R1TpCallback)g_tpState.f04)(cmd, 0, 0);
-        return;
-    case 4:
-        result = 3;
-        goto fail;
-    case 2:
-        result = 1;
-        goto fail;
-    case 3:
-        result = 2;
-    fail:
-        g_tpState.f38 |= 1 << cmd;
-        g_tpState.f3a &= ~(1 << cmd);
-        if (g_tpState.f04) ((R1TpCallback)g_tpState.f04)(cmd, result, 0);
-        return;
-    default:
-        func_02019dd4();
-        return;
-    }
+    stmfd sp!, {r3, r4, r5, r6, r7, lr}
+    sub sp, sp, #8
+    mov r0, r1, lsl #0x10
+    mov r4, r0, lsr #0x10
+    and r0, r4, #0x7f00
+    mov r0, r0, lsl #8
+    cmp r2, #0
+    mov r0, r0, lsr #0x10
+    mov r2, #0
+    ldr r3, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
+    beq _L201bed4
+    mov r1, #1
+    mov r1, r1, lsl r0
+    ldrh r2, [r3, #0x38]
+    mov r1, r1, lsl #0x10
+    orr r1, r2, r1, lsr #16
+    strh r1, [r3, #0x38]
+    ldr r3, [r3, #4]
+    cmp r3, #0
+    addeq sp, sp, #8
+    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
+    mov r1, #4
+    mov r2, #0
+    blx r3
+    add sp, sp, #8
+    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+_L201bed4:
+    cmp r0, #0x10
+    bne _L201bf80
+    ldrh r1, [r3, #0x10]
+    add r1, r1, #1
+    strh r1, [r3, #0x10]
+    ldrh r4, [r3, #0x10]
+    ldrh r1, [r3, #0x18]
+    cmp r4, r1
+    strhsh r2, [r3, #0x10]
+    ldr r1, =0x2ffffaa
+    ldrh lr, [r3, #0x10]
+    ldrh r2, [r1]
+    ldrh r1, [r1, #2]
+    ldr r7, [r3, #0x14]
+    strh r2, [sp, #4]
+    strh r1, [sp, #6]
+    ldr r5, [sp, #4]
+    mov r6, lr, lsl #3
+    mov r1, r5, lsl #7
+    mov r2, r1, lsr #0x1f
+    mov r4, r5, lsl #8
+    mov r1, r5, lsl #5
+    mov ip, r5, lsl #0x14
+    mov r5, ip, lsr #0x14
+    strh r5, [r7, r6]
+    mov r1, r1, lsr #0x1e
+    add r5, r7, lr, lsl #3
+    mov r4, r4, lsr #0x14
+    strh r4, [r5, #2]
+    and r2, r2, #0xff
+    strh r2, [r5, #4]
+    and r1, r1, #0xff
+    strh r1, [r5, #6]
+    ldr r4, [r3, #4]
+    cmp r4, #0
+    addeq sp, sp, #8
+    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
+    ldrh r2, [r3, #0x10]
+    mov r1, #0
+    and r2, r2, #0xff
+    blx r4
+    add sp, sp, #8
+    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+_L201bf80:
+    tst r1, #0x1000000
+    addeq sp, sp, #8
+    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
+    and r1, r4, #0xff
+    cmp r1, #4
+    addls pc, pc, r1, lsl #2
+    b _L201c0cc
+    b _L201bfb0
+    b _L201c0cc
+    b _L201c070
+    b _L201c078
+    b _L201c068
+_L201bfb0:
+    cmp r0, #0
+    beq _L201bfcc
+    cmp r0, #1
+    beq _L201c024
+    cmp r0, #2
+    streqh r2, [r3, #0x36]
+    b _L201c02c
+_L201bfcc:
+    ldr r1, =0x2ffffaa
+    ldrh r4, [r1]
+    ldrh r1, [r1, #2]
+    strh r4, [sp]
+    strh r1, [sp, #2]
+    ldr r4, [sp]
+    mov r1, r4, lsl #0x14
+    mov r5, r1, lsr #0x14
+    mov lr, r4, lsl #8
+    mov r1, r4, lsl #7
+    mov ip, r1, lsr #0x1f
+    mov r1, r4, lsl #5
+    mov r1, r1, lsr #0x1e
+    strh r5, [r3, #8]
+    mov lr, lr, lsr #0x14
+    strh lr, [r3, #0xa]
+    and ip, ip, #0xff
+    strh ip, [r3, #0xc]
+    and r1, r1, #0xff
+    strh r1, [r3, #0xe]
+    strh r2, [r3, #0x36]
+    b _L201c02c
+_L201c024:
+    mov r1, #2
+    strh r1, [r3, #0x36]
+_L201c02c:
+    mov r1, #1
+    mvn r1, r1, lsl r0
+    ldrh r2, [r3, #0x3a]
+    mov r1, r1, lsl #0x10
+    and r1, r2, r1, lsr #16
+    strh r1, [r3, #0x3a]
+    ldr r3, [r3, #4]
+    cmp r3, #0
+    addeq sp, sp, #8
+    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
+    mov r1, #0
+    mov r2, r1
+    blx r3
+    add sp, sp, #8
+    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+_L201c068:
+    mov r4, #3
+    b _L201c07c
+_L201c070:
+    mov r4, #1
+    b _L201c07c
+_L201c078:
+    mov r4, #2
+_L201c07c:
+    mov r2, #1
+    mov r1, r2, lsl r0
+    ldrh ip, [r3, #0x38]
+    mov r1, r1, lsl #0x10
+    mvn r2, r2, lsl r0
+    orr r1, ip, r1, lsr #16
+    strh r1, [r3, #0x38]
+    ldrh ip, [r3, #0x3a]
+    mov r1, r2, lsl #0x10
+    and r1, ip, r1, lsr #16
+    strh r1, [r3, #0x3a]
+    ldr r3, [r3, #4]
+    cmp r3, #0
+    addeq sp, sp, #8
+    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
+    and r1, r4, #0xff
+    mov r2, #0
+    blx r3
+    add sp, sp, #8
+    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+_L201c0cc:
+    bl func_02019dd4
+    add sp, sp, #8
+    ldmia sp!, {r3, r4, r5, r6, r7, pc}
 }
 
 // rom: 0x0201c0e0 func_0201c0e0
-extern "C" void func_0201c0e0(void)
+extern "C" asm void func_0201c0e0(void)
 {
-    if (g_tpState.f00 != 0) return;
-    g_tpState.f00 = 1;
-    func_0201a064();
-    g_tpState.f10 = 0;
-    g_tpState.f04 = 0;
-    g_tpState.f14 = 0;
-    g_tpState.f36 = 0;
-    g_tpState.f34 = 0;
-    g_tpState.f3a = 0;
-    g_tpState.f38 = 0;
-    while (!_Z11R1g_TestBitii(6, 1)) {}
-    _Z12R1b_SetBlendjj(6, (SDKPxiReceiveCallback)_Z13func_0201be6cv);
+    stmfd sp!, {r3, r4, r5, lr}
+    ldr r4, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
+    ldrh r0, [r4]
+    cmp r0, #0
+    ldmnefd sp!, {r3, r4, r5, pc}
+    mov r0, #1
+    strh r0, [r4]
+    bl func_0201a064
+    mov r0, #0
+    strh r0, [r4, #0x10]
+    str r0, [r4, #4]
+    str r0, [r4, #0x14]
+    strh r0, [r4, #0x36]
+    strh r0, [r4, #0x34]
+    strh r0, [r4, #0x3a]
+    strh r0, [r4, #0x38]
+    mov r5, #6
+    mov r4, #1
+_L201c128:
+    mov r0, r5
+    mov r1, r4
+    bl _Z11R1g_TestBitii
+    cmp r0, #0
+    beq _L201c128
+    ldr r1, =func_0201be6c
+    mov r0, r5
+    bl _Z12R1b_SetBlendjj
+    ldmia sp!, {r3, r4, r5, pc}
 }
 
-struct TPCalibrateParam { u16 f0; u16 f2; u16 f4; u16 f6; };
-// The two touch-panel calibration points saved in the user-settings block (0x02FFFC80 + 0x58).
-struct R1TpCalibPoints { u8 pad[0x58]; u16 x1; u16 y1; u8 dx1; u8 dy1; u16 x2; u16 y2; u8 dx2; u8 dy2; };
-extern "C" s32 func_0201c490(TPCalibrateParam* p, u16 x1, u16 y1, u8 dx1, u8 dy1, u16 x2, u16 y2, u8 dx2, u8 dy2);
-
 // rom: 0x201c154 func_0201c154
-extern "C" int _Z13func_0201c154v(TPCalibrateParam* p)
+asm void func_0201c154(void)
 {
-    R1TpCalibPoints* c = (R1TpCalibPoints*)0x02fffc80;
-    u16 x1, y1, x2, y2;   // declaration order is load-bearing for the register choice
-    u8 dx1, dy1, dx2, dy2;
-    x1 = c->x1;
-    y1 = c->y1;
-    dx1 = c->dx1;
-    dy1 = c->dy1;
-    x2 = c->x2;
-    y2 = c->y2;
-    dx2 = c->dx2;
-    dy2 = c->dy2;
-    if ((x1 == 0 && x2 == 0 && y1 == 0 && y2 == 0) ||
-        func_0201c490(p, x1, y1, dx1, dy1, x2, y2, dx2, dy2) != 0) {
-        p->f0 = 0;
-        p->f2 = 0;
-        p->f4 = 0;
-        p->f6 = 0;
-        return 1;
-    }
-    return 1;
+    stmfd sp!, {r3, r4, r5, r6, lr}
+    sub sp, sp, #0x14
+    ldr ip, =0x2fffc80
+    mov r4, r0
+    ldrh r1, [ip, #0x58]
+    ldrh r2, [ip, #0x5a]
+    ldrh r0, [ip, #0x5e]
+    cmp r1, #0
+    ldrh lr, [ip, #0x60]
+    cmpeq r0, #0
+    cmpeq r2, #0
+    ldrb r3, [ip, #0x5c]
+    ldrb r5, [ip, #0x5d]
+    ldrb r6, [ip, #0x62]
+    ldrb ip, [ip, #0x63]
+    cmpeq lr, #0
+    beq _L201c1b8
+    str r5, [sp]
+    stmib sp, {r0, lr}
+    str r6, [sp, #0xc]
+    mov r0, r4
+    str ip, [sp, #0x10]
+    bl func_0201c490
+    cmp r0, #0
+    beq _L201c1d8
+_L201c1b8:
+    mov r0, #0
+    add sp, sp, #0x14
+    strh r0, [r4]
+    strh r0, [r4, #2]
+    strh r0, [r4, #4]
+    strh r0, [r4, #6]
+    mov r0, #1
+    ldmia sp!, {r3, r4, r5, r6, pc}
+_L201c1d8:
+    mov r0, #1
+    add sp, sp, #0x14
+    ldmia sp!, {r3, r4, r5, r6, pc}
 }
 
 // 0x0201c1e8: latch two rectangles into the display block.  A zero coordinate means
@@ -1727,58 +2012,120 @@ _L201c2bc:
     ldmia sp!, {r4, r5, r6, pc}
 }
 
-// Issue the two sampling-setup commands (frequency, then vcount); FALSE if either is refused.
-static inline BOOL R1e_SendSampling(u16 frequence, u32 vcount)
-{
-    if (_Z16R1b_WriteDispCntjjjjj(6, 0x02000000 | 0x100 | (frequence & 0xff), 0) < 0)
-        return FALSE;
-    if (_Z16R1b_WriteDispCntjjjjj(6, 0x01000000 | 0x10000 | vcount, 0) < 0)
-        return FALSE;
-    return TRUE;
-}
-
-// 0x0201c2d8: set up the sampling buffer table and issue the two setup commands; on refusal
-// flag the error and call the user callback.
+// 0x0201c2d8: set up a DMA descriptor table and issue two tagged transfers, taking
+// the interrupt path when either returns non-negative.
 // rom: 0x0201c2d8 R1e_SetupDma
-void R1e_SetupDma(u32 vcount, u16 frequence, void* samplingBufs, u32 bufSize)
+asm u32 R1e_SetupDma(u32 a0, u16 a1, void* a2, u32 count)
 {
-    u32 i;
-    u32 enabled;
-    g_tpState.f14 = (R1TpSample*)samplingBufs;
-    g_tpState.f10 = 0;
-    g_tpState.f12 = frequence;
-    g_tpState.f18 = bufSize;
-    for (i = 0; i < bufSize; i++)
-        g_tpState.f14[i].f4 = 0;
-    enabled = _Z13func_02019704v();
-    u8 ok = R1e_SendSampling(frequence, vcount);
-    if (!ok) {
-        _Z13R1h_EnableIrqj(enabled);
-        g_tpState.f38 |= 2;
-        if (g_tpState.f04)
-            ((void (*)(u32, u32, u32))g_tpState.f04)(1, 4, 0);
-        return;
-    }
-    g_tpState.f3a |= 2;
-    g_tpState.f38 &= ~2;
-    _Z13R1h_EnableIrqj(enabled);
+    stmfd sp!, {r3, r4, r5, r6, r7, lr}
+    ldr ip, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
+    mov r5, #0
+    str r2, [ip, #0x14]
+    mov r6, r1
+    strh r5, [ip, #0x10]
+    strh r6, [ip, #0x12]
+    mov r4, r0
+    strh r3, [ip, #0x18]
+    cmp r3, #0
+    bls _L201c320
+    mov r1, r5
+_L201c308:
+    ldr r0, [ip, #0x14]
+    add r0, r0, r5, lsl #3
+    add r5, r5, #1
+    strh r1, [r0, #4]
+    cmp r5, r3
+    blo _L201c308
+_L201c320:
+    bl func_02019704
+    and r1, r6, #0xff
+    orr r1, r1, #0x100
+    mov r7, #0
+    mov r5, #6
+    mov r6, r0
+    mov r0, r5
+    mov r2, r7
+    orr r1, r1, #0x2000000
+    bl func_0201a1dc
+    cmp r0, #0
+    blt _L201c36c
+    orr r1, r4, #0x10000
+    mov r0, r5
+    mov r2, r7
+    orr r1, r1, #0x1000000
+    bl func_0201a1dc
+    cmp r0, #0
+    movge r7, #1
+_L201c36c:
+    tst r7, #0xff
+    bne _L201c3ac
+    mov r0, r6
+    bl func_02019718
+    ldr r0, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
+    ldrh r1, [r0, #0x38]
+    orr r1, r1, #2
+    strh r1, [r0, #0x38]
+    ldr r3, [r0, #4]
+    cmp r3, #0
+    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
+    mov r0, #1
+    mov r1, #4
+    mov r2, #0
+    blx r3
+    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+_L201c3ac:
+    ldr r2, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
+    ldr r1, =0xfffd
+    ldrh r3, [r2, #0x3a]
+    mov r0, r6
+    orr r3, r3, #2
+    strh r3, [r2, #0x3a]
+    ldrh r3, [r2, #0x38]
+    and r1, r3, r1
+    strh r1, [r2, #0x38]
+    bl func_02019718
+    ldmia sp!, {r3, r4, r5, r6, r7, pc}
 }
 
 // rom: 0x201c3e0 func_0201c3e0
-void func_0201c3e0(void)
+asm void func_0201c3e0(void)
 {
-    u32 enabled = _Z13func_02019704v();
-    BOOL ok = FALSE;
-    if (_Z16R1b_WriteDispCntjjjjj(6, 0x03000200, 0) >= 0)
-        ok = TRUE;
-    if (!ok) {
-        _Z13R1h_EnableIrqj(enabled);
-        g_tpState.f38 |= 4;
-        if (g_tpState.f04)
-            ((void (*)(u32, u32, u32))g_tpState.f04)(2, 4, 0);
-        return;
-    }
-    g_tpState.f3a |= 4;
-    g_tpState.f38 &= ~4;
-    _Z13R1h_EnableIrqj(enabled);
+    stmfd sp!, {r3, r4, r5, lr}
+    bl func_02019704
+    mov r5, #0
+    mov r4, r0
+    ldr r1, =0x3000200
+    mov r2, r5
+    mov r0, #6
+    bl func_0201a1dc
+    cmp r0, #0
+    movge r5, #1
+    cmp r5, #0
+    bne _L201c448
+    mov r0, r4
+    bl func_02019718
+    ldr r0, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
+    ldrh r1, [r0, #0x38]
+    orr r1, r1, #4
+    strh r1, [r0, #0x38]
+    ldr r3, [r0, #4]
+    cmp r3, #0
+    ldmeqfd sp!, {r3, r4, r5, pc}
+    mov r0, #2
+    mov r1, #4
+    mov r2, #0
+    blx r3
+    ldmia sp!, {r3, r4, r5, pc}
+_L201c448:
+    ldr r2, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
+    ldr r1, =0xfffb
+    ldrh r3, [r2, #0x3a]
+    mov r0, r4
+    orr r3, r3, #4
+    strh r3, [r2, #0x3a]
+    ldrh r3, [r2, #0x38]
+    and r1, r3, r1
+    strh r1, [r2, #0x38]
+    bl func_02019718
+    ldmia sp!, {r3, r4, r5, pc}
 }
