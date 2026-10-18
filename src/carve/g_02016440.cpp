@@ -2017,10 +2017,9 @@ _L2017cc8:
 }
 
 // rom: 0x2017ce0 OS_GetThreadPriority
-asm void OS_GetThreadPriority(void)
+extern "C" u32 OS_GetThreadPriority(void* thread)
 {
-    ldr r0, [r0, #0x70]
-    bx lr
+    return *(u32*)((char*)thread + 0x70);
 }
 
 // rom: 0x2017ce8 func_02017ce8
