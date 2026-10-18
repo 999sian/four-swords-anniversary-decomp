@@ -29,6 +29,10 @@ extern "C" void func_02016d98(void);
 extern "C" void func_02016da8(void);
 extern "C" void func_02016db8(void);
 extern "C" void func_02016dc8(void);
+struct GlobalPtrBlock {
+    u8 pad_00[8];
+    u8* ptr_08;
+};
 struct OSAlarm {
     u8 unk_00[0x2C];
 };
