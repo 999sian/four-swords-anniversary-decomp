@@ -29,7 +29,11 @@ extern "C" void func_02016d98(void);
 extern "C" void func_02016da8(void);
 extern "C" void func_02016db8(void);
 extern "C" void func_02016dc8(void);
-extern "C" void func_02016de0(void);
+struct OSIrqCallbackInfo {
+    void (*func)(void);
+    u32 enable;
+    void* arg;
+};
 extern "C" void func_02016e84(unsigned int idx, unsigned int arg1, unsigned int arg2);
 extern "C" void func_02016ecc(void);
 extern "C" void func_02016ed8(void);
