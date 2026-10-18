@@ -126,3 +126,4 @@ qemu_*.core
 # Local symlinks to ROM extraction output (machine-specific; not part of the repo)
 /extract
 /extract_*
+/rom_assets
