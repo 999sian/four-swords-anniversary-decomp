@@ -9,7 +9,7 @@ extern "C" int func_020120a8(u8* arc, const void* path, u32 length, u32* info);
 extern "C" int func_020121d4(void* arc, void* resource);
 extern "C" s32 func_02012224(const void* archive, void* buffer, u32 offset, u32 length);
 extern "C" int func_02012250(void* unused, int command);
-extern "C" void func_02012264(void);
+extern "C" int func_02012264(R1iPair* self, void* file, u32 arg);
 extern "C" int func_020123bc(const void* self, void* buffer, unsigned int offset, unsigned int length);
 extern "C" int func_020123e4(const void* self, void* buffer, unsigned int offset, unsigned int length);
 extern "C" int func_02012410(u32* p, u32 a1, u32 a2, u32 a3, u32 s0, u32 s1, u32 s2, u32 s3);
