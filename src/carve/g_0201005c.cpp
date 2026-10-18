@@ -2081,30 +2081,21 @@ asm void Cls_020c90c0_vf14(void)
 #pragma cplusplus on
 extern "C" {
 // rom: 0x02011b1c FSi_RomArchive_SeekDirectory
-asm void FSi_RomArchive_SeekDirectory(void)
-{
-    stmfd sp!, {r3, r4, r5, lr}
-    mov r4, r1
-    mov r5, r0
-    mov ip, r2, lsr #0x10
-    strh r2, [r4, #0x34]
-    mov r0, r4
-    mov r1, #2
-    mov r2, #1
-    str r5, [r4, #8]
-    str r5, [r4, #0x30]
-    strh ip, [r4, #0x36]
-    str r3, [r4, #0x38]
-    bl FSi_TranslateCommand
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    ldr r2, [r4, #0xc]
-    add r1, r4, #0x20
-    orr r2, r2, #0x20
-    bic r2, r2, #0x10
-    str r2, [r4, #0xc]
-    stmib r4, {r1, r5}
-    ldmia sp!, {r3, r4, r5, pc}
+s32 FSi_RomArchive_SeekDirectory(void* arc, FSFile* f, u32 pos, u32 arg3) {
+    s32 result;
+    f->arc = arc;
+    f->f30 = (u32)arc;
+    f->f34 = (u16)pos;
+    f->f36 = (u16)(pos >> 16);
+    f->f38 = arg3;
+    result = FSi_TranslateCommand(f, 2, 1);
+    if (result != 0) {
+        return result;
+    }
+    f->f0c = (f->f0c | 0x20) & ~0x10;
+    f->f04 = (u32)((u8*)f + 0x20);
+    f->arc = arc;
+    return result;
 }
 // rom: 0x02011b74 FSi_RomArchive_ReadDirectory
 asm void FSi_RomArchive_ReadDirectory(void)
