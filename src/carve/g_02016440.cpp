@@ -678,9 +678,8 @@ _L2016c68:
 }
 
 // rom: 0x2016c7c func_02016c7c
-asm void func_02016c7c(void)
+extern "C" void func_02016c7c(void)
 {
-    bx lr
 }
 
 // rom: 0x2016c80 func_02016c80
