@@ -294,32 +294,13 @@ L_20101f4:;
 #pragma cplusplus on
 extern "C" {
 // rom: 0x02010208 FSi_FindPathSeparator
-asm s32 FSi_FindPathSeparator(const char* path, s32 i)
+s32 FSi_FindPathSeparator(const char* path, s32 i)
 {
-    stmfd sp!, {r3, lr}
-    mov r3, #0
-    mov ip, #1
-    b _L2010238
-_L2010218:
-    and r2, lr, #0xff
-    eor r2, r2, #0x20
-    sub r2, r2, #0xa1
-    cmp r2, #0x3c
-    movlo r2, ip
-    movhs r2, r3
-    add r1, r1, #1
-    add r1, r1, r2
-_L2010238:
-    ldrsb lr, [r0, r1]
-    cmp lr, #0
-    andne r2, lr, #0xff
-    cmpne r2, #0x2f
-    beq _L2010254
-    cmp r2, #0x5c
-    bne _L2010218
-_L2010254:
-    mov r0, r1
-    ldmia sp!, {r3, pc}
+    s32 c;
+    while ((c = path[i]) != '\0' && (u8)c != '/' && (u8)c != '\\') {
+        i = i + 1 + ((u32)(((c & 0xff) ^ 0x20) - 0xA1) < 0x3C);
+    }
+    return i;
 }
 // rom: 0x0201025c FSi_FindLastPathSeparator
 extern "C" s32 FSi_FindLastPathSeparator(const char* path, s32 i) {
