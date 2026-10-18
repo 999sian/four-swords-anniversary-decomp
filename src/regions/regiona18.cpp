@@ -73,7 +73,7 @@ u32  Actor_TryHit(Actor* a, Actor* p);  // 0x02064a20
 void Actor_BlastInit(Actor* a);    // 0x02064fc0 (outside this cluster)
 
 // rom: 0x02062e30 Actor_Retire
-void Actor_Retire(Actor* a)
+extern "C" void Actor_Retire(Actor* a)
 {
     a->timer--;
     if (a->timer != 0) {
@@ -251,6 +251,7 @@ void Actor_Dispatch1(Actor* a)
 }
 
 // rom: 0x02063400 Actor_EnterSpawn
+extern "C" void L_020859e0(void* a, int t);
 void Actor_EnterSpawn(Actor* a)
 {
     a->a1b = 0x15;
@@ -259,7 +260,7 @@ void Actor_EnterSpawn(Actor* a)
     a->timer = 8;
     a->x = 6;
     a->y = 6;
-    Obj_SetTile(a, a->a0b);
+    L_020859e0(a, a->a0b);
 }
 
 // rom: 0x02063450 Actor_WalkUpdate
@@ -583,19 +584,19 @@ void Actor_ResolveTargets(Actor* a)
         if (!Party_IsBlocked((Party*)&g_0212ceb0[1]))
             a->mask ^= 2;
         else
-            Func_02083f60(a, *(void**)(g_0212ceb0[1].b + 0x28));
+            Func_02083f60(a, *(void**)(g_0212ceb0[0].b + 0xbc));
     }
     if (a->mask & 4) {
         if (!Party_IsBlocked((Party*)&g_0212ceb0[2]))
             a->mask ^= 4;
         else
-            Func_02083f60(a, *(void**)(g_0212ceb0[2].b + 0x28));
+            Func_02083f60(a, *(void**)(g_0212ceb0[0].b + 0x150));
     }
     if (a->mask & 8) {
         if (!Party_IsBlocked((Party*)&g_0212ceb0[3]))
             a->mask ^= 8;
         else
-            Func_02083f60(a, *(void**)(g_0212ceb0[3].b + 0x28));
+            Func_02083f60(a, *(void**)(g_0212ceb0[0].b + 0x1e4));
     }
 }
 
