@@ -143,7 +143,7 @@ void Ctx_SweepActors(void)
 }
 
 // rom: 0x0206305c Actor_Release
-void Actor_Release(Actor* a)
+extern "C" void Actor_Release(Actor* a)
 {
     if (a->a0a == 0) {
         func_020630b0(a);
