@@ -103,7 +103,10 @@ unsigned short TexelPicker::pick(const Point*) { return 0; }
 // C linkage under the complete-object name avoids extra constructor and vtable copies.
 // rom: 0x020b7578 _ZN4ntmv3m2d6detail17DirectTexelPickerC1EPKPKPNS1_7TextureE
 extern "C" void _ZN4ntmv3m2d6detail17DirectTexelPickerC1EPKPKPNS1_7TextureE(DirectTexelPicker* self, Texture* const* const* tex) {
-    clearPicker(self, data_02126c3c);
+    self->palette = 0; self->w = 0; self->h = 0;
+    self->stride = 0; self->transp0 = false;
+    self->pixels = 0;
+    *(void***)self = data_02126c3c;
     Texture* const* slot = *tex;
     const Texture* image = *slot;
     unsigned short h = image->h, w = image->w;
