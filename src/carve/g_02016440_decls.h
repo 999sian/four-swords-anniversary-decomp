@@ -43,7 +43,7 @@ extern "C" int func_020171ec(void* a, unsigned int b, int c, unsigned int d);
 extern "C" void func_02017238(void* self, unsigned int bits, int mode);
 extern "C" void func_02017248(void);
 extern "C" void func_020172bc(void* self, unsigned int bits, int mode);
-extern "C" s32 func_020172cc(void* a, u32 b, int c, u32 d);
+extern "C" int func_020172cc(void* a, unsigned int b, int c, unsigned int d);
 extern "C" void func_02017338(void* self, unsigned int bits, int mode);
 extern "C" void func_02017348(void* arg0);
 extern "C" void func_02017364(void* self);
