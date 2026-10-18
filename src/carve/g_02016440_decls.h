@@ -62,7 +62,11 @@ extern "C" void func_02017464(void);
 extern "C" void func_0201747c(void);
 extern "C" void func_020174f4(void);
 extern "C" void func_02017528(void);
-struct OSMutexLink;
+struct OSMutexLink {
+    u8 unk_00[0x10];
+    OSMutexLink* next;
+    OSMutexLink* prev;
+};
 struct OSMutexQueue;
 extern "C" OSMutexLink* func_0201757c(OSMutexQueue* queue);
 extern "C" void func_020175ac(void);
