@@ -730,13 +730,7 @@ extern "C" void func_02016c80(void);
 extern "C" void func_02016d18(void) { ((void (*)(int))func_02016c80)(1); }
 
 // rom: 0x2016d28 func_02016d28
-asm void func_02016d28(void)
-{
-    ldr ip, [pc, #0x4]
-    mov r0, #2
-    bx ip
-    dcd 0x2016c80
-}
+extern "C" void func_02016d28(void) { ((void (*)(int))func_02016c80)(2); }
 
 // rom: 0x2016d38 func_02016d38
 asm void func_02016d38(void)
