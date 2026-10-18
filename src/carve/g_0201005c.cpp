@@ -519,29 +519,17 @@ s32 func_020105b4(const char* path, char* buf) {
     return result;
 }
 // rom: 0x020106d8 func_020106d8
-asm void func_020106d8(void)
+extern "C" s32 func_020106d8(const char* path, s32 perm)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    sub sp, sp, #0x118
-    add r4, sp, #0
-    mov r6, r1
-    mov r1, r4
-    mov r7, r0
-    mov r5, #0
-    bl func_020105b4
-    cmp r0, #0
-    beq _L201071c
-    mov r0, r7
-    mov r1, r6
-    bl func_02010454
-    movs r5, r0
-    bne _L201071c
-    mov r0, r4
-    bl func_02010728
-_L201071c:
-    mov r0, r5
-    add sp, sp, #0x118
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    char buf[0x118];
+    s32 ret = 0;
+    if (((s32 (*)(const char*, char*))func_020105b4)(path, buf)) {
+        ret = FS_CreateDirectory(path, perm);
+        if (ret == 0) {
+            ((void (*)(char*))func_02010728)(buf);
+        }
+    }
+    return ret;
 }
 // rom: 0x02010728 func_02010728
 extern "C" asm void func_02010728(void)
