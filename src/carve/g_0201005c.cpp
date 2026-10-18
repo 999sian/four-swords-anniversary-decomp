@@ -2127,43 +2127,29 @@ _L2011c90:
     ldmia sp!, {r4, r5, r6, r7, pc}
 }
 // rom: 0x02011c9c FSi_RomArchive_FindPath
-asm void FSi_RomArchive_FindPath(void)
+s32 FSi_RomArchive_FindPath(void* arc, u32 base_dir_id, const char* path, u32* p_id, u32 is_dir)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, lr}
-    sub sp, sp, #0x54
-    add r4, sp, #0xc
-    mov r8, r0
-    mov r0, r4
-    mov r7, r1
-    mov r6, r2
-    mov r5, r3
-    bl FSi_InitCommandFile
-    mov lr, #0
-    ldr ip, [sp, #0x70]
-    add r3, sp, #0
-    mov r0, r4
-    mov r1, #4
-    mov r2, #1
-    strh r7, [sp, #0x40]
-    str r6, [sp, #0x48]
-    str ip, [sp, #0x4c]
-    str r8, [sp, #0x14]
-    str r8, [sp, #0x3c]
-    strh lr, [sp, #0x42]
-    str lr, [sp, #0x44]
-    str r3, [sp, #0x50]
-    bl FSi_TranslateCommand
-    cmp r0, #0
-    addne sp, sp, #0x54
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, pc}
-    ldr r1, [sp, #0x70]
-    cmp r1, #0
-    ldrneh r1, [sp, #4]
-    strne r1, [r5]
-    ldreq r1, [sp, #4]
-    streq r1, [r5]
-    add sp, sp, #0x54
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, pc}
+    union { struct { void* arc; u32 file_id; } file; struct { void* arc; u16 own_id; u16 index; u32 pos; } dir; } res;
+    FSFile file;
+    s32 result;
+    FSi_InitCommandFile((R1fInit*)&file);
+    file.arc = arc;
+    file.f30 = (u32)arc;
+    file.f34 = base_dir_id;
+    file.f36 = 0;
+    file.f38 = 0;
+    F(const char*, &file, 0x3c) = path;
+    F(u32, &file, 0x40) = is_dir;
+    F(void*, &file, 0x44) = &res;
+    result = FSi_TranslateCommand(&file, 4, 1);
+    if (result == 0) {
+        if (is_dir) {
+            *p_id = res.dir.own_id;
+        } else {
+            *p_id = res.file.file_id;
+        }
+    }
+    return result;
 }
 // rom: 0x02011d28 FSi_RomArchive_GetPath
 s32 FSi_RomArchive_GetPath(void* arc, u8* file, u32 is_dir, u32 buf, u32* len)
