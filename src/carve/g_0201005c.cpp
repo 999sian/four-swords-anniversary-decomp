@@ -451,41 +451,18 @@ extern "C" s32 FS_DeleteDirectory(const char* path) {
     return ret;
 }
 // rom: 0x02010534 FSi_MakeFullPath
-extern "C" asm s32 FSi_MakeFullPath(char* buf, const char* path)
+extern "C" s32 func_02010534(char* buf, const char* path)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    mov r5, r0
-    mov r0, r1
-    mov r2, r5
-    mov r1, #0
-    bl func_0200f9fc
-    movs r4, r0
-    beq _L20105a4
-    bl func_0200feb4
-    mov r7, r0
-    bl func_0201d96c
-    mov r6, r0
-    mov r0, r5
-    bl func_0201d96c
-    add r1, r6, #2
-    add r2, r0, #1
-    add r1, r5, r1
-    mov r0, r5
-    bl func_0201612c
-    mov r0, r7
-    mov r1, r5
-    mov r2, r6
-    bl func_0201612c
-    mov r0, #0x3a
-    strb r0, [r5, r6]
-    add r0, r6, #1
-    mov r1, #0x2f
-    strb r1, [r5, r0]
-_L20105a4:
-    mov r0, #1
-    cmp r4, #0
-    moveq r0, #0
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    void* arc = FSi_ResolvePath(path, 0, buf);
+    if (arc) {
+        const char* name = ((const char* (*)(void*))func_0200feb4)(arc);
+        int len = func_0201d96c(name);
+        func_0201612c(buf, &buf[len + 2], func_0201d96c(buf) + 1);
+        func_0201612c(name, buf, len);
+        buf[len] = ':';
+        buf[len + 1] = '/';
+    }
+    return arc != 0;
 }
 // rom: 0x020105b4 func_020105b4
 asm void func_020105b4(void)
