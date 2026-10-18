@@ -976,98 +976,40 @@ extern "C" asm void func_0200bf40(void)
     ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
 }
 // rom: 0x200bf48 __cweh_FindCatchAction
-extern "C" asm u32 func_0200bf48(void* ctx, void* frame)
+extern "C" u32 func_0200bf48(void* ctx, void* info)
 {
-    stmfd sp!, {r4, r5, lr}
-    sub sp, sp, #0x8c
-    ldr r2, [r1]
-    mov r4, r0
-    str r2, [sp, #4]
-    ldr r0, [r1, #4]
-    add ip, sp, #0x38
-    str r0, [sp, #8]
-    ldr r0, [r1, #8]
-    add lr, r4, #0x1c
-    str r0, [sp, #0xc]
-    ldr r0, [r1, #0xc]
-    mov r5, #5
-    str r0, [sp, #0x10]
-    ldr r0, [r1, #0x10]
-    str r0, [sp, #0x14]
-    ldr r0, [r1, #0x14]
-    str r0, [sp, #0x18]
-    ldr r0, [r4]
-    str r0, [sp, #0x1c]
-    ldr r0, [r4, #4]
-    str r0, [sp, #0x20]
-    ldr r0, [r4, #8]
-    str r0, [sp, #0x24]
-    ldr r0, [r4, #0xc]
-    str r0, [sp, #0x28]
-    ldr r0, [r4, #0x10]
-    str r0, [sp, #0x2c]
-    ldr r0, [r4, #0x14]
-    str r0, [sp, #0x30]
-    ldr r0, [r4, #0x18]
-    str r0, [sp, #0x34]
-_L200bfc8:
-    ldmia lr!, {r0, r1, r2, r3}
-    stmia ip!, {r0, r1, r2, r3}
-    subs r5, r5, #1
-    bne _L200bfc8
-    add r5, sp, #4
-    ldr r1, [lr]
-    mov r0, r5
-    str r1, [ip]
-    bl func_0200b43c
-_L200bfec:
-    cmp r0, #0x12
-    addls pc, pc, r0, lsl #2
-    b _L200c044
-    b _L200c050
-    b _L200c044
-    b _L200c050
-    b _L200c050
-    b _L200c050
-    b _L200c050
-    b _L200c050
-    b _L200c050
-    b _L200c050
-    b _L200c050
-    b _L200c050
-    b _L200c050
-    b _L200c050
-    b _L200c05c
-    b _L200c044
-    b _L200c050
-    b _L200c050
-    b _L200c050
-    b _L200c050
-_L200c044:
-    add sp, sp, #0x8c
-    mov r0, #0
-    ldmia sp!, {r4, r5, pc}
-_L200c050:
-    mov r0, r5
-    bl func_0200b458
-    b _L200bfec
-_L200c05c:
-    ldr r0, [sp, #0xc]
-    add r1, sp, #0
-    add r0, r0, #1
-    bl func_0200b1c8
-    ldr ip, [sp, #0x34]
-    ldr r3, [sp]
-    mov r1, #0
-    add r0, ip, r3
-    ldr r2, [r0, #4]
-    str r2, [r4]
-    ldr r2, [ip, r3]
-    str r2, [r4, #4]
-    str r1, [r4, #8]
-    str r0, [r4, #0xc]
-    add sp, sp, #0x8c
-    ldmia sp!, {r4, r5, pc}
+    s32 sel;
+    CwehState st;
+    s32 type;
+    u32 base;
+    s32 off;
+    u32 p;
+    st.info = *(CwehExInfo*)info;
+    st.ctx = *(CwehThrowCtx*)ctx;
+    type = func_0200b43c((int)&st);
+    for (;;) {
+        switch (type) {
+        case 1: case 14:
+        default:
+            return 0;
+        case 0: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10:
+        case 11: case 12: case 15: case 16: case 17: case 18:
+            type = func_0200b458(&st);
+            continue;
+        case 13:
+            break;
+        }
+        break;
+    }
+    func_0200b1c8((s8*)(st.info.cursor + 1), &sel);
+    base = st.ctx.f18;
+    off = sel;
+    p = base + off;
+    ((CatchContext*)ctx)->f0 = *(u32*)(p + 4);
+    ((CatchContext*)ctx)->f4 = *(u32*)(base + off);
+    ((CatchContext*)ctx)->f8 = 0;
+    ((CatchContext*)ctx)->fc = p;
+    return p;
 }
 // rom: 0x0200c09c __cweh_MatchCatchTypeList
 // The list is {u32 count; u32 pad[2]; u32 types[]} at r1, and the walk is a plain counted loop
