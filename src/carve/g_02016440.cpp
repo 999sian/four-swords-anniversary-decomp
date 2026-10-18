@@ -1252,12 +1252,9 @@ _L20172b4:
 }
 
 // rom: 0x20172bc func_020172bc
-asm void func_020172bc(void* self, unsigned int bits, int mode)
+void func_020172bc(void* self, unsigned int bits, int mode)
 {
-    ldr ip, [pc, #0x4]
-    mov r3, #0
-    bx ip
-    dcd 0x2017248
+    ((void (*)(void*, unsigned int, int, unsigned int))func_02017248)(self, bits, mode, 0);
 }
 
 // rom: 0x20172cc func_020172cc
