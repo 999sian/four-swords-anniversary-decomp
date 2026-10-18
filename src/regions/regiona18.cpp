@@ -245,8 +245,6 @@ void Ctx_UpdateZones(Actor* self)
 void Actor_Dispatch1(Actor* a)
 {
     g_dispC[a->state](a);
-    // Keep the two control-word clears as separate statements with the f5e update between
-    // them: that order gives the ROM's load/store order and its bic/orr interleave.
     a->flags = a->flags & ~0xc000u;
     a->f5e = a->f5e & ~3u | 3u;
     a->flags = a->flags & ~0xc0000000u | 0x40000000u;
@@ -474,7 +472,7 @@ void Actor_ThrowReturn(Actor* a)
 }
 
 // rom: 0x02063b10 Actor_ThrowFail
-void Actor_ThrowFail(Actor* a)
+extern "C" void Actor_ThrowFail(Actor* a)
 {
     if (--a->timer != 0) {
         {
@@ -935,7 +933,7 @@ void Actor_Blast(Actor* a)
     if (a->w70 != 0) {
         a->w70 = a->w70 - 1;
         if (a->w70 == 0) {
-            Func_0204be88(a);
+            Ent_Free(a);
             return;
         }
         if (a->w70 < 16) {
