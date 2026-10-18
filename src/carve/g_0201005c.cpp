@@ -1142,48 +1142,30 @@ s32 func_0201112c(FSFile* f, u16 x) {
 #pragma cplusplus on
 extern "C" {
 // rom: 0x02011158 FSi_SeekDirCommand
-asm void FSi_SeekDirCommand(void)
+s32 FSi_SeekDirCommand(FSFile* f)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    sub sp, sp, #0x10
-    mov r6, r0
-    ldr r1, [r6, #8]
-    add r5, r6, #0x30
-    ldr r4, [r1, #0x20]
-    add r0, sp, #0
-    str r1, [sp]
-    ldrh r2, [r5, #4]
-    ldr r3, [r4, #0xc]
-    add r1, sp, #8
-    add r3, r3, r2, lsl #3
-    mov r2, #8
-    str r3, [sp, #4]
-    bl func_020110cc
-    movs r3, r0
-    bne _L20111e4
-    add ip, r6, #0x20
-    ldmia r5, {r0, r1, r2}
-    stmia ip, {r0, r1, r2}
-    ldrh r0, [r5, #6]
-    cmp r0, #0
-    ldreq r0, [r5, #8]
-    cmpeq r0, #0
-    bne _L20111d4
-    ldrh r0, [sp, #0xc]
-    strh r0, [r6, #0x26]
-    ldr r1, [r4, #0xc]
-    ldr r0, [sp, #8]
-    add r0, r1, r0
-    str r0, [r6, #0x28]
-_L20111d4:
-    ldrh r1, [sp, #0xe]
-    ldr r0, =0xfff
-    and r0, r1, r0
-    str r0, [r6, #0x2c]
-_L20111e4:
-    mov r0, r3
-    add sp, sp, #0x10
-    ldmia sp!, {r4, r5, r6, pc}
+    struct DirPos { u32 w[3]; };
+    struct Ent { u32 off; u16 h4; u16 h6; } ent;
+    struct Req { void* arc; u32 pos; } req;
+    void* card;
+    DirPos* src;
+    void* arc;
+    s32 r;
+    arc = f->arc;
+    src = (DirPos*)((char*)f + 0x30);
+    card = F(void*, arc, 0x20);
+    req.arc = arc;
+    req.pos = F(u32, card, 0xc) + F(u16, src, 4) * 8;
+    r = func_020110cc(&req, &ent, 8);
+    if (r == 0) {
+        *(DirPos*)((char*)f + 0x20) = *src;
+        if (F(u16, src, 6) == 0 && F(u32, src, 8) == 0) {
+            F(u16, f, 0x26) = ent.h4;
+            F(u32, f, 0x28) = F(u32, card, 0xc) + ent.off;
+        }
+        F(u32, f, 0x2c) = ent.h6 & 0xfff;
+    }
+    return r;
 }
 // rom: 0x020111f4 FSi_ReadDirCommand
 asm void FSi_ReadDirCommand(void)
