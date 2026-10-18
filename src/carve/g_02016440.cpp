@@ -514,7 +514,7 @@ _L2016a58:
 }
 
 // rom: 0x2016a84 func_02016a84
-asm void func_02016a84(void)
+asm void func_02016a84(unsigned long* obj, unsigned long* cb)
 {
     stmfd sp!, {r3, r4, r5, r6, r7, lr}
     mov r7, r0
@@ -745,12 +745,10 @@ asm void func_02016d38(void)
 extern "C" void func_02016d48(void) { ((void (*)(int))func_02016c80)(8); }
 
 // rom: 0x2016d58 func_02016d58
-asm void func_02016d58(void)
+void func_02016d58(void)
 {
-    ldr ip, [pc, #0x4]
-    mov r0, #9
-    bx ip
-    dcd 0x2016c80
+    void (*fn)(int) = (void (*)(int))func_02016c80;
+    fn(9);
 }
 
 // rom: 0x2016d68 func_02016d68
