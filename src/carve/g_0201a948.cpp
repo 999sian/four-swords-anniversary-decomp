@@ -1867,36 +1867,24 @@ _L201c0cc:
 }
 
 // rom: 0x0201c0e0 func_0201c0e0
-extern "C" asm void func_0201c0e0(void)
+extern "C" void func_0201c0e0(void)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    ldr r4, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
-    ldrh r0, [r4]
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    mov r0, #1
-    strh r0, [r4]
-    bl func_0201a064
-    mov r0, #0
-    strh r0, [r4, #0x10]
-    str r0, [r4, #4]
-    str r0, [r4, #0x14]
-    strh r0, [r4, #0x36]
-    strh r0, [r4, #0x34]
-    strh r0, [r4, #0x3a]
-    strh r0, [r4, #0x38]
-    mov r5, #6
-    mov r4, #1
-_L201c128:
-    mov r0, r5
-    mov r1, r4
-    bl _Z11R1g_TestBitii
-    cmp r0, #0
-    beq _L201c128
-    ldr r1, =func_0201be6c
-    mov r0, r5
-    bl _Z12R1b_SetBlendjj
-    ldmia sp!, {r3, r4, r5, pc}
+    u16* p = (u16*)REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4);
+    if (p[0] != 0) {
+        return;
+    }
+    p[0] = 1;
+    func_0201a064();
+    p[8] = 0;
+    *(u32*)&p[2] = 0;
+    *(u32*)&p[10] = 0;
+    p[0x36 / 2] = 0;
+    p[0x34 / 2] = 0;
+    p[0x3a / 2] = 0;
+    p[0x38 / 2] = 0;
+    while (!_Z11R1g_TestBitii(6, 1))
+        ;
+    _Z12R1b_SetBlendjj(6, (SDKPxiReceiveCallback)func_0201be6c);
 }
 
 // rom: 0x201c154 func_0201c154
