@@ -456,7 +456,7 @@ void Actor_ThrowUpdate(Actor* a)
 }
 
 // rom: 0x02063ab0 Actor_ThrowReturn
-void Actor_ThrowReturn(Actor* a)
+extern "C" void Actor_ThrowReturn(Actor* a)
 {
     if (--a->timer != 0) {
         {
