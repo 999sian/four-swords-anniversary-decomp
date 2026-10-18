@@ -36,7 +36,7 @@ struct OSIrqCallbackInfo {
 };
 extern "C" void func_02016e84(unsigned int idx, unsigned int arg1, unsigned int arg2);
 extern "C" void func_02016ecc(void);
-extern "C" void func_02016ed8(void);
+extern "C" void func_02016ed8(u32 slot, u32 handler, u32 arg);
 extern "C" void func_02016f1c(void);
 extern "C" unsigned int OS_EnableIrqMask(unsigned int);
 extern "C" void func_02016f78(unsigned int mask);
