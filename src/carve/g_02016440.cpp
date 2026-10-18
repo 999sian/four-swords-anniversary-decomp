@@ -937,20 +937,17 @@ asm void func_02016f1c(void)
 }
 
 // rom: 0x2016f48 OS_EnableIrqMask
-asm unsigned int OS_EnableIrqMask(unsigned int)
+extern "C" unsigned int OS_EnableIrqMask(unsigned int mask)
 {
-    ldr r3, [pc, #0x24]
-    mov r1, #0
-    ldrh r2, [r3]
-    strh r1, [r3]
-    ldr r1, [r3, #8]
-    orr r0, r1, r0
-    str r0, [r3, #8]
-    ldrh r0, [r3]
-    mov r0, r1
-    strh r2, [r3]
-    bx lr
-    dcd 0x4000208
+    volatile unsigned short* ime = (volatile unsigned short*)0x04000208;
+    volatile unsigned int* ie = (volatile unsigned int*)0x04000210;
+    unsigned short saved = *ime;
+    *ime = 0;
+    unsigned int old = *ie;
+    *ie = old | mask;
+    (void)*ime;
+    *ime = saved;
+    return old;
 }
 
 // rom: 0x2016f78 func_02016f78
