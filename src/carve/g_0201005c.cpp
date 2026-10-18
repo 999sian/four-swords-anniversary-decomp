@@ -2218,25 +2218,17 @@ asm void FSi_RomArchive_FindPath(void)
     ldmia sp!, {r3, r4, r5, r6, r7, r8, pc}
 }
 // rom: 0x02011d28 FSi_RomArchive_GetPath
-asm void FSi_RomArchive_GetPath(void)
+s32 FSi_RomArchive_GetPath(void* arc, u8* file, u32 is_dir, u32 buf, u32* len)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    mov r5, r1
-    mov r0, #0
-    ldr r4, [sp, #0x10]
-    strh r0, [r5, #0x38]
-    strh r0, [r5, #0x3a]
-    str r3, [r5, #0x30]
-    ldr r3, [r4]
-    mov r0, r5
-    mov r1, #5
-    mov r2, #1
-    str r3, [r5, #0x34]
-    bl FSi_TranslateCommand
-    cmp r0, #0
-    ldreq r1, [r5, #0x34]
-    streq r1, [r4]
-    ldmia sp!, {r3, r4, r5, pc}
+    *(u16*)(file + 0x38) = 0;
+    *(u16*)(file + 0x3a) = 0;
+    *(u32*)(file + 0x30) = buf;
+    *(u32*)(file + 0x34) = *len;
+    s32 result = FSi_TranslateCommand(file, 5, 1);
+    if (result == 0) {
+        *len = *(u32*)(file + 0x34);
+    }
+    return result;
 }
 // rom: 0x02011d6c R1g_Bind
 extern "C" asm s32 R1g_Bind(u32 a, R1gCard* self, u32 b)
