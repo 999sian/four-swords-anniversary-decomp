@@ -389,7 +389,7 @@ extern "C" void func_020637c8(Actor* a)
 }
 
 // rom: 0x020637f4 Actor_Dispatch2
-void Actor_Dispatch2(Actor* a)
+extern "C" void Actor_Dispatch2(Actor* a)
 {
     if (a->a74 != 0 && (g_teams[a->a0a & 31] & g_slots[a->slot]) == 0)
         a->a74 = 0;
