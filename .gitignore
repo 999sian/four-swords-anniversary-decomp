@@ -127,3 +127,8 @@ qemu_*.core
 /extract
 /extract_*
 /rom_assets
+
+# Local tool state and scratch files (not part of the repository)
+/.decomp-wtf/
+/.omp/
+*.body
