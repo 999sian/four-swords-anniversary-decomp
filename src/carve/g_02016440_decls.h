@@ -126,8 +126,10 @@ extern "C" void func_02017d88(void** queue);
 extern "C" void func_02017da8(void);
 extern "C" void func_02017dd0(void);
 #ifdef G_02016440_OWN_DE0
+#define G_02016440_DE0_RET u32
 extern "C" u32 func_02017de0(void);
 #else
+#define G_02016440_DE0_RET void
 extern "C" void func_02017de0(void);
 #endif
 extern "C" void func_02017e10(void);
