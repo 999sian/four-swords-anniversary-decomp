@@ -78,7 +78,7 @@ extern "C" void func_02017b68(void);
 extern "C" void OS_YieldThread(void);
 extern "C" void OSi_NopStub_02017c34(void);
 extern "C" void func_02017c38(void);
-extern "C" void OS_GetThreadPriority(void);
+extern "C" u32 OS_GetThreadPriority(void* thread);
 extern "C" void func_02017ce8(void);
 extern "C" void func_02017d88(void** queue);
 extern "C" void func_02017da8(void);
