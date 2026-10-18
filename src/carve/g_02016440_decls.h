@@ -9,7 +9,7 @@ extern "C" void func_020166c8(void);
 extern "C" void func_020166e4(void);
 extern "C" void func_02016788(void);
 extern "C" void func_02016900(void);
-extern "C" void func_02016a84(void);
+extern "C" void func_02016a84(unsigned long* obj, unsigned long* cb);
 extern "C" void func_02016af4(void);
 extern "C" void MIi_UncompressBackwardChecked(void);
 extern "C" void func_02016b4c(void);
