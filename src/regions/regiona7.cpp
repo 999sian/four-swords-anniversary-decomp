@@ -148,7 +148,7 @@ int FindNearestNode(Cam* self, int a, int b)
 }
 
 // rom: 0x02050840 ResetIfNoAnim
-void ResetIfNoAnim(Cam* s)
+void Sprite_ResetAnimState(Cam* s)
 {
     if (g_0212c5bc[0x12] != 0)
         s->f15 = 6;
@@ -462,7 +462,7 @@ extern "C" int func_020510f0(void)
 }
 
 // rom: 0x0205110c VCountDispatch
-void VCountDispatch(void)
+extern "C" void Video_VCountDispatch(void)
 {
     ((void (**)(void))data_02104a40)[g_0212c4dc[0]]();
     (*(void (**)(void))g_0212c564)();
@@ -1022,130 +1022,130 @@ int SubState(int a, int b)
 }
 
 // rom: 0x02051d84 StateMachineE
-void StateMachineE(void)
-{
-    u8 s = g_021349c0[0];
-    switch (s) {
-    case 0:
-        *(vu16*)(g_0212c648 + 0x22) = 0x10;
-        *(vu16*)(g_0212c75c + 0x30) = 0x10;
-        *(vu16*)(g_0212c75c + 0x24) = 0x10;
-        a5_sound(0x800b01ad);
-        g_021349c0[0]++;
-        break;
-    case 1:
-        if (*(u16*)g_frameCounter & 0x1f)
-            return;
-        if (--g_021349c0[0xc] != 0)
-            return;
-        g_021349c0[0] = s + 1;
-        *(u16*)(g_021349c0 + 4) = 0x78;
-        *(u32*)(g_02134d30 + 0xc) = ((u32 (*)(int, int, int))F_02076858)(0x5a, 0, 0);
-        *(u32*)(g_02134d30 + 0x20) = ((u32 (*)(int, int, int))F_02076858)(0x5a, 0, 1);
-        *(u32*)(g_02134d30 + 0x34) = ((u32 (*)(int, int, int))F_02076858)(0x5a, 0, 2);
-        a5_sound(0x201);
-        break;
-    case 2:
-        *(u16*)(g_021349c0 + 4) = (u16)(*(u16*)(g_021349c0 + 4) - 1);
-        if (*(u16*)(g_021349c0 + 4) != 0)
-            return;
-        func_02049f0c(8);
-        data_0217d384[3] = (data_0217d384[3] & ~0x1f) | 1;
-        data_0217d384[4] = (data_0217d384[4] & ~0x1f) | 0x10;
-        g_021349c0[0]++;
-        break;
-    case 3:
-        if (!(*(u16*)g_frameCounter & 1))
-            return;
-        *(s16*)(g_0212c648 + 0x22) = *(s16*)(g_0212c648 + 0x22) + 1;
-        *(u16*)(g_0212c75c + 0x30) = *(s16*)(g_0212c648 + 0x22);
-        *(u16*)(g_0212c75c + 0x24) = *(u16*)(g_0212c75c + 0x30);
-        if (*(s16*)(g_0212c648 + 0x22) < 0x88)
-            return;
-        func_02049f0c(9);
-        data_0217d384[3] = (data_0217d384[3] & ~0x1f) | 1;
-        data_0217d384[4] = (data_0217d384[4] & ~0x1f) | 0x10;
-        g_021349c0[0]++;
-        break;
-    case 4:
-        if (!(*(u16*)g_frameCounter & 1))
-            return;
-        *(s16*)(g_0212c648 + 0x22) = *(s16*)(g_0212c648 + 0x22) + 1;
-        *(u16*)(g_0212c75c + 0x30) = *(s16*)(g_0212c648 + 0x22);
-        *(u16*)(g_0212c75c + 0x24) = *(u16*)(g_0212c75c + 0x30);
-        if (*(s16*)(g_0212c648 + 0x22) < 0xa0)
-            return;
-        g_021349c0[0] = s + 1;
-        *(u16*)(g_021349c0 + 4) = 0x1e;
-        Sprite_SetScrollTarget(1, 0, 0x78);
-        break;
-    case 5:
-        *(u16*)(g_021349c0 + 4) = (u16)(*(u16*)(g_021349c0 + 4) - 1);
-        if (*(u16*)(g_021349c0 + 4) != 0)
-            return;
-        g_021349c0[0] = s + 1;
-        *(u16*)(g_021349c0 + 4) = 0x1e;
-        Sprite_SetScrollTarget(0, 1, 0x78);
-        break;
-    case 6:
-        *(u16*)(g_021349c0 + 4) = (u16)(*(u16*)(g_021349c0 + 4) - 1);
-        if (*(u16*)(g_021349c0 + 4) != 0)
-            return;
-        g_021349c0[0] = s + 1;
-        *(u16*)(g_021349c0 + 4) = 0xb4;
-        Sprite_SetScrollTarget(2, 2, 0x78);
-        break;
-    case 7:
-        if (*(u16*)(g_021349c0 + 4) == 0x3c)
-            func_02049eb8();
-        *(u16*)(g_021349c0 + 4) = (u16)(*(u16*)(g_021349c0 + 4) - 1);
-        if (*(u16*)(g_021349c0 + 4) != 0)
-            return;
-        g_021349c0[0]++;
-        *(u16*)(g_021349c0 + 4) = 0x3c;
-        En_table[0xc] = 0xa;
-        break;
-    case 8:
-        if (*(u16*)(g_021349c0 + 4) == 0x1e)
-            (*(u8**)(En_table + 0x28))[0x2a] = 0;
-        *(u16*)(g_021349c0 + 4) = (u16)(*(u16*)(g_021349c0 + 4) - 1);
-        if (*(u16*)(g_021349c0 + 4) != 0)
-            return;
-        g_021349c0[0]++;
-        *(u16*)(g_021349c0 + 4) = 0x1e;
-        Sprite_SetMode(0, 0xa);
-        break;
-    case 9:
-        StateMachine_Advance(1, 0xb);
-        break;
-    case 10:
-        StateMachine_Advance(2, 0xc);
-        break;
-    case 11:
-        StateMachine_Advance(0, 0xd);
-        break;
-    case 12:
-        if ((data_0217d384[0] & 0x7f) != 6)
-            return;
-        func_02049eb8();
-        g_021349c0[0xf] = 0xff;
-        En_table[0xc] = 0xb;
-        Sprite_SetScrollTarget(0, 3, 0x3c);
-        Sprite_SetScrollTarget(1, 4, 0x3c);
-        Sprite_SetScrollTarget(2, 5, 0x3c);
-        a5_sound(0x201);
-        g_021349c0[0]++;
-        break;
-    case 13:
-        Scroll_EaseStep();
-        if (!(En_sharedState[0] & 4))
-            return;
-        g_021349c0[0] = 0;
-        *(u16*)(g_021349c0 + 4) = 0x78;
-        g_0212c4dc[0]++;
-        break;
-    }
-}
+ void StateMachine_E(void)
+ {
+     u8 s = g_021349c0[0];
+     switch (s) {
+     case 0:
+         *(vu16*)(g_0212c648 + 0x22) = 0x10;
+         *(vu16*)(g_0212c75c + 0x30) = 0x10;
+         *(vu16*)(g_0212c75c + 0x24) = 0x10;
+         a5_sound(0x800b01ad);
+         g_021349c0[0]++;
+         break;
+     case 1:
+         if (*(u16*)g_frameCounter & 0x1f)
+             return;
+         if (--g_021349c0[0xc] != 0)
+             return;
+         g_021349c0[0] = s + 1;
+         *(u16*)(g_021349c0 + 4) = 0x78;
+         *(u32*)(g_02134d30 + 0xc) = ((u32 (*)(int, int, int))F_02076858)(0x5a, 0, 0);
+         *(u32*)(g_02134d30 + 0x20) = ((u32 (*)(int, int, int))F_02076858)(0x5a, 0, 1);
+         *(u32*)(g_02134d30 + 0x34) = ((u32 (*)(int, int, int))F_02076858)(0x5a, 0, 2);
+         a5_sound(0x201);
+         break;
+     case 2:
+         *(u16*)(g_021349c0 + 4) = (u16)(*(u16*)(g_021349c0 + 4) - 1);
+         if (*(u16*)(g_021349c0 + 4) != 0)
+             return;
+         func_02049f0c(8);
+         data_0217d384[3] = (data_0217d384[3] & ~0x1f) | 1;
+         data_0217d384[4] = (data_0217d384[4] & ~0x1f) | 0x10;
+         g_021349c0[0]++;
+         break;
+     case 3:
+         if (!(*(u16*)g_frameCounter & 1))
+             return;
+         *(s16*)(g_0212c648 + 0x22) = *(s16*)(g_0212c648 + 0x22) + 1;
+         *(u16*)(g_0212c75c + 0x30) = *(s16*)(g_0212c648 + 0x22);
+         *(u16*)(g_0212c75c + 0x24) = *(u16*)(g_0212c75c + 0x30);
+         if (*(s16*)(g_0212c648 + 0x22) < 0x88)
+             return;
+         func_02049f0c(9);
+         data_0217d384[3] = (data_0217d384[3] & ~0x1f) | 1;
+         data_0217d384[4] = (data_0217d384[4] & ~0x1f) | 0x10;
+         g_021349c0[0]++;
+         break;
+     case 4:
+         if (!(*(u16*)g_frameCounter & 1))
+             return;
+         *(s16*)(g_0212c648 + 0x22) = *(s16*)(g_0212c648 + 0x22) + 1;
+         *(u16*)(g_0212c75c + 0x30) = *(s16*)(g_0212c648 + 0x22);
+         *(u16*)(g_0212c75c + 0x24) = *(u16*)(g_0212c75c + 0x30);
+         if (*(s16*)(g_0212c648 + 0x22) < 0xa0)
+             return;
+         g_021349c0[0] = s + 1;
+         *(u16*)(g_021349c0 + 4) = 0x1e;
+         Sprite_SetScrollTarget(1, 0, 0x78);
+         break;
+     case 5:
+         *(u16*)(g_021349c0 + 4) = (u16)(*(u16*)(g_021349c0 + 4) - 1);
+         if (*(u16*)(g_021349c0 + 4) != 0)
+             return;
+         g_021349c0[0] = s + 1;
+         *(u16*)(g_021349c0 + 4) = 0x1e;
+         Sprite_SetScrollTarget(0, 1, 0x78);
+         break;
+     case 6:
+         *(u16*)(g_021349c0 + 4) = (u16)(*(u16*)(g_021349c0 + 4) - 1);
+         if (*(u16*)(g_021349c0 + 4) != 0)
+             return;
+         g_021349c0[0] = s + 1;
+         *(u16*)(g_021349c0 + 4) = 0xb4;
+         Sprite_SetScrollTarget(2, 2, 0x78);
+         break;
+     case 7:
+         if (*(u16*)(g_021349c0 + 4) == 0x3c)
+             func_02049eb8();
+         *(u16*)(g_021349c0 + 4) = (u16)(*(u16*)(g_021349c0 + 4) - 1);
+         if (*(u16*)(g_021349c0 + 4) != 0)
+             return;
+         g_021349c0[0]++;
+         *(u16*)(g_021349c0 + 4) = 0x3c;
+         En_table[0xc] = 0xa;
+         break;
+     case 8:
+         if (*(u16*)(g_021349c0 + 4) == 0x1e)
+             (*(u8**)(En_table + 0x28))[0x2a] = 0;
+         *(u16*)(g_021349c0 + 4) = (u16)(*(u16*)(g_021349c0 + 4) - 1);
+         if (*(u16*)(g_021349c0 + 4) != 0)
+             return;
+         g_021349c0[0]++;
+         *(u16*)(g_021349c0 + 4) = 0x1e;
+         Sprite_SetMode(0, 0xa);
+         break;
+     case 9:
+         StateMachine_Advance(1, 0xb);
+         break;
+     case 10:
+         StateMachine_Advance(2, 0xc);
+         break;
+     case 11:
+         StateMachine_Advance(0, 0xd);
+         break;
+     case 12:
+         if ((data_0217d384[0] & 0x7f) != 6)
+             return;
+         func_02049eb8();
+         g_021349c0[0xf] = 0xff;
+         En_table[0xc] = 0xb;
+         Sprite_SetScrollTarget(0, 3, 0x3c);
+         Sprite_SetScrollTarget(1, 4, 0x3c);
+         Sprite_SetScrollTarget(2, 5, 0x3c);
+         a5_sound(0x201);
+         g_021349c0[0]++;
+         break;
+     case 13:
+         Scroll_EaseStep();
+         if (!(En_sharedState[0] & 4))
+             return;
+         g_021349c0[0] = 0;
+         *(u16*)(g_021349c0 + 4) = 0x78;
+         g_0212c4dc[0]++;
+         break;
+     }
+ }
 
 // rom: 0x020521dc InitSprites
 void InitSprites(void)
@@ -1473,7 +1473,7 @@ void ScrollStep(void)
 }
 
 // rom: 0x0205279c VCountDispatch2
-void VCountDispatch2(void)
+void Video_ScanlineDispatch2(void)
 {
     void (*f)(void) = data_02104a90[g_0212c4dc[0]];
     G_VID->flags = *(u32*)data_0212c530 & 0xf;
