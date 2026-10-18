@@ -476,7 +476,7 @@ extern "C" void Actor_ThrowReturn(Actor* a)
 }
 
 // rom: 0x02063b10 Actor_ThrowFail
-void Actor_ThrowFail(Actor* a)
+extern "C" void Actor_ThrowFail(Actor* a)
 {
     if (--a->timer != 0) {
         {
