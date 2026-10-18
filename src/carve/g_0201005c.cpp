@@ -963,42 +963,27 @@ extern "C" s32 func_02010d54(void* arg0, u32 arg1, s32 arg2) {
     return r4;
 }
 // rom: 0x02010dcc R1e_SendCmdTwenty
-extern "C" asm s32 R1e_SendCmdTwenty(register R1Obj* self, register u32 a, register u32 b)
+extern "C" s32 func_02010dcc(R1Obj* self, u32 a, u32 b)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    sub sp, sp, #0x128
-    add r4, sp, #0x10
-    mov r7, r0
-    mov r0, r1
-    mov r6, r2
-    mov r5, #0
-    add r1, sp, #0
-    mov r2, r4
-    str r5, [sp]
-    bl func_0200f9fc
-    movs sb, r0
-    beq _L2010e44
-    mov r0, r7
-    bl FSi_InitCommandFile
-    add r0, sp, #4
-    str r0, [r7, #0x10]
-    str sb, [r7, #8]
-    mov r8, #1
-    ldr r3, [sp]
-    mov r0, r7
-    mov r2, r8
-    mov r1, #0x20
-    str r3, [sp, #4]
-    str r4, [sp, #8]
-    str r6, [sp, #0xc]
-    bl func_0200f69c
-    cmp r0, #0
-    movne r5, r8
-    streq r5, [r7, #8]
-_L2010e44:
-    mov r0, r5
-    add sp, sp, #0x128
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+    s32 head = 0;
+    char buf[0x118];
+    s32 ret = 0;
+    void* arc = FSi_ResolvePath((const char*)a, &head, buf);
+    if (arc) {
+        s32 args[3];
+        FSi_InitCommandFile((R1fInit*)self);
+        self->f10 = args;
+        self->f08 = arc;
+        args[0] = head;
+        args[1] = (s32)buf;
+        args[2] = b;
+        if (FSi_SendCommand(self, 0x20, 1) != 0) {
+            ret = 1;
+        } else {
+            self->f08 = 0;
+        }
+    }
+    return ret;
 }
 }
 #pragma cplusplus off
