@@ -726,13 +726,8 @@ _L2016cc4:
 extern "C" void func_02016d08(void) { ((void (*)(int))func_02016c80)(0); }
 
 // rom: 0x2016d18 func_02016d18
-asm void func_02016d18(void)
-{
-    ldr ip, [pc, #0x4]
-    mov r0, #1
-    bx ip
-    dcd 0x2016c80
-}
+extern "C" void func_02016c80(void);
+extern "C" void func_02016d18(void) { ((void (*)(int))func_02016c80)(1); }
 
 // rom: 0x2016d28 func_02016d28
 asm void func_02016d28(void)
@@ -1753,7 +1748,7 @@ asm void OS_ExitThread(void)
 }
 
 // rom: 0x2017970 func_02017970
-asm void func_02017970(void)
+asm void func_02017970(unsigned long *, unsigned long)
 {
     stmfd sp!, {r3, r4, r5, lr}
     ldr r2, [pc, #0x44]
