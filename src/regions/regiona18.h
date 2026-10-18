@@ -193,7 +193,7 @@ extern u8*    g_cfg;     // 0x0212c504
 extern u32 g_slots[4];   // 0x02134954
 extern u32 g_teams[32];   // 0x020cf9b8
 extern u8*    g_dir8;    // 0x020da00c
-extern s16   g_dirS8[4];   // 0x020cf91c
+extern s8*    g_dirS8;   // 0x020cf91c
 extern s8*    g_off32;   // 0x020da10c
 extern s16*   g_dirS16;  // 0x020d9f98
 extern s16*   g_lim;     // 0x020d9f50

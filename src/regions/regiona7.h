@@ -154,7 +154,6 @@ EXTERN_C_DECL void func_020830ec(void);                          // 0x020830EC
 EXTERN_C_DECL void func_02080ed4(void);                          // 0x02080ED4
 EXTERN_C_DECL void func_02050910(void);                          // 0x02050910
 EXTERN_C_DECL void func_0202a60c(void);                          // 0x0202A60C
-EXTERN_C_DECL void Display_RestoreCP15(void);
 EXTERN_C_DECL void func_0201070(void);                          // 0x02051070                          // 0x02050910
 EXTERN_C_DECL void func_0204be88(void* p);                     // 0x0204BE88                          // 0x02050910
 
