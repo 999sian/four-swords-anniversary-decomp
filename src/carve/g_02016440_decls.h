@@ -72,7 +72,7 @@ extern "C" void func_020179c8(void);
 extern "C" void func_02017a00(void);
 extern "C" void func_02017a5c(void* queue);
 extern "C" void OS_WakeupThread(...);
-extern "C" void OS_WakeupThreadDirect(void);
+extern "C" void OS_WakeupThreadDirect(void*);
 extern "C" void func_02017b3c(void);
 extern "C" void func_02017b68(void);
 extern "C" void OS_YieldThread(void);
