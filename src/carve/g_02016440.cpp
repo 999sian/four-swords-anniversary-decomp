@@ -1387,15 +1387,7 @@ asm void func_02017434(void)
 }
 
 // rom: 0x2017464 func_02017464
-asm void func_02017464(void)
-{
-    ldr r1, [pc, #0xc]
-    ldr r0, [r1, #0x18]
-    add r0, r0, #1
-    str r0, [r1, #0x18]
-    bx lr
-    dcd REGW(0x0212991c, 0x021298fc, 0x021299dc)
-}
+extern "C" void func_02017464(void) { unsigned char* p = (unsigned char*)REGW(0x0212991c, 0x021298fc, 0x021299dc); *(unsigned int*)(p + 0x18) += 1; }
 
 // rom: 0x201747c func_0201747c
 asm void func_0201747c(void)
@@ -2317,7 +2309,7 @@ asm void func_02017f64(void)
 }
 
 // rom: 0x2017f9c func_02017f9c
-asm void func_02017f9c(void)
+asm unsigned int func_02017f9c(void)
 {
     stmfd sp!, {r3, lr}
     bl func_020197d8
