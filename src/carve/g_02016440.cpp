@@ -807,12 +807,9 @@ asm void func_02016da8(void)
 }
 
 // rom: 0x2016db8 func_02016db8
-asm void func_02016db8(void)
+extern "C" void func_02016db8(void)
 {
-    ldr ip, [pc, #0x4]
-    mov r0, #7
-    bx ip
-    dcd 0x2016c80
+    ((void (*)(int))func_02016c80)(7);
 }
 
 // rom: 0x2016dc8 func_02016dc8
