@@ -160,8 +160,9 @@ ASSERT_OFF(Row, fC4, 0xC4);
 ASSERT_OFF(Row, fC8, 0xC8);
 
 // rom: 0x02090e80 Cls_0211b0cc_dt1
+extern void (* const data_0211b0d4[2])();
 extern "C" u32* Cls_0211b0cc_dt1(u32* p) {
-    p[0] = (u32)GUARD_VT;
+    p[0] = (u32)data_0211b0d4;
 
     u16 t = IME;                  // the dead volatile read
     IME = (u16)p[1];
