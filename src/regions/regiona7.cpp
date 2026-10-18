@@ -1596,7 +1596,7 @@ asm void InitSprites2(void)
 }
 
 // rom: 0x020529fc NextState
-void NextState(void)
+extern "C" void StateMachine_NextPhase(void)
 {
     GV->timer = (u16)(GV->timer - 1);
     if (GV->timer != 0)
@@ -1605,7 +1605,7 @@ void NextState(void)
     func_02012ea8();
     *(vu32*)(g_0212c5ac + 0x0c) = 0xffffffff;
     func_02050910();
-    func_0204625c(2, 8);
+    Pad_SetBlend(2, 8);
     *(vu8*)g_0212c4dc = *(vu8*)g_0212c4dc + 1;
 }
 
