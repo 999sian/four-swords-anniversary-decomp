@@ -1142,28 +1142,17 @@ asm void func_02017160(void)
 }
 
 // rom: 0x20171ec func_020171ec
-asm int func_020171ec(void* a, unsigned int b, int c, unsigned int d)
+int func_020171ec(void* a, unsigned int b, int c, unsigned int d)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    mov r8, r0
-    mov r7, r1
-    mov r6, r2
-    mov r5, r3
-    bl func_020172cc
-    cmp r0, #0
-    ldmlefd sp!, {r4, r5, r6, r7, r8, pc}
-    mov r4, #0x400
-_L2017210:
-    mov r0, r4
-    dcd REGW(0xfaffb527, 0xfbffb3ca, 0xfbffb433) // blx func_020046b9_unk
-    mov r0, r8
-    mov r1, r7
-    mov r2, r6
-    mov r3, r5
-    bl func_020172cc
-    cmp r0, #0
-    bgt _L2017210
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
+    s32 ret = func_020172cc(a, b, c, d);
+    if (ret <= 0) {
+        return ret;
+    }
+    do {
+        func_020046b9_unk(0x400);
+        ret = func_020172cc(a, b, c, d);
+    } while (ret > 0);
+    return ret;
 }
 
 // rom: 0x2017238 func_02017238
