@@ -946,14 +946,9 @@ void func_0206e9ac(void* p)
 
 
 // rom: 0x0206eba0 Dispatch_14_0206eba0
-extern "C" int Dispatch_14_0206eba0(int r0)
+extern "C" void Chime_DispatchI(void* p)
 {
-    int r1, r2;
-    r2 = F(u8, r0, 20);
-    r1 = ((int)data_02115ed0);
-    r1 = (((int*)r1)[r2]);
-    r0 = ((int (*)(int, int, int))(r1))(r0, r1, r2);
-    return r0;
+    data_02115ed0[F(u8, p, 0x14)](p);
 }
 // rom: 0x0206ebbc func_0206ebbc
 //   void func_0206ebbc(void* p)
