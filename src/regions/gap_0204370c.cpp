@@ -75,7 +75,8 @@ extern "C" void func_02043728(void)
 }
 
 // rom: 0x2043760 Spawn_pick
-void func_02043760(void)
+extern "C" u32 Rand32(void);
+extern "C" void func_02043760(void)
 {
     SpawnCtl* p;
     u16 t;
@@ -89,9 +90,9 @@ void func_02043760(void)
             int ok;
             GetGlobalContext();
             if (_Z11Game_IsBusyv()) {
-                p->target = En_fxTable[(func_0208455c() % g_0212c7c8[0]) & 3].ent;
+                p->target = En_fxTable[(Rand32() % g_0212c7c8[0]) & 3].ent;
             } else {
-                int r = (func_0208455c() % g_0212c7c8[0]) & 3;
+                int r = (Rand32() % g_0212c7c8[0]) & 3;
                 if (g_0212c584[r] & 0x1000)
                     r ^= 1;
                 g_02134b48.target = En_fxTable[r].ent;
