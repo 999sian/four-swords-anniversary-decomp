@@ -1153,7 +1153,7 @@ asm void func_02017160(void)
 }
 
 // rom: 0x20171ec func_020171ec
-asm void func_020171ec(void)
+asm int func_020171ec(void* a, unsigned int b, int c, unsigned int d)
 {
     stmfd sp!, {r4, r5, r6, r7, r8, lr}
     mov r8, r0
@@ -1229,7 +1229,7 @@ void func_020172bc(void* self, unsigned int bits, int mode)
 }
 
 // rom: 0x20172cc func_020172cc
-asm void func_020172cc(void)
+asm int func_020172cc(void* a, unsigned int b, int c, unsigned int d)
 {
     stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
     movs r6, r3
@@ -1273,15 +1273,9 @@ void func_02017338(void* self, unsigned int bits, int mode)
 }
 
 // rom: 0x2017348 func_02017348
-asm void func_02017348(void* arg0)
+extern "C" void func_02017348(void* arg0)
 {
-    ldr r1, [pc, #0x8]
-    ldr r2, [pc, #0x8]
-    ldr ip, [pc, #0x8]
-    bx ip
-    dcd 0x2ffffe0
-    dcd 0x20173c4
-    dcd 0x20172bc
+    func_020172bc(arg0, 0x02FFFFE0, (int)func_020173c4);
 }
 
 // rom: 0x2017364 func_02017364
