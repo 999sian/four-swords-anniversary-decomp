@@ -851,31 +851,23 @@ extern "C" asm s32 R1e_SendCmd0e(u32 self, u32 a, u32 b)
     ldmia sp!, {r4, r5, r6, pc}
 }
 // rom: 0x02010c84 FS_ReadFile
-extern "C" asm s32 FS_ReadFile(u32 file, u32 dst, u32 length)
+extern "C" s32 FS_ReadFile(u32 file, u32 dst, s32 length)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    sub sp, sp, #8
-    add r3, sp, #0
-    mov r5, r0
-    str r3, [r5, #0x10]
-    str r1, [sp]
-    mov r4, #1
-    str r2, [sp, #4]
-    mov r2, r4
-    mov r1, #0
-    bl func_0200f69c
-    cmp r0, #0
-    ldrne r2, [sp, #4]
-    bne _L2010cd0
-    ldr r0, [r5, #0x14]
-    sub r2, r4, #2
-    sub r0, r0, #5
-    cmp r0, #1
-    ldrhi r2, [sp, #4]
-_L2010cd0:
-    mov r0, r2
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, pc}
+    u32 args[2];
+    s32 one = 1;
+    F(void*, file, 0x10) = args;
+    args[0] = dst;
+    args[1] = length;
+    if (func_0200f69c(file, 0, one) != 0) {
+        length = args[1];
+    } else {
+        u32 err = F(u32, file, 0x14);
+        length = one - 2;
+        if (err - 5 > 1) {
+            length = args[1];
+        }
+    }
+    return length;
 }
 // rom: 0x02010cdc R1b_Bind
 extern "C" s32 func_02010cdc(void* arg0, u32 arg1, s32 arg2) {
