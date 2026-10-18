@@ -980,7 +980,7 @@ extern "C" int Dispatch_14_0206eba0(int r0)
 //       F(u32, g_02171d24, F(u8, p, 0x0b) * 4) = 0;
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206ebbc(void* p)
+extern "C" void Chime_EnterI(void* p)
 {
     Chime_pos3 a;
     Chime_pos3 b;
@@ -1302,14 +1302,13 @@ void func_0206f114(void* p)
 
 
 // rom: 0x0206f174 Dispatch_14_0206f174
-extern "C" int Dispatch_14_0206f174(int r0)
+extern "C" int Chime_DispatchN(int r0)
 {
     int r1, r2;
     r2 = F(u8, r0, 20);
-    r1 = ((int)data_02115f40);
-    r1 = (((int*)r1)[r2]);
-    r0 = ((int (*)(int, int, int))(r1))(r0, r1, r2);
-    return r0;
+    r1 = (int)data_02115f40;
+    r1 = ((int *)r1)[r2];
+    return ((int (*)(int, int, int))(r1))(r0, r1, r2);
 }
 
 // Number of players (g_0212c7c8[0], 8-byte records whose flag word sits at +0x28) with `mask` set.
