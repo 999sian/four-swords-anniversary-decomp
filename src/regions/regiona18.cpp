@@ -379,11 +379,9 @@ void Actor_ChargeUpdate(Actor* a)
 }
 
 // rom: 0x020637c8 func_020637c8
-extern "C" void Thumb_02085980(...);
-extern "C" void Thumb_02085980(...);
 extern "C" void func_020637c8(Actor* a)
 {
-    Thumb_02085980(a);
+    Obj_Commit(a);
     if (a->w28[1] & 0x80) {
         SDK_020841b0(a);
         Ent_Free(a);
@@ -460,7 +458,7 @@ void Actor_ThrowUpdate(Actor* a)
 }
 
 // rom: 0x02063ab0 Actor_ThrowReturn
-extern "C" void Actor_ThrowReturn(Actor* a)
+void Actor_ThrowReturn(Actor* a)
 {
     if (--a->timer != 0) {
         {
@@ -476,7 +474,7 @@ extern "C" void Actor_ThrowReturn(Actor* a)
 }
 
 // rom: 0x02063b10 Actor_ThrowFail
-extern "C" void Actor_ThrowFail(Actor* a)
+void Actor_ThrowFail(Actor* a)
 {
     if (--a->timer != 0) {
         {
