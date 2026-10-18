@@ -110,7 +110,7 @@ int func_02012250(void* unused, int command)
 { if (command == 1) return 4; return 258; }
 
 // rom: 0x2012264 func_02012264
-asm void func_02012264(void)
+asm int func_02012264(R1iPair* self, void* file, u32 arg)
 {
  stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
  sub sp, sp, #0x10

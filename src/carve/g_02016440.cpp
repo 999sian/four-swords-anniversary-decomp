@@ -110,7 +110,7 @@ _L2016520:
 }
 
 // rom: 0x2016528 MI_UncompressLZ16
-asm void MI_UncompressLZ16(void)
+asm void MI_UncompressLZ16(const void* src, void* dst)
 {
     stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
     mov r3, #0
@@ -894,7 +894,7 @@ _L2016e68:
 }
 
 // rom: 0x2016e84 func_02016e84
-asm void func_02016e84(void)
+asm void func_02016e84(unsigned int idx, unsigned int arg1, unsigned int arg2)
 {
     stmfd sp!, {r4, r5, r6, lr}
     mov r3, #0xc
@@ -963,7 +963,7 @@ asm void func_02016f1c(void)
 }
 
 // rom: 0x2016f48 OS_EnableIrqMask
-asm void OS_EnableIrqMask(void)
+asm unsigned int OS_EnableIrqMask(unsigned int)
 {
     ldr r3, [pc, #0x24]
     mov r1, #0
@@ -1255,7 +1255,7 @@ _L20172b4:
 }
 
 // rom: 0x20172bc func_020172bc
-asm void func_020172bc(void)
+asm void func_020172bc(void* self, unsigned int bits, int mode)
 {
     ldr ip, [pc, #0x4]
     mov r3, #0
@@ -1302,7 +1302,7 @@ _L2017330:
 }
 
 // rom: 0x2017338 func_02017338
-asm void func_02017338(void)
+asm void func_02017338(void* self, unsigned int bits, int mode)
 {
     ldr ip, [pc, #0x4]
     mov r3, #0
@@ -1311,7 +1311,7 @@ asm void func_02017338(void)
 }
 
 // rom: 0x2017348 func_02017348
-asm void func_02017348(void)
+asm void func_02017348(void* arg0)
 {
     ldr r1, [pc, #0x8]
     ldr r2, [pc, #0x8]
@@ -1323,7 +1323,7 @@ asm void func_02017348(void)
 }
 
 // rom: 0x2017364 func_02017364
-asm void func_02017364(void)
+asm void func_02017364(void* self)
 {
     ldr r1, [pc, #0x8]
     ldr r2, [pc, #0x8]
@@ -1511,7 +1511,7 @@ _L2017574:
 }
 
 // rom: 0x201757c func_0201757c
-asm void func_0201757c(void)
+asm OSMutexLink* func_0201757c(OSMutexQueue* queue)
 {
     ldr r2, [r0]
     cmp r2, #0
@@ -1914,7 +1914,7 @@ _L2017a90:
 }
 
 // rom: 0x2017aac OS_WakeupThread
-asm void OS_WakeupThread(void)
+asm void OS_WakeupThread(...)
 {
     stmfd sp!, {r3, r4, r5, r6, r7, lr}
     mov r7, r0
@@ -2158,7 +2158,7 @@ _L2017d6c:
 }
 
 // rom: 0x2017d88 func_02017d88
-asm void func_02017d88(void)
+asm void func_02017d88(void** queue)
 {
     ldr r2, [r0]
     mov r1, #0
