@@ -122,3 +122,7 @@ qemu_*.core
 /src/regions/w3_puzzle*.cpp
 
 /extract_twl/arm9i/carrier.bin
+
+# Local symlinks to ROM extraction output (machine-specific; not part of the repo)
+/extract
+/extract_*
