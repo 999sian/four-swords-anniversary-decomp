@@ -1020,33 +1020,18 @@ int Call_fn_0200f69c(int r0)
 #pragma cplusplus on
 extern "C" {
 // rom: 0x02010e78 R1b_Step
-extern "C" asm s32 R1b_Step(R1Obj* self, R1Obj* p)
+extern "C" s32 func_02010e78(R1Obj* self, R1Obj* p)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, lr}
-    sub sp, sp, #4
-    add r2, sp, #0
-    mov r8, r0
-    mov r7, r1
-    mov r6, #0
-    str r2, [r8, #0x10]
-    mov r5, #4
-    mov r0, r7
-    mov r1, r6
-    mov r2, r5
-    str r7, [sp]
-    bl MI_CpuFill8
-    mov r4, #1
-    sub r3, r5, #5
-    mov r0, r8
-    mov r2, r4
-    mov r1, #3
-    str r3, [r7, #0x16c]
-    bl func_0200f69c
-    cmp r0, #0
-    movne r6, r4
-    mov r0, r6
-    add sp, sp, #4
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, pc}
+    void* tmp;
+    s32 ok = 0;
+    self->f10 = &tmp;
+    tmp = p;
+    MI_CpuFill8(p, 0, 4);
+    *(s32*)((u8*)p + 0x16c) = 4 - 5;
+    if (func_0200f69c(self, 3, 1)) {
+        ok = 1;
+    }
+    return ok;
 }
 }
 #pragma cplusplus off
