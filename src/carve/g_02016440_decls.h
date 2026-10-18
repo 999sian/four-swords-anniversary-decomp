@@ -49,7 +49,7 @@ extern "C" s32 func_02017364(u16 lockID);
 extern "C" void func_02017380(void);
 extern "C" void func_020173c4(void);
 extern "C" void func_020173dc(void);
-extern "C" void func_02017434(void);
+extern "C" void func_02017434(s32 arg0);
 extern "C" u32 func_02017464(void);
 extern "C" void func_0201747c(ThreadQueue* queue, Thread* thread);
 extern "C" Thread* func_020174f4(ThreadQueue* queue);
