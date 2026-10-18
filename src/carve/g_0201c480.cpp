@@ -612,9 +612,55 @@ extern "C" u32 GX_GetBankForOBJExtPltt(void)
 }
 
 // rom: 0x0201c490 R1e_BlitSetup
-asm s32 R1e_BlitSetup(R1eBlit* p, u16 a, u16 b, u16 c, u16 d, u16 e, u16 f, u16 g, u16 h)
+s32 R1e_BlitSetup(R1eBlit* p, u32 a, u32 b, u32 c, u16 d, u16 e, u16 f, u16 g, u16 h)
 {
-#include "romasm/carve/g_0201c480/R1e_BlitSetup.inc"
+    u32 irq;
+    s32 dh;
+    s32 q;
+
+    if (a < 0x1000 && b < 0x1000 && e < 0x1000 && f < 0x1000) {
+        if (c < 0x100 && g < 0x100 && d < 0xC0 && h < 0xC0) {
+            if (c != g && d != h && a != e && b != f) {
+                irq = ((u32 (*)(void))_Z13func_02019704v)();
+                *(volatile u16*)0x04000280 = 0;
+                *(volatile s32*)0x04000290 = (a - e) << 8;
+                *(volatile s32*)0x04000298 = c - g;
+                *(volatile s32*)0x0400029C = 0;
+                dh = d - h;
+                while (*(volatile u16*)0x04000280 & 0x8000) {}
+                q = *(volatile s32*)0x040002A0;
+                *(volatile u16*)0x04000280 = 0;
+                *(volatile s32*)0x04000290 = (b - f) << 8;
+                *(volatile s32*)0x04000298 = dh;
+                *(volatile s32*)0x0400029C = 0;
+                if (q >= 0x8000 || q < -0x8000) {
+                    func_02019718(irq);
+                    return 1;
+                }
+                p->f04 = (s16)q;
+                q = (s32)((((a + e) << 8) - p->f04 * (c + g)) << 9) >> 16;
+                if (q >= 0x8000 || q < -0x8000) {
+                    func_02019718(irq);
+                    return 1;
+                }
+                p->f00 = (s16)q;
+                while (*(volatile u16*)0x04000280 & 0x8000) {}
+                q = *(volatile s32*)0x040002A0;
+                func_02019718(irq);
+                if (q >= 0x8000 || q < -0x8000) {
+                    return 1;
+                }
+                p->f06 = (s16)q;
+                q = (s32)((((b + f) << 8) - p->f06 * (d + h)) << 9) >> 16;
+                if (q >= 0x8000 || q < -0x8000) {
+                    return 1;
+                }
+                p->f02 = (s16)q;
+                return 0;
+            }
+        }
+    }
+    return 1;
 }
 
 // rom: 0x201c67c func_0201c67c
@@ -720,6 +766,8 @@ void func_0201c884(void) {
 }
 
 // rom: 0x0201c8b8 func_0201c8b8
+extern "C" s32 _Z14R1b_DispCntSetjjjj(u32 a, u32 b, u32 c, u32 d, u32 e);
+extern "C" s32 _Z10R1g_SelectiiPv(s32 a, s32 b, void* p, void* q);
 extern "C" void func_0201c8b8(void)
 {
     if (*(u16 *) data_0212b920 != 0)
@@ -869,7 +917,7 @@ s32 R1b_DispCntSet(u32 a, u32 b, u32 c, u32 d, u32 e)
     u32 buf[2];
     buf[0] = (a & 0xff) | 0x6100 | 0x2000000;
     buf[1] = 0x1010000 | (u16) b;
-    return ((s32 (*)(u32*, u32, u32, u32, u32)) func_0201ca78)(buf, 2, c, d, e);
+    return R1c_QueueAlloc(buf, 2, c, (void (*)(u32, u32*)) d, (u32*) e);
 }
 
 // rom: 0x0201cc94 Os_RequestSlot

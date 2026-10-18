@@ -1050,7 +1050,7 @@ extern unsigned char SDK_AUTOLOAD_DTCM_START[];   // 0x02fe0000
 extern unsigned char SDK_SYS_STACKSIZE[];         // 0 (a link-time size, not an address)
 extern unsigned char SDK_IRQ_STACKSIZE[];         // 0x400
 // rom: 0x02018768 func_02018768
-void* OS_GetInitArenaHi(OSArenaId id)
+void* func_02018768(OSArenaId id)
 {
     switch (id) {
     case 0:

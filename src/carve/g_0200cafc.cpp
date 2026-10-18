@@ -1243,155 +1243,37 @@ _L200db40:
     bx lr
 }
 // rom: 0x0200db54 _u32_div_f
-asm u64 _u32_div_f(u32 n, u32 d)
+extern "C" u64 _u32_div_f(u32 n, u32 d)
 {
-    cmp r1, #0
-    bxeq lr
-    cmp r0, r1
-    movlo r1, r0
-    movlo r0, #0
-    bxlo lr
-    mov r2, #0x1c
-    mov r3, r0, lsr #4
-    cmp r1, r3, lsr #12
-    suble r2, r2, #0x10
-    movle r3, r3, lsr #0x10
-    cmp r1, r3, lsr #4
-    suble r2, r2, #8
-    movle r3, r3, lsr #8
-    cmp r1, r3
-    suble r2, r2, #4
-    movle r3, r3, lsr #4
-    mov r0, r0, lsl r2
-    rsb r1, r1, #0
-    adds r0, r0, r0
-    add r2, r2, r2, lsl #1
-    add pc, pc, r2, lsl #2
-    mov r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    adcs r3, r1, r3, lsl #1
-    sublo r3, r3, r1
-    adcs r0, r0, r0
-    mov r1, r3
-    bx lr
+    u32 q;
+    u32 r;
+    if (d == 0) {
+        return n;
+    }
+    if (n < d) {
+        return (u64)n << 32;
+    }
+    q = n / d;
+    r = n - q * d;
+    return q | ((u64)r << 32);
 }
 // rom: 0x200dd38 _ffixu
 //
 // The `goto` to one shared failure return is load-bearing: written as `if (sh < 0) return -1;`
 // mwcc if-converts the guard into `submi r0,r2,#159` plus a predicated lslpl/orrpl/lsrpl triple,
 // where the ROM branches once to a trailing `mvn r0,#0 / bx lr`.
-asm s32 _ffixu(u32 x)
+s32 func_0200dd38(u32 x)
 {
-    tst r0, #0x80000000
-    bne _L200dd5c
-    mov r1, #0x9e
-    subs r1, r1, r0, lsr #23
-    blt _L200dd70
-    mov r2, r0, lsl #8
-    orr r0, r2, #0x80000000
-    mov r0, r0, lsr r1
-    bx lr
-_L200dd5c:
-    mov r2, #0xff000000
-    cmp r2, r0, lsl #1
-    movhs r0, #0
-    mvnlo r0, #0
-    bx lr
-_L200dd70:
-    mvn r0, #0
-    bx lr
+    s32 e;
+
+    if (x & 0x80000000) {
+        return (0xFF000000 >= (x << 1)) ? 0 : -1;
+    }
+    e = 0x9E - (x >> 23);
+    if (e < 0) {
+        return -1;
+    }
+    return ((x << 8) | 0x80000000) >> e;
 }
 // rom: 0x200dd78 _ll_ufrom_d
 //
@@ -1403,44 +1285,27 @@ _L200dd70:
 // e is 1086 - (hi >> 20): how far the significand still has to move to become a 64-bit fraction.
 // e < 0 means the value is already past the window (saturate high), e >= 64 means it has not
 // entered it yet (saturate low).
-asm u64 _ll_ufrom_d(u32 lo, u32 hi)
+u64 func_0200dd78(u32 lo, u32 hi)
 {
-    tst r1, #0x80000000
-    bne _L200dddc
-    ldr r2, =0x43e
-    subs r2, r2, r1, lsr #20
-    blt _L200ddf4
-    cmp r2, #0x40
-    bge _L200ddd0
-    mov ip, r1, lsl #0xb
-    orr ip, ip, #0x80000000
-    orr ip, ip, r0, lsr #21
-    cmp r2, #0x20
-    ble _L200ddb8
-    sub r2, r2, #0x20
-    mov r1, #0
-    mov r0, ip, lsr r2
-    bx lr
-_L200ddb8:
-    mov r3, r0, lsl #0xb
-    mov r1, ip, lsr r2
-    mov r0, r3, lsr r2
-    rsb r2, r2, #0x20
-    orr r0, r0, ip, lsl r2
-    bx lr
-_L200ddd0:
-    mov r1, #0
-    mov r0, #0
-    bx lr
-_L200dddc:
-    cmn r1, #0x100000
-    cmpeq r0, #0
-    bhi _L200ddf4
-    mov r1, #0
-    mov r0, #0
-    bx lr
-_L200ddf4:
-    mvn r1, #0
-    mvn r0, #0
-    bx lr
+    s32 e;
+    u32 t;
+
+    if (!(hi & 0x80000000)) {
+        e = 0x43E - (hi >> 20);
+        if (e < 0) {
+            return 0xFFFFFFFFFFFFFFFFULL;
+        }
+        if (e >= 0x40) {
+            return 0;
+        }
+        t = (hi << 11) | 0x80000000 | (lo >> 21);
+        if (e > 0x20) {
+            return (u64)(t >> (e - 0x20));
+        }
+        return ((u64)(lo << 11) >> e) | ((u64)t << (0x20 - e));
+    }
+    if (hi == 0xFFF00000 && lo == 0) {
+        return 0;
+    }
+    return 0xFFFFFFFFFFFFFFFFULL;
 }

@@ -75,7 +75,7 @@ extern "C" void func_02043728(void)
 }
 
 // rom: 0x2043760 Spawn_pick
-void Spawn_pick(void)
+void func_02043760(void)
 {
     SpawnCtl* p;
     u16 t;
@@ -198,7 +198,7 @@ _L20439d8:
 }
 
 // rom: 0x20439f4 Spawn_shape
-void Spawn_shape(void)
+extern "C" void func_020439f4(void)
 {
     u8 i = (func_0208455c() & 3) * 2;
     g_02134b48.shape4 = g_02134b48.table[i];
