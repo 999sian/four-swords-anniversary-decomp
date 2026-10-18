@@ -45,7 +45,7 @@ extern "C" void func_02017248(void);
 extern "C" void func_020172bc(void* self, unsigned int bits, int mode);
 extern "C" void func_020172cc(void);
 extern "C" void func_02017338(void* self, unsigned int bits, int mode);
-extern "C" void func_02017348(void);
+extern "C" void func_02017348(void* arg0);
 extern "C" void func_02017364(void* self);
 extern "C" void func_02017380(void);
 extern "C" void func_020173c4(void);
