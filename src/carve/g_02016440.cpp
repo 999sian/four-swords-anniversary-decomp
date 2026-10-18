@@ -1181,7 +1181,7 @@ _L2017210:
 }
 
 // rom: 0x2017238 func_02017238
-asm void func_02017238(void)
+asm void func_02017238(void* self, unsigned int bits, int mode)
 {
     ldr ip, [pc, #0x4]
     mov r3, #0
@@ -2146,13 +2146,11 @@ asm void func_02017da8(void)
 }
 
 // rom: 0x2017dd0 func_02017dd0
-asm void func_02017dd0(void)
+extern "C" void func_02017dd0(void)
 {
-    stmfd sp!, {r3, lr}
-    bl func_020196f0
-_L2017dd8:
-    bl func_02019e64
-    b _L2017dd8
+    ((void (*)(void))func_020196f0)();
+    for (;;)
+        ((void (*)(void))func_02019e64)();
 }
 
 // rom: 0x2017de0 func_02017de0
@@ -2347,7 +2345,7 @@ asm void func_02017fd4(void)
 }
 
 // rom: 0x2017ffc func_02017ffc
-asm void func_02017ffc(void)
+asm int func_02017ffc(void* queue, void* message, int flags)
 {
     stmfd sp!, {r3, r4, r5, r6, r7, lr}
     mov r5, r0
