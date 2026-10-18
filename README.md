@@ -1,6 +1,34 @@
 # Four Swords Anniversary Edition decompilation
 
-This is a matching decompilation of *The Legend of Zelda: Four Swords Anniversary Edition* (DSiWare ARM9). Building from source reproduces the retail ARM9 image; the PAL DSD model is the reference, and the USA and JPN models keep their own layout and addresses.
+A work-in-progress **matching decompilation** of *The Legend of Zelda: Four Swords Anniversary Edition* (Nintendo DSiWare, ARM9). The goal is C source that recompiles to a binary **byte-for-byte identical** to the original game code, for the PAL, USA and JPN releases.
+
+> ### Disclaimer
+> This repository does **NOT** contain the game ROM, any game assets, or any of the original binary/assembly. **An existing, legally-obtained copy of the game is required** to extract and build it.
+>
+> This repository is a **matching decompilation only**. It does not contain or produce a playable build or any redistributable game binary. All trademarks and the original game are property of their respective owners.
+
+## Status
+
+| Region | Supported | C/C++ functions (PAL, current audit) | Source-built image |
+|---|---|---:|---|
+| PAL | yes | 4,969 / 5,392 (92.16%) | byte-identical (last measured 2026-10-05) |
+| USA | yes | 4,969 / 5,385 (92.27%) | byte-identical (last measured 2026-10-05) |
+| JPN | yes | 4,969 / 5,386 (92.26%) | byte-identical (last measured 2026-10-05) |
+
+C/C++ counts come from `python3 tools/audit_public.py` and measure how much of the code is written as C/C++ rather than assembly. They are not match percentages. Per-function byte matching is checked with objdiff (see *Building / verifying*). Detailed audit tables and batch ledgers are in [docs/STATUS.md](docs/STATUS.md).
+
+## Repository layout
+
+```text
+src/        game source: one directory per area (carve/, regions/, state/, mm5/, m2d/, data/)
+            and one .cpp/.c per translation unit, matching the delinked ROM layout
+dsd/        ds-decomp models for each region (arm9, arm9_usa, arm9_jpn)
+tools/      build, verification and audit tooling
+docs/       building, workflow, codegen notes, audit baseline, batch ledgers
+build/      generated objects and reports (git-ignored output)
+```
+
+Local-only links to ROM-derived data (`extract*`, `rom_assets`) are created by `make assets` and are git-ignored.
 
 ## Quick start
 
@@ -31,6 +59,20 @@ python3 tools/verify_matches.py --region pal
 ```
 
 Repeat with `REGION=usa` and `REGION=jpn`. For prerequisites, ROM path overrides, complete rebuilds, and local output locations, see [docs/BUILDING.md](docs/BUILDING.md).
+
+## Toolchain
+
+- [`ds-decomp` (`dsd`)](https://github.com/AetiasHax/ds-decomp): ROM extraction and delinking
+- `mwccarm` `dsi/1.2p1` (CodeWarrior for Nintendo DS): the matching compiler; supply your own copy
+- `mwasmarm` / `mwldarm`: assembler and linker, supplied alongside `mwccarm`
+- `objdiff`: per-function byte comparison
+- Python 3
+
+See [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) for versions and code generation notes.
+
+## Contributing
+
+See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). Every matching function must pass byte-exact verification in all three regions.
 
 ## Legal and distribution boundary
 
