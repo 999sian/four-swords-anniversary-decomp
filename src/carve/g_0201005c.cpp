@@ -834,32 +834,21 @@ s32 func_02010bb4(FSFile* f, s32 a, s32 b) {
 #pragma cplusplus on
 extern "C" {
 // rom: 0x02010be0 FS_GetFileLength
-extern "C" asm s32 FS_GetFileLength(void)
+#pragma cplusplus off
+s32 FS_GetFileLength(f)
+FSFile* f;
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    sub sp, sp, #8
-    mov r4, #0
-    add r1, sp, #4
-    mov r5, r0
-    str r4, [sp, #4]
-    bl func_02012488
-    cmp r0, #0
-    bne _L2010c2c
-    add r1, sp, #0
-    str r1, [r5, #0x10]
-    mov r0, r5
-    mov r1, #0xf
-    mov r2, #1
-    str r4, [sp]
-    bl func_0200f69c
-    cmp r0, #0
-    ldrne r0, [sp]
-    strne r0, [sp, #4]
-_L2010c2c:
-    ldr r0, [sp, #4]
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, pc}
+    s32 len = 0;
+    if (((s32 (*)(FSFile*, s32*))func_02012488)(f, &len) == 0) {
+        s32 tmp;
+        f->arg = &tmp;
+        tmp = 0;
+        if (func_0200f69c(f, 0xf, 1) != 0)
+            len = tmp;
+    }
+    return len;
 }
+#pragma cplusplus on
 // rom: 0x02010c38 R1e_SendCmd0e
 extern "C" asm s32 R1e_SendCmd0e(u32 self, u32 a, u32 b)
 {
