@@ -1184,7 +1184,7 @@ extern "C" int Chime_DispatchL(int r0)
 //       F(u32, g_02171d24, F(u8, p, 0x0b) * 4) = 0;
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206ef88(void* p)
+extern "C" void Chime_EnterL(void* p)
 {
     Chime_pos3 a;
     Chime_pos3 b;
