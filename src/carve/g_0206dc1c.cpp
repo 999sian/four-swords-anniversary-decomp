@@ -368,7 +368,7 @@ void func_0206ddc8(void* p)
 //       chime_check_owner(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206dde4(void* p)
+void Chime_AdvanceA(void* p)
 {
     if (F(u8, p, 0x18) == 0) {
         chime_set_low(p, 1);
@@ -566,7 +566,7 @@ void func_0206e210(void* p)
 }
 
 // rom: 0x0206e2c8 func_0206e2c8
-void func_0206e2c8(void* p)
+extern "C" void Chime_DispatchC(void* p)
 {
     data_02115ef0[F(u8, p, 0x14)](p);
 }
