@@ -332,10 +332,6 @@ void func_0206dcc8(void* p)
 //       func_02085980(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-#pragma thumb on
-extern "C" u32 Rand32(void);
-extern "C" void func_02085980(void* self);
-#pragma thumb off
 extern "C" void Chime_TickF17(void* p)
 {
     u8 t = F(u8, p, 0x17);
@@ -346,6 +342,7 @@ extern "C" void Chime_TickF17(void* p)
     }
     func_02085980(p);
 }
+
 // rom: 0x0206ddc8 func_0206ddc8
 extern "C" void Chime_DispatchA(void* p)
 {
@@ -620,7 +617,7 @@ void func_0206e2e4(void* p)
 //       }
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void Chime_TickC(void* p)
+void func_0206e34c(void* p)
 {
     F(u8, p, 0x1b) = 0xb0;
     CTRL(p).f20 = 6;
@@ -633,13 +630,13 @@ void Chime_TickC(void* p)
     }
     Obj_Commit(p);
     if (F(u8, p, 0x0b) != F(u8, GetGlobalContext(), 0xcb0)) {
-        Ent_Free(p);
+        func_0204be88(p);
         F(u8, p, 0x1b) = 0x6a;
     }
 }
 
 // rom: 0x0206e3d0 func_0206e3d0
-void func_0206e3d0(void* p)
+extern "C" void Chime_DispatchD(void* p)
 {
     data_02115eb8[F(u8, p, 0x14)](p);
 }
@@ -1299,13 +1296,14 @@ void func_0206f114(void* p)
 
 
 // rom: 0x0206f174 Dispatch_14_0206f174
-extern "C" int Chime_DispatchN(int r0)
+extern "C" int Dispatch_14_0206f174(int r0)
 {
     int r1, r2;
     r2 = F(u8, r0, 20);
-    r1 = (int)data_02115f40;
-    r1 = ((int *)r1)[r2];
-    return ((int (*)(int, int, int))(r1))(r0, r1, r2);
+    r1 = ((int)data_02115f40);
+    r1 = (((int*)r1)[r2]);
+    r0 = ((int (*)(int, int, int))(r1))(r0, r1, r2);
+    return r0;
 }
 
 // Number of players (g_0212c7c8[0], 8-byte records whose flag word sits at +0x28) with `mask` set.
