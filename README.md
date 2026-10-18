@@ -34,10 +34,7 @@ Repeat with `REGION=usa` and `REGION=jpn`. For prerequisites, ROM path overrides
 
 ## Legal and distribution boundary
 
-Bring your own ROMs. This repository does not distribute game ROMs or asset payloads; `make assets` reads local ROMs and generates ignored local data. Do not commit or redistribute ROM files, extracted images, `rom_assets/`, generated game-data payloads, build outputs, or proprietary CodeWarrior binaries.
-
-Before public release, obtain legal review and publish reviewed files from a fresh
-single-commit orphan history: the private history still contains old transcriptions.
+Bring your own ROMs. This repository does not distribute game ROMs or asset payloads. `make assets` reads local ROMs and generates ignored local data. Do not commit or redistribute ROM files, extracted images, `rom_assets/`, generated game-data payloads, build outputs, or proprietary CodeWarrior binaries.
 
 ## Project documentation
 
