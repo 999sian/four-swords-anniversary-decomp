@@ -278,7 +278,7 @@ void MainMode07(void)
 }
 
 // rom: 0x02050b34 AnyAnimDone
-int AnyAnimDone(void)
+extern "C" int Anim_AllFinished(void)
 {
     for (u8* p = g_0212c6b0; p < g_0212c6f0; p += 8) {
         for (u8* n = *(u8**)(p + 4); n != p; n = *(u8**)(n + 4))
