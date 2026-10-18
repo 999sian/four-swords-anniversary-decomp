@@ -32,6 +32,7 @@ extern "C" void func_02016dc8(void);
 struct OSAlarm {
     u8 unk_00[0x2C];
 };
+extern "C" void OS_CreateAlarm(OSAlarm* alarm);
 void OS_SetAlarm(OSAlarm* alarm, unsigned long long tick, void (*handler)(void*), void* arg);
 struct OSIrqCallbackInfo {
     void (*func)(void);
