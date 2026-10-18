@@ -105,13 +105,16 @@ SOURCE_TUS := $(shell sed -n 's/^\([^ \#][^:]*\):$$/\1/p' dsd/arm9/delinks.txt)
 SRC_TUS := $(wildcard $(SOURCE_TUS) src/regions/r3_c4.cpp src/asm/*.s)
 SRC_OBJS := $(patsubst %.s,$(BUILD)/%.o,$(patsubst %.c,$(BUILD)/%.o,$(patsubst %.cpp,$(BUILD)/%.o,$(SRC_TUS))))
 DELINKED = $$(find $(BUILD)/delinks -name '*.o' | sort)
-HEADERS  := $(wildcard src/*.h src/*/*.h src/*/*/*.h)
+HEADERS  := src/region.h
+$(foreach d,$(wildcard src/*/*_decls.h),$(eval $(BUILD)/$(d:_decls.h=.o): $(d)))
+-include build/.header_deps.mk
 
 all: verify objs
 
 # Refresh checkout-specific, space-free aliases for wibo and compiler paths.
 wire:
 	@python3 tools/build_paths.py wire --root "$(PROJ)"
+	@python3 -c "import re,pathlib;s=pathlib.Path('src');hm={h.resolve():h.as_posix() for h in s.rglob('*.h')};rx=re.compile(r'^\s*#\s*include\s+\"([^\"]+)\"',re.M);hd={rel:{hm[p] for m in rx.findall(hp.read_text(errors='ignore')) if (p:=(hp.parent/m).resolve()) in hm} for hp,rel in hm.items()};[hd[k].update(*(hd.get(x,set()) for x in list(hd[k]))) for _ in range(4) for k in hd];p=pathlib.Path('build/.header_deps.mk');p.parent.mkdir(exist_ok=True);t='\n'.join(chr(36)+f'(BUILD)/{f.with_suffix(\".o\").as_posix()}: '+\" \".join(sorted(d)) for f in sorted([*s.rglob('*.c'),*s.rglob('*.cpp')]) if (d:={hm[p] for m in rx.findall(f.read_text(errors='ignore')) if (p:=(f.parent/m).resolve()) in hm}|{x for m in rx.findall(f.read_text(errors='ignore')) if (p:=(f.parent/m).resolve()) in hm for x in hd.get(hm[p],set())}))+'\n';p.write_text(t) if not p.exists() or p.read_text()!=t else None"
 
 setup:
 	@PYTHON="$(PYTHON)" tools/setup.sh
