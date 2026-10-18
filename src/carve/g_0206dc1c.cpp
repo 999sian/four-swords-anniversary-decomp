@@ -368,7 +368,7 @@ extern "C" void Chime_DispatchA(void* p)
 //       chime_check_owner(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void Chime_AdvanceA(void* p)
+extern "C" void Chime_AdvanceA(void* p)
 {
     if (F(u8, p, 0x18) == 0) {
         chime_set_low(p, 1);
