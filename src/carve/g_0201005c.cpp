@@ -1828,7 +1828,7 @@ s32 FSi_RomArchive_SeekDirectory(void* arc, FSFile* f, u32 pos, u32 arg3) {
 // rom: 0x02011b74 FSi_RomArchive_ReadDirectory
 extern "C" s32 func_020110cc(void* self, void* arg1, s32 size);
 extern "C" s32 func_020110cc(void* self, void* arg1, s32 size);
-extern "C" s32 FSi_RomArchive_ReadDirectory(void* arc, FSFile* file, u8* info)
+s32 FSi_RomArchive_ReadDirectory(void* arc, FSFile* file, u8* info)
 {
     struct {
         union {
