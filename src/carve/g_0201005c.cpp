@@ -465,87 +465,58 @@ extern "C" s32 func_02010534(char* buf, const char* path)
     return arc != 0;
 }
 // rom: 0x020105b4 func_020105b4
-asm void func_020105b4(void)
-{
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x54
-    mov r2, r0
-    mov r7, r1
-    mov r11, #0
-    mov r0, r7
-    mov r1, r2
-    mov r4, r11
-    bl func_02010534
-    cmp r0, #0
-    beq _L20106c4
-    mov r0, r7
-    bl func_0201d96c
-    cmp r0, #0
-    ble _L20106c4
-    mov r0, r7
-    bl func_02010290
-    mov r1, r0
-    mov r0, r7
-    bl func_0201025c
-    movs r6, r0
-    mov r5, r6
-    bmi _L2010668
-    mov r10, r11
-    add sb, sp, #0
-    mov r8, #0x2f
-_L201061c:
-    mov r0, r7
-    mov r1, sb
-    strb r10, [r7, r5]
-    bl func_020103e0
-    strb r8, [r7, r5]
-    cmp r0, #0
-    bne _L201064c
-    mov r0, r7
-    mov r1, r5
-    bl func_0201025c
-    mov r5, r0
-    b _L2010660
-_L201064c:
-    ldr r0, [sp]
-    tst r0, #0x100
-    mvneq r5, #0
-    addne r5, r5, #1
-    b _L2010668
-_L2010660:
-    cmp r5, #0
-    bge _L201061c
-_L2010668:
-    cmp r5, #0
-    blt _L20106c4
-    mov r10, #0
-    mov sb, #3
-    mov r8, #0x2f
-_L201067c:
-    cmp r5, r6
-    movge r11, #1
-    bge _L20106c4
-    mov r0, r7
-    mov r1, r5
-    bl func_02010208
-    mov r5, r0
-    mov r0, r7
-    mov r1, sb
-    strb r10, [r7, r5]
-    bl func_02010454
-    cmp r0, #0
-    beq _L20106c4
-    cmp r4, #0
-    moveq r4, r5
-    strb r8, [r7, r5]
-    add r5, r5, #1
-    b _L201067c
-_L20106c4:
-    mov r1, #0
-    mov r0, r11
-    strb r1, [r7, r4]
-    add sp, sp, #0x54
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+s32 func_020105b4(const char* path, char* buf) {
+    s32 sp0[21];
+    s32 result = 0;
+    s32 found = 0;
+    s32 idx;
+    s32 last;
+
+    if (func_02010534(buf, path) != 0 && _Z13func_0201d96cv(buf) > 0) {
+        last = func_0201025c(buf, func_02010290((int)buf));
+        idx = last;
+        if (idx >= 0) {
+            for (;;) {
+                s32 r0;
+                buf[idx] = 0;
+                r0 = func_020103e0(buf, sp0);
+                buf[idx] = 0x2F;
+                if (r0 == 0) {
+                    idx = func_0201025c(buf, idx);
+                } else {
+                    if (!(sp0[0] & 0x100)) {
+                        idx = -1;
+                    } else {
+                        idx += 1;
+                    }
+                    break;
+                }
+                if (idx < 0) {
+                    break;
+                }
+            }
+        }
+        if (idx >= 0) {
+            for (;;) {
+                if (idx >= last) {
+                    result = 1;
+                    break;
+                }
+                idx = func_02010208(buf, idx);
+                buf[idx] = 0;
+                if (func_02010454(buf, 3) == 0) {
+                    break;
+                }
+                if (found == 0) {
+                    found = idx;
+                }
+                buf[idx] = 0x2F;
+                idx += 1;
+            }
+        }
+    }
+    buf[found] = 0;
+    return result;
 }
 // rom: 0x020106d8 func_020106d8
 asm void func_020106d8(void)
