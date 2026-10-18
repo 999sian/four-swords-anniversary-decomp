@@ -1187,34 +1187,20 @@ L_20110c4:;
 #pragma cplusplus on
 extern "C" {
 // rom: 0x020110cc func_020110cc
-asm void func_020110cc(void)
+s32 func_020110cc(void* self, void* arg1, s32 size)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    mov r4, r0
-    ldr r5, [r4]
-    mov r6, r2
-    ldr r3, [r5, #0x20]
-    ldr r0, [r3, #0x1c]
-    cmp r0, #0
-    beq _L20110fc
-    ldr r0, [r4, #4]
-    bl func_02015d0c
-    mov r0, #0
-    b _L201111c
-_L20110fc:
-    ldr r2, [r4, #4]
-    ldr ip, [r3, #0x20]
-    mov r0, r5
-    mov r3, r6
-    blx ip
-    mov r1, r0
-    ldr r0, [r5, #8]
-    bl func_0200f010
-_L201111c:
-    ldr r1, [r4, #4]
-    add r1, r1, r6
-    str r1, [r4, #4]
-    ldmia sp!, {r4, r5, r6, pc}
+    void* dev = F(void*, self, 0);
+    void* drv = F(void*, dev, 0x20);
+    s32 ret;
+    if (F(s32, drv, 0x1c) != 0) {
+        func_02015d0c(F(s32, self, 4));
+        ret = 0;
+    } else {
+        s32 n = ((s32(*)(void*, void*, s32, s32))F(void*, drv, 0x20))(dev, arg1, F(s32, self, 4), size);
+        ret = ((s32(*)(void*, s32))func_0200f010)(F(void*, dev, 8), n);
+    }
+    F(s32, self, 4) += size;
+    return ret;
 }
 }
 #pragma cplusplus off
