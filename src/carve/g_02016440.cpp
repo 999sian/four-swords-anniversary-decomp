@@ -753,13 +753,7 @@ asm void func_02016d38(void)
 }
 
 // rom: 0x2016d48 func_02016d48
-asm void func_02016d48(void)
-{
-    ldr ip, [pc, #0x4]
-    mov r0, #8
-    bx ip
-    dcd 0x2016c80
-}
+extern "C" void func_02016d48(void) { ((void (*)(int))func_02016c80)(8); }
 
 // rom: 0x2016d58 func_02016d58
 asm void func_02016d58(void)
