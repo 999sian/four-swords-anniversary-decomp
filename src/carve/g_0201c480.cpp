@@ -872,7 +872,7 @@ s32 R1b_DispCntSet(u32 a, u32 b, u32 c, u32 d, u32 e)
     u32 buf[2];
     buf[0] = (a & 0xff) | 0x6100 | 0x2000000;
     buf[1] = 0x1010000 | (u16) b;
-    return ((s32 (*)(u32*, u32, u32, u32, u32)) func_0201ca78)(buf, 2, c, d, e);
+    return R1c_QueueAlloc((const u32*) buf, 2, c, (void (*)(u32, u32*)) d, (u32*) e);
 }
 
 // rom: 0x0201cc94 Os_RequestSlot
