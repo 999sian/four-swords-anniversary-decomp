@@ -437,7 +437,7 @@ _L206def0:
 }
 
 // rom: 0x0206df1c func_0206df1c
-extern "C" void Chime_CycleA(void* p)
+void func_0206df1c(void* p)
 {
     if (F(u8, p, 0x14) == 0) {
         F(u8, p, 0x14) = F(u8, p, 0x14) + 1;
@@ -459,7 +459,7 @@ extern "C" void Chime_CycleA(void* p)
 }
 
 // rom: 0x0206dfe4 func_0206dfe4
-void func_0206dfe4(void* p)
+extern "C" void Chime_DispatchB(void* p)
 {
     data_02115f30[F(u8, p, 0x14)](p);
 }
