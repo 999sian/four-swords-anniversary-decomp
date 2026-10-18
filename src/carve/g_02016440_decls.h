@@ -124,6 +124,5 @@ extern "C" void func_02017e4c(void);
 extern "C" void func_02017eb8(void);
 extern "C" void func_02017f04(void);
 extern "C" unsigned int func_02017f9c(void);
-extern "C" void func_02017fcc(void);
 extern "C" void func_02017fd4(void);
 extern "C" int func_02017ffc(void* queue, void* message, int flags);
