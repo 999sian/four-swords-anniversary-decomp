@@ -124,7 +124,7 @@ int Scroll_Update(Cam* c)
 }
 
 // rom: 0x0205076c FindNearestNode
-int FindNearestNode(Cam* self, int a, int b)
+int Scroll_FindNearest(Cam* self, int a, int b)
 {
     u16 bestDist;
     u8 i;
@@ -1473,7 +1473,7 @@ void ScrollStep(void)
 }
 
 // rom: 0x0205279c VCountDispatch2
-void Video_ScanlineDispatch2(void)
+extern "C" void Video_ScanlineDispatch2(void)
 {
     void (*f)(void) = data_02104a90[g_0212c4dc[0]];
     G_VID->flags = *(u32*)data_0212c530 & 0xf;
@@ -2026,7 +2026,8 @@ _L20530c0:
 }
 
 // rom: 0x02053114 CheckPalettes
-void CheckPalettes(void)
+EXTERN_C_DECL void Display_RestoreCP15(void);
+void Palette_CheckConsistency(void)
 {
     if (*(vu8*)g_0212c5ac != 0)
         return;
@@ -2041,7 +2042,7 @@ void CheckPalettes(void)
         return;
     }
     func_0202a60c();
-    RestoreRegs();
+    Display_RestoreCP15();
     {
         u8* table = &g_0212c7c8;
         u8 a = table[0x2c] & 0xf0;
