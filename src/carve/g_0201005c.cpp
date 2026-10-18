@@ -911,39 +911,21 @@ _L2010cd0:
     ldmia sp!, {r3, r4, r5, pc}
 }
 // rom: 0x02010cdc R1b_Bind
-asm u32 R1b_Bind(R1Obj* self, u32 val, u32 span)
-{
-    stmfd sp!, {r4, r5, r6, lr}
-    sub sp, sp, #8
-    mov r5, r1
-    add r1, sp, #0
-    mov r6, r0
-    mov r4, r2
-    bl func_020124c8
-    cmp r0, #0
-    beq _L2010d28
-    add r1, sp, #4
-    mov r0, r6
-    bl func_02012488
-    cmp r0, #0
-    beq _L2010d28
-    ldr r2, [sp]
-    ldr r1, [sp, #4]
-    add r0, r2, r4
-    cmp r0, r1
-    subhi r4, r1, r2
-_L2010d28:
-    mov r1, #0
-    add r3, r6, #0x30
-    mov r0, r6
-    mov r2, r1
-    str r3, [r6, #0x10]
-    str r5, [r6, #0x30]
-    str r4, [r3, #4]
-    bl func_0200f69c
-    mov r0, r4
-    add sp, sp, #8
-    ldmia sp!, {r4, r5, r6, pc}
+extern "C" s32 func_02010cdc(void* arg0, u32 arg1, s32 arg2) {
+    u32 sp4;
+    s32 sp0;
+    s32 r4 = arg2;
+    u8* r3;
+    if (((s32 (*)(void*, s32*))func_020124c8)(arg0, &sp0) != 0 &&
+        ((s32 (*)(void*, u32*))func_02012488)(arg0, &sp4) != 0) {
+        if ((u32)(sp0 + r4) > sp4) r4 = sp4 - sp0;
+    }
+    r3 = (u8*)arg0 + 0x30;
+    F(void*, arg0, 0x10) = r3;
+    F(u32, arg0, 0x30) = arg1;
+    F(s32, r3, 4) = r4;
+    func_0200f69c(arg0, 0, 0);
+    return r4;
 }
 // rom: 0x02010d54 func_02010d54
 extern "C" s32 func_02010d54(void* arg0, u32 arg1, s32 arg2) {
