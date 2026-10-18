@@ -870,83 +870,36 @@ _L209b1d0:
 }
 
 // rom: 0x0209b1e0 func_0209b1e0
-extern "C" asm void func_0209b1e0(void)
+extern "C" int func_0209b1e0(unsigned short* tiles, int x, int y, int palette, int value, int digits, int mode)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, lr}
-    add r1, r1, r2, lsl #5
-    ldr sb, [sp, #0x24]
-    add r4, r0, r1, lsl #1
-    ldr r0, [sp, #0x28]
-    ldr r2, [sp, #0x20]
-    mov r1, sb
-    mov r10, r3
-    bl func_0209ae98
-    mov r6, r0
-    cmp r6, #0
-    mov r1, #0
-    ble _L209b238
-    ldr r0, [pc, #0xd0]
-    ldr r2, [r0, #0x10c]
-_L209b21c:
-    add r0, r2, r1
-    ldrb r0, [r0, #0x938]
-    cmp r0, #0x20
-    bne _L209b238
-    add r1, r1, #1
-    cmp r1, r6
-    blt _L209b21c
-_L209b238:
-    sub r6, r6, r1
-    sub r2, sb, r6
-    cmp r2, #0
-    mov r3, #0
-    ble _L209b264
-    mov r1, r3
-_L209b250:
-    mov r0, r3, lsl #1
-    add r3, r3, #1
-    strh r1, [r4, r0]
-    cmp r3, r2
-    blt _L209b250
-_L209b264:
-    add r0, r4, sb, lsl #1
-    cmp r6, #0
-    sub r5, r0, #2
-    mov r8, #0
-    cmpgt r6, #0
-    ble _L209b2e4
-    mov r0, r10, lsl #0x10
-    mov r0, r0, lsr #0x10
-    mov r10, #0x400
-    ldr r7, [pc, #0x60]
-    mov r4, r0, lsl #0x1c
-    rsb r10, r10, #0
-_L209b294:
-    ldrh r1, [r5]
-    add r0, r8, #1
-    sub r0, sb, r0
-    bic r1, r1, #0xf000
-    orr r1, r1, r4, lsr #16
-    strh r1, [r5]
-    ldr r1, [r7]
-    add r0, r1, r0
-    ldrb r0, [r0, #0x938]
-    bl func_0209af98
-    ldrh r1, [r5]
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    add r8, r8, #1
-    and r1, r1, r10
-    and r0, r0, r10, lsr #22
-    orr r0, r1, r0
-    cmp r8, r6
-    strh r0, [r5], #-2
-    blt _L209b294
-_L209b2e4:
-    mov r0, r6
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-    dcd REGW(0x217d23c, 0x217d21c, 0x217d2fc)
-    dcd REGW(0x217d348, 0x217d328, 0x217d408)
+    ScreenCell* row = (ScreenCell*)tiles + (x + y * 32);
+    ScreenCell* p;
+    int len = func_0209ae98(mode, digits, value);
+    GraphicsScanlineState** state;
+    int i;
+    for (i = 0; i < len; i++) {
+        if (((unsigned char*)(*(void**)(g_0217d23c + 0x10c)) + i)[0x938] != ' ')
+            break;
+    }
+    len -= i;
+    int pad = digits - len;
+    for (i = 0; i < pad; i++) {
+        ((unsigned short*)row)[i] = 0;
+    }
+    p = row + digits - 1;
+    i = 0;
+    if (len > 0) {
+        if (len > 0) {
+            state = &g_graphicsScanlineState;
+            do {
+                p->pal = palette;
+                p->tile = func_0209af98(((unsigned char*)(*state) + (digits - (i + 1)))[0x938]);
+                p--;
+                i++;
+            } while (i < len);
+        }
+    }
+    return len;
 }
 
 // rom: 0x0209b2f4 func_0209b2f4
