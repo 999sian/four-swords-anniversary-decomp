@@ -332,11 +332,7 @@ void func_0206dcc8(void* p)
 //       func_02085980(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-#pragma thumb on
-extern "C" void func_02085980(void* self);
-extern "C" u32 Rand32(void);
-#pragma thumb off
-extern "C" void Chime_TickF17(void* p)
+void func_0206dd84(void* p)
 {
     u8 t = F(u8, p, 0x17);
     F(u8, p, 0x17) = t - 1;
@@ -344,8 +340,9 @@ extern "C" void Chime_TickF17(void* p)
         F(u8, p, 0x17) = (Rand32() << 28) >> 25;
         F(u8, p, 0x14) = F(u8, p, 0x14) - 1;
     }
-    func_02085980(p);
+    Obj_Commit(p);
 }
+
 // rom: 0x0206ddc8 func_0206ddc8
 void func_0206ddc8(void* p)
 {
@@ -440,7 +437,7 @@ _L206def0:
 }
 
 // rom: 0x0206df1c func_0206df1c
-void func_0206df1c(void* p)
+extern "C" void Chime_CycleA(void* p)
 {
     if (F(u8, p, 0x14) == 0) {
         F(u8, p, 0x14) = F(u8, p, 0x14) + 1;
@@ -493,7 +490,7 @@ void func_0206e000(void* p)
 }
 
 // rom: 0x0206e054 func_0206e054
-extern "C" void Chime_BindB(void* p)
+void func_0206e054(void* p)
 {
     u8 s = F(u8, p, 0x14);
     switch (s) {
@@ -516,8 +513,9 @@ extern "C" void Chime_BindB(void* p)
 }
 
 // rom: 0x0206e11c func_0206e11c
-extern "C" void Chime_TrackB(void* p)
+void func_0206e11c(void* p)
 {
+
     u8 s = F(u8, p, 0x14);
     switch (s) {
     case 0:
@@ -619,7 +617,7 @@ void func_0206e2e4(void* p)
 //       }
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void Chime_TickC(void* p)
+void func_0206e34c(void* p)
 {
     F(u8, p, 0x1b) = 0xb0;
     CTRL(p).f20 = 6;
@@ -632,7 +630,7 @@ void Chime_TickC(void* p)
     }
     Obj_Commit(p);
     if (F(u8, p, 0x0b) != F(u8, GetGlobalContext(), 0xcb0)) {
-        Ent_Free(p);
+        func_0204be88(p);
         F(u8, p, 0x1b) = 0x6a;
     }
 }
@@ -689,8 +687,7 @@ void func_0206e3ec(void* p)
 //       }
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206e454(void* p)
-{
+extern "C" void Chime_TickD(void* p) {
     F(u8, p, 0x1b) = 0xb1;
     CTRL(p).f20 = 8;
     CTRL(p).f16 = CTRL(p).f20;
@@ -702,7 +699,7 @@ void func_0206e454(void* p)
     }
     Obj_Commit(p);
     if (F(u8, p, 0x0b) != F(u8, GetGlobalContext(), 0xcb0)) {
-        func_0204be88(p);
+        Ent_Free(p);
         F(u8, p, 0x1b) = 0x6a;
     }
 }
@@ -714,7 +711,7 @@ void func_0206e4d8(void* p)
 }
 
 // rom: 0x0206e4f4 func_0206e4f4
-void Chime_EnterE(void* p)
+void func_0206e4f4(void* p)
 {
     CTRL(p).f14 = 3;
     F(u8, p, 0x14) = F(u8, p, 0x14) + 1;
