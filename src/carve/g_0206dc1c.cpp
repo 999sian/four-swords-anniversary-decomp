@@ -513,9 +513,8 @@ void func_0206e054(void* p)
 }
 
 // rom: 0x0206e11c func_0206e11c
-void func_0206e11c(void* p)
+extern "C" void Chime_TrackB(void* p)
 {
-
     u8 s = F(u8, p, 0x14);
     switch (s) {
     case 0:
