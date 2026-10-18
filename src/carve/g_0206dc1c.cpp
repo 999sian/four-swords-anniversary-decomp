@@ -833,7 +833,7 @@ void func_0206e688(void* p)
 }
 
 // rom: 0x0206e87c func_0206e87c
-void func_0206e87c(void* p)
+extern "C" void Chime_DispatchG(void* p)
 {
     data_02115f08[F(u8, p, 0x14)](p);
 }
