@@ -94,4 +94,4 @@ Verify a unit against all three regions with `make link-src SWAP=<src/path/unit>
 
 ## License
 
-The decompilation and tooling in this repository are dedicated to the public domain under [CC0 1.0](LICENSE). This applies only to the contributors' own work. The original game, its assets and the proprietary CodeWarrior toolchain remain the property of their owners and are not covered by this license.
+The decompilation and tooling in this repository are released under the [Zero-Clause BSD license](LICENSE) (0BSD), an OSI-approved open source license that requires no attribution. It applies only to the contributors' own work. The original game, its assets and the proprietary CodeWarrior toolchain remain the property of their owners and are not covered by this license.
