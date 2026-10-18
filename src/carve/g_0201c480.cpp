@@ -559,7 +559,10 @@ EXTERN_C_DECL s32 func_0201cc4c(void);
 #undef func_0201cc4c
 // (forward declarations: ROM order differs from the old file order)
 s32 R1g_Lookup(s32 a);
-s32 R1g_Select(s32 a, s32 b, void* p, void* q);
+// The original symbol is R1g_Select(int, int, void*): the fourth argument rides in r3
+// unnamed, so the 4-arg body is given the 3-arg mangled name.
+#define R1g_Select _Z10R1g_SelectiiPv
+extern "C" s32 R1g_Select(s32 a, s32 b, void* p, void* q);
 s32 R1g_GetBits(s32* a, s32* b);
 R1gS8* R1g_StrCpy(R1gS8* d, R1gS8* s);
 
