@@ -5,15 +5,21 @@
 // rom: 0x020c8cf8 Screen10_Update  (SubMode10_v0_s10)
 #include "state.h"
 
+struct GlobalScrollContext {
+    u8  pad00[0x10];
+    s32 scrollX; // +0x10 (16)
+    s32 scrollY; // +0x14 (20)
+};
+
 // SubMode32_v2 @0x020C8C60 (enter).
 void Screen10_Enter(void) {
     Subtask_InitBgSub(1);
     Subtask_LoadGfxSetA(43, 42, -1, -1);
     Obj_Init0(0);
     Gfx2_0(4);
-    u8* ctx = (u8*)GetGlobalContext();
-    *(s32*)(ctx + 16) = 0;
-    *(s32*)(ctx + 20) = 0;
+    GlobalScrollContext* ctx = (GlobalScrollContext*)GetGlobalContext();
+    ctx->scrollX = 0;
+    ctx->scrollY = 0;
     REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00) | 0x1000;
     Dl_Op4(0x1000);
 }

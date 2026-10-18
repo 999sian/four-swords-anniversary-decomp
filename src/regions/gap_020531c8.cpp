@@ -74,6 +74,7 @@ void Calls_fn_0202a60c_02053210(void)
 
 // rom: 0x2053258 func_02053258
 struct W3BgCtl { u8 pad[0xb4]; u32 b4; u32 b8; u8 padbc[0x2c]; u32 e8; };
+struct W3StageFlag0C { u8 pad00[0x0C]; u16 flag0C; };
 extern "C" W3BgCtl data_02104a20;
 extern "C" u8 data_02170504[];
 extern "C" s8 data_0216fcfc[], data_0216fcfd[], data_0216fcfe[], data_0216fcff[];
@@ -82,7 +83,7 @@ extern "C" u8 data_02104ad4[];
 extern "C" u8 g_021361a0[];
 void func_02053258(u32 id)
 {
-    *(u16*)(g_0212c75c + 0xc) = 0;
+    ((W3StageFlag0C*)g_0212c75c)->flag0C = 0;
     func_02053340();
     data_02104a20.e8 = (u32)(GetGlobalContext() + 0x1bc);
     data_02104a20.b8 = (u32)data_02170504;
@@ -103,6 +104,7 @@ void func_02053258(u32 id)
 #pragma opt_loop_invariants off
 #pragma opt_common_subs off
 // rom: 0x2053340 W3F1_ClearMapRegion
+struct W3TileCell { u16 tile; };
 void W3F1_ClearMapRegion(void)
 {
     u8* map = g_021361a0 + (g_0212c618[3] << 11);
@@ -110,7 +112,7 @@ void W3F1_ClearMapRegion(void)
     u32 i, j;
     for (i = 0; i < rows; i++)
         for (j = 0; j < g_0216fcf8[6]; j++)
-            *(u16*)(map + ((g_0216fcf8[4] + j + ((g_0216fcf8[5] + i) << 5)) << 1)) = 0;
+            ((W3TileCell*)(map + ((g_0216fcf8[4] + j + ((g_0216fcf8[5] + i) << 5)) << 1)))->tile = 0;
     if (rows != 0 || g_0216fcf8[6] != 0) {
         func_02015ae4(0, data_02170504, 0x1780);
         L_020845b0(0x6014800, (u32)data_02170504, 0x1780);
@@ -118,7 +120,7 @@ void W3F1_ClearMapRegion(void)
     }
     g_0216fcf8[7] = 0;
     g_0216fcf8[6] = 0;
-    *(u16*)(g_0212c75c + 0xc) = 0;
+    ((W3StageFlag0C*)g_0212c75c)->flag0C = 0;
 }
 #pragma opt_common_subs reset
 #pragma opt_loop_invariants reset

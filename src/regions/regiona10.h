@@ -20,6 +20,12 @@ union U30 { u32 w; struct { u16 lo; s16 hi; } h; };
 union U34 { u32 w; struct { u8 b34; u8 b35; s16 h36; } b; };
 union U38 { u32 w; struct { u16 lo; s16 hi; } h; };
 
+struct Ent;
+struct EntSub6C {
+    u8 pad00[0x58];
+    Ent* hitTarget;   // +0x58
+};
+
 struct Ent {
     u8  pad00[8];
     u8  b08;          // +0x08
@@ -49,7 +55,7 @@ struct Ent {
     Ent* p4C;         // +0x4C  the partner entity
     u16 h050;         // +0x50
     u8  pad52[0x1A];
-    void* p6C;        // +0x6C
+    EntSub6C* p6C;    // +0x6C
     u8  b70;          // +0x70
     u8  pad71;
     u16 h072;         // +0x72
@@ -59,6 +65,7 @@ struct Ent {
 // +0x1C and +0x34 are read both as a word and as a byte by the ROM, so they are unions: the
 // word view carries the bit-field edits, the byte view the flag tests.
 union W1C { u32 w; struct { u16 lo; u8 b1E; u8 b1F; } b; };
+union W30 { u32 w; struct { u8 b30; u8 b31; u16 h32; } b; };
 union W34 { u32 w; struct { u8 b34; u8 b35; s16 h36; } b; };
 
 struct Plr;
@@ -91,7 +98,7 @@ struct Plr {
     u8  b027;         // +0x27
     Ent* e28;         // +0x28  the player's entity
     Plr* p02C;         // +0x2C  the partner record (may be null)
-    u32 w030;         // +0x30
+    W30 w030;         // +0x30
     W34 u034;         // +0x34
     u8  b038;         // +0x38
     u8  b039;         // +0x39
@@ -105,7 +112,10 @@ struct Plr {
     u8  pad44[8];
     Ent* p4C;         // +0x4C
     s16 h050;         // +0x50
-    u8  pad52[0x38];  // +0x52 .. +0x89
+    u8  pad52[0x26];  // +0x52 .. +0x77
+    u32 w078;         // +0x78
+    u32 w07C;         // +0x7C
+    u8  pad80[0x0A];  // +0x80 .. +0x89
     u8  b08A;         // +0x8A
     u8  b08B;         // +0x8B
     u8  pad8C[8];     // +0x8C .. +0x93  (sizeof(Plr) == 0x94)
@@ -146,7 +156,24 @@ extern "C" u16 g_entH072[0x1000];  // 0x0212CF4A  entity +0x72
 extern "C" u8  g_0212C5AC[0x20];   // camera blob: [0] state, [5] flag, [0x11] last slot
 extern "C" u8  g_0212C5BC[0x20];   // [0x11] active slot | 0x80, [0x13] setup flag
 extern "C" u8  g_0212C618[0x10];   // [2],[3] room/plane index
-extern "C" u8  g_02134980[0x40];   // the mode control block
+struct MM06CtrlBlock {
+    u8 phase;       // +0x00
+    u8 selChoice;   // +0x01
+    u8 timer;       // +0x02
+    u8 slotIdx;     // +0x03
+    u8 pad04;       // +0x04
+    u8 busyFlag;    // +0x05
+    u16 msgIdA;     // +0x06
+    u16 msgIdB;     // +0x08
+    u8 subSelA;     // +0x0A
+    u8 subSelB;     // +0x0B
+    u8 subRowA;     // +0x0C
+    u8 subRowB;     // +0x0D
+    u8 subActive;   // +0x0E
+    u8 leftFlag;    // +0x0F
+    u8 pad10[0x30];
+};
+extern "C" MM06CtrlBlock g_02134980[1];   // the mode control block
 extern "C" u8  g_021349C0[0x40];   // display/OAM block
 extern "C" u8  g_021349D8[0x10];   // four scroll bounds
 extern "C" u16 g_021349C4;         // 0x021349C4

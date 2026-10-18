@@ -285,20 +285,24 @@ extern "C" u8 data_0212cedc[], data_0212ceb4[], data_0212ceb2[];
 // 0x0207B400: the tick used while the record is in one of the two attached states.  Same slot
 // check, but the 0x80 bit of the template retires the entity, the 0x08 bit decides whether the
 // 3x3 blit runs, and the facing byte is clamped to 0x68 on the way out.
+struct Ent5SlotPtr {
+    Ent5* activeEnt; // +0x00 (offset +0x2C within 0x94-byte slot)
+};
+
 // rom: 0x0207b400 Ent5_TickAlt
 void Ent5_TickAlt(Ent5* e)
 {
-    Ent5* t = *(Ent5**)(En_fxTable + e->f0a * 0x94);
-    if (*(Ent5**)(data_0212cedc + e->f0a * 0x94) != e)
+    Ent5* t = ((Ent5SlotPtr*)(En_fxTable + e->f0a * 0x94))->activeEnt;
+    if (((Ent5SlotPtr*)(data_0212cedc + e->f0a * 0x94))->activeEnt != e)
         Ent5_Retire(e);
     if (data_0212ceb4[e->f0a * 0x94] != 0) {
         if (data_0212ceb2[e->f0a * 0x94] == 0) {
-            *(u32*)(data_0212cedc + e->f0a * 0x94) = 0;
+            ((Ent5SlotPtr*)(data_0212cedc + e->f0a * 0x94))->activeEnt = 0;
             Ent5_Retire(e);
             return;
         }
         if (t->f29 & 0x80) {
-            *(u32*)(data_0212cedc + e->f0a * 0x94) = 0;
+            ((Ent5SlotPtr*)(data_0212cedc + e->f0a * 0x94))->activeEnt = 0;
             Ent5_Retire(e);
             return;
         }
@@ -314,7 +318,7 @@ void Ent5_TickAlt(Ent5* e)
         e->f3c |= 0x80;
         Ent5_Blit3x3(e);
     } else {
-        *(u32*)(data_0212cedc + e->f0a * 0x94) = 0;
+        ((Ent5SlotPtr*)(data_0212cedc + e->f0a * 0x94))->activeEnt = 0;
         Ent5_Retire(e);
     }
 }

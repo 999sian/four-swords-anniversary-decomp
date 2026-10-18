@@ -351,18 +351,36 @@ extern "C" void func_02075528(R* a, R* b)
     b->f34.w = a->f34.w;
 }
 
-// rom: 0x0207553c func_0207553c
-extern "C" int func_0207553c(u8* p)
-{
-    u8* q;
+struct C5OwnerRec {
+    u8 pad00[0x14];
+    u8 state;  // +0x14
+    u8 pad15[0x30];
+    u8 active; // +0x45
+};
 
-    if (*(u16*)(p + 0x36) & 0x201)
+struct C5CheckRec {
+    u8           pad00[2];
+    u8           flag02; // +0x02
+    u8           pad03[0x25];
+    C5OwnerRec*  owner;  // +0x28
+    u8           pad2C[0x0A];
+    u16          flags36;// +0x36
+    u8           pad38[4];
+    u8           flag3C; // +0x3C
+};
+
+// rom: 0x0207553c func_0207553c
+extern "C" int func_0207553c(C5CheckRec* this_)
+{
+    C5OwnerRec* q;
+
+    if (this_->flags36 & 0x201)
         return 1;
-    if (p[2] != 0)
+    if (this_->flag02 != 0)
         return 1;
-    if (p[0x3c] != 0 || (q = *(u8**)(p + 0x28))[0x45] == 0)
+    if (this_->flag3C != 0 || (q = this_->owner)->active == 0)
         return 1;
-    return (u8)(q[0x14] + 0xFE) <= 1;
+    return (u8)(q->state + 0xFE) <= 1;
 }
 
 // rom: 0x020755a4 func_020755a4

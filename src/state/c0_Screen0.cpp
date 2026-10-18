@@ -9,25 +9,41 @@
 // rom: 0x0209c88c Screen2_Update
 #include "state.h"
 
+struct DlQueueArena {
+    u8  pad00[0xF50];
+    s32 pendingCount; // +0xF50
+};
+
+struct SubStateArena {
+    u8  pad00[0xFC];
+    s32 fadeCounter; // +0xFC
+};
+
+struct GlobalScrollContext {
+    u8  pad00[0x10];
+    s32 scrollX; // +0x10 (16)
+    s32 scrollY; // +0x14 (20)
+};
+
 // ---- state 0 ------------------------------------------------------------------------------
 // SubMode00_v0 @0x0209C6C8: idle; as soon as the display-list arena is empty, (re)run the
 // transition into the requested sub-mode.
 void Screen0_Update(void) {
-    if (*(s32*)(g_dl + 0xf50) > 0) return;
+    if (((DlQueueArena*)g_dl)->pendingCount > 0) return;
     func_020827a8(g_subModeReq);
 }
 
 // ---- state 1: "loading / fade-in" screen ---------------------------------------------------
 // SubMode23_v2 @0x0209C6F4 (enter).
 void Screen1_Enter(void) {
-    *(s32*)(g_sub + 0xfc) = 0;
+    ((SubStateArena*)g_sub)->fadeCounter = 0;
     Subtask_InitBgSub(0);
     Subtask_LoadGfxSetC(12, 13, 14);
     Obj_Init0(0);
     Gfx2_0(0);
-    u8* ctx = (u8*)GetGlobalContext();
-    *(s32*)(ctx + 16) = 0;
-    *(s32*)(ctx + 20) = 0;
+    GlobalScrollContext* ctx = (GlobalScrollContext*)GetGlobalContext();
+    ctx->scrollX = 0;
+    ctx->scrollY = 0;
     REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00) | 0x1800;
     Dl_Op2();
 }
@@ -60,9 +76,9 @@ void Screen2_Enter(void) {
     Subtask_LoadVarGfxA(1, 0x2000);
     Obj_Init0(0);
     Gfx2_0(0x100);
-    u8* ctx = (u8*)GetGlobalContext();
-    *(s32*)(ctx + 16) = 0;
-    *(s32*)(ctx + 20) = 0;
+    GlobalScrollContext* ctx = (GlobalScrollContext*)GetGlobalContext();
+    ctx->scrollX = 0;
+    ctx->scrollY = 0;
     REG_DISPCNT_SUB &= ~0x1f00;
     Dl_Op4(0x888);
 }

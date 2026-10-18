@@ -220,20 +220,33 @@ struct Act {
 #define F2A(a) (((u8*)(a))[0x2A])
 #define F2B(a) (((u8*)(a))[0x2B])
 
+struct CameraOrigin08 {
+    u8  pad00[0x18];
+    u16 x; // +0x18
+    u16 y; // +0x1A
+};
+
+struct PlayerSlot94 {
+    u8   pad00[0x28];
+    Act* subActor; // +0x28
+    u8   pad2C[0x0A];
+    u16  alive;    // +0x36
+    u8   pad38[0x5C];
+};
+
 // Camera origin at 0x0212C648, read as unsigned halfwords at +0x18 and +0x1A.
-#define CAMX (*(u16*)(g_0212c648 + 0x18))
-#define CAMY (*(u16*)(g_0212c648 + 0x1A))
+#define CAMX (((CameraOrigin08*)g_0212c648)->x)
+#define CAMY (((CameraOrigin08*)g_0212c648)->y)
 
-// 0x0212CEB0 probes: four "still alive" halfwords and the four linked sub-actors.
-#define E36   (*(u16*)(g_0212ceb0 + 0x36))
-#define ECA   (*(u16*)(g_0212ceb0 + 0xCA))
-#define E15E  (*(u16*)(g_0212ceb0 + 0x15E))
-#define E1F2  (*(u16*)(g_0212ceb0 + 0x1F2))
-#define P28   (*(Act**)(g_0212ceb0 + 0x28))
-#define PBC   (*(Act**)(g_0212ceb0 + 0xBC))
-#define P150  (*(Act**)(g_0212ceb0 + 0x150))
-#define P1E4  (*(Act**)(g_0212ceb0 + 0x1E4))
-
+// 0x0212CEB0 probes: four "still alive" halfwords and the four linked sub-actors (stride 0x94).
+#define E36   (((PlayerSlot94*)g_0212ceb0)[0].alive)
+#define ECA   (((PlayerSlot94*)g_0212ceb0)[1].alive)
+#define E15E  (((PlayerSlot94*)g_0212ceb0)[2].alive)
+#define E1F2  (((PlayerSlot94*)g_0212ceb0)[3].alive)
+#define P28   (((PlayerSlot94*)g_0212ceb0)[0].subActor)
+#define PBC   (((PlayerSlot94*)g_0212ceb0)[1].subActor)
+#define P150  (((PlayerSlot94*)g_0212ceb0)[2].subActor)
+#define P1E4  (((PlayerSlot94*)g_0212ceb0)[3].subActor)
 // The packed 12.4 tile coordinate every function in this file recomputes:
 // Written as a macro, not a helper: the ROM inlines it at every site, sometimes
 // twice inside one function (both arms of an if), which a shared function body

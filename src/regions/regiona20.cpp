@@ -86,10 +86,21 @@ struct ScanEntry {
     u16 key;        // +0x06  the glyph slot this record was created for
     ScanObj* kids[4];  // +0x08 +0x0C +0x10 +0x14
 };
+struct Rec94 {
+    /* 0x00 */ u8  pad0[6];
+    /* 0x06 */ u8  f6;           // +0x06
+    /* 0x07 */ u8  pad7[5];
+    /* 0x0C */ u8  fc;           // +0x0C
+    /* 0x0D */ u8  padd[0x29];
+    /* 0x36 */ u16 f36;          // +0x36
+    /* 0x38 */ u8  f38;          // +0x38
+    /* 0x39 */ u8  f39;          // +0x39
+    /* 0x3A */ u8  pad3a[0x5A];
+};
+extern "C" Rec94 g_rec94[];               // 0x0212CEB0
 extern "C" int L_02083d00(int chr, int page);   // 0x02083D00 (Thumb): glyph class
 extern "C" int L_02083e68(int chr, int page);   // 0x02083E68 (Thumb): glyph class in a font page
 extern "C" int func_02083CA8(int pos, int sel); // 0x02083CA8 (Thumb): MapTileAt2
-
 // rom: 0x02022110 Scan_GlyphLane
 // Walk back/forward from the descriptor's glyph slot looking for the marker glyph that delimits
 // a run (up to three glyphs long), then claim the run for one of pool records 1..4.
@@ -230,10 +241,10 @@ void Scan_GlyphLane(Desc* d)
         for (i = 0; i < 4; i++) {
             ScanObj* k = e->kids[i];
             if (k != 0 && k->type == 1) {
-                u8* rec = g_0212ceb0 + k->param * 0x94;
-                rec[6] = 0xa1;
-                rec[0xc] = 5;
-                *(u16*)(rec + 0x36) |= 1;
+                Rec94* rec = &((Rec94*)g_0212ceb0)[k->param];
+                rec->f6 = 0xa1;
+                rec->fc = 5;
+                rec->f36 |= 1;
                 k->w30 = zero;
                 k->w34 = zero;
                 k->f2B = lane << 2;
@@ -417,11 +428,11 @@ void Scan_ShiftJisLane(Desc* d)
             ScanObj* k = e->kids[i];
             if (k != 0 && k->type == 1) {
                 k->w58 = c;
-                u8* rec = g_0212ceb0 + k->param * 0x94;
-                rec[0xc] = 0xc;
-                rec[0x38] = size - 1;
-                rec[0x39] = 0;
-                *(u16*)(rec + 0x36) |= 1;
+                Rec94* rec = &((Rec94*)g_0212ceb0)[k->param];
+                rec->fc = 0xc;
+                rec->f38 = size - 1;
+                rec->f39 = 0;
+                rec->f36 |= 1;
                 c->acc |= (u8)g_020cf9b8[k->param];
             }
         }
@@ -457,26 +468,73 @@ void Pool_Reset(void)
 // resolves differently - a plain cell, a run of cells, a "start a new frame" marker - and the
 // return value says how many 8.8 units the cursor advanced (0 = nothing, 1 = a cell, 2 = the
 // engine rebuilt the layout and the caller must re-run its own pass).
-// Byte/halfword field accessors on the 0x80-byte pooled objects (layout: Cel/Obj above).
-#define UC_U8(p, o)  (*(u8*)((u8*)(p) + (o)))
-#define UC_S16(p, o) (*(s16*)((u8*)(p) + (o)))
-#define UC_U16(p, o) (*(u16*)((u8*)(p) + (o)))
-#define UC_PTR(p, o) (*(u8**)((u8*)(p) + (o)))
+// The real layout of the 0x80-byte pooled object (the Obj in regiona20.h is padded wrongly).
+struct Cel {
+    /* 0x00 */ u8  pad00[5];
+    /* 0x05 */ u8  kind5;   // +0x05  "1" marks a real child object
+    /* 0x06 */ u8  pad06[2];
+    /* 0x08 */ u8  type;    // +0x08
+    /* 0x09 */ u8  sub;     // +0x09
+    /* 0x0A */ u8  param;   // +0x0A
+    /* 0x0B */ u8  flags;   // +0x0B
+    /* 0x0C */ u8  pad0C[0x1d];
+    /* 0x29 */ u8  f29;     // +0x29
+    /* 0x2A */ u8  f2A;     // +0x2A
+    /* 0x2B */ u8  f2B;     // +0x2B
+    /* 0x2C */ u8  pad2C[4];
+    /* 0x30 */ s16 w30;     // +0x30
+    /* 0x32 */ s16 x32;     // +0x32
+    /* 0x34 */ union {
+        s16 w34;
+        struct {
+            u8 f34;         // +0x34
+            u8 f35;         // +0x35
+        };
+    };
+    /* 0x36 */ s16 y36;     // +0x36
+    /* 0x38 */ u8  pad38[0x18];
+    /* 0x50 */ u16 sel50;   // +0x50
+    /* 0x52 */ u8  pad52[0x2c];
+    /* 0x7E */ u16 w7e;     // +0x7E
+};
+
+// Scroll / layout state view at 0x0212C648
+struct LayoutView {
+    /* 0x00 */ u8  pad00[0x12];
+    /* 0x12 */ u16 layer;        // +0x12
+    /* 0x14 */ u8  pad14[4];
+    /* 0x18 */ u16 scrollX;      // +0x18 (u16[12])
+    /* 0x1A */ u16 scrollY;      // +0x1A (u16[13])
+    /* 0x1C */ u8  pad1c[0x0C];
+    /* 0x28 */ u16 w;            // +0x28
+    /* 0x2A */ u16 h;            // +0x2A
+};
+extern "C" LayoutView data_0212c648;
+
 // Canvas cell index of a pixel position: 64 cells per row, 16 pixels per cell.
 #define UC_CELL(y, x) ((u16)(((x) >> 4) | (((y) >> 4) << 6)))
-#define UC_ENTCELL(e) ((u16)((UC_S16(e, 0x36) >> 4) * 64 + (UC_S16(e, 0x32) >> 4)))
+#define UC_ENTCELL(e) ((u16)(((e)->y36 >> 4) * 64 + ((e)->x32 >> 4)))
 // The canvas block handed back by Func_02056f30: owner, 0x1000 u16 cells, 0x2000 busy bytes.
 struct UcCanvas { void* owner; u16 cell[0x1000]; u8 busy[0x2000]; };
 struct UcRecFlags { u8 lo : 2; u8 kind : 2; u8 : 3; u8 hidden : 1; };
 // One 0x94-byte entity record (En_table).
 struct UcRec {
-    u8 pad00[0x1a];
-    u8 f1a;
-    u8 pad1b[0x28 - 0x1b];
-    u8* ent;
-    u8 pad2c[0x8b - 0x2c];
-    UcRecFlags f8b;
-    u8 pad8c[0x94 - 0x8c];
+    /* 0x00 */ u8         pad00[5];
+    /* 0x05 */ u8         kind5;
+    /* 0x06 */ u8         f6;
+    /* 0x07 */ u8         pad07[5];
+    /* 0x0C */ u8         fc;
+    /* 0x0D */ u8         pad0d[0x1a - 0x0d];
+    /* 0x1A */ u8         f1a;
+    /* 0x1B */ u8         pad1b[0x28 - 0x1b];
+    /* 0x28 */ Cel*       ent;
+    /* 0x2C */ u8         pad2c[0x35 - 0x2c];
+    /* 0x35 */ u8         f35;
+    /* 0x36 */ u16        f36;
+    /* 0x38 */ u8         f38;
+    /* 0x39 */ u8         pad39[0x8b - 0x39];
+    /* 0x8B */ UcRecFlags f8b;
+    /* 0x8C */ u8         pad8c[0x94 - 0x8c];
 };
 extern "C" UcRec En_table[];
 extern "C" const s16 data_020cd6c4[];   // per-direction (dx, dy) pairs
@@ -486,111 +544,113 @@ extern "C" u16 data_0212c510;
 extern "C" u8 data_0212c7c8[];
 extern "C" u16 MapTileAt2(u16 cell, u16 page);
 extern "C" int L_02083e54(int tile);
-s32 Update_Cell(Obj* o, Obj* p)
+s32 Update_Cell(Obj* obj, Obj* parent)
 {
-    UcCanvas* cv = ((UcCanvas* (*)(u16))Func_02056f30)(UC_U16(o, 0x50));
-    const s16* off = &data_020cd6c4[UC_U8(o, 0x2a) & 6];
-    u16 cell = UC_CELL(UC_S16(o, 0x36) + off[1] - UC_U16(g_0212c648, 0x1a),
-                       UC_S16(o, 0x32) + off[0] - UC_U16(g_0212c648, 0x18));
-    u16 tile = MapTileAt2(cell, UC_U16(o, 0x50));
+    Cel* o = (Cel*)obj;
+    UcRec* p = (UcRec*)parent;
+    UcCanvas* cv = ((UcCanvas* (*)(u16))Func_02056f30)(o->sel50);
+    const s16* off = &data_020cd6c4[o->f2A & 6];
+    u16 cell = UC_CELL(o->y36 + off[1] - ((LayoutView*)g_0212c648)->scrollY,
+                       o->x32 + off[0] - ((LayoutView*)g_0212c648)->scrollX);
+    u16 tile = MapTileAt2(cell, o->sel50);
 
     switch (L_02083e54(tile)) {
     case 0x4002: {
         s32 c;
         u8 b;
         s32 cls;
-        if (UC_U8(p, 0x35) & 0x80)
+        if (p->f35 & 0x80)
             break;
-        if (UC_U8(o, 0x29) == 0)
+        if (o->f29 == 0)
             break;
-        c = cell + g_dirS8[UC_U8(o, 0x2a) >> 1];
+        c = cell + g_dirS8[o->f2A >> 1];
         b = cv->busy[c];
-        cls = L_02083e54(MapTileAt2(c, UC_U16(o, 0x50)));
+        cls = L_02083e54(MapTileAt2(c, o->sel50));
         if ((b == 0 || b >= 0x20) && cls != 0x58) {
-            cv->cell[cell] = (UC_U8(o, 0x2a) >> 1) + 0x4003;
-            UC_U8(p, 6) = 0xa0;
-            UC_U8(p, 0xc) = 5;
-            UC_U16(p, 0x36) |= 1;
-            UC_S16(o, 0x30) = 0;
-            UC_S16(o, 0x34) = 0;
-            UC_U8(o, 0x2b) = UC_U8(o, 0x2a) << 2;
+            cv->cell[cell] = (o->f2A >> 1) + 0x4003;
+            p->f6 = 0xa0;
+            p->fc = 5;
+            p->f36 |= 1;
+            o->w30 = 0;
+            o->w34 = 0;
+            o->f2B = o->f2A << 2;
         }
         return 2;
     }
     case 0x3b: {
-        u8* e;
-        if (UC_U8(p, 0x35) & 0x80)
+        Cel* e;
+        if (p->f35 & 0x80)
             break;
-        if (UC_U8(o, 0x29) == 0)
+        if (o->f29 == 0)
             break;
-        if (((s32 (*)(Obj*))Msg_Detach)(o) == 0)
+        if (((s32 (*)(Cel*))Msg_Detach)(o) == 0)
             break;
-        if ((UC_U16(o, 0x50) >> 14) != 2)
+        if ((o->sel50 >> 14) != 2)
             func_02021c28(0x2f, cell, 0x4000);
         else
             func_02021c28(0x58, cell, 0x8000);
-        e = ((u8* (*)(s32, s32, s32))F_02076858)(0xf, 2, 0);
+        e = ((Cel* (*)(s32, s32, s32))F_02076858)(0xf, 2, 0);
         if (e == 0)
             break;
-        ((void (*)(Obj*, u8*))Ent_RecalcBox)(o, e);
-        UC_S16(e, 0x32) += off[0];
-        UC_S16(e, 0x36) += off[1];
+        ((void (*)(Cel*, Cel*))Ent_RecalcBox)(o, e);
+        e->x32 += off[0];
+        e->y36 += off[1];
         break;
     }
     case 0x3a:
-        if (UC_U8(p, 0x35) & 0x80)
+        if (p->f35 & 0x80)
             break;
-        if (UC_U8(o, 0x29) == 0)
+        if (o->f29 == 0)
             break;
-        Lane_Dispatch(o, (u8)(UC_U8(p, 0x35) << 2), tile, cell);
+        Lane_Dispatch((Obj*)o, (u8)(p->f35 << 2), tile, cell);
         return 2;
     case 0x5c:
-        if (UC_U8(p, 0x35) & 0x80)
+        if (p->f35 & 0x80)
             break;
-        if (((s32 (*)(Obj*))Msg_Detach)(o) == 0)
+        if (((s32 (*)(Cel*))Msg_Detach)(o) == 0)
             break;
-        Lane_Finish(o, p, (Canvas*)cv);
+        Lane_Finish((Obj*)o, (Obj*)p, (Canvas*)cv);
         return 1;
     case 0x2a: {
-        u8* t;
+        Cel* t;
         u16 t2;
         if (!(data_0212c510 & 1))
             break;
-        if (UC_U8(o, 0x2a) != 0)
+        if (o->f2A != 0)
             break;
-        t = UC_PTR(p, 0x28);
-        t2 = MapTileAt2(UC_CELL(UC_S16(t, 0x36) - UC_U16(g_0212c648, 0x1a),
-                                UC_S16(t, 0x32) - UC_U16(g_0212c648, 0x18)),
-                        UC_U16(t, 0x50));
-        if (L_02083e54(t2) == 0x43 && t2 != En_table[UC_U8(o, 0xa)].f8b.kind + 0x176)
+        t = p->ent;
+        t2 = MapTileAt2(UC_CELL(t->y36 - ((LayoutView*)g_0212c648)->scrollY,
+                                t->x32 - ((LayoutView*)g_0212c648)->scrollX),
+                        t->sel50);
+        if (L_02083e54(t2) == 0x43 && t2 != En_table[o->param].f8b.kind + 0x176)
             break;
-        En_table[UC_U8(o, 0xa)].f1a = 1;
-        func_0207bd00(o, cell, UC_U16(o, 0x50));
+        En_table[o->param].f1a = 1;
+        func_0207bd00((Obj*)o, cell, o->sel50);
         return 1;
     }
     // Tile class 0x4009: first arm (parent can act) moves into the cell one step ahead;
     // second arm (parent is a real child object) checks the cells one and two steps back.
     // A busy canvas byte or another entity standing on the target cell blocks the move.
     case 0x4009: {
-        volatile s16 d = g_dirS8[UC_U8(o, 0x2a) >> 1];  // volatile: the ROM spills it
+        volatile s16 d = g_dirS8[o->f2A >> 1];  // volatile: the ROM spills it
         u8 hit2;
         u16 c2;
         s32 i;
         s32 n;
         s32 cls;
         u8 hit;
-        if (!(UC_U8(p, 0x35) & 0x80) && UC_U8(o, 0x29) != 0) {
+        if (!(p->f35 & 0x80) && o->f29 != 0) {
             s32 k;
             s32 m;
             u8 blocked;
             c2 = cell + d;
-            cls = L_02083e54(MapTileAt2(c2, UC_U16(o, 0x50)));
+            cls = L_02083e54(MapTileAt2(c2, o->sel50));
             if (cls == 0x48 || cls == 0x49 || cls == 0x58)
                 break;
             m = data_0212c7c8[0];
             blocked = cv->busy[c2];
             for (k = 0; k < m; k++) {
-                u8* e = En_table[k].ent;
+                Cel* e = En_table[k].ent;
                 if (e != 0 && c2 == UC_ENTCELL(e)) {
                     blocked = 1;
                     break;
@@ -598,25 +658,25 @@ s32 Update_Cell(Obj* o, Obj* p)
             }
             if (blocked != 0)
                 break;
-            cv->cell[cell] = (UC_U8(o, 0x2a) >> 1) + 0x400a;
-            UC_U8(p, 6) = 0xa0;
-            UC_U8(p, 0xc) = 5;
-            UC_U16(p, 0x36) |= 1;
-            UC_S16(o, 0x30) = 0;
-            UC_S16(o, 0x34) = 0;
-            UC_U8(o, 0x2b) = UC_U8(o, 0x2a) << 2;
+            cv->cell[cell] = (o->f2A >> 1) + 0x400a;
+            p->f6 = 0xa0;
+            p->fc = 5;
+            p->f36 |= 1;
+            o->w30 = 0;
+            o->w34 = 0;
+            o->f2B = o->f2A << 2;
             return 2;
         }
-        if (UC_U8(p, 5) != 1)
+        if (p->kind5 != 1)
             break;
-        if (UC_U8(o, 0x29) == 0)
+        if (o->f29 == 0)
             break;
         {
             s16 step = d;
             c2 = cell - step;
             d = c2 - step;
         }
-        cls = L_02083e54(MapTileAt2(c2, UC_U16(o, 0x50)));
+        cls = L_02083e54(MapTileAt2(c2, o->sel50));
         if (cls == 0x48 || cls == 0x49 || cls == 0x58)
             break;
         n = data_0212c7c8[0];
@@ -624,8 +684,8 @@ s32 Update_Cell(Obj* o, Obj* p)
         hit2 = cv->busy[(u16)d];
         for (i = 0; i < n; i++) {
             UcRec* r = &En_table[i];
-            u8* e = r->ent;
-            if (e == 0 || (Obj*)r == p)
+            Cel* e = r->ent;
+            if (e == 0 || r == p)
                 continue;
             if (r->f8b.hidden)
                 continue;
@@ -636,12 +696,12 @@ s32 Update_Cell(Obj* o, Obj* p)
         }
         if (hit != 0 || hit2 != 0)
             break;
-        cv->cell[cell] = data_020cd6b0[UC_U8(o, 0x2a) >> 1];
-        UC_U8(p, 0xc) = 0x10;
-        UC_U8(p, 0x38) = 0x20;
-        UC_U16(p, 0x36) |= 1;
-        UC_S16(o, 0x30) = 0;
-        UC_S16(o, 0x34) = 0;
+        cv->cell[cell] = data_020cd6b0[o->f2A >> 1];
+        p->fc = 0x10;
+        p->f38 = 0x20;
+        p->f36 |= 1;
+        o->w30 = 0;
+        o->w34 = 0;
         return 2;
     }
     }
@@ -652,30 +712,6 @@ s32 Update_Cell(Obj* o, Obj* p)
 // rom: 0x020233f0 Request_Cell
 // Queue a cell for the deferred uploader.  A class of 0x27/0x28/0x29 marks a request that must be
 // re-issued every frame; 0x3d is a one-shot.
-// The real layout of the 0x80-byte pooled object (the Obj in regiona20.h is padded wrongly).
-struct Cel {
-    u8  pad00[5];
-    u8  kind5;   // +0x05  "1" marks a real child object
-    u8  pad06[2];
-    u8  type;    // +0x08
-    u8  sub;     // +0x09
-    u8  param;   // +0x0A
-    u8  flags;   // +0x0B
-    u8  pad0C[0x1d];
-    u8  f29;     // +0x29
-    u8  f2A;     // +0x2A
-    u8  f2B;     // +0x2B
-    u8  pad2C[4];
-    s16 w30;     // +0x30
-    s16 x32;     // +0x32
-    u8  f34;     // +0x34
-    u8  f35;     // +0x35
-    s16 y36;     // +0x36
-    u8  pad38[0x18];
-    u16 sel50;   // +0x50
-    u8  pad52[0x2c];
-    u16 w7e;     // +0x7E
-};
 extern "C" s16 data_020cd704[];
 extern "C" u8 data_021348e4;
 extern "C" Req data_02134bb0[16];
@@ -750,8 +786,6 @@ void Lane_Dispatch(Obj* o, u32 arg, u32 cls, u32 page)
 // rom: 0x02023608 Lane_Emit
 // Materialise one cell object for `page` at column `arg`, unless the slot is already taken by one
 // of the four lanes or the canvas says the glyph is already present.
-struct Rec94 { u8 pad0[6]; u8 f6; u8 pad7[5]; u8 fc; u8 padd[0x29]; u16 f36; u8 pad38[0x5c]; };
-extern "C" Rec94 g_rec94[];               // 0x0212CEB0
 extern "C" s16 g_rowscale_020cf91c[];
 extern "C" u16 data_0213493c[4];         // last glyph requested per lane
 void Lane_Emit(Obj* obj, u32 upage, u32 uarg, u32 tail)
@@ -784,7 +818,7 @@ void Lane_Emit(Obj* obj, u32 upage, u32 uarg, u32 tail)
     g_rec94[o->param].fc = 5;
     g_rec94[o->param].f36 |= 1;
     o->w30 = 0;
-    *(s16*)&o->f34 = 0;
+    o->w34 = 0;
     o->f2B = arg;
     func_02023d14((u16)pos, o->sel50);
     data_0213493c[o->param] = page;
@@ -814,45 +848,51 @@ void Lane_Finish(Obj* obj, Obj* parent, Canvas* cv)
 // rom: 0x0202382c Layout_Expand
 // Blow a 4-entry index list up into the 0x8000-byte layout table: for each of 64 blocks, place
 // each of the 16 indexed 8-byte records both at the block head and one 0x100 bytes further on.
-void Layout_Expand(u16* dst, u8* tab)
+struct LayoutTab {
+    /* 0x0000 */ u32 hdr;
+    /* 0x0004 */ u16 indices[0x3800];
+    /* 0x7004 */ u16 tiles[4];
+};
+void Layout_Expand(u16* dst, u8* tabRaw)
 {
-    const u16* idx = (const u16*)(tab + 4);
+    const LayoutTab* tab = (const LayoutTab*)tabRaw;
+    const u16* idx = tab->indices;
     u16 i;
     u16 j;
-    for (i = 0; i < 0x40; i++) {
-        for (j = 0; j < 0x10; j++) {
+    for (i = 0; i < 64; i++) {
+        for (j = 0; j < 16; j++) {
             {
-                const u16* s0 = (const u16*)(tab + 4 + 0x7000) + idx[0] * 4;
+                const u16* s0 = tab->tiles + idx[0] * 4;
                 dst[0] = s0[0];
                 dst[1] = s0[1];
-                dst[0x80] = s0[2];
-                dst[0x81] = s0[3];
+                dst[128] = s0[2];
+                dst[129] = s0[3];
             }
             {
-                const u16* s1 = (const u16*)(tab + 4 + 0x7000) + idx[1] * 4;
+                const u16* s1 = tab->tiles + idx[1] * 4;
                 dst[2] = s1[0];
                 dst[3] = s1[1];
-                dst[0x82] = s1[2];
-                dst[0x83] = s1[3];
+                dst[130] = s1[2];
+                dst[131] = s1[3];
             }
             {
-                const u16* s2 = (const u16*)(tab + 4 + 0x7000) + idx[2] * 4;
+                const u16* s2 = tab->tiles + idx[2] * 4;
                 dst[4] = s2[0];
                 dst[5] = s2[1];
-                dst[0x84] = s2[2];
-                dst[0x85] = s2[3];
+                dst[132] = s2[2];
+                dst[133] = s2[3];
             }
             {
-                const u16* s3 = (const u16*)(tab + 4 + 0x7000) + idx[3] * 4;
+                const u16* s3 = tab->tiles + idx[3] * 4;
                 dst[6] = s3[0];
                 dst[7] = s3[1];
-                dst[0x86] = s3[2];
-                dst[0x87] = s3[3];
+                dst[134] = s3[2];
+                dst[135] = s3[3];
             }
             idx += 4;
             dst += 8;
         }
-        dst += 0x80;
+        dst += 128;
     }
 }
 
@@ -862,8 +902,6 @@ void Layout_Expand(u16* dst, u8* tab)
 // the slot holds - first out of the 0x8000 table, then out of the 0x4000 one.
 // data_0212c648 is the same block regiona20.h declares as g_0212c648 (u8[]); this is a struct
 // view of the fields read here.  The tables are const so the row loads schedule above the stores.
-struct LayoutView { u8 pad00[0x12]; u16 layer; u8 pad14[0x14]; u16 w; u16 h; };
-extern "C" LayoutView data_0212c648;
 extern "C" const u16 data_020cd744[];   // {tile, kind, sub, arg} rows, 0xffff-terminated
 extern "C" const u16 data_020cd798[];
 extern "C" const u8 data_020d7c60[];
@@ -884,16 +922,16 @@ void Layout_EmitFrames(void)
             found = 0;
             do {
                 if (*p == MapTileAt2(idx, 0x8000)) {
-                    u8* e = ((u8* (*)(void))Func_0204bcc8)();
+                    Cel* e = ((Cel* (*)(void))Func_0204bcc8)();
                     if (e != 0) {
-                        e[8] = p[1];
-                        e[9] = p[2];
-                        e[0xa] = p[3];
-                        e[0xb] = p[3] >> 8;
-                        *(u16*)(e + 0x32) = ((idx & 0x3f) << 4) + 8;
-                        *(u16*)(e + 0x36) = ((idx & 0xfc0) >> 2) + 8;
-                        *(u16*)(e + 0x50) = data_0212c648.layer | 0x8000;
-                        ((void (*)(u32, u8*))func_0204c178)(data_020d7c60[e[8]], e);
+                        e->type = p[1];
+                        e->sub = p[2];
+                        e->param = p[3];
+                        e->flags = p[3] >> 8;
+                        e->x32 = ((idx & 0x3f) << 4) + 8;
+                        e->y36 = ((idx & 0xfc0) >> 2) + 8;
+                        e->sel50 = data_0212c648.layer | 0x8000;
+                        ((void (*)(u32, Cel*))func_0204c178)(data_020d7c60[e->type], e);
                     }
                     found = 1;
                     break;
@@ -904,16 +942,16 @@ void Layout_EmitFrames(void)
                 p = data_020cd798;
                 do {
                     if (*p == MapTileAt2(idx, 0x4000)) {
-                        u8* e = ((u8* (*)(void))Func_0204bcc8)();
+                        Cel* e = ((Cel* (*)(void))Func_0204bcc8)();
                         if (e != 0) {
-                            e[8] = p[1];
-                            e[9] = p[2];
-                            e[0xa] = p[3];
-                            e[0xb] = p[3] >> 8;
-                            *(u16*)(e + 0x32) = ((idx & 0x3f) << 4) + 8;
-                            *(u16*)(e + 0x36) = ((idx & 0xfc0) >> 2) + 8;
-                            *(u16*)(e + 0x50) = data_0212c648.layer | 0x4000;
-                            ((void (*)(u32, u8*))func_0204c178)(data_020d7c60[e[8]], e);
+                            e->type = p[1];
+                            e->sub = p[2];
+                            e->param = p[3];
+                            e->flags = p[3] >> 8;
+                            e->x32 = ((idx & 0x3f) << 4) + 8;
+                            e->y36 = ((idx & 0xfc0) >> 2) + 8;
+                            e->sel50 = data_0212c648.layer | 0x4000;
+                            ((void (*)(u32, Cel*))func_0204c178)(data_020d7c60[e->type], e);
                         }
                         break;
                     }

@@ -90,7 +90,8 @@ extern "C" Ent* Ent_alloc(Ent* e)
         if (g_fade_021348cc)
             return 0;
     }
-    if (*(u16*)(En_flags + p->type * 0x94) & 0x1091)
+    struct EnFlagSlot { u16 flags; };
+    if (((EnFlagSlot*)(En_flags + p->type * 0x94))->flags & 0x1091)
         return 0;
     return p;
 }

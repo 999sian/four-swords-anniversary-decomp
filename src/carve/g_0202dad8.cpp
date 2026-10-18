@@ -1,5 +1,19 @@
-
 #include "../region.h"
+
+typedef unsigned char u8;
+typedef signed char s8;
+typedef unsigned short u16;
+typedef short s16;
+typedef unsigned int u32;
+typedef int s32;
+typedef int BOOL;
+
+typedef struct ScatterNodeActor {
+    /* 0x00 */ u8 pad00[0x14];
+    /* 0x14 */ u8 state;        // +0x14: state handler index into data_020d0068
+    /* 0x15 */ u8 pad15[0x6A];
+    /* 0x7F */ u8 scatterFlag;  // +0x7F: non-zero triggers Node_Scatter
+} ScatterNodeActor;
 
 extern "C" void _Z12Node_ScatterP6Ent26D(...);
 #pragma cplusplus off
@@ -15,11 +29,11 @@ void func_0202dad8(void* p)
 }
 
 // rom: 0x202db00 func_0202db00
-void func_0202db00(unsigned char* p)
+void func_0202db00(ScatterNodeActor* this_)
 {
-    if (p[0x7f] != 0) {
-        _Z12Node_ScatterP6Ent26D(p);
+    if (this_->scatterFlag != 0) {
+        _Z12Node_ScatterP6Ent26D(this_);
         return;
     }
-    data_020d0068[p[0x14]](p);
+    data_020d0068[this_->state](this_);
 }

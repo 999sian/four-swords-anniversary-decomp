@@ -51,11 +51,22 @@ extern "C" void _Z16Screen9_SpinStopv(...);
 extern "C" void En_spawnKind86(...);
 
 extern "C" void data_020d7e58(...);
-extern "C" void En_fxTable(...);
+struct Room;
+struct S05FxSlot {
+    /* 0x00 */ Room* room;      // +0x00
+    /* 0x04 */ u8    pad04[0x90];
+};
+struct S05EnSlot {
+    /* 0x00 */ u8   pad00[0x0C];
+    /* 0x0C */ u8   state0c;    // +0x0C
+    /* 0x0D */ u8   pad0d[0x1B];
+    /* 0x28 */ Obj* obj;        // +0x28
+    /* 0x2C */ u8   pad2c[0x68];
+};
+extern "C" S05FxSlot En_fxTable[];
 
 extern "C" void data_020d4170(...);
-extern "C" u8 En_table[];
-
+extern "C" S05EnSlot En_table[];
 // ---------------------------------------------------------------------------------------------
 // the control block at 0x02134b48
 // ---------------------------------------------------------------------------------------------
@@ -94,11 +105,84 @@ struct Mode1 {
     u8   pad01[3];
     u16  timer;    // +0x04
     u8   pad06[6];
-    Obj* obj;      // +0x0c
+    union {
+        Obj* obj;       // +0x0c
+        u8   fadeLevel; // +0x0c
+    };
     u8   pad10[0x14];
     s32  counter;  // +0x24
 };
 
+struct S05SpawnedObj {
+    /* 0x00 */ u8  pad00[0x0A];
+    /* 0x0A */ u8  type;          // +0x0A
+    /* 0x0B */ u8  pad0b[0x0C];
+    /* 0x17 */ u8  timer;         // +0x17
+    /* 0x18 */ u8  pad18[0x1A];
+    /* 0x32 */ u16 x;             // +0x32
+    /* 0x34 */ u16 halfw;         // +0x34
+    /* 0x36 */ u16 y;             // +0x36
+    /* 0x38 */ u8  pad38[0x34];
+    /* 0x6C */ u16 duration6c;    // +0x6C
+    /* 0x6E */ u16 life;          // +0x6E
+    /* 0x70 */ u8  arg70;         // +0x70
+    /* 0x71 */ u8  arg71;         // +0x71
+};
+
+struct S05ObjBank {
+    /* 0x00 */ u8            pad00[2];
+    /* 0x02 */ u8            busy2;   // +0x02
+    /* 0x03 */ u8            pad03;
+    /* 0x04 */ u8            mode4;   // +0x04
+    /* 0x05 */ u8            pad05[7];
+    /* 0x0C */ S05SpawnedObj* lead;   // +0x0C
+    /* 0x10 */ u8            pad10[0x10];
+    /* 0x20 */ Obj*          row0;    // +0x20
+    /* 0x24 */ u8            pad24[0x10];
+    /* 0x34 */ Obj*          row1;    // +0x34
+    /* 0x38 */ u8            pad38[0x10];
+    /* 0x48 */ Obj*          row2;    // +0x48
+};
+
+struct S05ScrollRecord {
+    /* 0x00 */ S05SpawnedObj* leadObj; // +0x00
+    /* 0x04 */ u8             pad04[0x14];
+    /* 0x18 */ u16            scrollX; // +0x18 (u16[12])
+    /* 0x1A */ u16            scrollY; // +0x1A (u16[13])
+    /* 0x1C */ u8             pad1c[4];
+    /* 0x20 */ u16            offsetX; // +0x20 (u16[0x10])
+    /* 0x22 */ u16            offsetY; // +0x22 (u16[0x11])
+};
+
+struct S05BgLayoutShadow {
+    /* 0x00 */ u16 dispcnt;       // +0x00 (u16[0x00])
+    /* 0x02 */ u16 pad02[0x0F];
+    /* 0x20 */ u16 bg2cnt;        // +0x20 (u16[0x10])
+    /* 0x22 */ u16 bg2hofs;       // +0x22 (u16[0x11])
+    /* 0x24 */ u16 bg2vofs;       // +0x24 (u16[0x12])
+    /* 0x26 */ u16 pad26[3];
+    /* 0x2C */ u16 bg3cnt;        // +0x2C (u16[0x16])
+    /* 0x2E */ u16 bg3hofs;       // +0x2E (u16[0x17])
+    /* 0x30 */ u16 bg3vofs;       // +0x30 (u16[0x18])
+    /* 0x32 */ u16 pad32[0x1A];
+    /* 0x66 */ u16 bldcnt;        // +0x66 (u16[0x33])
+    /* 0x68 */ u16 bldalpha;      // +0x68 (u16[0x34])
+};
+
+struct S05StageCount {
+    /* 0x00 */ u8 count;          // +0x00
+    /* 0x01 */ u8 pad01[0x52];
+    /* 0x53 */ u8 selectedIdx;    // +0x53
+};
+
+struct S05FaceCtrl {
+    /* 0x00 */ u8          mode;   // +0x00
+    /* 0x01 */ u8          pad01[2];
+    /* 0x03 */ volatile u8 flags3; // +0x03
+    /* 0x04 */ volatile u8 flags4; // +0x04
+    /* 0x05 */ u8          pad05[3];
+    /* 0x08 */ u32         count8; // +0x08
+};
 
 // 0x0212ced8: room records, stride 0x94.  Only the type byte and the +0x5e byte are touched.
 struct Room { u8 pad00[0x0a]; u8 type; u8 pad0b; s32 facing; u32 attr10; u8 pad14[8];
@@ -121,7 +205,7 @@ EXTERN_C_DECL void (*g_0212c564)();   // 0x0212c564
 EXTERN_C_DECL const u16 g_0212c584[];// 0x0212c584
 EXTERN_C_DECL u16    g_0212c594;      // 0x0212c594
 EXTERN_C_DECL Mode2  g_0212c5ac;      // 0x0212c5ac
-EXTERN_C_DECL u16    g_0212c75c;      // 0x0212c75c
+EXTERN_C_DECL S05BgLayoutShadow g_0212c75c; // 0x0212c75c
 EXTERN_C_DECL Obj*   g_0212ceb0;      // 0x0212CEB0, +0x28 holds the paired object
 EXTERN_C_DECL Room*  g_0212ced8;      // 0x0212ced8
 EXTERN_C_DECL u32    g_02134914;      // 0x02134914
@@ -143,13 +227,12 @@ EXTERN_C_DECL const u8  data_02158fa0[];// 0x02158FA0, the same block as g_0215a
 EXTERN_C_DECL const u8  data_02163fa4[];// 0x02163FA4
 EXTERN_C_DECL u16    g_021355a0;      // 0x021355A0
 EXTERN_C_DECL u8     g_0212c618[];    // 0x0212C618  0x30-byte HUD state record
-EXTERN_C_DECL u8     g_0212c648[];    // 0x0212C648  the scroll record (Scene_Init stores a pointer at +0)
+EXTERN_C_DECL S05ScrollRecord g_0212c648; // 0x0212C648  the scroll record (Scene_Init stores a pointer at +0)
 EXTERN_C_DECL u8     g_0212ccb0[];    // 0x0212CCB0
 EXTERN_C_DECL u8     g_0212dd90[];    // 0x0212DD90
-EXTERN_C_DECL u8     g_02134d30[];    // 0x02134D30
+EXTERN_C_DECL S05ObjBank g_02134d30;  // 0x02134D30
 EXTERN_C_DECL u8     g_021361a0[];    // 0x021361A0  double-buffered tile map
-EXTERN_C_DECL u8     g_0217d384[];    // 0x0217D384  +0 face mode, +3/+4 5-bit fields, +8 u32
-
+EXTERN_C_DECL S05FaceCtrl g_0217d384; // 0x0217D384  +0 face mode, +3/+4 5-bit fields, +8 u32
 // ---------------------------------------------------------------------------------------------
 // callees outside the block
 // ---------------------------------------------------------------------------------------------
@@ -362,8 +445,8 @@ void Pad_UpdateRows(void)
 {
     Spawn* p;
     u16 i;
-    u16 tx = *(u16*)((u8*)g_02134b48.obj + 0x32);
-    u16 ty = *(u16*)((u8*)g_02134b48.obj + 0x36);
+    u16 tx = ((S05SpawnedObj*)g_02134b48.obj)->x;
+    u16 ty = ((S05SpawnedObj*)g_02134b48.obj)->y;
     for (i = 0; i < g_02134b48.count; i++) {
         p = &g_02134b48.rows[i];
         p->done = 0;
@@ -378,7 +461,7 @@ void Pad_UpdateRows(void)
             u16 cell;
             p->x = (p->x & 0x3f0) + 8;
             p->y = (p->y & 0x3f0) + 8;
-            cell = (u16)(((p->y - ((u16*)g_0212c648)[13]) >> 4) * 64 | ((p->x - ((u16*)g_0212c648)[12]) >> 4));
+            cell = (u16)(((p->y - g_0212c648.scrollY) >> 4) * 64 | ((p->x - g_0212c648.scrollX) >> 4));
             if (data_02158fa0[cell + 0x2004] != 0 || data_02163fa4[cell + 0x2004] != 0)
                 p->done = 1;
         }
@@ -416,14 +499,14 @@ void Pad_SpawnRows(void)
         for (i = 0; (s32)i < (s32)g_02134b48.count; i++) {
             sp = &g_02134b60[i];
             if (sp->done != 0) continue;
-            u8* o = (u8*)((void* (*)(u32, u32, u32))F_02076858)(10, 0, 0);
+            S05SpawnedObj* o = ((S05SpawnedObj* (*)(u32, u32, u32))F_02076858)(10, 0, 0);
             if (o == 0) continue;
-            o[0x70] = g_02134b48.arg4;
-            o[0x71] = g_02134b48.arg5;
-            *(u16*)(o + 0x32) = sp->x;
-            *(u16*)(o + 0x36) = sp->y;
-            *(u16*)(o + 0x6c) = 0x4b0;
-            L_0208ae30(o);
+            o->arg70 = g_02134b48.arg4;
+            o->arg71 = g_02134b48.arg5;
+            o->x = sp->x;
+            o->y = sp->y;
+            o->duration6c = 0x4b0;
+            L_0208ae30((u8*)o);
         }
         Spawn_reseed();
         return;
@@ -433,13 +516,13 @@ void Pad_SpawnRows(void)
     for (u16 i = 0; (s32)i < (s32)g_02134b48.count; i++) {
         Spawn* sp = &g_02134b60[i];
         if (sp->done != 0) continue;
-        u8* o = (u8*)func_0204bd80(g_02134b48.arg4);
+        S05SpawnedObj* o = (S05SpawnedObj*)func_0204bd80(g_02134b48.arg4);
         if (o == 0) continue;
-        o[0xa] = g_02134b48.arg5;
-        *(u16*)(o + 0x32) = sp->x;
-        *(u16*)(o + 0x36) = sp->y;
-        *(u16*)(o + 0x6c) = 0x4b0;
-        L_0208ae30(o);
+        o->type = g_02134b48.arg5;
+        o->x = sp->x;
+        o->y = sp->y;
+        o->duration6c = 0x4b0;
+        L_0208ae30((u8*)o);
     }
     Spawn_reseed();
 }
@@ -473,7 +556,7 @@ void Scene_Init(void)
     u32  blk = 0xc0;
     u32  zero = 0;
     u16  w;
-    u8  *e;
+    S05ObjBank* e;
 
     if (g_0212c5ac.state) return;
     *(u16 *)0x05000000 = 0;
@@ -497,15 +580,17 @@ void Scene_Init(void)
     g_02134954 = zero;
     w = 0x1f8;
     func_0204f994(0x5d, 1, zero);
-    e = g_02134d30;
-    *(u16 *)(*(u32 *)(e + 0x0c) + 0x32) = w;
-    *(u16 *)(*(u32 *)(e + 0x0c) + 0x36) = 0x1b8;
-    *(u32 *)g_0212c648 = *(u32 *)(e + 0x0c);
-    e[4] = 6;
+    e = &g_02134d30;
+    e->lead->x = w;
+    e->lead->y = 0x1b8;
+    g_0212c648.leadObj = e->lead;
+    e->mode4 = 6;
     March_fanOut();
-    e = (u8 *)func_02076858(0x69, 4, zero);
-    *(u16 *)(e + 0x32) = w;
-    *(u16 *)(e + 0x36) = w;
+    {
+        S05SpawnedObj* o = (S05SpawnedObj*)func_02076858(0x69, 4, zero);
+        o->x = w;
+        o->y = w;
+    }
     g_0212c500 = 1;
     g_0212c4dc = 0;
     g_0212c564();
@@ -535,10 +620,10 @@ void March_fanOut(void) {
         ((FanBlend*)&o->blend)->lo = (u8)(3 - i);
     }
     {
-        Room* r = *(Room**)((u8*)En_fxTable + ((u8*)&g_count_0212c7c8)[0x53] * 0x94);
+        Room* r = En_fxTable[((S05StageCount*)&g_count_0212c7c8)->selectedIdx].room;
         u8 old = ((FanBlend*)&r->at5e)->lo;
         ((FanBlend*)&r->at5e)->lo = 3;
-        ((FanBlend*)&(*(Obj**)((u8*)En_table + 0x28))->blend)->lo = old;
+        ((FanBlend*)&En_table->obj->blend)->lo = old;
     }
 }
 
@@ -570,7 +655,8 @@ u32 AnyBlocked(void) {
 }
 
 // rom: 0x02044700 func_02044700
-extern "C" void func_02044700(void)
+#define Scene_IntroSequence func_02044700
+extern "C" void Scene_IntroSequence(void)
 {
     switch (g_021349c0.state) {
     case 0:
@@ -591,22 +677,22 @@ extern "C" void func_02044700(void)
         if (g_021349c0.timer != 0) return;
         g_021349c0.state++;
         ((void (*)(u32))func_02049f0c)(0x1f6);
-        ((volatile u8*)g_0217d384)[3] = (((volatile u8*)g_0217d384)[3] & ~0x1f) | 1;
-        ((volatile u8*)g_0217d384)[4] = ((volatile u8*)g_0217d384)[4] & ~0x1f;
+        g_0217d384.flags3 = (g_0217d384.flags3 & ~0x1f) | 1;
+        g_0217d384.flags4 = g_0217d384.flags4 & ~0x1f;
         return;
     case 3:
-        if ((g_0217d384[0] & 0x7f) != 6) return;
+        if ((g_0217d384.mode & 0x7f) != 6) return;
         ((void (*)(u32))a5_sound)(0x800b01b9);
         func_02049eb8();
         g_021349c0.state++;
         return;
     case 4:
         if (AnyBlocked() != 0) return;
-        g_02134d30[4] = 7;
+        g_02134d30.mode4 = 7;
         g_021349c0.state++;
         return;
     case 5:
-        if (g_02134d30[2] == 0) {
+        if (g_02134d30.busy2 == 0) {
             g_021349c0.state++;
             g_021349c0.timer = 0x1e;
         }
@@ -623,11 +709,11 @@ extern "C" void func_02044700(void)
         if (g_021349c0.timer != 0) return;
         g_021349c0.state++;
         ((void (*)(u32))func_02049f0c)(0x1f8);
-        ((volatile u8*)g_0217d384)[3] = (((volatile u8*)g_0217d384)[3] & ~0x1f) | 1;
-        ((volatile u8*)g_0217d384)[4] = ((volatile u8*)g_0217d384)[4] & ~0x1f;
+        g_0217d384.flags3 = (g_0217d384.flags3 & ~0x1f) | 1;
+        g_0217d384.flags4 = g_0217d384.flags4 & ~0x1f;
         return;
     case 8:
-        if ((g_0217d384[0] & 0x7f) != 6) return;
+        if ((g_0217d384.mode & 0x7f) != 6) return;
         func_02049eb8();
         g_021349c0.state++;
         return;
@@ -649,12 +735,12 @@ extern "C" void func_02044700(void)
         if (g_021349c0.timer != 0) return;
         g_021349c0.state++;
         ((void (*)(u32))func_02049f0c)(0x1fa);
-        ((volatile u8*)g_0217d384)[3] = (((volatile u8*)g_0217d384)[3] & ~0x1f) | 1;
-        ((volatile u8*)g_0217d384)[4] = ((volatile u8*)g_0217d384)[4] & ~0x1f;
-        *(u32*)(g_0217d384 + 8) = g_count_0212c7c8;
+        g_0217d384.flags3 = (g_0217d384.flags3 & ~0x1f) | 1;
+        g_0217d384.flags4 = g_0217d384.flags4 & ~0x1f;
+        g_0217d384.count8 = g_count_0212c7c8;
         return;
     case 12:
-        if ((g_0217d384[0] & 0x7f) != 6) return;
+        if ((g_0217d384.mode & 0x7f) != 6) return;
         func_02049eb8();
         g_021349c0.state++;
         return;
@@ -686,7 +772,7 @@ extern "C" void func_02044700(void)
         g_021349c0.state++;
         g_021349c0.timer = 0x78;
         Calls_fn_02076858_02045030();
-        for (i = 0; i < g_count_0212c7c8; i++) (*(Obj**)(En_table + i * 0x94 + 0x28))->row = 4;
+        for (i = 0; i < g_count_0212c7c8; i++) En_table[i].obj->row = 4;
         return;
     }
     case 16:
@@ -714,19 +800,19 @@ void Scene_StateTick(void)
         g_0212c5ac.slot = 0x8877ffff;
         func_02050910();
         g_0212c5ac.pad[6] = 0x1c;
-        ((u8*)&g_021349c0)[0xc] = 0;
+        g_021349c0.fadeLevel = 0;
         ((void (*)(u32))a5_sound)(0x1fe);
         return;
     case 1:
-        lvl = ((u8*)&g_021349c0)[0xc];
+        lvl = g_021349c0.fadeLevel;
         if (lvl < 0x10) {
-            if ((g_021349c0.counter & 7) == 0) ((u8*)&g_021349c0)[0xc] = lvl + 1;
+            if ((g_021349c0.counter & 7) == 0) g_021349c0.fadeLevel = lvl + 1;
         } else {
             g_021349c0.state++;
             g_021349c0.timer = 0x3c;
         }
-        ((void (*)(u32))Cls_020463f0)(((u8*)&g_021349c0)[0xc] << 4);
-        ((void (*)(u32, u32))Palette_Blend)(g_0212c5ac.pad[6], ((u8*)&g_021349c0)[0xc] << 4);
+        ((void (*)(u32))Cls_020463f0)(g_021349c0.fadeLevel << 4);
+        ((void (*)(u32, u32))Palette_Blend)(g_0212c5ac.pad[6], g_021349c0.fadeLevel << 4);
         return;
     case 2: {
         u8 i;
@@ -734,7 +820,7 @@ void Scene_StateTick(void)
         g_021349c0.timer--;
         if (g_021349c0.timer != 0) return;
         n = g_count_0212c7c8;
-        for (i = 0; i < n; i++) ((u8*)En_table)[i * 0x94 + 0xc] = 0xc;
+        for (i = 0; i < n; i++) En_table[i].state0c = 0xc;
         ((void (*)(u32))a5_sound)(0x205);
         g_021349c0.state++;
         return;
@@ -745,35 +831,35 @@ void Scene_StateTick(void)
         g_021349c0.state++;
         return;
     case 4:
-        lvl = ((u8*)&g_021349c0)[0xc];
+        lvl = g_021349c0.fadeLevel;
         if (lvl != 0) {
-            if ((g_021349c0.counter & 7) == 0) ((u8*)&g_021349c0)[0xc] = lvl - 1;
+            if ((g_021349c0.counter & 7) == 0) g_021349c0.fadeLevel = lvl - 1;
         } else {
             g_0212c5ac.slot = -1;
             func_02050910();
             g_021349c0.state++;
             g_021349c0.timer = 0x3c;
         }
-        ((void (*)(u32))Cls_020463f0)(((u8*)&g_021349c0)[0xc] << 4);
-        ((void (*)(u32, u32))Palette_Blend)(g_0212c5ac.pad[6], ((u8*)&g_021349c0)[0xc] << 4);
+        ((void (*)(u32))Cls_020463f0)(g_021349c0.fadeLevel << 4);
+        ((void (*)(u32, u32))Palette_Blend)(g_0212c5ac.pad[6], g_021349c0.fadeLevel << 4);
         return;
     case 5:
         g_021349c0.timer--;
         if (g_021349c0.timer != 0) return;
         g_021349c0.state++;
         g_021349c0.timer = 0x3c;
-        (*(Obj**)((u8*)En_table + 0x28))->row = 0;
+        En_table->obj->row = 0;
         return;
     case 6:
         g_021349c0.timer--;
         if (g_021349c0.timer != 0) return;
         g_021349c0.state++;
         ((void (*)(u32))func_02049f0c)(0x1fc);
-        ((volatile u8*)g_0217d384)[3] = (((volatile u8*)g_0217d384)[3] & ~0x1f) | 1;
-        ((volatile u8*)g_0217d384)[4] = ((volatile u8*)g_0217d384)[4] & ~0x1f;
+        g_0217d384.flags3 = (g_0217d384.flags3 & ~0x1f) | 1;
+        g_0217d384.flags4 = g_0217d384.flags4 & ~0x1f;
         return;
     case 7:
-        if ((g_0217d384[0] & 0x7f) != 6) return;
+        if ((g_0217d384.mode & 0x7f) != 6) return;
         func_02049eb8();
         g_021349c0.state++;
         return;
@@ -784,8 +870,8 @@ void Scene_StateTick(void)
         ((void (*)(u32))a5_sound)(0x800b0190);
         return;
     case 9:
-        if (g_021349c0.timer == 0x5a) (*(Obj**)((u8*)En_table + 0x28))->row = 2;
-        else if (g_021349c0.timer == 0x52) (*(Obj**)((u8*)En_table + 0x28))->row = 4;
+        if (g_021349c0.timer == 0x5a) En_table->obj->row = 2;
+        else if (g_021349c0.timer == 0x52) En_table->obj->row = 4;
         g_021349c0.timer--;
         if (g_021349c0.timer != 0) return;
         g_021349c0.state++;
@@ -822,7 +908,7 @@ void Scene_PhaseTick(void)
         func_02029fe8(6);
         ((void (*)(u32, u32, u32))F_02076858)(0x28, 0, 0);
         ((void (*)(u32, u32, u32))F_02076858)(0x28, 3, 0);
-        g_0212c75c |= 0x1000;
+        g_0212c75c.dispcnt |= 0x1000;
         g_021349c0.state++;
         g_021349c0.timer = 0xf0;
         ((void (*)(u32, u32))Pad_SetBlend)(0, 4);
@@ -851,10 +937,10 @@ void Scene_PhaseTick(void)
 // rom: 0x02045030 Calls_fn_02076858_02045030
 extern "C" void Calls_fn_02076858_02045030(void)
 {
-    Obj* o = func_02076858(0x5a, 1, 0x32);
-    ((u8*)o)[0x17] = 1;
-    *(u16*)((u8*)o + 0x32) = 0x1f8;
-    *(u16*)((u8*)o + 0x36) = 0x1a0;
+    S05SpawnedObj* o = (S05SpawnedObj*)func_02076858(0x5a, 1, 0x32);
+    o->timer = 1;
+    o->x = 0x1f8;
+    o->y = 0x1a0;
 }
 
 // rom: 0x02045060 Mode2_tick
@@ -894,22 +980,22 @@ void Scene_StartScene(void)
     ((void (*)(void))MM06_BlitVram)();
     func_02029b38(0x17);
     func_02029fe8(2);
-    ((u16*)&g_0212c75c)[0x10] = 0x841a;
-    ((u16*)&g_0212c75c)[0x16] = 0x687;
-    ((u16*)&g_0212c75c)[0x33] = 0x3c66;
-    ((u16*)&g_0212c75c)[0x34] = 0x808;
-    ((u16*)&g_0212c75c)[0x11] = 0;
-    ((u16*)&g_0212c75c)[0x12] = 0x10;
-    ((u16*)&g_0212c75c)[0x17] = 0;
-    ((u16*)&g_0212c75c)[0x18] = 0x10;
-    ((u16*)g_0212c648)[0x10] = 0;
-    ((u16*)g_0212c648)[0x11] = 0x10;
+    g_0212c75c.bg2cnt = 0x841a;
+    g_0212c75c.bg3cnt = 0x687;
+    g_0212c75c.bldcnt = 0x3c66;
+    g_0212c75c.bldalpha = 0x808;
+    g_0212c75c.bg2hofs = 0;
+    g_0212c75c.bg2vofs = 0x10;
+    g_0212c75c.bg3hofs = 0;
+    g_0212c75c.bg3vofs = 0x10;
+    g_0212c648.offsetX = 0;
+    g_0212c648.offsetY = 0x10;
     o = func_02076858(0x5a, 2, 0);
     o->x = 0x80;
     o->y = 0xf0;
-    *(Obj**)(g_02134d30 + 0x20) = func_02076858(0x5a, 3, 0);
-    *(Obj**)(g_02134d30 + 0x34) = func_02076858(0x5a, 3, 1);
-    *(Obj**)(g_02134d30 + 0x48) = func_02076858(0x5a, 3, 2);
+    g_02134d30.row0 = func_02076858(0x5a, 3, 0);
+    g_02134d30.row1 = func_02076858(0x5a, 3, 1);
+    g_02134d30.row2 = func_02076858(0x5a, 3, 2);
     o = ((Obj* (*)(u32))En_spawnKind86)(0);
     ((SsAttr*)&o->attr)->lo = 1;
     o->x = 0x70;
@@ -918,10 +1004,10 @@ void Scene_StartScene(void)
     ((SsAttr*)&o->attr)->top = 2;
     o->pal = 3;
     ((SsBlend*)&o->blend)->mid = 1;
-    ((SsAttr*)&o->attr)->b16 = ((u8*)&g_count_0212c7c8)[0x53] + 7;
+    ((SsAttr*)&o->attr)->b16 = ((S05StageCount*)&g_count_0212c7c8)->selectedIdx + 7;
     ((SsAttr*)&o->attr)->b20 = ((SsAttr*)&o->attr)->b16;
     func_0204f994(0x5d, 0, 0);
-    o = *(Obj**)(g_02134d30 + 0xc);
+    o = (Obj*)g_02134d30.lead;
     o->x = 0x90;
     o->y = 0x110;
     g_02134914 = 0;
@@ -939,7 +1025,7 @@ void Mode1_advance(void) {
     g_0212c5ac.slot = -1;
     func_02050910();
     func_0204625c(0, 4);
-    g_0212c75c = g_0212c75c | 0x1c00;
+    g_0212c75c.dispcnt = g_0212c75c.dispcnt | 0x1c00;
 }
 
 // rom: 0x0204537c Mode1_step2

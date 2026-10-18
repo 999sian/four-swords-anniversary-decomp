@@ -445,11 +445,13 @@ int func_02068bd8(int r0)
 // Tile map returned by Func_02056f30: a 64-wide cell grid of attribute indices, then the attributes.
 struct S10Map { u32 hdr; u16 cells[0x2800]; u16 attr[1]; };
 struct S10Flags5e { u8 b0 : 2; u8 rest : 6; };   // +0x5E: the ROM clears its low field with `bic #3`
+struct S10CameraOrigin { u8 pad00[0x18]; u16 originX; u16 originY; };
 // rom: 0x02068bf4 func_02068bf4
 void func_02068bf4(void* p)
 {
     S10Map* map = (S10Map*)Func_02056f30(F(u16, p, 0x50));
-    u16 cell = ((F(s16, p, 0x32) - *(u16*)(g_0212c648 + 0x18)) >> 4) | (((F(s16, p, 0x36) - *(u16*)(g_0212c648 + 0x1a)) >> 4) << 6);
+    u16 cell = ((F(s16, p, 0x32) - ((S10CameraOrigin*)g_0212c648)->originX) >> 4)
+             | (((F(s16, p, 0x36) - ((S10CameraOrigin*)g_0212c648)->originY) >> 4) << 6);
     if (g_0212c7c8[2] == 0 && g_0212c7c8[1] != 5 && g_0212c7c8[1] != 6) {
         if (func_02068d58(p, cell, map->attr[map->cells[cell]])) {
             Ent_Free(p);

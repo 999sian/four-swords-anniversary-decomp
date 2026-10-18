@@ -309,12 +309,18 @@ void Actor_TickSpawn(Actor* self)
         return;
     }
     if (self->f18 < 0x20) {
+        struct BlendWork5AC {
+            u8           pad00[7];
+            volatile u8  flag07; // +0x07
+            u8           pad08[4];
+            volatile u32 mask0C; // +0x0C
+        };
         u8* p = g_0212c5ac;
         self->f18++;
-        *(u32*)(p + 0xc) = 0xfff0;
-        p[7] = 0;
+        ((BlendWork5AC*)p)->mask0C = 0xfff0;
+        ((BlendWork5AC*)p)->flag07 = 0;
         Cls_020463f0((*(volatile u8*)&self->f18 >> 2) << 4);
-        *(u32*)(p + 0xc) = -1;
+        ((BlendWork5AC*)p)->mask0C = -1;
         return;
     }
     if (self->f17 >= 0x96)

@@ -13,7 +13,9 @@
 
 // --- the 0x94-byte entity the 0x0202BB90-0x0202BD6C trio drive ---------------------------------
 struct Ent26B {
-    u8    pad00[0x14];
+    u8    pad00[0x0c];
+    u8    f0c;       // +0x0C
+    u8    pad0d[7];
     u8    state;     // +0x14  the state byte the 0x020859E0 pair is called with
     u8    pad15[2];
     u8    timer;     // +0x17
@@ -26,9 +28,28 @@ struct Ent26B {
     u8    f2b;       // +0x2B
     u8    pad2c[2];
     u8    f2e;       // +0x2E
-    u8    pad2f[0x19];
+    u8    pad2f[3];
+    s16   x;         // +0x32
+    u8    pad34[2];
+    s16   y;         // +0x36
+    u8    f38;       // +0x38
+    u8    pad39[0x0f];
     void* draw;      // +0x48
     u8    pad4c[0x48];
+};
+struct A26Stage7c8 {
+    u8 count;        // +0x00
+    u8 type;         // +0x01
+    u8 b2;           // +0x02
+    u8 mode;         // +0x03
+    u8 pad04[0x44];
+    u8 roomId;       // +0x48
+};
+struct A26LineBuf {
+    union {
+        u16 firstPair;
+        u8  bytes[0x180];
+    };
 };
 
 // --- data (ROM addresses) ---------------------------------------------------------------------
@@ -329,9 +350,9 @@ extern "C" void func_0202b18c(void)
             data_0212c4dc++;
             a5_sound(0xf);
             for (u8 i = 0; i < data_0212c7c8[0]; i++) {
-                u8* e = (u8*)En_table + i * 0x94;
-                e[0xc] = 4;
-                e[0x38] = 0xff;
+                Ent26B* e = &((Ent26B*)En_table)[i];
+                e->f0c = 4;
+                e->f38 = 0xff;
             }
             A26B_HUB.f9 = 0x20;
             F_02076858(0x31, 0xb, 0);
@@ -409,19 +430,19 @@ extern "C" void func_0202b470(void)
         func_0204bbb8();
         func_0204bb9c();
         func_0202809c();
-        m = data_0212c7c8[1];
+        m = ((A26Stage7c8*)data_0212c7c8)->type;
         if (m != 5 && m != 6) {
-            data_0212c7c8[3] = data_020f25ec[data_021349c0.f2];
+            ((A26Stage7c8*)data_0212c7c8)->mode = data_020f25ec[data_021349c0.f2];
         } else {
             switch (data_021349c0.f2) {
             case 0:
-                data_0212c7c8[0x48] = 0;
+                ((A26Stage7c8*)data_0212c7c8)->roomId = 0;
                 break;
             case 1:
-                data_0212c7c8[0x48] = 2;
+                ((A26Stage7c8*)data_0212c7c8)->roomId = 2;
                 break;
             case 2:
-                data_0212c7c8[0x48] = 1;
+                ((A26Stage7c8*)data_0212c7c8)->roomId = 1;
                 break;
             }
         }
@@ -457,8 +478,8 @@ extern "C" void func_0202b598(void)
 }
 // rom: 0x0202b5d4 func_0202b5d4 (Blend_Start)
 // Struct views of the two blocks (same addresses as g_0212c75c[] / data_0212c59c[] above).
-struct A26Disp75c { u16 cnt; u8 pad02[0x5a]; u16 f5c; u16 pad5e; u16 f60; u16 f62; };
-struct A26Dma59c { u8 on; u8 pad1[3]; u32 src; u32 ctrl; };
+struct A26Disp75c { u16 cnt; u8 pad02[0x56]; u16 f58; u16 pad5a; u16 f5c; u16 pad5e; u16 f60; u16 f62; };
+struct A26Dma59c { u8 on; u8 pad1[3]; void* src; u32 ctrl; };
 extern "C" A26Disp75c g_0212C75C;
 extern "C" A26Dma59c a26_cfg_c59c;
 extern "C" void func_0202b5d4(u16 a, u16 b)
@@ -495,7 +516,7 @@ extern "C" void func_0202b620(s16 x0, s16 j, s16 n)
         }
     }
     func_0202b72c(x0, j, n);
-    g_0212c75c[0x2c] = *(u16*)(data_021352a0 + data_0212c4c8 * 0x180);
+    g_0212c75c[0x2c] = ((A26LineBuf*)data_021352a0)[data_0212c4c8].firstPair;
 }
 
 // rom: 0x0202b72c func_0202b72c (Pal_SpreadRow)
@@ -522,7 +543,7 @@ extern "C" void func_0202b72c(s16 x, s16 j, s16 n)
         k--;
         j++;
     }
-    *(u8**)(data_0212c59c + 4) = data_021352a0 + data_0212c4c8 * 0x180 + 2;
+    a26_cfg_c59c.src = data_021352a0 + data_0212c4c8 * 0x180 + 2;
 }
 
 // rom: 0x0202b828 func_0202b828 (Pal_QuadSpan)
@@ -565,9 +586,9 @@ extern "C" void func_0202b828(s32 x, s32 y, s32 r, s32 ang)
         }
         dst += 2;
     } while (--n > 0);
-    u8* line = data_021352a0 + data_0212c4c8 * 0x180;
-    g_0212c75c[0x2c] = *(u16*)line;
-    *(u8**)(data_0212c59c + 4) = line;
+    A26LineBuf* line = &((A26LineBuf*)data_021352a0)[data_0212c4c8];
+    g_0212c75c[0x2c] = line->firstPair;
+    a26_cfg_c59c.src = line;
     DC_FlushRange(line, 0x180);
 }
 // rom: 0x0202ba58 func_0202ba58 (Pal_QuadEdge)
@@ -612,14 +633,13 @@ extern "C" int func_0202bb4c(int r0)
     return Thumb_02084a7c(r0, r1);
 }
 // rom: 0x0202bb60 func_0202bb60 (Dispatch_14_0202bb60)
-extern "C" int func_0202bb60(int r0)
+extern "C" int func_0202bb60(Ent26B* r0)
 {
     int r1, r2;
-    r2 = *(u8 *)((char *)r0 + 20);
+    r2 = r0->state;
     r1 = (int)data_020cfcac;
     r1 = ((int *)r1)[r2];
-    r0 = ((int (*)(int, int, int))(r1))(r0, r1, r2);
-    return r0;
+    return ((int (*)(Ent26B*, int, int))(r1))(r0, r1, r2);
 }
 
 // rom: 0x0202bb7c func_0202bb7c (tail through Thumb_020849f4)
@@ -659,32 +679,31 @@ extern "C" void func_0202bbec(Ent26B* p)
 }
 
 // rom: 0x0202bc80 func_0202bc80 (Calls_fn_0202bd6c)
-extern "C" int func_0202bc80(int r0)
+extern "C" Ent26B* func_0202bc80(Ent26B* r0)
 {
     int r1;
-    r1 = *(u8 *)((char *)r0 + 23);
+    r1 = r0->timer;
     r1 = r1 - 1;
-    *(u8 *)((char *)r0 + 23) = r1;
+    r0->timer = r1;
     if ((r1 & 255) != 0)
         return r0;
     r1 = 1;
-    *(u8 *)((char *)r0 + 20) = r1;
-    r0 = ((int (*)(int, int))func_0202bd6c)(r0, r1);
-    return r0;
+    r0->state = r1;
+    return ((Ent26B* (*)(Ent26B*, int))func_0202bd6c)(r0, r1);
 }
 // rom: 0x0202bca8 func_0202bca8 (Ent_Update)
 extern "C" void func_0202bca8(Ent26B* p)
 {
     Obj_Commit(p);
     if (p->f29 == 1) {
-        u8* e;
+        Ent26B* e;
         p->f29 = 0;
-        e = (u8*)func_02045bd4(p, 4, 0);
+        e = (Ent26B*)func_02045bd4(p, 4, 0);
         if (e == 0)
             return;
-        *(s16*)(e + 0x32) += data_020cfc7c[p->f2a * 2];
-        *(s16*)(e + 0x36) += data_020cfc7c[p->f2a * 2 + 1];
-        e[0x2b] = p->f2b;
+        e->x += data_020cfc7c[p->f2a * 2];
+        e->y += data_020cfc7c[p->f2a * 2 + 1];
+        e->f2b = p->f2b;
         Ent_PlaySfx(0x2a);
         return;
     }

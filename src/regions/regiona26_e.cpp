@@ -235,10 +235,11 @@ void A26e_0202eb54(ScnE* e)
     }
 }
 
+struct StagePhase540 { u16 pad00; u16 phase; };
 // rom: 0x0202eb88 Tail_fn_02084700_0202eb88
 extern "C" void func_0202eb88(ScnE* e)
 {
-    if (*(u16*)(data_0212c540 + 2) > 1)
+    if (((StagePhase540*)data_0212c540)->phase > 1)
         F_02084700(e);
     ((void (**)(ScnE*))data_020d02b4)[Ent_GetExitState(e)](e);
 }

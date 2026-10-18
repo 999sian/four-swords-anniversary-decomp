@@ -331,19 +331,40 @@ void Actor_SpawnMinions(Actor* out)
     Ent_Free(out);
 }
 
+struct A12SubOwner {
+    u8 pad00[0x14];
+    u8 state; // +0x14
+};
+
+struct A12SubEnt {
+    u8           pad00[0x0C];
+    u8           kind;      // +0x0C
+    u8           pad0D[0x1B];
+    A12SubOwner* owner;     // +0x28
+    u8           pad2C[0x0C];
+    u8           flag38;    // +0x38
+    u8           pad39[0x27];
+    A12SubEnt*   child60;   // +0x60
+    A12SubEnt*   child64;   // +0x64
+};
+
+struct A12FxSlot {
+    A12SubEnt* root; // +0x00
+};
+
 // rom: 0x02030ae4 Actor_MarkKind6
 void Actor_MarkKind6(int i)
 {
     u32 off = i * 0x94;
     ((u8*)(void*)En_dirtyByte)[off] = 6;
     ((u8*)(void*)En_slotA)[off] = 1;
-    u8* e = 0;
+    A12SubEnt* e = 0;
     u8 f = data_0212cece[off];
-    if (f & 0x80) e = *(u8**)(*(u8**)(En_fxTable + off) + 0x64);
-    else if (f & 0x20) e = *(u8**)(*(u8**)(En_fxTable + off) + 0x60);
-    if (e != 0 && e[0xc] != 6 && (*(u8**)(e + 0x28))[0x14] != 6) {
-        e[0xc] = 6;
-        e[0x38] = 1;
+    if (f & 0x80) e = ((A12FxSlot*)(En_fxTable + off))->root->child64;
+    else if (f & 0x20) e = ((A12FxSlot*)(En_fxTable + off))->root->child60;
+    if (e != 0 && e->kind != 6 && e->owner->state != 6) {
+        e->kind = 6;
+        e->flag38 = 1;
     }
 }
 

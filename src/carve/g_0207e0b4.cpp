@@ -1,13 +1,20 @@
 struct ActorState {
  unsigned int vptr, active; unsigned char kind, subtype, variant, aux;
- int velocity, verticalSpeed; unsigned char state, pad15[2], timer, flags18, pad19[3];
+ int velocity, verticalSpeed; unsigned char state, pad15[2], timer, flags18, pad19, flags1a, pad1b;
  union { unsigned int render; struct { unsigned int mode:2, pad:12, layer:2, pad2:14, order:2; } bits; };
- unsigned char pad20[9], frame, orientation, direction; unsigned short mask; unsigned char height, pad2f;
+ unsigned char pad20[3], field23, pad24[5], frame, orientation, direction; unsigned short mask; unsigned char height, pad2f;
  union { int x; struct { unsigned short fracX; short pixelX; }; }; union { int y; struct { unsigned short fracY; short pixelY; }; }; short z, heightOffset; unsigned char flags3c, pad3d, oldDirection, pad3f[2], status, pad42[2], field44, retained, pad46[2];
  void* animation; ActorState* source; unsigned short palette, pad52;
- ActorState* follow; ActorState* parent; unsigned char pad5c[8]; ActorState* host; unsigned char pad68[16]; short savedX, savedY; unsigned char config, flags7d;
+ ActorState* follow; ActorState* parent; unsigned char pad5c[2], flags5e, pad5f[5]; ActorState* host; unsigned char pad68[10]; unsigned short timer72; union { unsigned short timer74; ActorState* link74; }; short savedX, savedY; unsigned char config, flags7d;
 };
 struct ActorFlagEntry { unsigned short flags; unsigned char pad02[0x92]; };
+struct PlayerRecord {
+ unsigned char pad00[0x0c];
+ unsigned char f0c;
+ unsigned char pad0d[0x2b];
+ unsigned char f38, f39, f3a;
+ unsigned char pad3b[0x59];
+};
 typedef char actor_pointer_width[(sizeof(void*) == 4) ? 1 : -1];
 typedef char actor_state_size[(sizeof(ActorState) == 0x80) ? 1 : -1];
 typedef char actor_flag_entry_size[(sizeof(ActorFlagEntry) == 0x94) ? 1 : -1];
@@ -143,18 +150,18 @@ extern "C" void func_0207e15c(ActorState* a)
     a->direction = Ent_InheritDir(a, a->host) << 3;
     *(int*)&a->z = 0;
     a->animation = a->host->animation;
-    *(unsigned short*)((unsigned char*)a + 0x72) = 300;
-    *(unsigned short*)((unsigned char*)a + 0x74) = (Rand32() & 0xf) + 0x18;
+    a->timer72 = 300;
+    a->timer74 = (Rand32() & 0xf) + 0x18;
     h = a->host;
     if (h->kind == 1) {
-        unsigned char* p = g_players + h->variant * 0x94;
-        p[0xc] = 0xe;
-        p[0x38] = 0xc1;
-        p[0x39] = 2;
-        p[0x3a] = 0xff;
+        PlayerRecord* p = &((PlayerRecord*)g_players)[h->variant];
+        p->f0c = 0xe;
+        p->f38 = 0xc1;
+        p->f39 = 2;
+        p->f3a = 0xff;
         h->orientation = 0;
     } else if (h->kind == 8 && h->subtype == 4) {
-        ((unsigned char*)h)[0x1a] = (((unsigned char*)h)[0x1a] & 0xf0) | 6;
+        h->flags1a = (h->flags1a & 0xf0) | 6;
     }
 }
 
@@ -164,8 +171,8 @@ extern "C" const short data_020d7e58[];           // sine table, cosine at +0x40
 extern "C" const unsigned short data_020dcba4[];  // (x, y) radius pairs per height step
 extern "C" const unsigned char data_02117ba0[];
 extern "C" unsigned short g_0212c58c[];
-#define E220_F72(a) (*(unsigned short*)((unsigned char*)(a) + 0x72))
-#define E220_F74(a) (*(unsigned short*)((unsigned char*)(a) + 0x74))
+#define E220_F72(a) ((a)->timer72)
+#define E220_F74(a) ((a)->timer74)
 // The index expression is written out twice (no `idx` local): that is what gives the ROM's
 // register choice for the radius-pair index.
 static inline void E220_OrbitPos(ActorState* a)
@@ -238,7 +245,7 @@ extern "C" void func_0207e51c(ActorState* a)
     if (L_020856cc(a, 0x2800) != 0)
         return;
     a->retained = 0;
-    ((unsigned char*)a->host)[0x3d] = 0xe2;
+    a->host->pad3d = 0xe2;
     Ent_RecalcBox(a, a->host);
 }
 
@@ -259,7 +266,7 @@ extern "C" void func_0207e560(ActorState* self)
 
 // rom: 0x0207e5c0 Cls_020dc918_vf03
 extern "C" void Cls_020dc918_vf03(void* self)
-{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_020dcc1c)[((unsigned char*)self)[20]](self); }
+{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_020dcc1c)[((ActorState*)self)->state](self); }
 
 // rom: 0x0207e5dc func_0207e5dc
 extern "C" void func_0207e5dc(void)
@@ -277,7 +284,7 @@ extern "C" void Cls_020dc918_vf04(ActorState* a)
 
 // rom: 0x0207e60c func_0207e60c
 extern "C" void func_0207e60c(void* self)
-{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_020dcc88)[((unsigned char*)self)[20]](self); }
+{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_020dcc88)[((ActorState*)self)->state](self); }
 
 // rom: 0x0207e628 func_0207e628
 extern "C" void func_0207e628(ActorState* a)
@@ -296,7 +303,7 @@ extern "C" void func_0207e650(ActorState* a)
     a->state++;
     a->heightOffset -= 2;
     a->height = 2;
-    ((unsigned char*)a)[0x23] = 0;
+    a->field23 = 0;
     a->bits.mode = 1;
     a->render = (a->render & ~0x30) | 0x10;
     a->animation = data_020dcc80;
@@ -461,7 +468,7 @@ extern "C" void Cls_020dc918_vf06(ActorState* self)
 
 // rom: 0x0207eba0 func_0207eba0
 extern "C" void func_0207eba0(void* self)
-{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_020dce94)[((unsigned char*)self)[20]](self); }
+{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_020dce94)[((ActorState*)self)->state](self); }
 
 // rom: 0x0207ebbc func_0207ebbc
 // Spawn the three kind-4/subtype-6 segments (variants 1..3) that trail this actor, hook them to
@@ -481,8 +488,8 @@ extern "C" void func_0207ebbc(ActorState* self)
     a->variant = 1; b->variant = 2; c->variant = 3;
     a->follow = self->follow; b->follow = self->follow; c->follow = self->follow;
     a->parent = self; b->parent = self; c->parent = self;
-    *(ActorState**)((unsigned char*)b + 0x74) = a;
-    *(ActorState**)((unsigned char*)c + 0x74) = a;
+    b->link74 = a;
+    c->link74 = a;
     Ent_RecalcBox(self, a);
     Ent_RecalcBox(self, b);
     Ent_RecalcBox(self, c);
@@ -494,7 +501,7 @@ extern "C" void func_0207ebbc(ActorState* self)
     self->heightOffset = -4;
     self->bits.mode = 1;
     self->animation = data_020dce1c;
-    ((unsigned char*)self)[0x5e] = (((unsigned char*)self)[0x5e] & ~3) | 3;
+    self->flags5e = (self->flags5e & ~3) | 3;
     self->flags3c |= 0x80;
     L_0208ae78(self);
     Obj_SetTile(self, 0);

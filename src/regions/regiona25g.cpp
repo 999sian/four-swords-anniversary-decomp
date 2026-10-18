@@ -113,6 +113,10 @@ void Actor_GrabSettle(Actor* a)
 extern "C" void func_02065834(void* self)
 { typedef void (*StateHandler)(void*); ((StateHandler*)data_020da2c8)[((unsigned char*)self)[20]](self); }
 
+struct A25gCellEntry {
+    u16 tile;
+};
+
 // rom: 0x02065850 Actor_EnterDrop
 void Actor_EnterDrop(Actor* a)
 {
@@ -124,7 +128,7 @@ void Actor_EnterDrop(Actor* a)
     cell = (((s32)a->y - g_cam->oy) >> 4) * 64
          | (((s32)a->x - g_cam->ox) >> 4);
     *(u32*)a->w7c = (u32)(map + 4 + cell * 2);
-    *(u16*)a->w78 = *(u16*)(map + 4 + cell * 2);
+    *(u16*)a->w78 = ((A25gCellEntry*)(map + 4 + cell * 2))->tile;
 }
 
 // rom: 0x020658b4 Actor_RecheckCell

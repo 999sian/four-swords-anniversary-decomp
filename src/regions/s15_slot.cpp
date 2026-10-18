@@ -12,6 +12,10 @@
 
 EXTERN_C_DECL void func_020a74cc(...);
 
+struct SlotCountEntry {
+    u16 count; // +0x00 (offset +0x08 within 0x50-byte slot)
+};
+
 extern u8 Slot50_table[];
 extern u8 data_021350b8[];
 extern u8 data_021350dc[];
@@ -28,9 +32,6 @@ EXTERN_C_DECL void func_020a723c(s32 slot);
 
 extern "C" s32 func_020a7324(u32 slot);
 extern "C" s32 func_020a7410(s32 slot);
-
-
-
 
 // Clears a slot's 0x50-byte record through 0x02029a50 and raises its two dirty flags (+0x2c/+0x2d).
 extern "C" void func_020a72b0(s32 slot)
@@ -54,7 +55,7 @@ extern "C" s32 func_020a7324(u32 slot)
     if (slot < 3) {
         s32 off = slot * 0x50;
         s8 sel = g_nameRows2[off];
-        if ((sel == 0x80 || sel == 0) && *(u16*)(data_021350b8 + off) != 0)
+        if ((sel == 0x80 || sel == 0) && ((SlotCountEntry*)(data_021350b8 + off))->count != 0)
             return 1;
     }
     return 0;

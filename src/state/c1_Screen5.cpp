@@ -121,12 +121,36 @@ struct VramObjChrReqs {          // g_sub+0x30B8: OBJ character requests
     VramReq req[2];
 };
 
+struct SubBlob5 {
+    u8       pad00[0xB0];
+    ScrData* parsedScr; // +0xB0
+};
+
+struct SubTailExitView {
+    u8 pad00[0xD0];
+    u8 modeD0; // +0xD0
+    s8 modeD1; // +0xD1
+};
+
+struct Screen5UiObj {
+    u8  pad00[0x38];
+    u32 scrDataPtr; // +0x38
+};
+
+struct GlobalScrollContext {
+    u8  pad00[0x10];
+    s32 scrollX; // +0x10 (16)
+    s32 scrollY; // +0x14 (20)
+};
+
+#define WORK_SUB (*(WorkArea**)(g_sub + 0x310c))
+
 // ------------------------------------------------------------------------------------------
 // SubMode27_v2 @0x0209D78C (enter): bring up screen 5's backgrounds, objects and UI object.
 void Screen5_Enter(void) {
     int n = 0;
-    (*(WorkArea**)(g_sub + 0x310c))->phase = 0;
-    *(s32*)((u8*)(*(WorkArea**)(g_sub + 0x310c)) + 0x520) = 0;
+    WORK_SUB->phase = 0;
+    WORK_SUB->subPhase = 0;
     Subtask_InitBgSub(n);
     REG_BG3CNT_SUB = (REG_BG3CNT_SUB & 0x43) | 0x1010;
     // the transition words are addressed through g_dl itself; a kept local pointer makes mwcc
@@ -174,13 +198,13 @@ void Screen5_Enter(void) {
     int lang = GetLanguage();
     // re-read the parsed NSCR out of the blob instead of reusing `g`: the ROM does not keep the
     // GfxScr5 pointer alive past Vram_LoadScr.
-    ScrData* scr = *(ScrData**)(g_sub + 0xb0);
-    *(u32*)(data_0211c168 + 0x38) = (u32)scr->data;
+    ScrData* scr = ((SubBlob5*)g_sub)->parsedScr;
+    ((Screen5UiObj*)data_0211c168)->scrDataPtr = (u32)scr->data;
     func_020a2b14(data_0211c168, lang, n);
     Gfx2_0(0x100);
-    u8* ctx = (u8*)GetGlobalContext();
-    *(s32*)(ctx + 16) = n;
-    *(s32*)(ctx + 20) = n;
+    GlobalScrollContext* ctx = (GlobalScrollContext*)GetGlobalContext();
+    ctx->scrollX = n;
+    ctx->scrollY = n;
     REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00) | 0x1e00;
     Dl_Op4(0x1000);
 }
@@ -193,7 +217,7 @@ void Screen5_Exit(void) {
     Obj_FreeGfx(g_sub + 0x1c);
     func_020a2d30();
     func_0209dbc8();
-    if (g_subTail[0xd0] == 1 && (s8)g_subTail[0xd1] == 2) return;
+    if (((SubTailExitView*)g_subTail)->modeD0 == 1 && ((SubTailExitView*)g_subTail)->modeD1 == 2) return;
     Dl_Op3(0x1000);
 }
 

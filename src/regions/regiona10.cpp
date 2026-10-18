@@ -167,27 +167,142 @@ extern "C" void func_0202a60c(...);
 extern "C" void _Z11Game_IsBusyv(...);
 
 // The 0x94-stride table walked by MM06_BlitVramStep, declared as raw byte ARRAYS: given the
-// typed Plr[] view mwcc emits an extra `ldr r3,[r0]` deref and 4 bytes too many.
-extern "C" u8 g_0212CEB0Tbl[0x250];   // 0x0212CEB0
-extern "C" u8 g_0212D100Tbl[1];      // 0x0212D100  one-past-the-end
+extern "C" Plr g_0212CEB0Tbl[4];      // 0x0212CEB0
+extern "C" Plr g_0212D100Tbl[1];      // 0x0212D100  one-past-the-end
+
+struct MM06CamFollow {
+    u8 pad00[0x11];
+    u8 activeSlot;  // +0x11
+    u8 pad12;
+    u8 setupFlag;   // +0x13
+};
+
+struct EntPtrSlot94 {
+    Ent* e28;
+    u8 pad04[0x90];
+};
+
+struct MM06SceneDesc {
+    u8 pad00[0x20];
+    u32 stagingBuf; // +0x20
+    u8 pad24[8];
+    u32 unk2C;      // +0x2C
+    u16 tileBase;   // +0x30
+    u8 flag32;      // +0x32
+    u8 pad33[0x21];
+    u32 ctxPtr;     // +0x54
+};
+
+struct KmsgInterp {
+    u32 dummy;
+};
+
+struct MM06GlobalCtx {
+    u8 pad00[0x44];
+    KmsgInterp msgLarge;        // +0x44
+    u8 pad48[0x1bc - 0x48];
+    u8 sceneCtx[4];             // +0x1bc
+};
+
+struct MM06Blk {
+    u8 pad0[4];
+    u16 timer;
+    u8 pad6[6];
+    u32 mask;
+    u32 count;
+    u8 pad14[0x27 - 0x14];
+    u8 flag27;
+};
+#define MM06_BLK ((MM06Blk*)g_021349C0)
+
+struct MM06SubBar {
+    u8 pad00[8];
+    u32 arg0;       // +0x08
+    u32 arg1;       // +0x0C
+    u32 arg2;       // +0x10
+};
+
+struct MM06SceneObj {
+    u8 pad00[4];
+    s8 selection;   // +0x04
+};
+
+struct MM06RoomParam {
+    u8 count;         // +0x00
+    u8 variant;       // +0x01
+    u8 flag02;        // +0x02
+    u8 pad03;         // +0x03
+    u32 unk04;        // +0x04
+    u32 score;        // +0x08
+    u32 roomBounds[4];// +0x0C .. +0x1B
+    u8 pad1C[0x4F - 0x1C];
+    u8 f4F;           // +0x4F
+    u8 mapScrollIdx;  // +0x50
+    u8 pad51[0x8C - 0x51];
+    u8 f8C;           // +0x8C
+    u8 pad8D;         // +0x8D
+    u8 f8E;           // +0x8E
+};
+
+struct MM06ScrollFollow {
+    Ent* target;      // +0x00
+    u8 pad04[0x1C];
+    union {
+        u16 u20;
+        s16 s20;
+    };                // +0x20
+    union {
+        u16 u22;
+        s16 s22;
+    };                // +0x22
+};
+
+struct MM06DispRegs {
+    u16 flags;        // +0x00 ([0])
+    u16 pad02[3];     // +0x02..+0x07
+    u16 win0H;        // +0x08 ([4])
+    u16 bg0OfsX;      // +0x0A ([5])
+    u16 bg0OfsY;      // +0x0C ([6])
+    u16 pad0E[9];     // +0x0E..+0x1F
+    u16 bg1Cnt;       // +0x20 ([0x10])
+    u16 bg1OfsX;      // +0x22 ([0x11])
+    u16 bg1OfsY;      // +0x24 ([0x12])
+    u16 pad26[3];     // +0x26..+0x2B
+    u16 bg2Cnt;       // +0x2C ([0x16])
+    u16 bg2OfsX;      // +0x2E ([0x17])
+    u16 bg2OfsY;      // +0x30 ([0x18])
+    u16 pad32[0x1A];  // +0x32..+0x65
+    u16 bldCnt;       // +0x66 ([0x33])
+    u16 bldAlpha;     // +0x68 ([0x34])
+};
+
+struct MM06DataSectionView {
+    void (*stateHandlers[4])();
+    u16 sortHeights[16];
+    MM06MessageBoxTemplate msgTemplate;
+};
+
+#define MM06_SlotActivate func_02053ab8
+#define MM06_EntityDispatchByType func_020545fc
 
 // The 0x14-byte block at 0x02134980 is the mode's control block: a frame counter, a three-step
 // timer, two selection words and a handful of phase bytes.
-#define GB   g_02134980[0]
-#define GB1  g_02134980[1]
-#define GB2  g_02134980[2]
-#define GB3  g_02134980[3]
-#define GB5  g_02134980[5]
-#define GB6  (*(u16*)(g_02134980 + 6))
-#define GB8  (*(u16*)(g_02134980 + 8))
-#define GBA  g_02134980[0x0A]
-#define GBB  g_02134980[0x0B]
-#define GBC  g_02134980[0x0C]
-#define GBD  g_02134980[0x0D]
-#define GBE  g_02134980[0x0E]
-#define GBF  g_02134980[0x0F]
-
-// Forward declarations: the ROM calls these in both directions across the cluster.
+#define GB   (g_02134980->phase)
+#define GB1  (g_02134980->selChoice)
+#define GB2  (g_02134980->timer)
+#define GB3  (g_02134980->slotIdx)
+#define GB5  (g_02134980->busyFlag)
+#define GB6  (g_02134980->msgIdA)
+#define GB8  (g_02134980->msgIdB)
+#define GBA  (g_02134980->subSelA)
+#define GBB  (g_02134980->subSelB)
+#define GBC  (g_02134980->subRowA)
+#define GBD  (g_02134980->subRowB)
+#define GBE  (g_02134980->subActive)
+#define GBF  (g_02134980->leftFlag)
+#define CAM_SLOT (((MM06CamFollow*)g_0212C5BC)->activeSlot)
+#define CAM_SETUP (((MM06CamFollow*)g_0212C5BC)->setupFlag)
+#define ROOM_CFG ((MM06RoomParam*)g_playerCount)
 EXTERN_C_DECL void MM06_Enter(int i);
 EXTERN_C_DECL void MM06_ClearInput(void);
 EXTERN_C_DECL int  MM06_BlitCopy(void);
@@ -233,7 +348,7 @@ extern "C" void MM06_SlotReset(void) {
 // three-step timer, remember the slot and bump the block's frame counter.
 extern "C" void func_02053ab8(int i)
 {
-    g_0212C5BC[0x11] = i | 0x80;
+    CAM_SLOT = i | 0x80;
     GB2 = 3;
     GB3 = i;
     GB++;
@@ -248,14 +363,14 @@ extern "C" void MM06_SlotTick(void) {
     GetGlobalContext();
     if (Game_IsBusy() != 0) {
         u8 i = GB3;
-        if (!(g_pflagA[i] & 0x1000) && (*(Ent**)(g_entF3D + i * 0x94))->b03D >= 0) MM06_Enter(i);
+        if (!(g_pflagA[i] & 0x1000) && ((EntPtrSlot94*)g_entF3D)[i].e28->b03D >= 0) MM06_Enter(i);
     } else {
         if (!(g_pflagA[0] & 0x1000) || !(g_pflagA[1] & 0x1000)) {
             if (g_players[0].e28->b03D >= 0 || g_players[1].e28->b03D >= 0) MM06_Enter(0);
         }
     }
     if (GB != 2) {
-        g_0212C5BC[0x11] = 0;
+        CAM_SLOT = 0;
         GB = 0;
     }
 }
@@ -265,11 +380,11 @@ extern "C" void MM06_SlotTick(void) {
 extern "C" void MM06_BlitSetup(int a, int b, int c) {
     int zero = 0;
     func_02015c28(g_0216F020, zero, 0x800);
-    *(u16*)(g_0211474C + 0x30) = 0x3090;
-    *(u32*)(g_0211474C + 0x20) = (u32)(unsigned long)g_0216F020;
-    *(u32*)(g_0211474C + 0x54) = (u32)(unsigned long)GetGlobalContext() + 0x1bc;
-    g_0211474C[0x32] = 0x17;
-    *(u32*)(g_0211474C + 0x2C) = 0;
+    ((MM06SceneDesc*)g_0211474C)->tileBase = 0x3090;
+    ((MM06SceneDesc*)g_0211474C)->stagingBuf = (u32)(unsigned long)g_0216F020;
+    ((MM06SceneDesc*)g_0211474C)->ctxPtr = (u32)(unsigned long)((MM06GlobalCtx*)GetGlobalContext())->sceneCtx;
+    ((MM06SceneDesc*)g_0211474C)->flag32 = 0x17;
+    ((MM06SceneDesc*)g_0211474C)->unk2C = 0;
     Scene_Open(g_02171C84, g_0211476C);
     Scene_Select(g_02171C84, 1);
     Scene_Build(g_02171C84, (u16)a, zero, c, zero);
@@ -324,7 +439,7 @@ struct MM06Disp { u8 b0, b1; MM06Bits2 b2; MM06Bits5 b3, b4, b5; };
 // blit; otherwise only the follow-camera's scroll origin is moved.
 extern "C" void MM06_Enter(int i)
 {
-    g_0212C5BC[0x11] = i | 0x80;
+    CAM_SLOT = i | 0x80;
     GB++;
     GB2 = 0x1e;
     GBE = 0;
@@ -349,7 +464,7 @@ extern "C" void MM06_Enter(int i)
         d->b5.v = 16;
     } else {
         func_02049f38(0x83f7);
-        *(u32*)&g_0217D36C[8] = (u16)(i + 1);
+        ((MM06SubBar*)g_0217D36C)->arg0 = (u16)(i + 1);
     }
     MM06_ClearInput();
 }
@@ -360,9 +475,9 @@ extern "C" void MM06_Enter(int i)
 // register (push {r4,lr} against the ROM's push {r3,lr}) and shifts the whole body by a word.
 extern "C" void MM06_SlotDecay(void) {
     MM06_ClearInput();
-    if ((g_0212C5BC[0x11] & 3) == g_0212C504) MM06_BlitCopy();
-    g_02134980[2]--;
-    if (g_02134980[2] == 0) g_02134980[0] = (u8)(g_02134980[0] + 1);
+    if ((CAM_SLOT & 3) == g_0212C504) MM06_BlitCopy();
+    GB2--;
+    if (GB2 == 0) GB = (u8)(GB + 1);
 }
 
 // 0x02053f14: the per-frame input step.  Reads the two motion-config tables, re-blits the scene
@@ -379,22 +494,22 @@ extern "C" void MM06_InputStep(void)
     b = *(const MM06KeyTblB*)data_020d8134;
     tbls[0] = a.b;
     tbls[1] = b.b;
-    if ((g_0212C5BC[0x11] & 3) == g_0212C504) {
+    if ((CAM_SLOT & 3) == g_0212C504) {
         MM06_BlitCopy();
         if (GBE == 0) {
             if (func_020a1d20(g_02171C84) == 2) {
                 GBA = 0;
             } else if (func_020a1d20(g_02171C84) == 1) {
-                GBA = *(s8*)(g_02171C84 + 4);
+                GBA = ((MM06SceneObj*)g_02171C84)->selection;
                 GetGlobalContext();
                 if (Game_IsBusy() != 0) {
-                    switch (*(s8*)(g_02171C84 + 4)) {
+                    switch (((MM06SceneObj*)g_02171C84)->selection) {
                     case 1: GB8 = 0x8fc; GBB = 0; GBD = 4; break;
                     case 2: GB8 = 0x8fd; GBB = 0; GBD = 3; break;
                     default: GB8 = 0; break;
                     }
                 } else {
-                    switch (*(s8*)(g_02171C84 + 4)) {
+                    switch (((MM06SceneObj*)g_02171C84)->selection) {
                     case 1: GB8 = 0x902; GBB = 0; GBD = 3; break;
                     case 2: GB8 = 0x8fc; GBB = 0; GBD = 4; break;
                     case 3: GB8 = 0x8fe; GBB = 0; GBD = 4; break;
@@ -411,7 +526,7 @@ extern "C" void MM06_InputStep(void)
             GBE--;
             MM06_BlitSetup(GB6, GBC, GBA);
             GB2 = 3;
-        } else if (func_020a1d20(g_02171C84) == 1 && *(s8*)(g_02171C84 + 4) == 0) {
+        } else if (func_020a1d20(g_02171C84) == 1 && ((MM06SceneObj*)g_02171C84)->selection == 0) {
             GBE--;
             MM06_BlitSetup(GB6, GBC, GBA);
             GB2 = 3;
@@ -421,17 +536,17 @@ extern "C" void MM06_InputStep(void)
         GB2--;
         return;
     }
-    u8 slot = g_0212C5BC[0x11] & 3;
+    u8 slot = CAM_SLOT & 3;
     GetGlobalContext();
     if (Game_IsBusy() == 0) slot = *WmManager_instance();
     if (g_pflagA[slot] & 0x1000) return;
-    if ((g_0212C5BC[0x11] & 3) == g_0212C504) {
+    if ((CAM_SLOT & 3) == g_0212C504) {
         GetGlobalContext();
         u8 v = tbls[Game_IsBusy() & 1][GBA];
         if (v == 1) g_0212C514 |= 0xd0;
         else if (v == 2) g_0212C514 |= 0xe0;
         else if (v == 3) g_0212C514 |= 0x70;
-    } else if ((g_0212C5BC[0x11] & 3) != g_0212C504) {
+    } else if ((CAM_SLOT & 3) != g_0212C504) {
         func_02049ed8();
         a5_sound(0x3e);
     }
@@ -463,7 +578,7 @@ extern "C" void MM06_RollPhase(void)
             GB += 3;
         }
     } else {
-        g_0212C5BC[0x11] = 0;
+        CAM_SLOT = 0;
         GB = 0;
         GBE = 0;
     }
@@ -541,7 +656,7 @@ extern "C" void MM06_ModeStart(void)
     func_0204a048();
     func_0204a0b4();
     func_02029a50(g_02134980, 0x20);
-    g_playerCount[0x8c] = 1;
+    ROOM_CFG->f8C = 1;
     g_0212C4B8 = 1;
     *(u16*)&g_0212C520 = 1;
     g_mode500[0] = 1;
@@ -552,7 +667,7 @@ extern "C" void MM06_ModeStart(void)
 extern "C" void MM06_ClearInput(void) {
     GetGlobalContext();
     if (Game_IsBusy() == 0) return;
-    u32 self = g_0212C5BC[0x11];
+    u32 self = CAM_SLOT;
     for (u8 i = 0; i < 4; i++) {
         if (i != (self & 3)) g_pflagB[i] = 0;
     }
@@ -564,7 +679,7 @@ extern "C" void MM06_ClearInput(void) {
 extern "C" u32 g_02115258[];    // 0x02115258  4-byte-per-index handler table, keyed by byte +9
 extern "C" void func_020545fc(void* p)
 {
-    ((void (*)(void*))g_02115258[((u8*)p)[9]])(p);
+    ((void (*)(Ent*))g_02115258[((Ent*)p)->b09])((Ent*)p);
 }
 
 // 0x02054618: swap the live key mask for the selected slot's pair while main-mode 2 or 10 owns
@@ -613,8 +728,8 @@ extern "C" void MM06_LoadPalA(Plr* p)
 
 // 0x0205471c: same two descriptors, but the first slot pair comes from the sprite's window.
 extern "C" void MM06_LoadPalB(Plr* p) {
-    g_0212C574[0] = *(u32*)((u8*)p + 0x78);
-    g_0212C574[1] = *(u32*)((u8*)p + 0x7C);
+    g_0212C574[0] = p->w078;
+    g_0212C574[1] = p->w07C;
     g_0212C574[2] = 0;
     Scene_Push(g_0212C574, g_0212DD90 + P1C(p)->pal * 0x20);
     Scene_Push(g_0212C574, g_0212E190 + P1C(p)->pal * 0x20);
@@ -632,7 +747,7 @@ extern "C" void MM06_SlotInit(int i)
 // 0x020547ec: the same for every connected slot.
 extern "C" void MM06_SlotInitAll(void) {
     for (u8 i = 0; i < g_playerCount[0]; i++) MM06_SlotInit(i);
-    g_0212C5BC[0x13] = 1;
+    CAM_SETUP = 1;
 }
 
 // 0x02054838: restart every connected slot's entry animation.
@@ -740,14 +855,14 @@ extern "C" void MM06_BlitVram(void)
 // `ldr r3,[r0]` deref and 4 extra bytes); the selector is written `(u32)(i << 30) >> 28`; and
 // the `if (p >= g_playersEnd) return;` guard has to be spelled rather than left to the loop.
 extern "C" void MM06_BlitVramStep(void) {
-    u8* p = g_0212CEB0Tbl;
+    Plr* p = g_0212CEB0Tbl;
     u8 i = 0;
     if (p >= g_0212D100Tbl) return;
     while (p < g_0212D100Tbl) {
         u32 sel = (u32)(i << 30) >> 28;
-        p[0x8B] = (u8)((p[0x8B] & ~0x0C) | sel);
+        p->b08B = (u8)((p->b08B & ~0x0C) | sel);
         i++;
-        p += 0x94;
+        p++;
     }
 }
 
@@ -787,7 +902,7 @@ extern "C" void MM06_EntityTick(void)
         p->e28->u34.b.h36 += (s8)p->b03F;
         if (p->b005 == 3 || p->b005 == 4) {
             Ent* e = p->e28;
-            if (e->p6C && *(void**)((u8*)e->p6C + 0x58)) MM06_EntityHit(e);
+            if (e->p6C && e->p6C->hitTarget) MM06_EntityHit(e);
         }
         if ((u16)p->u034.b.h36 & 4) Obj_BumpY(p->e28);
         if (p->p02C) MM06_EntityPush(p->e28, p->p02C);
@@ -799,7 +914,7 @@ struct EntB1C { u32 a : 2; u32 f2 : 1; u32 rest : 29; };
 extern "C" void MM06_EntityHit(Ent* e)
 {
     int f = e->b29 & 0x7f;
-    Ent* o = *(Ent**)((u8*)e->p6C + 0x58);
+    Ent* o = e->p6C->hitTarget;
     s8* t = ((s8**)data_0211525c)[(u8)(o->b1A >> 4)];
     if (o->b14 != 2) return;
     o->u38.w = e->u38.w;
@@ -848,16 +963,16 @@ extern "C" void MM06_MapScroll(int a, int b)
         return;
     }
     func_02049f38(0x4b1);
-    *(u32*)(g_0217D36C + 8) = (u16)(b + 1);
-    u8 k = g_playerCount[0x50];
-    *(u32*)(g_0217D36C + 0xc) = (u16)((u32*)data_021186e4)[k - 1];
-    *(u32*)(g_0217D36C + 0x10) = (u16)((u32*)data_021186e4)[k];
+    ((MM06SubBar*)g_0217D36C)->arg0 = (u16)(b + 1);
+    u8 k = ROOM_CFG->mapScrollIdx;
+    ((MM06SubBar*)g_0217D36C)->arg1 = (u16)((u32*)data_021186e4)[k - 1];
+    ((MM06SubBar*)g_0217D36C)->arg2 = (u16)((u32*)data_021186e4)[k];
 }
 
 // 0x02054fe4: recompute a player's two scroll offsets from the room's offset table.
 extern "C" void MM06_MapOffset(Plr* p) {
-    *(u16*)((u8*)p + 0x32) = (u16)(g_0212C84C[p->b00A * 2] << 4 | 8);
-    *(u16*)((u8*)p + 0x36) = (u16)(g_0212C84C[p->b00A * 2 + 1] << 4 | 8);
+    p->w030.b.h32 = (u16)(g_0212C84C[p->b00A * 2] << 4 | 8);
+    p->u034.b.h36 = (u16)(g_0212C84C[p->b00A * 2 + 1] << 4 | 8);
 }
 
 // 0x0205501c: test the two entities a player overlaps against the room's collision mask.
@@ -912,7 +1027,7 @@ extern "C" void MM06_LinkUpdate(void)
         }
         HUD1C(e)->c = i + 12;
         HUD1C(e)->d = HUD1C(e)->c;
-        if (i == g_0212C504) *(Ent**)g_0212C648 = e;
+        if (i == g_0212C504) ((MM06ScrollFollow*)g_0212C648)->target = e;
         En_setKindFlags(i, 0xff, 0);
         F_02076858(0xd, 0, i);
         F_02076858(0xd, 2, i);
@@ -920,13 +1035,14 @@ extern "C" void MM06_LinkUpdate(void)
 }
 
 // 0x020552c0: write `count` decimal digits of `n` into the HUD number field, going backwards.
+#define TILEMAP_ROW_STRIDE 32
 extern "C" void MM06_FillRows(u16* p, u32 n, u8 count, u16 attr)
 {
     while (count != 0) {
         u16 d = n % 10;
         n /= 10;
         p[0] = (d + 0x20) | attr;
-        p[0x20] = (d + 0x40) | attr;
+        p[TILEMAP_ROW_STRIDE] = (d + 0x40) | attr;
         count--;
         p--;
     }
@@ -940,15 +1056,15 @@ extern "C" void MM06_DrawHud(void)
     g_0212c618[2] = 1;
     g_0212c618[3] = 0;
     func_02015b10(0, g_021361a0, 0x1000);
-    u16* p = (u16*)(g_021361a0 + g_0212c618[3] * 0x800) + 0x2d8;
+    u16* p = &((MM06Page*)g_021361a0)[g_0212c618[3]][22][24];
     u32 n;
     p[0] = 0x201c;
     p[1] = 0x201d;
-    p[0x20] = 0x201e;
-    p[0x21] = 0x201f;
-    n = *(u32*)(g_playerCount + 8);
+    p[TILEMAP_ROW_STRIDE] = 0x201e;
+    p[TILEMAP_ROW_STRIDE + 1] = 0x201f;
+    n = ROOM_CFG->score;
     if (n >= 99999) n = 99999;
-    MM06_FillRows((u16*)(g_021361a0 + g_0212c618[3] * 0x800 + 0x5bc), n, 5, 0x3000);
+    MM06_FillRows(&((MM06Page*)g_021361a0)[g_0212c618[3]][22][30], n, 5, 0x3000);
     Tiny_14_02026774();
 }
 
@@ -956,32 +1072,31 @@ extern "C" void MM06_DrawHud(void)
 // arms are the same four divides; the arms differ only in source-level result type, which
 // keeps mwcc from merging them as the ROM does not.
 extern "C" u16 data_021349d8[4];
-#define MM06_ROOM(n) (((u32*)g_playerCount)[n])
 #define MM06_DIVU ((u16 (*)(u32, u32))func_0200db54)
 #define MM06_DIVS ((s16 (*)(s32, s32))func_0200db54)
 extern "C" void MM06_UpdateScroll(void)
 {
     u16* b = data_021349d8;
     u16 k;
-    if (MM06_ROOM(2) == 0) {
+    if (ROOM_CFG->score == 0) {
         b[0] = 0;
         b[1] = 0;
         b[2] = 0;
         b[3] = 0;
         return;
     }
-    k = ((u32 (*)(u32))func_02012b30)(MM06_ROOM(2) << 12) >> 12;
+    k = ((u32 (*)(u32))func_02012b30)(ROOM_CFG->score << 12) >> 12;
     GetGlobalContext();
     if (Game_IsBusy() == 0) {
-        b[0] = MM06_DIVS(k * MM06_ROOM(3), MM06_ROOM(2));
-        b[1] = MM06_DIVS(k * MM06_ROOM(4), MM06_ROOM(2));
-        b[2] = MM06_DIVS(k * MM06_ROOM(5), MM06_ROOM(2));
-        b[3] = MM06_DIVS(k * MM06_ROOM(6), MM06_ROOM(2));
+        b[0] = MM06_DIVS(k * ROOM_CFG->roomBounds[0], ROOM_CFG->score);
+        b[1] = MM06_DIVS(k * ROOM_CFG->roomBounds[1], ROOM_CFG->score);
+        b[2] = MM06_DIVS(k * ROOM_CFG->roomBounds[2], ROOM_CFG->score);
+        b[3] = MM06_DIVS(k * ROOM_CFG->roomBounds[3], ROOM_CFG->score);
     } else {
-        b[0] = MM06_DIVU(k * MM06_ROOM(3), MM06_ROOM(2));
-        b[1] = MM06_DIVU(k * MM06_ROOM(4), MM06_ROOM(2));
-        b[2] = MM06_DIVU(k * MM06_ROOM(5), MM06_ROOM(2));
-        b[3] = MM06_DIVU(k * MM06_ROOM(6), MM06_ROOM(2));
+        b[0] = MM06_DIVU(k * ROOM_CFG->roomBounds[0], ROOM_CFG->score);
+        b[1] = MM06_DIVU(k * ROOM_CFG->roomBounds[1], ROOM_CFG->score);
+        b[2] = MM06_DIVU(k * ROOM_CFG->roomBounds[2], ROOM_CFG->score);
+        b[3] = MM06_DIVU(k * ROOM_CFG->roomBounds[3], ROOM_CFG->score);
     }
 }
 
@@ -1002,8 +1117,8 @@ extern "C" void MM06_ModeEnter(void)
     func_02029a50(g_021349C0, 0x28);
     func_0205611c();
     data_0212c4f8 = 0;
-    if (g_playerCount[1] == 5) {
-        g_playerCount[0x8e] = 0;
+    if (ROOM_CFG->variant == 5) {
+        ROOM_CFG->f8E = 0;
         func_02029b38(2);
     }
     func_02029b38(0x14);
@@ -1011,27 +1126,27 @@ extern "C" void MM06_ModeEnter(void)
     *(u16*)g_021355A0 = 0x6739;
     func_02029fe8(1);
     func_02029fe8(0x23);
-    func_02029fe8((u16)(g_playerCount[0] + 0x22));
+    func_02029fe8((u16)(ROOM_CFG->count + 0x22));
     MM06_LinkUpdate();
     MM06_DrawHud();
     MM06_UpdateScroll();
     MM06_SortInsert();
     Msg_ClearBank(5);
-    ((u16*)g_212c75c)[0x33] = 0x3f40;
-    ((u16*)g_212c75c)[0x34] = 0x70c;
-    ((u16*)g_212c75c)[4] = 0x54;
-    ((u16*)g_212c75c)[0x10] = 0x844a;
-    ((u16*)g_212c75c)[0x16] = 0x864b;
-    ((u16*)g_212c75c)[5] = 0;
-    ((u16*)g_212c75c)[6] = 0;
-    ((u16*)g_212c75c)[0x11] = 0;
-    ((u16*)g_212c75c)[0x12] = 0x140;
-    ((u16*)g_212c75c)[0x17] = 0;
-    ((u16*)g_212c75c)[0x18] = 0x140;
-    *(u16*)(g_0212C648 + 0x20) = 0;
-    *(u16*)(g_0212C648 + 0x22) = 0x140;
-    ((u16*)g_212c75c)[0] = 0x1d40;
-    g_021349C0[0x27] = 0;
+    ((MM06DispRegs*)g_212c75c)->bldCnt = 0x3f40;
+    ((MM06DispRegs*)g_212c75c)->bldAlpha = 0x70c;
+    ((MM06DispRegs*)g_212c75c)->win0H = 0x54;
+    ((MM06DispRegs*)g_212c75c)->bg1Cnt = 0x844a;
+    ((MM06DispRegs*)g_212c75c)->bg2Cnt = 0x864b;
+    ((MM06DispRegs*)g_212c75c)->bg0OfsX = 0;
+    ((MM06DispRegs*)g_212c75c)->bg0OfsY = 0;
+    ((MM06DispRegs*)g_212c75c)->bg1OfsX = 0;
+    ((MM06DispRegs*)g_212c75c)->bg1OfsY = 0x140;
+    ((MM06DispRegs*)g_212c75c)->bg2OfsX = 0;
+    ((MM06DispRegs*)g_212c75c)->bg2OfsY = 0x140;
+    ((MM06ScrollFollow*)g_0212C648)->u20 = 0;
+    ((MM06ScrollFollow*)g_0212C648)->u22 = 0x140;
+    ((MM06DispRegs*)g_212c75c)->flags = 0x1d40;
+    ((MM06Blk*)g_021349C0)->flag27 = 0;
     Pad_SetBlend(2, 4);
     g_mode500[0]++;
 }
@@ -1039,30 +1154,28 @@ extern "C" void MM06_ModeEnter(void)
 // 0x02055650: ease the vertical scroll towards the follow camera's row.
 extern "C" void MM06_ScrollTick(void)
 {
-    u8* obj = *(u8**)g_0212C648;
+    Ent* obj = ((MM06ScrollFollow*)g_0212C648)->target;
     if (obj == 0)
         return;
-    int t = (s16)(*(s16*)(obj + 0x36) - 0x60);
+    int t = (s16)(obj->u34.b.h36 - 0x60);
     if (t < 0)
         t = 0;
     if (t > 0x140)
         t = 0x140;
-    int cur = *(s16*)(g_0212C648 + 0x22);
+    int cur = ((MM06ScrollFollow*)g_0212C648)->s22;
     if (cur != t) {
         if (cur < t)
             t = cur + 1;
         else
             t = cur - 1;
-        *(s16*)(g_0212C648 + 0x22) = t;
+        ((MM06ScrollFollow*)g_0212C648)->s22 = t;
     }
-    *(u16*)(g_212c75c + 0x30) = *(s16*)(g_0212C648 + 0x22);
-    *(u16*)(g_212c75c + 0x24) = *(u16*)(g_212c75c + 0x30);
+    ((MM06DispRegs*)g_212c75c)->bg2OfsY = ((MM06ScrollFollow*)g_0212C648)->s22;
+    ((MM06DispRegs*)g_212c75c)->bg1OfsY = ((MM06DispRegs*)g_212c75c)->bg2OfsY;
 }
 
 // 0x020556c0: the four-phase scroll/wait driver: drop every player that has walked off, then hand
 // the room over to the next sub-state once they have all gone.
-struct MM06Blk { u8 pad0[4]; u16 timer; u8 pad6[6]; u32 mask; u32 count; };
-#define MM06_BLK ((MM06Blk*)g_021349C0)
 // rom: 0x020556c0 MM06_ScrollUpdate
 extern "C" void MM06_ScrollUpdate(void)
 {
@@ -1085,18 +1198,18 @@ extern "C" void MM06_ScrollUpdate(void)
         if ((*(u16*)g_frameCounter & 0xf) == 0) a5_sound(8);
         for (i = 0; i < g_playerCount[0]; i++) {
             if (bounds[i] != 0) {
-                u8* e = *(u8**)((u8*)En_table + i * 0x94 + 0x28);
-                if (*(s16*)(e + 0x36) <= -16) {
+                Ent* e = ((Plr*)En_table)[i].e28;
+                if (e->u34.b.h36 <= -16) {
                     bounds[i] = 0;
                 } else {
-                    *(s16*)(e + 0x36) -= 1;
+                    e->u34.b.h36 -= 1;
                     bounds[i]--;
                 }
             } else if (!((m = MM06_BLK->mask) & (1 << i))) {
                 MM06_BLK->mask = m | (1 << i);
                 MM06_BLK->count += 1;
                 a5_sound(9);
-                ((u8*)En_table)[i * 0x94 + 0xc] = 2;
+                ((Plr*)En_table)[i].b00C = 2;
             }
         }
         if (MM06_BLK->count != g_playerCount[0]) return;
@@ -1162,7 +1275,7 @@ extern "C" void MM06_SortBuild(void)
             if (r[i].grp == 0) {
                 En_setKindFlags(r[i].id, 0xff, 0);
                 g_players[r[i].id].e28->u34.b.h36 = 0x178;
-                if (((u32*)g_playerCount)[2] != 0 && g_playerCount[2] == 0) F_02076858(0xd, 8, r[i].id);
+                if (ROOM_CFG->score != 0 && ROOM_CFG->flag02 == 0) F_02076858(0xd, 8, r[i].id);
             } else if (top == r[i].grp) {
                 g_players[r[i].id].b00C = 7;
                 g_players[r[i].id].e28->u34.b.h36 = data_02115278[g_playerCount[0] * 3 + 2] + 0x178;
@@ -1172,7 +1285,7 @@ extern "C" void MM06_SortBuild(void)
             F_02076858(0xd, 9, (u8)(r[i].id | (r[i].grp << 4)));
         } else {
             u8 t = 4;
-            if (((u32*)g_playerCount)[2] < 1000) t = 7;
+            if (ROOM_CFG->score < 1000) t = 7;
             g_players[r[i].id].b00C = t;
             g_players[r[i].id].b038 = 0xff;
             g_players[r[i].id].b039 = 0;
@@ -1190,19 +1303,19 @@ extern "C" void MM06_SortRun(void)
     case 0:
         if (g_0212C5AC[0] != 0) return;
         MM06_SortBuild();
-        g_021349C0[0x27] = 1;
-        ((u16*)&g_0212C75C)[0] = 0x1c40;
-        ((u16*)&g_0212C75C)[0x11] = 0;
-        ((u16*)&g_0212C75C)[0x12] = 0x130;
-        ((u16*)&g_0212C75C)[0x17] = 0;
-        ((u16*)&g_0212C75C)[0x18] = 0x130;
-        ((u16*)g_0212C648)[0x10] = 0;
-        ((u16*)g_0212C648)[0x11] = 0x130;
+        MM06_BLK->flag27 = 1;
+        ((MM06DispRegs*)&g_0212C75C)->flags = 0x1c40;
+        ((MM06DispRegs*)&g_0212C75C)->bg1OfsX = 0;
+        ((MM06DispRegs*)&g_0212C75C)->bg1OfsY = 0x130;
+        ((MM06DispRegs*)&g_0212C75C)->bg2OfsX = 0;
+        ((MM06DispRegs*)&g_0212C75C)->bg2OfsY = 0x130;
+        ((MM06ScrollFollow*)g_0212C648)->u20 = 0;
+        ((MM06ScrollFollow*)g_0212C648)->u22 = 0x130;
         g_0212C4DC++;
         GetGlobalContext();
         if (Game_IsBusy() != 0) {
             u16 t;
-            if (g_playerCount[2] != 0 || ((u32*)g_playerCount)[2] == 0) t = 0x12c;
+            if (ROOM_CFG->flag02 != 0 || ROOM_CFG->score == 0) t = 0x12c;
             else t = 0x294;
             g_entTick[1] = t;
         } else {
@@ -1231,11 +1344,11 @@ extern "C" void MM06_SortRun(void)
         *(vu16*)0x5000000 = 0;
         *(u16*)g_021355A0 = 0;
         func_02015b10(0, 0x6000000, 0x20000);
-        u8* pc = g_playerCount;
-        if (pc[2] != 0) {
+        MM06RoomParam* pc = ROOM_CFG;
+        if (pc->flag02 != 0) {
             func_02082ee0(2);
             g_mode500[0] = 1;
-            pc[0x4f] = 0x28;
+            pc->f4F = 0x28;
             Mode2_ActorState7();
         } else {
             g_0212C4DC = 0;
@@ -1257,7 +1370,7 @@ extern "C" void MM06_PhaseRun(void)
         int hp;
         func_02029b38(0x15);
         func_02029d0c(0, 0);
-        *(void**)((u8*)data_02115268 + 0x64) = (u8*)((void* (*)(void))GetGlobalContext)() + 0x44;
+        ((MM06DataSectionView*)data_02115268)->msgTemplate.messageInterpreter = &((MM06GlobalCtx*)GetGlobalContext())->msgLarge;
         func_02015af8(&gMM06MessageBoxTemplate, &box, 0x38);
         hp = ((int (*)(int))Mode2_UpdateHp)(g_0212C504);
         if (hp == 0) {
@@ -1270,19 +1383,19 @@ extern "C" void MM06_PhaseRun(void)
             lines = ((u32 (*)(int, MM06MessageBoxTemplate*))func_0204c4bc)(0x7dc, &box);
         }
         a5_sound(0x79);
-        ((u16*)&g_0212C75C)[5] = 0;
-        ((u16*)&g_0212C75C)[6] = -(0xc0 - (lines + 2) * 8) / 2;
-        ((u16*)&g_0212C75C)[4] = data_020ce4d0[0x12];
-        ((u16*)&g_0212C75C)[0] |= 0x100;
+        ((MM06DispRegs*)&g_0212C75C)->bg0OfsX = 0;
+        ((MM06DispRegs*)&g_0212C75C)->bg0OfsY = -(0xc0 - (lines + 2) * 8) / 2;
+        ((MM06DispRegs*)&g_0212C75C)->win0H = data_020ce4d0[18];
+        ((MM06DispRegs*)&g_0212C75C)->flags |= 0x100;
         Pad_SetBlend(0, 8);
-        *(u16*)(g_021349C0 + 4) = 0x78;
+        MM06_BLK->timer = 0x78;
         g_0212C4DC++;
         break;
     }
     case 1:
         if (g_0212C5AC[0] != 0) return;
-        ((u16*)g_021349C0)[2] = ((u16*)g_021349C0)[2] - 1;
-        if (((u16*)g_021349C0)[2] != 0) return;
+        MM06_BLK->timer = MM06_BLK->timer - 1;
+        if (MM06_BLK->timer != 0) return;
         Pad_SetBlend(3, 8);
         g_0212C4DC++;
         break;
@@ -1313,8 +1426,8 @@ extern "C" void MM06_SortInsert(void)
         r[i].id = i;
         r[i].grp = 0;
         GetGlobalContext();
-        if (Game_IsBusy() != 0) r[i].h = ((u32*)g_playerCount)[i + 3];
-        else r[i].h = ((u32*)g_playerCount)[2];
+        if (Game_IsBusy() != 0) r[i].h = ROOM_CFG->roomBounds[i];
+        else r[i].h = ROOM_CFG->score;
     }
     for (i = 1; i < g_playerCount[0]; i++) {
         j = i - 1;

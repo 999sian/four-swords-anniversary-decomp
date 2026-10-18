@@ -51,12 +51,22 @@ struct SaveHdr {
     u32 magic;         // +4  'S4FT'
 };
 
+struct GlobalContextSave {
+    union {
+        u16 words[1];
+        struct {
+            u8  pad000[0x4b0];
+            u16 saveBuf[0x400]; // +0x4b0
+        };
+    };
+};
+
 extern "C" {
 void* func_020c8104(void);
 s32 func_020197d8(void);
 void func_020c8314(void*);
 void func_020c8340(void*);
-u8* GetGlobalContext(void);
+GlobalContextSave* GetGlobalContext(void);
 u32 Save_Sum16(const void* p, u32 n);
 int _Z13func_02056e70i(int result);   // func_02056e70(int): FS result -> save mode
 void func_02015ae4(u32 fill, void* dst, u32 n);         // MIi_CpuClear32
@@ -323,7 +333,7 @@ extern "C" u32 Save_ReadFile(u32 slot)
         }
         data_021152d0[0] = slot;
         func_020c8314(lock);
-        r = func_02056c7c(GetGlobalContext() + 0x4b0, path);
+        r = func_02056c7c(GetGlobalContext()->saveBuf, path);
         func_020c8340(lock);
     }
     return r;
@@ -353,7 +363,7 @@ extern "C" s32 Save_EnsureFiles(void)
             return result;
         }
         func_02056b40(s_path_savedata_dir);
-        switch (func_02056b74(data_02115340, GetGlobalContext() + 0x4b0, 0x800)) {
+        switch (func_02056b74(data_02115340, GetGlobalContext()->saveBuf, 0x800)) {
         case 0:
             break;
         case 10:
@@ -368,7 +378,7 @@ extern "C" s32 Save_EnsureFiles(void)
             func_020c8340(lock);
             return result;
         }
-        switch (func_02056b74(data_02115378, GetGlobalContext() + 0x4b0, 0x800)) {
+        switch (func_02056b74(data_02115378, GetGlobalContext()->saveBuf, 0x800)) {
         case 0:
             break;
         case 10:
@@ -495,7 +505,7 @@ extern "C" int func_02056d00(u32 idx, void* rec)
 {
     u16 offset = idx << 2;
     for (u32 i = 0; i < 4; i++)
-        ((u16*)rec)[i] = *(u16*)(GetGlobalContext() + offset * 2 + i * 2 + 0x4b0);
+        ((u16*)rec)[i] = ((GlobalContextSave*)(GetGlobalContext()->words + offset + i))->saveBuf[0];
     return 0;
 }
 
@@ -503,15 +513,15 @@ extern "C" int func_02056d00(u32 idx, void* rec)
 extern "C" u32 func_02056d44(u32 index, void* rec)
 {
     u16* words = (u16*)rec;
-    u8* ctx = GetGlobalContext();
+    GlobalContextSave* ctx = GetGlobalContext();
     int offset = index * 4;
-    if (words[0] == *(u16*)(ctx + offset * 2 + 0x4b0)) {
+    if (words[0] == ctx->saveBuf[offset]) {
         ctx = GetGlobalContext();
-        if (words[1] == *(u16*)(ctx + (offset + 1) * 2 + 0x4b0)) {
+        if (words[1] == ctx->saveBuf[offset + 1]) {
             ctx = GetGlobalContext();
-            if (words[2] == *(u16*)(ctx + (offset + 2) * 2 + 0x4b0)) {
+            if (words[2] == ctx->saveBuf[offset + 2]) {
                 ctx = GetGlobalContext();
-                if (words[3] == *(u16*)(ctx + (offset + 3) * 2 + 0x4b0))
+                if (words[3] == ctx->saveBuf[offset + 3])
                     return 0;
             }
         }
@@ -524,7 +534,7 @@ extern "C" void func_02056ddc(u32 idx, void* rec)
 {
     u16 offset = idx << 2;
     for (u32 i = 0; i < 4; i++)
-        *(u16*)(GetGlobalContext() + offset * 2 + i * 2 + 0x4b0) = ((u16*)rec)[i];
+        ((GlobalContextSave*)(GetGlobalContext()->words + offset + i))->saveBuf[0] = ((u16*)rec)[i];
 }
 
 // rom: 0x02056e1c func_02056e1c

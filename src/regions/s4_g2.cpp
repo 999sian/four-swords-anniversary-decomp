@@ -67,7 +67,16 @@ struct S4Unit {
     u8 pad3d[0x45 - 0x3d];
     u8 f45;
 };
-
+struct S4FxSlot {
+    union {
+        S4Ent*       ent;
+        volatile u32 word;
+    };
+    u8 pad04[0x90];
+};
+struct S4HalfAt {
+    volatile u16 val;
+};
 // Plain views of the same fields. The header's W()/H() are volatile, which pins mwcc's
 // scheduling; the setup blocks (+0x1c/+0x48 masks, the phase-enter stores) only match with
 // ordinary loads and stores.
@@ -171,7 +180,7 @@ extern u8 data_0212ceb2[];
 // shift), so the element type has to be u8 and the load width comes from a cast. Declaring one
 // of these as u16[]/u32[] instead makes mwcc emit an lsl on the index and costs a word.
 extern S4Fn g_s4_020d1a64[];
-extern u8 data_020d1cbc[];
+extern volatile s8 data_020d1cbc[];
 #define g_s4_020d1cbc_b data_020d1cbc
 extern S4Fn g_s4_020d1d58[];
 // const: the ROM schedules the dispatch load above the entity stores, which mwcc only does
@@ -316,11 +325,11 @@ void Ent_flag80_meter(S4Ent* e)
     if (!(e->f29 & 0x80))
         return;
     e->f14 = e->f14 + 1;
-    *(u32*) ((u8*) e + 0x10) = 0x12000;
+    NW(e, 0x10) = 0x12000;
     H(e, 0x3a) = -8;
     s4_0208da4c();
     if (s4_0208de54() == 0)
-        W(e, 0x64) = *(volatile u32*) (g_s4_0212ced8_b + *(u8*) s4_02093b5c() * 0x94);
+        W(e, 0x64) = ((S4FxSlot*)g_s4_0212ced8_b)[*(u8*)s4_02093b5c()].word;
     e->f2b = (u8) s4_02084fd0(e, W(e, 0x64));
     s4_act2(e, 2);
     s4_02085f80(0x31);
@@ -462,7 +471,7 @@ void Ent_f41_dispatch(S4Ent* e)
     case 3: {
         if ((u8) (e->f2a - 4) >= 2) {
             u8 k = ((e->f3e + 4) & 0x18) >> 3;
-            s4_02085a60(e, *(u16*) (g_s4_020d1ccc_b + k * 2));
+            s4_02085a60(e, ((u16*)g_s4_020d1ccc_b)[k]);
             if (e->f14 < 5)
                 Ent_bump_2a(e, 0);
             else
@@ -475,8 +484,8 @@ void Ent_f41_dispatch(S4Ent* e)
         return;
     default:
         if (e->f14 == 1) {
-            *(u32*) ((u8*) e + 0x10) = 0x16000;
-            *(u16*) ((u8*) e + 0x74) = 0x1e0;
+            NW(e, 0x10) = 0x16000;
+            NH(e, 0x74) = 0x1e0;
             Ent_phase_enter5(e);
         }
         break;
@@ -505,7 +514,7 @@ void Ent_f0b_slots(S4Ent* e)
 {
     e->f15 = 1;
     H(e, 0x5c) = 0x3100;
-    S4Ent* q = *(S4Ent**) (g_s4_0212ced8_b + e->f0b * 0x94);
+    S4Ent* q = ((S4FxSlot*)g_s4_0212ced8_b)[e->f0b].ent;
     e->f71 = q->f2a;
     e->f72 = 0;
     e->f2e = 0;
@@ -514,7 +523,7 @@ void Ent_f0b_slots(S4Ent* e)
 // rom: 0x02039ca8 Ent_f71_toggle
 void Ent_f71_toggle(S4Ent* e)
 {
-    S4Ent* q = *(S4Ent**) (g_s4_0212ced8_b + e->f0b * 0x94);
+    S4Ent* q = ((S4FxSlot*)g_s4_0212ced8_b)[e->f0b].ent;
     u8 cur = q->f2a;
     if ((e->f71 ^ cur) & 4) {
         // no `v` local: naming the value that is both the store destination and the call
@@ -532,8 +541,8 @@ void Ent_f72_gate(S4Ent* e)
     u8 v = e->f72;
     if (v == 0) {
         e->f72 = 1;
-        S4Ent* q = *(S4Ent**) (g_s4_0212ced8_b + e->f0b * 0x94);
-        H(e, 0x2c) = *(volatile u16*) (g_s4_020d1cdc_b + (q->f2a & ~1));
+        S4Ent* q = ((S4FxSlot*)g_s4_0212ced8_b)[e->f0b].ent;
+        H(e, 0x2c) = ((S4HalfAt*)&g_s4_020d1cdc_b[q->f2a & ~1])->val;
     }
     Ent_f2c_probe(e);
 }
@@ -598,7 +607,7 @@ void Ent_f2c_probe(S4Ent* e)
     u16 m;
     if (e->f70 != 0)
         return;
-    m = *(u16*) ((u8*) e + 0x2c);
+    m = NH(e, 0x2c);
     if (m & 0xe) {
         a = ((s32 (*)(S4Ent*, s32, s32)) L_02083c74)(e, 2, -6);
         b = ((s32 (*)(S4Ent*, s32, s32)) L_02083c74)(e, -2, -6);
@@ -614,7 +623,7 @@ void Ent_f2c_probe(S4Ent* e)
             return;
         }
     }
-    m = *(u16*) ((u8*) e + 0x2c);
+    m = NH(e, 0x2c);
     if (m & 0xe000) {
         a = ((s32 (*)(S4Ent*, s32, s32)) L_02083c74)(e, 8, 2);
         b = ((s32 (*)(S4Ent*, s32, s32)) L_02083c74)(e, 8, -2);
@@ -654,7 +663,7 @@ u32 Ent_tick74(S4Ent* e)
             e->f1a = 2;
         u16 v = HU(e, 0x74);
         if (v < 0x3c && (v & 1))
-            H(e, 0x32) = H(e, 0x32) + *(volatile s8*) (g_s4_020d1cbc_b + ((v & 6) >> 1));
+            H(e, 0x32) = H(e, 0x32) + g_s4_020d1cbc_b[(v & 6) >> 1];
     }
     return 1;
 }
@@ -899,7 +908,7 @@ void Ent_tick17_pick(S4Ent* e)
         e->f17 = 8;
         s4_0208da4c();
         if (s4_0208de54() == 0)
-            W(e, 0x58) = *(volatile u32*) (g_s4_0212ced8_b + *(u8*) s4_02093b5c() * 0x94);
+            W(e, 0x58) = ((S4FxSlot*)g_s4_0212ced8_b)[*(u8*)s4_02093b5c()].word;
         e->f2b = (u8) s4_02084fd0(e, W(e, 0x58));
         s4_0203a9f8(e);
     }

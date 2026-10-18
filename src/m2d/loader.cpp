@@ -698,11 +698,17 @@ extern "C" void m2d_AppInit(ManualViewer* v, void* a1, int a2, int palettes, uns
     ntmv::m2d::Allocator* pa2;
     int i;
 
+    struct NarcMountFlags {
+        unsigned char pad00[0x80];
+        unsigned char narc1Loaded; // +0x80
+        unsigned char pad81[0x6B];
+        unsigned char narc2Loaded; // +0xEC
+    };
     initVideo();
-    b[0x80] = parse_NARC_FNT_FAT_FIMG(b + 0x18, data_02127110, a1) != 0;
+    ((NarcMountFlags*)b)->narc1Loaded = parse_NARC_FNT_FAT_FIMG(b + 0x18, data_02127110, a1) != 0;
     _ZN4ntmv3m2d19ArcResourceAccessor15registerArchiveEPKc(b + 0x40500, data_02127114);
     _ZN4ntmv3m2d19ArcResourceAccessor15registerArchiveEPKc(b + 0x403f8, data_02127120);
-    b[0xec] = parse_NARC_FNT_FAT_FIMG(b + 0x84, data_0212712c, (void*)a2) != 0;
+    ((NarcMountFlags*)b)->narc2Loaded = parse_NARC_FNT_FAT_FIMG(b + 0x84, data_0212712c, (void*)a2) != 0;
     _ZN4ntmv3m2d12ManualViewer11setPalettesEPKPKv(b, palettes);
     m2d_SoundInit(b + 0xfc, _ZN4ntmv3m2d17m2d_ImageFromPathEPKc(s_path_sound_data_sdat));
     alc.heap = (ntmv::m2d::Heap*)b;

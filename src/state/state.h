@@ -44,7 +44,8 @@ extern "C" u8 g_subTail[];  // 0x0217D23C  == g_sub + 0x3000
 struct WorkArea {              // 0x02FE00A8, 0x800 bytes (s7_Subtask.h calls it `Big`)
     u8 pad0[0x51c];
     s32 phase;                 // +0x51C  transition phase counter
-    u8 pad1[0xc];
+    s32 subPhase;              // +0x520  secondary screen-5 transition state
+    u8 pad1[8];
     u32 timer;                 // +0x52C  frames since the screen became active
     u32 blink;                 // +0x530  toggles every 45 frames
 };

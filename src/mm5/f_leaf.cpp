@@ -1,180 +1,385 @@
+// ============================================================================
+// Four Swords Anniversary Edition (DSiWare ARM9)
+// Unit: src/mm5/f_leaf.cpp (ROM 0x0207C040..0x0207E0B4)
+// Main Mode 5: Rupee / Item Drop Tables, Deficit Balancing & Projectile Actors
+// Target compiler: Metrowerks CodeWarrior for Nintendo DS (dsi/1.2p1)
+// ============================================================================
+
 #define EXTERN_C_DECL extern "C"
 #include "mm5.h"
 #include "../region.h"
 
-extern "C" u8 data_0212c7c8[];
+// 32-bit OAM / render attribute bitfield at LeafActor+0x1C
+struct LeafFlags {
+    u32 mode : 2; // +0x1C [1:0]   OAM render mode (0 = hidden, 1 = normal)
+    u32 b2   : 2; // +0x1C [3:2]   OAM mode extension
+    u32 b4   : 2; // +0x1C [5:4]   Mosaic / layer flags
+    u32 b6   : 2; // +0x1C [7:6]   Graphics bank high bits
+    u32 b8   : 6; // +0x1C [13:8]  Affine / flip flags
+    u32 b14  : 2; // +0x1C [15:14] BG/OBJ priority
+    u32 b16  : 4; // +0x1C [19:16] Active 16-color palette bank
+    u32 b20  : 4; // +0x1C [23:20] Base 16-color palette bank
+    u32 b24  : 6; // +0x1C [29:24] Reserved attribute bits
+    u32 b30  : 2; // +0x1C [31:30] OAM shape / layer order
+};
+
+// Secondary render bitfields at LeafActor+0x5E
+struct LeafB5e2 {
+    u8 lo  : 2;
+    u8 mid : 2;
+    u8     : 4;
+};
+
+// 4-byte spawn descriptor in data_02117ad4
+struct LeafSpawn {
+    u8 a; // Actor class ID
+    u8 b; // Actor subkind
+    u8 c; // Actor variant
+    u8 d; // Reserved parameter
+};
+
+// 6-byte local stack voice/SFX table copied by value in Leaf_ProjectileInit
+struct LeafU16x3 {
+    u16 v[3];
+};
+
+// 8-byte per-player stage clear record embedded in LeafStageRecord+0x2C
+struct LeafPlayerStat {
+    u8  pad00;
+    u8  collectionMask; // +0x01 (0x2D): collected item bitmask (0x3F = complete)
+    u16 clearTimer;     // +0x02 (0x2E): stage clear time metric
+    u8  pad04[4];
+};
+
+// Global stage & multiplayer scoring state block at data_0212c7c8
+struct LeafStageRecord {
+    /* 0x00 */ u8             playerCount;       // Active player count (1..4)
+    /* 0x01 */ u8             gameMode;          // Current stage/difficulty mode index (0..6)
+    /* 0x02 */ u8             pad02[4];
+    /* 0x06 */ u8             stageRank;         // Base stage rank (1-based)
+    /* 0x07 */ u8             pad07[5];
+    /* 0x0C */ s32            playerScores[4];   // Per-player rupee/point totals
+    /* 0x1C */ u32            totalScore;        // Combined party score
+    /* 0x20 */ u8             pad20[0x0C];
+    /* 0x2C */ LeafPlayerStat playerStats[4];    // Per-player collection & clear time records
+    /* 0x4C */ u8             pendingBehavMask;  // Per-player pending behaviour 0x10 bitmask
+    /* 0x4D */ u8             bonusTier;         // Computed party bonus tier
+    /* 0x4E */ u8             pad4E[6];
+    /* 0x54 */ u8             deficitRank[4];    // Per-player deficit bracket (0..7)
+};
+
+// LeafActor (size >= 0x7A bytes): item drop, hazard, and magic projectile actor
+struct LeafActor {
+    /* 0x00 */ u8          pad00[8];
+    /* 0x08 */ u8          kind;            // Actor class ID
+    /* 0x09 */ u8          subKind;         // Actor subkind / table row index
+    /* 0x0A */ u8          variant;         // Subtype / player slot index
+    /* 0x0B */ u8          param;           // Behaviour parameter / projectile type
+    /* 0x0C */ u32         speed;           // Horizontal movement speed (fixed-point)
+    /* 0x10 */ u32         velZ;            // Vertical / bounce velocity (fixed-point)
+    /* 0x14 */ u8          state;           // Primary state-machine phase index
+    /* 0x15 */ u8          subState;        // Secondary sub-state
+    /* 0x16 */ u8          pad16;
+    /* 0x17 */ u8          timer;           // Primary frame countdown / target player index
+    /* 0x18 */ u8          subTimer;        // Secondary timer / directional overlap mask
+    /* 0x19 */ u8          initFlags;       // Initialization completion bitmask (bit 0)
+    /* 0x1A */ u8          pad1A;
+    /* 0x1B */ u8          spriteBank;      // Sprite graphics bank ID
+    /* 0x1C */ union {
+        u32       flagsWord;                // Raw 32-bit OAM / render attribute word
+        LeafFlags flags;                    // Bitfield view of OAM / render attributes
+    };
+    /* 0x20 */ u8          animFlags;       // Animation control flags
+    /* 0x21 */ u8          pad21[2];
+    /* 0x23 */ u8          tileIndex;       // Current sprite tile / animation index
+    /* 0x24 */ u8          pad24[5];
+    /* 0x29 */ u8          animFrame;       // Animation frame & completion flags (0x80 = finished)
+    /* 0x2A */ u8          facing;          // Cardinal facing direction
+    /* 0x2B */ u8          direction;       // 32-step movement angle
+    /* 0x2C */ u16         collisionFlags;  // Tile / wall collision result flags (0xFFFF = pit)
+    /* 0x2E */ u8          hitGroup;        // Collision group / hurtbox state
+    /* 0x2F */ u8          pad2F[3];
+    /* 0x32 */ s16         pixelX;          // World X coordinate (pixels)
+    /* 0x34 */ union {
+        s32 fixedY;                         // 16.16 fixed-point Y coordinate
+        struct {
+            u16 fracY;                      // Fractional Y subpixel word
+            s16 pixelY;                     // World Y coordinate (pixels)
+        };
+    };
+    /* 0x38 */ union {
+        s32 fixedZ;                         // 16.16 fixed-point Z height
+        struct {
+            u16 fracZ;                      // Fractional Z subpixel word
+            s16 pixelZ;                     // Height / Z offset (pixels)
+        };
+    };
+    /* 0x3C */ u8          flags3C;         // Entity collision / visibility mask (0x80 = active)
+    /* 0x3D */ u8          flashTimer;      // Hit flash / invulnerability timer
+    /* 0x3E */ u8          hitDir;          // Knockback direction from hit
+    /* 0x3F */ u8          hitReaction;     // Hit reaction code
+    /* 0x40 */ u8          damage;          // Attack damage value
+    /* 0x41 */ u8          hitStatus;       // Incoming hit status (0x80 = hit, bits 0..6 = type)
+    /* 0x42 */ u8          pad42[2];
+    /* 0x44 */ u8          knockback;       // Knockback force value
+    /* 0x45 */ u8          health;          // Current HP / active shield charge
+    /* 0x46 */ u8          stunTimer;       // Stun duration
+    /* 0x47 */ u8          pad47;
+    /* 0x48 */ union {
+        const void* hitbox;                 // Active hitbox descriptor pointer
+        u32         hitboxRaw;              // Raw 32-bit hitbox table entry
+    };
+    /* 0x4C */ LeafActor*  attacker;        // Colliding / attacking actor pointer
+    /* 0x50 */ u16         roomFlags;       // Room layer / elevation flags (0x4000, 0x8000)
+    /* 0x52 */ u8          pad52[2];
+    /* 0x54 */ LeafActor*  parent;          // Owner / parent actor pointer
+    /* 0x58 */ LeafActor*  target;          // Target / linked actor pointer
+    /* 0x5C */ u16         stateFlags;      // Per-entity state / tile configuration word
+    /* 0x5E */ union {
+        u8       flags5E;                   // Raw secondary render byte
+        LeafB5e2 bits5E;                    // Bitfield view of secondary render byte
+    };
+    /* 0x5F */ u8          pad5F[0x0F];
+    /* 0x6E */ u16         voiceCycle;      // Cycling voice SFX index (0..2)
+    /* 0x70 */ union {
+        u32 bounceCount;                    // Remaining rebound count for magic tennis ball
+        s32 lifeTimer;                      // Homing projectile lifetime countdown
+        struct {
+            u8 pad70;
+            u8 activeProjFlag;              // +0x71: non-zero while child projectile is live
+            u8 pad72[2];
+        };
+    };
+    /* 0x74 */ u32         orbitTicks;      // Elapsed frame counter for projectile (wraps at 0x21C)
+    /* 0x78 */ u8          pad78;
+    /* 0x79 */ u8          parentPhase;     // Parent actor phase (4 = release follower)
+};
+
+// 0x94-byte stride per-player slot views into En_table (0x0212CEB0..0x0212CEE8)
+struct LeafPlayerSlot {
+    u8         pad00[3];
+    u8         active;    // +0x03: non-zero when player slot is active
+    u8         pad04[0x24];
+    LeafActor* fxActor;   // +0x28: player FX / body actor pointer
+    u8         pad2C[0x68];
+};
+
+struct LeafFxSlot {
+    LeafActor* actor;     // +0x00 (En_fxTable): player actor pointer
+    u8         pad04[0x90];
+};
+
+struct LeafFlagSlot {
+    u16 flags;            // +0x00 (En_flags): per-player status flags (0x400 = effect spawned)
+    u8  pad02[0x92];
+};
+
+enum LeafConstants {
+    LEAF_BEHAV_FIXED_0F    = 0x0F,   // Fallback behaviour ID when random check passes
+    LEAF_BEHAV_FORCED_10   = 0x10,   // Pending player behaviour ID triggered by message bit
+    LEAF_COLLECTION_ALL    = 0x3F,   // 6-bit mask indicating all stage items collected
+    LEAF_DROP_KIND_FAIRY   = 0x0E,   // Special drop entry spawning a fairy helper
+    LEAF_DROP_KIND_RUPEE_A = 0x11,   // Mode-scaled rupee drop entry
+    LEAF_DROP_KIND_RUPEE_B = 0x12,   // Bonus-tier-scaled rupee drop entry
+    LEAF_PIT_COLLISION     = 0xFFFF, // Collision flag indicating actor fell into a pit
+    LEAF_SCORE_CAP         = 0x8CA0, // Score threshold (36,000) above which bonus drops stop
+    LEAF_ORBIT_TICK_MAX    = 0x21C,  // 540-frame wrap period for energy ball orbit counter
+};
+
+extern "C" LeafStageRecord data_0212c7c8;
 extern "C" u8 data_0212c81c[];
 #define LEAF_REC data_0212c7c8
 #define LEAF_TAB data_0212c81c
-typedef void (*LeafFn)(u8*);
-struct LeafFlags { u32 mode:2; u32 b2:2; u32 b4:2; u32 b6:2; u32 b8:6; u32 b14:2; u32 b16:4; u32 b20:4; u32 b24:6; u32 b30:2; };
-struct LeafB5e { u8 lo:2; u8 :6; };
-#define LB5E(e) ((LeafB5e*)((u8*)(e) + 0x5e))
-#define LFL(e) ((LeafFlags*)((u8*)(e) + 0x1c))
+typedef void (*LeafFn)(LeafActor*);
 
-extern "C" u8 En_table[];
-
+extern "C" LeafPlayerSlot En_table[];
 extern "C" const u8 data_020dcb13[];
-
 extern "C" const u8 data_020dcb10[];
-
-extern "C" void data_020dcb48(void);
+extern "C" LeafFn data_020dcb48[];
 extern "C" const u16 data_020dcb28[];
-
 extern "C" void data_02117a48(void);
 extern "C" void data_02117a28(void);
 extern "C" void data_02117a68(void);
-extern "C" void En_flags(void);
+extern "C" LeafFlagSlot En_flags[];
 extern "C" const u8 data_020dcb17[];
-extern "C" void A6_Recompute(u8*);
-extern "C" int A6_BoxOverlaps_bool(u8*, u8*, int, int);
+extern "C" void A6_Recompute(LeafActor*);
+extern "C" int A6_BoxOverlaps_bool(LeafActor*, LeafActor*, int, int);
 extern "C" u8 L_02085620(const u8*);
+// Descriptive aliases mapped to exact ROM symbol names
+#define Leaf_DispatchMsgBehavA    func_0207c040
+#define Leaf_NoOp                 func_0207c0c8
+#define Leaf_DispatchBehavB       func_0207c0cc
+#define Leaf_DispatchMsgBehavB    func_0207c0f8
+#define Leaf_DispatchBehavC       func_0207c180
+#define Leaf_DispatchFixedBehav0F func_0207c1e0
+#define Leaf_SampleBehavTable     func_0207c1fc
+#define Leaf_CalcPlayerDeficit    func_0207c228
+#define Leaf_UpdateDeficitRanks   func_0207c26c
+#define Leaf_UpdateBonusTier      func_0207c334
+#define Leaf_TrySpawnDrop         func_0207c408
+#define Leaf_SpawnShadowFollower  func_0207c5d8
+#define Leaf_InitFromStatTable    func_0207c648
+#define Leaf_RockDispatch         func_0207c7f0
+#define Leaf_RockHit              func_0207c80c
+#define Leaf_RockInit             func_0207c834
+#define Leaf_RockSlide            func_0207c898
+#define Leaf_RockBounce           func_0207c8f8
+#define Leaf_RockShatter          func_0207c92c
+#define Leaf_ChargeEffectInit     func_0207c9a8
+#define Leaf_ChargeEffectTick     func_0207ca34
+#define Leaf_MeteorInit           func_0207cb58
+#define Leaf_MeteorFall           func_0207cc1c
+#define Leaf_SparkInit            func_0207ccfc
+#define Leaf_SparkMove            func_0207cd40
+#define Leaf_SpawnerInit          func_0207cdb4
+#define Leaf_SpawnerWait          func_0207ce40
+#define Leaf_SpawnerFree          func_0207ce9c
+#define Leaf_DebrisInit           func_0207cf44
+#define Leaf_DebrisBounce1        func_0207cfcc
+#define Leaf_DebrisBounce2        func_0207d034
+#define Leaf_DebrisBounce3        func_0207d06c
+#define Leaf_DebrisFade           func_0207d0b4
+#define Leaf_ProjectileInit       func_0207d3cc
+#define Leaf_EnergyBallTick       func_0207d794
+#define Leaf_HomingShotTick       func_0207db04
+#define Leaf_BlastWaveTick        func_0207db90
+#define Leaf_BarrierNodeTick      func_0207dc3c
+#define Leaf_OrbitFollowerTick    func_0207de68
+#define Leaf_SpawnSubItem         func_0207df44
+#define Leaf_CritterInit          func_0207df98
+#define Leaf_CritterHop           func_0207dfd8
+#define Leaf_CritterWalk          func_0207e04c
 
-extern "C" void func_0207c040(const u8* m, u8* e, int b);
-extern "C" void func_0207c0c8(void);
-extern "C" void func_0207c0cc(int, u8* e, int b);
-extern "C" void func_0207c0f8(const u8* m, u8* e, int b);
-extern "C" void func_0207c180(int, u8* e, int b);
-extern "C" void func_0207c1e0(int, int a, int b);
-extern "C" u8 func_0207c1fc(void* tab, u8 idx);
-extern "C" s32 func_0207c228(int i);
-extern "C" void func_0207c26c(void);
-extern "C" void func_0207c334(void);
-extern "C" void func_0207c408(u8* e, u32 idx, u8* o);
-extern "C" void func_0207c5d8(u8* e);
-extern "C" int func_0207c648(u8* e);
-extern "C" void Cls_020dc918_vf00(u8* e);
-extern "C" void func_0207c7f0(u8* e);
-extern "C" void func_0207c80c(u8* e);
-extern "C" void func_0207c834(u8* e);
-extern "C" void func_0207c898(u8* e);
-extern "C" void func_0207c8f8(u8* e);
-extern "C" void func_0207c92c(u8* e);
-extern "C" void Cls_020dc918_vf10(u8* e);
-extern "C" void func_0207c9a8(u8* e);
-extern "C" void func_0207ca34(u8* e);
-extern "C" void Cls_020dc918_vf11(u8* e);
-extern "C" void func_0207cb58(u8* e);
-extern "C" void func_0207cc1c(u8* e);
-extern "C" void func_0207ccfc(u8* e);
-extern "C" void func_0207cd40(u8* e);
-extern "C" void Cls_020dc918_vf12(u8* e);
-extern "C" void func_0207cdb4(u8* e);
-extern "C" void func_0207ce40(u8* e);
-extern "C" void func_0207ce9c(u8* e);
-extern "C" void Cls_020dc918_vf13(u8* e);
-extern "C" void func_0207cf44(u8* e);
-extern "C" void func_0207cfcc(u8* e);
-extern "C" void func_0207d034(u8* e);
-extern "C" void func_0207d06c(u8* e);
-extern "C" void func_0207d0b4(u8* e);
-extern "C" void Cls_020dc918_vf14(u8* e);
-extern "C" void Cls_020dc918_vf15(u8* e);
-extern "C" void func_0207d3cc(u8* e);
-extern "C" void func_0207d794(u8* e);
-extern "C" void func_0207db04(u8* e);
-extern "C" void func_0207db90(u8* e);
-extern "C" void func_0207dc3c(u8* e);
-extern "C" void func_0207de68(u8* e);
-extern "C" void func_0207df44(u8* e, int n);
-extern "C" void Cls_020dc918_vf01(u8* e);
-extern "C" void func_0207df98(u8* e);
-extern "C" void func_0207dfd8(u8* e);
-extern "C" void func_0207e04c(u8* e);
+extern "C" void Leaf_DispatchMsgBehavA(const u8* m, LeafActor* e, int b);
+extern "C" void Leaf_NoOp(void);
+extern "C" void Leaf_DispatchBehavB(int, LeafActor* e, int b);
+extern "C" void Leaf_DispatchMsgBehavB(const u8* m, LeafActor* e, int b);
+extern "C" void Leaf_DispatchBehavC(int, LeafActor* e, int b);
+extern "C" void Leaf_DispatchFixedBehav0F(int, int a, int b);
+extern "C" u8 Leaf_SampleBehavTable(void* tab, u8 idx);
+extern "C" s32 Leaf_CalcPlayerDeficit(int i);
+extern "C" void Leaf_UpdateDeficitRanks(void);
+extern "C" void Leaf_UpdateBonusTier(void);
+extern "C" void Leaf_TrySpawnDrop(LeafActor* e, u32 idx, LeafActor* o);
+extern "C" void Leaf_SpawnShadowFollower(LeafActor* e);
+extern "C" int Leaf_InitFromStatTable(LeafActor* e);
+extern "C" void Cls_020dc918_vf00(LeafActor* e);
+extern "C" void Leaf_RockDispatch(LeafActor* e);
+extern "C" void Leaf_RockHit(LeafActor* e);
+extern "C" void Leaf_RockInit(LeafActor* e);
+extern "C" void Leaf_RockSlide(LeafActor* e);
+extern "C" void Leaf_RockBounce(LeafActor* e);
+extern "C" void Leaf_RockShatter(LeafActor* e);
+extern "C" void Cls_020dc918_vf10(LeafActor* e);
+extern "C" void Leaf_ChargeEffectInit(LeafActor* e);
+extern "C" void Leaf_ChargeEffectTick(LeafActor* e);
+extern "C" void Cls_020dc918_vf11(LeafActor* e);
+extern "C" void Leaf_MeteorInit(LeafActor* e);
+extern "C" void Leaf_MeteorFall(LeafActor* e);
+extern "C" void Leaf_SparkInit(LeafActor* e);
+extern "C" void Leaf_SparkMove(LeafActor* e);
+extern "C" void Cls_020dc918_vf12(LeafActor* e);
+extern "C" void Leaf_SpawnerInit(LeafActor* e);
+extern "C" void Leaf_SpawnerWait(LeafActor* e);
+extern "C" void Leaf_SpawnerFree(LeafActor* e);
+extern "C" void Cls_020dc918_vf13(LeafActor* e);
+extern "C" void Leaf_DebrisInit(LeafActor* e);
+extern "C" void Leaf_DebrisBounce1(LeafActor* e);
+extern "C" void Leaf_DebrisBounce2(LeafActor* e);
+extern "C" void Leaf_DebrisBounce3(LeafActor* e);
+extern "C" void Leaf_DebrisFade(LeafActor* e);
+extern "C" void Cls_020dc918_vf14(LeafActor* e);
+extern "C" void Cls_020dc918_vf15(LeafActor* e);
+extern "C" void Leaf_ProjectileInit(LeafActor* e);
+extern "C" void Leaf_EnergyBallTick(LeafActor* e);
+extern "C" void Leaf_HomingShotTick(LeafActor* e);
+extern "C" void Leaf_BlastWaveTick(LeafActor* e);
+extern "C" void Leaf_BarrierNodeTick(LeafActor* e);
+extern "C" void Leaf_OrbitFollowerTick(LeafActor* e);
+extern "C" void Leaf_SpawnSubItem(LeafActor* e, int n);
+extern "C" void Cls_020dc918_vf01(LeafActor* e);
+extern "C" void Leaf_CritterInit(LeafActor* e);
+extern "C" void Leaf_CritterHop(LeafActor* e);
+extern "C" void Leaf_CritterWalk(LeafActor* e);
 
 extern "C" const u8 data_02116824[];
-
-extern "C" int func_0202a728(u8*);
-
+extern "C" int func_0202a728(LeafActor*);
 extern "C" u8*** const data_021179f8[];
-
-struct LeafSpawn { u8 a, b, c, d; };
 extern "C" LeafSpawn data_02117ad4[];
-
-extern "C" u8* Func_0204bcc8(void);
-
-extern "C" void func_0204c178(int, u8*);
-
+extern "C" LeafActor* Func_0204bcc8(void);
+extern "C" void func_0204c178(int, LeafActor*);
 extern "C" const u8 data_0211682c[];
-
 extern "C" LeafSpawn data_02117b08;
-
 extern "C" LeafSpawn data_02117aec;
 extern "C" void data_020dcb08(void);
-struct LeafU16x3 { u16 v[3]; };
-struct LeafB5e2 { u8 lo:2; u8 mid:2; u8 :4; };
 extern "C" const LeafU16x3 data_020dcb60;
-
 extern "C" const u8 data_02116834[];
-extern "C" void data_020dd0d0(void);
-extern "C" void func_02076930(u8*);
+extern "C" const u16 data_020dd0d0[];
+extern "C" void func_02076930(LeafActor*);
 extern "C" const LeafU16x3 data_020dcb68;
-
 extern "C" LeafSpawn data_02117af4;
-extern "C" void data_020dd068(void);
+extern "C" const u16* const data_020dd068[];
 extern "C" void data_020dca68(void);
-extern "C" void data_020dcad9(void);
-extern "C" void data_020dcb00(void);
+extern "C" const u8 data_020dcad9[];
+extern "C" const u8 data_020dcb00[];
 extern "C" void func_02049f38(u16);
-
 extern "C" LeafSpawn data_02117af0;
-extern "C" int F_02081088(u8*, u32);
-extern "C" void data_020dc9ec(void);
-extern "C" u8* Layout_FindNext(void);
-extern "C" void data_020dca78(void);
+extern "C" int F_02081088(LeafActor*, u32);
+extern "C" LeafFn data_020dc9ec[];
+extern "C" LeafActor* Layout_FindNext(void);
+extern "C" LeafFn data_020dca78[];
 extern "C" void func_0200db54(void);
-extern "C" u8* func_0204bdb8(int);
+extern "C" LeafActor* func_0204bdb8(int);
 extern "C" void data_020dca70(void);
-extern "C" void f2076904(u8*);
-extern "C" void func_02076a20(u8*, int, int);
-extern "C" void Ent_RecalcBox(u8*, u8*);
+extern "C" void f2076904(LeafActor*);
+extern "C" void func_02076a20(LeafActor*, int, int);
+extern "C" void Ent_RecalcBox(LeafActor*, LeafActor*);
 extern "C" u8 data_020dcad0[];
-extern "C" void g_entTick(void);
-extern "C" void Obj_SetTile(u8*, int);
-extern "C" void L_0208b628(u8*);
-extern "C" void L_0208ae78(u8*);
-extern "C" int L_02083d28(u8*);
-extern "C" void L_0208b644(u8*);
-extern "C" u8 F_02086078(u8*, u32);
-extern "C" void L_0208b668(u8*);
-extern "C" void L_0208af0c(u8*);
-extern "C" void L_02085a60(u8*);
+extern "C" u16 g_entTick;
+extern "C" void Obj_SetTile(LeafActor*, int);
+extern "C" void L_0208b628(LeafActor*);
+extern "C" void L_0208ae78(LeafActor*);
+extern "C" int L_02083d28(LeafActor*);
+extern "C" void L_0208b644(LeafActor*);
+extern "C" u8 F_02086078(LeafActor*, LeafActor*);
+extern "C" void L_0208b668(LeafActor*);
+extern "C" void L_0208af0c(LeafActor*);
+extern "C" void L_02085a60(LeafActor*);
 extern "C" void Ent_PlaySfx(int);
-extern "C" int L_02085294(u8*);
-extern "C" int L_020856cc(u8*, int);
-extern "C" void Obj_Commit(u8*);
+extern "C" int L_02085294(LeafActor*);
+extern "C" int L_020856cc(LeafActor*, int);
+extern "C" void Obj_Commit(LeafActor*);
 extern "C" u8 F_02085608(void);
-extern "C" int L_02085a88(u8*, u8*, int, int);
-extern "C" void L_0208ae30(u8*);
+extern "C" int L_02085a88(LeafActor*, LeafActor*, int, int);
+extern "C" void L_0208ae30(LeafActor*);
 extern "C" void a5_sound(int);
 extern "C" const u8 data_020dcb1b[];
-extern "C" u8 func_0204fdfc(u8*, u8*, int, int);
-
-extern "C" void _Z22Ent5_BehaviourDispatchiiP4Ent5(int, int, u8*);
+extern "C" u8 func_0204fdfc(LeafActor*, LeafActor*, int, int);
+extern "C" void _Z22Ent5_BehaviourDispatchiiP4Ent5(int, int, LeafActor*);
 extern "C" int _Z11Game_IsBusyv(void);
-extern "C" void data_02117a0c(void);
-extern "C" u8* F_02076858(int, int, int);
+extern "C" const u8 (* const data_02117a0c[])[4];
+extern "C" LeafActor* F_02076858(int, int, int);
 extern "C" int Msg_Select(int);
-extern "C" void data_020dc9c4(void);
-extern "C" void data_020dc970(void);
+extern "C" LeafFn data_020dc9c4[];
+extern "C" LeafFn data_020dc970[];
 extern "C" void data_020dc968(void);
-extern "C" void Ent_Free(u8*);
-extern "C" void data_020dca60(void);
-extern "C" u8 Ent_InheritDir(u8*, u32);
-extern "C" void Thumb_020859e0(u8*, int);
-extern "C" void data_020dcabc(void);
+extern "C" void Ent_Free(LeafActor*);
+extern "C" LeafFn data_020dca60[];
+extern "C" u8 Ent_InheritDir(LeafActor*, LeafActor*);
+extern "C" void Thumb_020859e0(LeafActor*, int);
+extern "C" LeafFn data_020dcabc[];
 extern "C" void data_020dcab4(void);
-extern "C" void data_020dcaec(void);
+extern "C" LeafFn data_020dcaec[];
 extern "C" const u16 data_020dcac8[];
-extern "C" void func_0204fd40(u8*);
-extern "C" u8* func_020769d4(u8*, int);
+extern "C" void func_0204fd40(LeafActor*);
+extern "C" LeafActor* func_020769d4(LeafActor*, int);
 extern "C" u32 data_02117b90[];
-extern "C" void En_fxTable(void);
-extern "C" void data_020dcb88(void);
+extern "C" LeafFxSlot En_fxTable[];
+extern "C" LeafFn data_020dcb88[];
 extern "C" void data_020dcb74(void);
 
-// func_0207c228 computes a player's maximum deficit against the other players;
-// func_0207c26c selects the first of seven thresholds exceeding that deficit.
+// Leaf_CalcPlayerDeficit computes a player's maximum deficit against the other players;
+// Leaf_UpdateDeficitRanks selects the first of seven thresholds exceeding that deficit.
 // Eight halfwords occupy each mode row; the last value is retained after the
 // seven thresholds even though the loop does not read it.
 #define gPlayerDeficitThresholdsByMode data_02117b20
@@ -188,75 +393,78 @@ extern "C" u16 gPlayerDeficitThresholdsByMode[7][8] = {
     { 150, 200, 250, 300, 350, 400, 3000, 9999 },
 };
 
-
 // rom: 0x0207c040 func_0207c040
 // A pending flag for the message's player (bits 5-7 of m[2], 1-based) forces behaviour 0x10
 // once and is consumed; otherwise the behaviour comes from table 0x02117a48.
-extern "C" void func_0207c040(const u8* m, u8* e, int b)
+extern "C" void Leaf_DispatchMsgBehavA(const u8* m, LeafActor* e, int b)
 {
-    u8* rec = LEAF_REC;
+    LeafStageRecord* rec = &LEAF_REC;
     u8 bit = ((m[2] >> 5) & 7) - 1;
     bit = 1 << bit;
-    if (rec[0x4c] & bit) {
+    if (rec->pendingBehavMask & bit) {
         _Z22Ent5_BehaviourDispatchiiP4Ent5(0x10, b, e);
-        rec[0x4c] &= (u8)~bit;
+        rec->pendingBehavMask &= (u8)~bit;
         return;
     }
-    _Z22Ent5_BehaviourDispatchiiP4Ent5(func_0207c1fc(data_02117a48, e[0xa]), b, e);
+    _Z22Ent5_BehaviourDispatchiiP4Ent5(Leaf_SampleBehavTable(data_02117a48, e->variant), b, e);
 }
+
 // rom: 0x0207c0c8 func_0207c0c8
-extern "C" void func_0207c0c8(void)
+extern "C" void Leaf_NoOp(void)
 { }
+
 // rom: 0x0207c0cc func_0207c0cc
-extern "C" void func_0207c0cc(int, u8* e, int b)
+extern "C" void Leaf_DispatchBehavB(int, LeafActor* e, int b)
 {
-    _Z22Ent5_BehaviourDispatchiiP4Ent5(func_0207c1fc(data_02117a28, e[0xa]), b, e);
+    _Z22Ent5_BehaviourDispatchiiP4Ent5(Leaf_SampleBehavTable(data_02117a28, e->variant), b, e);
 }
+
 // rom: 0x0207c0f8 func_0207c0f8
-// Same as func_0207c040 with behaviour table 0x02117a28.
-extern "C" void func_0207c0f8(const u8* m, u8* e, int b)
+// Same as Leaf_DispatchMsgBehavA with behaviour table 0x02117a28.
+extern "C" void Leaf_DispatchMsgBehavB(const u8* m, LeafActor* e, int b)
 {
-    u8* rec = LEAF_REC;
+    LeafStageRecord* rec = &LEAF_REC;
     u8 bit = ((m[2] >> 5) & 7) - 1;
     bit = 1 << bit;
-    if (rec[0x4c] & bit) {
+    if (rec->pendingBehavMask & bit) {
         _Z22Ent5_BehaviourDispatchiiP4Ent5(0x10, b, e);
-        rec[0x4c] &= (u8)~bit;
+        rec->pendingBehavMask &= (u8)~bit;
         return;
     }
-    _Z22Ent5_BehaviourDispatchiiP4Ent5(func_0207c1fc(data_02117a28, e[0xa]), b, e);
+    _Z22Ent5_BehaviourDispatchiiP4Ent5(Leaf_SampleBehavTable(data_02117a28, e->variant), b, e);
 }
+
 // rom: 0x0207c180 func_0207c180
-extern "C" void func_0207c180(int, u8* e, int b)
+extern "C" void Leaf_DispatchBehavC(int, LeafActor* e, int b)
 {
     if (*(u32*)REGW(0x0212c54c, 0x0212c52c, 0x0212c60c) == 0 && (Rand32() & 1)) {
         _Z22Ent5_BehaviourDispatchiiP4Ent5(0xf, b, e);
         return;
     }
-    _Z22Ent5_BehaviourDispatchiiP4Ent5(func_0207c1fc(data_02117a68, e[0xa]), b, e);
+    _Z22Ent5_BehaviourDispatchiiP4Ent5(Leaf_SampleBehavTable(data_02117a68, e->variant), b, e);
 }
 
 // rom: 0x0207c1e0 func_0207c1e0
-extern "C" void func_0207c1e0(int, int a, int b)
+extern "C" void Leaf_DispatchFixedBehav0F(int, int a, int b)
 {
-    _Z22Ent5_BehaviourDispatchiiP4Ent5(0xf, b, (u8*)a);
+    _Z22Ent5_BehaviourDispatchiiP4Ent5(0xf, b, (LeafActor*)a);
 }
 
 // rom: 0x0207c1fc func_0207c1fc
-extern "C" u8 func_0207c1fc(void* tab, u8 idx)
+extern "C" u8 Leaf_SampleBehavTable(void* tab, u8 idx)
 {
     u32 r = Rand32();
     return ((u8**)tab)[LEAF_TAB[idx]][r & 0x1f];
 }
 
 // rom: 0x0207c228 func_0207c228
-extern "C" s32 func_0207c228(int i)
+extern "C" s32 Leaf_CalcPlayerDeficit(int i)
 {
-    s32 base = ((s32*)(LEAF_REC + 0xc))[i];
+    s32 base = LEAF_REC.playerScores[i];
     s32 max = 0;
     s8 j;
     for (j = 3; j >= 0; j--) {
-        s32 d = *(s32*)(LEAF_REC + j * 4 + 0xc) - base;
+        s32 d = LEAF_REC.playerScores[j] - base;
         if (d > max)
             max = d;
     }
@@ -264,7 +472,7 @@ extern "C" s32 func_0207c228(int i)
 }
 
 // rom: 0x0207c26c func_0207c26c
-extern "C" void func_0207c26c(void)
+extern "C" void Leaf_UpdateDeficitRanks(void)
 {
     u8 i;
     GetGlobalContext();
@@ -275,12 +483,12 @@ extern "C" void func_0207c26c(void)
             v = (r & 1) + 1;
         else
             v = 0;
-        LEAF_REC[0x54] = LEAF_REC[0x55] = v;
+        LEAF_REC.deficitRank[0] = LEAF_REC.deficitRank[1] = v;
         return;
     }
-    for (i = 0; i < LEAF_REC[0]; i++) {
-        s32 d = func_0207c228(i);
-        u16* t = gPlayerDeficitThresholdsByMode[LEAF_REC[1]];
+    for (i = 0; i < LEAF_REC.playerCount; i++) {
+        s32 d = Leaf_CalcPlayerDeficit(i);
+        u16* t = gPlayerDeficitThresholdsByMode[LEAF_REC.gameMode];
         u8 j;
         for (j = 0; j < 7; j++, t++) {
             if (*t > d)
@@ -288,28 +496,28 @@ extern "C" void func_0207c26c(void)
         }
         if (j > 7)
             j = 7;
-        LEAF_REC[0x54 + i] = j;
+        LEAF_REC.deficitRank[i] = j;
     }
 }
 
 // rom: 0x0207c334 func_0207c334
-extern "C" void func_0207c334(void)
+extern "C" void Leaf_UpdateBonusTier(void)
 {
-    u8* rec = LEAF_REC;
-    u8 n = rec[0];
-    u8 k = rec[6] - 1;
+    LeafStageRecord* rec = &LEAF_REC;
+    u8 n = rec->playerCount;
+    u8 k = rec->stageRank - 1;
     u8 i;
     u32 m;
     for (i = 0; i < n; i++) {
-        if (rec[i * 8 + 0x2d] != 0x3f)
+        if (rec->playerStats[i].collectionMask != 0x3f)
             break;
     }
     if (i == n)
         k++;
     m = 0xffff;
     for (i = 0; i < n; i++) {
-        if (m > *(u16*)(LEAF_REC + i * 8 + 0x2e))
-            m = *(u16*)(LEAF_REC + i * 8 + 0x2e);
+        if (m > LEAF_REC.playerStats[i].clearTimer)
+            m = LEAF_REC.playerStats[i].clearTimer;
     }
     if (m == 0)
         m = 0;
@@ -319,16 +527,16 @@ extern "C" void func_0207c334(void)
         m = 2;
     else
         m = 3;
-    LEAF_REC[0x4d] = ((u8*)((u32*)data_02117a0c)[LEAF_REC[1]] + k * 4)[m];
+    LEAF_REC.bonusTier = data_02117a0c[LEAF_REC.gameMode][k][m];
 }
 
 // rom: 0x0207c408 func_0207c408
-extern "C" void func_0207c408(u8* e, u32 idx, u8* o)
+extern "C" void Leaf_TrySpawnDrop(LeafActor* e, u32 idx, LeafActor* o)
 {
     u8 k;
     u8 r;
     LeafSpawn* s;
-    u8* f;
+    LeafActor* f;
     if (*(u8*)REGW(0x0212c4f4, 0x0212c4d4, 0x0212c5b4) > 0x70)
         return;
     if (L_02083d28(e) != 0)
@@ -337,35 +545,35 @@ extern "C" void func_0207c408(u8* e, u32 idx, u8* o)
         return;
     if ((u8)Rand32() >= data_02116824[idx])
         return;
-    if (func_0202a728(o) != 0 && o[8] != 3 && o[0xa] <= 3)
-        k = LEAF_TAB[o[0xa]];
+    if (func_0202a728(o) != 0 && o->kind != 3 && o->variant <= 3)
+        k = LEAF_TAB[o->variant];
     else
         k = 5;
     r = Rand32() & 0x1f;
-    r = data_021179f8[idx][LEAF_REC[1]][k][r];
+    r = data_021179f8[idx][LEAF_REC.gameMode][k][r];
     s = &data_02117ad4[r];
     switch (r) {
     case 0xe:
         f = Func_0204bcc8();
         if (f == 0)
             return;
-        f[8] = 8;
-        f[9] = 4;
-        f[0xa] = 0xff;
+        f->kind = 8;
+        f->subKind = 4;
+        f->variant = 0xff;
         Ent_RecalcBox(e, f);
-        *(s16*)(f + 0x32) = *(s16*)(e + 0x32);
-        *(s16*)(f + 0x36) = *(s16*)(e + 0x36);
-        LB5E(f)->lo = 0;
+        f->pixelX = e->pixelX;
+        f->pixelY = e->pixelY;
+        f->bits5E.lo = 0;
         func_0204c178(2, f);
         return;
     case 0x11:
-        if (data_0211682c[LEAF_REC[1]] >= (Rand32() & 0x1f))
+        if (data_0211682c[LEAF_REC.gameMode] >= (Rand32() & 0x1f))
             s = &data_02117b08;
         else
             s = &data_02117aec;
         break;
     case 0x12:
-        if (data_02116834[LEAF_REC[0x4d]] >= (Rand32() & 0x1f))
+        if (data_02116834[LEAF_REC.bonusTier] >= (Rand32() & 0x1f))
             s = &data_02117af4;
         else
             s = &data_02117af0;
@@ -374,124 +582,124 @@ extern "C" void func_0207c408(u8* e, u32 idx, u8* o)
     f = F_02076858(s->a, s->b, s->c);
     if (f == 0)
         return;
-    *(s16*)(f + 0x32) = *(s16*)(e + 0x32);
-    *(s16*)(f + 0x36) = *(s16*)(e + 0x36);
-    *(u16*)(f + 0x50) = *(u16*)(e + 0x50) & ~0x3000;
+    f->pixelX = e->pixelX;
+    f->pixelY = e->pixelY;
+    f->roomFlags = e->roomFlags & ~0x3000;
     L_0208ae78(f);
 }
 
 // rom: 0x0207c5d8 func_0207c5d8
-extern "C" void func_0207c5d8(u8* e)
+extern "C" void Leaf_SpawnShadowFollower(LeafActor* e)
 {
-    u8* o = F_02076858(0x24, 0, 0);
+    LeafActor* o = F_02076858(0x24, 0, 0);
     if (o == 0)
         return;
-    *(s16*)(o + 0x32) = *(s16*)(e + 0x32);
-    *(s16*)(o + 0x36) = *(s16*)(e + 0x36);
-    *(u8**)(o + 0x4c) = e;
+    o->pixelX = e->pixelX;
+    o->pixelY = e->pixelY;
+    o->attacker = e;
     L_0208ae30(o);
-    if ((*(u16*)(e + 0x50) & 0x4000) && (*(u16*)(o + 0x50) & 0x8000)) {
-        *(u16*)(o + 0x50) &= 0x7fff;
-        *(u16*)(o + 0x50) |= 0x4000;
+    if ((e->roomFlags & 0x4000) && (o->roomFlags & 0x8000)) {
+        o->roomFlags &= 0x7fff;
+        o->roomFlags |= 0x4000;
     }
 }
 
 // rom: 0x0207c648 func_0207c648
-extern "C" int func_0207c648(u8* e)
+extern "C" int Leaf_InitFromStatTable(LeafActor* e)
 {
     const u16* rec;
     u16 m;
-    if (e[0x19] & 1)
+    if (e->initFlags & 1)
         return 0;
-    rec = (const u16*)data_020dd0d0 + e[9] * 8;
+    rec = data_020dd0d0 + e->subKind * 8;
     if (rec[0] == 0xffff)
-        rec = ((const u16**)data_020dd068)[rec[1]] + e[0xa] * 8;
+        rec = data_020dd068[rec[1]] + e->variant * 8;
     if (rec[0] != 0) {
         if (rec[0] & 0x8000) {
-            e[0x20] = rec[0];
-            LFL(e)->b6 = (u8)((rec[0] & 0x300) >> 8);
+            e->animFlags = rec[0];
+            e->flags.b6 = (u8)((rec[0] & 0x300) >> 8);
         } else if (F_02081088(e, rec[0]) != 0) {
             return 1;
         }
     }
     m = rec[1];
     if (m & 0x8000) {
-        LFL(e)->b20 = m;
-        LFL(e)->b16 = LFL(e)->b20;
+        e->flags.b20 = m;
+        e->flags.b16 = e->flags.b20;
     } else {
-        LFL(e)->b20 = Msg_Select(m & 0xff);
-        LFL(e)->b16 = LFL(e)->b20;
+        e->flags.b20 = Msg_Select(m & 0xff);
+        e->flags.b16 = e->flags.b20;
     }
-    e[0x19] = 1;
-    e[0x1b] = rec[2];
-    e[0x3c] = (u8)((rec[3] & 0x8000) >> 8) | 9;
-    e[0x40] = rec[3];
-    e[0x46] = (rec[3] & 0x7f00) >> 8;
-    e[0x44] = (rec[4] & 0xff00) >> 8;
-    if (e[0x45] == 0x20) {
+    e->initFlags = 1;
+    e->spriteBank = rec[2];
+    e->flags3C = (u8)((rec[3] & 0x8000) >> 8) | 9;
+    e->damage = rec[3];
+    e->stunTimer = (rec[3] & 0x7f00) >> 8;
+    e->knockback = (rec[4] & 0xff00) >> 8;
+    if (e->health == 0x20) {
         rec += 5;
     } else {
-        e[0x45] = rec[4];
+        e->health = rec[4];
         rec += 5;
     }
-    *(u32*)(e + 0xc) = rec[0];
-    e[0x3f] = rec[1];
-    *(u16*)(e + 0x5c) = rec[2];
-    e[0x23] = 0;
+    e->speed = rec[0];
+    e->hitReaction = rec[1];
+    e->stateFlags = rec[2];
+    e->tileIndex = 0;
     L_0208ae78(e);
     return 0;
 }
 
 // rom: 0x0207c7c8 Cls_020dc918_vf00
-extern "C" void Cls_020dc918_vf00(u8* e)
+extern "C" void Cls_020dc918_vf00(LeafActor* e)
 {
-    ((LeafFn*)data_020dc9c4)[L_02085294(e)](e);
+    data_020dc9c4[L_02085294(e)](e);
 }
 
 // rom: 0x0207c7f0 func_0207c7f0
-extern "C" void func_0207c7f0(u8* e)
+extern "C" void Leaf_RockDispatch(LeafActor* e)
 {
-    ((LeafFn*)data_020dc970)[e[0x14]](e);
+    data_020dc970[e->state](e);
 }
 
 // rom: 0x0207c80c func_0207c80c
-extern "C" void func_0207c80c(u8* e)
+extern "C" void Leaf_RockHit(LeafActor* e)
 {
-    if (e[0x41] == 0x80) {
+    if (e->hitStatus == 0x80) {
         Ent_Free(e);
         return;
     }
-    e[0x2b] = e[0x3e];
-    func_0207c92c(e);
+    e->direction = e->hitDir;
+    Leaf_RockShatter(e);
 }
 
 // rom: 0x0207c834 func_0207c834
-extern "C" void func_0207c834(u8* e)
+extern "C" void Leaf_RockInit(LeafActor* e)
 {
-    u32 f = *(u32*)(e + 0x1c);
-    e[0x14]++;
-    *(s16*)(e + 0x3a) -= 2;
-    e[0x2e] = 2;
-    e[0x23] = 0;
-    *(u32*)(e + 0x1c) = ((f & ~3) | 1) & ~0x30 | 0x10;
-    *(void**)(e + 0x48) = (void*)data_020dc968;
-    Obj_SetTile(e, (u8)(e[0x2b] >> 4));
+    u32 f = e->flagsWord;
+    e->state++;
+    e->pixelZ -= 2;
+    e->hitGroup = 2;
+    e->tileIndex = 0;
+    e->flagsWord = ((f & ~3) | 1) & ~0x30 | 0x10;
+    e->hitbox = (const void*)data_020dc968;
+    Obj_SetTile(e, (u8)(e->direction >> 4));
 }
 
 // rom: 0x0207c898 func_0207c898
-extern "C" void func_0207c898(u8* e)
+extern "C" void Leaf_RockSlide(LeafActor* e)
 {
     u16 v;
     Obj_Commit(e);
     L_0208b668(e);
-    v = *(u16*)(e + 0x2c);
+    v = e->collisionFlags;
     if (v != 0) {
         if (v == 0xffff) {
             Ent_Free(e);
             return;
         }
         L_02085a60(e);
-        func_0207c92c(e);
+        Leaf_RockShatter(e);
         L_0208af0c(e);
         return;
     }
@@ -499,7 +707,7 @@ extern "C" void func_0207c898(u8* e)
 }
 
 // rom: 0x0207c8f8 func_0207c8f8
-extern "C" void func_0207c8f8(u8* e)
+extern "C" void Leaf_RockBounce(LeafActor* e)
 {
     func_0204fd40(e);
     Obj_Commit(e);
@@ -508,129 +716,129 @@ extern "C" void func_0207c8f8(u8* e)
 }
 
 // rom: 0x0207c92c func_0207c92c
-extern "C" void func_0207c92c(u8* e)
+extern "C" void Leaf_RockShatter(LeafActor* e)
 {
-    e[0x14] = 2;
-    *(u32*)(e + 0xc) = 0x40;
-    *(u32*)(e + 0x10) = 0x14000;
-    e[0x3c] &= 0x7f;
-    Obj_SetTile(e, (u8)((e[0x2b] >> 4) + 2));
+    e->state = 2;
+    e->speed = 0x40;
+    e->velZ = 0x14000;
+    e->flags3C &= 0x7f;
+    Obj_SetTile(e, (u8)((e->direction >> 4) + 2));
     Ent_PlaySfx(0x1d);
 }
 
 // rom: 0x0207c974 Cls_020dc918_vf10
-extern "C" void Cls_020dc918_vf10(u8* e)
+extern "C" void Cls_020dc918_vf10(LeafActor* e)
 {
-    if ((*(u8**)(e + 0x54))[0x45] != 0) {
-        ((LeafFn*)data_020dc9ec)[e[0x14]](e);
+    if (e->parent->health != 0) {
+        data_020dc9ec[e->state](e);
         return;
     }
     Ent_Free(e);
 }
 
 // rom: 0x0207c9a8 func_0207c9a8
-extern "C" void func_0207c9a8(u8* e)
+extern "C" void Leaf_ChargeEffectInit(LeafActor* e)
 {
-    u8* p;
-    e[0x14] = 1;
-    LFL(e)->mode = 1;
-    e[0x5e] = (e[0x5e] & ~3) | 3;
-    p = *(u8**)(e + 0x54);
-    LFL(e)->b30 = LFL(p)->b30;
-    LFL(e)->b14 = LFL(p)->b14;
+    LeafActor* p;
+    e->state = 1;
+    e->flags.mode = 1;
+    e->flags5E = (e->flags5E & ~3) | 3;
+    p = e->parent;
+    e->flags.b30 = p->flags.b30;
+    e->flags.b14 = p->flags.b14;
     func_02050390(p, (int)e, 0, 1);
     Obj_SetTile(e, 0);
     Ent_PlaySfx(0x9c);
 }
 
 // rom: 0x0207ca34 func_0207ca34
-extern "C" void func_0207ca34(u8* e)
+extern "C" void Leaf_ChargeEffectTick(LeafActor* e)
 {
-    u8* o;
-    func_02050390(*(u8**)(e + 0x54), (int)e, 0, 1);
+    LeafActor* o;
+    func_02050390(e->parent, (int)e, 0, 1);
     Obj_Commit(e);
-    if ((e[0x29] & 1) && e[0xa] == 0) {
-        e[0x29] = 0;
-        if (e[0xb] == 0) {
+    if ((e->animFrame & 1) && e->variant == 0) {
+        e->animFrame = 0;
+        if (e->param == 0) {
             o = func_0204bdb8(0xb);
             if (o != 0)
                 Ent_RecalcBox(e, o);
         } else {
             o = func_0204bdb8(0x11);
             if (o != 0) {
-                u8* l;
+                LeafActor* l;
                 Ent_RecalcBox(e, o);
-                *(u32*)(o + 0x54) = *(u32*)(e + 0x54);
-                *(s16*)(o + 0x36) -= 0x1a;
-                o[0xa] = 1;
-                o[0xb] = 1;
+                o->parent = e->parent;
+                o->pixelY -= 0x1a;
+                o->variant = 1;
+                o->param = 1;
                 l = Layout_FindNext();
-                o[0x2b] = Ent_InheritDir(e, (u32)l);
-                o[0x17] = l[0xa];
+                o->direction = Ent_InheritDir(e, l);
+                o->timer = l->variant;
                 Ent_PlaySfx(0xb5);
             }
         }
     }
-    if (e[0x29] & 0x80)
+    if (e->animFrame & 0x80)
         Ent_Free(e);
 }
 
 // rom: 0x0207cb1c Cls_020dc918_vf11
-extern "C" void Cls_020dc918_vf11(u8* e)
+extern "C" void Cls_020dc918_vf11(LeafActor* e)
 {
-    if (e[0xa] != 0) {
-        ((LeafFn*)data_020dca78)[e[0x14]](e);
+    if (e->variant != 0) {
+        data_020dca78[e->state](e);
         return;
     }
-    ((LeafFn*)data_020dca60)[e[0x14]](e);
+    data_020dca60[e->state](e);
 }
 
 // rom: 0x0207cb58 func_0207cb58
-extern "C" void func_0207cb58(u8* e)
+extern "C" void Leaf_MeteorInit(LeafActor* e)
 {
-    e[0x14] = 1;
-    LFL(e)->mode = 1;
-    e[0x2e] = 2;
-    (*(s32*)(e + 0x34))++;
-    *(s16*)(e + 0x3a) -= 0x1a;
-    *(void**)(e + 0x48) = (void*)data_020dca68;
-    e[0x5e] = (e[0x5e] & ~3) | 3;
-    if (e[0xb] != 0) {
-        *(u32*)(e + 0xc) = 0x1c0;
+    e->state = 1;
+    e->flags.mode = 1;
+    e->hitGroup = 2;
+    e->fixedY++;
+    e->pixelZ -= 0x1a;
+    e->hitbox = (const void*)data_020dca68;
+    e->flags5E = (e->flags5E & ~3) | 3;
+    if (e->param != 0) {
+        e->speed = 0x1c0;
     } else {
-        e[0x2b] = Ent_InheritDir(e, *(u32*)((u8*)En_fxTable + (Rand32() % LEAF_REC[0]) * 0x94));
-        *(u32*)(e + 0xc) = 0x180;
+        e->direction = Ent_InheritDir(e, En_fxTable[Rand32() % LEAF_REC.playerCount].actor);
+        e->speed = 0x180;
     }
     Obj_SetTile(e, 0);
     Ent_PlaySfx(0x9d);
 }
 
 // rom: 0x0207cc1c func_0207cc1c
-extern "C" void func_0207cc1c(u8* e)
+extern "C" void Leaf_MeteorFall(LeafActor* e)
 {
-    u8* o;
+    LeafActor* o;
     func_0204fd40(e);
     Obj_Commit(e);
-    *(s16*)(e + 0x3a) += 2;
-    if (*(s16*)(e + 0x3a) < 0)
+    e->pixelZ += 2;
+    if (e->pixelZ < 0)
         return;
-    *(s16*)(e + 0x3a) = 0;
+    e->pixelZ = 0;
     o = F_02076858(0xf, 6, 0);
     if (o != 0) {
         Ent_RecalcBox(e, o);
-        if (e[0xb] != 0) {
-            o[0xb] = 0x40;
+        if (e->param != 0) {
+            o->param = 0x40;
             a5_sound(0xc4);
         }
     }
-    if (e[0xb] == 0) {
+    if (e->param == 0) {
         u8 b = ((Rand32() & 3) << 1) + 1;
         u16 i;
         for (i = 0; i < 4; i++) {
             o = func_0204bdb8(0xb);
             if (o != 0) {
-                o[0xa] = 1;
-                o[0x2b] = b + (i << 3);
+                o->variant = 1;
+                o->direction = b + (i << 3);
                 Ent_RecalcBox(e, o);
             }
         }
@@ -639,82 +847,82 @@ extern "C" void func_0207cc1c(u8* e)
 }
 
 // rom: 0x0207ccfc func_0207ccfc
-extern "C" void func_0207ccfc(u8* e)
+extern "C" void Leaf_SparkInit(LeafActor* e)
 {
-    e[0x14] = 1;
-    if (e[0x17] == 0)
-        e[0x17] = 5;
-    *(u32*)(e + 0x1c) = (*(u32*)(e + 0x1c) & ~3) | 1;
-    *(void**)(e + 0x48) = (void*)data_020dca70;
+    e->state = 1;
+    if (e->timer == 0)
+        e->timer = 5;
+    e->flagsWord = (e->flagsWord & ~3) | 1;
+    e->hitbox = (const void*)data_020dca70;
     Thumb_020859e0(e, 1);
 }
 
 // rom: 0x0207cd40 func_0207cd40
-extern "C" void func_0207cd40(u8* e)
+extern "C" void Leaf_SparkMove(LeafActor* e)
 {
     u16 v;
     Obj_Commit(e);
     L_0208b628(e);
-    v = *(u16*)(e + 0x2c);
+    v = e->collisionFlags;
     if (v == 0)
         return;
-    e[0x17]--;
-    if (v == 0xffff || e[0x17] == 0) {
+    e->timer--;
+    if (v == 0xffff || e->timer == 0) {
         f2076904(e);
         Ent_Free(e);
     }
 }
 
 // rom: 0x0207cd98 Cls_020dc918_vf12
-extern "C" void Cls_020dc918_vf12(u8* e)
+extern "C" void Cls_020dc918_vf12(LeafActor* e)
 {
-    ((LeafFn*)data_020dcabc)[e[0x14]](e);
+    data_020dcabc[e->state](e);
 }
 
 // rom: 0x0207cdb4 func_0207cdb4
-extern "C" void func_0207cdb4(u8* e)
+extern "C" void Leaf_SpawnerInit(LeafActor* e)
 {
-    e[0x14]++;
-    e[0x17] = 0x1e;
-    LFL(e)->b16++;
-    LFL(e)->b20 = LFL(e)->b16;
-    LFL(e)->mode = 1;
-    e[0x2e] = 4;
-    *(s16*)(e + 0x3a) = -0x3c;
-    *(void**)(e + 0x48) = (void*)data_020dcab4;
-    *(u16*)(e + 0x50) = 0x4000;
-    e[0x20] = 0x80;
+    e->state++;
+    e->timer = 0x1e;
+    e->flags.b16++;
+    e->flags.b20 = e->flags.b16;
+    e->flags.mode = 1;
+    e->hitGroup = 4;
+    e->pixelZ = -0x3c;
+    e->hitbox = (const void*)data_020dcab4;
+    e->roomFlags = 0x4000;
+    e->animFlags = 0x80;
     Obj_SetTile(e, 7);
 }
 
 // rom: 0x0207ce40 func_0207ce40
-extern "C" void func_0207ce40(u8* e)
+extern "C" void Leaf_SpawnerWait(LeafActor* e)
 {
-    if (e[0x17] != 0) {
-        e[0x17]--;
+    if (e->timer != 0) {
+        e->timer--;
         return;
     }
     if (L_020856cc(e, 0x2000) != 0)
         return;
-    if (e[0xa] != 0)
-        e[0xa]++;
+    if (e->variant != 0)
+        e->variant++;
     else
         func_02076a20(e, 0xd, 0);
     Ent_Free(e);
 }
 
 // rom: 0x0207ce9c func_0207ce9c
-extern "C" void func_0207ce9c(u8* e)
+extern "C" void Leaf_SpawnerFree(LeafActor* e)
 {
     Ent_Free(e);
 }
 
 // rom: 0x0207cea8 Cls_020dc918_vf13
-extern "C" void Cls_020dc918_vf13(u8* e)
+extern "C" void Cls_020dc918_vf13(LeafActor* e)
 {
-    u8* o;
-    if ((e[0x41] & 0x80) && e[0x41] >= 0x84) {
-        u8 k = ((u8*)data_020dcad9)[Rand32() & 0xf];
+    LeafActor* o;
+    if ((e->hitStatus & 0x80) && e->hitStatus >= 0x84) {
+        u8 k = data_020dcad9[Rand32() & 0xf];
         if (k != 0xff) {
             o = F_02076858(0, k, 1);
             if (o != 0)
@@ -726,65 +934,65 @@ extern "C" void Cls_020dc918_vf13(u8* e)
         Ent_Free(e);
         return;
     }
-    ((LeafFn*)data_020dcaec)[e[0x14]](e);
+    data_020dcaec[e->state](e);
 }
 
 // rom: 0x0207cf44 func_0207cf44
-extern "C" void func_0207cf44(u8* e)
+extern "C" void Leaf_DebrisInit(LeafActor* e)
 {
-    e[0x14] = 1;
-    e[0x17] = 8;
-    e[0x2e] = 3;
-    LFL(e)->mode = 1;
-    LFL(e)->b4 = 1;
-    *(u32*)(e + 0x10) = 0x30000;
-    *(u32*)(e + 0xc) = data_020dcac8[Rand32() & 3];
-    LB5E(e)->lo = 3;
-    *(void**)(e + 0x48) = data_020dcad0;
+    e->state = 1;
+    e->timer = 8;
+    e->hitGroup = 3;
+    e->flags.mode = 1;
+    e->flags.b4 = 1;
+    e->velZ = 0x30000;
+    e->speed = data_020dcac8[Rand32() & 3];
+    e->bits5E.lo = 3;
+    e->hitbox = data_020dcad0;
     Obj_SetTile(e, 0xa);
 }
 
 // rom: 0x0207cfcc func_0207cfcc
-extern "C" void func_0207cfcc(u8* e)
+extern "C" void Leaf_DebrisBounce1(LeafActor* e)
 {
-    if (--e[0x17] == 0)
-        e[0x3c] |= 0x80;
+    if (--e->timer == 0)
+        e->flags3C |= 0x80;
     Obj_Commit(e);
     func_0204fd40(e);
     if (L_020856cc(e, 0x1800) != 0)
         return;
-    e[0x14] = 2;
-    *(u32*)(e + 0x10) = 0x1c000;
-    e[0x3c] |= 0x10;
+    e->state = 2;
+    e->velZ = 0x1c000;
+    e->flags3C |= 0x10;
 }
 
 // rom: 0x0207d034 func_0207d034
-extern "C" void func_0207d034(u8* e)
+extern "C" void Leaf_DebrisBounce2(LeafActor* e)
 {
     Obj_Commit(e);
     func_0204fd40(e);
     if (L_020856cc(e, 0x1800) == 0) {
-        e[0x14] = 3;
-        *(u32*)(e + 0x10) = 0x12000;
+        e->state = 3;
+        e->velZ = 0x12000;
     }
 }
 
 // rom: 0x0207d06c func_0207d06c
-extern "C" void func_0207d06c(u8* e)
+extern "C" void Leaf_DebrisBounce3(LeafActor* e)
 {
     Obj_Commit(e);
     func_0204fd40(e);
     if (L_020856cc(e, 0x1800) != 0)
         return;
-    e[0x14] = 4;
-    *(u32*)(e + 0x10) = 0xe000;
-    *(u16*)(e + 0x5c) = 0x21aa;
+    e->state = 4;
+    e->velZ = 0xe000;
+    e->stateFlags = 0x21aa;
 }
 
 // rom: 0x0207d0b4 func_0207d0b4
-extern "C" void func_0207d0b4(u8* e)
+extern "C" void Leaf_DebrisFade(LeafActor* e)
 {
-    ((LeafFlags*)(e + 0x1c))->mode = *(u16*)g_entTick & 1;
+    e->flags.mode = g_entTick & 1;
     Obj_Commit(e);
     func_0204fd40(e);
     if (L_020856cc(e, 0x1800) == 0)
@@ -792,18 +1000,18 @@ extern "C" void func_0207d0b4(u8* e)
 }
 
 // rom: 0x0207d10c Cls_020dc918_vf14
-extern "C" void Cls_020dc918_vf14(u8* e)
+extern "C" void Cls_020dc918_vf14(LeafActor* e)
 {
-    if (e[0x14] == 0) {
-        e[0x14] = 1;
-        *(u32*)(e + 0x1c) = (*(u32*)(e + 0x1c) & ~3) | 1;
-        *(void**)(e + 0x48) = (void*)data_020dcb08;
-        Obj_SetTile(e, (u8)((e[0x2b] >> 2) + 0xb));
+    if (e->state == 0) {
+        e->state = 1;
+        e->flagsWord = (e->flagsWord & ~3) | 1;
+        e->hitbox = (const void*)data_020dcb08;
+        Obj_SetTile(e, (u8)((e->direction >> 2) + 0xb));
     }
-    if ((e[0x41] & 0x80) && (*(u8**)(e + 0x4c))[0x44] > 6) {
+    if ((e->hitStatus & 0x80) && e->attacker->knockback > 6) {
         func_02076930(e);
-        if (*(u32*)(LEAF_REC + 0x1c) < 0x8ca0) {
-            u8* o = F_02076858(0, ((u8*)data_020dcb00)[Rand32() & 7], 1);
+        if (LEAF_REC.totalScore < LEAF_SCORE_CAP) {
+            LeafActor* o = F_02076858(0, data_020dcb00[Rand32() & 7], 1);
             if (o != 0)
                 Ent_RecalcBox(e, o);
         }
@@ -811,40 +1019,40 @@ extern "C" void Cls_020dc918_vf14(u8* e)
         return;
     }
     L_0208b644(e);
-    if (*(u16*)(e + 0x2c) != 0)
+    if (e->collisionFlags != 0)
         Ent_Free(e);
 }
 
 // rom: 0x0207d1f4 Cls_020dc918_vf15
-extern "C" void Cls_020dc918_vf15(u8* e)
+extern "C" void Cls_020dc918_vf15(LeafActor* e)
 {
     u8 b;
-    ((LeafFn*)data_020dcb48)[e[0x14]](e);
-    b = e[0xb];
+    data_020dcb48[e->state](e);
+    b = e->param;
     if (b == 0)
         return;
-    if (!(e[0x41] & 0x80))
+    if (!(e->hitStatus & 0x80))
         return;
-    switch (e[0x41] & 0x7f) {
+    switch (e->hitStatus & 0x7f) {
     case 0:
-        if (!(*(u16*)((u8*)En_flags + (*(u8**)(e + 0x4c))[0xa] * 0x94) & 0x400)) {
-            u8* o = F_02076858(0x55, 1, 0);
+        if (!(En_flags[e->attacker->variant].flags & 0x400)) {
+            LeafActor* o = F_02076858(0x55, 1, 0);
             if (o != 0) {
-                *(u8**)(o + 0x58) = *(u8**)(e + 0x4c);
-                *(u16*)((u8*)En_flags + (*(u8**)(e + 0x4c))[0xa] * 0x94) |= 0x400;
+                o->target = e->attacker;
+                En_flags[e->attacker->variant].flags |= 0x400;
             }
         }
-        if (e[0xb] == 1)
+        if (e->param == 1)
             Ent_Free(e);
         return;
     case 1:
         switch (b) {
         case 1:
-            func_0207df44(e, 3);
+            Leaf_SpawnSubItem(e, 3);
             Ent_Free(e);
             return;
         case 2:
-            func_0207df44(e, 2);
+            Leaf_SpawnSubItem(e, 2);
             Ent_Free(e);
             return;
         }
@@ -854,18 +1062,18 @@ extern "C" void Cls_020dc918_vf15(u8* e)
     case 0xc:
         switch (b) {
         case 3:
-            if ((*(u8**)(e + 0x54))[0x14] == 5) {
-                e[0x3d] = 0x10;
-                if (*(u32*)(e + 0x70) == 0 || e[0x45] == 0) {
-                    e[0x45] = 0;
+            if (e->parent->state == 5) {
+                e->flashTimer = 0x10;
+                if (e->bounceCount == 0 || e->health == 0) {
+                    e->health = 0;
                     return;
                 }
                 a5_sound(0x2d);
-                e[0x45] -= 4;
+                e->health -= 4;
             }
             return;
         case 1:
-            func_0207df44(e, 1);
+            Leaf_SpawnSubItem(e, 1);
             Ent_Free(e);
             return;
         case 2:
@@ -878,323 +1086,323 @@ extern "C" void Cls_020dc918_vf15(u8* e)
 }
 
 // rom: 0x0207d3cc func_0207d3cc
-extern "C" void func_0207d3cc(u8* e)
+extern "C" void Leaf_ProjectileInit(LeafActor* e)
 {
-    switch (e[0xb]) {
+    switch (e->param) {
     case 0:
-        LFL(e)->b16 = e[0x17] + 7;
-        LFL(e)->b20 = LFL(e)->b16;
-        *(u32*)(e + 0xc) = 0x100;
-        e[0x2b] = F_02086078(e, *(u32*)((u8*)En_fxTable + e[0x17] * 0x94));
-        e[0x18] = 3;
-        *(u32*)(e + 0x70) = (*(u8**)(e + 0x54))[0xa];
-        *(u32*)(e + 0x74) = 0;
-        if (LEAF_REC[6] == 1) {
-            if (*(u32*)(e + 0x70) == 4)
-                *(u32*)(e + 0x70) = 2;
+        e->flags.b16 = e->timer + 7;
+        e->flags.b20 = e->flags.b16;
+        e->speed = 0x100;
+        e->direction = F_02086078(e, En_fxTable[e->timer].actor);
+        e->subTimer = 3;
+        e->bounceCount = e->parent->variant;
+        e->orbitTicks = 0;
+        if (LEAF_REC.stageRank == 1) {
+            if (e->bounceCount == 4)
+                e->bounceCount = 2;
         } else {
-            if (*(u32*)(e + 0x70) == 3)
-                *(u32*)(e + 0x70) = 4;
+            if (e->bounceCount == 3)
+                e->bounceCount = 4;
         }
         GetGlobalContext();
         if (_Z11Game_IsBusyv() != 0)
-            *(u32*)(e + 0x70) += LEAF_REC[0];
+            e->bounceCount += LEAF_REC.playerCount;
         Ent_PlaySfx(0x9f);
-        e[0x2e] = 3;
-        ((LeafB5e2*)(e + 0x5e))->mid = 1;
-        LFL(e)->b4 = 0;
-        if ((Rand32() & 3) == 0 && *(u8**)(e + 0x54) != 0) {
+        e->hitGroup = 3;
+        e->bits5E.mid = 1;
+        e->flags.b4 = 0;
+        if ((Rand32() & 3) == 0 && e->parent != 0) {
             LeafU16x3 a = data_020dcb60;
             LeafU16x3 b = data_020dcb68;
             u16* pb = b.v;
             u16* pa = a.v;
             GetGlobalContext();
-            func_02049f38(_Z11Game_IsBusyv() != 0 ? pa[*(u16*)(*(u8**)(e + 0x54) + 0x6e)] : pb[*(u16*)(*(u8**)(e + 0x54) + 0x6e)]);
-            *(u16*)(*(u8**)(e + 0x54) + 0x6e) = (*(u16*)(*(u8**)(e + 0x54) + 0x6e) + 1) % 3;
+            func_02049f38(_Z11Game_IsBusyv() != 0 ? pa[e->parent->voiceCycle] : pb[e->parent->voiceCycle]);
+            e->parent->voiceCycle = (e->parent->voiceCycle + 1) % 3;
         }
         break;
     case 1:
-        e[0x2b] = F_02086078(e, *(u32*)((u8*)En_fxTable + e[0x17] * 0x94));
-        e[0x18] = 0x14;
-        *(u32*)(e + 0x70) = 0x12c;
-        *(u32*)(e + 0xc) = 0xc0;
-        LFL(e)->b16 = 0xb;
-        LFL(e)->b20 = LFL(e)->b16;
+        e->direction = F_02086078(e, En_fxTable[e->timer].actor);
+        e->subTimer = 0x14;
+        e->bounceCount = 0x12c;
+        e->speed = 0xc0;
+        e->flags.b16 = 0xb;
+        e->flags.b20 = e->flags.b16;
         Ent_PlaySfx(0xba);
         break;
     case 2:
         if (L_02083d28(e) == 0) {
-            e[0x18] = 0x3c;
-            LFL(e)->b16 = 0xb;
-            LFL(e)->b20 = LFL(e)->b16;
-            e[0x3c] &= 0x7f;
+            e->subTimer = 0x3c;
+            e->flags.b16 = 0xb;
+            e->flags.b20 = e->flags.b16;
+            e->flags3C &= 0x7f;
         } else {
             Ent_Free(e);
             return;
         }
         break;
     case 3:
-        LFL(e)->b16 = 0xb;
-        LFL(e)->b20 = LFL(e)->b16;
-        e[0x2b] = Rand32() & 0x1f;
-        *(u32*)(e + 0xc) = Rand32() & 0x1ff;
-        *(u32*)(e + 0x10) = (Rand32() & 0x3ffff) | 0x10000;
-        e[0x2e] = 1;
-        LFL(e)->b4 = 1;
+        e->flags.b16 = 0xb;
+        e->flags.b20 = e->flags.b16;
+        e->direction = Rand32() & 0x1f;
+        e->speed = Rand32() & 0x1ff;
+        e->velZ = (Rand32() & 0x3ffff) | 0x10000;
+        e->hitGroup = 1;
+        e->flags.b4 = 1;
         Ent_PlaySfx(0xbb);
         break;
     case 4:
-        e[0x18] = 0x2d;
-        *(u32*)(e + 0xc) = 0x100;
-        e[0x2e] = 1;
-        LFL(e)->b16 = 0xb;
-        LFL(e)->b20 = LFL(e)->b16;
-        LFL(e)->b4 = 1;
-        e[0x3c] &= 0x7f;
+        e->subTimer = 0x2d;
+        e->speed = 0x100;
+        e->hitGroup = 1;
+        e->flags.b16 = 0xb;
+        e->flags.b20 = e->flags.b16;
+        e->flags.b4 = 1;
+        e->flags3C &= 0x7f;
         break;
     }
-    Obj_SetTile(e, data_020dcb1b[e[0xb]]);
-    e[0x14] = e[0xb] + 1;
-    LFL(e)->mode = 1;
-    *(u32*)(e + 0x48) = data_02117b90[e[0xb]];
-    *(u16*)(e + 0x50) = 0x4000;
-    e[0x20] = 0x80;
-    *(s32*)(e + 0x38) = -1;
-    LFL(e)->b30 = 1;
-    LFL(e)->b14 = LFL(e)->b30;
+    Obj_SetTile(e, data_020dcb1b[e->param]);
+    e->state = e->param + 1;
+    e->flags.mode = 1;
+    e->hitboxRaw = data_02117b90[e->param];
+    e->roomFlags = 0x4000;
+    e->animFlags = 0x80;
+    e->fixedZ = -1;
+    e->flags.b30 = 1;
+    e->flags.b14 = e->flags.b30;
 }
 
 // rom: 0x0207d794 func_0207d794
-extern "C" void func_0207d794(u8* e)
+extern "C" void Leaf_EnergyBallTick(LeafActor* e)
 {
     Obj_Commit(e);
-    if (e[0x41] & 0x80) {
-        switch (e[0x41] & 0x7f) {
+    if (e->hitStatus & 0x80) {
+        switch (e->hitStatus & 0x7f) {
         case 1:
-            e[0x3d] = 0xf0;
-            if (*(u32*)(e + 0x70) != 0) {
-                if (e[0x17] == (*(u8**)(e + 0x4c))[0xa]) {
+            e->flashTimer = 0xf0;
+            if (e->bounceCount != 0) {
+                if (e->timer == e->attacker->variant) {
                     int r = F_02085608();
-                    if (r == e[0x17]) {
+                    if (r == e->timer) {
                         r = (u8)(r + 1);
-                        if (r == LEAF_REC[0])
+                        if (r == LEAF_REC.playerCount)
                             r = 0;
                     }
-                    e[0x2b] = F_02086078(e, *(u32*)((u8*)En_fxTable + r * 0x94));
+                    e->direction = F_02086078(e, En_fxTable[r].actor);
                 } else {
-                    e[0x2b] = F_02086078(e, *(u32*)((u8*)En_fxTable + e[0x17] * 0x94));
+                    e->direction = F_02086078(e, En_fxTable[e->timer].actor);
                 }
             } else {
                 int r = F_02085608();
-                if (r == e[0x17]) {
+                if (r == e->timer) {
                     r = (u8)(r + 1);
-                    if (r == LEAF_REC[0])
+                    if (r == LEAF_REC.playerCount)
                         r = 0;
                 }
-                e[0x2b] = F_02086078(e, *(u32*)((u8*)En_fxTable + r * 0x94));
+                e->direction = F_02086078(e, En_fxTable[r].actor);
             }
             Ent_PlaySfx(0xb4);
             break;
         case 4:
         case 8:
         case 0xc:
-            e[0x3d] = 0xf0;
-            if (*(u32*)(e + 0x70) != 0) {
-                if (e[0x17] == (*(u8**)(e + 0x4c))[0xa]) {
+            e->flashTimer = 0xf0;
+            if (e->bounceCount != 0) {
+                if (e->timer == e->attacker->variant) {
                     int r;
-                    *(u32*)(e + 0x70) = *(u32*)(e + 0x70) - 1;
+                    e->bounceCount = e->bounceCount - 1;
                     r = F_02085608();
-                    if (r == e[0x17]) {
+                    if (r == e->timer) {
                         r = (u8)(r + 1);
-                        if (r == LEAF_REC[0])
+                        if (r == LEAF_REC.playerCount)
                             r = 0;
                     }
-                    e[0x17] = r;
-                    LFL(e)->b16 = e[0x17] + 7;
-                    LFL(e)->b20 = LFL(e)->b16;
-                    if (*(u32*)(e + 0x70) != 0)
-                        e[0x2b] = F_02086078(e, *(u32*)((u8*)En_fxTable + r * 0x94));
+                    e->timer = r;
+                    e->flags.b16 = e->timer + 7;
+                    e->flags.b20 = e->flags.b16;
+                    if (e->bounceCount != 0)
+                        e->direction = F_02086078(e, En_fxTable[r].actor);
                     else
-                        e[0x2b] = F_02086078(e, *(u32*)(e + 0x54));
+                        e->direction = F_02086078(e, e->parent);
                 }
             } else {
-                e[0x2b] = F_02086078(e, *(u32*)(e + 0x54));
+                e->direction = F_02086078(e, e->parent);
             }
             Ent_PlaySfx(0xb4);
             break;
         }
     }
-    if (*(u32*)(e + 0x70) == 0) {
-        LFL(e)->b16++;
-        if (LFL(e)->b16 > 10)
-            LFL(e)->b16 = 7;
-        LFL(e)->b20 = LFL(e)->b16;
-        if (*(s16*)(*(u8**)(e + 0x54) + 0x3a) > -0x10 && L_02085a88(e, *(u8**)(e + 0x54), 0x10, 0x10)) {
-            (*(u8**)(e + 0x54))[0x14] = 4;
-            (*(u8**)(e + 0x54))[0x17] = 8;
-            (*(u8**)(e + 0x54))[0x18] = 0;
-            (*(u8**)(e + 0x54))[0x71] = 0;
+    if (e->bounceCount == 0) {
+        e->flags.b16++;
+        if (e->flags.b16 > 10)
+            e->flags.b16 = 7;
+        e->flags.b20 = e->flags.b16;
+        if (e->parent->pixelZ > -0x10 && L_02085a88(e, e->parent, 0x10, 0x10)) {
+            e->parent->state = 4;
+            e->parent->timer = 8;
+            e->parent->subTimer = 0;
+            e->parent->activeProjFlag = 0;
             Ent_Free(e);
             return;
         }
     }
     A6_Recompute(e);
-    if (*(u16*)(e + 0x2c) != 0) {
-        (*(u8**)(e + 0x54))[0x71] = 0;
+    if (e->collisionFlags != 0) {
+        e->parent->activeProjFlag = 0;
         Ent_Free(e);
     }
-    if (--e[0x18] == 0) {
-        u8* o;
-        e[0x18] = 3;
+    if (--e->subTimer == 0) {
+        LeafActor* o;
+        e->subTimer = 3;
         o = F_02076858(0x60, 0, 1);
         if (o != 0) {
-            o[0x1b] = 0xa0;
-            o[0x23] = 9;
-            *(s16*)(o + 0x32) = *(s16*)(e + 0x32);
-            *(s16*)(o + 0x36) = *(s16*)(e + 0x36);
-            LFL(o)->b16 = LFL(e)->b16;
-            LFL(o)->b14 = LFL(e)->b14;
-            LFL(o)->b30 = LFL(e)->b30;
-            LFL(o)->b6 = LFL(e)->b6;
-            o[0x20] = e[0x20];
-            LB5E(o)->lo = 0;
+            o->spriteBank = 0xa0;
+            o->tileIndex = 9;
+            o->pixelX = e->pixelX;
+            o->pixelY = e->pixelY;
+            o->flags.b16 = e->flags.b16;
+            o->flags.b14 = e->flags.b14;
+            o->flags.b30 = e->flags.b30;
+            o->flags.b6 = e->flags.b6;
+            o->animFlags = e->animFlags;
+            o->bits5E.lo = 0;
         }
     }
-    if (++*(u32*)(e + 0x74) > 0x21c)
-        *(u32*)(e + 0x74) = 0;
+    if (++e->orbitTicks > 0x21c)
+        e->orbitTicks = 0;
 }
 
 // rom: 0x0207db04 func_0207db04
-extern "C" void func_0207db04(u8* e)
+extern "C" void Leaf_HomingShotTick(LeafActor* e)
 {
-    if ((*(u8**)(e + 0x54))[0x14] == 4) {
+    if (e->parent->state == 4) {
         Ent_Free(e);
         return;
     }
-    if ((*(s32*)(e + 0x70))-- != 0) {
+    if (e->lifeTimer-- != 0) {
         Obj_Commit(e);
         func_0204fd40(e);
-        if (e[0x18]-- != 0)
+        if (e->subTimer-- != 0)
             return;
-        e[0x2b] = F_02086078(e, *(u32*)((u8*)En_fxTable + e[0x17] * 0x94));
-        e[0x18] = 0x14;
+        e->direction = F_02086078(e, En_fxTable[e->timer].actor);
+        e->subTimer = 0x14;
         return;
     }
     Ent_Free(e);
 }
 
 // rom: 0x0207db90 func_0207db90
-extern "C" void func_0207db90(u8* e)
+extern "C" void Leaf_BlastWaveTick(LeafActor* e)
 {
     u8 s;
-    if ((*(u8**)(e + 0x54))[0x14] == 4) {
+    if (e->parent->state == 4) {
         Ent_Free(e);
         return;
     }
     Obj_Commit(e);
-    s = e[0x23];
+    s = e->tileIndex;
     if (s == 6) {
-        if (e[0x29] & 0x80)
+        if (e->animFrame & 0x80)
             Ent_Free(e);
         return;
     }
-    if (e[0x18]-- != 0)
+    if (e->subTimer-- != 0)
         return;
     if (s == 0xb) {
-        e[0x3c] |= 0x80;
-        e[0x18] = 0x78;
+        e->flags3C |= 0x80;
+        e->subTimer = 0x78;
         Obj_SetTile(e, 5);
         Ent_PlaySfx(0xb6);
         return;
     }
-    e[0x3c] &= 0x7f;
+    e->flags3C &= 0x7f;
     Obj_SetTile(e, 6);
 }
 
 // rom: 0x0207dc3c func_0207dc3c
-extern "C" void func_0207dc3c(u8* e)
+extern "C" void Leaf_BarrierNodeTick(LeafActor* e)
 {
     u8 i;
     u8 k;
-    e[0x18] = 0;
+    e->subTimer = 0;
     Obj_Commit(e);
     if (L_020856cc(e, 0x2000) != 0) {
         A6_Recompute(e);
         return;
     }
-    if (e[0x45] != 0) {
-        if ((*(u8**)(e + 0x54))[0x14] < 4) {
-            e[0x3c] = 0;
-            e[0x45] = 0;
+    if (e->health != 0) {
+        if (e->parent->state < 4) {
+            e->flags3C = 0;
+            e->health = 0;
             Obj_SetTile(e, 0xa);
             return;
         }
-        for (i = 0; i < LEAF_REC[0]; i++) {
-            u8* t = En_table + i * 0x94;
-            if (t[3] == 0)
+        for (i = 0; i < LEAF_REC.playerCount; i++) {
+            LeafPlayerSlot* t = &En_table[i];
+            if (t->active == 0)
                 continue;
-            if (A6_BoxOverlaps_bool(*(u8**)(t + 0x28), e, 0xb, 0xa) == 0)
+            if (A6_BoxOverlaps_bool(t->fxActor, e, 0xb, 0xa) == 0)
                 continue;
-            e[0x2b] = ((*(u8**)(t + 0x28))[0x2a] & 6) << 2;
-            *(u32*)(e + 0xc) = *(u32*)(*(u8**)(t + 0x28) + 0xc);
-            e[0x18] |= (u8)(1 << ((*(u8**)(t + 0x28))[0x2a] >> 1));
+            e->direction = (t->fxActor->facing & 6) << 2;
+            e->speed = t->fxActor->speed;
+            e->subTimer |= (u8)(1 << (t->fxActor->facing >> 1));
             A6_Recompute(e);
         }
-        if (e[0x18] == 0)
+        if (e->subTimer == 0)
             return;
-        if ((e[0x18] & 0xa) == 0xa) {
-            e[0x45] = 0;
+        if ((e->subTimer & 0xa) == 0xa) {
+            e->health = 0;
             k = L_02085620(data_020dcb13);
-        } else if ((e[0x18] & 5) == 5) {
-            e[0x45] = 0;
+        } else if ((e->subTimer & 5) == 5) {
+            e->health = 0;
             k = L_02085620(data_020dcb13);
         } else {
             for (i = 0; i < 4; i++) {
-                if ((e[0x18] & (1 << i)) && (*(u16*)(e + 0x2c) & data_020dcb28[i])) {
-                    e[0x45] = 0;
+                if ((e->subTimer & (1 << i)) && (e->collisionFlags & data_020dcb28[i])) {
+                    e->health = 0;
                     k = L_02085620(data_020dcb10);
                 }
             }
         }
-        if (e[0x45] != 0)
+        if (e->health != 0)
             return;
-        e[0x3c] = 0;
-        func_0207df44(e, data_020dcb17[k]);
+        e->flags3C = 0;
+        Leaf_SpawnSubItem(e, data_020dcb17[k]);
         Obj_SetTile(e, 0xa);
         Ent_PlaySfx(0xac);
         return;
     }
-    if (e[0x23] == 0xa) {
-        if (e[0x29] & 0x80)
+    if (e->tileIndex == 0xa) {
+        if (e->animFrame & 0x80)
             Ent_Free(e);
         return;
     }
-    e[0x3c] = 0;
+    e->flags3C = 0;
     Obj_SetTile(e, 0xa);
     Ent_PlaySfx(0xac);
 }
 
 // rom: 0x0207de68 func_0207de68
-extern "C" void func_0207de68(u8* e)
+extern "C" void Leaf_OrbitFollowerTick(LeafActor* e)
 {
-    u8* p;
+    LeafActor* p;
     u8 s;
     Obj_Commit(e);
-    s = e[0x15];
+    s = e->subState;
     if (s != 0) {
         if (L_020856cc(e, 0x2000) == 0)
             Ent_Free(e);
         return;
     }
-    if (e[0x18]-- != 0) {
-        p = *(u8**)(e + 0x54);
-        if (*(s16*)(e + 0x3a) > *(s16*)(p + 0x3a))
-            (*(s16*)(e + 0x3a))--;
-        else if (p[0x79] == 4 && *(u32*)REGW(0x021348c8, 0x021348a8, 0x02134988) != 0)
-            e[0x15] = s + 1;
-        p = *(u8**)(e + 0x54);
-        if (*(s16*)(e + 0x32) == *(s16*)(p + 0x32) && *(s16*)(e + 0x36) == *(s16*)(p + 0x36) + 8) {
-            e[0x2b] = func_0204fdfc(e, p, 0, 8);
+    if (e->subTimer-- != 0) {
+        p = e->parent;
+        if (e->pixelZ > p->pixelZ)
+            e->pixelZ--;
+        else if (p->parentPhase == 4 && *(u32*)REGW(0x021348c8, 0x021348a8, 0x02134988) != 0)
+            e->subState = s + 1;
+        p = e->parent;
+        if (e->pixelX == p->pixelX && e->pixelY == p->pixelY + 8) {
+            e->direction = func_0204fdfc(e, p, 0, 8);
             func_0204fd40(e);
         }
         return;
@@ -1203,57 +1411,57 @@ extern "C" void func_0207de68(u8* e)
 }
 
 // rom: 0x0207df44 func_0207df44
-extern "C" void func_0207df44(u8* e, int n)
+extern "C" void Leaf_SpawnSubItem(LeafActor* e, int n)
 {
-    u8* o = func_020769d4(e, n);
+    LeafActor* o = func_020769d4(e, n);
     if (o != 0)
-        o[0xb] = 1;
+        o->param = 1;
 }
 
 // rom: 0x0207df5c Cls_020dc918_vf01
-extern "C" void Cls_020dc918_vf01(u8* e)
+extern "C" void Cls_020dc918_vf01(LeafActor* e)
 {
-    if ((e[0x41] & 0x80) && (e[0x41] & 0x7f) <= 7) {
+    if ((e->hitStatus & 0x80) && (e->hitStatus & 0x7f) <= 7) {
         Ent_Free(e);
         return;
     }
-    ((LeafFn*)data_020dcb88)[e[0x14]](e);
+    data_020dcb88[e->state](e);
 }
 
 // rom: 0x0207df98 func_0207df98
-extern "C" void func_0207df98(u8* e)
+extern "C" void Leaf_CritterInit(LeafActor* e)
 {
-    e[0x14]++;
-    e[0x17] = 8;
-    *(u32*)(e + 0x1c) = (*(u32*)(e + 0x1c) & ~3) | 1;
-    *(void**)(e + 0x48) = (void*)data_020dcb74;
+    e->state++;
+    e->timer = 8;
+    e->flagsWord = (e->flagsWord & ~3) | 1;
+    e->hitbox = (const void*)data_020dcb74;
     Obj_SetTile(e, 0);
 }
 
 // rom: 0x0207dfd8 func_0207dfd8
-extern "C" void func_0207dfd8(u8* e)
+extern "C" void Leaf_CritterHop(LeafActor* e)
 {
-    if (--e[0x17] == 0)
-        e[0x14]++;
+    if (--e->timer == 0)
+        e->state++;
     Obj_Commit(e);
-    if (e[0x29] & 1) {
-        e[0x29] = 0;
-        LFL(e)->b16 ^= 1;
+    if (e->animFrame & 1) {
+        e->animFrame = 0;
+        e->flags.b16 ^= 1;
     }
     func_0204fd40(e);
     L_0208af0c(e);
 }
 
 // rom: 0x0207e04c func_0207e04c
-extern "C" void func_0207e04c(u8* e)
+extern "C" void Leaf_CritterWalk(LeafActor* e)
 {
     Obj_Commit(e);
-    if (e[0x29] & 1) {
-        e[0x29] = 0;
-        LFL(e)->b16 ^= 1;
+    if (e->animFrame & 1) {
+        e->animFrame = 0;
+        e->flags.b16 ^= 1;
     }
     L_0208b668(e);
     L_0208af0c(e);
-    if (*(u16*)(e + 0x2c) != 0)
+    if (e->collisionFlags != 0)
         Ent_Free(e);
 }

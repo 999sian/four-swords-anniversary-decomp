@@ -51,27 +51,107 @@ EXTERN_C_DECL void  func_0204bb9c(...);
 EXTERN_C_DECL void  func_0204bbb8(...);
 EXTERN_C_DECL void  func_02082ee0(...);
 EXTERN_C_DECL void  func_020827a8(...);
-EXTERN_C_DECL char  En_table[];
-EXTERN_C_DECL char  data_020d382c[];
-EXTERN_C_DECL char  data_020d3738[];
-EXTERN_C_DECL void  func_020457a8(void);
-struct S05Bank { u8 pad0[4]; u8 m4, m5, m6; u8 pad7[5]; u8* lead; u8 pad10[0x10]; u8* r20; u8 pad24[0x10]; u8* r34; u8 pad38[0x10]; u8* r48; };
-struct S05Scene { u8 step; u8 state; u8 pad2[2]; u16 timer; u8 pad6[0x1e]; u32 flags24; };
-struct S05Trans { u8 running; u8 pad1[0xb]; s32 countdown; };
-EXTERN_C_DECL S05Trans g_0212c5ac;
-EXTERN_C_DECL S05Bank g_02134d30;
-EXTERN_C_DECL S05Scene data_021349c0;
-EXTERN_C_DECL u8 data_0212c648[];
-EXTERN_C_DECL u8 g_212c75c[];
-EXTERN_C_DECL u8 g_021355a0[];
-EXTERN_C_DECL u8 data_02135840[];
-EXTERN_C_DECL u8 g_0216fd04[];
-EXTERN_C_DECL u8 data_0212c4dc[];
-EXTERN_C_DECL u32 g_02134954;
-EXTERN_C_DECL void L_0208ae78(u8*);   // thumb, LCF alias
-struct S05Sel { u32 lo : 6; u32 sel : 2; u32 mid : 8; u32 nibA : 4; u32 nibB : 4; u32 hi : 8; };
-EXTERN_C_DECL u8 data_0212c540[];
+struct S05PartnerObj {
+    /* 0x00 */ u8             pad00[9];
+    /* 0x09 */ u8             sub;         // +0x09  subtype / spawn group
+    /* 0x0A */ u8             pad0a;
+    /* 0x0B */ u8             subFlags;    // +0x0B  bit 7: partner mode active
+    /* 0x0C */ u8             pad0c[0x0A];
+    /* 0x16 */ u8             initTimer;   // +0x16  inherited follower timer
+    /* 0x17 */ u8             timer;       // +0x17  active countdown timer
+    /* 0x18 */ u8             pad18[0x29];
+    /* 0x41 */ u8             flags41;     // +0x41  subtype behavior flags
+    /* 0x42 */ u8             pad42[0x16];
+    /* 0x58 */ S05PartnerObj* parent;      // +0x58  linked parent entity
+    /* 0x5C */ u8             pad5c[0x0E];
+    /* 0x6A */ u8             partnerSlot; // +0x6A  partner ID (bit 7 = already spawned)
+};
 
+struct S05EnSlot {
+    /* 0x00 */ u8   pad00[0x28];
+    /* 0x28 */ Obj* obj;                   // +0x28  entity parked in slot
+    /* 0x2C */ u8   pad2c[0x68];
+};
+
+struct S05Bank {
+    /* 0x00 */ u8   pad0[4];
+    /* 0x04 */ u8   m4, m5, m6;            // +0x04..+0x06  mode triple
+    /* 0x07 */ u8   pad7[5];
+    /* 0x0C */ Obj* lead;                  // +0x0C  lead room object
+    /* 0x10 */ u8   pad10[0x10];
+    /* 0x20 */ Obj* r20;                   // +0x20  spawned row object 0
+    /* 0x24 */ u8   pad24[0x10];
+    /* 0x34 */ Obj* r34;                   // +0x34  spawned row object 1
+    /* 0x38 */ u8   pad38[0x10];
+    /* 0x48 */ Obj* r48;                   // +0x48  spawned row object 2
+};
+
+struct S05Scene {
+    /* 0x00 */ u8  step;                   // +0x00  step counter
+    /* 0x01 */ u8  state;                  // +0x01  room state machine index
+    /* 0x02 */ u8  pad2[2];
+    /* 0x04 */ u16 timer;                  // +0x04  frame countdown
+    /* 0x06 */ u8  pad6[0x1E];
+    /* 0x24 */ u32 flags24;                // +0x24  bit 0 gates scroll ramp
+};
+
+struct S05Trans {
+    /* 0x00 */ u8  running;                // +0x00  non-zero while transition runs
+    /* 0x01 */ u8  pad1[0x0B];
+    /* 0x0C */ s32 countdown;              // +0x0C  signed transition countdown
+};
+
+struct S05ScrollBlock {
+    /* 0x00 */ u8  pad00[0x22];
+    /* 0x22 */ s16 rampPos;                // +0x22  scroll ramp position
+};
+
+struct S05BgShadow {
+    /* 0x00 */ u8  pad00[0x24];
+    /* 0x24 */ u16 bgOffset24;             // +0x24  mirrored BG scroll offset
+    /* 0x26 */ u8  pad26[0x0A];
+    /* 0x30 */ u16 bgOffset30;             // +0x30  primary BG scroll offset
+};
+
+struct S05StageState {
+    /* 0x00 */ u8 liveCount;               // +0x00  active player count
+    /* 0x01 */ u8 pad01[0x52];
+    /* 0x53 */ u8 selectedIdx;             // +0x53  selected order slot
+};
+
+struct S05PartnerConfig {
+    /* 0x00 */ u16 pad00;
+    /* 0x02 */ u16 mode;                   // +0x02  partner mode (1 = enabled)
+};
+
+EXTERN_C_DECL S05EnSlot        En_table[];
+EXTERN_C_DECL char             data_020d382c[];
+EXTERN_C_DECL char             data_020d3738[];
+EXTERN_C_DECL void             func_020457a8(void);
+EXTERN_C_DECL S05Trans         g_0212c5ac;
+EXTERN_C_DECL S05Bank          g_02134d30;
+EXTERN_C_DECL S05Scene         data_021349c0;
+EXTERN_C_DECL S05ScrollBlock   data_0212c648;
+EXTERN_C_DECL S05BgShadow      g_212c75c;
+EXTERN_C_DECL u8               g_021355a0[];
+EXTERN_C_DECL u8               data_02135840[];
+EXTERN_C_DECL u8               g_0216fd04[];
+EXTERN_C_DECL u8               data_0212c4dc[];
+EXTERN_C_DECL u32              g_02134954;
+EXTERN_C_DECL void             L_0208ae78(u8*);   // thumb, LCF alias
+struct S05Sel { u32 lo : 6; u32 sel : 2; u32 mid : 8; u32 nibA : 4; u32 nibB : 4; u32 hi : 8; };
+EXTERN_C_DECL S05PartnerConfig data_0212c540;
+
+// Descriptive function symbol aliases
+#define Scene_ScrollRamp    func_02045418
+#define Scene_RoomState     func_020454a8
+#define Scene_SpawnRow      func_020457a8
+#define Scene_RebuildLayers func_0204581c
+#define Scene_ShuffleOrder  func_02045874
+#define Scene_ReadRecord    func_020458f8
+#define Dir_HighNibbleOrFF  func_02045a8c
+#define Dir_ToQuadrantOrFF  func_02045aa0
+#define Scene_AttachPartner func_02045ac0
 // .data 0x020f29e4: the three scroll targets {x, y} Scene_SpawnRow hands to Scroll_SetTarget
 // (dsd splits them as data_020f29e4/e8/ec; one array keeps mwcc from reordering them).
 struct SceneScrollTarget { s16 x, y; };
@@ -84,17 +164,17 @@ EXTERN_C_DECL SceneScrollTarget data_020f29e4[3] = {
 // Scene_ScrollRamp: unless a transition runs and while scene flag bit 0 is set, park the lead
 // object's row at 0 and step the scroll pair's +0x22 toward 0x7b (mirroring it into the second
 // block's +0x30/+0x24); at 0x7b advance the scene step, reset the state and wait 0x5a frames.
-EXTERN_C_DECL void func_02045418(void)
+EXTERN_C_DECL void Scene_ScrollRamp(void)
 {
     if (g_0212c5ac.running != 0)
         return;
     if (!(data_021349c0.flags24 & 1))
         return;
-    g_02134d30.lead[0x2a] = 0;
-    if (*(s16*)(data_0212c648 + 0x22) < 0x7b) {
-        *(s16*)(data_0212c648 + 0x22) = *(s16*)(data_0212c648 + 0x22) + 1;
-        *(u16*)(g_212c75c + 0x30) = *(s16*)(data_0212c648 + 0x22);
-        *(u16*)(g_212c75c + 0x24) = *(u16*)(g_212c75c + 0x30);
+    g_02134d30.lead->row = 0;
+    if (data_0212c648.rampPos < 0x7b) {
+        data_0212c648.rampPos = data_0212c648.rampPos + 1;
+        g_212c75c.bgOffset30 = data_0212c648.rampPos;
+        g_212c75c.bgOffset24 = g_212c75c.bgOffset30;
         return;
     }
     data_021349c0.step++;
@@ -107,7 +187,7 @@ EXTERN_C_DECL void func_02045418(void)
 // before acting (row poses for the lead and slot objects, the bank mode triple, the row spawn,
 // transitions with Pad_SetBlend, the 0x800b01a0 cue, and finally clearing the three work
 // buffers, restarting the scroll and bumping the per-scene counter).
-EXTERN_C_DECL void func_020454a8(void)
+EXTERN_C_DECL void Scene_RoomState(void)
 {
     switch (data_021349c0.state) {
     case 0:
@@ -116,7 +196,7 @@ EXTERN_C_DECL void func_020454a8(void)
             return;
         data_021349c0.state++;
         data_021349c0.timer = 0xc;
-        g_02134d30.lead[0x2a] = 6;
+        g_02134d30.lead->row = 6;
         return;
     case 1:
         data_021349c0.timer--;
@@ -124,7 +204,7 @@ EXTERN_C_DECL void func_020454a8(void)
             return;
         data_021349c0.state++;
         data_021349c0.timer = 0x78;
-        (*(u8**)(En_table + 0x28))[0x2a] = 2;
+        En_table->obj->row = 2;
         return;
     case 2:
         data_021349c0.timer--;
@@ -135,8 +215,8 @@ EXTERN_C_DECL void func_020454a8(void)
         data_021349c0.timer = 0x1e;
         g_02134d30.m5 = 0x80;
         g_02134d30.m6 = 0x10;
-        g_02134d30.lead[0x2a] = 4;
-        *(s32*)(g_02134d30.lead + 0xc) = 0x80;
+        g_02134d30.lead->row = 4;
+        g_02134d30.lead->facing = 0x80;
         return;
     case 3:
         data_021349c0.timer--;
@@ -144,7 +224,7 @@ EXTERN_C_DECL void func_020454a8(void)
             return;
         data_021349c0.state++;
         data_021349c0.timer = 0xb4;
-        (*(u8**)(En_table + 0x28))[0x2a] = 4;
+        En_table->obj->row = 4;
         En_setKindFlags(0, 0x40, 0);
         return;
     case 4:
@@ -153,7 +233,7 @@ EXTERN_C_DECL void func_020454a8(void)
             return;
         data_021349c0.state++;
         data_021349c0.timer = 0x28;
-        func_020457a8();
+        Scene_SpawnRow();
         return;
     case 5:
         data_021349c0.timer--;
@@ -203,22 +283,22 @@ EXTERN_C_DECL void func_020454a8(void)
 // rom: 0x020457a8 func_020457a8
 // Scene_SpawnRow: scroll the bank's three row objects to their .data targets over 0x78 frames,
 // mark each active, and play cue 0x201.
-EXTERN_C_DECL void func_020457a8(void)
+EXTERN_C_DECL void Scene_SpawnRow(void)
 {
     S05Bank* b = &g_02134d30;
     Scroll_SetTarget(b->r20, &data_020f29e4[0], 0x78);
-    b->r20[0x14] = 1;
+    b->r20->state = 1;
     Scroll_SetTarget(b->r34, &data_020f29e4[1], 0x78);
-    b->r34[0x14] = 1;
+    b->r34->state = 1;
     Scroll_SetTarget(b->r48, &data_020f29e4[2], 0x78);
-    b->r48[0x14] = 1;
+    b->r48->state = 1;
     a5_sound(0x201);
 }
 
 // rom: 0x0204581c func_0204581c
 // Unless a transition is running: reset the display, clear the backdrop colour and the first
 // half-word of 0x021355a0, and rebuild the scene's layers.
-EXTERN_C_DECL void func_0204581c(void)
+EXTERN_C_DECL void Scene_RebuildLayers(void)
 {
     if (g_0212c5ac.running != 0) return;
     func_0202a60c();
@@ -235,7 +315,7 @@ EXTERN_C_DECL void func_0204581c(void)
 // rom: 0x02045874 func_02045874
 // Scene_ShuffleOrder: pick 1..16 from Rand32, register it, step an index that many times modulo
 // the live count (0x0212c7c8[0]), then on until Mode6_ByteAt(index) is 0; clear [0x53].
-EXTERN_C_DECL void func_02045874(void)
+EXTERN_C_DECL void Scene_ShuffleOrder(void)
 {
     u32 r = (Rand32() & 0xf) + 1;
     u8 n = r;
@@ -247,7 +327,7 @@ EXTERN_C_DECL void func_02045874(void)
     do {
         idx = (idx + 1) % g_count_0212c7c8;
     } while (Mode6_ByteAt(idx) != 0);
-    (&g_count_0212c7c8)[0x53] = 0;
+    ((S05StageState*)&g_count_0212c7c8)->selectedIdx = 0;
 }
 
 // The object fields Scene_ReadRecord (0x020458f8) fills from a 16-byte spawn record.
@@ -286,7 +366,7 @@ struct S05Spawn {
 // Scene_ReadRecord: unless already read (+0x19 bit 0), load the object's 16-byte spawn record
 // (subtype +0x09 row of 0x020d382c, indirected through 0x020d3738 by +0x0a when its first
 // half-word is 0xffff) into the object's selector/nibble bit-fields, flags and facing.
-EXTERN_C_DECL u32 func_020458f8(S05Spawn* p)
+EXTERN_C_DECL u32 Scene_ReadRecord(S05Spawn* p)
 {
     u16* rec;
     u16 v;
@@ -328,7 +408,7 @@ EXTERN_C_DECL u32 func_020458f8(S05Spawn* p)
 
 // rom: 0x02045a8c func_02045a8c
 // High nibble of a byte, or 0xff when its low nibble is 0.
-EXTERN_C_DECL int func_02045a8c(int r0)
+EXTERN_C_DECL int Dir_HighNibbleOrFF(int r0)
 {
     if ((r0 & 15) != 0) {
         r0 = (s32)r0 >> 4;
@@ -341,7 +421,7 @@ EXTERN_C_DECL int func_02045a8c(int r0)
 
 // rom: 0x02045aa0 func_02045aa0
 // The quadrant of a 32-step direction ((v + 4) & 31) >> 3, or 0xff exactly between two (v & 7 == 4).
-EXTERN_C_DECL int func_02045aa0(int r0)
+EXTERN_C_DECL int Dir_ToQuadrantOrFF(int r0)
 {
     int r1;
     r1 = r0 & 7;
@@ -359,28 +439,28 @@ EXTERN_C_DECL int func_02045aa0(int r0)
 // rom: 0x02045ac0 func_02045ac0
 // Scene_AttachPartner: spawn (F_02076858) and link the object's partner, or on the plain path
 // spawn a follower inheriting +0x16 as its timer (flagged when 0x0212c540[1] == 1), then free.
-EXTERN_C_DECL void func_02045ac0(u8* p)
+EXTERN_C_DECL void Scene_AttachPartner(S05PartnerObj* p)
 {
-    u8* q;
-    u8 v = p[0x6a];
+    S05PartnerObj* q;
+    u8 v = p->partnerSlot;
     if (v != 0) {
         if (v & 0x80)
             return;
-        q = F_02076858(1, p[9], v);
+        q = (S05PartnerObj*)F_02076858(1, p->sub, v);
         if (q == 0)
             return;
         Ent_RecalcBox(p, q);
-        *(u8**)(q + 0x58) = p;
-        p[0x6a] |= 0x80;
+        q->parent = p;
+        p->partnerSlot |= 0x80;
         return;
     }
-    if ((p[0x41] & 0x7f) != 0x13) {
-        q = F_02076858(1, p[9], 0);
+    if ((p->flags41 & 0x7f) != 0x13) {
+        q = (S05PartnerObj*)F_02076858(1, p->sub, 0);
         if (q != 0) {
             Ent_RecalcBox(p, q);
-            q[0x17] = p[0x16];
-            if (*(u16*)(data_0212c540 + 2) == 1)
-                q[0xb] |= 0x80;
+            q->timer = p->initTimer;
+            if (data_0212c540.mode == 1)
+                q->subFlags |= 0x80;
         }
     }
     Ent_Free(p);

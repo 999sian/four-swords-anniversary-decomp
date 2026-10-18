@@ -690,19 +690,37 @@ extern "C" void func_02080320(FollowActor* self)
     FA16(self, 0x66) = FA8(par, 9);
 }
 
+struct FollowParentView {
+    u8 kind;    // +0x00 (offset +0x08 from start)
+    u8 pad00[7];
+    u8 tag08;   // +0x08
+    u8 tag09;   // +0x09
+    u8 pad0A[0x0A];
+    u8 state;   // +0x14
+};
+
+struct FollowSlotEntView {
+    u8 pad00[0x71];
+    u8 active71; // +0x71
+};
+
+struct FollowSlotPtr {
+    FollowSlotEntView* ent;
+};
+
 // rom: 0x02080494 func_02080494
 extern "C" void func_02080494(FollowActor* self)
 {
-    u8* p = (u8*)self->parent;
+    FollowParentView* p = (FollowParentView*)self->parent;
     int idx = self->variant * 0x94;
-    u8* ent = *(u8**)(g_0212ced8 + idx);
-    if (FA16(self, 0x64) == p[8] || FA16(self, 0x66) == p[9]) {
-        if (p[0x14] != 2) {
+    FollowSlotEntView* ent = ((FollowSlotPtr*)(g_0212ced8 + idx))->ent;
+    if (FA16(self, 0x64) == p->tag08 || FA16(self, 0x66) == p->tag09) {
+        if (p->state != 2) {
             func_02089988(g_0212ceb0 + idx);
             Ent_Free(self);
             return;
         }
-        if (g_0212ceb5[idx] != 0 && ent[0x71] == 0) return;
+        if (g_0212ceb5[idx] != 0 && ent->active71 == 0) return;
         func_02080b60(self);
         FA8(self, 0x15)++;
         self->direction = 0xff;

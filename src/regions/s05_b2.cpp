@@ -6,8 +6,10 @@
 #include "s05_obj.h"
 #include "../region.h"
 
-// Generated helpers moved here from the carved address range.
-#define F(T, p, o) (*(T*)((char*)(p) + (o)))
+struct FxSlot {
+    Obj* obj;
+    u8   pad04[0x90];
+};
 EXTERN_C_DECL int F_02084700(void);
 EXTERN_C_DECL int Ent_GetExitState(Obj*);
 EXTERN_C_DECL int func_02040f00(Obj*);
@@ -79,8 +81,8 @@ extern "C" void func_02040d60(Obj* s, Obj* d)
     *(u16*)d->at72 = *(u16*)s->at72;
     *(u16*)d->at74 = *(u16*)s->at74;
     *(u16*)d->at76 = *(u16*)s->at76;
-    *(u16*)d->at78 = *(u16*)s->at78;
-    *(u16*)(d->at78 + 2) = *(u16*)(s->at78 + 2);
+    ((u16*)d->at78)[0] = ((u16*)s->at78)[0];
+    ((u16*)d->at78)[1] = ((u16*)s->at78)[1];
     func_02045b74(s, d);
     func_0204c178(4, d);
 }
@@ -93,13 +95,12 @@ extern "C" void func_02040dcc(Obj* o)
 }
 
 // rom: 0x02040dfc func_02040dfc
-extern "C" int func_02040dfc(int r0) {
+extern "C" int func_02040dfc(Obj* r0) {
     int r1, r2;
-    r2 = F(u8, r0, 20);
+    r2 = r0->state;
     r1 = (int)data_020d321c;
     r1 = ((int*)r1)[r2];
-    r0 = ((int (*)(int, int, int))r1)(r0, r1, r2);
-    return r0;
+    return ((int (*)(Obj*, int, int))r1)(r0, r1, r2);
 }
 
 // rom: 0x02040e18 func_02040e18
@@ -126,9 +127,9 @@ extern "C" void func_02040e44(Obj* o)
     o->pal = 3;
     o->attr = (o->attr & ~3u) | 1u;
     o->attr = (o->attr & ~0x30u) | 0x10u;
-    F(s16, o, 0x3a) = -2;
-    F(const u8*, o, 0x48) = g_box_020d3224;
-    F(u16, o, 0x7e) = 300;
+    o->depth = -2;
+    o->anchor = (void*)g_box_020d3224;
+    *AT7E(o) = 300;
     Obj_SetTile(o, 1);
 }
 
@@ -137,28 +138,24 @@ extern "C" void func_02040e94(Obj* o)
 {
     L_020847dc(o);
     Obj_Commit(o);
-    F(u16, o, 0x7e)--;
-    if (F(u16, o, 0x7e) == 0) {
+    (*AT7E(o))--;
+    if (*AT7E(o) == 0) {
         func_02040f00(o);
         Ent_Free(o);
         return;
     }
-    if (F(u16, o, 0x7e) < 0x2d)
+    if (*AT7E(o) < 0x2d)
         ((Attr*)&o->attr)->f ^= 1;
 }
 
 // rom: 0x02040f00 func_02040f00
 extern "C" int func_02040f00(Obj* o) {
-    int r1;
-    int r0;
-    r1 = F(int, o, 84);
+    Obj* r1 = o->room;
     if (r1 != 0) {
-        r0 = 0;
-        F(int, r1, 84) = r0;
-        return r0;
+        r1->room = 0;
+        return 0;
     }
-    r0 = func_02040d00(o, r1);
-    return r0;
+    return func_02040d00(o, (int)r1);
 }
 
 // rom: 0x02040f20 func_02040f20
@@ -199,12 +196,12 @@ extern "C" void func_02040f34(Obj* o) {
 // rom: 0x02040ff8 Obj_enter2
 extern "C" void func_02040ff8(Obj* o)
 {
-    if (F(Obj*, o, 0x4c)->type < 3) {
+    if (o->linkObj->type < 3) {
         GetGlobalContext();
         if (!_Z11Game_IsBusyv())
-            F(u32, o, 0x64) = *(u32*)(En_fxTable + WmManager_instance()[0] * 0x94);
+            o->next = ((const FxSlot*)En_fxTable)[WmManager_instance()[0]].obj;
         else
-            F(u32, o, 0x64) = *(u32*)(En_fxTable + F(Obj*, o, 0x4c)->type * 0x94);
+            o->next = ((const FxSlot*)En_fxTable)[o->linkObj->type].obj;
     }
     L_020849f4(o, data_020d3334);
 }
@@ -215,13 +212,13 @@ extern "C" void func_02041064(Obj* o)
     Obj* n = func_0204bdf0(9);
     if (!n)
         return;
-    F(Obj*, n, 0x54) = o;
-    F(Obj*, o, 0x58) = n;
+    n->room = o;
+    o->prev = n;
     o->state = 1;
     o->attr = (o->attr & ~3u) | 1u;
     o->pal = 5;
     o->flags3c |= 0x80;
-    F(const u8*, o, 0x48) = g_box_020d32d4;
+    o->anchor = (void*)g_box_020d32d4;
     o->timer = 100;
     g_fade_021348cc.timer = 0;
     g_fade_021348cc.last = 0;
@@ -233,8 +230,8 @@ extern "C" void Ent_Abort(Obj* o)
 {
     o->state = 2;
     o->timer = 0x3c;
-    F(u8, o, 0x74) = 0x3c;
-    F(u8, o, 0x18) = 4;
+    o->at74[0] = 0x3c;
+    o->pad18[0] = 4;
     Obj_setDir(o, Rand32() & 0x18);
 }
 
@@ -249,7 +246,7 @@ extern "C" void func_0204112c(Obj* o)
             return;
     }
     if (!hit)
-        F(u8, o, 0x74) = 0x3c - o->timer;
+        o->at74[0] = 0x3c - o->timer;
     o->state = 3;
     o->timer = 0x1e;
 }
@@ -259,20 +256,20 @@ extern "C" void func_02041180(Obj* o)
 {
     if (--o->timer != 0)
         return;
-    switch ((u8)--F(u8, o, 0x18)) {
+    switch ((u8)--o->pad18[0]) {
     case 0:
         o->state = 1;
         return;
     case 1:
     case 3:
         o->state = 2;
-        o->timer = F(u8, o, 0x74);
+        o->timer = o->at74[0];
         Obj_setDir(o, o->tile ^ 0x10);
         return;
     case 2:
-        F(u8, o, 0x74) = 0x3c;
+        o->at74[0] = 0x3c;
     default: {
-        u8 t = F(u8, o, 0x74);
+        u8 t = o->at74[0];
         o->state = 2;
         o->timer = t;
         return;
@@ -299,13 +296,13 @@ extern "C" void func_02041244(Obj* o)
         return;
     }
     if (!func_020847a0(o)) {
-        if (F(u8, o, 0x75)) {
+        if (o->at74[1]) {
             Obj_setDir(o, o->tile ^ 0x10);
         } else {
             u8 t = o->tile;
-            F(u8, o, 0x75) = 1;
-            F(u16, o, 0x78) = 300;
-            F(u8, o, 0x76) = t;
+            o->at74[1] = 1;
+            *(u16*)o->at78 = 300;
+            o->at76[0] = t;
             if ((s32)(u8)(L_02086220((s16)(o->next->x - o->x), (s16)(o->next->y - o->y)) - t * 8) < 0x80)
                 o->tile = (t + 8) & 0x18;
             else

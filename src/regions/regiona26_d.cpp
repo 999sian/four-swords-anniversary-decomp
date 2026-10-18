@@ -360,6 +360,7 @@ void Node_Spawn(Ent26D* e)
     L_020859e0(e, 4);
 }
 
+struct NodeTimerEntry { u16 duration; };
 // rom: 0x0202e6b4 Node_Reset
 void Node_Reset(Ent26D* e)
 {
@@ -367,7 +368,7 @@ void Node_Reset(Ent26D* e)
     e->timer = 4;
     e->acc = 0;
     e->f76 &= 15;
-    e->timer2 = *(u16*)(data_020cffb4 + ((L_0208455c() & 3) << 1));
+    e->timer2 = ((NodeTimerEntry*)(data_020cffb4 + ((L_0208455c() & 3) << 1)))->duration;
     Node_Roll(e);
 }
 

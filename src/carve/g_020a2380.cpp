@@ -11,9 +11,11 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef int (*PFn)(void *);
 
-#define F(T, p, o) (*(T *)((char *)(p) + (o)))
-
-struct Cursor { int enc, ptr, len; };
+struct Cursor {
+    int enc;
+    union { int ptr; u16* ptr16; };
+    union { int len; u32 lenU; };
+};
 struct MsgParser { void* vptr; u8 active, error, busy, stop; u8 nested; u8 pad9[3]; Cursor cursor; };
 struct ParserProvider {
     virtual void begin(MsgParser*, const Cursor*);
@@ -33,7 +35,7 @@ struct ListItem { virtual void vf0(); char pad[100]; };
 struct ListWork { int count, selection, mode; ListItem* items; };
 struct Prov { virtual int vf0(Cursor *c, int id, int arg); };
 struct Gs { int pad0; Prov *prov; int f8; char *f12; };
-struct Obj { char pad[0x50]; int slots[4]; };
+struct Obj { char pad[0x50]; int slots[4]; u8 pad60[0x38]; u32 limitLo; u32 limitHi; };
 // 52-byte entry of the table hung off Tbl+0x450.
 struct Ent { int id; int kind; int f8; int f12, f16, f20, f24, f28, f32; short s36, s38; int f40, f44, f48; };
 struct Tbl {
@@ -61,7 +63,39 @@ struct Flags { u8 pad[0x3e]; u8 a:2, b:2, c:2; };
 struct G {
     u8 n0, pad1[2], b3, b4, pad5[2], b7; char pad8[20]; u32 w28; char pad32[72]; u8 b104; char pad105[23]; short s128, s130;
 };
-
+struct CardSyncReq {
+    u8    event[12];
+    u8    alarm[0x28];
+    PFn   cb;
+    void* arg;
+    u32   pad3c;
+};
+struct CardWork {
+    u32 pad00;
+    u32 initialized;
+    u32 prio;
+    u32 f0c;
+    u32 f10;
+    union {
+        u32 owner;
+        int ownerS;
+    };
+    u32 lockDepth;
+    u8  waitQueue[8];
+    u32 target;
+    u8  thread[0xc0];
+    u8  stack[0x400];
+    u32 pad4e8;
+    u32 f4ec;
+    u32 f4f0;
+    u32 f4f4;
+    u32 f4f8;
+    u32 f4fc;
+    u32 f500;
+    u32 f504;
+    u32 f508;
+    u32 f50c;
+};
 extern "C" {
 // this unit, in ROM order
 void Cls_0211edd8_vf16(void);
@@ -227,8 +261,8 @@ void Cls_0211edd8_vf02(void) {}
 // rom: 0x020a23bc Cls_0211ee28__ct
 void* Cls_0211ee28__ct(void* self)
 {
-    *(void***)self = (void**)data_0211ee30;
-    _ZN6CursorC2Ev((Cursor*)((char*)self + 0x0c));
+    ((MsgParser*)self)->vptr = data_0211ee30;
+    _ZN6CursorC2Ev(&((MsgParser*)self)->cursor);
     func_020a260c(self);
     return self;
 }
@@ -309,12 +343,17 @@ extern "C" int func_020a2430(MsgParser* self, const Cursor* src, ParserProvider*
 // rom: 0x020a25f8 func_020a25f8
 void func_020a25f8(u8* self)
 {
-    if (self[6]) self[7] = 1;
+    MsgParser* p = (MsgParser*)self;
+    if (p->busy) p->stop = 1;
 }
 
 // rom: 0x020a260c func_020a260c
 void func_020a260c(void* self)
-{ *(unsigned char*)((char*)self + 4) = 0; *(unsigned char*)((char*)self + 5) = 0; *(unsigned char*)((char*)self + 6) = 0; *(unsigned char*)((char*)self + 7) = 0; *(unsigned char*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 16) = 0; *(unsigned int*)((char*)self + 20) = 0; }
+{
+    MsgParser* p = (MsgParser*)self;
+    p->active = 0; p->error = 0; p->busy = 0; p->stop = 0; p->nested = 0;
+    p->cursor.enc = 0; p->cursor.ptr = 0; p->cursor.len = 0;
+}
 
 // rom: 0x020a2634 func_020a2634
 void func_020a2634(u8* opaque, ParserProvider* provider)
@@ -365,31 +404,34 @@ void func_020a2634(u8* opaque, ParserProvider* provider)
     }
 }
 // rom: 0x020a2978 func_020a2978
-void func_020a2978(u8* self, unsigned int kind, u32* out)
+void func_020a2978(u8* opaque, unsigned int kind, u32* out)
 {
+    MsgParser* self = (MsgParser*)opaque;
+    ParserArgs* args = (ParserArgs*)out;
     switch (kind) {
     case 0: break;
-    case 1: *out = func_020a29e8(self); break;
-    case 2: func_020a2a2c(self, out + 1); break;
+    case 1: args->value = func_020a29e8(opaque); break;
+    case 2: func_020a2a2c(opaque, &args->text); break;
     case 3:
-        *out = func_020a29e8(self);
-        func_020a2a2c(self, (u8*)out + 0x14);
-        func_020a2a2c(self, (u8*)out + 0x24);
+        args->value = func_020a29e8(opaque);
+        func_020a2a2c(opaque, &args->second);
+        func_020a2a2c(opaque, &args->third);
         break;
-    default: self[5] = 1; break;
+    default: self->error = 1; break;
     }
 }
 // rom: 0x020a29e8 func_020a29e8
-extern "C" u32 func_020a29e8(u8* self) {
-    u32 pos = *(u32*)(self + 0x14);
-    if (pos < 2 || *(u8*)(self + 5) != 0) {
-        *(u8*)(self + 5) = 1;
+extern "C" u32 func_020a29e8(u8* opaque) {
+    MsgParser* self = (MsgParser*)opaque;
+    u32 pos = self->cursor.lenU;
+    if (pos < 2 || self->error != 0) {
+        self->error = 1;
         return 0;
     }
-    u16* cur = *(u16**)(self + 0x10);
+    u16* cur = self->cursor.ptr16;
     u16 v = *cur++;
-    *(u16**)(self + 0x10) = cur;
-    *(u32*)(self + 0x14) = pos + 2;
+    self->cursor.ptr16 = cur;
+    self->cursor.lenU = pos + 2;
     return v;
 }
 // rom: 0x020a2a2c func_020a2a2c
@@ -469,8 +511,8 @@ int func_020a2b14(const MsgSetup* self, int language, Prov* provider)
     }
     for (i = 0; i < 4; i++)
         g_0217d594.slots[i] = self->slots[i];
-    F(u32, &g_0217d594, 0x98) = self->limitLo;
-    F(u32, &g_0217d594, 0x9c) = self->limitHi;
+    g_0217d594.limitLo = self->limitLo;
+    g_0217d594.limitHi = self->limitHi;
     WORK->count = self->count;
     ListItem* items = (ListItem*)((u32 (*)(u32))_Z10Main_Allocj)(self->count * sizeof(ListItem));
     WORK->items = items;
@@ -678,10 +720,11 @@ unsigned int func_020a3788(void)
 // rom: 0x020a3798 func_020a3798
 void func_020a3798(void *p)
 {
-    if (F(PFn, p, 0x34)(F(void *, p, 0x38))) {
-        OS_SignalEvent(p, 1);
+    CardSyncReq* req = (CardSyncReq*)p;
+    if (req->cb(req->arg)) {
+        OS_SignalEvent(req, 1);
     } else {
-        func_02019434((char *)p + 12, 0xc0, 0xc0 + 0x47, (void *)func_020a3798, p);
+        func_02019434(req->alarm, 0xc0, 0xc0 + 0x47, (void *)func_020a3798, req);
     }
 }
 
@@ -694,28 +737,28 @@ int func_020a37f0(u16* id)
 // rom: 0x020a380c func_020a380c
 void func_020a380c(void)
 {
-    u8* const g = data_0217dae0;
-    if (F(u32, g, 4) != 0)
+    CardWork* const g = (CardWork*)data_0217dae0;
+    if (g->initialized != 0)
         return;
-    F(u32, g, 4) = 1;
+    g->initialized = 1;
     if (func_020197d8() == 1)
         func_02015d0c((void*)0x02fffe00, (void*)0x02fffa80, 0x160);
-    F(u32, g, 0x4fc) = 0;
-    F(u32, g, 0x500) = 0;
-    F(u32, g, 0x504) = 0;
-    F(u32, g, 0x508) = (u32)-1;
-    F(u32, g, 0x50c) = 0;
-    F(u32, g, 0x0c) = 0x400;
-    F(u32, g, 0x10) = 0x2400;
+    g->f4fc = 0;
+    g->f500 = 0;
+    g->f504 = 0;
+    g->f508 = (u32)-1;
+    g->f50c = 0;
+    g->f0c = 0x400;
+    g->f10 = 0x2400;
     data_0217e004 = 0;
-    F(u32, g, 0x08) = 4;
+    g->prio = 4;
     func_020a3b74();
-    F(u32, g, 0x4ec) = 0;
-    F(u32, g, 0x4f0) = 0;
-    F(u32, g, 0x4f8) = 0;
-    F(u32, g, 0x4f4) = 0;
-    OS_CreateThread(g + 0x28, func_020a3ccc, 0, g + 0xe8 + 0x400, 0x400, F(u32, g, 0x08));
-    OS_WakeupThreadDirect(g + 0x28);
+    g->f4ec = 0;
+    g->f4f0 = 0;
+    g->f4f8 = 0;
+    g->f4f4 = 0;
+    OS_CreateThread(g->thread, func_020a3ccc, 0, g->stack + 0x400, 0x400, g->prio);
+    OS_WakeupThreadDirect(g->thread);
     func_020a3b9c();
     func_020a4634();
     if (func_020197d8() == 1)
@@ -759,14 +802,14 @@ u32 func_020a3950(void)
 #pragma dont_inline on
 void func_020a395c(u16 id, ...)
 {
-    u8 req[0x40];
+    CardSyncReq req;
     func_020a39e8(id, 1);
-    OS_InitEvent(req);
-    func_02019420(req + 12);
-    F(void*, req, 0x34) = (void*)func_020a37f0;
-    F(void*, req, 0x38) = &id;
-    func_020a3798(req);
-    func_02019e94(req, 1, 0, 1);
+    OS_InitEvent(&req);
+    func_02019420(req.alarm);
+    req.cb = (PFn)func_020a37f0;
+    req.arg = &id;
+    func_020a3798(&req);
+    func_02019e94(&req, 1, 0, 1);
 }
 #pragma dont_inline reset
 
@@ -781,16 +824,16 @@ void func_020a39cc(u32 x)
 #pragma optimize_for_size on
 void func_020a39e8(u32 owner, u32 target)
 {
-    u8* const g = data_0217dae0;
+    CardWork* const g = (CardWork*)data_0217dae0;
     u32 st = func_02019704();
-    if (F(u32, g, 0x14) == owner) {
-        if (F(u32, g, 0x24) != target) func_02019dd4();
+    if (g->owner == owner) {
+        if (g->target != target) func_02019dd4();
     } else {
-        while (F(int, g, 0x14) != -3) func_02017a5c(g + 0x1c);
-        F(u32, g, 0x14) = owner;
-        F(u32, g, 0x24) = target;
+        while (g->ownerS != -3) func_02017a5c(g->waitQueue);
+        g->owner = owner;
+        g->target = target;
     }
-    F(u32, g, 0x18)++;
+    g->lockDepth++;
     func_02019718(st);
 }
 #pragma optimize_for_size reset

@@ -152,6 +152,10 @@ void F_0203614c(Actor* self)
     }
 }
 
+struct PlayerPhaseFlags {
+    u16 flags; // +0x00 (offset +0x36 within 0x94-byte slot)
+};
+
 // rom: 0x020361e8 A13_DispatchOwner
 void A13_DispatchOwner(Actor* self)
 {
@@ -160,13 +164,13 @@ void A13_DispatchOwner(Actor* self)
         return;
     if ((self->f41 & 0x7F) != 0)
         return;
-    if (*(u16*)(g_0212cee6 + self->owner->phase * 0x94) & 0x400)
+    if (((PlayerPhaseFlags*)(g_0212cee6 + self->owner->phase * 0x94))->flags & 0x400)
         return;
     Actor* o = (Actor*)F_02076858(0x55, 1, 0);
     if (o == 0)
         return;
     o->prev = self->owner;
-    *(u16*)(g_0212cee6 + self->owner->phase * 0x94) |= 0x400;
+    ((PlayerPhaseFlags*)(g_0212cee6 + self->owner->phase * 0x94))->flags |= 0x400;
 }
 
 // rom: 0x02036278 A13_Enter

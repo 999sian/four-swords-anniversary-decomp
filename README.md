@@ -361,3 +361,9 @@ single-commit orphan history: the private history still contains old transcripti
 - [Remaining work](docs/REMAINING.md)
 - [Toolchain and code generation](docs/TOOLCHAIN.md)
 - [Archived session notes](docs/archive/)
+
+## Source conventions for matched units
+
+Matched C/C++ units use explicit structs instead of raw offsets. A field is declared once with its exact width, signedness and offset (`this_->pixelX` for `*(s16*)(e + 0x32)`), bitfields keep their container width, and each `func_02XXXXXX` symbol keeps its ROM name through a `#define` alias or `// rom:` comment. The generated code is unchanged: each unit must still produce 100.0% objdiff match in PAL, USA and JPN before it is committed.
+
+Verify a unit against all three regions with `make link-src SWAP=<src/path/unit> REGION=pal|usa|jpn`, then compare the per-function scores with objdiff.

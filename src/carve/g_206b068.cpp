@@ -1,92 +1,224 @@
+// ============================================================================
+// Four Swords Anniversary Edition (DSiWare ARM9)
+// Unit: src/carve/g_206b068.cpp (ROM 0x0206B068..0x0206BA80)
+// Interactive Stage Objects (EntC / EntD / EntE State Machines)
+// Target compiler: Metrowerks CodeWarrior for Nintendo DS (dsi/1.2p1)
+// ============================================================================
+
 extern "C" void* state_handlers_020da968[];
 extern "C" void* state_handlers_02115d30[];
 extern "C" void* state_handlers_02115d58[];
 extern "C" void* state_handlers_02115d74[];
 extern "C" void* state_handlers_02115d84[];
 #include "region.h"
+
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 typedef signed short s16;
 typedef int s32;
-#define NU(e, off) (*(u16 *) ((u8 *) (e) + (off)))
-#define NH(e, off) (*(s16 *) ((u8 *) (e) + (off)))
-#define NW(e, off) (*(u32 *) ((u8 *) (e) + (off)))
-extern "C" void func_0206b068(void* self);
-extern "C" void EntC_Enter(u8* e);
-extern "C" void EntC_Tick(u8* e);
-extern "C" void func_0206b34c(void* self);
-extern "C" void EntC_Enter2(u8* e);
-extern "C" void EntC_Check(u8* e);
-extern "C" void EntC_Tick2(u8* e);
-extern "C" void EntC_Spawn(u8* e);
-extern u8 g_0212c648[];
+typedef int BOOL;
+
+// Bitfield view of the 32-bit OAM / render control word at EntCActor+0x1C
+struct EntCCtlBits {
+    u32 lo  : 14;
+    u32 b   : 2;
+    u32 mid : 14;
+    u32 a   : 2;
+};
+
+// Secondary 2-bit render mode field at EntCActor+0x5E
+struct EntCBits5e {
+    u8 lo : 2;
+    u8 hi : 6;
+};
+
+// Room viewport origin in g_0212c648
+struct RoomOriginState {
+    u8  pad00[0x18];
+    u16 originX; // +0x18
+    u16 originY; // +0x1A
+};
+
+// Actor structure shared by EntC, EntD, and EntE state machines (size >= 0x80 bytes)
+struct EntCActor {
+    /* 0x00 */ u8  pad00[8];
+    /* 0x08 */ u8  category;        // Entity category (1 = player/weapon)
+    /* 0x09 */ u8  pad09;
+    /* 0x0A */ u8  variant;         // Sub-variant / tile state / player index
+    /* 0x0B */ u8  param;           // Spawn parameter / active state flag
+    /* 0x0C */ u8  pad0C[8];
+    /* 0x14 */ u8  state;           // Primary state-machine index
+    /* 0x15 */ u8  subState;        // Secondary state-machine index (func_0206ba64)
+    /* 0x16 */ u8  pad16;
+    /* 0x17 */ u8  timer;           // Frame countdown / shake timer
+    /* 0x18 */ u8  secTimer;        // 60-frame second countdown timer
+    /* 0x19 */ u8  pad19;
+    /* 0x1A */ u8  animStep;        // Animation step counter
+    /* 0x1B */ u8  pad1B;
+    /* 0x1C */ union {
+        u32         flags;          // Raw 32-bit OAM / collision layer flags
+        EntCCtlBits ctl;            // Priority / shape bitfield slices synced from collider
+    };
+    /* 0x20 */ u8  pad20[8];
+    /* 0x28 */ u8  animDelay;       // Frame delay before next animation tick
+    /* 0x29 */ u8  animFlags;       // Animation completion bitmask (0x80 = finished)
+    /* 0x2A */ u8  pad2A;
+    /* 0x2B */ u8  moveDir;         // 32-step movement direction angle
+    /* 0x2C */ u8  pad2C[2];
+    /* 0x2E */ u8  activeFlag;      // Active interaction flag
+    /* 0x2F */ u8  pad2F[3];
+    /* 0x32 */ s16 posX;            // World X coordinate (pixels)
+    /* 0x34 */ u8  pad34[2];
+    /* 0x36 */ s16 posY;            // World Y coordinate (pixels)
+    /* 0x38 */ u8  pad38[2];
+    /* 0x3A */ s16 posZ;            // World Z / height offset (pixels)
+    /* 0x3C */ u8  colFlags;        // Collision response flags (0x80 = solid/active)
+    /* 0x3D */ u8  hitFlashTimer;   // Hit-flash / invulnerability timer
+    /* 0x3E */ u8  recoilDir;       // Recoil direction angle
+    /* 0x3F */ u8  hitMask;         // Hitbox interaction mask
+    /* 0x40 */ u8  colType;         // Collision preset type
+    /* 0x41 */ u8  hitStatus;       // Hit detection status (0x80 = struck this frame)
+    /* 0x42 */ u8  pad42[4];
+    /* 0x46 */ u8  recoilSpeed;     // Recoil impulse speed
+    /* 0x47 */ u8  triggerPlayer;   // 1-based player index that triggered interaction
+    /* 0x48 */ u8* hitboxData;      // Pointer to hitbox descriptor table
+    /* 0x4C */ EntCActor* collider; // Actor that collided with this entity
+    /* 0x50 */ u16 mapLayer;        // Tilemap layer index (0 or 1)
+    /* 0x52 */ u8  roomGroup;       // Room switch group index
+    /* 0x53 */ u8  pad53;
+    /* 0x54 */ EntCActor* parent;   // Owner / parent entity pointer
+    /* 0x58 */ EntCActor* child;    // Linked child / spawned companion entity pointer
+    /* 0x5C */ s16 hitSfxId;        // Hit sound effect ID
+    /* 0x5E */ EntCBits5e flags5e;  // Low 2-bit render mode field
+    /* 0x5F */ u8  pad5F;
+    /* 0x60 */ u32 homeX;           // Saved initial X position
+    /* 0x64 */ u32 homeY;           // Saved initial Y position
+    /* 0x68 */ u32 remainingSec;    // Remaining active seconds
+    /* 0x6C */ union {
+        u32        elapsedTicks;    // Elapsed active frame counter
+        EntCActor* linkedObj;       // Linked object pointer on player slot entry
+    };
+    /* 0x70 */ u8  pad70[8];
+    /* 0x78 */ u8  spawnChain;      // Burst spawn chain counter
+    /* 0x79 */ u8  pad79;
+    /* 0x7A */ u8  bonusSpawns;     // Number of bonus chain extensions triggered
+    /* 0x7B */ u8  pad7B;
+    /* 0x7C */ union {
+        u32 slotMask;               // Bitmask for room switch slot (`g_entSlots[variant & 0x1F]`)
+        struct {
+            u16 tileCellIndex;      // 64x64 tilemap cell index
+            u16 burstTimer;         // Countdown timer between burst spawns
+        };
+    };
+};
+
+// Per-player 0x94-byte slot entry in En_fxTable
+struct PlayerSlot {
+    EntCActor* actor;
+    u8         pad04[0x90];
+};
+
+enum EntCConstants {
+    ENTC_PLAYER_STRIDE  = 0x94,   // Byte stride of per-player state tables
+    ENTC_SHAKE_FRAMES   = 30,     // Shake duration after being struck
+    ENTC_TICKS_PER_SEC  = 60,     // Frame reload for 1-second countdown
+    ENTC_TILE_CLEAR     = 0x4000, // Cleared tile value written to map layer
+    ENTC_TILE_TRIGGER   = 0x4008, // Triggered tile value checked on map layer
+};
+
+typedef void (*StateHandler)(void*);
+
+// Descriptive aliases mapped to exact ROM symbol names
+#define EntC_Dispatch        func_0206b068
+#define EntC_DispatchSpawner func_0206b34c
+#define EntD_Dispatch        func_0206b5b8
+#define EntD_TickCollect     func_0206b730
+#define EntE_Dispatch        func_0206b7d4
+#define EntE_DispatchSub     func_0206ba64
+#define Actor_IsValidLink    func_0202a728
+#define Player_ApplyEffect   func_02025d9c
+#define Ent_PlaceRelative    func_02050390
+#define EntE_ActivateSwitch  func_02085fd0
+
+extern "C" void EntC_Dispatch(void* self);
+extern "C" void EntC_Enter(EntCActor* this_);
+extern "C" void EntC_Tick(EntCActor* this_);
+extern "C" void EntC_DispatchSpawner(void* self);
+extern "C" void EntC_Enter2(EntCActor* this_);
+extern "C" void EntC_Check(EntCActor* this_);
+extern "C" void EntC_Tick2(EntCActor* this_);
+extern "C" void EntC_Spawn(EntCActor* this_);
+
+extern RoomOriginState g_0212c648;
 extern u8 En_dirtyByte[];
 extern u8 En_slotA[];
 extern u8 data_0212cebb[];
+extern "C" u8 data_02115d28[];
 extern const s8 data_02115d44[];
+extern "C" u8 data_02115d4c[];
 extern s8 data_020da958[];
 extern s8 data_020da960[];
 extern u8 data_020da9cc[];
 extern u16 g_entTick[];
-extern "C" void func_0206b5b8(void* self);
-extern "C" void EntD_Enter(u8* e);
-extern "C" void EntD_Tick(u8* e);
-extern "C" void func_0206b730(u8* e);
-extern "C" void EntD_Sync(u8* e);
-extern "C" void func_0206b7d4(void* self);
-extern "C" void EntE_Load(u8* e);
-extern "C" void EntE_Tick(u8* e);
-extern "C" void func_0206ba64(void* self);
+extern "C" void EntD_Dispatch(void* self);
+extern "C" void EntD_Enter(EntCActor* this_);
+extern "C" void EntD_Tick(EntCActor* this_);
+extern "C" void EntD_TickCollect(EntCActor* this_);
+extern "C" void EntD_Sync(EntCActor* this_);
+extern "C" void EntE_Dispatch(void* self);
+extern "C" void EntE_Load(EntCActor* this_);
+extern "C" void EntE_Tick(EntCActor* this_);
+extern "C" void EntE_DispatchSub(void* self);
 
-extern "C" void func_0202a728(...);
-
+extern "C" void Actor_IsValidLink(...);
 extern "C" void GetGlobalContext(...);
 extern "C" void L_02085fd0(...);
-
 extern "C" void _Z11Game_IsBusyv(...);
 extern "C" u32 MapTileAt2(u16 a, u16 b);
 extern "C" void L_02089524(...);
-
-extern "C" u8* F_02076858(u32 a, u32 b, u32 c);
+extern "C" EntCActor* F_02076858(u32 a, u32 b, u32 c);
 extern "C" void A6_TileStore16(u32 v, u16 a, u16 b);
-extern "C" void Obj_Commit(u8* e);
-extern "C" void func_02025d9c(u8* p, u32 v);
+extern "C" void Obj_Commit(EntCActor* e);
+extern "C" void Player_ApplyEffect(EntCActor* p, u32 v);
 extern "C" void L_02085fac(...);
-
-extern "C" void Obj_SetTile(u8* e, u32 t);
+extern "C" void Obj_SetTile(EntCActor* e, u32 t);
 extern "C" void Ent_PlaySfx(u32 s);
-extern "C" void func_02050390(u8* e, u8* n, s32 x, s32 y);
+extern "C" void Ent_PlaceRelative(EntCActor* e, EntCActor* n, s32 x, s32 y);
 extern "C" void Msg_AddHp(u8 who, u32 n);
-extern "C" void Ent_Free(u8* e);
-extern "C" void Ent_RecalcBox(u8* p, u8* e);
+extern "C" void Ent_Free(EntCActor* e);
+extern "C" void Ent_RecalcBox(EntCActor* p, EntCActor* e);
 extern "C" u32 Rand32(void);
-
 
 // rom: 0x206b068 func_0206b068
 #define EXTERN_C_DECL extern "C"
 
-extern "C" void func_0206b068(void* self)
-{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_02115d30)[((unsigned char*)self)[20]](self); }
+// Dispatches the primary state handler for EntC interactive objects.
+extern "C" void EntC_Dispatch(void* self)
+{
+    EntCActor* this_ = (EntCActor*)self;
+    ((StateHandler*)state_handlers_02115d30)[this_->state](self);
+}
 
 // rom: 0x206b084 EntC_Enter
-extern "C" void EntC_Enter(u8* e)
+// Initializes the EntC interactive prop hitbox, home coordinates, and duration.
+extern "C" void EntC_Enter(EntCActor* this_)
 {
-    e[0x14]++;
-    NW(e, 0x1c) = (NW(e, 0x1c) & ~3u) | 1;
-    e[0x2e] = 0;
-    NW(e, 0x48) = REGW(0x02115d28, 0x02115d08, 0x02115de8);
-    e[0x40] = 0x38;
-    e[0x3f] = 0x1f;
-    e[0x3c] = 0xc9;
-    NH(e, 0x5c) = 0x55;
-    e[0x46] = -0x10 - (Rand32() & 7);
-    NW(e, 0x60) = NH(e, 0x32);
-    NW(e, 0x64) = NH(e, 0x36);
-    NW(e, 0x68) = e[0xb] * 5 + 10;
-    e[0xb] = 0;
-    Obj_SetTile(e, e[0xa]);
+    this_->state++;
+    this_->flags = (this_->flags & ~3u) | 1;
+    this_->activeFlag = 0;
+    this_->hitboxData = data_02115d28;
+    this_->colType = 0x38;
+    this_->hitMask = 0x1f;
+    this_->colFlags = 0xc9;
+    this_->hitSfxId = 0x55;
+    this_->recoilSpeed = -0x10 - (Rand32() & 7);
+    this_->homeX = this_->posX;
+    this_->homeY = this_->posY;
+    this_->remainingSec = this_->param * 5 + 10;
+    this_->param = 0;
+    Obj_SetTile(this_, this_->variant);
 }
 
 // rom: 0x206b124 EntC_Tick
@@ -94,22 +226,24 @@ extern "C" u16 data_0212c584[];
 extern "C" u8 data_0212cebf[];
 extern "C" s8 data_02115d38[];
 extern "C" u8 data_0212c4f4[];
-extern "C" void EntC_Tick(u8* e)
+
+// Updates hit detection, prize spawning, countdown timer, and hit-shake jitter for EntC.
+extern "C" void EntC_Tick(EntCActor* this_)
 {
-    if (e[0x41] & 0x80) {
-        u8* o;
+    if (this_->hitStatus & 0x80) {
+        EntCActor* o;
         GetGlobalContext();
-        if (((s32 (*)(void))_Z11Game_IsBusyv)() != 0 || (o = *(u8**)(e + 0x4c))[8] != 1
-            || !(data_0212c584[o[0xa]] & 0x1000) || data_0212cebf[o[0xa] * 0x94] != 0) {
-            e[0x17] = 30;
-            u8* p = *(u8**)(e + 0x4c);
-            p[0x3e] = (p[0x3e] + data_02115d38[Rand32() & 7]) & 0x1f;
-            e[0x46] = -16 - (Rand32() & 7);
-            e[0x3d] = 0xfc;
-            if (!(data_0212c584[(*(u8**)(e + 0x4c))[0xa]] & 0x1000) && e[0xa] == 1 && data_0212c4f4[0] < 0x70) {
-                u32 t = NW(e, 0x6c);
+        if (((s32 (*)(void))_Z11Game_IsBusyv)() != 0 || (o = this_->collider)->category != 1
+            || !(data_0212c584[o->variant] & 0x1000) || data_0212cebf[o->variant * ENTC_PLAYER_STRIDE] != 0) {
+            this_->timer = ENTC_SHAKE_FRAMES;
+            EntCActor* p = this_->collider;
+            p->recoilDir = (p->recoilDir + data_02115d38[Rand32() & 7]) & 0x1f;
+            this_->recoilSpeed = -16 - (Rand32() & 7);
+            this_->hitFlashTimer = 0xfc;
+            if (!(data_0212c584[this_->collider->variant] & 0x1000) && this_->variant == 1 && data_0212c4f4[0] < 0x70) {
+                u32 t = this_->elapsedTicks;
                 s32 k;
-                e[0xb] = 1;
+                this_->param = 1;
                 if (t < 300)
                     k = 1;
                 else if (t < 480)
@@ -119,257 +253,280 @@ extern "C" void EntC_Tick(u8* e)
                     if (t >= 900)
                         k = 8;
                 }
-                u8* n = F_02076858(0, (u8)k, 1);
+                EntCActor* n = F_02076858(0, (u8)k, 1);
                 if (n) {
-                    Ent_RecalcBox(e, n);
-                    n[0x2b] = (Rand32() & 0x1f) | 0x80;
+                    Ent_RecalcBox(this_, n);
+                    n->moveDir = (Rand32() & 0x1f) | 0x80;
                 }
             }
             Ent_PlaySfx(0x8c);
         }
     }
-    if (e[0xa] == 1 && e[0xb] != 0) {
-        if (--e[0x18] == 0) {
-            e[0x18] = 60;
-            NW(e, 0x68)--;
+    if (this_->variant == 1 && this_->param != 0) {
+        if (--this_->secTimer == 0) {
+            this_->secTimer = ENTC_TICKS_PER_SEC;
+            this_->remainingSec--;
         }
-        NW(e, 0x6c)++;
-        if (NW(e, 0x68) == 0) {
-            e[0xa] = 0;
-            Obj_SetTile(e, 0);
+        this_->elapsedTicks++;
+        if (this_->remainingSec == 0) {
+            this_->variant = 0;
+            Obj_SetTile(this_, 0);
         }
     }
-    if (e[0x17]) {
-        e[0x17]--;
+    if (this_->timer) {
+        this_->timer--;
         if (g_entTick[0] & 3)
             return;
-        NH(e, 0x32) = NW(e, 0x60) + (Rand32() & 3) - 2;
-        NH(e, 0x36) = NW(e, 0x64) + (Rand32() & 3) - 2;
+        this_->posX = this_->homeX + (Rand32() & 3) - 2;
+        this_->posY = this_->homeY + (Rand32() & 3) - 2;
     } else {
-        NH(e, 0x32) = NW(e, 0x60);
-        NH(e, 0x36) = NW(e, 0x64);
+        this_->posX = this_->homeX;
+        this_->posY = this_->homeY;
     }
 }
 
 // rom: 0x206b34c func_0206b34c
-extern "C" void func_0206b34c(void* self)
-{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_020da968)[((unsigned char*)self)[20]](self); }
+// Dispatches the state handler for the tile-triggered spawner variant of EntC.
+extern "C" void EntC_DispatchSpawner(void* self)
+{
+    EntCActor* this_ = (EntCActor*)self;
+    ((StateHandler*)state_handlers_020da968)[this_->state](self);
+}
 
 // rom: 0x206b368 EntC_Enter2
-struct Bits5e { u8 lo : 2; u8 hi : 6; };
-extern "C" void EntC_Enter2(u8* e)
+// Snaps the spawner to the 16x16 tile grid and clears its map trigger cell.
+extern "C" void EntC_Enter2(EntCActor* this_)
 {
-    e[0x14] = 1;
-    NW(e, 0x1c) = (NW(e, 0x1c) & ~3u) | 1;
-    ((Bits5e*)(e + 0x5e))->lo = 0;
-    NH(e, 0x32) = (NH(e, 0x32) & 0x3f0) + 8;
-    NH(e, 0x36) = (NH(e, 0x36) & 0x3f0) + 8;
-    NU(e, 0x7c) = (((NH(e, 0x36) - NU(g_0212c648, 0x1a)) >> 4) * 64) | ((NH(e, 0x32) - NU(g_0212c648, 0x18)) >> 4);
-    A6_TileStore16(0x4000, NU(e, 0x7c), NU(e, 0x50));
-    Obj_SetTile(e, e[0xa]);
+    this_->state = 1;
+    this_->flags = (this_->flags & ~3u) | 1;
+    this_->flags5e.lo = 0;
+    this_->posX = (this_->posX & 0x3f0) + 8;
+    this_->posY = (this_->posY & 0x3f0) + 8;
+    this_->tileCellIndex = (((this_->posY - g_0212c648.originY) >> 4) * 64) | ((this_->posX - g_0212c648.originX) >> 4);
+    A6_TileStore16(ENTC_TILE_CLEAR, this_->tileCellIndex, this_->mapLayer);
+    Obj_SetTile(this_, this_->variant);
 }
 
 // rom: 0x206b404 EntC_Check
-extern "C" void EntC_Check(u8* e)
+// Polls the map tile cell for the 0x4008 trigger value to start a spawn burst.
+extern "C" void EntC_Check(EntCActor* this_)
 {
-    if (MapTileAt2(NU(e, 0x7c), NU(e, 0x50)) != 0x4008)
+    if (MapTileAt2(this_->tileCellIndex, this_->mapLayer) != ENTC_TILE_TRIGGER)
         return;
-    A6_TileStore16(0x4000, NU(e, 0x7c), NU(e, 0x50));
-    e[0x14] = 2;
-    e[0x78] = 0;
-    e[0x7a] = 0;
-    NU(e, 0x7e) = 0x3c;
+    A6_TileStore16(ENTC_TILE_CLEAR, this_->tileCellIndex, this_->mapLayer);
+    this_->state = 2;
+    this_->spawnChain = 0;
+    this_->bonusSpawns = 0;
+    this_->burstTimer = 0x3c;
     Ent_PlaySfx(0x98);
 }
 
 // rom: 0x206b460 EntC_Tick2
-extern "C" void EntC_Tick2(u8* e)
+// Drives the periodic item spawn burst and chain extensions.
+extern "C" void EntC_Tick2(EntCActor* this_)
 {
     u8 n;
-    if (NU(e, 0x7e) != 0) {
-        NU(e, 0x7e) -= 1;
-        if ((NU(e, 0x7e) & 7) == 0)
-            EntC_Spawn(e);
-        Obj_Commit(e);
+    if (this_->burstTimer != 0) {
+        this_->burstTimer -= 1;
+        if ((this_->burstTimer & 7) == 0)
+            EntC_Spawn(this_);
+        Obj_Commit(this_);
         return;
     }
-    n = e[0x78];
+    n = this_->spawnChain;
     if (n > 0) {
-        e[0x78] = n - 1;
-        NU(e, 0x7e) = 0x20;
+        this_->spawnChain = n - 1;
+        this_->burstTimer = 0x20;
         return;
     }
     if (n != 0) {
-        e[0x78] = 4;
-        NU(e, 0x7e) = 0x20;
+        this_->spawnChain = 4;
+        this_->burstTimer = 0x20;
         return;
     }
-    e[0x14] = 1;
-    Obj_SetTile(e, e[0xa]);
+    this_->state = 1;
+    Obj_SetTile(this_, this_->variant);
 }
 
 // rom: 0x206b4dc EntC_Spawn
-extern "C" void EntC_Spawn(u8* e)
+// Spawns one random drop from the burst table and launches it outward.
+extern "C" void EntC_Spawn(EntCActor* this_)
 {
     u8 v;
-    u8* n;
-    if (e[0x78] != 0)
+    EntCActor* n;
+    if (this_->spawnChain != 0)
         v = data_020da9cc[Rand32() & 0xf];
     else
         v = data_020da9cc[Rand32() & 0x1f];
     if (v == 0xff) {
-        if (e[0x7a] >= 3)
+        if (this_->bonusSpawns >= 3)
             return;
-        e[0x7a]++;
-        e[0x78] = (e[0x78] << 1) | 1;
+        this_->bonusSpawns++;
+        this_->spawnChain = (this_->spawnChain << 1) | 1;
         return;
     }
     n = F_02076858(0, v, 1);
     if (n == 0)
         return;
-    func_02050390(e, n, data_020da958[e[0xa] * 2] << 16,
-                  data_020da958[e[0xa] * 2 + 1] << 16);
-    n[0x2b] = ((data_020da960[Rand32() & 7] + ((e[0xa] ^ 2) << 3)) & 0x1f) | 0x80;
+    Ent_PlaceRelative(this_, n, data_020da958[this_->variant * 2] << 16,
+                      data_020da958[this_->variant * 2 + 1] << 16);
+    n->moveDir = ((data_020da960[Rand32() & 7] + ((this_->variant ^ 2) << 3)) & 0x1f) | 0x80;
 }
 
 // rom: 0x206b5b8 func_0206b5b8
-extern "C" void func_0206b5b8(void* self)
-{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_02115d58)[((unsigned char*)self)[20]](self); }
+// Dispatches the state handler for the EntD collectible heart/item entity.
+extern "C" void EntD_Dispatch(void* self)
+{
+    EntCActor* this_ = (EntCActor*)self;
+    ((StateHandler*)state_handlers_02115d58)[this_->state](self);
+}
 
 // rom: 0x206b5d4 EntD_Enter
-extern "C" void EntD_Enter(u8* e)
+// Initializes the floating EntD collectible hitbox and vertical bobbing offset.
+extern "C" void EntD_Enter(EntCActor* this_)
 {
-    e[0x14]++;
-    e[0x2e] = 1;
-    NW(e, 0x1c) = (((NW(e, 0x1c) & ~3u) | 1) & ~0x30u) | 0x10;
-    NW(e, 0x48) = REGW(0x02115d4c, 0x02115d2c, 0x02115e0c);
-    e[0x40] = 0x38;
-    e[0x3f] = 0x1f;
-    e[0x3c] = 0xd9;
-    NH(e, 0x5c) = 0x55;
-    NH(e, 0x36) -= 4;
-    NH(e, 0x3a) = -4;
+    this_->state++;
+    this_->activeFlag = 1;
+    this_->flags = (((this_->flags & ~3u) | 1) & ~0x30u) | 0x10;
+    this_->hitboxData = data_02115d4c;
+    this_->colType = 0x38;
+    this_->hitMask = 0x1f;
+    this_->colFlags = 0xd9;
+    this_->hitSfxId = 0x55;
+    this_->posY -= 4;
+    this_->posZ = -4;
 }
 
 // rom: 0x206b648 EntD_Tick
 // const on data_02115d44 lets the table load move above the +0x17 store, as in the ROM.
-extern "C" void EntD_Tick(u8* e)
+extern "C" void EntD_Tick(EntCActor* this_)
 {
     if ((g_entTick[0] & 7) == 0) {
-        e[0x17]++;
-        NH(e, 0x3a) = data_02115d44[e[0x17] & 7] - 8;
+        this_->timer++;
+        this_->posZ = data_02115d44[this_->timer & 7] - 8;
     }
-    if ((e[0x41] & 0x80) == 0)
+    if ((this_->hitStatus & 0x80) == 0)
         return;
-    En_dirtyByte[(*(u8**)(e + 0x4c))[0xa] * 0x94] = 8;
-    En_slotA[(*(u8**)(e + 0x4c))[0xa] * 0x94] = 1;
-    data_0212cebb[(*(u8**)(e + 0x4c))[0xa] * 0x94] &= 0x7f;
-    e[0x17] = 0x3c;
-    e[0x14]++;
-    EntD_Sync(e);
-    e[0x2e] = 0;
-    e[0x3c] &= 0x7f;
-    Msg_AddHp((*(u8**)(e + 0x4c))[0xa], 1);
+    En_dirtyByte[this_->collider->variant * ENTC_PLAYER_STRIDE] = 8;
+    En_slotA[this_->collider->variant * ENTC_PLAYER_STRIDE] = 1;
+    data_0212cebb[this_->collider->variant * ENTC_PLAYER_STRIDE] &= 0x7f;
+    this_->timer = 0x3c;
+    this_->state++;
+    EntD_Sync(this_);
+    this_->activeFlag = 0;
+    this_->colFlags &= 0x7f;
+    Msg_AddHp(this_->collider->variant, 1);
 }
 
 // rom: 0x206b730 func_0206b730
-extern "C" void func_0206b730(u8* e)
+// Holds the collected item above the player for 60 frames before freeing it.
+extern "C" void EntD_TickCollect(EntCActor* this_)
 {
-    EntD_Sync(e);
-    if (--e[0x17] != 0)
+    EntD_Sync(this_);
+    if (--this_->timer != 0)
         return;
-    func_02025d9c(*(u8 **) (e + 0x4c), 0xa0);
-    Ent_Free(e);
+    Player_ApplyEffect(this_->collider, 0xa0);
+    Ent_Free(this_);
 }
 
 // rom: 0x206b768 EntD_Sync
-extern "C" void EntD_Sync(u8* e)
+// Synchronizes position and render priority with the collecting player actor.
+extern "C" void EntD_Sync(EntCActor* this_)
 {
-    struct Ctl { u32 lo : 14; u32 b : 2; u32 mid : 14; u32 a : 2; };
-    struct Low2 { u8 x : 2; u8 rest : 6; };
-    Ent_RecalcBox(*(u8 **) (e + 0x4c), e);
-    ((struct Ctl *) (e + 0x1c))->a = ((struct Ctl *) (*(u8 **) (e + 0x4c) + 0x1c))->a;
-    ((struct Ctl *) (e + 0x1c))->b = ((struct Ctl *) (*(u8 **) (e + 0x4c) + 0x1c))->b;
-    ((struct Low2 *) (e + 0x5e))->x = 3;
-    NH(e, 0x3a) -= 0x10;
+    Ent_RecalcBox(this_->collider, this_);
+    this_->ctl.a = this_->collider->ctl.a;
+    this_->ctl.b = this_->collider->ctl.b;
+    this_->flags5e.lo = 3;
+    this_->posZ -= 0x10;
 }
 
 // rom: 0x206b7d4 func_0206b7d4
-extern "C" void func_0206b7d4(void* self)
-{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_02115d74)[((unsigned char*)self)[20]](self); }
+// Dispatches the state handler for the EntE pedestal/switch entity.
+extern "C" void EntE_Dispatch(void* self)
+{
+    EntCActor* this_ = (EntCActor*)self;
+    ((StateHandler*)state_handlers_02115d74)[this_->state](self);
+}
 
-extern "C" u8* data_02134920;
+extern "C" EntCActor* data_02134920;
 extern "C" u32 data_02134954[];
 extern "C" const u32 g_entSlots[];
 extern "C" u8 data_02115d6a[];
 
 // rom: 0x206b7f0 EntE_Load
-extern "C" void EntE_Load(u8* e)
+// Initializes the EntE switch or spawns its linked 0x38 companion object.
+extern "C" void EntE_Load(EntCActor* this_)
 {
-    if (e[0xa] & 0x80) {
-        u8* n = F_02076858(0x38, 0, 1);
+    if (this_->variant & 0x80) {
+        EntCActor* n = F_02076858(0x38, 0, 1);
         if (n != 0) {
-            Ent_RecalcBox(e, n);
+            Ent_RecalcBox(this_, n);
             data_02134920 = n;
-            *(u8**)(e + 0x58) = n;
-            *(u8**)(n + 0x54) = e;
+            this_->child = n;
+            n->parent = this_;
         } else {
-            Ent_Free(e);
+            Ent_Free(this_);
             return;
         }
-        data_02134954[e[0x52]] |= g_entSlots[e[0xa] & 0x1f];
-    } else if (e[0xb] == 0) {
-        L_02085fac(e);
+        data_02134954[this_->roomGroup] |= g_entSlots[this_->variant & 0x1f];
+    } else if (this_->param == 0) {
+        L_02085fac(this_);
     }
-    NW(e, 0x7c) = g_entSlots[e[0xa] & 0x1f];
-    e[0xa] = e[0xb] != 0;
-    if (e[0xa] == 0) {
-        NW(e, 0x48) = (u32)data_02115d6a;
+    this_->slotMask = g_entSlots[this_->variant & 0x1f];
+    this_->variant = this_->param != 0;
+    if (this_->variant == 0) {
+        this_->hitboxData = data_02115d6a;
     } else {
-        NW(e, 0x1c) = (NW(e, 0x1c) & ~3u) | 1;
-        e[0x17] = 0xf;
-        e[0x1a] = 0;
-        Obj_SetTile(e, 1);
+        this_->flags = (this_->flags & ~3u) | 1;
+        this_->timer = 0xf;
+        this_->animStep = 0;
+        Obj_SetTile(this_, 1);
     }
-    e[0x14]++;
+    this_->state++;
 }
 
 // rom: 0x206b900 EntE_Tick
-extern "C" u8 En_fxTable[];
-extern "C" void func_02085fd0(u8* e);
-extern "C" void EntE_Tick(u8* e)
+extern "C" PlayerSlot En_fxTable[];
+extern "C" void EntE_ActivateSwitch(EntCActor* e);
+
+// Updates the room switch bitmask and links the carried companion object when placed.
+extern "C" void EntE_Tick(EntCActor* this_)
 {
-    if (e[0xa] == 0) {
-        if (data_02134920 != 0 && *(u8**)(e + 0x58) == data_02134920) {
-            data_02134954[e[0x52]] |= NW(e, 0x7c);
+    if (this_->variant == 0) {
+        if (data_02134920 != 0 && this_->child == data_02134920) {
+            data_02134954[this_->roomGroup] |= this_->slotMask;
             return;
         }
-        data_02134954[e[0x52]] &= ~NW(e, 0x7c);
-        if (e[0x47] == 0)
+        data_02134954[this_->roomGroup] &= ~this_->slotMask;
+        if (this_->triggerPlayer == 0)
             return;
-        u8* p = *(u8**)(En_fxTable + (e[0x47] - 1) * 0x94);
-        if (((s32 (*)(u32))func_0202a728)(NW(p, 0x6c)) && *(u8**)(NW(p, 0x6c) + 0x58) == data_02134920) {
-            data_02134920[0x14] = 3;
-            data_02134920[0x17] = 2;
-            *(u8**)(e + 0x58) = data_02134920;
-            *(u8**)(data_02134920 + 0x54) = e;
-            func_02085fd0(e);
+        EntCActor* p = En_fxTable[this_->triggerPlayer - 1].actor;
+        if (((s32 (*)(EntCActor*))Actor_IsValidLink)(p->linkedObj) && p->linkedObj->child == data_02134920) {
+            data_02134920->state = 3;
+            data_02134920->timer = 2;
+            this_->child = data_02134920;
+            data_02134920->parent = this_;
+            EntE_ActivateSwitch(this_);
         }
-        data_0212cebb[(e[0x47] - 1) * 0x94] &= 0x7f;
-        e[0x47] = 0;
+        data_0212cebb[(this_->triggerPlayer - 1) * ENTC_PLAYER_STRIDE] &= 0x7f;
+        this_->triggerPlayer = 0;
         return;
     }
-    if (e[0x17])
-        e[0x17]--;
+    if (this_->timer)
+        this_->timer--;
     else
-        L_02089524(e);
-    Obj_Commit(e);
-    if (!(e[0x29] & 0x80))
+        L_02089524(this_);
+    Obj_Commit(this_);
+    if (!(this_->animFlags & 0x80))
         return;
-    Obj_SetTile(e, 1);
-    e[0x28] = (Rand32() & 0xf0) + 1;
+    Obj_SetTile(this_, 1);
+    this_->animDelay = (Rand32() & 0xf0) + 1;
 }
 
 // rom: 0x206ba64 func_0206ba64
-extern "C" void func_0206ba64(void* self)
-{ typedef void (*StateHandler)(void*); ((StateHandler*)state_handlers_02115d84)[((unsigned char*)self)[21]](self); }
+// Dispatches the secondary sub-state handler for EntE.
+extern "C" void EntE_DispatchSub(void* self)
+{
+    EntCActor* this_ = (EntCActor*)self;
+    ((StateHandler*)state_handlers_02115d84)[this_->subState](self);
+}

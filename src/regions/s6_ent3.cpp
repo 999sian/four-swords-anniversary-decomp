@@ -45,7 +45,17 @@ extern "C" const u16* const data_020dc1d0[];
 extern "C" u8* WmManager_instance(...);
 
 extern "C" const u16 data_020dd0d0[];
-extern "C" u8 En_table[];
+struct Ent;
+struct S6EnSlot {
+    /* 0x00 */ u8   pad00[0x28];
+    /* 0x28 */ Ent* ent;
+    /* 0x2C */ u8   pad2c[0x68];
+};
+struct S6FxSlot {
+    /* 0x00 */ Ent* ent;
+    /* 0x04 */ u8   pad04[0x90];
+};
+extern "C" S6EnSlot En_table[];
 
 extern "C" u8* data_02103bf0[];
 extern "C" void MM06_TickAll(...);
@@ -66,7 +76,7 @@ extern "C" S6Ent3Data data_02103c74 = {
     { data_020d7c6c, data_020d7c8c, data_020d7ccc, data_020d7cec, data_020d7cac, data_020d7d0c },
     { 0, 0, 0, 0, 0, 0, 0 },
 };
-extern "C" u8 En_fxTable[];   // 0x94-stride entity slots, word 0 = Ent*
+extern "C" S6FxSlot En_fxTable[];   // 0x94-stride entity slots, word 0 = Ent*
 
 #define EXTERN_C_DECL extern "C"
 
@@ -192,7 +202,10 @@ struct Ent {
     u16 m36;
     u8  pad3[4];
     u8  m3c;
-    u8  pad4[8];
+    u8  pad4[4];
+    u8  m41;
+    u8  m42;
+    u8  pad4b[2];
     u8  m45;
     u8  m46;
     u8  pad5;
@@ -204,7 +217,59 @@ struct Ent {
     u8  pad7[10];
     u8  m5e;
     u8  pad8;
-    u8  pad9[32];
+    union {
+        Ent* m60;
+        struct {
+            u16 pad60;
+            u16 m62;
+        };
+    };
+    u16 m64;
+    u8  pad66[2];
+    u8  m68;
+    u8  pad9[23];
+};
+
+struct S6ChoiceState {
+    /* 0x00 */ u8  active;       // +0x00
+    /* 0x01 */ u8  pad01;
+    /* 0x02 */ u16 value;        // +0x02
+};
+
+struct S6MenuState {
+    /* 0x00 */ u8            pad00[0x12];
+    /* 0x12 */ u16           selValue;     // +0x12
+    /* 0x14 */ u8            pad14[0x10];
+    /* 0x24 */ S6ChoiceState choice;       // +0x24
+    /* 0x28 */ u8            pad28[0xA9];
+    /* 0xD1 */ u8            stateD1;      // +0xD1
+    /* 0xD2 */ u8            padD2[0x0A];
+    /* 0xDC */ u8            cancelFlag;   // +0xDC
+    /* 0xDD */ u8            padDD[2];
+    /* 0xDF */ u8            confirmTimer; // +0xDF
+};
+
+struct S6ColorVtbl {
+    void* f0;
+    void (*setColor)(void* self, u32 color);
+};
+
+struct S6ContextView {
+    /* 0x00 */ u8           pad00[0x80];
+    /* 0x80 */ u8           v80[4];
+    /* 0x84 */ u8           sub84[0x14];
+    /* 0x98 */ S6ColorVtbl* vtbl98;
+};
+
+struct S6SpawnTable {
+    /* 0x00 */ u8  pad00[0x18];
+    /* 0x18 */ u8* spawnList;
+};
+
+struct S6RoomHeader {
+    /* 0x00 */ u8            pad00[0x0C];
+    /* 0x0C */ u8            defaultCoords[8];
+    /* 0x14 */ S6SpawnTable* spawnTable;
 };
 
 /* 80-byte object func_0204c2e0 packs three halfwords out of. */
@@ -222,12 +287,35 @@ u32* Func_0204bcc8(void);
 struct Ent;
 void func_0204c178(u32 idx, u32* rec);
 void func_0204c108(void);
-u32 func_0204c2cc(u8* p, u16 v);
+u32 func_0204c2cc(S6ChoiceState* p, u16 v);
 u32 func_0204c2e0(u32 a, u32 wide, u32 b);
 u32 func_0204c34c(const char* s, u32 b);
 void func_0204c87c(u8 a, u8 b, u8 c);
 
-
+// Descriptive function symbol aliases
+#define Menu_HandleChoiceInput  func_0204ba1c
+#define EntPool_ClearMemory     func_0204bb9c
+#define EntPool_InitLists       func_0204bbb8
+#define EntPool_TickAll         func_0204bc0c
+#define EntPool_AllocPrimary    Func_0204bcc8
+#define EntPool_FindNextFree    func_0204bd00
+#define EntPool_AllocSecondary  func_0204bd48
+#define Ent_SpawnKind3          func_0204bd80
+#define Ent_SpawnKind4List5     func_0204bdb8
+#define Ent_SpawnKind4List3     func_0204bdf0
+#define Ent_Clone               func_0204be28
+#define EntPool_FlushDeferred   func_0204c108
+#define EntList_LinkTail        func_0204c178
+#define EntList_RotateHead      func_0204c1ec
+#define EntList_FindBySub       func_0204c250
+#define EntList_FindNextSameSub func_0204c28c
+#define Choice_SetResult        func_0204c2cc
+#define Msg_MeasureKey          func_0204c2e0
+#define Msg_MeasureAscii        func_0204c34c
+#define MsgBox_CalcBounds       func_0204c3a4
+#define MsgBox_Render           func_0204c4bc
+#define Ent_SpawnPlayerActor    func_0204c87c
+#define Ent_InitRoomPlayers     func_0204c950
 /* Compile-time layout probes.  A negative array size is a compile error, so each of these
    fails the build rather than silently emitting a wrong displacement: `sizeof` being right
    does not mean the layout is (see docs/WORKFLOW.md). */
@@ -268,7 +356,7 @@ static inline void copy8(u8* d, const u8* s)
 }
 
 // rom: 0x0204ba1c func_0204ba1c
-void func_0204ba1c(u8* p)
+void Menu_HandleChoiceInput(S6MenuState* p)
 {
     u8* s = g_0217d358;
     u8 slot;
@@ -281,14 +369,14 @@ void func_0204ba1c(u8* p)
     if (flags & 9) {
         u8 v = g_0217d364[(s8)s[3]];
         if (v == 0xff) {
-            p[0xd1] = 3;
-            p[0xdc] = 1;
+            p->stateD1 = 3;
+            p->cancelFlag = 1;
         } else {
-            u16 h = (u16)((*(u16*)(p + 0x12) & 0xff00) | v);
-            *(u16*)(p + 0x12) = h;
-            func_0204c2cc(p + 0x24, h);
-            p[0xd1] = 1;
-            p[0xdf] = 3;
+            u16 h = (u16)((p->selValue & 0xff00) | v);
+            p->selValue = h;
+            Choice_SetResult(&p->choice, h);
+            p->stateD1 = 1;
+            p->confirmTimer = 3;
         }
         g_0217d350[1] = ((s8*)g_0217d358)[3];
         g_0217d350[0] = 3;
@@ -473,12 +561,12 @@ void Ent_Free(u8* p)
         F_02081160(p);
     switch (e->m08) {
     case 3: {
-        u8* o = *(u8**)(p + 0x60);
+        Ent* o = e->m60;
         if (o != 0) {
-            *(u16*)(o + 0x62) -= 1;
-            if (p[0x68] != 0) {
-                o = *(u8**)(p + 0x60);
-                *(u16*)(o + 0x64) &= (u16)~g_entSlots[(p[0x68] - 1) & 0x1f];
+            o->m62 -= 1;
+            if (e->m68 != 0) {
+                o = e->m60;
+                o->m64 &= (u16)~g_entSlots[(e->m68 - 1) & 0x1f];
             }
         }
         ent = data_020d382c + e->m09 * 8;
@@ -525,8 +613,8 @@ void Ent_Free(u8* p)
     // m1c before m3c: this order is what puts the zero in r2 after the list unlink
     e->m1c &= ~3;
     e->m3c = 0;
-    p[0x41] = 0;
-    p[0x42] = 0;
+    e->m41 = 0;
+    e->m42 = 0;
     e->m45 = 0;
     e->m04 = 0;
     data_02134dd0[data_021348d4[0]++] = ((u32)e - (u32)data_0212f890) >> 7;
@@ -554,18 +642,19 @@ void func_0204c108(void)
 }
 
 // rom: 0x0204c178 func_0204c178
-void func_0204c178(u32 idx, u32* rec)
+void EntList_LinkTail(u32 idx, u32* rec)
 {
-    u8* b;
-    b = (u8*)data_0212c6b0 + idx * 8;
-    rec[1] = (u32)b;
-    rec[0] = *(u32*)b;
-    *(u32*)(*(u32*)b + 4) = (u32)rec;
-    *(u32*)b = (u32)rec;
-    if (*(u32*)((u8*)rec + 72) == 0) {
-        *(u32*)((u8*)rec + 72) = (u32)data_020d7dc8;
+    Ent* b;
+    Ent* e = (Ent*)rec;
+    b = (Ent*)((u8*)data_0212c6b0 + idx * 8);
+    e->m04 = (u32)b;
+    e->m00 = b->m00;
+    ((Ent*)b->m00)->m04 = (u32)e;
+    b->m00 = (u32)e;
+    if (e->m48 == 0) {
+        e->m48 = (u32)data_020d7dc8;
     }
-    *((u8*)rec + 94) = (u8)((*((u8*)rec + 94) & ~3) | 2);
+    e->m5e = (u8)((e->m5e & ~3) | 2);
     if (rec < POOL0_END) {
         data_0212c4f4++;
     } else {
@@ -618,10 +707,10 @@ u32* func_0204c28c(u32* e, u32 idx)
 }
 
 // rom: 0x0204c2cc func_0204c2cc
-u32 func_0204c2cc(u8* p, u16 v)
+u32 Choice_SetResult(S6ChoiceState* p, u16 v)
 {
-    *(u16*)(p + 2) = v;
-    p[0] = 1;
+    p->value = v;
+    p->active = 1;
     return 1;
 }
 
@@ -759,22 +848,22 @@ u32 func_0204c4bc(void* dest, MsgBox* src)
         s.m10 += 6;
     }
     if (dest != 0) {
-        u8* c1;
+        S6ContextView* c1;
         u32 c;
-        u8* ctx;
+        S6ContextView* ctx;
         if (s.m13 & 1) {
             func_0204c2e0((u32)dest, 0, s.m34);
             s.m00 -= cols / 2;
             s.m1b = cols << 3;
         }
-        func_020a1100((u8*)(void*)GetGlobalContext() + 0x80, 2);
-        func_020a1108((u8*)(void*)GetGlobalContext() + 0x80, 0x10);
-        func_020a0fec((u8*)(void*)GetGlobalContext() + 0x80, &s, dest);
+        func_020a1100(((S6ContextView*)GetGlobalContext())->v80, 2);
+        func_020a1108(((S6ContextView*)GetGlobalContext())->v80, 0x10);
+        func_020a0fec(((S6ContextView*)GetGlobalContext())->v80, &s, dest);
         c = data_020d7d2c[s.m17] & 0xf;
-        ctx = (u8*)(void*)GetGlobalContext();
-        ((void (*)(void*, u32))(*(void***)(ctx + 0x98))[1])(ctx + 0x84, c);
-        c1 = (u8*)(void*)GetGlobalContext();
-        showMessage((void*)GetGlobalContext(), (u32)dest, (void*)s.m34, c1 + 0x80, s.m24);
+        ctx = (S6ContextView*)GetGlobalContext();
+        ctx->vtbl98->setColor(ctx->sub84, c);
+        c1 = (S6ContextView*)GetGlobalContext();
+        showMessage((void*)GetGlobalContext(), (u32)dest, (void*)s.m34, c1->v80, s.m24);
     } else {
         if (s.m13 & 1) {
             s16 n = (s32)(func_0204c34c((const char*)data_02103c74.cur, 1) + 7) / 8;
@@ -782,8 +871,8 @@ u32 func_0204c4bc(void* dest, MsgBox* src)
             s.m1b = n << 3;
             s.m1c = (s.m16 + 1) << 1;
         }
-        func_020a0f24((u8*)(void*)GetGlobalContext() + 0x80, &s);
-        func_020a1110((u8*)(void*)GetGlobalContext() + 0x80, data_02103c74.cur, src->m13 & 1);
+        func_020a0f24(((S6ContextView*)GetGlobalContext())->v80, &s);
+        func_020a1110(((S6ContextView*)GetGlobalContext())->v80, data_02103c74.cur, src->m13 & 1);
     }
     if (s.m12 & 1)
         return ((u32)(u16)cols << 16) | (u16)rows;
@@ -822,21 +911,21 @@ void func_0204c87c(u8 a, u8 b, u8 c)
     e->m2a = 4;
     e->m45 = data_0212c828[a];
     func_0204c178(1, (u32*)e);
-    *(Ent**)(En_fxTable + a * 0x94) = e;
+    En_fxTable[a].ent = e;
 }
 
 // rom: 0x0204c950 func_0204c950
-void func_0204c950(u8* a)
+void Ent_InitRoomPlayers(S6RoomHeader* a)
 {
     u8 buf[8];
     if (g_0212c7c8.m02 != 0 && (g_0212c7c8.m4f & 0x20)) {
         copy8(buf, data_02103e84 + (g_0212c7c8.m4f & 0xf) * 8);
         g_02134954 |= 1;
     } else {
-        u8* q = *(u8**)(*(u8**)(a + 0x14) + 0x18);
+        u8* q = a->spawnTable->spawnList;
         u8* src;
         if (q == 0) {
-            src = a + 0xc;
+            src = a->defaultCoords;
         } else {
             u8 cnt = q[0];
             u32 r;
@@ -863,12 +952,12 @@ void func_0204c950(u8* a)
         u32 n;
         for (n = 0; n < g_0212c7c8.m00; n++) {
             func_0204c87c((u8)n, pr[0], pr[1]);
-            (*(Ent**)(En_table + n * 0x94 + 0x28))->m45 = g_0212c7c8.m60[n];
+            En_table[n].ent->m45 = g_0212c7c8.m60[n];
             pr += 2;
         }
     }
     func_02015ac8(buf, g_0212C84C, 8);
-    g_0212c648 = *(u32*)(En_fxTable + g_0212c504 * 0x94);
+    g_0212c648 = (u32)En_fxTable[g_0212c504].ent;
 }
 
 }

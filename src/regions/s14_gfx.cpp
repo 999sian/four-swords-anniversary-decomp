@@ -19,13 +19,23 @@
 extern "C" void func_0209b7dc(...);
 extern "C" s32 data_0217d334; // g_0217d23c + 0xF8, addressed by its own literal here
 
+struct VramCmdQueue {
+    u8  pad00[0xF50];
+    u32 pendingCount; // +0xF50
+};
+
+struct VramFadeState {
+    u8  pad00[0xF8];
+    u32 fadeLevel; // +0xF8
+};
+
 void Cmd_4(s32 v) {
-    *(u32*)(g_0217c23c + 0xF50) = 0;
+    ((VramCmdQueue*)g_0217c23c)->pendingCount = 0;
     Blk* b = Alloc_Blk();
     b->f00 = 4;
     b->f04 = 0 - 0x10000;
     b->f0c = v;
-    *(u32*)(g_0217d23c + 0xF8) = b->f04 >> 12;
+    ((VramFadeState*)g_0217d23c)->fadeLevel = b->f04 >> 12;
 }
 
 s32 Cmd_TickA(Blk* b, s32 n)
@@ -49,12 +59,12 @@ s32 Cmd_TickA2(Blk* b, s32 n)
 }
 
 void Cmd_6(s32 v) {
-    *(u32*)(g_0217c23c + 0xF50) = 0;
+    ((VramCmdQueue*)g_0217c23c)->pendingCount = 0;
     Blk* b = Alloc_Blk();
     b->f00 = 6;
     b->f04 = 0;
     b->f0c = v;
-    *(u32*)(g_0217d23c + 0xF8) = b->f04 >> 12;
+    ((VramFadeState*)g_0217d23c)->fadeLevel = b->f04 >> 12;
 }
 
 s32 Cmd_TickB(Blk* b, s32 n)
@@ -68,12 +78,12 @@ s32 Cmd_TickB(Blk* b, s32 n)
 }
 
 void Cmd_7(s32 v) {
-    *(u32*)(g_0217c23c + 0xF50) = 0;
+    ((VramCmdQueue*)g_0217c23c)->pendingCount = 0;
     Blk* b = Alloc_Blk();
     b->f00 = 7;
     b->f04 = 0x10000;
     b->f0c = -v;
-    *(u32*)(g_0217d23c + 0xF8) = b->f04 >> 12;
+    ((VramFadeState*)g_0217d23c)->fadeLevel = b->f04 >> 12;
 }
 
 s32 Cmd_TickC(Blk* b, s32 n)

@@ -110,6 +110,12 @@ void func_02073780(Rec* r)
     ((C3Step*) data_020dbbec)[r->f14](r);
 }
 
+struct WinRegState {
+    u8  pad00[0x66];
+    u16 winH; // +0x66
+    u16 winV; // +0x68
+};
+
 // rom: 0x0207379c func_0207379c
 void func_0207379c(Rec* r)
 {
@@ -117,8 +123,8 @@ void func_0207379c(Rec* r)
     C3G(r).b0 = 1;
     C3F(r).b00 = 1;
     C3F(r).b10 = 1;
-    *(u16*) (g_0212C568 + 0x66) = 0xf40;
-    *(u16*) (g_0212C568 + 0x68) = 0x809;
+    ((WinRegState*)g_0212C568)->winH = 0xf40;
+    ((WinRegState*)g_0212C568)->winV = 0x809;
     Func_02085cf8(r);
     r->f0C = 0x400;
     g_win[0] = 0x400;
