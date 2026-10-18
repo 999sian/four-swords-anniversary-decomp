@@ -241,7 +241,7 @@ void SetupDisplay(Cam* self)
 // rom: 0x02050a50 InitVideoState
 void InitVideoState(void)
 {
-    func_02082c54((void*)0x02050924);
+    func_02082c54((void*)SetupDisplay);
     *(u16*)(g_0216fcf8 + 2) = 0xffff;
     func_020152ec();
     {
