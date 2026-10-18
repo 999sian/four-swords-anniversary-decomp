@@ -791,7 +791,7 @@ void func_0206e618(void* p)
 }
 
 // rom: 0x0206e688 func_0206e688
-void func_0206e688(void* p)
+void Chime_TickF(void* p)
 {
     u8 k = F(u8, p, 0x0b);
     s32* t = (s32*)g_02171d24;
@@ -885,9 +885,13 @@ void func_0206e8e4(void* p)
 }
 
 // rom: 0x0206e93c func_0206e93c
-void func_0206e93c(void* p)
+extern "C" int Chime_DispatchH(int r0)
 {
-    data_02115f38[F(u8, p, 0x14)](p);
+    int r1, r2;
+    r2 = F(u8, r0, 20);
+    r1 = (int)data_02115f38;
+    r1 = ((int *)r1)[r2];
+    return ((int (*)(int, int, int))(r1))(r0, r1, r2);
 }
 
 // rom: 0x0206e958 func_0206e958
