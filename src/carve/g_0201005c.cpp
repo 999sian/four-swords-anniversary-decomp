@@ -1168,86 +1168,51 @@ s32 FSi_SeekDirCommand(FSFile* f)
     return r;
 }
 // rom: 0x020111f4 FSi_ReadDirCommand
-asm void FSi_ReadDirCommand(void)
+s32 FSi_ReadDirCommand(FSFile* p_dir)
 {
-    stmfd sp!, {r4, r5, r6, r7, lr}
-    sub sp, sp, #0xc
-    mov r6, r0
-    ldr r5, [r6, #0x30]
-    ldr r0, [r6, #8]
-    mov r7, #1
-    str r0, [sp, #4]
-    add r4, sp, #4
-    ldr r3, [r6, #0x28]
-    add r1, sp, #0
-    mov r0, r4
-    mov r2, r7
-    str r3, [sp, #8]
-    bl func_020110cc
-    cmp r0, #0
-    addne sp, sp, #0xc
-    ldmnefd sp!, {r4, r5, r6, r7, pc}
-    ldrb r1, [sp]
-    ands r2, r1, #0x7f
-    mov r1, r1, asr #7
-    str r2, [r5, #0x10]
-    and r1, r1, #1
-    addeq sp, sp, #0xc
-    str r1, [r5, #0xc]
-    moveq r0, r7
-    ldmeqfd sp!, {r4, r5, r6, r7, pc}
-    ldr r1, [r6, #0x34]
-    cmp r1, #0
-    bne _L2011294
-    mov r0, r4
-    add r1, r5, #0x14
-    bl func_020110cc
-    cmp r0, #0
-    addne sp, sp, #0xc
-    ldmnefd sp!, {r4, r5, r6, r7, pc}
-    ldr r1, [r5, #0x10]
-    mov r2, #0
-    add r1, r5, r1
-    strb r2, [r1, #0x14]
-    b _L20112a0
-_L2011294:
-    ldr r1, [sp, #8]
-    add r1, r1, r2
-    str r1, [sp, #8]
-_L20112a0:
-    ldr r1, [r5, #0xc]
-    cmp r1, #0
-    bne _L20112cc
-    ldr r1, [r6, #8]
-    str r1, [r5]
-    ldrh r1, [r6, #0x26]
-    str r1, [r5, #4]
-    ldrh r1, [r6, #0x26]
-    add r1, r1, #1
-    strh r1, [r6, #0x26]
-    b _L2011308
-_L20112cc:
-    add r0, sp, #4
-    add r1, sp, #2
-    mov r2, #2
-    bl func_020110cc
-    cmp r0, #0
-    bne _L2011308
-    ldr r2, [r6, #8]
-    ldr r1, =0xfff
-    str r2, [r5]
-    ldrh r3, [sp, #2]
-    mov r2, #0
-    and r1, r3, r1
-    strh r1, [r5, #4]
-    strh r2, [r5, #6]
-    str r2, [r5, #8]
-_L2011308:
-    cmp r0, #0
-    ldreq r1, [sp, #8]
-    streq r1, [r6, #0x28]
-    add sp, sp, #0xc
-    ldmia sp!, {r4, r5, r6, r7, pc}
+    s32 result;
+    struct { void* arc; u32 pos; } req;
+    u8 bit;
+    void* p_entry = (void*)p_dir->f30;
+
+    req.arc = p_dir->arc;
+    req.pos = F(u32, p_dir, 0x28);
+    result = func_020110cc(&req, &bit, 1);
+    if (result != 0) {
+        return result;
+    }
+    F(u32, p_entry, 0x10) = (u32)(bit & 0x7f);
+    F(u32, p_entry, 0x0c) = (u32)(((s32)bit >> 7) & 1);
+    if (F(u32, p_entry, 0x10) == 0) {
+        return 1;
+    }
+    if (F(u32, p_dir, 0x34) == 0) {
+        result = func_020110cc(&req, (char*)p_entry + 0x14, (s32)F(u32, p_entry, 0x10));
+        if (result != 0) {
+            return result;
+        }
+        *((char*)p_entry + F(u32, p_entry, 0x10) + 0x14) = 0;
+    } else {
+        req.pos += F(u32, p_entry, 0x10);
+    }
+    if (F(u32, p_entry, 0x0c) == 0) {
+        F(void*, p_entry, 0) = p_dir->arc;
+        F(u32, p_entry, 4) = F(u16, p_dir, 0x26);
+        F(u16, p_dir, 0x26) = (u16)(F(u16, p_dir, 0x26) + 1);
+    } else {
+        u16 id;
+        result = func_020110cc(&req, &id, 2);
+        if (result == 0) {
+            F(void*, p_entry, 0) = p_dir->arc;
+            F(u16, p_entry, 4) = (u16)(id & 0xfff);
+            F(u16, p_entry, 6) = 0;
+            F(u32, p_entry, 8) = 0;
+        }
+    }
+    if (result == 0) {
+        F(u32, p_dir, 0x28) = req.pos;
+    }
+    return result;
 }
 // rom: 0x02011320 FSi_FindPathCommand
 asm void FSi_FindPathCommand(void)
