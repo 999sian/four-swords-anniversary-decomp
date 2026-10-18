@@ -437,7 +437,7 @@ _L206def0:
 }
 
 // rom: 0x0206df1c func_0206df1c
-void func_0206df1c(void* p)
+extern "C" void Chime_CycleA(void* p)
 {
     if (F(u8, p, 0x14) == 0) {
         F(u8, p, 0x14) = F(u8, p, 0x14) + 1;
@@ -739,7 +739,7 @@ void func_0206e4f4(void* p)
 //           func_0204be88(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206e598(void* p)
+extern "C" void Chime_TickE(void* p)
 {
     F(u8, p, 0x1b) = 0xb1;
     CTRL(p).f20 = 7;
@@ -747,7 +747,7 @@ void func_0206e598(void* p)
     CTRL(p).low = 1;
     Obj_Commit(p);
     if (++F(u8, p, 0x17) == 29)
-        func_0204be88(p);
+        Ent_Free(p);
 }
 
 // rom: 0x0206e5fc func_0206e5fc
@@ -1009,7 +1009,7 @@ void func_0206ebbc(void* p)
 //           func_0204be88(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206ec68(void* p)
+extern "C" void Chime_TickI(void* p)
 {
     F(u8, p, 0x1b) = 0xb0;
     CTRL(p).f20 = 6;
@@ -1019,7 +1019,7 @@ void func_0206ec68(void* p)
     CTRL(p).low = 1;
     Obj_Commit(p);
     if (F(s16, p, 0x36) < -8)
-        func_0204be88(p);
+        Ent_Free(p);
 }
 
 
@@ -1319,7 +1319,7 @@ static inline int Chime_CountPlayersWith(u32 mask)
 }
 
 // rom: 0x0206f190 func_0206f190
-void func_0206f190(void* p)
+void Chime_EnterN(void* p)
 {
     Chime_hw3 hi = data_020dade8;
     Chime_hw3 lo = data_020dade0;
@@ -1433,7 +1433,7 @@ void func_0206f544(void* p)
 }
 
 // rom: 0x0206f5a8 func_0206f5a8
-void func_0206f5a8(void* p)
+void Chime_ClearCell(void* p)
 {
     if (F(u8, p, 0x41) & 0x80) {
         u32 mask = F(u32, p, 0x60);
