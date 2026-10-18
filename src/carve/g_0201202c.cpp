@@ -624,7 +624,7 @@ int func_02012e20(int enable)
 // rom: 0x2012e58 func_02012e58
 u16 func_02012e58(void)
 {
-    return *(u16*)REGW(0x020dfb7c, 0x020dfb5c, 0x020dfc3c);
+    return data_020dfb7c.dispOn;
 }
 
 #define GX_DISPCNT      (*(vu32*)0x04000000)
