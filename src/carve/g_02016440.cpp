@@ -2064,16 +2064,12 @@ _L2017d6c:
 }
 
 // rom: 0x2017d88 func_02017d88
-asm void func_02017d88(void** queue)
+extern "C" void func_02017d88(void** queue)
 {
-    ldr r2, [r0]
-    mov r1, #0
-    str r1, [r0]
-    ldr ip, [pc, #0x8]
-    mov r0, r2
-    str r1, [r2, #0xb0]
-    bx ip
-    dcd 0x2017b14
+    void* t = *queue;
+    *queue = 0;
+    *(unsigned long*)((char*)t + 0xb0) = 0;
+    ((void (*)(void*))OS_WakeupThreadDirect)(t);
 }
 
 // rom: 0x2017da8 func_02017da8
