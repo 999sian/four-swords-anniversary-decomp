@@ -1,6 +1,6 @@
 extern "C" void func_02016440(void);
 extern "C" void func_02016448(void);
-extern "C" void MI_UncompressLZ16(void);
+extern "C" void MI_UncompressLZ16(const void* src, void* dst);
 extern "C" void func_0201664c(void);
 extern "C" void func_020166c8(void);
 extern "C" void func_020166e4(void);
