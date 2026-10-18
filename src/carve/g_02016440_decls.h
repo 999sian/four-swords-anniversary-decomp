@@ -75,7 +75,7 @@ extern "C" void OSi_NopStub_02017c34(void);
 extern "C" void func_02017c38(void);
 extern "C" void OS_GetThreadPriority(void);
 extern "C" void func_02017ce8(void);
-extern "C" void func_02017d88(void);
+extern "C" void func_02017d88(void** queue);
 extern "C" void func_02017da8(void);
 extern "C" void func_02017dd0(void);
 extern "C" void func_02017de0(void);
