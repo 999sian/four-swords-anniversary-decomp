@@ -1,10 +1,6 @@
 # Four Swords Anniversary Edition decompilation
 
-This repository reconstructs the regional ARM9 and DSiWare images for *The Legend of Zelda: Four Swords Anniversary Edition*. The PAL DSD model is the reference; USA and JPN models keep their own layout and addresses.
-
-## Status
-
-Source-built images are byte-identical to the ROM in all three regions (PAL, USA, JPN). The semantic audit currently counts 1,135 of 5,393 modeled PAL functions as C/C++ (21.05%). Full tables, the audit baseline and the conversion batch ledgers are in [docs/STATUS.md](docs/STATUS.md).
+This is a matching decompilation of *The Legend of Zelda: Four Swords Anniversary Edition* (DSiWare ARM9). Building from source reproduces the retail ARM9 image; the PAL DSD model is the reference, and the USA and JPN models keep their own layout and addresses.
 
 ## Quick start
 
@@ -45,16 +41,11 @@ single-commit orphan history: the private history still contains old transcripti
 
 ## Project documentation
 
-- [Status and audit](docs/STATUS.md)
 - [Building](docs/BUILDING.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Contributing](docs/CONTRIBUTING.md)
 - [Workflow](docs/WORKFLOW.md)
 - [Progress](docs/PROGRESS.md)
-- [Remaining work](docs/REMAINING.md)
-- [Toolchain and code generation](docs/TOOLCHAIN.md)
-- [Archived session notes](docs/archive/)
-
 
 ## Source conventions for matched units
 
