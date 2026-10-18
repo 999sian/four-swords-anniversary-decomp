@@ -1,3 +1,5 @@
+typedef signed long s32;
+typedef unsigned long u32;
 extern "C" void func_02016440(void);
 extern "C" void func_02016448(void);
 extern "C" void MI_UncompressLZ16(const void* src, void* dst);
