@@ -1879,7 +1879,8 @@ _L20a0a08:
 
 // rom: 0x020a0a18 blitPattern
 // Four 8x8 quadrants: (dx,dy),(dx,dy+8) -> +0x00/+0x40, then the same pair -> +0x20/+0x60.
-static void blitPattern(s32 dst, Gfx* g, s32 x, s32 y)
+extern "C" void _Z9a5_expandiii(s32, s32, s32, s32, s32);
+extern "C" void blitPattern(s32 dst, Gfx* g, s32 x, s32 y)
 {
     s32 ox, oy;
     u8* a;
