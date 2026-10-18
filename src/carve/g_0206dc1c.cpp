@@ -1278,7 +1278,7 @@ void func_0206f0c4(void* p)
 //           func_0204be88(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206f114(void* p)
+extern "C" void Chime_TickM(void* p)
 {
     F(u8, p, 0x1b) = 0xb0;
     CTRL(p).f20 = 6;
@@ -1286,7 +1286,7 @@ void func_0206f114(void* p)
     CTRL(p).low = 1;
     Obj_Commit(p);
     if (F(u8, p, 0x17)++ == 0xf0)
-        func_0204be88(p);
+        Ent_Free(p);
 }
 
 
