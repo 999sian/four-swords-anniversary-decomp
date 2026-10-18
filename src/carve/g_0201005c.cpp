@@ -2253,29 +2253,22 @@ extern "C" asm s32 R1g_Bind(u32 a, R1gCard* self, u32 b)
     ldmia sp!, {r3, r4, r5, pc}
 }
 // rom: 0x02011db4 FSi_RomArchive_OpenFileDirect
-asm void FSi_RomArchive_OpenFileDirect(void)
+s32 FSi_TranslateCommand(void *, s32, s32);
+s32 FSi_RomArchive_OpenFileDirect(s32 a0, s32 *a1, s32 a2, s32 a3, s32 *a4)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    mov r4, r1
-    str r2, [r4, #0x30]
-    ldr r1, [sp, #0x10]
-    str r3, [r4, #0x34]
-    ldr r3, [r1]
-    mov r5, r0
-    mov r0, r4
-    mov r1, #7
-    mov r2, #1
-    str r3, [r4, #0x38]
-    bl FSi_TranslateCommand
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    ldr r2, [r4, #0xc]
-    add r1, r4, #0x20
-    orr r2, r2, #0x10
-    bic r2, r2, #0x20
-    str r2, [r4, #0xc]
-    stmib r4, {r1, r5}
-    ldmia sp!, {r3, r4, r5, pc}
+    s32 r;
+
+    a1[0xc] = a2;
+    a1[0xd] = a3;
+    a1[0xe] = *a4;
+    r = FSi_TranslateCommand(a1, 7, 1);
+    if (r != 0) {
+        return r;
+    }
+    a1[3] = (a1[3] | 0x10) & ~0x20;
+    a1[1] = (s32)a1 + 0x20;
+    a1[2] = a0;
+    return r;
 }
 // rom: 0x02011e08 Sio_ClearAndReset
 asm void Sio_ClearAndReset(register s32 a, register R1Obj* self)
