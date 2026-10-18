@@ -91,3 +91,7 @@ Bring your own ROMs. This repository does not distribute game ROMs or asset payl
 Matched C/C++ units use explicit structs instead of raw offsets. A field is declared once with its exact width, signedness and offset (`this_->pixelX` for `*(s16*)(e + 0x32)`), bitfields keep their container width, and each `func_02XXXXXX` symbol keeps its ROM name through a `#define` alias or `// rom:` comment. The generated code is unchanged: each unit must still produce 100.0% objdiff match in PAL, USA and JPN before it is committed.
 
 Verify a unit against all three regions with `make link-src SWAP=<src/path/unit> REGION=pal|usa|jpn`, then compare the per-function scores with objdiff.
+
+## License
+
+The decompilation and tooling in this repository are dedicated to the public domain under [CC0 1.0](LICENSE). This applies only to the contributors' own work. The original game, its assets and the proprietary CodeWarrior toolchain remain the property of their owners and are not covered by this license.
