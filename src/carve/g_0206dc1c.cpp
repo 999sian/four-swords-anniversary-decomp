@@ -368,7 +368,7 @@ void func_0206ddc8(void* p)
 //       chime_check_owner(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206dde4(void* p)
+void Chime_AdvanceA(void* p)
 {
     if (F(u8, p, 0x18) == 0) {
         chime_set_low(p, 1);
@@ -490,7 +490,7 @@ void func_0206e000(void* p)
 }
 
 // rom: 0x0206e054 func_0206e054
-void func_0206e054(void* p)
+extern "C" void Chime_BindB(void* p)
 {
     u8 s = F(u8, p, 0x14);
     switch (s) {
@@ -585,7 +585,7 @@ void func_0206e2c8(void* p)
 //       func_020859e0(p, F(u8, p, 0x0a));
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206e2e4(void* p)
+void Chime_EnterC(void* p)
 {
     F(u32, p, 0x1c) = (F(u32, p, 0x1c) & ~0xc000u) | 0xc000u;
     F(u8, p, 0x14) = F(u8, p, 0x14) + 1;
@@ -712,7 +712,7 @@ void func_0206e4d8(void* p)
 }
 
 // rom: 0x0206e4f4 func_0206e4f4
-void func_0206e4f4(void* p)
+void Chime_EnterE(void* p)
 {
     CTRL(p).f14 = 3;
     F(u8, p, 0x14) = F(u8, p, 0x14) + 1;
