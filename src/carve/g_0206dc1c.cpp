@@ -687,7 +687,8 @@ void func_0206e3ec(void* p)
 //       }
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-extern "C" void Chime_TickD(void* p) {
+void func_0206e454(void* p)
+{
     F(u8, p, 0x1b) = 0xb1;
     CTRL(p).f20 = 8;
     CTRL(p).f16 = CTRL(p).f20;
@@ -699,7 +700,7 @@ extern "C" void Chime_TickD(void* p) {
     }
     Obj_Commit(p);
     if (F(u8, p, 0x0b) != F(u8, GetGlobalContext(), 0xcb0)) {
-        Ent_Free(p);
+        func_0204be88(p);
         F(u8, p, 0x1b) = 0x6a;
     }
 }
@@ -1067,7 +1068,7 @@ void func_0206ecf8(void* p)
 //           func_0204be88(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-extern "C" void Chime_TickJ(void* p)
+void func_0206edbc(void* p)
 {
     F(u8, p, 0x1b) = 0xb0;
     CTRL(p).f20 = 6;
@@ -1078,7 +1079,7 @@ extern "C" void Chime_TickJ(void* p)
     CTRL(p).low = 1;
     Obj_Commit(p);
     if (F(s16, p, 0x36) < -8)
-        Ent_Free(p);
+        func_0204be88(p);
 }
 
 
