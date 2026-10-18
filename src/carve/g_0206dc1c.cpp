@@ -332,7 +332,7 @@ void func_0206dcc8(void* p)
 //       func_02085980(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206dd84(void* p)
+extern "C" void Chime_TickF17(void* p)
 {
     u8 t = F(u8, p, 0x17);
     F(u8, p, 0x17) = t - 1;
@@ -340,7 +340,7 @@ void func_0206dd84(void* p)
         F(u8, p, 0x17) = (Rand32() << 28) >> 25;
         F(u8, p, 0x14) = F(u8, p, 0x14) - 1;
     }
-    Obj_Commit(p);
+    func_02085980(p);
 }
 
 // rom: 0x0206ddc8 func_0206ddc8
@@ -1025,14 +1025,13 @@ void func_0206ec68(void* p)
 
 
 // rom: 0x0206ecdc Dispatch_14_0206ecdc
-extern "C" int Dispatch_14_0206ecdc(int r0)
+extern "C" int Chime_DispatchJ(int r0)
 {
     int r1, r2;
     r2 = F(u8, r0, 20);
-    r1 = ((int)data_02115ed8);
-    r1 = (((int*)r1)[r2]);
-    r0 = ((int (*)(int, int, int))(r1))(r0, r1, r2);
-    return r0;
+    r1 = (int)data_02115ed8;
+    r1 = ((int *)r1)[r2];
+    return ((int (*)(int, int, int))(r1))(r0, r1, r2);
 }
 // rom: 0x0206ecf8 func_0206ecf8
 void func_0206ecf8(void* p)
