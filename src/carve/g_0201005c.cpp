@@ -2240,41 +2240,29 @@ s32 FSi_RomArchive_OpenFile(void* arc, void* file, u32 base_dir_id, const char* 
     return ((s32 (*)(void*, void*, u32, u32))FSi_RomArchive_OpenFileFast)(arc, file, id, mode);
 }
 // rom: 0x02011f58 FSi_RomArchive_SeekFile
-asm void FSi_RomArchive_SeekFile(void)
+s32 FSi_RomArchive_SeekFile(void* arc, FSFile* file, s32* offset, u32 from)
 {
-    cmp r3, #0
-    ldr r1, [r1, #4]
-    ldr ip, [r2]
-    beq _L2011f7c
-    cmp r3, #1
-    beq _L2011f84
-    cmp r3, #2
-    beq _L2011f8c
-    b _L2011f84
-_L2011f7c:
-    ldr r0, [r1, #4]
-    b _L2011f90
-_L2011f84:
-    ldr r0, [r1, #0xc]
-    b _L2011f90
-_L2011f8c:
-    ldr r0, [r1, #8]
-_L2011f90:
-    add ip, ip, r0
-    ldr r0, [r1, #4]
-    cmp ip, r0
-    blt _L2011fac
-    ldr r0, [r1, #8]
-    cmp ip, r0
-    ble _L2011fb4
-_L2011fac:
-    mov r0, #6
-    bx lr
-_L2011fb4:
-    str ip, [r1, #0xc]
-    str ip, [r2]
-    mov r0, #0
-    bx lr
+    struct RomProp { u32 f00; s32 top; s32 bottom; s32 pos; };
+    RomProp* prop = (RomProp*)file->f04;
+    s32 pos = *offset;
+    switch (from) {
+    case 0:
+        pos += prop->top;
+        break;
+    case 1:
+    default:
+        pos += prop->pos;
+        break;
+    case 2:
+        pos += prop->bottom;
+        break;
+    }
+    if (pos < prop->top || pos > prop->bottom) {
+        return 6;
+    }
+    prop->pos = pos;
+    *offset = pos;
+    return 0;
 }
 }
 #pragma cplusplus off
