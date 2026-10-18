@@ -175,11 +175,12 @@ $(ROMASM_STAMP): tools/gen_romasm.py tools/romasm_recipes.tsv $(ROM)
 $(BUILD)/%.o: %.c $(HEADERS) $(BUILD)/.inputs $(ROMASM_STAMP) | wire
 	@mkdir -p $(dir $@)
 	@cd $(LINK) && $(CC) $(CC_FLAGS) $(REGION_FLAGS) $(INC) -o $@ $<
+	@python3 tools/arm9_interworking.py --model $(MODEL) --objects $@
 
 $(BUILD)/%.o: %.cpp $(HEADERS) $(BUILD)/.inputs $(ROMASM_STAMP) | wire
 	@mkdir -p $(dir $@)
 	@cd $(LINK) && $(CC) $(CC_FLAGS) $(REGION_FLAGS) $(INC) -lang c++ -o $@ $<
-
+	@python3 tools/arm9_interworking.py --model $(MODEL) --objects $@
 $(BUILD)/%.o: %.s tools/gen_data_unit.py tools/region_port.py $(BUILD)/.inputs $(ROMASM_STAMP) | wire
 	@mkdir -p $(dir $@)
 	@cd $(LINK) && $(AS) $(AS_FLAGS) $(AS_REGION_FLAGS) -i $(ROMASM_DIR) -o $@ $<

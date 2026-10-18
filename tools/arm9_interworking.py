@@ -69,13 +69,14 @@ def annotate(data,thumbs,arms={}):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--model',type=Path,required=True);parser.add_argument('--objects',type=Path,nargs='+',required=True);parser.add_argument('--report',type=Path,required=True);args=parser.parse_args();thumbs=thumb_symbols(args.model);arms=arm_symbols(args.model);rows=[]
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--model',type=Path,required=True);parser.add_argument('--objects',type=Path,nargs='+',required=True);parser.add_argument('--report',type=Path);args=parser.parse_args();thumbs=thumb_symbols(args.model);arms=arm_symbols(args.model);rows=[]
     for path in args.objects:
         before=path.read_bytes();after,changes=annotate(before,thumbs,arms)
         if after!=before:path.write_bytes(after)
         if changes:rows.append(dict(object=str(path),changes=changes))
-    args.report.write_text(json.dumps(rows,indent=2)+'\n')
-    print('ARM9 modeled Thumb call annotations:',sum(len(r['changes'])for r in rows))
+    if args.report:
+        args.report.write_text(json.dumps(rows,indent=2)+'\n')
+        print('ARM9 modeled Thumb call annotations:',sum(len(r['changes'])for r in rows))
 
 
 if __name__=='__main__':main()
