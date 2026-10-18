@@ -862,24 +862,15 @@ s32 R1i_StashAndRead(R1Obj* p, s32 v) {
     return p->f14.w;
 }
 // rom: 0x02010adc func_02010adc
-asm void func_02010adc(void)
-{
-    stmfd sp!, {r3, lr}
-    sub sp, sp, #0x10
-    add ip, sp, #0
-    str r1, [r0, #8]
-    str ip, [r0, #0x10]
-    ldr lr, [sp, #0x18]
-    str r2, [sp, #4]
-    mov ip, #0
-    mov r1, #7
-    mov r2, #1
-    str lr, [sp]
-    str r3, [sp, #8]
-    str ip, [sp, #0xc]
-    bl func_0200f69c
-    add sp, sp, #0x10
-    ldmia sp!, {r3, pc}
+extern "C" s32 func_02010adc(FSFile* f, void* arc, s32 a2, s32 a3, s32 a4) {
+    s32 args[4];
+    f->arc = arc;
+    f->arg = args;
+    args[0] = a4;
+    args[1] = a2;
+    args[2] = a3;
+    args[3] = 0;
+    return FSi_SendCommand(f, 7, 1);
 }
 // rom: 0x02010b1c func_02010b1c
 extern "C" asm s32 func_02010b1c(int, int, int)
