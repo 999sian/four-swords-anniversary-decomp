@@ -889,7 +889,7 @@ void ResetState(void)
 }
 
 // rom: 0x02051994 StateMachineC
-void StateMachineC(void)
+extern "C" void StateMachine_C(void)
 {
     switch (GV->state) {
     case 4:
