@@ -945,138 +945,36 @@ _L200d714:
     bx lr
 }
 // rom: 0x0200d740 _ll_mod
-asm u64 _ll_mod(u64 a, u64 d)
+extern "C" u64 func_0200d740(u64 a, u64 d)
 {
-    stmfd sp!, {r4, r5, r6, r7, r11, ip, lr}
-    mov r4, r1
-    orr r4, r4, #1
-    b _L200d760
-    stmfd sp!, {r4, r5, r6, r7, r11, ip, lr}
-    eor r4, r1, r3
-    mov r4, r4, asr #1
-    mov r4, r4, lsl #1
-_L200d760:
-    orrs r5, r3, r2
-    bne _L200d770
-    ldmia sp!, {r4, r5, r6, r7, r11, ip, lr}
-    bx lr
-_L200d770:
-    mov r5, r0, lsr #0x1f
-    add r5, r5, r1
-    mov r6, r2, lsr #0x1f
-    add r6, r6, r3
-    orrs r6, r5, r6
-    bne _L200d7a4
-    mov r1, r2
-    bl a5_alloc
-    ands r4, r4, #1
-    movne r0, r1
-    mov r1, r0, asr #0x1f
-    ldmia sp!, {r4, r5, r6, r7, r11, ip, lr}
-    bx lr
-_L200d7a4:
-    cmp r1, #0
-    bge _L200d7b4
-    rsbs r0, r0, #0
-    rsc r1, r1, #0
-_L200d7b4:
-    cmp r3, #0
-    bge _L200d7c4
-    rsbs r2, r2, #0
-    rsc r3, r3, #0
-_L200d7c4:
-    orrs r5, r1, r0
-    beq _L200d8e8
-    mov r5, #0
-    mov r6, #1
-    cmp r3, #0
-    bmi _L200d7f0
-_L200d7dc:
-    add r5, r5, #1
-    adds r2, r2, r2
-    adcs r3, r3, r3
-    bpl _L200d7dc
-    add r6, r6, r5
-_L200d7f0:
-    cmp r1, #0
-    blt _L200d810
-_L200d7f8:
-    cmp r6, #1
-    beq _L200d810
-    sub r6, r6, #1
-    adds r0, r0, r0
-    adcs r1, r1, r1
-    bpl _L200d7f8
-_L200d810:
-    mov r7, #0
-    mov ip, #0
-    mov r11, #0
-    b _L200d838
-_L200d820:
-    orr ip, ip, #1
-    subs r6, r6, #1
-    beq _L200d890
-    adds r0, r0, r0
-    adcs r1, r1, r1
-    adcs r7, r7, r7
-_L200d838:
-    subs r0, r0, r2
-    sbcs r1, r1, r3
-    sbcs r7, r7, #0
-    adds ip, ip, ip
-    adc r11, r11, r11
-    cmp r7, #0
-    bge _L200d820
-_L200d854:
-    subs r6, r6, #1
-    beq _L200d888
-    adds r0, r0, r0
-    adcs r1, r1, r1
-    adc r7, r7, r7
-    adds r0, r0, r2
-    adcs r1, r1, r3
-    adc r7, r7, #0
-    adds ip, ip, ip
-    adc r11, r11, r11
-    cmp r7, #0
-    bge _L200d820
-    b _L200d854
-_L200d888:
-    adds r0, r0, r2
-    adc r1, r1, r3
-_L200d890:
-    ands r7, r4, #1
-    moveq r0, ip
-    moveq r1, r11
-    beq _L200d8c8
-    subs r7, r5, #0x20
-    movge r0, r1, lsr r7
-    bge _L200d8ec
-    rsb r7, r5, #0x20
-    mov r0, r0, lsr r5
-    orr r0, r0, r1, lsl r7
-    mov r1, r1, lsr r5
-    b _L200d8c8
-    mov r0, r1, lsr r7
-    mov r1, #0
-_L200d8c8:
-    cmp r4, #0
-    blt _L200d8d8
-    ldmia sp!, {r4, r5, r6, r7, r11, ip, lr}
-    bx lr
-_L200d8d8:
-    rsbs r0, r0, #0
-    rsc r1, r1, #0
-    ldmia sp!, {r4, r5, r6, r7, r11, ip, lr}
-    bx lr
-_L200d8e8:
-    mov r0, #0
-_L200d8ec:
-    mov r1, #0
-    cmp r4, #0
-    blt _L200d8d8
-    ldmia sp!, {r4, r5, r6, r7, r11, ip, lr}
-    bx lr
+    long long sa = (long long)a;
+    long long sd = (long long)d;
+    u64 ua, ud, rem;
+    s32 shift;
+    s32 sign = sa < 0;
+
+    if (d == 0) {
+        return a;
+    }
+    ua = sa < 0 ? (u64)(-sa) : (u64)sa;
+    ud = sd < 0 ? (u64)(-sd) : (u64)sd;
+    if (ua < ud) {
+        return a;
+    }
+    shift = 0;
+    while ((long long)ud > 0 && ud < ua) {
+        ud <<= 1;
+        shift++;
+    }
+    rem = ua;
+    while (shift >= 0) {
+        if (rem >= ud) {
+            rem -= ud;
+        }
+        ud >>= 1;
+        shift--;
+    }
+    return sign ? (u64)(-(long long)rem) : rem;
 }
 // rom: 0x200d900 _ll_udiv
 //
@@ -1265,15 +1163,19 @@ extern "C" u64 _u32_div_f(u32 n, u32 d)
 s32 func_0200dd38(u32 x)
 {
     s32 e;
+    u32 m;
 
     if (x & 0x80000000) {
         return (0xFF000000 >= (x << 1)) ? 0 : -1;
     }
     e = 0x9E - (x >> 23);
     if (e < 0) {
-        return -1;
+        goto fail;
     }
-    return ((x << 8) | 0x80000000) >> e;
+    m = (x << 8) | 0x80000000;
+    return (s32)(m >> e);
+fail:
+    return -1;
 }
 // rom: 0x200dd78 _ll_ufrom_d
 //

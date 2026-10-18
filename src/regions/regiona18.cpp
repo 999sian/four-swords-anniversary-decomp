@@ -52,9 +52,11 @@ extern "C" PartyRec g_0212ceb0[4];   // 0x0212ceb0 (En_table)
 // rom: 0x02062e14 Ctx_EnterIdle
 void Ctx_EnterIdle(Ctx* c)
 {
+    u8 s = 5;
+    u8 t = 60;
     if (c->f62 == 0) {
-        c->state = 5;
-        c->timer = 60;
+        c->state = s;
+        c->timer = t;
     }
 }
 // Neighbouring members of the same state machine, reached only from the functions below.
@@ -150,9 +152,8 @@ void Actor_Release(Actor* a)
         return;
     }
     Actor_Dispatch1(a);
-    ActorFlagBits* bits = (ActorFlagBits*)&a->flags;
-    ((Actor**)data_0212c7c8.actors)[a->a0b] = bits->lo ? a : 0;
-    bits->lo = 0;
+    ((Actor**)data_0212c7c8.actors)[a->a0b] = (a->flags & 3) ? a : 0;
+    a->flags &= ~3u;
 }
 
 // rom: 0x020630b0 func_020630b0
@@ -317,7 +318,7 @@ extern "C" void func_020635bc(void* self)
 { typedef void (*StateHandler)(void*); ((StateHandler*)&g_dispA)[((unsigned char*)self)[20]](self); }
 
 // rom: 0x020635d8 Actor_EnterCharge
-void Actor_EnterCharge(Actor* a)
+void func_020635d8(Actor* a)
 {
     ((ActorFlagBits*)&a->flags)->lo = 1;
     a->a2e = 0;
@@ -366,8 +367,8 @@ void Actor_ChargeUpdate(Actor* a)
     a->a18++;
     if (a->timer != 0) {
         u32 i = a->a18 & 0xe;
-        ((u16*)g_win)[0] = data_020d9f98[i];
-        ((u16*)g_win)[1] = data_020d9f98[i + 1];
+        ((u16*)g_win)[0] = g_dirS16[i];
+        ((u16*)g_win)[1] = g_dirS16[i + 1];
         ((u16*)g_win)[2] = 0;
         Win_Apply(g_win, a);
     } else {
@@ -819,11 +820,8 @@ asm void Actor_Rotate(Actor* a)
 // rom: 0x020647d0 Actor_UnRotate
 void Actor_UnRotate(Actor* a)
 {
-    s32 d = (s8)*(s16*)((u8*)&g_dirS8 + (a->w28[2] & ~1));
-    u16* p = *(u16**)a->w7c + d;
+    u16* p = *(u16**)a->w7c;
     *p = *(u16*)&a->w70;
-    p -= d;
-    *(p - d) = *(u16*)&a->a74;
 }
 
 // rom: 0x02064814 Actor_RotCheck

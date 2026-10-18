@@ -72,7 +72,7 @@ See [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) for versions and code generation note
 
 ## Contributing
 
-See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). Every matching function must pass byte-exact verification in all three regions.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Every matching function must pass byte-exact verification in all three regions.
 
 ## Legal and distribution boundary
 
@@ -82,7 +82,7 @@ Bring your own ROMs. This repository does not distribute game ROMs or asset payl
 
 - [Building](docs/BUILDING.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Contributing](docs/CONTRIBUTING.md)
+- [Contributing](CONTRIBUTING.md)
 - [Workflow](docs/WORKFLOW.md)
 - [Progress](docs/PROGRESS.md)
 

@@ -72,50 +72,24 @@ int Cursor::count() {
 }
 
 // rom: 0x0208faf4 _ZN6Cursor8encodeToEPciP8Encoding
-asm int Cursor::encodeTo(char* dst, int n, Encoding* out)
+extern "C" int _ZN6Cursor8encodeToEPciP8Encoding(Cursor* self, char* dst, int n, Encoding* out)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, lr}
-    sub sp, sp, #0xc
-    movs r4, r3
-    mov r5, r2
-    ldrne r2, [r0, #4]
-    mov r6, r1
-    cmpne r2, #0
-    ldrne r1, [r0]
-    cmpne r1, #0
-    addeq sp, sp, #0xc
-    moveq r0, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, pc}
-    ldr r1, [r0]
-    ldr r0, [r0, #8]
-    mov sb, #0
-    str r1, [sp]
-    str r2, [sp, #4]
-    str r0, [sp, #8]
-    add r8, sp, #0
-    mov r7, sb
-_L208fb44:
-    mov r0, r8
-    mov r1, r7
-    bl _ZN6Cursor4nextEPi
-    mov r3, r0
-    mov r0, r4
-    ldr ip, [r0]
-    mov r1, r6
-    mov r2, r5
-    ldr ip, [ip, #8]
-    blx ip
-    cmp r0, #0
-    beq _L208fb88
-    cmp r6, #0
-    addne r6, r6, r0
-    subne r5, r5, r0
-    add sb, sb, r0
-    b _L208fb44
-_L208fb88:
-    mov r0, sb
-    add sp, sp, #0xc
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, pc}
+    CursorSnapshot c;
+    int total;
+    int w;
+    if (!out || !self->ptr || !self->enc) return 0;
+    c.enc = self->enc;
+    c.ptr = self->ptr;
+    c.len = self->len;
+    total = 0;
+    while ((w = out->encode(dst, n, ((Cursor*)&c)->next(0))) != 0) {
+        if (dst) {
+            dst += w;
+            n -= w;
+        }
+        total += w;
+    }
+    return total;
 }
 
 // Encoding's key function: written under its Itanium name so that this object does not emit the
@@ -149,52 +123,24 @@ int toFullwidth(int c) {
 }
 
 // rom: 0x0208fca8 _Z15encodeFullwidthPciP8EncodingP6Cursor
-asm int encodeFullwidth(char* dst, int n, Encoding* enc, Cursor* c)
+extern "C" int _Z15encodeFullwidthPciP8EncodingP6Cursor(char* dst, int n, Encoding* enc, Cursor* c)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, lr}
-    sub sp, sp, #0xc
-    movs r4, r2
-    cmpne r3, #0
-    ldrne r2, [r3, #4]
-    mov r6, r0
-    cmpne r2, #0
-    ldrne r0, [r3]
-    mov r5, r1
-    cmpne r0, #0
-    addeq sp, sp, #0xc
-    moveq r0, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, pc}
-    ldr r1, [r3]
-    ldr r0, [r3, #8]
-    mov sb, #0
-    str r1, [sp]
-    str r2, [sp, #4]
-    str r0, [sp, #8]
-    add r8, sp, #0
-    mov r7, sb
-_L208fcfc:
-    mov r0, r8
-    mov r1, r7
-    bl _ZN6Cursor4nextEPi
-    bl _Z11toFullwidthi
-    mov r3, r0
-    mov r0, r4
-    mov r1, r6
-    mov r2, r5
-    ldr ip, [r0]
-    ldr ip, [ip, #8]
-    blx ip
-    cmp r0, #0
-    beq _L208fd44
-    cmp r6, #0
-    addne r6, r6, r0
-    subne r5, r5, r0
-    add sb, sb, r0
-    b _L208fcfc
-_L208fd44:
-    mov r0, sb
-    add sp, sp, #0xc
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, pc}
+    int total = 0;
+    if (enc && c && c->ptr && c->enc) {
+        Cursor cur = *c;
+        total = 0;
+        for (;;) {
+            int ch = toFullwidth(cur.next(0));
+            int res = enc->encode(dst, n, ch);
+            if (res == 0) break;
+            if (dst) {
+                dst += res;
+                n -= res;
+            }
+            total += res;
+        }
+    }
+    return total;
 }
 
 // Advance a byte cursor by four to store each typed32-bit codepoint. This also

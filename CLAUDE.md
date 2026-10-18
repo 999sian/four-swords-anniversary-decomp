@@ -1,7 +1,7 @@
 # CLAUDE.md - Nintendo DSi (TWL) Project Rules
 
 ## Project Definition
-Decompilation targeting the Nintendo DSi ARM946E-S (133 MHz clock configuration) and ARM7TDMI. The binary utilizes TWL-extended memory regions (16MB Main RAM base mapping). Default `REGION=pal`; `usa` and `jpn` are also built. See `docs/BUILDING.md`, `docs/CONTRIBUTING.md`, `docs/TWL.md`.
+Decompilation targeting the Nintendo DSi ARM946E-S (133 MHz clock configuration) and ARM7TDMI. The binary utilizes TWL-extended memory regions (16MB Main RAM base mapping). Default `REGION=pal`; `usa` and `jpn` are also built. See `docs/BUILDING.md`, `CONTRIBUTING.md`, `docs/TWL.md`.
 
 ## Tooling Commands
 - Clean and build/verify: `make clean && make` (`make` = `verify objs`: DSD relink check plus source objects; it does not emit a ROM).

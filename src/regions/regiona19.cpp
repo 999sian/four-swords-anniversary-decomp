@@ -34,20 +34,13 @@ extern "C" void func_020899ec(...);
 #pragma thumb on
 
 // rom: 0x02089e34 Obj_HitTest
-extern "C" asm void Obj_HitTest(void)
+extern "C" int lbl_0208a240(void);
+extern "C" int Obj_HitTest(void)
 {
-    push {lr}
-    dcb 0x0
-    dcb 0xf0
-    dcb 0x3
-    dcb 0xfa  // bl .L_0208a240
-    beq _L2089e40
-    mov r0, #1
-    b _L2089e42
-_L2089e40:
-    eor r0, r0
-_L2089e42:
-    pop {pc}
+    if (lbl_0208a240())
+        return 1;
+    else
+        return 0;
 }
 
 // rom: 0x02089e44 Obj_SyncAnim
