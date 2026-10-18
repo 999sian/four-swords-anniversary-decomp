@@ -712,7 +712,7 @@ void func_0206e4d8(void* p)
 }
 
 // rom: 0x0206e4f4 func_0206e4f4
-void Chime_EnterE(void* p)
+void func_0206e4f4(void* p)
 {
     CTRL(p).f14 = 3;
     F(u8, p, 0x14) = F(u8, p, 0x14) + 1;
@@ -752,7 +752,7 @@ void func_0206e598(void* p)
 }
 
 // rom: 0x0206e5fc func_0206e5fc
-extern "C" void Chime_DispatchF(void* p)
+void func_0206e5fc(void* p)
 {
     data_02115ec8[F(u8, p, 0x14)](p);
 }
@@ -791,7 +791,7 @@ void func_0206e618(void* p)
 }
 
 // rom: 0x0206e688 func_0206e688
-void Chime_TickF(void* p)
+void func_0206e688(void* p)
 {
     u8 k = F(u8, p, 0x0b);
     s32* t = (s32*)g_02171d24;
@@ -885,13 +885,9 @@ void func_0206e8e4(void* p)
 }
 
 // rom: 0x0206e93c func_0206e93c
-extern "C" int Chime_DispatchH(int r0)
+void func_0206e93c(void* p)
 {
-    int r1, r2;
-    r2 = F(u8, r0, 20);
-    r1 = (int)data_02115f38;
-    r1 = ((int *)r1)[r2];
-    return ((int (*)(int, int, int))(r1))(r0, r1, r2);
+    data_02115f38[F(u8, p, 0x14)](p);
 }
 
 // rom: 0x0206e958 func_0206e958
@@ -980,7 +976,7 @@ extern "C" int Dispatch_14_0206eba0(int r0)
 //       F(u32, g_02171d24, F(u8, p, 0x0b) * 4) = 0;
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-extern "C" void Chime_EnterI(void* p)
+void func_0206ebbc(void* p)
 {
     Chime_pos3 a;
     Chime_pos3 b;
@@ -1029,13 +1025,14 @@ void func_0206ec68(void* p)
 
 
 // rom: 0x0206ecdc Dispatch_14_0206ecdc
-extern "C" int Chime_DispatchJ(int r0)
+extern "C" int Dispatch_14_0206ecdc(int r0)
 {
     int r1, r2;
     r2 = F(u8, r0, 20);
-    r1 = (int)data_02115ed8;
-    r1 = ((int *)r1)[r2];
-    return ((int (*)(int, int, int))(r1))(r0, r1, r2);
+    r1 = ((int)data_02115ed8);
+    r1 = (((int*)r1)[r2]);
+    r0 = ((int (*)(int, int, int))(r1))(r0, r1, r2);
+    return r0;
 }
 // rom: 0x0206ecf8 func_0206ecf8
 void func_0206ecf8(void* p)
@@ -1164,14 +1161,13 @@ void func_0206ef08(void* p)
 
 
 // rom: 0x0206ef6c Dispatch_14_0206ef6c
-extern "C" int Dispatch_14_0206ef6c(int r0)
+extern "C" int Chime_DispatchL(int r0)
 {
     int r1, r2;
-    r2 = F(u8, r0, 20);
-    r1 = ((int)data_02115ec0);
-    r1 = (((int*)r1)[r2]);
-    r0 = ((int (*)(int, int, int))(r1))(r0, r1, r2);
-    return r0;
+    r2 = *(u8*)(r0 + 20);
+    r1 = (int)data_02115ec0;
+    r1 = ((int *)r1)[r2];
+    return ((int (*)(int, int, int))(r1))(r0, r1, r2);
 }
 // rom: 0x0206ef88
 //   void func_0206ef88(void* p)
@@ -1302,13 +1298,14 @@ void func_0206f114(void* p)
 
 
 // rom: 0x0206f174 Dispatch_14_0206f174
-extern "C" int Chime_DispatchN(int r0)
+extern "C" int Dispatch_14_0206f174(int r0)
 {
     int r1, r2;
     r2 = F(u8, r0, 20);
-    r1 = (int)data_02115f40;
-    r1 = ((int *)r1)[r2];
-    return ((int (*)(int, int, int))(r1))(r0, r1, r2);
+    r1 = ((int)data_02115f40);
+    r1 = (((int*)r1)[r2]);
+    r0 = ((int (*)(int, int, int))(r1))(r0, r1, r2);
+    return r0;
 }
 
 // Number of players (g_0212c7c8[0], 8-byte records whose flag word sits at +0x28) with `mask` set.
