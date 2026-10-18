@@ -712,7 +712,7 @@ void func_0206e4d8(void* p)
 }
 
 // rom: 0x0206e4f4 func_0206e4f4
-void func_0206e4f4(void* p)
+void Chime_EnterE(void* p)
 {
     CTRL(p).f14 = 3;
     F(u8, p, 0x14) = F(u8, p, 0x14) + 1;
@@ -752,7 +752,7 @@ void func_0206e598(void* p)
 }
 
 // rom: 0x0206e5fc func_0206e5fc
-void func_0206e5fc(void* p)
+extern "C" void Chime_DispatchF(void* p)
 {
     data_02115ec8[F(u8, p, 0x14)](p);
 }
