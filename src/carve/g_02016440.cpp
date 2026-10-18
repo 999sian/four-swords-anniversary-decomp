@@ -1748,31 +1748,18 @@ asm void OS_ExitThread(void)
 }
 
 // rom: 0x2017970 func_02017970
-asm void func_02017970(unsigned long *, unsigned long)
+extern "C" void func_02017970(unsigned long *arg0, unsigned long arg1)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    ldr r2, [pc, #0x44]
-    mov r5, r0
-    ldr r2, [r2, #0x14]
-    mov r4, r1
-    cmp r2, #0
-    beq _L20179b4
-    ldr r1, [pc, #0x30]
-    bl func_02017e4c
-    ldr r0, [r5]
-    mov r1, #1
-    orr r2, r0, #0x80
-    stmia r5, {r2, r4}
-    mov r0, r5
-    str r1, [r5, #0x64]
-    bl func_02017f04
-    ldmia sp!, {r3, r4, r5, pc}
-_L20179b4:
-    mov r0, r4
-    bl func_020179c8
-    ldmia sp!, {r3, r4, r5, pc}
-    dcd REGW(0x0212991c, 0x021298fc, 0x021299dc)
-    dcd 0x20179c8
+    unsigned long *base = (unsigned long *)REGW(0x0212991c, 0x021298fc, 0x021299dc);
+    if (*(unsigned long *)((char *)base + 0x14) != 0) {
+        ((void (*)(unsigned long *, unsigned long))func_02017e4c)(arg0, (unsigned long)func_020179c8);
+        arg0[0] |= 0x80;
+        arg0[1] = arg1;
+        arg0[25] = 1;
+        ((void (*)(unsigned long *))func_02017f04)(arg0);
+        return;
+    }
+    ((void (*)(unsigned long))func_020179c8)(arg1);
 }
 
 // rom: 0x20179c8 func_020179c8
