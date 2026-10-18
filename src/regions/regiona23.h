@@ -288,5 +288,5 @@ EXTERN_C_DECL int  Tiny_14_02026774(void);                            // 0x02026
 EXTERN_C_DECL int  Calls_fn_02026774(int a, int b);                  // 0x020267D8
 EXTERN_C_DECL int  Calls_fn_02026cf4(void);                          // 0x02026D6C
 EXTERN_C_DECL int  Calls_fn_020273c0(void);                          // 0x020272A8
-EXTERN_C_DECL int  Stub_02027778();                             // 0x02027778
+EXTERN_C_DECL void Stub_02027778();                             // 0x02027778
 EXTERN_C_DECL void Calls_fn_02028068(u8 bank);                       // 0x02028068
