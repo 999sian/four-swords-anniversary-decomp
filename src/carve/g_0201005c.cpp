@@ -2230,28 +2230,14 @@ void R1b_Sync(R1Obj* self) {
     F_020119c4((u8*)&c, 0xc, 0);
 }
 // rom: 0x02011f08 FSi_RomArchive_OpenFile
-asm void FSi_RomArchive_OpenFile(void)
+s32 FSi_RomArchive_OpenFile(void* arc, void* file, u32 base_dir_id, const char* path, u32 mode)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    sub sp, sp, #8
-    mov r4, r1
-    mov r1, r2
-    mov r2, r3
-    mov ip, #0
-    add r3, sp, #4
-    mov r5, r0
-    str ip, [sp]
-    bl FSi_RomArchive_FindPath
-    cmp r0, #0
-    addne sp, sp, #8
-    ldmnefd sp!, {r3, r4, r5, pc}
-    ldr r2, [sp, #4]
-    ldr r3, [sp, #0x18]
-    mov r0, r5
-    mov r1, r4
-    bl FSi_RomArchive_OpenFileFast
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, pc}
+    u32 id;
+    s32 result = FSi_RomArchive_FindPath(arc, base_dir_id, path, &id, 0);
+    if (result != 0) {
+        return result;
+    }
+    return ((s32 (*)(void*, void*, u32, u32))FSi_RomArchive_OpenFileFast)(arc, file, id, mode);
 }
 // rom: 0x02011f58 FSi_RomArchive_SeekFile
 asm void FSi_RomArchive_SeekFile(void)
