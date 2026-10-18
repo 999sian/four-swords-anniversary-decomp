@@ -125,7 +125,9 @@ extern "C" void func_02017ce8(u32 msec);
 extern "C" void func_02017d88(void** queue);
 extern "C" void func_02017da8(void);
 extern "C" void func_02017dd0(void);
+#ifndef G_02016440_OWN_DE0
 extern "C" void func_02017de0(void);
+#endif
 extern "C" void func_02017e10(void);
 extern "C" void func_02017e44(void *self, u32 value);
 extern "C" void func_02017e4c(void);
