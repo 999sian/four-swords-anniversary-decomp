@@ -833,7 +833,7 @@ void func_0206e688(void* p)
 }
 
 // rom: 0x0206e87c func_0206e87c
-void func_0206e87c(void* p)
+void Chime_DispatchG(void* p)
 {
     data_02115f08[F(u8, p, 0x14)](p);
 }
@@ -1084,14 +1084,13 @@ void func_0206edbc(void* p)
 
 
 // rom: 0x0206ee40 Dispatch_14_0206ee40
-extern "C" int Dispatch_14_0206ee40(int r0)
+extern "C" int Chime_DispatchK(int r0)
 {
     int r1, r2;
-    r2 = F(u8, r0, 20);
-    r1 = ((int)data_02115f18);
-    r1 = (((int*)r1)[r2]);
-    r0 = ((int (*)(int, int, int))(r1))(r0, r1, r2);
-    return r0;
+    r2 = F(u8, r0, 0x14);
+    r1 = (int)data_02115f18;
+    r1 = ((int *)r1)[r2];
+    return ((int (*)(int, int, int))(r1))(r0, r1, r2);
 }
 // rom: 0x0206ee5c
 //   void func_0206ee5c(void* p)
