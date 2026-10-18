@@ -516,9 +516,8 @@ extern "C" void Chime_BindB(void* p)
 }
 
 // rom: 0x0206e11c func_0206e11c
-void func_0206e11c(void* p)
+extern "C" void Chime_TrackB(void* p)
 {
-
     u8 s = F(u8, p, 0x14);
     switch (s) {
     case 0:
@@ -1071,7 +1070,7 @@ void func_0206ecf8(void* p)
 //           func_0204be88(p);
 //   }
 // Transcribed ROM ARM-to-Thumb BLX words
-void func_0206edbc(void* p)
+extern "C" void Chime_TickJ(void* p)
 {
     F(u8, p, 0x1b) = 0xb0;
     CTRL(p).f20 = 6;
@@ -1082,7 +1081,7 @@ void func_0206edbc(void* p)
     CTRL(p).low = 1;
     Obj_Commit(p);
     if (F(s16, p, 0x36) < -8)
-        func_0204be88(p);
+        Ent_Free(p);
 }
 
 
