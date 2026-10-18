@@ -940,7 +940,7 @@ extern "C" unsigned int OS_EnableIrqMask(unsigned int mask)
 }
 
 // rom: 0x2016f78 func_02016f78
-asm void func_02016f78(void)
+asm void func_02016f78(unsigned int mask)
 {
     ldr ip, [pc, #0x24]
     mov r2, #0
@@ -1801,7 +1801,7 @@ _L2017a30:
 }
 
 // rom: 0x2017a5c func_02017a5c
-asm void func_02017a5c(void)
+asm void func_02017a5c(void* queue)
 {
     stmfd sp!, {r4, r5, r6, lr}
     mov r6, r0
@@ -2254,15 +2254,8 @@ asm void func_02017f64(void)
 }
 
 // rom: 0x2017f9c func_02017f9c
-asm unsigned int func_02017f9c(void)
-{
-    stmfd sp!, {r3, lr}
-    bl func_020197d8
-    ldr r1, [pc, #0x4]
-    ldr r0, [r1, r0, lsl #2]
-    ldmia sp!, {r3, pc}
-    dcd REGW(0x020cd26c, 0x020cd24c, 0x020cd288)
-}
+extern "C" const unsigned int data_020cd26c[];
+extern "C" unsigned int func_02017f9c(void) { return data_020cd26c[((int (*)(void))func_020197d8)()]; }
 
 // rom: 0x2017fb4 func_02017fb4
 asm void func_02017fb4(void)
