@@ -150,7 +150,8 @@ extern "C" void OSi_NopStub_02017c34(void);
 extern "C" u32 func_02017c38(OSThread* thread, u32 prio);
 struct OSThreadState { u8 unk_00[0x24]; OSThread* list; };
 struct OSThreadSysBlock {
-    u8 pad_00[8];
+    u32 unk_00;
+    u32 schedulerDisableCount;
     OSThread** currentPtr;
     u32 initialized;
     u8 pad_10[0x1c - 0x10];
