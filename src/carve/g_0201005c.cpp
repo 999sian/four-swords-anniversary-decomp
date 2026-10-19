@@ -979,64 +979,33 @@ int Tail_fn_02010be0()
 #pragma cplusplus on
 extern "C" {
 // rom: 0x02010ef8 func_02010ef8
-asm void func_02010ef8(void)
+extern "C" s32 data_02128b38;
+extern "C" u8 data_02128b3c[];
+extern "C" u8 data_02128b4c[];
+extern "C" u8 data_02128b6c[];
+u32 func_02010ef8(u32 name)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, lr}
-    sub sp, sp, #0xc
-    mov r6, #0
-    mov r7, r0
-    str r6, [sp, #8]
-    bl func_02019704
-    ldr r3, =REGW(0x02128b38, 0x02128b18, 0x02128bf8)
-    mov r5, r0
-    ldr r0, [r3]
-    cmp r0, #0
-    bne _L2010f68
-    ldr r4, =REGW(0x02128b4c, 0x02128b2c, 0x02128c0c)
-    ldr r1, =REGW(0x02128b3c, 0x02128b1c, 0x02128bfc)
-    mov r8, #1
-    mov r0, r4
-    mov r2, #4
-    str r8, [r3]
-    bl func_02017fd4
-    ldr r10, =REGW(0x02128b6c, 0x02128b4c, 0x02128c2c)
-    mov sb, r8
-    mov r8, #0x22c
-_L2010f4c:
-    mla r1, r6, r8, r10
-    mov r0, r4
-    mov r2, sb
-    bl func_02017ffc
-    add r6, r6, #1
-    cmp r6, #4
-    blt _L2010f4c
-_L2010f68:
-    mov r0, r5
-    bl func_02019718
-    mov r4, #1
-    ldr r0, =REGW(0x02128b4c, 0x02128b2c, 0x02128c0c)
-    add r1, sp, #8
-    mov r2, r4
-    bl func_02018090
-    cmp r7, #0
-    beq _L2010fc0
-    add r0, r4, #0x114
-    mov r4, #0
-    str r0, [sp, #4]
-    str r4, [sp]
-    ldr r0, [sp, #8]
-    add r1, sp, #4
-    mov r2, r7
-    mov r3, r4
-    bl func_02010ffc
-    ldr r0, [sp, #4]
-    ldr r1, [sp, #8]
-    mov r0, r0, lsl #1
-    strh r4, [r1, r0]
-_L2010fc0:
-    ldr r0, [sp, #8]
-    add sp, sp, #0xc
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
+    int irq;
+    u32 node;
+    s32 i;
+    i = 0;
+    node = 0;
+    irq = func_02019704();
+    if (data_02128b38 == 0) {
+        data_02128b38 = 1;
+        func_02017fd4(data_02128b4c, data_02128b3c, 4);
+        for (; i < 4; i++) {
+            func_02017ffc(data_02128b4c, data_02128b6c + i * 0x22c, 1);
+        }
+    }
+    func_02019718(irq);
+    func_02018090(data_02128b4c, &node, 1);
+    if (name != 0) {
+        u32 len = 0x115;
+        func_02010ffc(node, (u32)&len, name, 0, 0);
+        ((u16*)node)[len] = 0;
+    }
+    return node;
 }
 #pragma cplusplus off
 }
