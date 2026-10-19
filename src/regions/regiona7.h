@@ -34,7 +34,10 @@ struct Cam {
     u8  delay;        // +0x09
     u8  pal;          // +0x0A
     u8  ready;        // +0x0B
-    u32 objptr;       // +0x0C  also read as the single counter byte (see CTR); the state
+    union {
+        u32 objptr;
+        struct { u8 phaseCount, event, phaseFlag, unk0f; };
+    };       // +0x0C  also read as the single counter byte (see CTR); the state
                       //        machines store 0xFF in its +0x0F byte
     u8  pad10[4];     // +0x10
     u8  pad14;        // +0x14
