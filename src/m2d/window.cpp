@@ -884,93 +884,46 @@ extern "C" void TextCanvasInit(nns::TextCanvas* tc, nns::CharCanvas* cc, nns::Fo
 }
 
 // rom: 0x020b69f4 TextCanvasHandleTag
-extern "C" asm void TextCanvasHandleTag(void)
+extern "C" void TextCanvasHandleTag(SurfaceEx* ctx, int code, nns::TextState* s)
 {
-    stmfd sp!, {r4, lr}
-    sub sp, sp, #8
-    mov r4, r2
-    cmp r1, #1
-    beq _L20b6a20
-    cmp r1, #2
-    beq _L20b6ae4
-    cmp r1, #3
-    beq _L20b6b0c
-    add sp, sp, #8
-    ldmia sp!, {r4, pc}
-_L20b6a20:
-    ldr r1, [r4, #4]
-    ldr r3, [r4, #0x10]
-    ldr r1, [r1]
-    ldrh r2, [r3]
-    ldr r1, [r1, #8]
-    ldr lr, [r0, #0x1c]
-    ldrb r1, [r1, #1]
-    add r2, r3, r2
-    str r2, [r4, #0x10]
-    ldrh r2, [r3]
-    cmp r2, #4
-    addne sp, sp, #8
-    ldmnefd sp!, {r4, pc}
-    ldrh r3, [r3, #2]
-    mov ip, #0
-    str ip, [sp, #4]
-    ldr r2, [lr, #0x18]
-    sub r3, r3, #1
-    add r2, r2, r3, lsl #2
-    str r2, [sp, #4]
-    ldrb r2, [r4, #0x24]
-    cmp r2, #0
-    ldrne r3, [r4, #0x14]
-    ldrne r2, [r4, #8]
-    strneb ip, [r4, #0x24]
-    addne r2, r3, r2
-    strne r2, [r4, #0x14]
-    ldr r3, [sp, #4]
-    ldr r2, [r4, #0x18]
-    ldr r3, [r3]
-    add r2, r2, r1
-    ldrsh ip, [r3, #2]
-    ldr r3, [r4, #0x14]
-    add r1, sp, #0
-    sub ip, r2, ip
-    add r2, sp, #4
-    strh r3, [sp]
-    strh ip, [sp, #2]
-    bl blit
-    ldr r0, [sp, #4]
-    ldr r2, [r4, #0x14]
-    ldr r1, [r0]
-    mov r0, #1
-    ldrsh r1, [r1]
-    add sp, sp, #8
-    add r1, r2, r1
-    str r1, [r4, #0x14]
-    strb r0, [r4, #0x24]
-    ldmia sp!, {r4, pc}
-_L20b6ae4:
-    ldr r1, [r4, #0x10]
-    add sp, sp, #8
-    ldrh r0, [r1]
-    add r0, r1, r0
-    str r0, [r4, #0x10]
-    ldrh r0, [r1]
-    cmp r0, #4
-    ldreqh r0, [r1, #2]
-    streq r0, [r4, #0x1c]
-    ldmia sp!, {r4, pc}
-_L20b6b0c:
-    ldr r3, [r4, #0x10]
-    ldr r2, [r4, #0x14]
-    ldrh r1, [r3]
-    mov r0, #0
-    add r1, r3, r1
-    str r1, [r4, #0x10]
-    ldrh r1, [r3, #2]
-    add r1, r2, r1
-    str r1, [r4, #0x14]
-    strb r0, [r4, #0x24]
-    add sp, sp, #8
-    ldmia sp!, {r4, pc}
+    switch (code) {
+    case 1: {
+        int height = s->tc.font->info->glyph->cellHeight;
+        IconSet* icons = ctx->iconSet;
+        const unsigned short* tag = (const unsigned short*)s->cursor;
+        s->cursor = (const char*)tag + tag[0];
+        if (tag[0] != 4) return;
+        unsigned int index = tag[1] - 1;
+        detail::Texture* const* volatile texture = 0;
+        texture = icons->icons + index;
+        if (s->spacePending) {
+            s->spacePending = 0;
+            s->x += s->tc.hSpace;
+        }
+        int iconHeight = (short)(*texture)->h;
+        int y = s->y + height - iconHeight;
+        Point pos;
+        pos.x = s->x;
+        pos.y = y;
+        blit(ctx, pos, (detail::Texture* const* const*)&texture);
+        s->x += (short)(*texture)->w;
+        s->spacePending = 1;
+        break;
+    }
+    case 2: {
+        const unsigned short* tag = (const unsigned short*)s->cursor;
+        s->cursor = (const char*)tag + tag[0];
+        if (tag[0] == 4) s->color = tag[1];
+        break;
+    }
+    case 3: {
+        const unsigned short* tag = (const unsigned short*)s->cursor;
+        s->cursor = (const char*)tag + tag[0];
+        s->x += tag[1];
+        s->spacePending = 0;
+        break;
+    }
+    }
 }
 
 // rom: 0x020b6b3c TextCanvasDrawText
