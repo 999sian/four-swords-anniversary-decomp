@@ -177,6 +177,7 @@ struct Link {
     u8    h3c;       // +0x3c
 };
 
+#ifndef A1_RULES_TYPES_ONLY
 // ---- helpers living outside this translation unit (dsd/arm9/symbols.txt names) -----------
 extern "C" void a5_sound(int id);                        // 0x02076FE0
 extern "C" void func_0209a060(void* p);                  // 0x0209A060  solver scratch reset
@@ -216,3 +217,4 @@ void Link_ClearFields(Link* p);                          // 0x02099DA8
 void Link_Bind(Link* p, int swapped, Ent* x, Ent* y);    // 0x02099E18
 void Link_Swap(Link* p);                                 // 0x02099ED8
 }
+#endif
