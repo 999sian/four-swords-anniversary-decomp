@@ -963,28 +963,20 @@ asm void func_02016fd4(void)
 }
 
 // rom: 0x2017008 func_02017008
-asm void func_02017008(void)
+extern "C" void func_02017008(u32 tag, u32 data)
 {
-    stmfd sp!, {r3, lr}
-    and r0, r1, #0x7f00
-    mov r0, r0, lsl #8
-    mov r0, r0, lsr #0x10
-    cmp r0, #0x10
-    ldreq r0, [pc, #0x2c]
-    moveq r1, #1
-    streqh r1, [r0]
-    ldmeqfd sp!, {r3, pc}
-    cmp r0, #0x20
-    bne _L2017048
-    ldr r0, [pc, #0x14]
-    mov r1, #1
-    strh r1, [r0, #2]
-    bl func_02019dd4
-    ldmia sp!, {r3, pc}
-_L2017048:
-    bl func_02019dd4
-    ldmia sp!, {r3, pc}
-    dcd REGW(0x02129914, 0x021298f4, 0x021299d4)
+    u16* flags = (u16*)REGW(0x02129914, 0x021298f4, 0x021299d4);
+    u16 cmd = (u16)((data & 0x7f00) >> 8);
+
+    if (cmd == 0x10) {
+        flags[0] = 1;
+        return;
+    } else if (cmd == 0x20) {
+        flags[1] = 1;
+        func_02019dd4();
+        return;
+    }
+    func_02019dd4();
 }
 
 // rom: 0x2017054 func_02017054
@@ -2033,7 +2025,7 @@ extern "C" void func_02017d88(void** queue)
 }
 
 // rom: 0x2017da8 func_02017da8
-asm void func_02017da8(void)
+asm G_02016440_DA8_SIG
 {
     stmfd sp!, {r3, r4, r5, lr}
     mov r5, r0
