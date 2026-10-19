@@ -53,6 +53,19 @@ struct NNS_SND_ARC {
     u32 chunkSize;     // +0x9c
 };
 
+struct NNS_SND_ARC_FILE {
+    u32 offset;
+    u32 size;
+    void* loaded;
+    u32 reserved;
+};
+struct NNS_SND_ARC_FAT {
+    u32 signature;
+    u32 size;
+    u32 count;
+    NNS_SND_ARC_FILE files[1];
+};
+
 // Offsets of the six sub-table slots inside the arc+0x98 directory.
 #define SND_DIR_SEQ     0x08
 #define SND_DIR_SEQARC  0x0c
