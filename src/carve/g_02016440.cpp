@@ -233,15 +233,11 @@ _L2016698:
 }
 
 // rom: 0x20166c8 func_020166c8
-asm void func_020166c8(void)
+extern "C" void func_020166c8(void)
 {
-    stmfd sp!, {r3, lr}
-    mov r0, #3
-    bl func_02015578
-    bl func_02189338
-    mov r0, #0
-    bl func_020158b0
-    ldmia sp!, {r3, pc}
+    func_02015578(3);
+    func_02189338();
+    func_020158b0(0);
 }
 
 // rom: 0x20166e4 func_020166e4
