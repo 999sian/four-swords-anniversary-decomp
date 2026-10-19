@@ -746,13 +746,7 @@ void func_02016d58(void)
 }
 
 // rom: 0x2016d68 func_02016d68
-asm void func_02016d68(void)
-{
-    ldr ip, [pc, #0x4]
-    mov r0, #0xa
-    bx ip
-    dcd 0x2016c80
-}
+extern "C" void func_02016d68(void) { ((void (*)(int))func_02016c80)(10); }
 
 // rom: 0x2016d78 func_02016d78
 asm void func_02016d78(void)
@@ -1017,7 +1011,7 @@ _L2017064:
 }
 
 // rom: 0x2017080 func_02017080
-asm void func_02017080(void)
+asm void func_02017080(s32 arg0, u8 *arg1)
 {
     stmfd sp!, {r4, r5, r6, lr}
     mov r5, r1
