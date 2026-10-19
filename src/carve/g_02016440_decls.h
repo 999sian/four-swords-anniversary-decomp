@@ -67,7 +67,7 @@ extern "C" void func_02016ed8(u32 slot, u32 handler, u32 arg);
 extern "C" unsigned int func_02016f1c(unsigned int mask);
 extern "C" unsigned int OS_EnableIrqMask(unsigned int);
 extern "C" void func_02016f78(unsigned int mask);
-extern "C" u32 func_02016fa8(u32 mask);
+extern "C" void func_02016fa8(void);
 extern "C" void func_02016fd4(void);
 extern "C" void func_02017054(void);
 extern "C" void func_02017080(s32 arg0, u8 *arg1);
