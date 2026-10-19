@@ -1955,50 +1955,23 @@ extern "C" u32 OS_GetThreadPriority(void* thread)
 }
 
 // rom: 0x2017ce8 func_02017ce8
-asm void func_02017ce8(u32 msec)
+extern "C" void func_02017ce8(u32 msec)
 {
-    stmfd sp!, {r4, r5, lr}
-    sub sp, sp, #0x34
-    add r4, sp, #8
-    mov r5, r0
-    mov r0, r4
-    bl func_02019054
-    ldr r0, [pc, #0x74]
-    ldr r0, [r0, #8]
-    ldr r0, [r0]
-    str r0, [sp, #4]
-    bl func_02019704
-    ldr r1, [pc, #0x64]
-    ldr r2, [sp, #4]
-    umull r1, ip, r5, r1
-    mov r1, r1, lsr #6
-    str r4, [r2, #0xb0]
-    add r2, sp, #4
-    mov r5, r0
-    str r2, [sp]
-    ldr r3, [pc, #0x48]
-    mov r0, r4
-    mov r2, ip, lsr #6
-    orr r1, r1, ip, lsl #26
-    bl func_0201918c
-    ldr r0, [sp, #4]
-    cmp r0, #0
-    beq _L2017d6c
-    mov r4, #0
-_L2017d58:
-    mov r0, r4
-    bl func_02017a5c
-    ldr r0, [sp, #4]
-    cmp r0, #0
-    bne _L2017d58
-_L2017d6c:
-    mov r0, r5
-    bl func_02019718
-    add sp, sp, #0x34
-    ldmia sp!, {r4, r5, pc}
-    dcd REGW(0x0212991c, 0x021298fc, 0x021299dc)
-    dcd 0x82ea
-    dcd 0x2017d88
+    OSAlarm alarm;
+    OSThread* thread;
+    u32 irq;
+    u32* base;
+
+    OS_CreateAlarm(&alarm);
+    base = (u32*)REGW(0x0212991c, 0x021298fc, 0x021299dc);
+    thread = *(OSThread**)base[2];
+    irq = ((u32(*)(void))func_02019704)();
+    thread->alarmForSleep = &alarm;
+    OS_SetAlarm(&alarm, (unsigned long long)msec * 0x82ea >> 6, (void(*)(void*))func_02017d88, &thread);
+    while (thread != 0) {
+        func_02017a5c(0);
+    }
+    ((void(*)(u32))func_02019718)(irq);
 }
 
 // rom: 0x2017d88 func_02017d88
