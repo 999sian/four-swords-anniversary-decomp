@@ -2030,44 +2030,24 @@ _L201c3ac:
 }
 
 // rom: 0x201c3e0 func_0201c3e0
-asm void func_0201c3e0(void)
+void func_0201c3e0(void)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    bl func_02019704
-    mov r5, #0
-    mov r4, r0
-    ldr r1, =0x3000200
-    mov r2, r5
-    mov r0, #6
-    bl func_0201a1dc
-    cmp r0, #0
-    movge r5, #1
-    cmp r5, #0
-    bne _L201c448
-    mov r0, r4
-    bl func_02019718
-    ldr r0, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
-    ldrh r1, [r0, #0x38]
-    orr r1, r1, #4
-    strh r1, [r0, #0x38]
-    ldr r3, [r0, #4]
-    cmp r3, #0
-    ldmeqfd sp!, {r3, r4, r5, pc}
-    mov r0, #2
-    mov r1, #4
-    mov r2, #0
-    blx r3
-    ldmia sp!, {r3, r4, r5, pc}
-_L201c448:
-    ldr r2, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
-    ldr r1, =0xfffb
-    ldrh r3, [r2, #0x3a]
-    mov r0, r4
-    orr r3, r3, #4
-    strh r3, [r2, #0x3a]
-    ldrh r3, [r2, #0x38]
-    and r1, r3, r1
-    strh r1, [r2, #0x38]
-    bl func_02019718
-    ldmia sp!, {r3, r4, r5, pc}
+    u32 irq = _Z13func_02019704v();
+    u32 sent = 0;
+
+    if (_Z16R1b_WriteDispCntjjjjj(6, 0x3000200, 0) >= 0)
+        sent = 1;
+    if (sent == 0)
+    {
+        u32 cb;
+        _Z13R1h_EnableIrqj(irq);
+        g_0212b8e4[0x1c] |= 4;
+        cb = ((u32*)g_0212b8e4)[1];
+        if (cb != 0)
+            ((void (*)(u32, u32, u32))cb)(2, 4, 0);
+        return;
+    }
+    g_0212b8e4[0x1d] |= 4;
+    g_0212b8e4[0x1c] &= ~4u;
+    _Z13R1h_EnableIrqj(irq);
 }
