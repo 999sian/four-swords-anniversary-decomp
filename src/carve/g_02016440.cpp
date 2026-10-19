@@ -2223,7 +2223,7 @@ asm void func_02017fb4(void)
 }
 
 // rom: 0x2017fcc func_02017fcc
-int func_02017fcc(void)
+extern "C" int func_02017fcc(void)
 {
     return 1;
 }
