@@ -1670,10 +1670,11 @@ asm void OS_CreateThread(void)
 }
 
 // rom: 0x2017950 OS_ExitThread
+extern "C" void _Z13func_02019704v(void);
 void OS_ExitThread(void)
 {
     unsigned char *g;
-    ((void (*)(void))func_02019704)();
+    _Z13func_02019704v();
     g = (unsigned char *)REGW(0x0212991c, 0x021298fc, 0x021299dc);
     func_02017970(*(unsigned long **)(g + 0x20), 0);
 }
