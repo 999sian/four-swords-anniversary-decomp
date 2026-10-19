@@ -1377,21 +1377,18 @@ _L2017574:
 }
 
 // rom: 0x201757c func_0201757c
-asm OSMutexLink* func_0201757c(OSMutexQueue* queue)
+extern "C" OSMutexLink* func_0201757c(OSMutexQueue* queue)
 {
-    ldr r2, [r0]
-    cmp r2, #0
-    beq _L20175a4
-    ldr r1, [r2, #0x10]
-    str r1, [r0]
-    cmp r1, #0
-    movne r0, #0
-    strne r0, [r1, #0x14]
-    moveq r1, #0
-    streq r1, [r0, #4]
-_L20175a4:
-    mov r0, r2
-    bx lr
+    OSMutexLink* m = (OSMutexLink*)queue->head;
+    if (m) {
+        OSMutexLink* next = m->next;
+        queue->head = next;
+        if (next)
+            next->prev = 0;
+        else
+            queue->tail = 0;
+    }
+    return m;
 }
 
 // rom: 0x20175ac func_020175ac
