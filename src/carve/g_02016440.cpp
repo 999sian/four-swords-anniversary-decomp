@@ -1670,16 +1670,12 @@ asm void OS_CreateThread(void)
 }
 
 // rom: 0x2017950 OS_ExitThread
-asm void OS_ExitThread(void)
+void OS_ExitThread(void)
 {
-    stmfd sp!, {r3, lr}
-    bl func_02019704
-    ldr r0, [pc, #0xc]
-    mov r1, #0
-    ldr r0, [r0, #0x20]
-    bl func_02017970
-    ldmia sp!, {r3, pc}
-    dcd REGW(0x0212991c, 0x021298fc, 0x021299dc)
+    unsigned char *g;
+    ((void (*)(void))func_02019704)();
+    g = (unsigned char *)REGW(0x0212991c, 0x021298fc, 0x021299dc);
+    func_02017970(*(unsigned long **)(g + 0x20), 0);
 }
 
 // rom: 0x2017970 func_02017970
