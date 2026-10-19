@@ -55,6 +55,10 @@ struct OSIrqCallbackInfo {
     u32 enable;
     void* arg;
 };
+struct OSiDtcmCheck {
+    u8 pad[0x3FF8];
+    volatile u32 check;
+};
 extern "C" OSIrqCallbackInfo SDKIrqCallbacks[];
 extern "C" const u16 SDKIrqCallbackBits[];
 extern "C" void (*data_02fe0020[])(void);
