@@ -136,6 +136,7 @@ extern "C" void func_02017b68(void);
 extern "C" void OS_YieldThread(void);
 extern "C" void OSi_NopStub_02017c34(void);
 extern "C" u32 func_02017c38(OSThread* thread, u32 prio);
+struct OSThreadState { u8 unk_00[0x24]; OSThread* list; };
 extern "C" u32 OS_GetThreadPriority(void* thread);
 extern "C" void func_02017ce8(u32 msec);
 extern "C" void func_02017d88(void** queue);
