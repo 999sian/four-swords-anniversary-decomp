@@ -196,40 +196,16 @@ _L2016644:
 }
 
 // rom: 0x201664c func_0201664c
-asm void func_0201664c(u32 dmaNo, const void* src, void* dest, u32 size)
+void func_0201664c(u32 dmaNo, const void* src, void* dest, u32 size)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    mov r5, r1
-    mov r6, r0
-    mov r7, r3
-    mvn r1, #0
-    mov r4, r2
-    bl func_02015940
-    mov r0, r6
-    mov r1, r5
-    mov r2, r7
-    mov r3, #0x1000000
-    bl func_020159cc
-    cmp r7, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
-    add r0, r6, r6, lsl #1
-    add r0, r0, #2
-    mov r0, r0, lsl #2
-    add r0, r0, #0xb0
-    add r1, r0, #0x4000000
-_L2016698:
-    ldr r0, [r1]
-    tst r0, #0x80000000
-    bne _L2016698
-    ldr r3, [pc, #0x18]
-    mov ip, #0
-    mov r0, r6
-    mov r1, r5
-    mov r2, r4
-    str ip, [sp]
-    bl func_01ff8020
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-    dcd 0xaf000001
+    func_02015940(dmaNo, -1);
+    func_020159cc(dmaNo, src, size, 0x1000000);
+    if (size == 0) {
+        return;
+    }
+    while (*(volatile u32*)((dmaNo * 3 + 2) * 4 + 0xB0 + 0x04000000) & 0x80000000) {
+    }
+    func_01ff8020(dmaNo, src, dest, 0xAF000001, 0);
 }
 
 // rom: 0x20166c8 func_020166c8
