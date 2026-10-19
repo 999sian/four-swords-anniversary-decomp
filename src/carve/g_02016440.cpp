@@ -2212,14 +2212,9 @@ extern "C" const unsigned int data_020cd26c[];
 extern "C" unsigned int func_02017f9c(void) { return data_020cd26c[((int (*)(void))func_020197d8)()]; }
 
 // rom: 0x2017fb4 func_02017fb4
-asm void func_02017fb4(void)
+extern "C" int func_02017fb4(void)
 {
-    stmfd sp!, {r3, lr}
-    bl func_02017f64
-    tst r0, #0x10000000
-    movne r0, #1
-    moveq r0, #0
-    ldmia sp!, {r3, pc}
+    return (((u32 (*)(void))func_02017f64)() & 0x10000000) ? 1 : 0;
 }
 
 // rom: 0x2017fcc func_02017fcc
