@@ -119,7 +119,8 @@ struct Rule {
     u8    f0a;      // +0x0a
     u8    f0b;      // +0x0b
     u8    f0c;      // +0x0c
-    u8    pad0d[2];
+    u8    f0d;
+    u8    pad0e;
     u8    f0f;      // +0x0f
     u8    f10;      // +0x10
     u8    f11;      // +0x11
