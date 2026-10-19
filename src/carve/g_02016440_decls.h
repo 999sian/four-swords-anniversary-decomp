@@ -27,7 +27,7 @@ extern "C" void MIi_UncompressBackwardChecked(void);
 extern "C" void func_02016b4c(void);
 extern "C" void func_02016c00(u32 arg0, u32 arg1);
 extern "C" void func_02016c7c(void);
-extern "C" void func_02016c80(int idx);
+extern "C" void func_02016c80(s32 idx);
 extern "C" void func_02016d08(void);
 extern "C" void func_02016d18(void);
 extern "C" void func_02016d28(void);
