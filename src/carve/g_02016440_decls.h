@@ -25,7 +25,7 @@ extern "C" void func_02016a84(unsigned long* obj, unsigned long* cb);
 extern "C" void func_02016af4(void);
 extern "C" void MIi_UncompressBackwardChecked(void);
 extern "C" void func_02016b4c(void);
-extern "C" void func_02016c00(void);
+extern "C" void func_02016c00(u32 arg0, u32 arg1);
 extern "C" void func_02016c7c(void);
 #ifdef G_02016440_C80_INT
 extern "C" void func_02016c80(int idx);
