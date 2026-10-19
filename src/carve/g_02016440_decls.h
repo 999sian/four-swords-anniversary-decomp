@@ -52,7 +52,7 @@ extern "C" void OS_CreateAlarm(OSAlarm* alarm);
 void OS_SetAlarm(OSAlarm* alarm, unsigned long long tick, void (*handler)(void*), void* arg);
 struct OSIrqCallbackInfo {
     void (*func)(void);
-    volatile u32 enable;
+    u32 enable;
     void* arg;
 };
 // 0x02FE0000 + 0x3000 + 0xFF8. A local pointer keeps the add and ldr offset apart.
