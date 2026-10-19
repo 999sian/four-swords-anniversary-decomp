@@ -42,7 +42,8 @@ struct Node {
     u8    f42;
     u8    pad43[2];
     u8    f45;      // +0x45  occupied flag (Link_MayCoexist)
-    u8    pad46[0xa];
+    u8    pad46[6];
+    Node* f4c;
     u16   f50;      // +0x50  link-state flags
     u8    pad52[0x39];
     u8    f8b;      // +0x8b  bits0-1: team, bits4-6: rotation
