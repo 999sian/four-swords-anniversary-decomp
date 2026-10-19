@@ -123,7 +123,7 @@ struct OSThread {
     void* specific[3];
     void* alarmForSleep;
 };
-extern "C" void OS_CreateThread(OSThread* t, void (*func)(void*), void* arg, void* stack, u32 stackSize, u32 prio);
+extern "C" void OS_CreateThread(void);
 extern "C" void func_02016de0(u32 mask, void (*fn)(void));
 extern "C" void OS_ExitThread(void);
 extern "C" void func_02017970(unsigned long *, unsigned long);
