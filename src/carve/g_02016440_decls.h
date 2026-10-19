@@ -89,7 +89,7 @@ extern "C" void func_02017464(void);
 extern "C" void func_0201747c(void);
 struct OSThread;
 struct OSThreadQueue;
-extern "C" void func_020174f4(void);
+extern "C" OSThread* func_020174f4(OSThreadQueue* queue);
 extern "C" void func_02017528(void);
 struct OSMutexLink {
     u8 unk_00[0x10];
