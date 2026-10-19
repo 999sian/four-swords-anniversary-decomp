@@ -704,82 +704,48 @@ extern "C" void func_0201aa50(void)
 }
 
 // rom: 0x201aa78 func_0201aa78
-asm void func_0201aa78(void)
+extern "C" void _Z13func_0201aa78v(u32 tag, u32 data)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    sub sp, sp, #8
-    and r0, r1, #0x3f00000
-    and r2, r1, #0xf0000
-    mov r0, r0, lsr #0x14
-    mov r3, r2, lsr #0x10
-    mov r2, r0, lsl #0x10
-    mov r0, r3, lsl #0x10
-    mov r1, r1, lsl #0x10
-    mov r3, r2, lsr #0x10
-    cmp r3, #1
-    mov r2, r0, lsr #0x10
-    mov r5, r1, lsr #0x10
-    beq _L201aabc
-    cmp r3, #2
-    beq _L201ab40
-    b _L201ab80
-_L201aabc:
-    mov r1, r2, lsl #4
-    ldr r4, =REGW(0x02129d78, 0x02129d58, 0x02129e38)
-    mov r0, #0
-    mov r3, r0, lsl r1
-    rsb r0, r1, #0x20
-    orr r3, r3, r5, lsr r0
-    sub r0, r1, #0x20
-    ldr lr, [r4, #4]
-    orr r3, r3, r5, lsl r0
-    ldr ip, [r4, #8]
-    orr r0, lr, r5, lsl r1
-    orr r1, ip, r3
-    str r0, [r4, #4]
-    str r1, [r4, #8]
-    ldr ip, [r4, #0xc]
-    mov r3, #1
-    orr r2, ip, r3, lsl r2
-    cmp r2, #0xf
-    addne sp, sp, #8
-    str r2, [r4, #0xc]
-    ldmnefd sp!, {r3, r4, r5, pc}
-    ldr r3, [r4, #0x10]
-    cmp r3, #0
-    beq _L201ab2c
-    ldr r2, [r4, #0x14]
-    blx r3
-    mov r0, #0
-    str r0, [r4, #0x10]
-_L201ab2c:
-    ldr r0, =REGW(0x02129d78, 0x02129d58, 0x02129e38)
-    mov r1, #0
-    str r1, [r0]
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, pc}
-_L201ab40:
-    ldr r4, =REGW(0x02129d78, 0x02129d58, 0x02129e38)
-    strh r5, [sp]
-    ldr r3, [r4, #0x10]
-    cmp r3, #0
-    beq _L201ab6c
-    ldr r0, [sp]
-    ldr r1, [sp, #4]
-    ldr r2, [r4, #0x14]
-    blx r3
-    mov r0, #0
-    str r0, [r4, #0x10]
-_L201ab6c:
-    ldr r0, =REGW(0x02129d78, 0x02129d58, 0x02129e38)
-    mov r1, #0
-    str r1, [r0]
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, pc}
-_L201ab80:
-    bl func_02019dd4
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, pc}
+#pragma pack(4)
+    struct ReceiveState {
+        u32 busy;
+        unsigned long long data;
+        u32 mask;
+        void (*callback)(unsigned long long, void*);
+        void* argument;
+    };
+#pragma pack()
+    union { unsigned long long data; u16 values[4]; } result;
+    u16 command = (data & 0x3f00000) >> 20;
+    u16 index = (data & 0xf0000) >> 16;
+    u16 value = data;
+    ReceiveState* state = (ReceiveState*)REGW(0x02129d78, 0x02129d58, 0x02129e38);
+    switch (command) {
+    case 1:
+        {
+        unsigned long long received = state->data | ((unsigned long long)value << (index * 16));
+        state->data = received;
+        state->mask |= 1 << index;
+        if (state->mask != 15) return;
+        if (state->callback) {
+            state->callback(received, state->argument);
+            state->callback = 0;
+        }
+        state->busy = 0;
+        return;
+        }
+    case 2:
+        result.values[0] = value;
+        if (state->callback) {
+            state->callback(result.data, state->argument);
+            state->callback = 0;
+        }
+        state->busy = 0;
+        return;
+    default:
+        func_02019dd4();
+        return;
+    }
 }
 
 // rom: 0x0201ab90 SND_StopSeq
