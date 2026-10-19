@@ -169,6 +169,7 @@ struct OSThreadSysBlock {
     u16 irqDepth;
     OSThread* current;
     OSThread* list;
+    void (*switchCallback)(OSThread*, OSThread*);
 };
 extern "C" u32 OS_GetThreadPriority(void* thread);
 extern "C" void func_02017ce8(u32 msec);
