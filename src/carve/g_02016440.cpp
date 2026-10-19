@@ -196,7 +196,7 @@ _L2016644:
 }
 
 // rom: 0x201664c func_0201664c
-asm void func_0201664c(void)
+asm void func_0201664c(u32 dmaNo, const void* src, void* dest, u32 size)
 {
     stmfd sp!, {r3, r4, r5, r6, r7, lr}
     mov r5, r1
@@ -683,7 +683,7 @@ extern "C" void func_02016c7c(void)
 }
 
 // rom: 0x2016c80 func_02016c80
-asm void func_02016c80(void)
+asm void func_02016c80(int idx)
 {
     stmfd sp!, {r3, r4, r5, lr}
     mov r1, #0xc
@@ -733,13 +733,7 @@ extern "C" void func_02016d18(void) { ((void (*)(int))func_02016c80)(1); }
 extern "C" void func_02016d28(void) { ((void (*)(int))func_02016c80)(2); }
 
 // rom: 0x2016d38 func_02016d38
-asm void func_02016d38(void)
-{
-    ldr ip, [pc, #0x4]
-    mov r0, #3
-    bx ip
-    dcd 0x2016c80
-}
+extern "C" void func_02016d38(void) { ((void (*)(int))func_02016c80)(3); }
 
 // rom: 0x2016d48 func_02016d48
 extern "C" void func_02016d48(void) { ((void (*)(int))func_02016c80)(8); }
@@ -880,7 +874,7 @@ asm void func_02016ecc(void)
 }
 
 // rom: 0x2016ed8 func_02016ed8
-asm void func_02016ed8(void)
+asm void func_02016ed8(u32 slot, u32 handler, u32 arg)
 {
     stmfd sp!, {r3, r4, r5, lr}
     mov r3, #0xc
@@ -902,19 +896,17 @@ asm void func_02016ed8(void)
 }
 
 // rom: 0x2016f1c func_02016f1c
-asm void func_02016f1c(void)
+extern "C" unsigned int func_02016f1c(unsigned int mask)
 {
-    ldr r3, [pc, #0x20]
-    mov r1, #0
-    ldrh r2, [r3]
-    strh r1, [r3]
-    ldr r1, [r3, #8]
-    str r0, [r3, #8]
-    ldrh r0, [r3]
-    mov r0, r1
-    strh r2, [r3]
-    bx lr
-    dcd 0x4000208
+    volatile u16* ime = (volatile u16*)0x04000208;
+    volatile u32* ie = (volatile u32*)0x04000210;
+    u16 saved = *ime;
+    *ime = 0;
+    unsigned int old = *ie;
+    *ie = mask;
+    (void)*ime;
+    *ime = saved;
+    return old;
 }
 
 // rom: 0x2016f48 OS_EnableIrqMask
@@ -1377,7 +1369,7 @@ _L20174d4:
 }
 
 // rom: 0x20174f4 func_020174f4
-asm void func_020174f4(void)
+asm OSThread* func_020174f4(OSThreadQueue* queue)
 {
     ldr r2, [r0]
     cmp r2, #0
@@ -1953,7 +1945,7 @@ asm void OSi_NopStub_02017c34(void)
 }
 
 // rom: 0x2017c38 func_02017c38
-asm void func_02017c38(void)
+asm u32 func_02017c38(OSThread* thread, u32 prio)
 {
     stmfd sp!, {r4, r5, r6, r7, r8, lr}
     ldr r2, [pc, #0x94]
@@ -2011,7 +2003,7 @@ extern "C" u32 OS_GetThreadPriority(void* thread)
 }
 
 // rom: 0x2017ce8 func_02017ce8
-asm void func_02017ce8(void)
+asm void func_02017ce8(u32 msec)
 {
     stmfd sp!, {r4, r5, lr}
     sub sp, sp, #0x34
@@ -2125,7 +2117,7 @@ asm void func_02017e10(void)
 }
 
 // rom: 0x2017e44 func_02017e44
-asm void func_02017e44(void)
+asm void func_02017e44(void *self, u32 value)
 {
     str r1, [r0, #0xb4]
     bx lr
@@ -2218,22 +2210,13 @@ _L2017f48:
 }
 
 // rom: 0x2017f64 func_02017f64
-asm void func_02017f64(void)
+void func_02017f64(void)
 {
-    stmfd sp!, {r4, lr}
-    ldr r4, [pc, #0x24]
-    ldr r0, [r4, #4]
-    cmn r0, #1
-    ldmnefd sp!, {r4, pc}
-    ldr r0, [pc, #0x18]
-    str r0, [r4, #4]
-    bl func_02017f9c
-    ldr r1, [r4, #4]
-    orr r0, r1, r0
-    str r0, [r4, #4]
-    ldmia sp!, {r4, pc}
-    dcd REGW(0x020dfb9c, 0x020dfb7c, 0x020dfc5c)
-    dcd 0x1800004
+    u32* state = (u32*)REGW(0x020dfb9c, 0x020dfb7c, 0x020dfc5c);
+    if (state[1] == (u32)-1) {
+        state[1] = 0x01800004;
+        state[1] |= func_02017f9c();
+    }
 }
 
 // rom: 0x2017f9c func_02017f9c
