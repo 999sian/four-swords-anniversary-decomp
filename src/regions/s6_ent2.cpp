@@ -510,80 +510,41 @@ void WinBar(u16 *p, s16 w, s16 h, u16 v)
 }
 
 // rom: 0x0204af64 WinFill   paint the live rect from the 30-byte character cell table
-asm void WinFill(void)
+void WinFill(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    ldr r0, =REGW(0x212c618, 0x212c5f8, 0x212c6d8)
-    ldr r1, =REGW(0x216efe0, 0x216efc0, 0x216f0a0)
-    ldrb r5, [r0, #3]
-    add r0, r1, r5, lsl #3
-    ldrb r7, [r0, #6]
-    cmp r7, #0
-    ldrneb r3, [r0, #7]
-    cmpne r3, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldrb r2, [r0, #4]
-    ldrb r1, [r0, #5]
-    ldr r4, =REGW(0x21361a0, 0x2136180, 0x2136260)
-    rsb r0, r3, #4
-    add r1, r2, r1, lsl #5
-    add r0, r0, r0, lsr #31
-    add r2, r4, r5, lsl #11
-    add r1, r1, #1
-    cmp r3, #0
-    add lr, r2, r1, lsl #1
-    mov ip, r0, asr #1
-    mov r4, #0
-    ble _L204b058
-    ldr r2, =REGW(0x217d39c, 0x217d37c, 0x217d45c)
-    mov r0, #0xf
-    mov r11, r4
-    mov r1, r4
-_L204afd0:
-    add r5, r2, ip
-    ldrb r5, [r5, #0xac]
-    add lr, lr, #0x40
-    cmp r5, #0
-    bne _L204b008
-    mov r6, r1
-    cmp r7, #0
-    ble _L204b048
-_L204aff0:
-    mov r5, r6, lsl #1
-    add r6, r6, #1
-    strh r0, [lr, r5]
-    cmp r6, r7
-    blt _L204aff0
-    b _L204b048
-_L204b008:
-    mov r6, r11
-    cmp r7, #0
-    ble _L204b048
-    mov r8, #0x1e
-    mla r8, ip, r8, r2
-_L204b01c:
-    add sb, r8, r6
-    ldrb r10, [sb, #0x34]
-    add sb, r5, #1
-    mov sb, sb, lsl #0x10
-    orr r10, r5, r10, lsl #8
-    mov r5, sb, lsr #0x10
-    mov sb, r6, lsl #1
-    strh r10, [lr, sb]
-    add r6, r6, #1
-    cmp r6, r7
-    blt _L204b01c
-_L204b048:
-    add r4, r4, #1
-    cmp r4, r3
-    add ip, ip, #1
-    blt _L204afd0
-_L204b058:
-    ldr r0, =0x6015200
-    ldr r1, =REGW(0x21371a0, 0x2137180, 0x2137260)
-    mov r2, #0xe00
-    dcd REGW(0xfa00e551, 0xfa00e549, 0xfa00e538) // blx L_020845b0
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    struct WindowRect { u8 unk_0x00[4]; u8 x, y, width, height; };
+    struct WindowTiles { u8 unk_0x00[0x34]; u8 cells[4][30]; u8 starts[4]; };
+    u8 slot = g_0212c618[3];
+    WindowRect *rec = (WindowRect *)g_0216efe0 + slot;
+    s32 h;
+    s32 row;
+    u16 *p;
+    s32 i;
+    u16 t;
+    s32 j;
+    s32 k;
+    s32 w = rec->width;
+    if (w == 0 || (h = rec->height) == 0) return;
+    p = (u16 *)(g_021361a0 + slot * 0x800) + (rec->x + rec->y * 0x20 + 1);
+    i = 0;
+    row = (4 - h) / 2;
+    if (h > 0) {
+        do {
+            t = ((WindowTiles *)g_0217d39c)->starts[row];
+            p += 0x20;
+            if (t == 0) {
+                for (j = 0; j < w; j++) p[j] = 0xf;
+            } else {
+                for (k = 0; k < w; k++) {
+                    p[k] = t | (((WindowTiles *)g_0217d39c)->cells[row][k] << 8);
+                    t++;
+                }
+            }
+            i++;
+            row++;
+        } while (i < h);
+    }
+    L_020845b0((void *)0x6015200, g_021371a0, 0xe00);
 }
 
 // rom: 0x0204b084 WinCursor draw two-tile cursor tail below live rect
@@ -632,6 +593,8 @@ extern "C" void func_0204b1b0(void)
 }
 
 // rom: 0x0204b1b4 a5_winHide   release one window's VRAM pages for the split owner
+#pragma thumb on
+#pragma thumb off
 void a5_winHide(void *pv, u32 v)
 {
     u8 *o = (u8 *)pv;
@@ -647,7 +610,6 @@ void a5_winHide(void *pv, u32 v)
     L_020845b0((void *)0x6014b60, GETDATA(GetGlobalContext(), 0x1ba), 0x60);
     L_020845b0((void *)0x6014ae0, GETDATA(GetGlobalContext(), 0x1bb) + v * 0x80, 0x80);
 }
-
 // rom: 0x0204b250 WinReset   reset one window's cursor and repaint its banner tiles
 void WinReset(void *pv, u32 off)
 {
