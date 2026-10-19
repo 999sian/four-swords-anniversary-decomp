@@ -1399,29 +1399,20 @@ _L20175e4:
 }
 
 // rom: 0x2017608 func_02017608
-asm void func_02017608(void)
+extern "C" void func_02017608(unsigned char *thread)
 {
-    ldr r1, [pc, #0x3c]
-    mov r2, #0
-    ldr r1, [r1, #0x24]
-    b _L2017620
-_L2017618:
-    mov r2, r1
-    ldr r1, [r1, #0x68]
-_L2017620:
-    cmp r1, #0
-    beq _L2017630
-    cmp r1, r0
-    bne _L2017618
-_L2017630:
-    cmp r2, #0
-    ldreq r1, [r0, #0x68]
-    ldreq r0, [pc, #0xc]
-    streq r1, [r0, #0x24]
-    ldrne r0, [r0, #0x68]
-    strne r0, [r2, #0x68]
-    bx lr
-    dcd REGW(0x0212991c, 0x021298fc, 0x021299dc)
+    unsigned char *head = (unsigned char *)REGW(0x0212991c, 0x021298fc, 0x021299dc);
+    unsigned char *prev = 0;
+    unsigned char *cur = *(unsigned char **)(head + 0x24);
+    while (cur != 0 && cur != thread) {
+        prev = cur;
+        cur = *(unsigned char **)(cur + 0x68);
+    }
+    if (prev == 0) {
+        *(unsigned char **)(head + 0x24) = *(unsigned char **)(thread + 0x68);
+    } else {
+        *(unsigned char **)(prev + 0x68) = *(unsigned char **)(thread + 0x68);
+    }
 }
 
 // rom: 0x2017650 func_02017650
