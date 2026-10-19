@@ -229,7 +229,7 @@ int func_02017c38();   /* OS_SetThreadPriority */
 int OS_GetThreadPriority();
 int func_02017ce8();   /* OS_Sleep */
 int func_02017d88();   /* OSi_SleepAlarmCallback */
-int func_02017da8();   /* OS_SetSwitchThreadCallback */
+unsigned int func_02017da8(unsigned int callback);   /* OS_SetSwitchThreadCallback */
 int func_02017de0();   /* OS_DisableScheduler */
 int func_02017e10();   /* OS_EnableScheduler */
 int func_02017e44();   /* OS_SetThreadDestructor */
