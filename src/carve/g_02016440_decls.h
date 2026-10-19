@@ -159,6 +159,13 @@ extern "C" void OS_YieldThread(void);
 extern "C" void OSi_NopStub_02017c34(void);
 extern "C" u32 func_02017c38(OSThread* thread, u32 prio);
 struct OSThreadState { u8 unk_00[0x24]; OSThread* list; };
+struct OSThreadInfo {
+    u16 isNeedRescheduling;
+    u16 irqDepth;
+    OSThread* current;
+    OSThread* list;
+    void (*switchCallback)(OSThread*, OSThread*);
+};
 struct OSThreadSysBlock {
     u32 unk_00;
     u32 schedulerDisableCount;
