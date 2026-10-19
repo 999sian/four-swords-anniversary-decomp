@@ -73,6 +73,12 @@ extern "C" void func_02016f78(unsigned int mask);
 extern "C" unsigned int func_02016fa8(unsigned int mask);
 extern "C" void func_02016fd4(void);
 extern "C" void func_02017054(void);
+struct OSHandshake {
+    u8 unk_00;
+    u8 unk_01;
+    u8 unk_02;
+    u8 unk_03;
+};
 extern "C" void func_02017080(s32 arg0, u8 *arg1);
 extern "C" void func_02017160(void);
 extern "C" int func_020171ec(void* a, unsigned int b, int c, unsigned int d);
