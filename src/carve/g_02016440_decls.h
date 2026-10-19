@@ -69,7 +69,6 @@ extern "C" unsigned int OS_EnableIrqMask(unsigned int);
 extern "C" void func_02016f78(unsigned int mask);
 extern "C" void func_02016fa8(void);
 extern "C" void func_02016fd4(void);
-extern "C" void func_02017008(void);
 extern "C" void func_02017054(void);
 extern "C" void func_02017080(s32 arg0, u8 *arg1);
 extern "C" void func_02017160(void);
