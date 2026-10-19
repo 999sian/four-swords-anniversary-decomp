@@ -42,7 +42,10 @@ struct Cam {
     u8  pad10[4];     // +0x10
     u8  pad14;        // +0x14
     u8  f15;          // +0x15  the field ResetIfNoAnim clears to 6
-    u8  pad16[0x12];  // +0x16
+    u8  pad16[0x0c];  // +0x16
+    s16 scrollY;      // +0x22
+    u16 scrollCopy;   // +0x24
+    u16 pad26;
     s16 slide;        // +0x28  also read as a u32 node pointer (NODE())
     u8  mode;         // +0x2A
     u8  pad2B[3];
