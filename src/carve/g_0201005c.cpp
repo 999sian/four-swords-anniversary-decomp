@@ -1173,151 +1173,80 @@ s32 FSi_ReadDirCommand(FSFile* p_dir)
     return result;
 }
 // rom: 0x02011320 FSi_FindPathCommand
-asm void FSi_FindPathCommand(void)
+s32 FSi_FindPathCommand(FSFile* p_dir)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x98
-    mov r10, r0
-    ldr r3, [r10, #0x40]
-    mov r2, #1
-    ldr r7, [r10, #0x3c]
-    mov r1, #2
-    str r3, [sp]
-    mov r4, r2
-    mov r6, #0
-    bl FSi_TranslateCommand
-    ldrsb r0, [r7]
-    cmp r0, #0
-    beq _L201150c
-_L2011358:
-    mov r0, r7
-    mov r1, r6
-    bl func_02010208
-    mov sb, r0
-    ldrsb r0, [r7, sb]
-    mov r8, #1
-    cmp r0, #0
-    ldreq r0, [sp]
-    cmpeq r0, #0
-    moveq r8, r6
-    cmp sb, #0
-    addeq sp, sp, #0x98
-    moveq r0, #6
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldrsb r0, [r7]
-    cmp r0, #0x2e
-    bne _L20113d8
-    cmp sb, #1
-    addeq r7, r7, #1
-    beq _L20114f0
-    cmp sb, #2
-    ldreqsb r0, [r7, #1]
-    cmpeq r0, #0x2e
-    bne _L20113e0
-    ldrh r0, [r10, #0x24]
-    cmp r0, #0
-    beq _L20113d0
-    ldr r1, [r10, #0x2c]
-    mov r0, r10
-    bl func_0201112c
-_L20113d0:
-    add r7, r7, #2
-    b _L20114f0
-_L20113d8:
-    cmp r0, #0x2a
-    beq _L201150c
-_L20113e0:
-    cmp sb, #0x7f
-    addgt sp, sp, #0x98
-    movgt r0, #0xb
-    ldmgtfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    add r5, sp, #4
-    str r5, [r10, #0x30]
-    str r6, [r10, #0x34]
-    mov r11, #3
-_L2011400:
-    mov r0, r10
-    mov r1, r11
-    mov r2, r4
-    bl FSi_TranslateCommand
-    cmp r0, #0
-    addne sp, sp, #0x98
-    movne r0, #0xb
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r0, [sp, #0x10]
-    cmp r8, r0
-    ldreq r0, [sp, #0x14]
-    cmpeq sb, r0
-    bne _L2011400
-    mov r1, r6
-    mov r0, r6
-    cmp sb, #0
-    bls _L2011484
-_L2011444:
-    add r1, r5, r0
-    ldrsb r2, [r7, r0]
-    ldrsb r1, [r1, #0x14]
-    sub r2, r2, #0x41
-    sub r1, r1, #0x41
-    and r2, r2, #0xff
-    cmp r2, #0x19
-    and r1, r1, #0xff
-    addls r2, r2, #0x20
-    cmp r1, #0x19
-    addls r1, r1, #0x20
-    subs r1, r2, r1
-    bne _L2011484
-    add r0, r0, #1
-    cmp r0, sb
-    blo _L2011444
-_L2011484:
-    cmp r1, #0
-    bne _L2011400
-    cmp r8, #0
-    beq _L20114bc
-    add r0, sp, #4
-    add r3, r10, #0x30
-    ldmia r0, {r0, r1, r2}
-    stmia r3, {r0, r1, r2}
-    mov r0, r10
-    mov r1, #2
-    mov r2, #1
-    add r7, r7, sb
-    bl FSi_TranslateCommand
-    b _L20114f0
-_L20114bc:
-    ldr r0, [sp]
-    cmp r0, #0
-    addne sp, sp, #0x98
-    movne r0, #0xb
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r3, [r10, #0x44]
-    ldr r2, [sp, #4]
-    ldr r1, [sp, #8]
-    add sp, sp, #0x98
-    str r2, [r3]
-    mov r0, #0
-    str r1, [r3, #4]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20114f0:
-    ldrsb r0, [r7]
-    cmp r0, #0
-    movne r0, #1
-    moveq r0, #0
-    ldrsb r0, [r7, r0]!
-    cmp r0, #0
-    bne _L2011358
-_L201150c:
-    ldr r0, [sp]
-    cmp r0, #0
-    moveq r0, #0xb
-    addne r0, r10, #0x20
-    ldrne r3, [r10, #0x44]
-    ldmneia r0, {r0, r1, r2}
-    stmneia r3, {r0, r1, r2}
-    movne r0, #0
-    add sp, sp, #0x98
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    struct DirPos { u32 w[3]; };
+    struct FileID { u32 w[2]; };
+    struct Entry {
+        union { FileID file_id; DirPos dir_id; };
+        u32 is_directory;
+        u32 name_len;
+        char name[0x80];
+    };
+    const char* path = F(const char*, p_dir, 0x3c);
+    const s32 is_dir = F(s32, p_dir, 0x40);
+
+    FSi_TranslateCommand(p_dir, 2, 1);
+    for (; *path; path += (*path ? 1 : 0)) {
+        s32 name_len = func_02010208(path, 0);
+        s32 is_directory = 1;
+        if (!path[name_len] && !is_dir) is_directory = 0;
+        if (name_len == 0) {
+            return 6;
+        } else if (*path == '.') {
+            if (name_len == 1) {
+                path += 1;
+                continue;
+            } else if (name_len == 2 && path[1] == '.') {
+                if (F(u16, p_dir, 0x24) != 0)
+                    ((s32 (*)(FSFile*, u32))func_0201112c)(p_dir, F(u32, p_dir, 0x2c));
+                path += 2;
+                continue;
+            }
+        } else if (*path == '*') {
+            break;
+        }
+        if (name_len > 0x7f) return 0xb;
+        {
+            Entry etr;
+            F(void*, p_dir, 0x30) = &etr;
+            F(u32, p_dir, 0x34) = 0;
+            for (;;) {
+                if (FSi_TranslateCommand(p_dir, 3, 1) != 0) return 0xb;
+                if (is_directory == etr.is_directory && name_len == etr.name_len) {
+                    s32 ret = 0;
+                    s32 i;
+                    for (i = 0; i < (u32)name_len; ++i) {
+                        u32 c = (u8)(path[i] - 'A');
+                        u32 d = (u8)(etr.name[i] - 'A');
+                        if (c <= 'Z' - 'A') c += 'a' - 'A';
+                        if (d <= 'Z' - 'A') d += 'a' - 'A';
+                        ret = (s32)(c - d);
+                        if (ret != 0) break;
+                    }
+                    if (ret == 0) {
+                        if (is_directory) {
+                            path += name_len;
+                            F(DirPos, p_dir, 0x30) = etr.dir_id;
+                            FSi_TranslateCommand(p_dir, 2, 1);
+                            break;
+                        } else if (is_dir) {
+                            return 0xb;
+                        } else {
+                            *F(FileID*, p_dir, 0x44) = etr.file_id;
+                            return 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (!is_dir) {
+        return 0xb;
+    } else {
+        *F(DirPos*, p_dir, 0x44) = F(DirPos, p_dir, 0x20);
+        return 0;
+    }
 }
 // rom: 0x02011534 R1e_Transfer
 asm s32 R1e_Transfer(R1eXfer* f)
