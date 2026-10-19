@@ -55,9 +55,10 @@ struct OSIrqCallbackInfo {
     u32 enable;
     void* arg;
 };
+// 0x02FE0000 + 0x3000 + 0xFF8. A local pointer keeps the add and ldr offset apart.
 struct OSiDtcmCheck {
-    u8 pad[0x3FF8];
-    volatile u32 check;
+    u8 pad[0x3000];
+    volatile u32 words[0x400];
 };
 extern "C" OSIrqCallbackInfo SDKIrqCallbacks[];
 extern "C" const u16 SDKIrqCallbackBits[];
