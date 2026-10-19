@@ -56,6 +56,8 @@ struct OSIrqCallbackInfo {
     u32 enable;
     void* arg;
 };
+extern "C" OSIrqCallbackInfo data_02129884[];
+extern "C" void (*data_02fe0020[])(void);
 extern "C" void func_02016e84(unsigned int idx, unsigned int arg1, unsigned int arg2);
 extern "C" void func_02016ecc(void);
 extern "C" void func_02016ed8(u32 slot, u32 handler, u32 arg);
