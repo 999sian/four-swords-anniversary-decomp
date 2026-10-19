@@ -25,7 +25,8 @@ struct Node {
     u8    f09;      // +0x09
     u8    f0a;      // +0x0a
     u8    f0b;      // +0x0b
-    u8    pad0c[8];
+    s32   f0c;      // +0x0c
+    u8    pad10[4];
     u8    f14;      // +0x14  kind (6 = locked)
     u8    f15;      // +0x15
     u8    pad16[0x14];
