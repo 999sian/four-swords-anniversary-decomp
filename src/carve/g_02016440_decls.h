@@ -72,7 +72,7 @@ extern "C" unsigned int OS_EnableIrqMask(unsigned int);
 extern "C" void func_02016f78(unsigned int mask);
 extern "C" unsigned int func_02016fa8(unsigned int mask);
 extern "C" void func_02016fd4(void);
-extern "C" void func_02017054(void);
+extern "C" void func_02017054(u32 v);
 struct OSHandshake {
     u8 unk_00;
     u8 unk_01;
