@@ -6,7 +6,7 @@ namespace ntmv { namespace m2d {
 // Non-trivial (user copy ctor) so mwcc passes Point by pointer to a caller stack
 // copy and returns it via hidden pointer, matching the ROM ABI. Use `Point p; p.x=..`
 // (brace-init `Point p={a,b}` no longer compiles).
-struct Point { short x, y; Point() {} Point(const Point& o) { x = o.x; y = o.y; } };
+struct Point { short x, y; Point() {} Point(short px, short py) : x(px), y(py) {} Point(const Point& o) { x = o.x; y = o.y; } };
 
 // Shared allocator handle threaded through build/destroy (arg of Pane::destroy,
 // UIElement::vf00, init fns). First word points at the real allocator object; the
