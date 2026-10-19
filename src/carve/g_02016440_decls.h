@@ -147,7 +147,6 @@ struct OSThreadSysBlock {
     OSThread* list;
 };
 extern "C" u32 OS_GetThreadPriority(void* thread);
-extern "C" void func_02016de0(u32 mask, void (*fn)(void));
 extern "C" void func_02017ce8(u32 msec);
 extern "C" void func_02017d88(void** queue);
 extern "C" void func_02017da8(void);
