@@ -159,7 +159,7 @@ extern "C" void func_02017dd0(void);
 extern "C" void func_02017de0(void);
 extern "C" void func_02017e10(void);
 extern "C" void func_02017e44(void *self, u32 value);
-extern "C" void func_02017e4c(void);
+extern "C" void func_02017e4c(OSThread* ctx, u32 newpc, u32 newsp);
 extern "C" void func_02017eb8(void);
 extern "C" void func_02017f04(void);
 extern "C" void func_02017f64(void);
