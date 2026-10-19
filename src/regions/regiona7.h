@@ -1,5 +1,17 @@
 // Shared declarations for src/regions/regiona7.cpp (cluster 0x0205069c-0x020531c8).
 #pragma once
+#include "../slot50.h"
+
+struct WirelessAdvert {
+    unsigned short name[8];
+    unsigned int kind:2, flag2:1, flag1:1, flag200:1, flag400:1, flag1000:1;
+    unsigned int attr2:2, attr0:2, attr4:2, value:10, mode:7, reserved:2;
+    unsigned int extra;
+};
+struct WirelessVideoView {
+    unsigned char pad[0x24];
+    unsigned int heldFrames;
+};
 
 typedef signed char s8;
 typedef unsigned char u8;
