@@ -125,7 +125,7 @@ struct OSThread {
     void* specific[3];
     void* alarmForSleep;
 };
-extern "C" void OS_CreateThread(struct OSThread* t, void (*func)(void*), void* arg, void* stack, u32 stackSize, u32 prio);
+extern "C" void OS_CreateThread(void);
 extern "C" void func_02016de0(u32 mask, void (*fn)(void));
 extern "C" void OS_ExitThread(void);
 extern "C" void func_02017970(unsigned long *, unsigned long);
@@ -159,8 +159,7 @@ extern "C" void func_02017dd0(void);
 extern "C" void func_02017de0(void);
 extern "C" void func_02017e10(void);
 extern "C" void func_02017e44(void *self, u32 value);
-#define G_02016440_E4C_ARGS void
-extern "C" void func_02017e4c(G_02016440_E4C_ARGS);
+extern "C" void func_02017e4c(void);
 extern "C" void func_02017eb8(void);
 extern "C" void func_02017f04(void);
 extern "C" void func_02017f64(void);
