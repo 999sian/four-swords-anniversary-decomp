@@ -1747,29 +1747,22 @@ _L2017a30:
 }
 
 // rom: 0x2017a5c func_02017a5c
-asm void func_02017a5c(void* queue)
+extern "C" void func_02017a5c(void* queue)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    mov r6, r0
-    bl func_02019704
-    ldr r1, [pc, #0x38]
-    mov r4, r0
-    ldr r0, [r1, #8]
-    cmp r6, #0
-    ldr r5, [r0]
-    beq _L2017a90
-    mov r0, r6
-    mov r1, r5
-    str r6, [r5, #0x78]
-    bl func_0201747c
-_L2017a90:
-    mov r0, #0
-    str r0, [r5, #0x64]
-    bl func_02017650
-    mov r0, r4
-    bl func_02019718
-    ldmia sp!, {r4, r5, r6, pc}
-    dcd REGW(0x0212991c, 0x021298fc, 0x021299dc)
+    u32 irq;
+    u32* p;
+    u32*** base;
+
+    irq = ((u32 (*)(void))func_02019704)();
+    base = (u32***)REGW(0x0212991c, 0x021298fc, 0x021299dc);
+    p = *base[2];
+    if (queue != 0) {
+        p[0x78 / 4] = (u32)queue;
+        ((void (*)(void*, u32*))func_0201747c)(queue, p);
+    }
+    p[0x64 / 4] = 0;
+    ((void (*)(void))func_02017650)();
+    ((void (*)(u32))func_02019718)(irq);
 }
 
 // rom: 0x2017aac OS_WakeupThread
@@ -2025,7 +2018,7 @@ extern "C" void func_02017d88(void** queue)
 }
 
 // rom: 0x2017da8 func_02017da8
-asm G_02016440_DA8_SIG
+asm void func_02017da8(void)
 {
     stmfd sp!, {r3, r4, r5, lr}
     mov r5, r0
