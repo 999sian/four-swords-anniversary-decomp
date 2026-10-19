@@ -1,6 +1,19 @@
+#ifndef G_02016440_TYPES_H
+#define G_02016440_TYPES_H
 typedef signed long s32;
 typedef unsigned long u32;
 typedef unsigned char u8;
+typedef short s16;
+typedef unsigned short u16;
+#endif
+
+typedef signed long s32;
+typedef unsigned long u32;
+typedef unsigned char u8;
+typedef signed char s8;
+typedef short s16;
+typedef unsigned short u16;
+
 extern "C" void func_02016440(void);
 extern "C" void func_02016448(void);
 extern "C" void MI_UncompressLZ16(const void* src, void* dst);
@@ -106,7 +119,7 @@ struct OSThread {
     void* specific[3];
     void* alarmForSleep;
 };
-extern "C" void OS_CreateThread(void);
+extern "C" void OS_CreateThread(OSThread* thread, void (*func)(void*), void* arg, void* stack, u32 stackSize, u32 prio);
 extern "C" void OS_ExitThread(void);
 extern "C" void func_02017970(unsigned long *, unsigned long);
 extern "C" void func_020179c8(void);
@@ -124,13 +137,8 @@ extern "C" void func_02017ce8(u32 msec);
 extern "C" void func_02017d88(void** queue);
 extern "C" void func_02017da8(void);
 extern "C" void func_02017dd0(void);
-#ifdef G_02016440_OWN_DE0
 #define G_02016440_DE0_RET u32
 extern "C" u32 func_02017de0(void);
-#else
-#define G_02016440_DE0_RET void
-extern "C" void func_02017de0(void);
-#endif
 extern "C" void func_02017e10(void);
 extern "C" void func_02017e44(void *self, u32 value);
 extern "C" void func_02017e4c(void);
