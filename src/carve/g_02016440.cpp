@@ -1331,22 +1331,20 @@ _L20174d4:
 }
 
 // rom: 0x20174f4 func_020174f4
-asm OSThread* func_020174f4(OSThreadQueue* queue)
+extern "C" OSThread* func_020174f4(OSThreadQueue* queue)
 {
-    ldr r2, [r0]
-    cmp r2, #0
-    beq _L2017520
-    ldr r1, [r2, #0x80]
-    str r1, [r0]
-    cmp r1, #0
-    movne r0, #0
-    strne r0, [r1, #0x7c]
-    moveq r1, #0
-    streq r1, [r0, #4]
-    streq r1, [r2, #0x78]
-_L2017520:
-    mov r0, r2
-    bx lr
+    OSThread* t = (OSThread*)queue->head;
+    if (t) {
+        OSThread* next = (OSThread*)t->link.next;
+        queue->head = next;
+        if (next)
+            next->link.prev = 0;
+        else {
+            queue->tail = 0;
+            t->queue = 0;
+        }
+    }
+    return t;
 }
 
 // rom: 0x2017528 func_02017528
