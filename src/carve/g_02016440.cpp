@@ -2223,25 +2223,23 @@ asm void func_02017fb4(void)
 }
 
 // rom: 0x2017fcc func_02017fcc
-asm void func_02017fcc(void)
+int func_02017fcc(void)
 {
-    mov r0, #1
-    bx lr
+    return 1;
 }
 
 // rom: 0x2017fd4 func_02017fd4
-asm void func_02017fd4(void)
+extern "C" void func_02017fd4(void* queue, u32* buffer, u32 count)
 {
-    mov r3, #0
-    str r3, [r0, #4]
-    str r3, [r0]
-    str r3, [r0, #0xc]
-    str r3, [r0, #8]
-    str r1, [r0, #0x10]
-    str r2, [r0, #0x14]
-    str r3, [r0, #0x18]
-    str r3, [r0, #0x1c]
-    bx lr
+    u32* q = (u32*)queue;
+    q[1] = 0;
+    q[0] = 0;
+    q[3] = 0;
+    q[2] = 0;
+    q[4] = (u32)buffer;
+    q[5] = count;
+    q[6] = 0;
+    q[7] = 0;
 }
 
 // rom: 0x2017ffc func_02017ffc
