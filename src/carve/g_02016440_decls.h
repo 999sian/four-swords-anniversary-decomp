@@ -140,6 +140,16 @@ extern "C" void OS_YieldThread(void);
 extern "C" void OSi_NopStub_02017c34(void);
 extern "C" u32 func_02017c38(OSThread* thread, u32 prio);
 struct OSThreadState { u8 unk_00[0x24]; OSThread* list; };
+struct OSThreadSysBlock {
+    u8 pad_00[8];
+    OSThread** currentPtr;
+    u32 initialized;
+    u8 pad_10[0x1c - 0x10];
+    u16 isNeedRescheduling;
+    u16 irqDepth;
+    OSThread* current;
+    OSThread* list;
+};
 extern "C" u32 OS_GetThreadPriority(void* thread);
 extern "C" void func_02017ce8(u32 msec);
 extern "C" void func_02017d88(void** queue);
