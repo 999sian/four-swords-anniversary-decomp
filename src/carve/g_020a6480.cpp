@@ -109,169 +109,65 @@ void func_020a6830(int n, void* p)
 }
 
 // rom: 0x20a6a50 func_020a6a50
-asm void func_020a6a50(void)
+#pragma opt_propagation off
+void func_020a6a50(int index, int x, int y, int timer, unsigned char selected)
 {
- stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
- sub sp, sp, #0xc
- ldr r4, [pc, #0x244]
- mov r10, r0
- mov r0, #0x34
- mla r0, r10, r0, r4
- ldr r0, [r0, #0x24]
- mov sb, r1
- mov r0, r0, lsl #0x1e
- mov r8, r2
- cmp r3, #0
- mov r6, r0, lsr #0x1e
- blt _L20a6b2c
- mov r11, #0x80000000
- ldr r2, [pc, #0x218]
- and r1, r11, #0xc0000000
- and r0, r11, #0xc000
- mov r7, r1, lsr #0x1e
- smull r1, r4, r2, r3
- add r4, r4, r3, lsr #31
- mov r2, r4, lsr #0x1f
- rsb r1, r2, r4, lsl #30
- add r1, r2, r1, ror #30
- mov r2, r1, lsl #2
- ldr r1, [pc, #0x1f4]
- mov r5, r0, asr #0xe
- ldr ip, [pc, #0x1f0]
- ldr r4, [pc, #0x1f0]
- str r11, [sp]
- ldr r3, [r4]
- mov r0, r7, lsl #1
- add r7, r1, r5, lsl #3
- add r5, ip, r5, lsl #3
- add r1, r3, #0x3e0
- ldrh r7, [r0, r7]
- add r11, sb, #0x38
- ldrh r3, [r0, r5]
- add r5, r8, #0x10
- str r1, [sp, #4]
- sub r0, r11, r7, lsr #1
- sub r1, r5, r3, lsr #1
- add r2, r2, #0x40
- mov r3, #1
- bl Dl_MakeCmd
- mov r5, r0
- ldr r1, [r4]
- mov r2, r5, lsl #0x10
- ldr r0, [pc, #0x1a4]
- add r1, r1, #0x3e0
- mov r2, r2, lsr #0x10
- bl NNS_G2dEntryOamManagerOam
- ldr r1, [r4]
- ldr r0, [r1, #0x460]
- add r0, r0, r5
- str r0, [r1, #0x460]
-_L20a6b2c:
- mov r5, #0
- ldr r7, [pc, #0x17c]
- str r5, [sp]
- ldr r1, [r7]
- ldr r0, [pc, #0x178]
- add r1, r1, #0x3e0
- str r1, [sp, #4]
- and r1, r5, #0xc0000000
- mov r1, r1, lsr #0x1e
- ldr r3, [r0, #4]
- and r2, r5, #0xc000
- mov r0, r2, asr #0xe
- ldr r4, [pc, #0x148]
- mov r2, r3, asr #2
- add r2, r3, r2, lsr #29
- ldr r11, [pc, #0x140]
- mov r2, r2, asr #3
- mov r1, r1, lsl #1
- add ip, r4, r0, lsl #3
- add r3, r11, r0, lsl #3
- ldrh ip, [r1, ip]
- ldrh r1, [r1, r3]
- add r0, sb, #0x38
- add r3, r8, #0x10
- sub r1, r3, r1, lsr #1
- sub r0, r0, ip, lsr #1
- add r2, r2, #0x20
- add r3, r6, #7
- bl Dl_MakeCmd
- str r0, [sp, #8]
- ldr r1, [r7]
- mov r0, r0, lsl #0x10
- mov r2, r0, lsr #0x10
- ldr r0, [pc, #0x100]
- add r1, r1, #0x3e0
- bl NNS_G2dEntryOamManagerOam
- ldr r3, [r7]
- ldrb r1, [sp, #0x30]
- ldr r2, [r3, #0x460]
- ldr r0, [sp, #8]
- cmp r1, #0
- add r0, r2, r0
- str r0, [r3, #0x460]
- beq _L20a6c0c
- and r2, r5, #0xc0000000
- and r0, r5, #0xc000
- mov r1, r0, asr #0xe
- mov r0, r2, lsr #0x1e
- mov r3, r0, lsl #1
- add r0, r4, r1, lsl #3
- add r2, r11, r1, lsl #3
- mov r1, r5
- ldrh r0, [r3, r0]
- ldrh r11, [r3, r2]
- mov r2, #0x23
- b _L20a6c3c
-_L20a6c0c:
- mov r1, #0x4000
- and r3, r1, #0xc0000000
- and r0, r1, #0xc000
- mov r2, r0, asr #0xe
- mov r0, r3, lsr #0x1e
- mov r3, r0, lsl #1
- add r0, r4, r2, lsl #3
- add r2, r11, r2, lsl #3
- ldrh r0, [r3, r0]
- ldrh r11, [r3, r2]
- mov r2, r10, lsl #1
- add r5, r6, #7
-_L20a6c3c:
- str r1, [sp]
- ldr r4, [r7]
- add r3, r8, #0x10
- add r1, r11, r11, lsr #31
- add r6, r4, #0x3e0
- sub r1, r3, r1, asr #1
- add r4, sb, #0x38
- add r0, r0, r0, lsr #31
- mov r3, r5
- str r6, [sp, #4]
- sub r0, r4, r0, asr #1
- sub r1, r1, #8
- bl Dl_MakeCmd
- mov r4, r0
- ldr r1, [r7]
- mov r2, r4, lsl #0x10
- ldr r0, [pc, #0x34]
- add r1, r1, #0x3e0
- mov r2, r2, lsr #0x10
- bl NNS_G2dEntryOamManagerOam
- ldr r1, [r7]
- ldr r0, [r1, #0x460]
- add r0, r0, r4
- str r0, [r1, #0x460]
- add sp, sp, #0xc
- ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
- dcd REGW(0x0212ca20, 0x0212ca00, 0x0212cae0)
- dcd 0x2aaaaaab
- dcd REGW(0x020df054, 0x020df034, 0x020df0fc)
- dcd REGW(0x020df03c, 0x020df01c, 0x020df0e4)
- dcd REGW(0x0217d348, 0x0217d328, 0x0217d408)
- dcd REGW(0x0217a23c, 0x0217a21c, 0x0217a2fc)
- dcd REGW(0x0217e2cc, 0x0217e2ac, 0x0217e38c)
+    struct StageSlotView {
+        unsigned char reserved[0x24];
+        unsigned int flags : 2;
+        unsigned int : 30;
+        unsigned char tail[0xc];
+    };
+    struct OamStateView {
+        unsigned char reserved[0x3e0];
+        unsigned char oam[0x80];
+        int count;
+    };
+    struct TimerView { int reserved; int timer; };
+    extern struct StageSlotView g_stageSlots[];
+    int attr, n, tile, palette;
+    long width, height;
+    unsigned int kind = g_stageSlots[index].flags;
+    if (timer >= 0) {
+        int attr, n;
+        attr = 0x80000000;
+        n = Dl_MakeCmd(x + 0x38 - (unsigned)data_020df054[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30] / 2,
+                       y + 0x10 - (unsigned)data_020df03c[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30] / 2,
+                       ((timer / 6) % 4) * 4 + 0x40, 1, attr, g_graphicsScanlineState + 0x3e0);
+        NNS_G2dEntryOamManagerOam(g_sub, g_graphicsScanlineState + 0x3e0, (unsigned short)n);
+        ((struct OamStateView*)g_graphicsScanlineState)->count += n;
+    }
+    { unsigned char** state = &g_graphicsScanlineState;
+    const unsigned short (*widths)[4] = data_020df054;
+    const unsigned short (*heights)[4] = data_020df03c;
+    extern int g_s6Anim[2];
+    attr = 0;
+    n = Dl_MakeCmd(x + 0x38 - (unsigned)widths[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30] / 2,
+                   y + 0x10 - (unsigned)heights[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30] / 2,
+                   g_s6Anim[1] / 8 + 0x20,
+                   kind + 7, attr, (*state) + 0x3e0);
+    NNS_G2dEntryOamManagerOam(g_sub, (*state) + 0x3e0, (unsigned short)n);
+    ((struct OamStateView*)(*state))->count += n;
+    palette = 0;
+    if (selected) {
+        attr = 0;
+        width = widths[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30];
+        height = heights[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30];
+        tile = 0x23;
+    } else {
+        attr = 0x4000;
+        width = widths[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30];
+        height = heights[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30];
+        tile = index * 2;
+        palette = kind + 7;
+    }
+    n = Dl_MakeCmd(x + 0x38 - width / 2, y + 0x10 - height / 2 - 8,
+                   tile, palette, attr, (*state) + 0x3e0);
+    NNS_G2dEntryOamManagerOam(g_sub, (*state) + 0x3e0, (unsigned short)n);
+    ((struct OamStateView*)(*state))->count += n;
+    }
 }
-
+#pragma opt_propagation reset
 // rom: 0x20a6cc0 func_020a6cc0
 // The ROM keeps `attr` in a register and masks it at run time: built without propagation.
 #pragma opt_propagation off
