@@ -17,7 +17,7 @@ typedef unsigned short u16;
 extern "C" void func_02016440(void);
 extern "C" void func_02016448(void);
 extern "C" void MI_UncompressLZ16(const void* src, void* dst);
-extern "C" void func_0201664c(void);
+extern "C" void func_0201664c(u32 dmaNo, const void* src, void* dest, u32 size);
 extern "C" void func_020166c8(void);
 extern "C" void func_020166e4(void);
 extern "C" void func_02016788(void);
