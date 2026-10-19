@@ -153,7 +153,9 @@ extern "C" void func_02017a00(void);
 extern "C" void func_02017a5c(void* queue);
 extern "C" void OS_WakeupThread(OSThreadQueue* queue);
 extern "C" void OS_WakeupThreadDirect(void*);
+#ifndef G_02016440_SELECT_RET
 #define G_02016440_SELECT_RET void
+#endif
 extern "C" G_02016440_SELECT_RET func_02017b3c(void);
 extern "C" void func_02017b68(void);
 extern "C" void OS_YieldThread(void);
