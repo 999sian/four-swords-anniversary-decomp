@@ -1854,6 +1854,7 @@ extern "C" void func_0201c0e0(void)
 }
 
 // rom: 0x201c154 func_0201c154
+extern "C" int _Z13R1e_BlitSetupP7R1eBlitjjjj(u16*, u32, u32, u32, u32, u32, u32, u32, u32);
 extern "C" int _Z13func_0201c154v(u16* calibration)
 {
     struct TouchCalibrationData {
@@ -1873,7 +1874,7 @@ extern "C" int _Z13func_0201c154v(u16* calibration)
     u8 sx2 = user->screenX2;
     u8 sy2 = user->screenY2;
     if ((!x1 && !x2 && !y1 && !y2) ||
-        ((int (*)(u16*,u32,u32,u32,u32,u32,u32,u32,u32))func_0201c490)(calibration,x1,y1,sx1,sy1,x2,y2,sx2,sy2)) {
+        _Z13R1e_BlitSetupP7R1eBlitjjjj(calibration,x1,y1,sx1,sy1,x2,y2,sx2,sy2)) {
         calibration[0] = 0;
         calibration[1] = 0;
         calibration[2] = 0;
