@@ -1029,34 +1029,23 @@ void R1e_Fwd2(u32 a, u32 b, u32 c, u32 d, u32 e) { L_0201e4c4(a, b, c, d, e); }
 // rom: 0x02011010 Queue_Push
 void Queue_Push(u32 a, u32 b, u32 c, u32 d, u32 e) { F_0201e6f8(a, b, c, d, e); }
 // rom: 0x02011024 func_02011024
-asm void func_02011024(void)
+extern "C" s32 data_0212941c[];
+void func_02011024(void)
 {
-    stmfd sp!, {r4, lr}
-    bl func_020197d8
-    cmp r0, #2
-    ldrne r0, =REGW(0x0212941c, 0x021293fc, 0x021294dc)
-    mov r1, #0
-    strne r1, [r0, #8]
-    strne r1, [r0, #0xc]
-    strne r1, [r0, #0x10]
-    bne _L201105c
-    ldr r0, =REGW(0x0212941c, 0x021293fc, 0x021294dc)
-    mvn r2, #0
-    str r2, [r0, #8]
-    str r1, [r0, #0xc]
-    str r2, [r0, #0x10]
-_L201105c:
-    str r1, [r0, #0x14]
-    ldr r1, =data_020c8f7c
-    ldr r4, =REGW(0x0212941c, 0x021293fc, 0x021294dc)
-    ldr r0, =s_fsArchiveName_rom
-    str r1, [r4, #0x18]
-    mov r2, #0x40
-    mov r1, #3
-    str r2, [r4, #0x1c]
-    bl func_0200f7d4
-    str r0, [r4, #4]
-    ldmia sp!, {r4, pc}
+    if (((s32 (*)(void))func_020197d8)() == 2) {
+        data_0212941c[2] = -1;
+        data_0212941c[3] = 0;
+        data_0212941c[4] = -1;
+        data_0212941c[5] = 0;
+    } else {
+        data_0212941c[2] = 0;
+        data_0212941c[3] = 0;
+        data_0212941c[4] = 0;
+        data_0212941c[5] = 0;
+    }
+    data_0212941c[6] = (s32)data_020c8f7c;
+    data_0212941c[7] = 0x40;
+    data_0212941c[1] = ((s32 (*)(char*, s32))func_0200f7d4)(s_fsArchiveName_rom, 3);
 }
 }
 #pragma cplusplus off
