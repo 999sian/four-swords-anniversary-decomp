@@ -74,7 +74,9 @@ struct Ent {
     u8    f14;      // +0x14  kind
     u8    pad15[3];
     u8    f18;      // +0x18  (4 / 0x94 / 0xa0)
-    u8    pad19[5];
+    u8    pad19[3];
+    u8    f1c;      // +0x1c
+    u8    pad1d;
     u8    f1e;      // +0x1e
     u8    pad1f[1];
     u8    f20;      // +0x20
