@@ -74,6 +74,14 @@ extern "C" void func_02016f78(unsigned int mask);
 extern "C" unsigned int func_02016fa8(unsigned int mask);
 extern "C" void func_02016fd4(void);
 extern "C" void func_02017054(void);
+struct OSLockArea {
+    s32 unk_00;
+    s32 unk_04;
+    u8 unk_08[8];
+    u8 locks[0x28];
+    u8 unk_38[8];
+    u8 handshake[4];
+};
 struct OSHandshake {
     u8 unk_00;
     u8 unk_01;
