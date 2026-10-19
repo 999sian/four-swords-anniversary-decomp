@@ -1134,42 +1134,28 @@ void func_02017238(void* self, unsigned int bits, int mode)
 }
 
 // rom: 0x2017248 func_02017248
-asm void func_02017248(void)
+extern "C" int func_02017248(unsigned int id, void* lock, void (*cb)(void), int fiq)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    mov r7, r1
-    ldrh r1, [r7, #4]
-    mov r6, r2
-    mov r5, r3
-    cmp r0, r1
-    mvnne r0, #1
-    ldmnefd sp!, {r3, r4, r5, r6, r7, pc}
-    cmp r5, #0
-    beq _L2017278
-    bl func_02019730
-    b _L201727c
-_L2017278:
-    bl func_02019704
-_L201727c:
-    mov r4, r0
-    mov r0, #0
-    strh r0, [r7, #4]
-    cmp r6, #0
-    beq _L2017294
-    blx r6
-_L2017294:
-    mov r0, #0
-    str r0, [r7]
-    cmp r5, #0
-    mov r0, r4
-    beq _L20172b0
-    bl func_02019744
-    b _L20172b4
-_L20172b0:
-    bl func_02019718
-_L20172b4:
-    mov r0, #0
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    u32 irq;
+    if (id != *(u16*)((u8*)lock + 4)) {
+        return -2;
+    }
+    if (fiq) {
+        irq = ((u32 (*)(void))func_02019730)();
+    } else {
+        irq = ((u32 (*)(void))func_02019704)();
+    }
+    *(u16*)((u8*)lock + 4) = 0;
+    if (cb) {
+        cb();
+    }
+    *(u32*)lock = 0;
+    if (fiq) {
+        ((void (*)(u32))func_02019744)(irq);
+    } else {
+        ((void (*)(u32))func_02019718)(irq);
+    }
+    return 0;
 }
 
 // rom: 0x20172bc func_020172bc
