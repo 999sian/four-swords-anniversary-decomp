@@ -156,4 +156,5 @@ extern "C" void func_02017eb8(void);
 extern "C" void func_02017f04(void);
 extern "C" void func_02017f64(void);
 extern "C" unsigned int func_02017f9c(void);
+extern "C" void func_02017fb4(void);
 extern "C" int func_02017ffc(void* queue, void* message, int flags);
