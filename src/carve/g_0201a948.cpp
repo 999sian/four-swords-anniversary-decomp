@@ -1854,46 +1854,33 @@ extern "C" void func_0201c0e0(void)
 }
 
 // rom: 0x201c154 func_0201c154
-asm void func_0201c154(void)
+extern "C" int _Z13func_0201c154v(u16* calibration)
 {
-    stmfd sp!, {r3, r4, r5, r6, lr}
-    sub sp, sp, #0x14
-    ldr ip, =0x2fffc80
-    mov r4, r0
-    ldrh r1, [ip, #0x58]
-    ldrh r2, [ip, #0x5a]
-    ldrh r0, [ip, #0x5e]
-    cmp r1, #0
-    ldrh lr, [ip, #0x60]
-    cmpeq r0, #0
-    cmpeq r2, #0
-    ldrb r3, [ip, #0x5c]
-    ldrb r5, [ip, #0x5d]
-    ldrb r6, [ip, #0x62]
-    ldrb ip, [ip, #0x63]
-    cmpeq lr, #0
-    beq _L201c1b8
-    str r5, [sp]
-    stmib sp, {r0, lr}
-    str r6, [sp, #0xc]
-    mov r0, r4
-    str ip, [sp, #0x10]
-    bl func_0201c490
-    cmp r0, #0
-    beq _L201c1d8
-_L201c1b8:
-    mov r0, #0
-    add sp, sp, #0x14
-    strh r0, [r4]
-    strh r0, [r4, #2]
-    strh r0, [r4, #4]
-    strh r0, [r4, #6]
-    mov r0, #1
-    ldmia sp!, {r3, r4, r5, r6, pc}
-_L201c1d8:
-    mov r0, #1
-    add sp, sp, #0x14
-    ldmia sp!, {r3, r4, r5, r6, pc}
+    struct TouchCalibrationData {
+        u8 reserved[0x58];
+        u16 rawX1, rawY1;
+        u8 screenX1, screenY1;
+        u16 rawX2, rawY2;
+        u8 screenX2, screenY2;
+    };
+    TouchCalibrationData* user = (TouchCalibrationData*)0x02fffc80;
+    u16 x1 = user->rawX1;
+    u16 y1 = user->rawY1;
+    u16 x2 = user->rawX2;
+    u16 y2 = user->rawY2;
+    u8 sx1 = user->screenX1;
+    u8 sy1 = user->screenY1;
+    u8 sx2 = user->screenX2;
+    u8 sy2 = user->screenY2;
+    if ((!x1 && !x2 && !y1 && !y2) ||
+        ((int (*)(u16*,u32,u32,u32,u32,u32,u32,u32,u32))func_0201c490)(calibration,x1,y1,sx1,sy1,x2,y2,sx2,sy2)) {
+        calibration[0] = 0;
+        calibration[1] = 0;
+        calibration[2] = 0;
+        calibration[3] = 0;
+        return 1;
+    }
+    return 1;
 }
 
 // 0x0201c1e8: latch two rectangles into the display block.  A zero coordinate means
