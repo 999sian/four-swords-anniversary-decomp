@@ -681,54 +681,39 @@ s32 FS_GetArchiveResource(const char* path, void* out) {
     return ret;
 }
 // rom: 0x02010970 R1b_Width
-extern "C" asm s32 R1b_Width(s8* s, s32 n)
+extern "C" s32 R1b_Width(s8* s, s32 n)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    mov sb, r1
-    ldr r1, =data_020dfb50
-    mov r10, r0
-    bl func_0201d908
-    cmp r0, #0
-    addne r10, r0, #1
-    ldrsb r0, [r10]
-    mov r6, #0
-    mov r7, r6
-    cmp r0, #0x2f
-    moveq r0, #1
-    movne r0, r6
-    ldrsb r0, [r10, r0]!
-    cmp r0, #0
-    beq _L2010a18
-    sub r5, sb, #1
-    mvn r8, r5
-    sub r4, sb, #0x40
-    mov r11, #0
-_L20109c0:
-    mov r0, r10
-    mov r1, r11
-    bl func_02010208
-    ldr r1, =0x4ec4ec4f
-    add r2, r0, #0xc
-    umull r1, r3, r2, r1
-    add r1, r11, r3, lsr #2
-    add r1, r1, #1
-    rsb r1, r7, r1, lsl #5
-    cmp r1, #0
-    add r10, r10, r0
-    addgt r0, r1, r5
-    andgt r0, r8, r0
-    addgt r6, r6, r0
-    ldrsb r0, [r10]
-    cmp r0, #0
-    addne r10, r10, #1
-    ldrsb r0, [r10]
-    movne r7, r4
-    addne r6, r6, sb
-    cmp r0, #0
-    bne _L20109c0
-_L2010a18:
-    mov r0, r6
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    s8* p;
+    s32 w;
+    s32 col;
+    s32 len;
+    s32 t;
+    u32 ents;
+
+    p = ((s8* (*)(s8*, void*))func_0201d908)(s, (void*)data_020dfb50);
+    if (p != 0) {
+        s = p + 1;
+    }
+    w = 0;
+    col = 0;
+    s += (*s == '/') ? 1 : 0;
+    while (*s != 0) {
+        ents = 0;
+        len = func_02010208((const char*)s, ents);
+        ents += (u32)(len + 12) / 13;
+        ents++;
+        t = (s32)(ents * 32) - col;
+        s += len;
+        if (t > 0) {
+            w += (t + (n - 1)) & ~(n - 1);
+        }
+        if (*s != 0) {
+            s++;
+            col = n - 0x40;
+            w += n;
+        }
+    }
+    return w;
 }
 // rom: 0x02010a28 func_02010a28
 extern "C" s32 func_02010a28(u8* self, s8* p, u32 n)
