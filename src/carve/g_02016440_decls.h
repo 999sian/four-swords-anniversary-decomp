@@ -62,6 +62,7 @@ struct OSiDtcmCheck {
 };
 extern "C" OSIrqCallbackInfo SDKIrqCallbacks[];
 extern "C" const u16 SDKIrqCallbackBits[];
+extern "C" const u16 data_020dfb84[];
 extern "C" void (*data_02fe0020[])(void);
 extern "C" void (*OS_IRQTable[])(void);
 extern "C" void func_02016e84(unsigned int idx, unsigned int arg1, unsigned int arg2);
