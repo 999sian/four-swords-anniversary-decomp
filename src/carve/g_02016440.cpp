@@ -1821,15 +1821,11 @@ _L2017b4c:
 }
 
 // rom: 0x2017b68 func_02017b68
-asm void func_02017b68(void)
+extern "C" void func_02017b68(void)
 {
-    stmfd sp!, {r4, lr}
-    bl func_02019704
-    mov r4, r0
-    bl func_02017650
-    mov r0, r4
-    bl func_02019718
-    ldmia sp!, {r4, pc}
+    u32 irq = ((u32 (*)(void))func_02019704)();
+    func_02017650();
+    ((void (*)(u32))func_02019718)(irq);
 }
 
 // rom: 0x2017b84 OS_YieldThread
