@@ -132,7 +132,7 @@ extern "C" void OS_CreateThread(void);
 extern "C" void func_02016de0(u32 mask, void (*fn)(void));
 extern "C" void OS_ExitThread(void);
 extern "C" void func_02017970(unsigned long *, unsigned long);
-extern "C" void func_020179c8(unsigned long);
+extern "C" void func_020179c8(void);
 extern "C" void func_02017a00(void);
 extern "C" void func_02017a5c(void* queue);
 extern "C" void OS_WakeupThread(OSThreadQueue* queue);
