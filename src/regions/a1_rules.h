@@ -38,7 +38,9 @@ struct Node {
     s16   x;        // +0x32  grid position
     u8    pad34[2];
     s16   y;        // +0x36
-    u8    pad38[0xd];
+    u8    pad38[0xa];
+    u8    f42;
+    u8    pad43[2];
     u8    f45;      // +0x45  occupied flag (Link_MayCoexist)
     u8    pad46[0xa];
     u16   f50;      // +0x50  link-state flags
