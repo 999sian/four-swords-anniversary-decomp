@@ -1788,18 +1788,13 @@ _L2017b08:
 }
 
 // rom: 0x2017b14 OS_WakeupThreadDirect
-asm void OS_WakeupThreadDirect(void*)
+extern "C" void OS_WakeupThreadDirect(void* arg)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    mov r5, r0
-    bl func_02019704
-    mov r1, #1
-    mov r4, r0
-    str r1, [r5, #0x64]
-    bl func_02017650
-    mov r0, r4
-    bl func_02019718
-    ldmia sp!, {r3, r4, r5, pc}
+    OSThread* thread = (OSThread*)arg;
+    u32 irq = ((u32 (*)(void))func_02019704)();
+    thread->state = 1;
+    func_02017650();
+    ((void (*)(u32))func_02019718)(irq);
 }
 
 // rom: 0x2017b3c func_02017b3c
