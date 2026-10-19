@@ -7,6 +7,8 @@ struct SrcB {
     unsigned short h6;
     char pad8[16];
     int f24;
-    char pad2[52];
+    char pad2[44];
+    unsigned char mode;
+    char pad73[7];
 };
 struct Sel { char pad[4]; unsigned char idx; };
