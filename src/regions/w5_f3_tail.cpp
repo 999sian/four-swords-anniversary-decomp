@@ -17,94 +17,62 @@ extern "C" int data_0212c7d4[];   // per-player funds
 extern "C" int _Z15FX_SetRotMatrixPKsPs(...);
 
 // rom: 0x020503d0 func_020503d0
-extern "C" asm void func_020503d0(void)
+extern "C" void func_020503d0(int player, int amount, u32 dir)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    mov r10, r0
-    mov sb, r1
-    mov r8, r2
-    bl GetGlobalContext
-    mov r11, #0x94
-    ldr r4, =REGW(0x212c7d4, 0x212c7b4, 0x212c894)
-    mul r5, r10, r11
-    ldr r1, [r4, r10, lsl #2]
-    ldr r6, =En_fxTable
-    subs r1, r1, sb
-    ldr r7, [r6, r5]
-    bpl _L2050428
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    eor r1, r10, #1
-    ldr r0, [r4, r1, lsl #2]
-    subs r0, r0, sb
-    ldmmifd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mul r0, r1, r11
-    ldr r7, [r6, r0]
-_L2050428:
-    cmp sb, #0x32
-    bgt _L2050460
-    bge _L2050494
-    cmp sb, #5
-    bgt _L2050454
-    cmp sb, #1
-    ldmltfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    beq _L205047c
-    cmp sb, #5
-    beq _L2050484
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2050454:
-    cmp sb, #0x14
-    beq _L205048c
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2050460:
-    cmp sb, #0x64
-    bgt _L2050470
-    beq _L205049c
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2050470:
-    cmp sb, #0xc8
-    beq _L20504a4
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L205047c:
-    mov r1, #1
-    b _L20504a8
-_L2050484:
-    mov r1, #2
-    b _L20504a8
-_L205048c:
-    mov r1, #3
-    b _L20504a8
-_L2050494:
-    mov r1, #6
-    b _L20504a8
-_L205049c:
-    mov r1, #8
-    b _L20504a8
-_L20504a4:
-    mov r1, #9
-_L20504a8:
-    mov r0, #0
-    mov r2, #1
-    bl F_02076858
-    movs r4, r0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r0, [r6, r5]
-    mov r1, r4
-    bl Ent_RecalcBox
-    orr r2, r8, #0x80
-    rsb r0, sb, #0
-    mov r1, r0, lsl #0x10
-    strb r2, [r4, #0x2b]
-    mov r0, #0x20000
-    str r0, [r4, #0x10]
-    ldrsh r2, [r4, #0x3a]
-    mov r0, r7
-    mov r1, r1, asr #0x10
-    sub r2, r2, #4
-    strh r2, [r4, #0x3a]
-    bl Msg_ShakeHp
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    int kind;
+    void* ctx = ((void* (*)(void))GetGlobalContext)();
+    int off = player * 0x94;
+    void* owner = *(void**)((u8*)En_fxTable + off);
+    if (data_0212c7d4[player] - amount < 0) {
+        if (_Z11Game_IsBusyv(ctx)) return;
+        int other = player ^ 1;
+        if (data_0212c7d4[other] - amount < 0) return;
+        owner = *(void**)((u8*)En_fxTable + other * 0x94);
+    }
+    if (amount > 50) goto upper;
+    if (amount >= 50) goto fifty;
+    if (amount > 5) goto twentyCheck;
+    if (amount < 1) return;
+    if (amount == 1) goto one;
+    if (amount == 5) goto five;
+    return;
+twentyCheck:
+    if (amount == 20) goto twenty;
+    return;
+upper:
+    if (amount > 100) goto twoHundredCheck;
+    if (amount == 100) goto hundred;
+    return;
+twoHundredCheck:
+    if (amount == 200) goto twoHundred;
+    return;
+one:
+    kind = 1;
+    goto spawn;
+five:
+    kind = 2;
+    goto spawn;
+twenty:
+    kind = 3;
+    goto spawn;
+fifty:
+    kind = 6;
+    goto spawn;
+hundred:
+    kind = 8;
+    goto spawn;
+twoHundred:
+    kind = 9;
+spawn:
+    {
+        void* fx = F_02076858(0, kind, 1);
+        if (!fx) return;
+        Ent_RecalcBox(*(void**)((u8*)En_fxTable + off), fx);
+        ((u8*)fx)[0x2b] = dir | 0x80;
+        *(u32*)((u8*)fx + 0x10) = 0x20000;
+        *(s16*)((u8*)fx + 0x3a) -= 4;
+        Msg_ShakeHp(owner, (s16)-amount);
+    }
 }
 
 // rom: 0x02050504 func_02050504
