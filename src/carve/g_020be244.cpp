@@ -1436,75 +1436,33 @@ extern "C" void setWallpaper(void* self, unsigned int value)
 { *(unsigned int*)((char*)self + 24) = value; }
 
 // rom: 0x020be8e8 func_020be8e8
-extern "C" asm void func_020be8e8(PageScroller* s, ntmv::m2d::AlphaState* st)
+extern "C" void func_020be8e8(PageScroller* s, ntmv::m2d::AlphaState* st)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x10
-    mov r10, r0
-    mov sb, r1
-    ldr r1, [r10, #4]
-    add r0, sp, #4
-    bl _ZN4ntmv3m2d20m2d_boundsFromHeaderEPKNS0_11LayoutSizedE
-    ldrsh r1, [sp, #0xa]
-    ldrsh r0, [sp, #6]
-    sub r0, r1, r0
-    mov r0, r0, lsl #0x10
-    mov r8, r0, asr #0x10
-    cmp r8, #0xae
-    ldrsh r0, [sb, #0xe]
-    movlt r8, #0xae
-    cmp r0, r8
-    addlt sp, sp, #0x10
-    ldmltfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    add r0, r10, #0x18
-    str r0, [sp, #0xc]
-    ldr r1, [r10, #0x18]
-    ldrsh r0, [sb, #0xa]
-    ldrsh r11, [r1, #2]
-    ldrsh r7, [r1]
-    cmp r0, r8
-    ble _L20be96c
-    sub r0, r0, r8
-    mov r0, r0, lsl #0x10
-    mov r0, r0, asr #0x10
-    bic r0, r0, #0xf
-    add r0, r0, r8
-    mov r0, r0, lsl #0x10
-    mov r8, r0, asr #0x10
-_L20be96c:
-    ldrsh r0, [sb, #0xe]
-    cmp r8, r0
-    addge sp, sp, #0x10
-    ldmgefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    add r5, sp, #0
-    add r4, sp, #0xc
-_L20be984:
-    ldrsh r0, [r10, #0xc]
-    mov r6, #0
-    cmp r0, #0
-    ble _L20be9c4
-_L20be994:
-    mov r0, sb
-    mov r1, r5
-    mov r2, r4
-    strh r6, [sp]
-    strh r8, [sp, #2]
-    bl blit
-    add r0, r6, r7
-    mov r0, r0, lsl #0x10
-    ldrsh r1, [r10, #0xc]
-    mov r6, r0, asr #0x10
-    cmp r1, r0, asr #16
-    bgt _L20be994
-_L20be9c4:
-    ldrsh r1, [sb, #0xe]
-    add r0, r8, r11
-    mov r0, r0, lsl #0x10
-    cmp r1, r0, asr #16
-    mov r8, r0, asr #0x10
-    bgt _L20be984
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    const void* tex;
+    const M2dRect& bounds = ntmv::m2d::m2d_boundsFromHeader((const ntmv::m2d::LayoutSized*)s->page);
+    M2dPoint pos;
+    s16 x;
+    s16 width;
+    s16 y = bounds.h - bounds.y;
+    if (y < 174) y = 174;
+    if (st->clip[3] < y) return;
+    tex = &s->wallpaper;
+    const volatile M2dPoint* size = (const volatile M2dPoint*)*(const void* volatile*)&s->wallpaper;
+    s16 clipTop = *(volatile s16*)&st->clip[1];
+    s16 height = size->y;
+    width = size->x;
+    if (clipTop > y) {
+        int delta = (s16)(clipTop - y);
+        delta &= ~15;
+        y = delta + y;
+    }
+    for (; y < st->clip[3]; y += height) {
+        for (x = 0; x < s->viewW; x += width) {
+            pos.x = x;
+            pos.y = y;
+            blit(st, &pos, &tex);
+        }
+    }
 }
 
 // rom: 0x020be9e4 func_020be9e4
