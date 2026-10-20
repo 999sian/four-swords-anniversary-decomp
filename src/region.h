@@ -37,6 +37,14 @@ extern unsigned char data_021348e8;
 #define g_0212C7D4 g_0212c7d4
 #define g_0212C7C8 g_0212c7c8
 #define g_0212C584 g_0212c584
+#define g_0212C540 data_0212c540
+#define g_0212C564_v g_0212c564
+#if defined(EXTERN_C_DECL)
+#define g_0212C4F8 (*(volatile u8 *)REGW(0x0212c4f8, 0x0212c4d8, 0x0212c5b8))
+#else
+#define g_0212C4F8 data_0212c4f8
+#define func_02017054 _Z13func_02017054v
+#endif
 #if defined(EXTERN_C_DECL)
 #define g_0212C58C (*(volatile u16 *)REGW(0x0212c58c, 0x0212c56c, 0x0212c64c))
 #else
