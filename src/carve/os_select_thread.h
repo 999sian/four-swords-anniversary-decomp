@@ -1,0 +1,4 @@
+#ifndef OS_SELECT_THREAD_H
+#define OS_SELECT_THREAD_H
+#define OS_SELECT_THREAD_C
+#endif
