@@ -70,7 +70,14 @@ extern "C" void func_02016ecc(void);
 extern "C" void func_02016ed8(u32 slot, u32 handler, u32 arg);
 extern "C" unsigned int func_02016f1c(unsigned int mask);
 extern "C" unsigned int OS_EnableIrqMask(unsigned int);
-extern "C" void func_02016f78(unsigned int mask);
+// func_02016f78 is OS_DisableIrqMask: it returns the previous IE value. Most callers
+// ignore it, so the default declaration stays void; the unit that owns the C body
+// declares the real return type before including this header.
+#ifndef IRQ_MASK_FN_RET
+#define IRQ_MASK_FN_RET void
+#define IRQ_MASK_FN_RETURN
+#endif
+extern "C" IRQ_MASK_FN_RET func_02016f78(unsigned int mask);
 extern "C" unsigned int func_02016fa8(unsigned int mask);
 extern "C" void func_02016fd4(void);
 extern "C" void func_02017054(u32 value);
