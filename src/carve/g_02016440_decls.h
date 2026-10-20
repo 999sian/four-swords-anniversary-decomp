@@ -153,7 +153,11 @@ extern "C" void func_02017a00(void);
 extern "C" void func_02017a5c(void* queue);
 extern "C" void OS_WakeupThread(OSThreadQueue* queue);
 extern "C" void OS_WakeupThreadDirect(void*);
+#if defined(OS_SELECT_THREAD_C)
+extern "C" OSThread* func_02017b3c(void);
+#else
 extern "C" void func_02017b3c(void);
+#endif
 extern "C" void func_02017b68(void);
 extern "C" void OS_YieldThread(void);
 extern "C" void OSi_NopStub_02017c34(void);
