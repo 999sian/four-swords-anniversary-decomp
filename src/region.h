@@ -27,5 +27,16 @@ extern unsigned char data_021348e8;
 #define g_0216EFA8 data_0216efa8
 #define g_0216EFAC data_0216efac
 /* (aliases verified: both names resolve through the carved data blocks) */
+/* Further spellings the carving does not export under these exact names: a16 uses capitals for
+   the 0x0212CEEC shadow table and the 0x0212C7D4 actor table, regiona7 reaches the key-input
+   mirror as g_0212c510.  All three addresses are already aliased by dsd, so map the names.  The
+   0x0212C510 mirror is an address expression because regiona7 casts it (`*(u16*)g_0212c510`);
+   g_020779b8 redeclares that one as a u16 global, so it keeps its own declaration (it never
+   uses the name). */
+#define g_0212CEEC g_0212ceec
+#define g_0212C7D4 g_0212c7d4
+#if defined(EXTERN_C_DECL)
+#define g_0212c510 ((u8 *)REGW(0x0212c510, 0x0212c4f0, 0x0212c5d0))
+#endif
 
 #endif
