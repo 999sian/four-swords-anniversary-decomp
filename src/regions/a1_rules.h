@@ -61,7 +61,7 @@ struct Ent {
     u8    f02;      // +0x02
     u8    pad03[2];
     u8    f05;      // +0x05
-    u8    pad06[1];
+    u8    f06;      // +0x06
     u8    f07;      // +0x07  bit flags
     u16   f08;      // +0x08  type id
     u8    pad0a[1];
