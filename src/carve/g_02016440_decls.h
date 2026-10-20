@@ -102,7 +102,7 @@ extern "C" void func_020173c4(void);
 extern "C" void func_020173dc(void);
 extern "C" void func_02017434(u32 id);
 extern "C" void func_02017464(void);
-
+extern "C" void func_0201747c(void);
 struct OSThread;
 struct OSThreadQueue;
 extern "C" OSThread* func_020174f4(OSThreadQueue* queue);
