@@ -26,5 +26,6 @@ extern unsigned char data_021348e8;
 #define g_02134900 (*(u32 *)REGW(0x02134900, 0x021348e0, 0x021349c0))
 #define g_0216EFA8 data_0216efa8
 #define g_0216EFAC data_0216efac
+/* (aliases verified: both names resolve through the carved data blocks) */
 
 #endif
