@@ -24,6 +24,11 @@ extern unsigned char data_021348e8;
 /* Main-mode-5 file-select flag byte (0x02134900) and the stage-3 cue row / OAM argument words
    (0x0216EFA8 block) are unnamed in dsd; the row starts one word into the carved block. */
 #define g_02134900 (*(u32 *)REGW(0x02134900, 0x021348e0, 0x021349c0))
+/* The carved g_02016440 unit defines PXI_SendWordByFifo as a C++ `asm` function,
+   so that object exports the mangled name; callers refer to it by that name. */
+#ifndef EXTERN_C_DECL
+#define func_02017054 _Z13func_02017054v
+#endif
 #define g_0216EFA8 data_0216efa8
 #define g_0216EFAC data_0216efac
 /* (aliases verified: both names resolve through the carved data blocks) */
