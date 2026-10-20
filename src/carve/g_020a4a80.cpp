@@ -592,102 +592,38 @@ extern "C" int func_020a5570(ListOwner* self, int index)
 }
 
 // rom: 0x20a55d0 func_020a55d0
-extern "C" asm int func_020a55d0(u8*, ListItemFields*)
+extern "C" int func_020a55d0(u8* self, ListItemFields* __restrict item)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x14
-    mov r10, r1
-    ldr r3, [r10, #0x28]
-    ldr r2, =0x66666667
-    mov r11, r0
-    smull r1, r8, r2, r3
-    mov r0, r3, lsr #0x1f
-    add r8, r0, r8, asr #2
-    mov r2, #0xa
-    smull r1, r0, r2, r8
-    mov sb, #1
-    cmp r3, #0xa
-    movge sb, #0
-    mov r0, sb
-    sub r8, r3, r1
-    ldr r6, [r10, #0x30]
-    ldr r7, [r10, #0x34]
-    bl func_020a58d0
-    str r0, [sp, #0x10]
-    ldr r1, [sp, #0x10]
-    mov r0, r8
-    bl func_020a5a44
-    mov r5, r0
-    mov r0, sb
-    mov r1, r8
-    bl func_020a5a58
-    mov r4, r0
-    mov r0, r11
-    mov r1, sb
-    mov r2, r8
-    bl func_020a59ac
-    stmia sp, {r6, r7}
-    mov r6, r0
-    ldr r3, [sp, #0x10]
-    mov r1, sb
-    mov r2, r8
-    mov r0, r11
-    bl func_020a590c
-    cmp r5, #0
-    bne _L20a56bc
-    mov r0, r4, asr #2
-    mov r1, r7
-    add r0, r4, r0, lsr #29
-    str r1, [sp]
-    mov r1, r0, asr #3
-    str r1, [sp, #4]
-    ldr r0, [r10, #0x2c]
-    ldr r4, [r10, #0x4c]
-    str r0, [sp, #8]
-    ldr r1, [r10, #0x38]
-    ldr r2, [r10, #0x3c]
-    ldr r3, [r10, #0x30]
-    mov r0, r6
-    str r4, [sp, #0xc]
-    bl func_020c6008
-    add sp, sp, #0x14
-    mov r0, #1
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20a56bc:
-    cmp r5, #1
-    bne _L20a56f0
-    mov r1, r4, asr #2
-    add r3, r4, r1, lsr #29
-    ldr r4, [r10, #0x2c]
-    ldr r1, [r10, #0x38]
-    ldr r2, [r10, #0x3c]
-    mov r3, r3, asr #3
-    str r4, [sp]
-    bl func_020c60b8
-    add sp, sp, #0x14
-    mov r0, #1
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20a56f0:
-    cmp r5, #2
-    bne _L20a572c
-    ldr r2, [r10, #0x2c]
-    mov r1, r4, asr #2
-    add r3, r4, r1, lsr #29
-    str r2, [sp]
-    ldr r4, [r10, #0x4c]
-    ldr r1, [r10, #0x38]
-    ldr r2, [r10, #0x3c]
-    mov r3, r3, asr #3
-    str r4, [sp, #4]
-    bl func_020c6198
-    add sp, sp, #0x14
-    mov r0, #1
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20a572c:
-    bl func_02019dd4
-    mov r0, #0
-    add sp, sp, #0x14
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    int value = item->f28;
+    int main = value < 10;
+    int x = item->f30;
+    int y = item->f34;
+    int layer = value % 10;
+    int screen = func_020a58d0(main);
+    int kind = func_020a5a44(layer, screen);
+    const int width = func_020a5a58(main, layer);
+    char* base = func_020a59ac(self, main, layer);
+    char* dst = func_020a590c(self, main, layer, screen, x, y);
+    if (kind == 0) {
+        const s32 stride = width / 8;
+        u32 pal = item->f4c;
+        func_020c6008((u16*)base, item->f38, item->f3c, item->f30, item->f34, stride, item->f2c, pal);
+        return 1;
+    }
+    if (kind == 1) {
+        const s32 stride = width / 8;
+        s32 chr = item->f2c;
+        func_020c60b8((u8*)dst, item->f38, item->f3c, stride, chr);
+        return 1;
+    }
+    if (kind == 2) {
+        const s32 stride = width / 8;
+        u32 pal = item->f4c;
+        func_020c6198((u16*)dst, item->f38, item->f3c, stride, item->f2c, pal);
+        return 1;
+    }
+    func_02019dd4();
+    return 0;
 }
 // rom: 0x20a5740 func_020a5740
 // Build OBJ entries with the selected mapping boundary, then set palette and priority.
