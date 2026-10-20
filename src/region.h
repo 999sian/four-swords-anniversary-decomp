@@ -21,5 +21,10 @@ extern unsigned char data_021348e8;
 #define g_blkClear data_021348e8
 #define g_fileFlagsIdx (*(unsigned char *)REGW(0x0212c504, 0x0212c4e4, 0x0212c5c4))
 #define s10g5_0212c648 data_0212c648
+/* Main-mode-5 file-select flag byte (0x02134900) and the stage-3 cue row / OAM argument words
+   (0x0216EFA8 block) are unnamed in dsd; the row starts one word into the carved block. */
+#define g_02134900 (*(u32 *)REGW(0x02134900, 0x021348e0, 0x021349c0))
+#define g_0216EFA8 data_0216efa8
+#define g_0216EFAC data_0216efac
 
 #endif
