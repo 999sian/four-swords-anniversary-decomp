@@ -381,67 +381,55 @@ void Cls_021250d8_vf00(Cls_021250d8* self)
 }
 
 // rom: 0x020ae634 Cls_021250d8_vf03
-asm void Cls_021250d8_vf03(Cls_021250d8* self)
+#pragma peephole off
+void Cls_021250d8_vf03(Cls_021250d8* self)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    sub sp, sp, #0x10
-    mov r7, r0
-    mov r5, #0
-    mov r1, r5
-    add r0, r7, #0x34
-    mov r2, #0xe
-    strb r5, [r7, #0x49]
-    strb r5, [r7, #0x42]
-    strh r5, [r7, #0x4a]
-    strb r5, [r7, #0x46]
-    strb r5, [r7, #0x44]
-    strb r5, [r7, #0x45]
-    strb r5, [r7, #0x48]
-    bl MI_CpuFill8
-    bl GetGlobalContext
-    bl _ZN11GameContext11getLanguageEv
-    ldr r4, =REGW_DATA(0x21806f0)
-    mov r6, r0
-    ldr r1, [r4, #0x6b4]
-    mov r0, r5
-    mov r2, #0x8000
-    bl func_02015b10
-    ldr r1, [r4, #0x6ac]
-    ldr r0, =data_0212510c
-    mov r2, r7
-    str r1, [r0, #0x38]
-    cmp r7, #0
-    ldr r0, =data_0212510c
-    addne r2, r7, #0x30
-    mov r1, r6
-    bl func_020a2b14
-    add r0, sp, #0
-    mov r1, r7
-    bl func_020ae830
-    ldr r4, [sp]
-    ldr r3, [sp, #4]
-    ldr r1, =REGW_DATA(0x217e6f0)
-    mov r0, #0
-    str r0, [r1, #0xcfc]
-    mov r0, r4, lsl #0xc
-    str r0, [r1, #0xd04]
-    mov r0, r3, lsl #0xc
-    str r0, [r1, #0xd08]
-    mov r2, #2
-    strb r2, [r1, #0xcd5]
-    ldr r0, =REGW_DATA(0x217f6f0)
-    ldr r1, =0x4001000
-    strb r2, [r0, #0xf5]
-    ldr r0, [r1]
-    str r4, [sp, #8]
-    bic r0, r0, #0x1f00
-    orr r0, r0, #0x1900
-    str r3, [sp, #0xc]
-    str r0, [r1]
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-}
+    extern u8 g_scene[];
+    struct PlateData { u8 pad[0x38]; u32 f38; };
+    volatile Pair saved;
+    Pair size;
+    s32 lang;
+    s32 width;
+    s32 height;
+    void* src;
+    u8* sc = (u8*)REGW_DATA(0x217e6f0);
 
+    self->f49 = 0;
+    self->f42 = 0;
+    self->f4a = 0;
+    self->f46 = 0;
+    self->f44 = 0;
+    self->f45 = 0;
+    self->f48 = 0;
+    MI_CpuFill8(&self->slot, 0, 0xe);
+    GetGlobalContext();
+    lang = ((s32 (*)(void))_ZN11GameContext11getLanguageEv)();
+    func_02015b10(0, *(void**)((u8*)g_namebase + 0x6b4), 0x8000);
+    ((PlateData*)(void*)data_0212510c)->f38 = *(u32*)((u8*)g_namebase + 0x6ac);
+    src = self;
+    if (self)
+        src = (u8*)self + 0x30;
+    func_020a2b14((void*)data_0212510c, lang, src);
+    Cls_021250d8_PlateSize(&size, self);
+    width = size.a;
+    height = size.b;
+    *(s32*)(sc + 0xcfc) = 0;
+    *(s32*)(sc + 0xd04) = width << 12;
+    *(s32*)(sc + 0xd08) = height << 12;
+    *(u8*)(sc + 0xcd5) = 2;
+    {
+        u8* sub = g_scene + 0x1000;
+        *(u8*)(sub + 0xf5) = 2;
+    }
+    {
+        u32 ctrl = *(volatile u32*)0x04001000;
+        saved.a = width;
+        ctrl = (ctrl & ~0x1f00u) | 0x1900;
+        saved.b = height;
+        *(volatile u32*)0x04001000 = ctrl;
+    }
+}
+#pragma peephole reset
 // rom: 0x020ae72c func_020ae72c
 extern "C" void func_020ae72c(void* self)
 {
