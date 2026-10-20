@@ -35,6 +35,13 @@ extern unsigned char data_021348e8;
    uses the name). */
 #define g_0212CEEC g_0212ceec
 #define g_0212C7D4 g_0212c7d4
+#define g_0212C7C8 g_0212c7c8
+#define g_0212C584 g_0212c584
+#if defined(EXTERN_C_DECL)
+#define g_0212C58C (*(volatile u16 *)REGW(0x0212c58c, 0x0212c56c, 0x0212c64c))
+#else
+#define g_0212C58C g_0212c58c
+#endif
 #if defined(EXTERN_C_DECL)
 #define g_0212c510 ((u8 *)REGW(0x0212c510, 0x0212c4f0, 0x0212c5d0))
 #endif
