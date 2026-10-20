@@ -36,9 +36,11 @@ struct Node {
     s16   f2e;      // +0x2e  accumulated link y offset
     u8    pad30[2];
     s16   x;        // +0x32  grid position
-    u8    pad34[2];
+    s16   f34;
     s16   y;        // +0x36
-    u8    pad38[0xa];
+    u8    pad38[6];
+    u8    f3e;
+    u8    pad3f[3];
     u8    f42;
     u8    pad43[2];
     u8    f45;      // +0x45  occupied flag (Link_MayCoexist)
@@ -64,11 +66,12 @@ struct Ent {
     u8    f06;      // +0x06
     u8    f07;      // +0x07  bit flags
     u16   f08;      // +0x08  type id
-    u8    pad0a[1];
+    u8    f0a;
     u8    f0b;      // +0x0b
     u8    f0c;      // +0x0c
     s8    f0d;      // +0x0d  -1 selects f02
-    u8    pad0e[4];
+    u8    pad0e[3];
+    u8    f11;
     u8    f12;      // +0x12  kind (3 / 17 / 18 ...)
     u8    pad13[1];
     u8    f14;      // +0x14  kind
@@ -80,15 +83,19 @@ struct Ent {
     u8    f1e;      // +0x1e
     u8    pad1f[1];
     u8    f20;      // +0x20
-    u8    pad21[3];
+    u8    pad21;
+    u16   f22;
     u16   f24;      // +0x24  distance from the pattern table
     u8    f26;      // +0x26
     u8    pad27[1];
     Node* f28;      // +0x28  owning cell
-    u8    pad2c[9];
+    u8    pad2c[5];
+    u8    f31;
+    u8    pad32[3];
     u8    f35;      // +0x35
     u16   f36;      // +0x36  flag word
-    u8    pad38[5];
+    u8    f38;
+    u8    pad39[4];
     u8    f3d;      // +0x3d
     union {
         u8 f3e; // +0x3e
