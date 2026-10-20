@@ -27,6 +27,8 @@ void __msl_runtime_constraint_violation_s(int a, int b, int c) {
 void ignore_handler_s(int a, int b, int c) {
 }
 
+extern void (*__signal_hook)(int, int, int);
+extern void (*__signal_handlers[])(int);
 int raise(int sig) {
     void (*handler)(int);
 
