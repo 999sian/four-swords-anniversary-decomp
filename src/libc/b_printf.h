@@ -52,14 +52,13 @@ static inline char* __printf_infinity(double num, char* buff, unsigned char conv
     typedef struct { unsigned char first, second; } BytePair;
         if (num < 0) {
             p = (unsigned char*)buff - 5;
-            if (isupper(conversion)) { const unsigned char* token = (const unsigned char*)"-INF"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); p[4] = token[4]; }
-            else { const unsigned char* token = (const unsigned char*)"-inf"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); p[4] = token[4]; }
-        } else {
+            if ((conversion >= 128 ? 0 : (__ctype_map[conversion] & 0x200))) { const unsigned char* token = (const unsigned char*)"-INF"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); p[4] = token[4]; return (char*)p; }
+            else { const unsigned char* token = (const unsigned char*)"-inf"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); p[4] = token[4]; return (char*)p; }
+        return (char*)p; } else {
             p = (unsigned char*)buff - 4;
-            if (isupper(conversion)) { const unsigned char* token = (const unsigned char*)"INF"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); }
-            else { const unsigned char* token = (const unsigned char*)"inf"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); }
-        }
-        return (char*)p;
+            if ((conversion >= 128 ? 0 : (__ctype_map[conversion] & 0x200))) { const unsigned char* token = (const unsigned char*)"INF"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); return (char*)p; }
+            else { const unsigned char* token = (const unsigned char*)"inf"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); return (char*)p; }
+        return (char*)p; }
 
 }
 #pragma opt_common_subs reset
