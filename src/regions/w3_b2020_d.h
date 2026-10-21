@@ -41,8 +41,3 @@ extern u8 g_0212c504;
 extern u8 g_0212c9ec[];
 extern u8 g_0212c9b8[];
 
-// Shared mode state also used by the mode initializer.
-struct St_02077ce8;
-struct Win_02077ce8;
-extern "C" St_02077ce8 data_021349c0;
-extern "C" Win_02077ce8 g_0212c75c;
