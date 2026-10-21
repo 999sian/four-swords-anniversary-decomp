@@ -46,7 +46,22 @@ typedef struct { char c[5]; } __str5;
 char* long_num2str(long num, char* buff, print_format format); /* 0x02006444 */
 void __round_decimal(decimal* dec, int new_length);     /* 0x02006e14 */
 #pragma opt_common_subs off
-static inline int __printf_isnegative(double num) { return num < 0; }
+static inline char* __printf_infinity(double num, char* buff, unsigned char conversion)
+{
+    unsigned char* p;
+    typedef struct { unsigned char first, second; } BytePair;
+        if (num < 0) {
+            p = (unsigned char*)buff - 5;
+            if (isupper(conversion)) { const unsigned char* token = (const unsigned char*)"-INF"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); p[4] = token[4]; }
+            else { const unsigned char* token = (const unsigned char*)"-inf"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); p[4] = token[4]; }
+        } else {
+            p = (unsigned char*)buff - 4;
+            if (isupper(conversion)) { const unsigned char* token = (const unsigned char*)"INF"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); }
+            else { const unsigned char* token = (const unsigned char*)"inf"; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); }
+        }
+        return (char*)p;
+
+}
 #pragma opt_common_subs reset
 #define isupper(c) ((c) >= 128 ? 0 : (__ctype_map[(c)] & 0x200))
 
