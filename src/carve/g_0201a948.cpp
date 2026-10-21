@@ -1662,174 +1662,92 @@ void* R1b_Resolve(register u8* tbl, register s32 id)
 #undef func_0201b00c
 
 // rom: 0x201be6c func_0201be6c
-asm void func_0201be6c(void)
+extern "C" void _Z13func_0201be6cv(u32 tag, u32 data, int error)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    sub sp, sp, #8
-    mov r0, r1, lsl #0x10
-    mov r4, r0, lsr #0x10
-    and r0, r4, #0x7f00
-    mov r0, r0, lsl #8
-    cmp r2, #0
-    mov r0, r0, lsr #0x10
-    mov r2, #0
-    ldr r3, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
-    beq _L201bed4
-    mov r1, #1
-    mov r1, r1, lsl r0
-    ldrh r2, [r3, #0x38]
-    mov r1, r1, lsl #0x10
-    orr r1, r2, r1, lsr #16
-    strh r1, [r3, #0x38]
-    ldr r3, [r3, #4]
-    cmp r3, #0
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
-    mov r1, #4
-    mov r2, #0
-    blx r3
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-_L201bed4:
-    cmp r0, #0x10
-    bne _L201bf80
-    ldrh r1, [r3, #0x10]
-    add r1, r1, #1
-    strh r1, [r3, #0x10]
-    ldrh r4, [r3, #0x10]
-    ldrh r1, [r3, #0x18]
-    cmp r4, r1
-    strhsh r2, [r3, #0x10]
-    ldr r1, =0x2ffffaa
-    ldrh lr, [r3, #0x10]
-    ldrh r2, [r1]
-    ldrh r1, [r1, #2]
-    ldr r7, [r3, #0x14]
-    strh r2, [sp, #4]
-    strh r1, [sp, #6]
-    ldr r5, [sp, #4]
-    mov r6, lr, lsl #3
-    mov r1, r5, lsl #7
-    mov r2, r1, lsr #0x1f
-    mov r4, r5, lsl #8
-    mov r1, r5, lsl #5
-    mov ip, r5, lsl #0x14
-    mov r5, ip, lsr #0x14
-    strh r5, [r7, r6]
-    mov r1, r1, lsr #0x1e
-    add r5, r7, lr, lsl #3
-    mov r4, r4, lsr #0x14
-    strh r4, [r5, #2]
-    and r2, r2, #0xff
-    strh r2, [r5, #4]
-    and r1, r1, #0xff
-    strh r1, [r5, #6]
-    ldr r4, [r3, #4]
-    cmp r4, #0
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
-    ldrh r2, [r3, #0x10]
-    mov r1, #0
-    and r2, r2, #0xff
-    blx r4
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-_L201bf80:
-    tst r1, #0x1000000
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
-    and r1, r4, #0xff
-    cmp r1, #4
-    addls pc, pc, r1, lsl #2
-    b _L201c0cc
-    b _L201bfb0
-    b _L201c0cc
-    b _L201c070
-    b _L201c078
-    b _L201c068
-_L201bfb0:
-    cmp r0, #0
-    beq _L201bfcc
-    cmp r0, #1
-    beq _L201c024
-    cmp r0, #2
-    streqh r2, [r3, #0x36]
-    b _L201c02c
-_L201bfcc:
-    ldr r1, =0x2ffffaa
-    ldrh r4, [r1]
-    ldrh r1, [r1, #2]
-    strh r4, [sp]
-    strh r1, [sp, #2]
-    ldr r4, [sp]
-    mov r1, r4, lsl #0x14
-    mov r5, r1, lsr #0x14
-    mov lr, r4, lsl #8
-    mov r1, r4, lsl #7
-    mov ip, r1, lsr #0x1f
-    mov r1, r4, lsl #5
-    mov r1, r1, lsr #0x1e
-    strh r5, [r3, #8]
-    mov lr, lr, lsr #0x14
-    strh lr, [r3, #0xa]
-    and ip, ip, #0xff
-    strh ip, [r3, #0xc]
-    and r1, r1, #0xff
-    strh r1, [r3, #0xe]
-    strh r2, [r3, #0x36]
-    b _L201c02c
-_L201c024:
-    mov r1, #2
-    strh r1, [r3, #0x36]
-_L201c02c:
-    mov r1, #1
-    mvn r1, r1, lsl r0
-    ldrh r2, [r3, #0x3a]
-    mov r1, r1, lsl #0x10
-    and r1, r2, r1, lsr #16
-    strh r1, [r3, #0x3a]
-    ldr r3, [r3, #4]
-    cmp r3, #0
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
-    mov r1, #0
-    mov r2, r1
-    blx r3
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-_L201c068:
-    mov r4, #3
-    b _L201c07c
-_L201c070:
-    mov r4, #1
-    b _L201c07c
-_L201c078:
-    mov r4, #2
-_L201c07c:
-    mov r2, #1
-    mov r1, r2, lsl r0
-    ldrh ip, [r3, #0x38]
-    mov r1, r1, lsl #0x10
-    mvn r2, r2, lsl r0
-    orr r1, ip, r1, lsr #16
-    strh r1, [r3, #0x38]
-    ldrh ip, [r3, #0x3a]
-    mov r1, r2, lsl #0x10
-    and r1, ip, r1, lsr #16
-    strh r1, [r3, #0x3a]
-    ldr r3, [r3, #4]
-    cmp r3, #0
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
-    and r1, r4, #0xff
-    mov r2, #0
-    blx r3
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-_L201c0cc:
-    bl func_02019dd4
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    struct Sample {
+        u16 x, y, touch, validity;
+    };
+    struct State {
+        u32 initialized;
+        void (*callback)(u32, u8, u8);
+        Sample sample;
+        volatile u16 index;
+        u16 reserved12;
+        Sample* samples;
+        volatile u16 count;
+        u8 reserved1a[0x1c];
+        volatile u16 state, errors, busy;
+    };
+    struct Raw { u16 a, b; };
+    struct Packed {
+        u32 x:12;
+        u32 y:12;
+        u32 touch:1;
+        u32 validity:2;
+        u32 reserved:5;
+    };
+    u16 result = data;
+    u32 command = ((result & 0x7f00u) << 8) >> 16;
+    State* state = (State*)REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4);
+    if (error) {
+        state->errors |= (u16)(1 << command);
+        if (state->callback) state->callback(command, 4, 0);
+        return;
+    }
+    if (command == 16) {
+        state->index++;
+        if (state->index >= state->count) state->index = 0;
+        Sample* sample = &state->samples[state->index];
+        Raw raw = *(Raw*)0x02ffffaa;
+        Packed* packed = (Packed*)&raw;
+        sample->x = packed->x;
+        sample->y = packed->y;
+        sample->touch = (u8)packed->touch;
+        sample->validity = (u8)packed->validity;
+        if (state->callback) state->callback(command, 0, (u8)state->index);
+        return;
+    }
+    if (!(data & 0x01000000)) return;
+    switch ((u8)result) {
+    case 0:
+        switch (command) {
+        case 0: {
+            Raw raw = *(Raw*)0x02ffffaa;
+            Packed* packed = (Packed*)&raw;
+            state->sample.x = packed->x;
+            state->sample.y = packed->y;
+            state->sample.touch = (u8)packed->touch;
+            state->sample.validity = (u8)packed->validity;
+            state->state = 0;
+            break;
+        }
+        case 1:
+            state->state = 2;
+            break;
+        case 2:
+            state->state = 0;
+            break;
+        }
+        state->busy &= (u16)~(1 << command);
+        if (state->callback) state->callback(command, 0, 0);
+        return;
+    case 4:
+        result = 3;
+        goto notify;
+    case 2:
+        result = 1;
+        goto notify;
+    case 3:
+        result = 2;
+    notify:
+        state->errors |= (u16)(1 << command);
+        state->busy &= (u16)~(1 << command);
+        if (state->callback) state->callback(command, (u8)result, 0);
+        return;
+    default:
+        func_02019dd4();
+        return;
+    }
 }
 
 // rom: 0x0201c0e0 func_0201c0e0
