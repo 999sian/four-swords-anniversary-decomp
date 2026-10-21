@@ -38,9 +38,6 @@ typedef unsigned int u32;
 
 #define EXTERN_C_DECL extern "C"
 
-// Byte at 0x0217D384: frame-timer flags.
-struct MsgFrameFlags { u8 timer : 7; u8 paused : 1; };
-
 // 0x0212C618 - the 0x30-byte HUD state record, zeroed by Msg_Init.
 struct Main {
     u8  f00;      // +0x00  "window active"
