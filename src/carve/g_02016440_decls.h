@@ -183,8 +183,8 @@ extern "C" void func_02017ce8(u32 msec);
 extern "C" void func_02017d88(void** queue);
 extern "C" u32 func_02017da8(u32 callback);
 extern "C" void func_02017dd0(void);
-#define G_02016440_DE0_RET u32
-extern "C" void func_02017de0(void);
+#define G_02016440_DE0_RET void
+extern "C" G_02016440_DE0_RET func_02017de0(void);
 extern "C" u32 func_02017e10(void);
 extern "C" void func_02017e44(void *self, u32 value);
 extern "C" void func_02017e4c(OSThread* ctx, u32 newpc, u32 newsp);
