@@ -829,83 +829,55 @@ s32 func_020b11dc(s32 i) {
 }
 
 // rom: 0x020b1224 func_020b1224
-asm void func_020b1224(void)
+extern "C" u32 data_0217d31c;
+extern "C" u32 data_0217d320;
+extern "C" u32 data_0217d324;
+extern "C" u32 data_0217d328;
+void func_020b1224(void)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    ldr r1, =REGW_DATA(0x217d348)
-    mov r4, #0
-    ldr r0, [r1]
-    str r4, [r0, #0x52c]
-    ldr r0, [r1]
-    str r4, [r0, #0x530]
-    bl func_0209dc24
-    ldr r0, =0x1ff
-    sub ip, r4, #0x100
-    ldr lr, =REGW_DATA(0x217d31c)
-    ldr r3, =REGW_DATA(0x217d320)
-    mov r1, r0, lsl #0x10
-    and r2, ip, r0
-    and r0, r1, r4, lsl #16
-    str r4, [r3]
-    orr r3, r2, r0
-    ldr r5, =0x4001014
-    str ip, [lr]
-    ldr r2, =REGW_DATA(0x217d324)
-    str r3, [r5]
-    ldr r1, =REGW_DATA(0x217d328)
-    mov r0, r4
-    str ip, [r2]
-    str r4, [r1]
-    str r3, [r5, #4]
-    bl func_02012f54
-    mov r4, #4
-    mov r0, r4
-    bl GX_SetBankForSubBG
-    mov r0, #0x80
-    bl GX_SetBankForSubBGExtPltt
-    sub r2, r5, #6
-    ldrh r3, [r2]
-    sub r1, r5, #8
-    sub r0, r5, #0xa
-    and r3, r3, #0x43
-    orr r3, r3, #0x90
-    orr r3, r3, #0x1000
-    strh r3, [r2]
-    ldrh r3, [r1]
-    and r3, r3, #0x43
-    orr r3, r3, #0x5100
-    strh r3, [r1]
-    ldrh r3, [r0]
-    and r3, r3, #0x43
-    orr r3, r3, #0x5300
-    strh r3, [r0]
-    ldrh r3, [r5, #-0xc]!
-    and r3, r3, #0x43
-    orr r3, r3, #0x10c
-    orr r3, r3, #0x1400
-    strh r3, [r5]
-    ldrh r3, [r5]
-    bic r3, r3, #3
-    strh r3, [r5]
-    ldrh r3, [r0]
-    bic r3, r3, #3
-    orr r3, r3, #1
-    strh r3, [r0]
-    ldrh r0, [r1]
-    bic r0, r0, #3
-    orr r0, r0, #2
-    strh r0, [r1]
-    ldrh r0, [r2]
-    bic r0, r0, #3
-    orr r0, r0, #3
-    strh r0, [r2]
-    ldr r0, =REGW_DATA(0x217d23c)
-    mov r1, #0x3e
-    str r4, [r0, #0xfc]
-    str r1, [r0, #0x100]
-    mov r1, #0xa
-    str r1, [r0, #0x104]
-    mov r1, #6
-    str r1, [r0, #0x108]
-    ldmia sp!, {r3, r4, r5, pc}
+    struct FadeTail {
+        u8 pad[0xfc];
+        s32 fade0, fade1, fade2, fade3;
+        void init() volatile {
+            fade0 = 4;
+            fade1 = 62;
+            fade2 = 10;
+            fade3 = 6;
+        }
+    };
+    vu32* ofs = (vu32*)0x04001014;
+    vu16* bg3;
+    vu16* bg2;
+    vu16* bg1;
+    vu16* bg0;
+    WorkArea* volatile* work = (WorkArea* volatile*)REGW_DATA(0x0217d348);
+    (*work)->timer = 0;
+    (*work)->blink = 0;
+    func_0209dc24();
+    Pair* scroll1 = (Pair*)&data_0217d31c;
+    Pair* scroll1v = (Pair*)&data_0217d320;
+    scroll1->x = -256;
+    scroll1v->x = 0;
+    *ofs = (scroll1->x & 0x1ff) | ((scroll1v->x << 16) & 0x1ff0000);
+    Pair* scroll2 = (Pair*)&data_0217d324;
+    Pair* scroll2v = (Pair*)&data_0217d328;
+    scroll2->x = -256;
+    scroll2v->x = 0;
+    ofs[1] = (scroll2->x & 0x1ff) | ((scroll2v->x << 16) & 0x1ff0000);
+    func_02012f54(0);
+    GX_SetBankForSubBG(4);
+    GX_SetBankForSubBGExtPltt(0x80);
+    bg3 = (vu16*)0x0400100e;
+    bg2 = (vu16*)0x0400100c;
+    bg1 = (vu16*)0x0400100a;
+    bg0 = (vu16*)0x04001008;
+    *bg3 = (*bg3 & 0x43) | 0x1090;
+    *bg2 = (*bg2 & 0x43) | 0x5100;
+    *bg1 = (*bg1 & 0x43) | 0x5300;
+    *bg0 = (*bg0 & 0x43) | 0x150c;
+    *bg0 = *bg0 & ~3u;
+    *bg1 = (*bg1 & ~3u) | 1;
+    *bg2 = (*bg2 & ~3u) | 2;
+    *bg3 = (*bg3 & ~3u) | 3;
+    ((volatile FadeTail*)g_subTail)->init();
 }
