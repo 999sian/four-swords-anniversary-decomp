@@ -1875,76 +1875,35 @@ _L201c2bc:
 // 0x0201c2d8: set up a DMA descriptor table and issue two tagged transfers, taking
 // the interrupt path when either returns non-negative.
 // rom: 0x0201c2d8 R1e_SetupDma
-asm u32 R1e_SetupDma(u32 a0, u16 a1, void* a2, u32 count)
+u32 R1e_SetupDma(u32 a0, u16 a1, void* a2, u32 count)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    ldr ip, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
-    mov r5, #0
-    str r2, [ip, #0x14]
-    mov r6, r1
-    strh r5, [ip, #0x10]
-    strh r6, [ip, #0x12]
-    mov r4, r0
-    strh r3, [ip, #0x18]
-    cmp r3, #0
-    bls _L201c320
-    mov r1, r5
-_L201c308:
-    ldr r0, [ip, #0x14]
-    add r0, r0, r5, lsl #3
-    add r5, r5, #1
-    strh r1, [r0, #4]
-    cmp r5, r3
-    blo _L201c308
-_L201c320:
-    bl func_02019704
-    and r1, r6, #0xff
-    orr r1, r1, #0x100
-    mov r7, #0
-    mov r5, #6
-    mov r6, r0
-    mov r0, r5
-    mov r2, r7
-    orr r1, r1, #0x2000000
-    bl func_0201a1dc
-    cmp r0, #0
-    blt _L201c36c
-    orr r1, r4, #0x10000
-    mov r0, r5
-    mov r2, r7
-    orr r1, r1, #0x1000000
-    bl func_0201a1dc
-    cmp r0, #0
-    movge r7, #1
-_L201c36c:
-    tst r7, #0xff
-    bne _L201c3ac
-    mov r0, r6
-    bl func_02019718
-    ldr r0, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
-    ldrh r1, [r0, #0x38]
-    orr r1, r1, #2
-    strh r1, [r0, #0x38]
-    ldr r3, [r0, #4]
-    cmp r3, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
-    mov r0, #1
-    mov r1, #4
-    mov r2, #0
-    blx r3
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-_L201c3ac:
-    ldr r2, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
-    ldr r1, =0xfffd
-    ldrh r3, [r2, #0x3a]
-    mov r0, r6
-    orr r3, r3, #2
-    strh r3, [r2, #0x3a]
-    ldrh r3, [r2, #0x38]
-    and r1, r3, r1
-    strh r1, [r2, #0x38]
-    bl func_02019718
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    u32 i = 0;
+    u32 irq;
+    ((void**)g_0212b8e4)[5] = a2;
+    g_0212b8e4[8] = i;
+    g_0212b8e4[9] = a1;
+    g_0212b8e4[0xc] = count;
+    while (i < count) {
+        ((u16 (*)[4])((void**)g_0212b8e4)[5])[i][2] = 0;
+        i++;
+    }
+    irq = _Z13func_02019704v();
+    u32 ok = 0;
+    if (_Z16R1b_WriteDispCntjjjjj(6, (a1 & 0xff) | 0x100 | 0x2000000, 0) >= 0)
+            ok = _Z16R1b_WriteDispCntjjjjj(6, a0 | 0x10000 | 0x1000000, 0) >= 0 ? 1 : ok;
+    if (!(ok & 0xff)) {
+        u32 cb;
+        _Z13R1h_EnableIrqj(irq);
+        g_0212b8e4[0x1c] |= 2;
+        cb = ((u32*)g_0212b8e4)[1];
+        if (cb != 0)
+            return ((u32 (*)(u32, u32, u32))cb)(1, 4, 0);
+        return (u32)g_0212b8e4;
+    } else {
+        g_0212b8e4[0x1d] |= 2;
+        g_0212b8e4[0x1c] &= ~2u;
+        return _Z13R1h_EnableIrqj(irq);
+    }
 }
 
 // rom: 0x201c3e0 func_0201c3e0
