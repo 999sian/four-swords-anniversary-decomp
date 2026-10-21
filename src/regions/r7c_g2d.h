@@ -13,9 +13,6 @@ typedef signed int     s32;
 
 #define R7C_EXTERN extern "C"
 
-// Temporary signature staging for the tiled canvas fill conversion.
-#define func_020c5a54(args) func_020c5a54(const SDKCharCanvas* cc, u32 color, s32 x, s32 y, s32 w, s32 h)
-
 // ---------------------------------------------------------------- NNS_FND allocator
 // The four-word record the 0x020c2b90 / 0x020c2bb4 thunks traverse with
 // `mov r2,r0; ldmib r2,{r0,r2}` and that NNS_FndInitAllocatorForExpHeap fills in.
