@@ -46,9 +46,7 @@ typedef struct { char c[5]; } __str5;
 char* long_num2str(long num, char* buff, print_format format); /* 0x02006444 */
 void __round_decimal(decimal* dec, int new_length);     /* 0x02006e14 */
 #pragma opt_common_subs off
-#pragma opt_propagation off
 static inline int __printf_isnegative(double num) { return num < 0; }
-#pragma opt_propagation reset
 #pragma opt_common_subs reset
 #define isupper(c) ((c) >= 128 ? 0 : (__ctype_map[(c)] & 0x200))
 
