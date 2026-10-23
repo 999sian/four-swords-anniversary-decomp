@@ -12,6 +12,7 @@ typedef unsigned int   u32;
 typedef signed int     s32;
 
 #define R7C_EXTERN extern "C"
+#define func_020c577c(args) func_020c577c(const SDKCharCanvas* cc, const SDKFont* font, s32 x, s32 y, s32 color, const void* glyphData)
 #define func_020c5bec(args) func_020c5bec(const SDKCharCanvas* cc, u32 color, s32 x, s32 y, s32 w, s32 h)
 
 // ---------------------------------------------------------------- NNS_FND allocator
