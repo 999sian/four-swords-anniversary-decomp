@@ -49,6 +49,7 @@ public:
     int  selectedRowB() const;                                        // 0x020bac58 list[1] selection
     void confirmB(int row);                                           // 0x020bac64
     void setArrowsEnabled(bool v);                           // 0x020bac98 arrowsOff = v; buttons[2]->setKind(v == 0)
+    inline void resetScroll(bool arrows);                             // init tail: BG scroll home + arrows
     void update();                                                    // 0x020bacb8 per-frame scroll animation
     void applyToHw() const;                                           // 0x020baef4 DISPCNT/BGxHOFS/VOFS
     void refreshRowsA();                                              // 0x020bafb4
