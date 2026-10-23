@@ -185,6 +185,35 @@ EXTERN_C_DECL u32       g_resident[32];              // 0x0216F834
 EXTERN_C_DECL u32       g_pinned[32];                // 0x0216F8B4
 EXTERN_C_DECL u16       g_pend[32][2];               // 0x0216F934
 EXTERN_C_DECL u16       g_ring[192];                 // 0x021387A0
+EXTERN_C_DECL Ent8*     g_tbl19[];                   // 0x02103DA4 (g_layerTab)
+
+// The sticky-selector pick both SelectEntry modes inline: copies flags to dst.
+static inline Ent8* PickSticky(u8 flags, u8* dst)
+{
+    if (flags & 0x10) {
+        s32 n;
+        if (g_map.f00 >= 2) n = g_map.f00 - 2;
+        else n = 0;
+        u8 offset = n * 8;
+        s32 index = offset + (g_map.flag & 15) + 1;
+        Ent8* result = g_tbl19[7] + index;
+        *dst = flags;
+        return result;
+    }
+    if (flags & 0x20) {
+        Ent8* result = g_tbl19[7];
+        *dst = flags;
+        return result;
+    }
+    if (!(flags & 0x40)) {
+        Ent8* result = g_tbl19[7];
+        *dst = flags;
+        return result;
+    }
+    Ent8* result = g_tbl19[4] + ((g_map.span - 1) + (g_map.f00 - 2) * 2);
+    *dst = flags;
+    return result;
+}
 EXTERN_C_DECL Ent8*     g_layerTab[8];               // 0x02103DA4
 EXTERN_C_DECL u32       g_optTab[8];                 // 0x02103D68
 EXTERN_C_DECL u16       g_cntTab[8];                 // 0x02103D78
