@@ -1,6 +1,13 @@
 #ifndef G_02045B74_MODE2_H
 #define G_02045B74_MODE2_H
 
+#include "region.h"
+extern "C" void MM06_SlotInit(...);
+extern "C" void En_fxTable(...);
+extern "C" void func_02029a44(...);
+extern "C" unsigned char En_table[];
+extern "C" unsigned short data_0212c584[];
+
 struct Mode2SlotBits { unsigned char low:4; unsigned char state:3; unsigned char remote:1; };
 struct Mode2Record {
     unsigned char pad0[0x28];
