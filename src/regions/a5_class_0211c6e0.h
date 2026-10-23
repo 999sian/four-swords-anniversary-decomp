@@ -30,6 +30,9 @@ struct Sub {
     void (*fn)(Vec3* out, const Vec3* a, const Vec3* b, s32 t);    // +0x2c
 };
 
+struct ItemEntityInfo { u8 pad00[8]; u16 kind; u8 pad0a[0x94 - 0x0a]; };
+struct ItemTickFlags { u8 pad00[0x11]; u8 flag11; u8 pad12[2]; u8 flag14; };
+
 // One BG layer descriptor, 0x38 bytes.
 struct Item {
     s32 state;    // +0x00  palette/pattern id, 0 == unused
