@@ -25,6 +25,10 @@ ClipRect m2d_Clip(Point pos, Point size, const ClipRect* bounds); // 0x020b7488
 const FlipEntry* m2d_GetFlipEntry(int idx);                       // 0x020b76bc
 Point m2d_FlipStart(const Point* size, const FlipEntry* e);              // 0x020b76d0
 
+static inline short BlitOrigin(const Point* start, int axis, short step, short offset) {
+    return (&start->x)[axis] + offset * step;
+}
+
 class Surface {
 public:
     int unk0, unk4;             // +0
