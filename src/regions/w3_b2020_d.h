@@ -32,6 +32,13 @@ struct Ctl {          // 0x0212C9A8
     u8 a44;
 };
 struct Rec34 { u8 f0; u8 on; u16 v[5]; u8 pad[0x34 - 12]; };
+struct Bg_020779b8 {
+    u16 f00;
+    u8 pad02[6];
+    u16 f08;
+    u8 pad0A[0x5e];
+    u16 f68;
+};
 extern Rec34 g_0212ca20[4];
 extern u8 g_0212ca2c[];
 extern Ctl g_0212c9a8;
