@@ -33,6 +33,9 @@ typedef unsigned int u32;
 
 struct Actor;
 
+// 0x02064770 has C linkage in the ROM; regiona18.cpp's later plain prototype inherits it.
+EXTERN_C_DECL void Actor_Rotate(Actor* a);
+
 // --- shared globals ---------------------------------------------------------
 // The actor container.  +0x70 holds the four live Actor pointers; +0x62 and +0x64 are the
 // spawn-counter pair Ctx_Spawn bumps.
