@@ -10,4 +10,5 @@ struct SceneCanvasRef {
 };
 // The initializer undefines this staging name after the old byte-array declaration.
 extern "C" SceneCanvasRef g_0217a258;
+static inline SceneCanvasRef* SceneCanvas(void) { return &g_0217a258; }
 #define g_0217a258 g_0217a258_untyped
