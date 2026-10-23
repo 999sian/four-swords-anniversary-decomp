@@ -17,6 +17,14 @@ typedef signed int     s32;
 #define func_020c5a54(args) func_020c5a54(const SDKCharCanvas* cc, u32 color, s32 x, s32 y, s32 w, s32 h)
 #define func_020c53b4(args) func_020c53b4(const void* arg)
 
+struct SDKGlyphBlit {
+    u32* dst;
+    const u8* src;
+    s32 x, y, w, h;
+    s32 stride, srcBits, dstBits;
+    u32 color;
+};
+
 // ---------------------------------------------------------------- NNS_FND allocator
 // The four-word record the 0x020c2b90 / 0x020c2bb4 thunks traverse with
 // `mov r2,r0; ldmib r2,{r0,r2}` and that NNS_FndInitAllocatorForExpHeap fills in.
