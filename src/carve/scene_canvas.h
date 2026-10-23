@@ -12,3 +12,7 @@ struct SceneCanvasRef {
 extern "C" SceneCanvasRef g_0217a258;
 static inline SceneCanvasRef* SceneCanvas(void) { return &g_0217a258; }
 #define g_0217a258 g_0217a258_untyped
+static inline void* SceneCanvasPalette(SceneCanvasRef* const canvas)
+{
+    return (void*)(0x28 + (unsigned int)canvas);
+}
