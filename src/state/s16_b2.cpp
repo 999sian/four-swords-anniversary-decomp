@@ -990,171 +990,83 @@ void Plate_Anim(Cls_021250d8* self) {
 }
 
 // rom: 0x020af548 Cls_021250d8_vf01
-asm void Cls_021250d8_vf01(Cls_021250d8* self)
+extern "C" u32* g_objB;
+void Cls_021250d8_vf01(Cls_021250d8* self)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    mov r8, r0
-    ldrb r1, [r8, #0x49]
-    cmp r1, #7
-    addls pc, pc, r1, lsl #2
-    b _L20af758
-    b _L20af580
-    b _L20af5a0
-    b _L20af6a4
-    b _L20af6d4
-    b _L20af6f0
-    b _L20af6f8
-    b _L20af700
-    b _L20af734
-_L20af580:
-    bl func_020af8c8
-    mov r0, r8
-    bl func_020ae72c
-    ldr r0, =0x839
-    bl func_02053258
-    mov r0, #1
-_L20af598:
-    strb r0, [r8, #0x49]
-    b _L20af758
-_L20af5a0:
-    ldr r5, =REGW_DATA(0x217f6f0)
-    mov r6, #0
-    ldr r1, =data_020de85c
-    str r6, [r5, #0x74c]
-    ldr r3, [r1]
-    ldr r0, =data_020de838
-    sub r2, r3, #0x100
-    mov r2, r2, lsl #0xc
-    str r2, [r5, #0x754]
-    ldr r1, [r1, #4]
-    ldr r7, [r0]
-    mov r4, r1, lsl #0xc
-    str r4, [r5, #0x758]
-    str r6, [r5, #0x7a4]
-    str r2, [r5, #0x7ac]
-    mov sb, r3, lsl #0xc
-    ldr r0, =REGW_DATA(0x217fe14)
-    mov r1, sb
-    mov r2, r4
-    mov r3, r7
-    str r4, [r5, #0x7b0]
-    mov r5, #2
-    str r5, [sp]
-    bl Vram_Blit
-    ldr r0, =REGW_DATA(0x217fe6c)
-    mov r1, sb
-    mov r2, r4
-    mov r3, r7
-    str r5, [sp]
-    bl Vram_Blit
-    ldr r0, =data_020de864
-    ldr r4, =REGW_DATA(0x217e6f0)
-    ldr r2, [r0, #4]
-    ldr r0, [r0]
-    str r6, [r4, #0xca4]
-    mov r1, r0, lsl #0xc
-    str r1, [r4, #0xcac]
-    sub r0, r2, #0x20
-    mov r0, r0, lsl #0xc
-    str r0, [r4, #0xcb0]
-    mov r2, r2, lsl #0xc
-    str r5, [sp]
-    ldr r3, =data_020de83c
-    ldr r0, =REGW_DATA(0x217f36c)
-    ldr r7, [r3]
-    mov r3, r7
-    bl Vram_Blit
-    str r6, [r4, #0xc4c]
-    mov r3, r7
-    ldr r1, =data_020de84c
-    ldr r0, =data_020de840
-    ldr r6, [r1]
-    ldr r2, [r1, #4]
-    mov r1, r6, lsl #0xc
-    ldr r0, [r0]
-    str r1, [r4, #0xc54]
-    add r0, r2, r0
-    mov r0, r0, lsl #0xc
-    str r0, [r4, #0xc58]
-    mov r2, r2, lsl #0xc
-    str r5, [sp]
-    ldr r0, =REGW_DATA(0x217f314)
-    bl Vram_Blit
-    strb r5, [r8, #0x49]
-    b _L20af758
-_L20af6a4:
-    ldr r2, =0x4001000
-    ldr r0, =REGW_DATA(0x217fe6c)
-    ldr r1, [r2]
-    bic r1, r1, #0x1f00
-    orr r1, r1, #0x1f00
-    str r1, [r2]
-    bl Vram_LayerFree
-    cmp r0, #0x1000
-    bne _L20af758
-    mov r0, r8
-    bl func_020aea40
-    b _L20af758
-_L20af6d4:
-    ldr r0, =REGW_DATA(0x217f36c)
-    bl Vram_LayerFree
-    cmp r0, #0x1000
-    bne _L20af758
-    ldr r0, =REGW_DATA(0x217e6f0)
-    bl func_020ace40
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
-_L20af6f0:
-    bl func_020af424
-    b _L20af758
-_L20af6f8:
-    bl func_020af4a0
-    b _L20af758
-_L20af700:
-    ldrsb r0, [r8, #0x4e]
-    cmp r0, #0
-    bne _L20af728
-    ldr r0, =REGW_DATA(0x212c510)
-    ldrh r0, [r0]
-    tst r0, #1
-    beq _L20af758
-    bl func_020ac308
-    mov r0, #2
-    b _L20af598
-_L20af728:
-    sub r0, r0, #1
-    strb r0, [r8, #0x4e]
-    b _L20af758
-_L20af734:
-    ldr r0, =REGW_DATA(0x217f36c)
-    bl Vram_LayerFree
-    cmp r0, #0x1000
-    bne _L20af758
-    ldr r1, =REGW_DATA(0x21806f0)
-    mov r2, #0
-    ldr r0, =REGW_DATA(0x217e6f0)
-    strb r2, [r1, #0x53d]
-    bl func_020ace40
-_L20af758:
-    ldr r4, =REGW_DATA(0x217e6f0)
-    mov r1, #0x18
-    mov r0, r4
-    bl _Z15Scene7_AddEntryP9SceneWorki
-    mov r0, r4
-    mov r1, #0x17
-    bl _Z15Scene7_AddEntryP9SceneWorki
-    ldr r5, =REGW_DATA(0x2180da4)
-    mov r4, #0x2800
-    ldr r0, [r5]
-    mov r1, r4
-    add r0, r0, #0x4800
-    bl DC_FlushRange
-    ldr r0, [r5]
-    mov r3, r4
-    add r1, r0, #0x4800
-    mov r0, #1
-    mov r2, #0x4800
-    bl Vram_LoadChr
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+    switch (self->f49) {
+    case 0:
+        func_020af8c8();
+        func_020ae72c(self);
+        func_02053258(0x839);
+        self->f49 = 1;
+        break;
+    case 1:
+    {
+        *(volatile s32*)((u8*)&g_objB + 0x74c) = 0;
+        s32 a = ((volatile V2*)data_020de85c)->a;
+        s32 x = (a - 0x100) << 12;
+        *(volatile s32*)((u8*)&g_objB + 0x754) = x;
+        s32 b = ((volatile V2*)data_020de85c)->b;
+        s32 y = b;
+        u32 tex = data_020de838[0];
+        y <<= 12;
+        *(volatile s32*)((u8*)&g_objB + 0x758) = y;
+        *(volatile s32*)((u8*)&g_objB + 0x7a4) = 0;
+        *(volatile s32*)((u8*)&g_objB + 0x7ac) = x;
+        *(volatile s32*)((u8*)&g_objB + 0x7b0) = y;
+        Vram_Blit(data_0217fe14, a << 12, y, tex, 2);
+        Vram_Blit(data_0217fe6c, a << 12, y, tex, 2);
+        *(s32*)(g_scene + 0xca4) = 0;
+        *(s32*)(g_scene + 0xcac) = data_020de864[0] << 12;
+        *(s32*)(g_scene + 0xcb0) = (data_020de864[1] - 0x20) << 12;
+        Vram_Blit(data_0217f36c, data_020de864[0] << 12,
+                  data_020de864[1] << 12, data_020de83c[0], 2);
+        *(s32*)(g_scene + 0xc4c) = 0;
+        *(s32*)(g_scene + 0xc54) = data_020de84c[0] << 12;
+        *(s32*)(g_scene + 0xc58) = (data_020de84c[1] + data_020de840[0]) << 12;
+        Vram_Blit(data_0217f314, data_020de84c[0] << 12,
+                  data_020de84c[1] << 12, data_020de83c[0], 2);
+        self->f49 = 2;
+        break;
+    }
+    case 2:
+        REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00u) | 0x1f00;
+        if (Vram_LayerFree(data_0217fe6c) == 0x1000)
+            Plate_Input(self);
+        break;
+    case 3:
+        if (Vram_LayerFree(data_0217f36c) == 0x1000) {
+            func_020ace40(g_scene);
+            return;
+        }
+        break;
+    case 4:
+        Plate_Flush(self);
+        break;
+    case 5:
+        Plate_Anim(self);
+        break;
+    case 6:
+        if (self->f4e == 0) {
+            if (g_keyInput & 1) {
+                func_020ac308();
+                self->f49 = 2;
+            }
+        } else {
+            --self->f4e;
+        }
+        break;
+    case 7:
+        if (Vram_LayerFree(data_0217f36c) == 0x1000) {
+            *((u8*)g_namebase + 0x53d) = 0;
+            func_020ace40(g_scene);
+        }
+        break;
+    }
+    _Z15Scene7_AddEntryP9SceneWorki(g_scene, 0x18);
+    _Z15Scene7_AddEntryP9SceneWorki(g_scene, 0x17);
+    DC_FlushRange((*(u8**)REGW_DATA(0x2180da4)) + 0x4800, 0x2800);
+    Vram_LoadChr(1, (*(u8**)REGW_DATA(0x2180da4)) + 0x4800, 0x4800, 0x2800);
 }
 
 #if defined(REGION_JPN)
