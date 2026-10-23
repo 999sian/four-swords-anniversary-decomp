@@ -1,10 +1,14 @@
 #pragma once
+#include "../region.h"
+extern "C" void DC_FlushRange(const void*, u32);
+extern "C" void func_02013834(...);
+extern "C" void func_020138b8(...);
 typedef void (*SDKOamLoadFunc)(const void*, u32, u32);
-static inline void SDKOamApplyAll(SDKOamManager* m)
+template<class M, class S> static inline void SDKOamApplyAll(M* m, S* shadow)
 {
     u16 bytes; u16 offset; u32 type; u8* oam; u8* dst;
     type = m->type;
-    oam = data_02186010[type].oam;
+    oam = shadow[type].oam;
     offset = m->fromIdx * 8;
     bytes = (m->lastIdx - m->fromIdx + 1) * 8;
     dst = oam + m->fromIdx * 8;
@@ -14,32 +18,32 @@ static inline void SDKOamApplyAll(SDKOamManager* m)
     case 1: func_020138b8(dst, offset, bytes); break;
     }
 }
-static inline void SDKOamApplyAttrs(SDKOamManager* m)
+template<class M, class S> static inline void SDKOamApplyAttrs(M* m, S* shadow, SDKOamLoadFunc* loads)
 {
-    SDKOamEntry* p; u16 n; u16 offset; u16 i; SDKOamLoadFunc load;
+    u8* p; u16 n; u16 offset; u16 i; SDKOamLoadFunc load;
     u32 type = m->type;
     u16 from = m->fromIdx;
-    p = (SDKOamEntry*)data_02186010[type].oam + from;
+    p = shadow[type].oam + from * 8;
     n = m->lastIdx - from + 1;
     offset = from * 8;
-    load = ((SDKOamLoadFunc*)data_02127194)[type];
-    for (i = 0; i < n; i++) { load(p, offset, 6); offset += 8; p++; }
+    load = loads[type];
+    for (i = 0; i < n; i++) { load(p, offset, 6); offset += 8; p += 8; }
 }
-static inline int SDKOamAffineValid(SDKOamManager* m)
+template<class M> static inline int SDKOamAffineValid(M* m)
 {
     int ok = 0;
     if (m->affineNextIdx <= m->affineLastIdx + 1 && m->affineFromIdx <= m->affineLastIdx) ok = 1;
     return ok;
 }
-static inline void SDKOamApplyAffines(SDKOamManager* m)
+template<class M, class S> static inline void SDKOamApplyAffines(M* m, S* shadow, SDKOamLoadFunc* loads)
 {
     u8* p; u16 n; u16 offset; u16 i; SDKOamLoadFunc load;
     u32 type = m->type;
     u16 from = m->affineFromIdx;
-    p = data_02186010[type].oam + from * 32;
+    p = shadow[type].oam + from * 32;
     n = *(volatile u16*)&m->affineLastIdx - from + 1;
     offset = from * 32;
-    load = ((SDKOamLoadFunc*)data_02127194)[type];
+    load = loads[type];
     for (i = 0; i < n; i++) {
         load(p + 6, offset + 6, 2);
         load(p + 14, offset + 14, 2);
