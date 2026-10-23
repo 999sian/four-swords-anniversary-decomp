@@ -160,6 +160,14 @@ public:
     unsigned char npieces;         // +36
 };
 
+// NNS_G2dCharCanvasInitForBMP16-style wrapper: a 16 bpp direct-colour canvas over a surface (0x020b6898).
+extern "C" void Cls_020deecc__vptr_user1(nns::CharCanvas* cc, unsigned short* pixels, int w, int h,
+                                         unsigned bpp, const ClipRect* clip);
+static inline void InitCanvasBmp16(nns::CharCanvas* cc, unsigned short* pixels, int w, int h, const ClipRect* clip)
+{
+    Cls_020deecc__vptr_user1(cc, pixels, w, h, 16, clip);
+}
+
 // ---- TextBox --------------------------------------------------------------------------------------------
 struct TextLine {                  // 8 bytes, line table inside the layout section
     short width;                   // +0
