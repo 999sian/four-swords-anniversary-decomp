@@ -32,7 +32,7 @@ struct Node {
     u8    pad16[0x14];
     u8    f2a;      // +0x2a
     u8    pad2b[1];
-    s16   f2c;      // +0x2c  accumulated link x offset
+    u16   f2c;      // +0x2c  blocked-side flags (read with ldrh)
     s16   f2e;      // +0x2e  accumulated link y offset
     u8    pad30[2];
     s16   x;        // +0x32  grid position
