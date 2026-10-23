@@ -4,6 +4,8 @@ extern "C" void DC_FlushRange(const void*, u32);
 extern "C" void func_02013834(...);
 extern "C" void func_020138b8(...);
 typedef void (*SDKOamLoadFunc)(const void*, u32, u32);
+#pragma push
+#pragma opt_propagation off
 template<class M, class S> static inline void SDKOamApplyAll(M* m, S* shadow)
 {
     u16 bytes; u16 offset; u32 type; u8* oam; u8* dst;
