@@ -43,6 +43,13 @@ Point m2d_rgn5b30(const Point* b, const Point* size, const FlipEntry* e);       
 // Pane keeps w/h at +20/+22, which is exactly a Point; the nine-slice calls pass its address.
 inline const Point* paneSize(const Pane* p) { return (const Point*)&p->w; }
 
+// fillRect from plain coordinates (builds the two Point temporaries).
+inline void m2d_fillRect(Surface* s, int x, int y, int w, int h, unsigned short color) {
+    Point pos; pos.x = x; pos.y = y;
+    Point size; size.x = w; size.y = h;
+    s->fillRect(pos, size, color);
+}
+
 // ---- NNS g2d text ---------------------------------------------------------------------------------------
 namespace nns {
 
