@@ -29,10 +29,10 @@ template<class M, class S> static inline void SDKOamApplyAttrs(M* m, S* shadow, 
     load = loads[type];
     for (i = 0; i < n; i++) { load(p, offset, 6); offset += 8; p += 8; }
 }
-template<class M> static inline int SDKOamAffineValid(M* m)
+template<class M> static inline bool SDKOamAffineValid(M* m)
 {
-    int ok = 0;
-    if (m->affineNextIdx <= m->affineLastIdx + 1 && m->affineFromIdx <= m->affineLastIdx) ok = 1;
+    bool ok = false;
+    if (m->affineNextIdx <= m->affineLastIdx + 1 && m->affineFromIdx <= m->affineLastIdx) ok = true;
     return ok;
 }
 template<class M, class S> static inline void SDKOamApplyAffines(M* m, S* shadow, SDKOamLoadFunc* loads)
