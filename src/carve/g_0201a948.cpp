@@ -566,6 +566,7 @@ void R1i_DrainLink(R1iCtx* c);
 #define EXTERN_C_DECL extern "C"
 
 #include "r1h.h"
+#include "g_0201a948_channel.h"
 
 extern "C" void func_02019704(...);
 
@@ -1299,119 +1300,62 @@ extern "C" u16 SND_GetChannelStatus(void)
 }
 
 // rom: 0x201b7ec func_0201b7ec
-asm void func_0201b7ec(void)
+#pragma opt_propagation off
+extern "C" BOOL _Z13func_0201b7ecv(const void* driverInfo_, int chNo, void* info_)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    cmp r1, #0
-    blt _L201b800
-    cmp r1, #0xf
-    ble _L201b808
-_L201b800:
-    mov r0, #0
-    ldmia sp!, {r3, r4, r5, pc}
-_L201b808:
-    add r3, r0, #0x1000
-    ldr r3, [r3, #0x1c4]
-    mov r5, #1
-    ldr r4, [r2]
-    tst r3, r5, lsl r1
-    moveq r5, #0
-    mov r3, r5, lsl #0x1f
-    bic r4, r4, #2
-    orr r3, r4, r3, lsr #30
-    mov r4, r3, lsl #0x1e
-    str r3, [r2]
-    movs r4, r4, asr #0x1f
-    beq _L201b8d0
-    add r0, r0, r1, lsl #2
-    add r0, r0, #0x1000
-    ldr r0, [r0, #0x180]
-    ldr r4, [r2]
-    and r1, r0, #0x7f
-    tst r0, #0x80000000
-    movne ip, #1
-    strh r1, [r2, #4]
-    ldrh r1, [r2, #4]
-    and r3, r0, #0x300
-    moveq ip, #0
-    bic r5, r4, #1
-    and r4, ip, #1
-    mov r3, r3, lsr #8
-    mov r1, r1, lsl #4
-    orr r4, r5, r4
-    str r4, [r2]
-    strh r1, [r2, #4]
-    cmp r3, #3
-    addls pc, pc, r3, lsl #2
-    b _L201b8c4
-    b _L201b8c4
-    b _L201b8a0
-    b _L201b8ac
-    b _L201b8b8
-_L201b8a0:
-    ldrh r1, [r2, #4]
-    mov r1, r1, asr #1
-    b _L201b8c0
-_L201b8ac:
-    ldrh r1, [r2, #4]
-    mov r1, r1, asr #2
-    b _L201b8c0
-_L201b8b8:
-    ldrh r1, [r2, #4]
-    mov r1, r1, asr #4
-_L201b8c0:
-    strh r1, [r2, #4]
-_L201b8c4:
-    and r0, r0, #0x7f0000
-    mov r0, r0, lsr #0x10
-    b _L201b95c
-_L201b8d0:
-    mov ip, #0x54
-    mla r0, r1, ip, r0
-    ldrh ip, [r0, #0x24]
-    ldrb r4, [r0, #3]
-    ldrb lr, [r0, #2]
-    and r1, ip, #0xff
-    strh r1, [r2, #4]
-    mov r4, r4, lsl #0x1f
-    ldrh r1, [r2, #4]
-    mov ip, ip, asr #8
-    mov r4, r4, lsr #0x1f
-    bic r5, r3, #1
-    and r3, r4, #1
-    mov r1, r1, lsl #4
-    orr r3, r5, r3
-    str r3, [r2]
-    str lr, [r2, #8]
-    strh r1, [r2, #4]
-    cmp ip, #3
-    addls pc, pc, ip, lsl #2
-    b _L201b958
-    b _L201b958
-    b _L201b934
-    b _L201b940
-    b _L201b94c
-_L201b934:
-    ldrh r1, [r2, #4]
-    mov r1, r1, asr #1
-    b _L201b954
-_L201b940:
-    ldrh r1, [r2, #4]
-    mov r1, r1, asr #2
-    b _L201b954
-_L201b94c:
-    ldrh r1, [r2, #4]
-    mov r1, r1, asr #4
-_L201b954:
-    strh r1, [r2, #4]
-_L201b958:
-    ldrb r0, [r0, #0x23]
-_L201b95c:
-    strb r0, [r2, #6]
-    mov r0, #1
-    ldmia sp!, {r3, r4, r5, pc}
-}
+    const SDKDriverState* driverInfo = (const SDKDriverState*)driverInfo_;
+    SDKChannelInfoView* info = (SDKChannelInfoView*)info_;
+    int shift;
 
+    if (chNo < 0 || 15 < chNo)
+        return FALSE;
+
+    info->locked = (driverInfo->lockedCh & (1 << chNo)) ? TRUE : FALSE;
+    if (info->locked) {
+        u32 chCtrl = driverInfo->chCtrl[chNo];
+        info->active = (chCtrl & 0x80000000) ? TRUE : FALSE;
+        info->volume = (u16)(chCtrl & 0x7f);
+        shift = (int)((chCtrl & 0x300) >> 8);
+        info->volume <<= 4;
+        switch (shift) {
+        case 0:
+            break;
+        case 1:
+            info->volume >>= 1;
+            break;
+        case 2:
+            info->volume >>= 2;
+            break;
+        case 3:
+            info->volume >>= 4;
+            break;
+        }
+        info->pan = (u8)((chCtrl & 0x7f0000) >> 16);
+    } else {
+        const SDKChannelRecord* chp = &driverInfo->ch[chNo];
+        info->active = chp->active;
+        info->envStatus = chp->envStatus;
+        info->volume = (u16)(chp->volume & 0xff);
+        shift = chp->volume >> 8;
+        info->volume <<= 4;
+        switch (shift) {
+        case 0:
+            break;
+        case 1:
+            info->volume >>= 1;
+            break;
+        case 2:
+            info->volume >>= 2;
+            break;
+        case 3:
+            info->volume >>= 4;
+            break;
+        }
+        info->pan = chp->pan;
+    }
+    return TRUE;
+}
+#pragma opt_propagation reset
 // rom: 0x0201b968 SNDi_GetFinishedCommandTag
 extern "C" u32 SNDi_GetFinishedCommandTag(void)
 {
