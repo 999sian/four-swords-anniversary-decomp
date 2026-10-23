@@ -37,6 +37,5 @@ public:
 };
 
 extern "C" void blit(Surface* self, Point pos, detail::Texture* const* const* tex);
-extern "C" void blitTransformed(Surface* self, Point pos, Point size, detail::Texture* const* const* tex, Point start, const FlipEntry* xf);
 
 }}
