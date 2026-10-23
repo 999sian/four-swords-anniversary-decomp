@@ -118,197 +118,53 @@ Pane* m2d_MakePane(Allocator* a, const PaneDesc* d, LayoutState st);
 
 // ---- 0x020b4f00 -- build the whole page from an unpacked layout resource -----
 // rom: 0x020b4f00 Page_load
-extern "C" asm bool Page_load(Page* page, Allocator* a, const char* data, LayoutRes* res)
+extern "C" bool Page_load(Page* page, Allocator* a, const char* data, LayoutRes* res)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x20
-    str r1, [sp, #4]
-    mov r10, r0
-    ldr r1, =0x4e545047
-    mov r0, r2
-    str r2, [sp, #8]
-    mov sb, r3
-    bl _ZN4ntmv3m2d15m2d_CheckHeaderEPKcj
-    cmp r0, #0
-    addeq sp, sp, #0x20
-    moveq r0, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r0, [sp, #8]
-    ldrh r1, [r0, #6]
-    mov r0, r1, asr #8
-    and r0, r0, #0xff
-    and r1, r1, #0xff
-    cmp r0, #2
-    cmpeq r1, #0
-    addne sp, sp, #0x20
-    movne r0, #0
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r4, #0
-    add r0, sp, #0x10
-    str r4, [r0]
-    str r4, [r0, #4]
-    str r4, [r0, #8]
-    str r4, [r0, #0xc]
-    ldr r0, [sp, #8]
-    str sb, [sp, #0x10]
-    ldrh r1, [r0, #0xc]
-    ldrh r0, [r0, #0xe]
-    mov r8, r4
-    str r4, [sp, #0xc]
-    cmp r0, #0
-    ldr r0, [sp, #8]
-    add r5, r0, r1
-    ble _L20b51a4
-_L20b4f9c:
-    ldrsb r0, [r5, #1]
-    ldrsb r1, [r5]
-    ldrsb r2, [r5, #2]
-    mov r0, r0, lsl #0x10
-    orr r0, r0, r1, lsl #24
-    ldrsb r1, [r5, #3]
-    orr r0, r0, r2, lsl #8
-    ldr r3, =0x70617331
-    orr r2, r1, r0
-    cmp r2, r3
-    bgt _L20b5010
-    bge _L20b5160
-    sub r0, r3, #0xe00
-    cmp r2, r0
-    bgt _L20b4fec
-    bge _L20b5178
-    ldr r0, =0x6e617031
-    cmp r2, r0
-    streq r5, [sp, #0x14]
-    b _L20b5180
-_L20b4fec:
-    sub r0, r3, #0xc00
-    cmp r2, r0
-    bgt _L20b5000
-    beq _L20b50ec
-    b _L20b5180
-_L20b5000:
-    sub r0, r3, #0x500
-    cmp r2, r0
-    beq _L20b5120
-    b _L20b5180
-_L20b5010:
-    ldr r1, =0x74787031
-    cmp r2, r1
-    bgt _L20b5044
-    bge _L20b5068
-    add r0, r3, #0x7f000
-    cmp r2, r0
-    bgt _L20b5034
-    beq _L20b5120
-    b _L20b5180
-_L20b5034:
-    sub r0, r1, #0x400
-    cmp r2, r0
-    beq _L20b5070
-    b _L20b5180
-_L20b5044:
-    add r0, r1, #0x400
-    cmp r2, r0
-    bgt _L20b5058
-    beq _L20b5120
-    b _L20b5180
-_L20b5058:
-    ldr r0, =0x776e6431
-    cmp r2, r0
-    beq _L20b5120
-    b _L20b5180
-_L20b5068:
-    str r5, [sp, #0x18]
-    b _L20b5180
-_L20b5070:
-    ldrh r1, [r5, #8]
-    ldr r0, [sp, #4]
-    strh r1, [r10, #0x14]
-    bl func_020b51c8
-    ldrh r1, [r10, #0x14]
-    str r0, [r10, #0x18]
-    add r6, r5, #0xc
-    cmp r1, #0
-    mov r7, #0
-    ble _L20b50e0
-    ldr r11, =0x6e747466
-_L20b509c:
-    mov r1, r7, lsl #2
-    ldr r2, [sp, #0x14]
-    mov r0, sb
-    add r2, r2, #0xc
-    ldrh ip, [r6, r1]
-    mov r1, r11
-    ldr r3, [r0]
-    ldr ip, [r2, ip, lsl #2]
-    ldr r3, [r3, #8]
-    add r2, r2, ip
-    blx r3
-    ldr r1, [r10, #0x18]
-    str r0, [r1, r7, lsl #2]
-    ldrh r0, [r10, #0x14]
-    add r7, r7, #1
-    cmp r7, r0
-    blt _L20b509c
-_L20b50e0:
-    add r0, r10, #0x14
-    str r0, [sp, #0x1c]
-    b _L20b5180
-_L20b50ec:
-    ldrsh r0, [r5, #8]
-    strh r0, [r10, #8]
-    ldrsh r0, [r5, #0xa]
-    strh r0, [r10, #0xa]
-    ldrh r0, [r5, #0xc]
-    strh r0, [r10, #0xc]
-    ldr r1, [sp, #0x18]
-    ldrh r0, [r5, #0xe]
-    add r1, r1, #0xc
-    ldr r0, [r1, r0, lsl #2]
-    add r0, r1, r0
-    str r0, [r10, #0x10]
-    b _L20b5180
-_L20b5120:
-    add r6, sp, #0x10
-    ldr r1, [sp, #4]
-    mov r0, r10
-    mov r3, r5
-    str r6, [sp]
-    bl _ZN4ntmv3m2d17m2d_LayoutParse_bEPNS0_4PageEPNS0_9AllocatorEiPKvPKNS0_11LayoutStateE
-    ldr r1, [r10, #4]
-    mov r8, r0
-    cmp r1, #0
-    streq r8, [r10, #4]
-    cmp r4, #0
-    beq _L20b5180
-    mov r0, r4
-    mov r1, r8
-    bl _ZN4ntmv3m2d4Pane8addChildEPS1_
-    b _L20b5180
-_L20b5160:
-    ldrh r2, [r5, #8]
-    ldr r1, [sp, #4]
-    mov r0, r8
-    mov r4, r8
-    bl _ZN4ntmv3m2d4Pane9allocKidsEPNS0_9AllocatorEt
-    b _L20b5180
-_L20b5178:
-    mov r8, r4
-    ldr r4, [r4, #4]
-_L20b5180:
-    ldr r0, [sp, #8]
-    ldr r2, [r5, #4]
-    ldrh r1, [r0, #0xe]
-    ldr r0, [sp, #0xc]
-    add r5, r5, r2
-    add r0, r0, #1
-    str r0, [sp, #0xc]
-    cmp r0, r1
-    blt _L20b4f9c
-_L20b51a4:
-    mov r0, #1
-    add sp, sp, #0x20
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    struct Header { unsigned int magic; unsigned short pad4; unsigned short version; unsigned int pad8; unsigned short chunkOffset; unsigned short chunkCount; };
+    struct Chunk { int tag; unsigned int size; char payload[1]; };
+    struct TexRef { unsigned short idx; unsigned short pad; };
+    if (!m2d_CheckHeader(data, kMagic)) return false;
+    unsigned short ver = ((const Header*)data)->version;
+    int major = (ver >> 8) & 0xff;
+    ver = ver & 0xff;
+    if (major != 2 || ver != 0) return false;
+    LayoutState st = {}; st.res = res;
+    Pane* parent = 0;
+    const Chunk* chunk = (const Chunk*)(data + ((const Header*)data)->chunkOffset);
+    const TexRef* indices;
+    int j;
+    Pane* current = 0;
+    int i;
+    for (i = 0; i < ((const Header*)data)->chunkCount; i++) {
+        const char* c = (const char*)chunk;
+        int tag = (c[0] << 24) | (c[1] << 16) | (c[2] << 8) | c[3];
+        switch (tag) {
+        case kTag1pxt: st.pxt = chunk; break;
+        case kTag1lxt:
+            page->texCount = *(const unsigned short*)chunk->payload;
+            page->texTable = func_020b51c8(a, page->texCount);
+            indices = (const TexRef*)(chunk->payload + 4);
+            for (j = 0; j < page->texCount; j++)
+                ((void**)page->texTable)[j] = res->resolve(kTagFttn, chunkString(st.pan, indices[j].idx));
+            st.texCount = &page->texCount; break;
+        case kTag1gap:
+            page->x = ((const short*)chunk->payload)[0];
+            page->height = ((const short*)chunk->payload)[1];
+            page->bgColor = *(const unsigned short*)(chunk->payload + 4);
+            page->title = (const unsigned short*)chunkString(st.pxt, *(const unsigned short*)(chunk->payload + 6));
+            break;
+        case kTag1nap: case kTag1cip: case kTag1txt: case kTag1dnw:
+            current = m2d_LayoutParse_b(page, a, tag, chunk, &st);
+            if (!page->root) page->root = current;
+            if (parent) parent->addChild(current);
+            break;
+        case kTag1sap: parent = current; current->allocKids(a, *(const unsigned short*)chunk->payload); break;
+        case kTag1eap: current = parent; parent = parent->parent; break;
+        case kTag1pan: st.pan = chunk; break;
+        }
+        chunk = (const Chunk*)((const char*)chunk + chunk->size);
+    }
+    return true;
 }
 
 // rom: 0x020b51c8 func_020b51c8
