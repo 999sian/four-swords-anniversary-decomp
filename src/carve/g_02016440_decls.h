@@ -73,7 +73,7 @@ extern "C" unsigned int OS_EnableIrqMask(unsigned int);
 extern "C" void func_02016f78(unsigned int mask);
 extern "C" unsigned int func_02016fa8(unsigned int mask);
 extern "C" void func_02016fd4(void);
-extern "C" void func_02017054(u32 value);
+extern "C" void func_02017054(void);  // asm stub; takes the PXI word in r0
 struct OSLockArea {
     s32 unk_00;
     s32 unk_04;
