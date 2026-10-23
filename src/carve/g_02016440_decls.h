@@ -153,7 +153,9 @@ extern "C" void func_02017a00(void);
 extern "C" void func_02017a5c(void* queue);
 extern "C" void OS_WakeupThread(OSThreadQueue* queue);
 extern "C" void OS_WakeupThreadDirect(void*);
-extern "C" void func_02017b3c(void);
+extern "C" OSThread* func_02017b3c(void);
+// The old asm stub was declared void; this keeps it from clashing until the C definition replaces it.
+#define func_02017b3c(...) func_02017b3c_stub(__VA_ARGS__)
 extern "C" void func_02017b68(void);
 extern "C" void OS_YieldThread(void);
 extern "C" void OSi_NopStub_02017c34(void);
