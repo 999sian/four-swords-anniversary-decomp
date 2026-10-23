@@ -95,13 +95,4 @@ public:
     unsigned char flag172, arrowsOff, bannerOn;   // +172, +173, +174
 };
 
-inline void ManualTocPanel::resetScroll(bool arrows)
-{
-    bgScroll[0].x = -48;
-    bgScroll[0].y = 0;
-    bgScroll[1].x = 137;
-    bgScroll[1].y = 59;
-    setArrowsEnabled(arrows);
-}
-
 }}
