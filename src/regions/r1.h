@@ -9,6 +9,10 @@
 
 #define EXTERN_C_DECL extern "C"
 
+// func_02017054 (g_02016440.cpp) is still the C++ `void func_02017054(void)` stub, so its
+// symbol is _Z13func_02017054v; callers here must name that until it lands as extern "C".
+#define func_02017054 _Z13func_02017054v
+
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
