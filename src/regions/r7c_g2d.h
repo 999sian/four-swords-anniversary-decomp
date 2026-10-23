@@ -20,18 +20,6 @@ typedef signed int     s32;
 // Character-canvas area size word: width and height in log2 OBJ units.
 union R7CCharAreaSize { u32 raw; struct { u32 w : 8; u32 h : 8; u32 : 16; } f; };
 
-// Repeats a palette index over a word: 4bpp (format 4) every nibble, 8bpp every byte.
-static inline u32 R7CColorPattern(u32 color, u32 format)
-{
-    if (format == 4) {
-        color |= color << 4;
-        color |= color << 8;
-    } else {
-        color |= color << 8;
-    }
-    return color | (color << 16);
-}
-
 struct SDKGlyphBlit {
     u32* dst;
     const u8* src;
