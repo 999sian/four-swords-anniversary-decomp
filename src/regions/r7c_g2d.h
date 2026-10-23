@@ -3,6 +3,7 @@
 // collides with another region's header.
 #ifndef R7C_G2D_H
 #define R7C_G2D_H
+#include "../m2d/window.h"
 
 typedef unsigned char  u8;
 typedef signed char    s8;
