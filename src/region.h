@@ -104,10 +104,5 @@ extern "C" inline unsigned int *arm9i_word_021bfb08() { return (unsigned int *)R
 #ifdef __cplusplus
 #define Cls_02124b38__vptr_user4(args) Cls_02124b38__vptr_user4(unsigned char* receiver)
 #endif
-/* g_020c7da0: arm9i_021870e0 (Thumb, arm9i autoload) is defined in w5_x0.cpp as a C++ function,
-   so its symbol is _Z14arm9i_021870e0v; the extern "C" caller has to name that. */
-#ifdef __cplusplus
-#define arm9i_021870e0 _Z14arm9i_021870e0v
-#endif
 
 #endif
