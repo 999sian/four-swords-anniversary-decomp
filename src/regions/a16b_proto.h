@@ -4,21 +4,21 @@
 // (see main.cpp: int func_0204ee64(void*, int)): each one becomes the real declaration.
 // Wireless status halfwords at data_02171e3c[4..5], snapshotted by func_0204ee64.
 struct WStatus {
-    u16 lo : 2;
-    u16 b2 : 1;
-    u16 b3 : 1;
-    u16 lv : 2;
-    u16 b6 : 1;
-    u16 b7 : 1;
-    u16 hi : 8;
-    u16 extra;
+    unsigned short f0 : 2;
+    unsigned short f2 : 1;
+    unsigned short f3 : 1;
+    unsigned short level : 2;
+    unsigned short f6 : 1;
+    unsigned short f7 : 1;
+    unsigned short f8 : 8;
+    unsigned short extra;
 };
-// Player-plate word at 0x0216fb34: connected-player nibble and the sync flag.
+// Player-plate word at 0x0216fb34: connected-player nibble and the link flag.
 struct PlateBits {
-    u32 cur : 4;
-    u32 b4 : 3;
-    u32 sync : 1;
-    u32 rest : 24;
+    unsigned int players : 4;
+    unsigned int f4 : 3;
+    unsigned int linked : 1;
+    unsigned int f8 : 24;
 };
 
 #define func_0204ee64(...) func_0204ee64_legacy(void); extern "C" int func_0204ee64(void* slots, int flag)
