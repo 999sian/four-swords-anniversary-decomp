@@ -188,7 +188,7 @@ EXTERN_C_DECL u16       g_ring[192];                 // 0x021387A0
 EXTERN_C_DECL Ent8*     g_tbl19[];                   // 0x02103DA4 (g_layerTab)
 
 // The sticky-selector pick both SelectEntry modes inline: copies flags to dst.
-static inline Ent8* PickSticky(u8 flags, u8* dst)
+static inline Ent8* PickSticky(u8* dst, u8 flags)
 {
     if (flags & 0x10) {
         s32 n;
