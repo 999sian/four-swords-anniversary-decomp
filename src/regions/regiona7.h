@@ -32,11 +32,6 @@ typedef volatile unsigned int vu32;
 
 struct Point2 { u16 x, y; };
 
-static inline void StoreScrollHalfword(volatile u16* dst, u16 value)
-{
-    *dst = value;
-}
-
 
 // The display-control / camera / sprite record.  Every function in the cluster pokes this same
 // blob through one of its shifted views (0x0212C5AC, 0x021349C0, 0x0212C648, the 0x94-stride
