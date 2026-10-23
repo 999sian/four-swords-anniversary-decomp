@@ -209,6 +209,22 @@ static inline void a5_spliceRows(const u8* src, u8* dst, u32 sx, u32 dx, u32 end
         }
     }
 }
+// One row of a5_spliceRows: nibbles i..end-1 of src into dst from nibble j on.
+static inline void a5_spliceRow(const u8* s, u8* d, u32 i, u32 j, u32 end)
+{
+    for (; i < end; i++, j++) {
+        s32 c = s[i >> 1];
+        u8* p = &d[j >> 1];
+        u8 o = *p;
+        if (i & 1) c >>= 4;
+        u32 nib = c & 15;
+        if (nib) {
+            if (j & 1) o = (o & 15) | (nib << 4);
+            else o = (o & 0xf0) | nib;
+            *p = o;
+        }
+    }
+}
 // a5_expand is defined under dsd's carved C symbol _Z9a5_expandiii (0x020a0918); route the
 // file's C++ prototype and calls to it so the link resolves.
 extern "C" void _Z9a5_expandiii(u32 skip, s32 skipY, const u8* src, u8* dst, s32 pitch);
