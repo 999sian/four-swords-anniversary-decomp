@@ -294,21 +294,8 @@ EXTERN_C_DECL void Calls_fn_02028068(u8 bank);                       // 0x020280
 EXTERN_C_DECL void func_02015b10(...);
 EXTERN_C_DECL void Msg_WindowStep(void);
 
-// The live half of Msg_Update: step the window, or copy the pending bank's tiles.
-static inline void Msg_UpdateLiveTiles(void)
-{
-    if (g_0212c618.f05 != 0) {
-        Msg_WindowStep();
-        return;
-    }
-    if (g_0212c618.f04 != 0) {
-        if (g_0212c618.f04 & (1 << g_0212c618.f03)) {
-            func_02015b10(0, g_tiles + g_0212c618.f03 * 0x800 + 0x140, 0x280);
-            g_0212c618.f04 = 0;
-            g_0212c618.dirty = 1;
-        }
-        return;
-    }
-    if ((u8)(g_0217d384 & 0x7f) != 0)
-        return;
-}
+// 0x0217D384 viewed as its bitfields.
+struct Flag7 {
+    u8 v  : 7;
+    u8 hi : 1;
+};
