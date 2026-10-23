@@ -13,6 +13,12 @@ struct WStatus {
     unsigned short f8 : 8;
     unsigned short extra;
 };
+// Wireless control halfword at 0x02171e44.
+struct WCtl {
+    unsigned short f0 : 14;
+    unsigned short f14 : 1;
+    unsigned short f15 : 1;
+};
 // Player-plate word at 0x0216fb34: connected-player nibble and the link flag.
 struct PlateBits {
     unsigned int players : 4;
