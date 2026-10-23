@@ -196,7 +196,7 @@ static inline Ent8* PickSticky(u8* src, u8* dst)
         if (g_map.f00 >= 2) n = g_map.f00 - 2;
         else n = 0;
         u8 offset = n * 8;
-        s32 index = offset + (g_map.flag & 15) + 1;
+        s32 index = offset + (*(volatile u8*)&g_map.flag & 15) + 1;
         Ent8* result = index + ((Ent8* volatile*)g_tbl19)[7];
         *dst = flags;
         return result;
