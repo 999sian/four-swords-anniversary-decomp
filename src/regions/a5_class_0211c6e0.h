@@ -209,3 +209,7 @@ static inline void a5_spliceRows(const u8* src, u8* dst, u32 sx, u32 dx, u32 end
         }
     }
 }
+// a5_expand is defined under dsd's carved C symbol _Z9a5_expandiii (0x020a0918); route the
+// file's C++ prototype and calls to it so the link resolves.
+extern "C" void _Z9a5_expandiii(u32 skip, s32 skipY, const u8* src, u8* dst, s32 pitch);
+#define a5_expand _Z9a5_expandiii
