@@ -23,6 +23,8 @@ typedef struct {
     int precision;                       /* 12 */
 } print_format;
 
+typedef struct { unsigned int words[2]; } WPrintFormatHead;
+
 extern const unsigned short __wctype_map[128];
 #define iswdigit(c) ((c) >= 128 ? 0 : (__wctype_map[c] & 8))
 
