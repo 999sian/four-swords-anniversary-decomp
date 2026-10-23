@@ -42,7 +42,10 @@ struct Cam {
     u8  f2;           // +0x02
     u8  f3;           // +0x03  5-bit field (the ROM writes it with bic/orr #31 masks)
     u16 timer;        // +0x04  phase timer, the most-poked field in the cluster
-    u16 counter;      // +0x06  second 16-bit counter (used by the 0x02079DCC phase machine)
+    union {
+        u16 counter;  // +0x06 second 16-bit counter
+        struct { u8 counterLo, counterHi; };
+    };
     u8  flags;        // +0x08
     u8  delay;        // +0x09
     u8  pal;          // +0x0A
