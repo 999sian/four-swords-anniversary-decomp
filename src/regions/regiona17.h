@@ -215,6 +215,29 @@ static inline Ent8* PickSticky(u8* src, u8* dst)
     *dst = flags;
     return result;
 }
+static inline Ent8* PickSticky2(u8* src, u8* dst)
+{
+    u8 flags = *src;
+    if (flags & 0x10) {
+        s32 n;
+        if (g_map.f00 >= 2) n = g_map.f00 - 2;
+        else n = 0;
+        u8 offset = n * 8;
+        s32 index = offset + (g_map.flag & 15) + 1;
+        *dst = flags;
+        return g_tbl19[7] + index;
+    }
+    if (flags & 0x20) {
+        *dst = flags;
+        return g_tbl19[7];
+    }
+    if (!(flags & 0x40)) {
+        *dst = flags;
+        return g_tbl19[7];
+    }
+    *dst = flags;
+    return g_tbl19[4] + ((g_map.span - 1) + (g_map.f00 - 2) * 2);
+}
 EXTERN_C_DECL Ent8*     g_layerTab[8];               // 0x02103DA4
 EXTERN_C_DECL u32       g_optTab[8];                 // 0x02103D68
 EXTERN_C_DECL u16       g_cntTab[8];                 // 0x02103D78
