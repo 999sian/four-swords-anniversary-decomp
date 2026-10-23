@@ -216,7 +216,7 @@ static inline Ent8* PickSticky(u8* src, u8* dst)
     return result;
 }
 // PickSticky with the nibble read through its own pointer (the selector byte the mode reads).
-static inline Ent8* PickStickyN(u8* src, u8* dst, volatile u8* nib)
+static inline Ent8* PickStickyN(u8* src, u8* dst, u8* nib)
 {
     u8 flags = *src;
     if (flags & 0x10) {
