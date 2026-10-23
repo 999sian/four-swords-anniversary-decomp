@@ -52,6 +52,24 @@ extern unsigned char data_021348e8;
 #endif
 #if defined(EXTERN_C_DECL)
 #define g_0212c510 ((u8 *)REGW(0x0212c510, 0x0212c4f0, 0x0212c5d0))
+#else
+#define g_0212c510 data_0212c510
+#endif
+/* g_020779b8 (func_02077b54) and w3_b2020_d.h spell these with g_; the carving exports them as
+   data_ symbols. */
+#define g_0212c4b8 data_0212c4b8
+#define g_0212c514 data_0212c514
+#define g_0212c520 data_0212c520
+#define g_0212c538 data_0212c538
+#define g_02134cb0 data_02134cb0
+/* ARM9i (DSi) work words of func_02012264 that the carving doesn't export at all: they are
+   reached by address.  The accessor form keeps `extern "C" u32 data_021bfb04;` a valid
+   declaration (of the accessor) where a file still declares the name. */
+#ifdef __cplusplus
+extern "C" inline unsigned int *arm9i_word_021bfb04() { return (unsigned int *)REGW(0x021bfb04, 0x021bfae4, 0x021bfbc4); }
+extern "C" inline unsigned int *arm9i_word_021bfb08() { return (unsigned int *)REGW(0x021bfb08, 0x021bfae8, 0x021bfbc8); }
+#define data_021bfb04 (*arm9i_word_021bfb04())
+#define data_021bfb08 (*arm9i_word_021bfb08())
 #endif
 
 #endif
