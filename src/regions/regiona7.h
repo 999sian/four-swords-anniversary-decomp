@@ -239,3 +239,12 @@ EXTERN_C_DECL u8   g_0211df8[];     // 0x02171DF8
 EXTERN_C_DECL u8   g_0216fd04[];    // 0x0216FD04  palette A (u16[])
 EXTERN_C_DECL u8   g_02170104[];    // 0x02170104  palette B (u16[])
 EXTERN_C_DECL u8   g_0216fcf8[];    // 0x0216FCF8
+struct VideoDisplayRegs { u32 control; };
+struct VideoCursorInit { u8 pad[0x20]; u16 unk20, unk22; };
+struct VideoBgInit {
+    u16 unk00; u8 pad02[6]; u16 unk08, unk0a, unk0c, unk0e;
+    u32 tiles; u16 unk14, unk16, unk18; u8 pad1a[8];
+    u16 unk22, unk24; u8 pad26[8]; u16 unk2e, unk30;
+    u8 pad32[0x34]; u16 unk66;
+};
+extern "C" u8 data_0212c4e0[], data_0212c4c8[], data_0212c56c[], a26_c570[], a26_c528[];
