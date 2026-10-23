@@ -11,4 +11,11 @@ struct SceneCanvasRef {
 // The initializer undefines this staging name after the old byte-array declaration.
 extern "C" SceneCanvasRef g_0217a258;
 static inline SceneCanvasRef* SceneCanvas(void) { return &g_0217a258; }
+extern "C" void NNSi_G2dInitPlttRefs(...);
+extern "C" void NNSi_G2dInitPlttRefs2(...);
+static inline void SceneCanvas_InitPltt(SceneCanvasRef* c)
+{
+    NNSi_G2dInitPlttRefs((void*)c->plttRefs);
+    NNSi_G2dInitPlttRefs2((void*)c->plttRefs2);
+}
 #define g_0217a258 g_0217a258_untyped
