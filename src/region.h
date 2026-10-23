@@ -25,7 +25,18 @@ extern unsigned char data_021348e8;
    (0x0216EFA8 block) are unnamed in dsd; the row starts one word into the carved block. */
 #define g_02134900 (*(u32 *)REGW(0x02134900, 0x021348e0, 0x021349c0))
 #define g_0216EFA8 data_0216efa8
+#ifdef __cplusplus
+/* The carving doesn't export the stage-3 live row (one word into the 0x0216EFA8 block), the
+   Screen4 scratch buffer or the 0x02171C84 work block: reach them by address. */
+extern "C" inline unsigned int (*carve_row_0216efac())[] { return (unsigned int (*)[])REGW(0x0216efac, 0x0216ef8c, 0x0216f06c); }
+extern "C" inline unsigned char (*carve_buf_0216f020())[] { return (unsigned char (*)[])REGW(0x0216f020, 0x0216f000, 0x0216f0e0); }
+extern "C" inline unsigned char (*carve_buf_02171c84())[] { return (unsigned char (*)[])REGW(0x02171c84, 0x02171c64, 0x02171d44); }
+#define g_0216EFAC (*carve_row_0216efac())
+#define data_0216f020 (*carve_buf_0216f020())
+#define data_02171c84 (*carve_buf_02171c84())
+#else
 #define g_0216EFAC data_0216efac
+#endif
 /* (aliases verified: both names resolve through the carved data blocks) */
 /* Further spellings the carving does not export under these exact names: a16 uses capitals for
    the 0x0212CEEC shadow table and the 0x0212C7D4 actor table, regiona7 reaches the key-input
