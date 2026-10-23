@@ -20,4 +20,26 @@ static inline void Manual_SetTimerPhase(unsigned short t, unsigned char phase)
 }
 #pragma pop
 
+struct ManualBgShadow {
+    unsigned short control;
+    unsigned char pad02[6];
+    unsigned short tile0, h0, v0;
+    unsigned char pad0e[6];
+    unsigned short tile1, h1, v1;
+};
+struct ManualTileSource {
+    unsigned char pad00[0x24];
+    unsigned short tile0;
+    unsigned char pad26[4];
+    unsigned short tile1;
+};
+struct ManualPageState {
+    unsigned char pad00[8];
+    void* canvas;
+    unsigned char pad0c[0x30];
+    void* context;
+};
+extern "C" unsigned short data_021355a0;
+extern "C" unsigned char data_0212c508;
+extern "C" ManualBgShadow g_0212C75C;
 #endif
