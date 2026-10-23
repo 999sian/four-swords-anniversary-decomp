@@ -240,6 +240,8 @@ EXTERN_C_DECL u8   g_0216fd04[];    // 0x0216FD04  palette A (u16[])
 EXTERN_C_DECL u8   g_02170104[];    // 0x02170104  palette B (u16[])
 EXTERN_C_DECL u8   g_0216fcf8[];    // 0x0216FCF8
 struct VideoDisplayRegs { u32 control; };
+struct VideoPointerSlot { u8* value; };
+struct VideoWordSlot { u32 value; };
 struct VideoCursorInit { u8 pad[0x20]; u16 unk20, unk22; };
 struct VideoBgInit {
     u16 unk00; u8 pad02[6]; u16 unk08, unk0a, unk0c, unk0e;
