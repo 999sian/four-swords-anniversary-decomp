@@ -135,7 +135,7 @@ struct Rule {
     u8    f11;      // +0x11
     u8    f12;      // +0x12
     u8    pad13[1];
-    s16   f14;      // +0x14
+    u16   f14;      // +0x14  direction mask (bits 4-7), read with ldrh
     u8    pad16[4];
     s16   f1a;      // +0x1a
     u8    pad1c[4];
