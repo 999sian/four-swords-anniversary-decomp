@@ -234,6 +234,8 @@ extern u8  g_020cf868[0x80];
 extern u8  g_020cf8d4[0x40];
 extern u32 g_020dd8ec[0x20];
 
+static void Msg_Idle(void) {}
+
 // --- callees (ROM addresses from dsd/arm9/symbols.txt) -----------------------------------
 EXTERN_C_DECL void Mem_Copy(const void* src, void* dst, u32 n);       // 0x02015B5C
 EXTERN_C_DECL void Mem_Fill32(u32 v, void* dst, u32 n);                // 0x02015AE4
