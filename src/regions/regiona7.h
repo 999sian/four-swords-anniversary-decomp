@@ -11,7 +11,7 @@ struct WirelessAdvert {
 };
 struct WirelessVideoView {
     unsigned char pad[0x24];
-    unsigned int heldFrames;
+    volatile unsigned int heldFrames;
 };
 
 typedef signed char s8;
