@@ -15,7 +15,7 @@ extern "C" void NNSi_G2dInitPlttRefs(...);
 extern "C" void NNSi_G2dInitPlttRefs2(...);
 static inline void SceneCanvas_InitPltt(SceneCanvasRef* c)
 {
-    NNSi_G2dInitPlttRefs((void*)c->plttRefs);
-    NNSi_G2dInitPlttRefs2((void*)c->plttRefs2);
+    NNSi_G2dInitPlttRefs((void*)(0x28 + (unsigned int)c));
+    NNSi_G2dInitPlttRefs2((void*)(0x4c + (unsigned int)c));
 }
 #define g_0217a258 g_0217a258_untyped
