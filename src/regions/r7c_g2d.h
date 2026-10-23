@@ -17,6 +17,9 @@ typedef signed int     s32;
 #define func_020c5a54(args) func_020c5a54(const SDKCharCanvas* cc, u32 color, s32 x, s32 y, s32 w, s32 h)
 #define func_020c53b4(args) func_020c53b4(const void* arg)
 
+// Character-canvas area size word: width and height in log2 OBJ units.
+union R7CCharAreaSize { u32 raw; struct { u32 w : 8; u32 h : 8; u32 : 16; } f; };
+
 struct SDKGlyphBlit {
     u32* dst;
     const u8* src;
