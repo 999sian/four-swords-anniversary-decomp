@@ -4,8 +4,6 @@ extern "C" void DC_FlushRange(const void*, u32);
 extern "C" void func_02013834(...);
 extern "C" void func_020138b8(...);
 typedef void (*SDKOamLoadFunc)(const void*, u32, u32);
-#pragma push
-#pragma opt_propagation off
 template<class M, class S> static inline void SDKOamApplyAll(M* m, S* shadow)
 {
     u16 bytes; u16 offset; u32 type; u8* oam; u8* dst;
@@ -20,7 +18,6 @@ template<class M, class S> static inline void SDKOamApplyAll(M* m, S* shadow)
     case 1: func_020138b8(dst, offset, bytes); break;
     }
 }
-#pragma pop
 template<class M, class S> static inline void SDKOamApplyAttrs(M* m, S* shadow, SDKOamLoadFunc* loads)
 {
     u8* p; u16 n; u16 offset; u16 i; SDKOamLoadFunc load;
@@ -32,10 +29,10 @@ template<class M, class S> static inline void SDKOamApplyAttrs(M* m, S* shadow, 
     load = loads[type];
     for (i = 0; i < n; i++) { load(p, offset, 6); offset += 8; p += 8; }
 }
-template<class M> static inline bool SDKOamAffineValid(M* m)
+template<class M> static inline int SDKOamAffineValid(M* m)
 {
-    bool ok = false;
-    if (m->affineNextIdx <= m->affineLastIdx + 1 && m->affineFromIdx <= m->affineLastIdx) ok = true;
+    int ok = 0;
+    if (m->affineNextIdx <= m->affineLastIdx + 1 && m->affineFromIdx <= m->affineLastIdx) ok = 1;
     return ok;
 }
 template<class M, class S> static inline void SDKOamApplyAffines(M* m, S* shadow, SDKOamLoadFunc* loads)
