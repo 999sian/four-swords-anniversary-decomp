@@ -254,188 +254,63 @@ void SoundData::play(u32 id) {
 }
 
 // rom: 0x0208d260 SoundData::startBgm
-asm void SoundData::startBgm(u32 id)
+extern "C" void func_0208d260(u32 id)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x20
-    ldr r1, =0x1ea
-    mov r10, r0
-    cmp r10, r1
-    ldr r4, =REGW(0x02176238, 0x02176218, 0x021762f8)
-    bhs _L208d34c
-    ldr r0, [r4, #0x18]
-    sub r5, r10, #0x190
-    cmp r0, #0
-    mov r6, #0
-    beq _L208d2c8
-    ldrh r2, [r4, #4]
-    cmp r2, r1
-    bhs _L208d2c8
-    mov r3, r5, lsr #0x1f
-    mov r1, r5, asr #2
-    rsb r2, r3, r5, lsl #29
-    add r1, r5, r1, lsr #29
-    add r2, r3, r2, ror #29
-    mov r3, #1
-    mov r2, r3, lsl r2
-    ldrb r1, [r0, r1, asr #3]
-    and r0, r2, #0xff
-    tst r1, r0
-    movne r6, r3
-_L208d2c8:
-    ldr r0, =REGW(0x02176244, 0x02176224, 0x02176304)
-    ldr r2, =REGW(0x02176240, 0x02176220, 0x02176300)
-    mov r1, r5
-    bl _ZN11DataManager12loadSequenceEPiS0_
-    mov r7, #0
-    ldr r0, =REGW(0x02176239, 0x02176219, 0x021762f9)
-    mov r1, r7
-    mov r2, r5
-    bl _ZN11DataManager8startSeqEii
-    movs r5, r0
-    addeq sp, sp, #0x20
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r1, [r0]
-    ldr r1, [r1, #8]
-    blx r1
-    cmp r0, #0
-    addeq sp, sp, #0x20
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    str r10, [r5, #4]
-    cmp r6, #0
-    beq _L208d334
-    mov r0, r7
-    mov r1, #1
-    bl NNS_Snd_unknown_020bf8fc
-    ldrb r0, [r4]
-    orr r0, r0, #1
-    strb r0, [r4]
-_L208d334:
-    mov r0, r5
-    bl getPlayerNo
-    cmp r0, #0
-    add sp, sp, #0x20
-    streqh r10, [r4, #4]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L208d34c:
-    sub r0, r1, #0x3d4
-    add r0, r10, r0
-    mov r0, r0, lsl #0x10
-    mov r5, r0, lsr #0x10
-    mov r0, r5
-    bl _ZN9SoundData15loadStreamFilesEt
-    mov r0, r10
-    bl _ZN9SoundData12ensureLoadedEi
-    cmp r0, #0
-    bne _L208d388
-_L208d374:
-    bl OS_YieldThread
-    mov r0, r10
-    bl _ZN9SoundData12ensureLoadedEi
-    cmp r0, #0
-    beq _L208d374
-_L208d388:
-    ldr r0, [r4, #0x1c]
-    mov sb, r5, lsl #1
-    mov r7, #0x30
-    mla r0, sb, r7, r0
-    ldrb r0, [r0, #0x12]
-    cmp r0, #0
-    bne _L208d444
-    mov r0, #0
-    bl _Z9getStreami
-    mov r5, r0
-    bl _ZN8SndVoice5closeEv
-    mov r0, r5
-    bl _ZN8FadeBase5resetEv
-    mov r0, sb, lsl #0x10
-    mov r6, r0, lsr #0x10
-    mul r3, r6, r7
-    ldr r2, [r4, #0x1c]
-    mov r1, #0x40
-    ldr r0, [r2, r3]
-    add r8, r2, r3
-    str r0, [sp]
-    ldr r2, [r8, #4]
-    ldr r7, =REGW(0x021762b8, 0x02176298, 0x02176378)
-    str r2, [sp, #4]
-    ldr r2, [r8, #8]
-    mov r0, r5
-    str r2, [sp, #8]
-    ldrh r2, [r8, #0x10]
-    mov r3, #1
-    str r2, [sp, #0xc]
-    ldr r2, [r8, #0xc]
-    str r2, [sp, #0x10]
-    str r1, [sp, #0x14]
-    ldrb r1, [r8, #0x13]
-    ldr r2, [r7, r6, lsl #3]
-    bl _ZN8SndVoice4openEiiiiiiiii
-    cmp r0, #0
-    addeq sp, sp, #0x20
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    str r10, [r5, #4]
-    strh r10, [r4, #4]
-    add r1, r7, r6, lsl #3
-    ldr r0, [r1, #4]
-    add sp, sp, #0x20
-    bic r0, r0, #0xff
-    str r0, [r1, #4]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L208d444:
-    ldr r5, =REGW(0x021762b8, 0x02176298, 0x02176378)
-    mov r7, #0
-    add r11, sp, #0x18
-_L208d450:
-    mov r0, r7
-    bl _Z9getStreami
-    mov r6, r0
-    bl _ZN8SndVoice5closeEv
-    mov r0, r6
-    bl _ZN8FadeBase5resetEv
-    add r0, r7, sb
-    mov r0, r0, lsl #0x10
-    mov r8, r0, lsr #0x10
-    mov r0, #0x30
-    mul r0, r8, r0
-    ldr r2, [r4, #0x1c]
-    add r1, r2, r0
-    ldr r0, [r2, r0]
-    rsb r2, r7, r7, lsl #7
-    str r0, [sp]
-    ldr r3, [r1, #4]
-    mov r0, r6
-    str r3, [sp, #4]
-    ldr ip, [r1, #8]
-    mov r3, #1
-    str ip, [sp, #8]
-    ldrh ip, [r1, #0x10]
-    str ip, [sp, #0xc]
-    ldr ip, [r1, #0xc]
-    str ip, [sp, #0x10]
-    str r2, [sp, #0x14]
-    ldrb r1, [r1, #0x13]
-    ldr r2, [r5, r8, lsl #3]
-    bl _ZN8SndVoice4openEiiiiiiiii
-    str r0, [r11, r7, lsl #2]
-    add r0, r7, #1
-    mov r0, r0, lsl #0x10
-    mov r7, r0, lsr #0x10
-    str r10, [r6, #4]
-    add r2, r5, r8, lsl #3
-    ldr r1, [r2, #4]
-    cmp r7, #2
-    bic r1, r1, #0xff
-    str r1, [r2, #4]
-    blo _L208d450
-    ldr r1, [sp, #0x18]
-    ldr r0, =REGW(0x02176238, 0x02176218, 0x021762f8)
-    cmp r1, #0
-    ldrne r1, [sp, #0x1c]
-    cmpne r1, #0
-    strneh r10, [r0, #4]
-    add sp, sp, #0x20
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    if (id < 490) {
+        int seq = id - 400;
+        bool mute = false;
+        if (gSoundData.mask2 && gSoundData.cur < 490) {
+            u8 b = gSoundData.mask2[seq / 8];
+            if (b & (u8)(1 << (seq % 8)))
+                mute = true;
+        }
+        ((void (*)(DataManager*, int, ExpHeap*))_ZN11DataManager12loadSequenceEPiS0_)(&gSoundData.mgr, seq, &gSoundData.heap);
+        Sound* s = ((Sound* (*)(SndPlayer*, int, int))_ZN11DataManager8startSeqEii)(&gSoundData.snd, 0, seq);
+        if (!s)
+            return;
+        if (!s->isValid())
+            return;
+        s->id = id;
+        if (mute) {
+            SetFlagA(0, 1);
+            gSoundData.flags |= 1;
+        }
+        if (((int (*)(Sound*))getPlayerNo)(s) == 0)
+            gSoundData.cur = id;
+        return;
+    }
+    u16 n = id - 490;
+    SoundData::loadStreamFiles(n);
+    while (!SoundData::ensureLoaded(id))
+        OS_YieldThread();
+    if (!gSoundData.recs[n * 2].stereo) {
+        Player* p = ((Player* (*)(int))_Z9getStreami)(0);
+        ((void (*)(Player*))_ZN8SndVoice5closeEv)(p);
+        ((void (*)(Player*))_ZN8FadeBase5resetEv)(p);
+        u16 idx = n * 2;
+        if (!((bool (*)(Player*, u8, void*, int, u32, u32, u32, u16, u32, int))_ZN8SndVoice4openEiiiiiiiii)(
+                p, gSoundData.recs[idx].f, ((Slot*)gSoundData.slots)[idx].data, 1, gSoundData.recs[idx].a,
+                gSoundData.recs[idx].b, gSoundData.recs[idx].c, gSoundData.recs[idx].e, gSoundData.recs[idx].d, 0x40))
+            return;
+        p->id = id;
+        gSoundData.cur = id;
+        ((Slot*)gSoundData.slots)[idx].f0 = 0;
+        return;
+    }
+    int ok[2];
+    for (u16 i = 0; i < 2; i++) {
+        Player* p = ((Player* (*)(int))_Z9getStreami)(i);
+        ((void (*)(Player*))_ZN8SndVoice5closeEv)(p);
+        ((void (*)(Player*))_ZN8FadeBase5resetEv)(p);
+        u16 idx = i + n * 2;
+        StreamRec* r = &gSoundData.recs[idx];
+        ok[i] = ((bool (*)(Player*, u8, void*, int, u32, u32, u32, u16, u32, int))_ZN8SndVoice4openEiiiiiiiii)(
+            p, r->f, ((Slot*)gSoundData.slots)[idx].data, 1, r->a, r->b, r->c, r->e, r->d, i * 127);
+        p->id = id;
+        ((Slot*)gSoundData.slots)[idx].f0 = 0;
+    }
+    if (ok[0] && ok[1])
+        gSoundData.cur = id;
 }
 
 void SoundData::stop(u32 id) {
