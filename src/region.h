@@ -65,7 +65,6 @@ extern "C" inline unsigned char (*carve_buf_02171c84())[] { return (unsigned cha
 #define g_0212C4F8 (*(volatile u8 *)REGW(0x0212c4f8, 0x0212c4d8, 0x0212c5b8))
 #else
 #define g_0212C4F8 data_0212c4f8
-#define func_02017054 _Z13func_02017054v
 #endif
 #if defined(EXTERN_C_DECL)
 #define g_0212C58C (*(volatile u16 *)REGW(0x0212c58c, 0x0212c56c, 0x0212c64c))
