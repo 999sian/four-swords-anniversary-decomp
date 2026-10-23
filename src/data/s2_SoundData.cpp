@@ -217,13 +217,14 @@ void SoundData::update() {
     }
 }
 
+extern "C" void func_0208d260(u32 id);
 void SoundData::play(u32 id) {
     int seq;
     int prio = -1;
     if (id >= 501) {
         seq = id - 301;
     } else if (id >= 400 && id <= 499) {
-        startBgm(id);
+        func_0208d260(id);
         return;
     } else if (id >= 201) {
         seq = id - 201;
@@ -457,8 +458,9 @@ void SoundData::stopAll() {
 void SoundData::nop1() {}
 void SoundData::nop2() {}
 
+void Sound_pauseAll(int on);
 void SoundData::pauseAll() {
-    SoundSysPause(1);
+    Sound_pauseAll(1);
     setPause(1);
 }
 
