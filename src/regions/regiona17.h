@@ -196,21 +196,21 @@ static inline Ent8* PickSticky(u8 flags, u8* dst)
         else n = 0;
         u8 offset = n * 8;
         s32 index = offset + (g_map.flag & 15) + 1;
-        Ent8* result = g_tbl19[7] + index;
+        Ent8* result = ((Ent8* volatile*)g_tbl19)[7] + index;
         *dst = flags;
         return result;
     }
     if (flags & 0x20) {
-        Ent8* result = g_tbl19[7];
+        Ent8* result = ((Ent8* volatile*)g_tbl19)[7];
         *dst = flags;
         return result;
     }
     if (!(flags & 0x40)) {
-        Ent8* result = g_tbl19[7];
+        Ent8* result = ((Ent8* volatile*)g_tbl19)[7];
         *dst = flags;
         return result;
     }
-    Ent8* result = g_tbl19[4] + ((g_map.span - 1) + (g_map.f00 - 2) * 2);
+    Ent8* result = ((Ent8* volatile*)g_tbl19)[4] + ((g_map.span - 1) + (g_map.f00 - 2) * 2);
     *dst = flags;
     return result;
 }
