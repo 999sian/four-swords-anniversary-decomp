@@ -38,6 +38,10 @@ struct SavedStage {
     unsigned char count;
 };
 
+extern "C" void func_02015b10(...);
+// MI_CpuClear32-style wrapper
+static inline void Stage_CpuClear32(void* dest, unsigned int size) { func_02015b10(0, dest, size); }
+
 // En_table record +0x3e
 struct PFlags { unsigned char a : 2; unsigned char b : 2; unsigned char c : 2; };
 
