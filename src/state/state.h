@@ -51,6 +51,23 @@ struct WorkArea {              // 0x02FE00A8, 0x800 bytes (s7_Subtask.h calls it
 };
 extern "C" WorkArea* g_work;   // 0x0217D348 == &g_sub[0x310C]
 
+// The work area as screen 6 (src/state/c2_Screen6.cpp) lays it out: its own block at +0xB4,
+// with the 0x68-byte object block (Screen6Objs there) at that block's +0x400.
+struct Screen6Area {
+    u8  pad0[0x400];
+    u32 id[7];                 // +0x400 (WORK+0x4B4)
+    s32 traced;                // +0x41C
+    s32 life[4];               // +0x420
+    u8  pad430[0x38];
+};
+struct Screen6Work {
+    u8          pad0[0xb4];
+    Screen6Area s6;            // +0xB4
+    s32         phase;         // +0x51C
+    u8          pad520[0x934 - 0x520];
+    void*       map;           // +0x934
+};
+
 struct SubHead {               // low half of g_sub as named fields
     u8 pad0[0xfc];
     s32 counter;               // +0xFC  screen-1 frame counter
