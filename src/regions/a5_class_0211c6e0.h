@@ -187,3 +187,25 @@ s32  a5_20c6008(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f,
 s32  a5_20c5e00(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);         // 0x020c5e00
 s32  a5_2012b90_2(const Vec3* a, const Vec3* b, Vec3* out);          // 0x02012b90 (lerp)
 }
+// a5_expand's row splice: copies the 4-bit nibbles sx..end-1 of each of the 8 source 32-bit
+// rows into the destination rows from nibble dx on, skipping transparent (0) nibbles.
+static inline void a5_spliceRows(const u8* src, u8* dst, u32 sx, u32 dx, u32 end)
+{
+    const u8 (*s)[4] = (const u8 (*)[4])src;
+    u8 (*d)[4] = (u8 (*)[4])dst;
+    u32 row, i, j;
+    for (row = 0; row < 8; row++) {
+        for (i = sx, j = dx; i < end; i++, j++) {
+            s32 c = s[row][i >> 1];
+            u8* p = &d[row][j >> 1];
+            u8 o = *p;
+            if (i & 1) c >>= 4;
+            u32 nib = c & 15;
+            if (nib) {
+                if (j & 1) o = (o & 15) | (nib << 4);
+                else o = (o & 0xf0) | nib;
+                *p = o;
+            }
+        }
+    }
+}
