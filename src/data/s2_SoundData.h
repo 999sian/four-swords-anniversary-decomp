@@ -120,6 +120,8 @@ struct SoundData { // bss 0x02176238
     u8* mask2;       // +0x18 knife_sound.bin[2]: bit per BGM (id-400): mute other BGM
     StreamRec* recs; // +0x1c knife_sound.bin[3]
     u8 unk[0x20];
+    FileReader* files[16]; // +0x40 pending wave-file reads, [2*(id-490)+ch]
+    Slot slots[16];        // +0x80
 
     static FileReader* openFile(const char* path);
     static void freeFile(FileReader* f);
