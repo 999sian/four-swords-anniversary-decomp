@@ -379,94 +379,51 @@ void WinCommit(void) {
 }
 
 // rom: 0x0204ad38 WinFrame   draw a bordered box of w x h tiles
-asm void WinFrame(u16 *p, s32 w, s32 h, u16 v)
+void WinFrame(u16 *p, s32 w, s32 h, u16 v)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    mov r6, r2, lsl #5
-    add r4, r0, #0x40
-    add ip, r4, r6, lsl #1
-    strh r3, [r0]
-    orr r5, r3, #0x800
-    add r4, r0, r6, lsl #1
-    strh r5, [r4, #0x40]
-    cmp r1, #0
-    add lr, r0, #2
-    add r4, ip, #2
-    ble _L204ade4
-    sub r1, r1, #2
-    mov r1, r1, lsl #0x10
-    mov r4, r1, asr #0x10
-    add r5, r3, #1
-    sub r1, r4, #1
-    mov r1, r1, lsl #0x10
-    strh r5, [r0, #2]
-    orr r6, r5, #0x800
-    strh r6, [ip, #2]
-    cmp r4, #0
-    add lr, r0, #4
-    add r4, ip, #4
-    mov r1, r1, asr #0x10
-    ble _L204add4
-    add r7, r3, #2
-    orr r6, r7, #0x800
-    mov ip, r7, lsl #0x10
-    mov r6, r6, lsl #0x10
-    mov r8, ip, lsr #0x10
-    mov r7, r6, lsr #0x10
-_L204adb8:
-    sub r6, r1, #1
-    strh r8, [lr], #2
-    mov ip, r6, lsl #0x10
-    cmp r1, #0
-    strh r7, [r4], #2
-    mov r1, ip, asr #0x10
-    bgt _L204adb8
-_L204add4:
-    orr r1, r5, #0x400
-    strh r1, [lr], #2
-    orr r1, r5, #0xc00
-    strh r1, [r4], #2
-_L204ade4:
-    orr r1, r3, #0x400
-    strh r1, [lr]
-    orr r1, r3, #0xc00
-    strh r1, [r4]
-    cmp r2, #0
-    ldmlefd sp!, {r4, r5, r6, r7, r8, pc}
-    sub r1, r2, #2
-    mov r1, r1, lsl #0x10
-    mov r4, r1, asr #0x10
-    add r1, r3, #3
-    sub r2, r4, #1
-    strh r1, [r0, #0x40]
-    orr r5, r1, #0x400
-    mov r2, r2, lsl #0x10
-    strh r5, [lr, #0x40]
-    cmp r4, #0
-    add r0, r0, #0x80
-    add lr, lr, #0x80
-    mov r2, r2, asr #0x10
-    ble _L204ae68
-    add r3, r3, #4
-    orr r4, r3, #0x400
-    mov r3, r3, lsl #0x10
-    mov r4, r4, lsl #0x10
-    mov r5, r3, lsr #0x10
-    mov r4, r4, lsr #0x10
-_L204ae4c:
-    sub r3, r2, #1
-    strh r4, [lr], #0x40
-    mov r3, r3, lsl #0x10
-    cmp r2, #0
-    strh r5, [r0], #0x40
-    mov r2, r3, asr #0x10
-    bgt _L204ae4c
-_L204ae68:
-    orr r2, r1, #0x800
-    strh r2, [r0]
-    orr r0, r1, #0xc00
-    strh r0, [lr]
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
+    s32 o = h << 5;
+    u16 *t = p;
+    u16 *b = p + 0x20 + o;
+    t[0] = v;
+    (p + o)[0x20] = v | 0x800;
+    t++;
+    b++;
+    if (w > 0) {
+        *t++ = v + 1;
+        *b++ = (v + 1) | 0x800;
+        s16 n = w - 2;
+        while (n-- > 0) {
+            *t++ = v + 2;
+            *b++ = (v + 2) | 0x800;
+        }
+        *t++ = (v + 1) | 0x400;
+        *b++ = (v + 1) | 0xc00;
+    }
+    *t = v | 0x400;
+    *b = v | 0xc00;
+    if (h > 0) {
+        s32 old;
+        p[0x20] = v + 3;
+        t[0x20] = (v + 3) | 0x400;
+        old = (s16)(h - 2);
+        p += 0x40;
+        t += 0x40;
+        h = (s16)(old - 1);
+        if (old > 0) {
+            u16 plain = v + 4;
+            u16 flipped = (v + 4) | 0x400;
+            do {
+                *t = flipped;
+                t += 0x20;
+                *p = plain;
+                p += 0x20;
+                old = h;
+                h = (s16)(h - 1);
+            } while (old > 0);
+        }
+        *p = (v + 3) | 0x800;
+        *t = (v + 3) | 0xc00;
+    }
 }
 
 // rom: 0x0204ae7c WinBar   the same box with a single tile value and no border bits
