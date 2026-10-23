@@ -12,7 +12,6 @@ typedef unsigned int   u32;
 typedef signed int     s32;
 
 #define R7C_EXTERN extern "C"
-#define func_020c577c(args) func_020c577c(const SDKCharCanvas* cc, const SDKFont* font, s32 x, s32 y, s32 color, const void* glyphData)
 
 // ---------------------------------------------------------------- NNS_FND allocator
 // The four-word record the 0x020c2b90 / 0x020c2bb4 thunks traverse with
