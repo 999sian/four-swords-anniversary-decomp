@@ -32,6 +32,7 @@ struct Sub {
 
 struct ItemEntityInfo { u8 pad00[8]; u16 kind; u8 pad0a[0x94 - 0x0a]; };
 struct ItemTickFlags { u8 pad00[0x11]; u8 flag11; u8 pad12[2]; u8 flag14; };
+struct ItemStageFlags { u8 pad00[0x6d]; u8 flags; };
 
 // One BG layer descriptor, 0x38 bytes.
 struct Item {
