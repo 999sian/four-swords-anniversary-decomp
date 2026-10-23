@@ -68,6 +68,8 @@ struct Screen6Work {
     void*       map;           // +0x934
 };
 
+struct Screen6ContextView { u8 pad00[0x10]; s32 x, y; };
+
 struct SubHead {               // low half of g_sub as named fields
     u8 pad0[0xfc];
     s32 counter;               // +0xFC  screen-1 frame counter
