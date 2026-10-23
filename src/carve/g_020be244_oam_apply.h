@@ -20,6 +20,7 @@ template<class M, class S> static inline void SDKOamApplyAll(M* m, S* shadow)
     case 1: func_020138b8(dst, offset, bytes); break;
     }
 }
+#pragma pop
 template<class M, class S> static inline void SDKOamApplyAttrs(M* m, S* shadow, SDKOamLoadFunc* loads)
 {
     u8* p; u16 n; u16 offset; u16 i; SDKOamLoadFunc load;
