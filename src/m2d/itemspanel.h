@@ -89,7 +89,3 @@ struct TocTable { TocEntry* entries; };
 ItemRec m2d_TocItemGetter(const TocTable* t, short index);
 
 }}
-static inline int ItemsPanelSlotCount(ntmv::m2d::detail::ItemsPanel* p)
-{
-    return (unsigned short)(*(volatile unsigned short*)&p->rows + 1);
-}
