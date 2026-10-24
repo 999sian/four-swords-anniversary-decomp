@@ -256,5 +256,3 @@ struct VideoBgInit {
     u8 pad32[0x34]; u16 unk66;
 };
 extern "C" u8 data_0212c4e0[], data_0212c4c8[], data_0212c56c[], a26_c570[], a26_c528[];
-extern "C" void a5_sound(s32 id);
-static inline void StateMachineF_PlaySound(u16 id) { a5_sound(id); }
