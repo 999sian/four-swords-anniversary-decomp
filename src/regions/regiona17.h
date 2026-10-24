@@ -188,9 +188,8 @@ EXTERN_C_DECL u16       g_ring[192];                 // 0x021387A0
 EXTERN_C_DECL Ent8*     g_tbl19[];                   // 0x02103DA4 (g_layerTab)
 
 // The sticky-selector pick both SelectEntry modes inline: copies flags to dst.
-static inline Ent8* PickSticky(u8* const src, u8* const dst)
+static inline Ent8* PickSticky(u8* src, u8* dst)
 {
-    Ent8* result;
     u8 flags = *src;
     if (flags & 0x10) {
         s32 n;
@@ -198,21 +197,21 @@ static inline Ent8* PickSticky(u8* const src, u8* const dst)
         else n = 0;
         u8 offset = n * 8;
         s32 index = offset + (g_map.flag & 15) + 1;
-        result = index + ((Ent8* volatile*)g_tbl19)[7];
+        Ent8* result = index + ((Ent8* volatile*)g_tbl19)[7];
         *dst = flags;
         return result;
     }
     if (flags & 0x20) {
-        result = ((Ent8* volatile*)g_tbl19)[7];
+        Ent8* result = ((Ent8* volatile*)g_tbl19)[7];
         *dst = flags;
         return result;
     }
     if (!(flags & 0x40)) {
-        result = ((Ent8* volatile*)g_tbl19)[7];
+        Ent8* result = ((Ent8* volatile*)g_tbl19)[7];
         *dst = flags;
         return result;
     }
-    result = ((Ent8* volatile*)g_tbl19)[4] + ((g_map.span - 1) + (g_map.f00 - 2) * 2);
+    Ent8* result = ((Ent8* volatile*)g_tbl19)[4] + ((g_map.span - 1) + (g_map.f00 - 2) * 2);
     *dst = flags;
     return result;
 }
