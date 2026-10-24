@@ -24,6 +24,11 @@ struct SceneChildVtables {
     inline void initVtables();
 };
 extern "C" unsigned char data_02124b88[], data_02124bb0[];
+inline void SceneChildVtables::initVtables()
+{
+    primary = (void*)data_02124b88;
+    secondary = (void*)data_02124bb0;
+}
 static inline void SceneInitChildVtables(SceneChildVtables* child)
 {
     child->primary = (void*)data_02124b88;
