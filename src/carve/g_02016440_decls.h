@@ -154,7 +154,11 @@ extern "C" void func_02017a00(void);
 extern "C" void func_02017a5c(void* queue);
 extern "C" void OS_WakeupThread(OSThreadQueue* queue);
 extern "C" void OS_WakeupThreadDirect(void*);
-extern "C" void func_02017b3c(void);
+// OS_SelectThread returns the first runnable thread. The macro turns the void asm stub's
+// header into `void *func_02017b3c(void)` so it agrees with this prototype; g_02016440_b3c.h
+// ends it before the C definition.
+extern "C" void* func_02017b3c(void);
+#define func_02017b3c(v) *func_02017b3c(v)
 extern "C" void func_02017b68(void);
 extern "C" void OS_YieldThread(void);
 extern "C" void OSi_NopStub_02017c34(void);
