@@ -21,3 +21,17 @@ static inline void WirelessCommitSelection(Cam* video, void* session, int state)
     Pad_SetBlend(3, 8);
     a5_sound(0x80040000);
 }
+
+// Same commit, with the cleared phase value passed in (path 1 passes its zero local).
+static inline void WirelessCommitPhase(Cam* video, void* session, int state, int zero)
+{
+    video->state = zero;
+    ((Cam*)g_0212c4dc)->state = ((Cam*)g_0212c4dc)->state + 1;
+    if (state == 8) wifi_SetEntry(session);
+    g_0212c7c8 = ((u32 (*)(u32))Rand_Spread)(func_020280e0() & 15);
+    func_0202809c();
+    ((Cam*)g_0212c5ac)->objptr = zero - 1;
+    func_02050910();
+    Pad_SetBlend(3, 8);
+    a5_sound(0x80040000);
+}
