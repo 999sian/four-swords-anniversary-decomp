@@ -15,13 +15,3 @@ static inline void Screen3_SetFade(u32* fade, Tail* tail, s32 level, Work*)
         tail->fade3 = 31;
     }
 }
-#pragma push
-#pragma opt_propagation on
-template <class Work>
-static inline bool Screen3_FramePending(Work** work, const u32& threshold)
-{
-    u32 limit = threshold;
-    ++(*work)->frame;
-    return (*work)->frame < limit;
-}
-#pragma pop
