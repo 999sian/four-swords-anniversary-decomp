@@ -6,7 +6,7 @@ extern "C" void func_020138b8(...);
 typedef void (*SDKOamLoadFunc)(const void*, u32, u32);
 template<class M, class S> static inline void SDKOamApplyAll(M* m, S* shadow)
 {
-    u16 bytes; u16 offset; u32 type; u8* oam; u8* dst;
+    u16 bytes; u16 offset; s32 type; u8* oam; u8* dst;
     type = m->type;
     oam = shadow[type].oam;
     offset = m->fromIdx * 8;
