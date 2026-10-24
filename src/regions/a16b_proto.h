@@ -21,10 +21,10 @@ struct WCtl {
 };
 // Player-plate word at 0x0216fb34: connected-player nibble and the link flag.
 struct PlateBits {
-    unsigned int players : 4;
-    unsigned int f4 : 3;
-    unsigned int linked : 1;
-    unsigned int f8 : 24;
+    unsigned long players : 4;
+    unsigned long f4 : 3;
+    unsigned long linked : 1;
+    unsigned long f8 : 24;
 };
 
 #define func_0204ee64(...) func_0204ee64_legacy(void); extern "C" int func_0204ee64(void* slots, int flag)
