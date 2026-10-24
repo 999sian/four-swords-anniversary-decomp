@@ -42,4 +42,14 @@ struct ManualPageState {
 extern "C" unsigned short data_021355a0;
 extern "C" unsigned char data_0212c508;
 extern "C" ManualBgShadow g_0212C75C;
+static inline void Manual_SetPhaseTimerRef(volatile unsigned char& phase, volatile unsigned short& timer, const unsigned& p, const unsigned& t)
+{
+    phase = p;
+    timer = t;
+}
+static inline void Manual_SetTimerPhaseRef(volatile unsigned short& timer, volatile unsigned char& phase, const unsigned& t, const unsigned& p)
+{
+    timer = t;
+    phase = p;
+}
 #endif
