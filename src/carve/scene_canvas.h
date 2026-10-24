@@ -37,3 +37,8 @@ static inline void SceneInitChildVtables(void* primary, void* secondary, SceneCh
     child->primary = primary;
     child->secondary = secondary;
 }
+inline SceneChildVtables::SceneChildVtables()
+{
+    primary = (void*)data_02124b88;
+    secondary = (void*)data_02124bb0;
+}
