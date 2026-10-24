@@ -28,12 +28,3 @@ static inline void SceneInitChildVtables(SceneChildVtables* child)
     child->primary = (void*)data_02124b88;
     child->secondary = (void*)data_02124bb0;
 }
-static inline SceneSubBgState* SceneFinishBg(volatile unsigned short* control, SceneSubBgState* tail, const int& fade)
-{
-    *control = (*control & ~3) | 3;
-    tail->fade0 = 4;
-    tail->fade1 = fade;
-    tail->fade2 = 10;
-    tail->fade3 = 6;
-    return tail;
-}
