@@ -21,24 +21,10 @@ struct SceneChildVtables {
     void* primary;
     unsigned char pad04[0x2c];
     void* secondary;
-    SceneChildVtables();
-    SceneChildVtables(void* primaryTable, void* secondaryTable)
-        : primary(primaryTable), secondary(secondaryTable) {}
-    static void* operator new(unsigned long, void* place) { return place; }
 };
 extern "C" unsigned char data_02124b88[], data_02124bb0[];
 static inline void SceneInitChildVtables(SceneChildVtables* child)
 {
     child->primary = (void*)data_02124b88;
     child->secondary = (void*)data_02124bb0;
-}
-static inline void SceneInitChildVtables(void* primary, void* secondary, SceneChildVtables* child)
-{
-    child->primary = primary;
-    child->secondary = secondary;
-}
-inline SceneChildVtables::SceneChildVtables()
-{
-    primary = (void*)data_02124b88;
-    secondary = (void*)data_02124bb0;
 }
