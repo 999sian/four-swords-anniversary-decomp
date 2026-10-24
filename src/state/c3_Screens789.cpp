@@ -239,81 +239,26 @@ struct PackedRef {
 // 0x020AD9A4: measure the on-screen extent of `count` packed list items and let
 // m2d_G2dFlushOam() emit the resulting quad.  Returns early when the extent falls off screen.
 // rom: 0x020ad9a4 Scene7_Measure
-asm void Scene7_Measure(SceneWork* scene, const PackedRef* ref, s32 count)
+void Scene7_Measure(SceneWork* scene, const PackedRef* ref, s32 count)
 {
- stmfd sp!, {r4, r5, r6, r7, r8, lr}
- sub sp, sp, #0x60
- ldr r7, =data_020de998
- add r6, sp, #0
- mov r4, r0
- mov lr, r1
- mov ip, r2
- mov r5, #6
-_L20ad9c4:
- ldmia r7!, {r0, r1, r2, r3}
- stmia r6!, {r0, r1, r2, r3}
- subs r5, r5, #1
- bne _L20ad9c4
- ldr r2, [lr]
- add r8, sp, #0
- mov r0, r2, lsl #0x10
- mov r0, r0, lsr #0x1e
- mov r0, r0, lsl #2
- add r0, r0, r2, lsr #30
- add r1, sp, #4
- ldr r7, [r8, r0, lsl #3]
- ldr r5, [r1, r0, lsl #3]
- mov r3, r2, lsl #7
- mov r6, r2, lsl #0x18
- mov r1, r3, lsr #0x17
- cmp ip, #1
- mov r2, r6, lsr #0x18
- add r5, r5, r6, lsr #24
- add r3, r7, r3, lsr #23
- mov r6, #1
- ble _L20ada70
- add r0, r8, r0, lsl #3
- ldr r0, [r0, #4]
-_L20ada24:
- ldr r8, [lr, r6, lsl #3]
- mov r8, r8, lsl #7
- cmp r1, r8, lsr #23
- mov r8, r8, lsr #0x17
- movhi r1, r8
- add r8, r8, r7
- cmp r3, r8
- movhi r3, r8
- ldr r8, [lr, r6, lsl #3]
- add r6, r6, #1
- mov r8, r8, lsl #0x18
- cmp r2, r8, lsr #24
- mov r8, r8, lsr #0x18
- movhi r2, r8
- add r8, r8, r0
- cmp r5, r8
- movlo r5, r8
- cmp r6, ip
- blt _L20ada24
-_L20ada70:
- cmp r3, #0
- addlt sp, sp, #0x60
- ldmltfd sp!, {r4, r5, r6, r7, r8, pc}
- cmp r1, #0x100
- cmplt r2, #0xc0
- addge sp, sp, #0x60
- ldmgefd sp!, {r4, r5, r6, r7, r8, pc}
- cmp r5, #0
- cmpge ip, #0
- addle sp, sp, #0x60
- ldmlefd sp!, {r4, r5, r6, r7, r8, pc}
- add r0, r4, #0x2000
- mov r2, ip, lsl #0x10
- ldr r0, [r0, #0x540]
- mov r1, lr
- mov r2, r2, lsr #0x10
- bl NNS_G2dEntryOamManagerOam
- add sp, sp, #0x60
- ldmia sp!, {r4, r5, r6, r7, r8, pc}
+    SizeTable tbl = data_020de998;
+    u32 sel = ref->shape * 4 + ref->sub;
+    s32 left = ref->x;
+    s32 top = ref->y;
+    const SpriteSize* size = tbl.size;
+    s32 right = left + size[sel].w;
+    s32 bottom = top + size[sel].h;
+
+    for (s32 i = 1; i < count; i++) {
+        if (left > ref[i].x) left = ref[i].x;
+        if (right > ref[i].x + size[sel].w) right = ref[i].x + size[sel].w;
+        if (top > ref[i].y) top = ref[i].y;
+        if (bottom < ref[i].y + ((const SpriteSize*)(sel * 8 + (u32)size))->h) bottom = ref[i].y + ((const SpriteSize*)(sel * 8 + (u32)size))->h;
+    }
+    if (right < 0) return;
+    if (left >= 0x100 || top >= 0xC0) return;
+    if (bottom < 0 || count <= 0) return;
+    m2d_G2dFlushOam((u8*)scene->handle0, (void*)ref, (u16)count);
 }
 
 // 0x020ADAC0: SubMode29_v2_s07 (enter) - forward to the scene object's enter method.
