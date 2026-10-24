@@ -3,6 +3,8 @@
 #include "region.h"
 #include "r7c_g2d.h"
 #include "../data/font_decoders.h"
+#include "g_020be244_oam.h"
+#include "g_020be244_oam_apply.h"
 // Callback record embedded at +0x20 of the animation controller.
 struct SDKAnimCallback {
     u32 type;
@@ -4593,140 +4595,26 @@ extern "C" s32 NNS_G2dEntryOamManagerOam(SDKOamManager* m, const SDKOamEntry* oa
 #pragma opt_propagation reset
 
 // rom: 0x020c37c8 NNS_G2dApplyOamManagerToHW
-extern "C" asm void NNS_G2dApplyOamManagerToHW(void)
+extern "C" void NNS_G2dApplyOamManagerToHW(SDKOamManager* m)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, lr}
-    mov r7, r0
-    ldr r0, [r7, #0x14]
-    cmp r0, #0
-    beq _L20c385c
-    ldr r6, [r7]
-    ldr r1, =REGW_DATA(0x02186010)
-    mov r0, #0x540
-    mla r1, r6, r0, r1
-    ldrh r3, [r7, #4]
-    ldrh r0, [r7, #6]
-    add r5, r1, #0x100
-    mov r4, r3, lsl #3
-    sub r0, r0, r3
-    add r0, r0, #1
-    mov r0, r0, lsl #0x13
-    mov r8, r0, lsr #0x10
-    mov r2, r4, lsl #0x10
-    mov r1, r8
-    add r0, r5, r3, lsl #3
-    mov r7, r2, lsr #0x10
-    bl DC_FlushRange
-    cmp r6, #0
-    beq _L20c3834
-    cmp r6, #1
-    beq _L20c3848
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-_L20c3834:
-    mov r1, r7
-    mov r2, r8
-    add r0, r5, r4
-    bl func_02013834
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-_L20c3848:
-    mov r1, r7
-    mov r2, r8
-    add r0, r5, r4
-    bl func_020138b8
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-_L20c385c:
-    ldr r0, [r7]
-    ldr r2, =REGW_DATA(0x02186010)
-    mov r1, #0x540
-    mla r2, r0, r1, r2
-    ldrh r5, [r7, #4]
-    ldrh r1, [r7, #6]
-    ldr r3, =data_02127194
-    add r4, r2, #0x100
-    sub r1, r1, r5
-    add r1, r1, #1
-    mov r1, r1, lsl #0x10
-    mov r2, r5, lsl #0x13
-    add r6, r4, r5, lsl #3
-    movs r5, r1, lsr #0x10
-    mov r4, r2, lsr #0x10
-    ldr sb, [r3, r0, lsl #2]
-    mov r10, #0
-    beq _L20c38dc
-    mov r8, #6
-_L20c38a8:
-    mov r0, r6
-    mov r1, r4
-    mov r2, r8
-    blx sb
-    add r2, r4, #8
-    add r0, r10, #1
-    mov r1, r0, lsl #0x10
-    mov r0, r2, lsl #0x10
-    cmp r5, r1, lsr #16
-    mov r4, r0, lsr #0x10
-    add r6, r6, #8
-    mov r10, r1, lsr #0x10
-    bhi _L20c38a8
-_L20c38dc:
-    ldrh r2, [r7, #0xc]
-    ldrh r1, [r7, #0xe]
-    mov r3, #0
-    add r0, r2, #1
-    cmp r1, r0
-    bgt _L20c3900
-    ldrh r0, [r7, #0xa]
-    cmp r0, r2
-    movls r3, #1
-_L20c3900:
-    cmp r3, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-    ldr r0, [r7]
-    ldr r2, =REGW_DATA(0x02186010)
-    mov r1, #0x540
-    mla r2, r0, r1, r2
-    ldrh r5, [r7, #0xa]
-    add r4, r2, #0x100
-    ldrh r1, [r7, #0xc]
-    mov r2, r5, lsl #0x15
-    ldr r3, =data_02127194
-    sub r1, r1, r5
-    add r1, r1, #1
-    mov r1, r1, lsl #0x10
-    add sb, r4, r5, lsl #5
-    ldr r5, [r3, r0, lsl #2]
-    movs r8, r1, lsr #0x10
-    mov r7, r2, lsr #0x10
-    mov r6, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-    mov r4, #2
-_L20c3954:
-    mov r2, r4
-    add r0, sb, #6
-    add r1, r7, #6
-    blx r5
-    mov r2, r4
-    add r0, sb, #0xe
-    add r1, r7, #0xe
-    blx r5
-    mov r2, r4
-    add r0, sb, #0x16
-    add r1, r7, #0x16
-    blx r5
-    add r0, sb, #0x1e
-    add r1, r7, #0x1e
-    mov r2, r4
-    blx r5
-    add r0, r7, #0x20
-    mov r0, r0, lsl #0x10
-    mov r7, r0, lsr #0x10
-    add sb, sb, #0x20
-    add r0, r6, #1
-    mov r0, r0, lsl #0x10
-    cmp r8, r0, lsr #16
-    mov r6, r0, lsr #0x10
-    bhi _L20c3954
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
+    if (m->loadAll) {
+        u32 type = m->type;
+        u8* oam = data_02186010[type].oam;
+        u16 from = m->fromIdx;
+        s32 pos = from * 8;
+        u16 offset = pos;
+        u16 bytes = (m->lastIdx - from + 1) * 8;
+        DC_FlushRange(oam + from * 8, bytes);
+        switch (type) {
+        case 0: func_02013834(oam + pos, offset, bytes); break;
+        case 1: func_020138b8(oam + pos, offset, bytes); break;
+        }
+    } else {
+        SDKOamApplyAttrs(m, data_02186010, (SDKOamLoadFunc*)data_02127194);
+        int ok = 0;
+        if (m->affineNextIdx <= m->affineLastIdx + 1 && m->affineFromIdx <= m->affineLastIdx) ok = 1;
+        if (ok) SDKOamApplyAffines(m, data_02186010, (SDKOamLoadFunc*)data_02127194);
+    }
 }
 
 static inline u32 SDKOamUsedBytes(const SDKOamManager* m)
