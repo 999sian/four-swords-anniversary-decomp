@@ -134,6 +134,15 @@ struct WindowPiece {               // 8 bytes: one frame texture
     void release(Allocator* a);    // 0x020b5ba4 (empty)
 };
 
+static inline Point WindowPiece_TextureSize(const WindowPiece* p) {
+    unsigned short height = (*p->tex)->h;
+    unsigned short width = (*p->tex)->w;
+    Point size;
+    size.x = width;
+    size.y = height;
+    return size;
+}
+
 struct WindowDesc {                // layout-file section: PaneDesc header (x,y,w,h at +8..+14) then
     unsigned char hdr[16];         // +0
     unsigned short fill;           // +16  ARGB1555 fill colour, bit 15 = fill the interior
