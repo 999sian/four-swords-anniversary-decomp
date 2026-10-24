@@ -1,5 +1,10 @@
 #pragma once
 
+struct SceneSubBgState {
+    unsigned char pad00[0xfc];
+    int fade0, fade1, fade2, fade3;
+};
+
 struct SceneCanvasRef {
     unsigned char pad00[0x1c];
     void* cellData;
