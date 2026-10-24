@@ -24,6 +24,14 @@ struct StageState {
     unsigned char b60[4];
     unsigned char b64[4];
     unsigned char b68[4];
+    unsigned char unk6c;
+    unsigned char flags6d;
+    unsigned char ready6e;
+    unsigned char seen6f;
+    unsigned char pad70[0x10];
+    unsigned short unk80, unk82;
+    unsigned char pad84[8];
+    unsigned char loaded;
 };
 
 // data_0212c5ec
