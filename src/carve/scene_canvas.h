@@ -22,6 +22,7 @@ struct SceneChildVtables {
     unsigned char pad04[0x2c];
     void* secondary;
 };
+extern "C" unsigned char g_0217e684[];
 extern "C" unsigned char data_02124b88[], data_02124bb0[];
 static inline void SceneInitChildVtables(SceneChildVtables* child)
 {
