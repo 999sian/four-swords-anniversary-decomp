@@ -8,7 +8,8 @@ extern "C" unsigned int data_0212c558;
 
 // g_0212c7c8 view
 struct StageState {
-    unsigned char pad0[8];
+    unsigned char unk00, kind;
+    unsigned char pad02[6];
     unsigned int stage;
     unsigned int rec[4];
     unsigned int timer;
