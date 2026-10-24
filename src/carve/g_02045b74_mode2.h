@@ -43,4 +43,31 @@ static inline void Mode2_CheckOffscreen(unsigned char player)
     }
 }
 
+extern "C" void WmManager_instance(...);
+static inline void Mode2_HandlePlayers(Mode2Record* records, unsigned short* keys, const Mode2Camera* camera, Mode2Fx* fx)
+{
+            ((volatile Mode2Record*)records)[0].bits.remote = 0;
+            ((volatile Mode2Record*)records)[1].bits.remote = 0;
+            unsigned char player = ((unsigned char*(*)())WmManager_instance)()[0];
+            if (camera->actor == fx[player].actor) {
+                short dx = (short)((int(*)(int))func_02029a44)(fx[player].actor->x - camera->x - 0x80);
+                dx = (short)(dx * 2);
+                short dy = (short)((int(*)(int))func_02029a44)(fx[player].actor->y - camera->y - 0x60);
+                dy = (short)(dy * 2);
+                if (dx >= 0x120 || dy >= 0xe0) {
+                    keys[player] |= 0x1000;
+                    MM06_SlotInit(player);
+                    records[player].bits.state |= 1;
+                }
+            }
+            if (((unsigned char*(*)())WmManager_instance)()[1]) {
+                unsigned char other = ((unsigned char*(*)())WmManager_instance)()[0] ^ 1;
+                keys[other] |= 0x1000;
+                ((Mode2Fx*)En_fxTable)[other].actor->flag3d = 0xfe;
+                records[other].bits.remote = 1;
+            }
+            if (records[0].bits.state && (keys[0] & 0x1000)) keys[0] &= 0x170c;
+}
+
 #endif
+
