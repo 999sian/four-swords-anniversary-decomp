@@ -196,48 +196,26 @@ void m2d_pageDraw(Page* page, void* ctx) {
 // buffer `c` (a w*h short buffer with the band clipped to the page's own
 // [y .. height] range) ---------------------------------------------------------
 // rom: 0x020b5264 ntmv::m2d::m2d_pageFillBg
-asm void m2d_pageFillBg(Page* page, BgCtx* c)
+void m2d_pageFillBg(Page* page, BgCtx* c)
 {
- stmfd sp!, {r3, r4, r5, r6, r7, lr}
- ldrh r3, [r0, #0xc]
- mov r7, r1
- ldrsh r6, [r0, #0x1c]
- ldrsh r2, [r0, #0xa]
- orr r0, r3, #0x8000
- mov r0, r0, lsl #0x10
- mov r5, r0, lsr #0x10
- cmp r2, r6
- ldrsh r0, [r7, #0xe]
- movge r6, r2
- ldrsh r4, [r7, #0xa]
- cmp r0, r6
- movle r6, r0
- cmp r4, r6
- ldmgefd sp!, {r3, r4, r5, r6, r7, pc}
-_L20b52a4:
- mov r0, r7
- mov r1, r4
- bl _ZN4ntmv3m2d7Surface3rowEs
- ldrsh r3, [r7, #8]
- ldrsh r1, [r7, #0xc]
- cmp r3, r1
- bge _L20b52e0
-_L20b52c0:
- ldrsh r2, [r7, #0xc]
- add r1, r3, #1
- mov r3, r3, lsl #1
- mov r1, r1, lsl #0x10
- strh r5, [r0, r3]
- cmp r2, r1, asr #16
- mov r3, r1, asr #0x10
- bgt _L20b52c0
-_L20b52e0:
- add r0, r4, #1
- mov r0, r0, lsl #0x10
- cmp r6, r0, asr #16
- mov r4, r0, asr #0x10
- bgt _L20b52a4
- ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    short y;
+    unsigned short color = page->bgColor | 0x8000;
+    short end = page->y;
+    if (page->height >= end) end = page->height;
+    if (c->y1 <= end) end = c->y1;
+    for (y = c->y0; y < end; y++) {
+        unsigned short* dst = ((Surface*)c)->row(y);
+        short x = c->x0;
+        if (x < c->x1) {
+            short lim;
+            do {
+                unsigned short* p = &dst[x];
+                lim = c->x1;
+                x++;
+                *p = color;
+            } while (lim > x);
+        }
+    }
 }
 
 // ---- 0x020b52f8 -- bounding box { 0, 0, w, h } of a sized header -------------
