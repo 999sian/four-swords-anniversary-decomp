@@ -26,5 +26,7 @@ static inline void C0_EmitOam(u8** work, const int& count)
     NNS_G2dEntryOamManagerOam(g_sub, *work + 0x3e0, (u16)count);
     *(s32*)(*work + 0x460) += count;
 }
-
-
+static inline int C0_MakePanelCmd(const s32& slide, long index, u32 size, u8** work)
+{
+    return Dl_MakeCmd(slide + 17, index * 32 + 33, index * 2 + 260, size, 0x4000, *work + 0x3e0);
+}
