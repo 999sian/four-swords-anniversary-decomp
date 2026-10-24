@@ -1,5 +1,6 @@
 
 extern "C" void data_0218b8f4(...);
+extern "C" void arm9i_021870e0(void);
 
 extern "C" void func_0201dc68(...);
 
