@@ -3,7 +3,8 @@
 
 // Latch the sub-screen fade level; a cleared fade also resets the sub display's BG/OBJ enables
 // and the blend that brings the screen in.
-static inline void Screen3_SetFade(s32 level)
+template <class T>
+static inline void Screen3_SetFade(T level)
 {
     g_s3Fade = level;
     if (level == 0) {
