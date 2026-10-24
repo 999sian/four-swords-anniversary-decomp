@@ -6292,113 +6292,58 @@ extern "C" void func_020c59d4(const SDKCharCanvas* cc, u32 color)
 }
 
 // rom: 0x020c5a54 func_020c5a54
-extern "C" asm void func_020c5a54(void)
+extern "C" void func_020c5a54(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x30
-    ldr r4, [sp, #0x58]
-    mov sb, r2
-    ldrb r11, [r0, #0xc]
-    mov r10, r1
-    add r1, sb, r4
-    str r1, [sp, #0x28]
-    ldr r2, [sp, #0x5c]
-    mov r1, r3
-    add r1, r1, r2
-    cmp r11, #4
-    str r1, [sp, #0x24]
-    orreq r1, r10, r10, lsl #4
-    orreq r1, r1, r1, lsl #8
-    orrne r1, r10, r10, lsl #8
-    str r3, [sp, #0xc]
-    orr r10, r1, r1, lsl #16
-    ldr r1, [sp, #0xc]
-    mov r6, r11, lsl #6
-    bic r1, r1, #7
-    mov r4, r6, asr #2
-    mov r2, r1, asr #2
-    str r1, [sp, #0x2c]
-    add r1, r1, r2, lsr #29
-    ldr r2, [r0, #0x10]
-    mov r3, r1, asr #3
-    mul r1, r3, r2
-    bic r3, sb, #7
-    mov r5, r3, asr #2
-    add r4, r6, r4, lsr #29
-    str r3, [sp, #0x18]
-    add r5, r3, r5, lsr #29
-    mov r3, r4, asr #3
-    str r3, [sp, #0x14]
-    add r4, r1, r5, asr #3
-    ldr r3, [sp, #0x24]
-    ldr r5, [r0]
-    ldr r1, [sp, #0x14]
-    ldr r0, [sp, #0x28]
-    mla r4, r1, r4, r5
-    add r3, r3, #7
-    bic r1, r3, #7
-    str r1, [sp, #0x20]
-    ldr r1, [sp, #0x14]
-    add r0, r0, #7
-    mul r1, r2, r1
-    str r1, [sp, #0x10]
-    ldr r2, [sp, #0x2c]
-    ldr r1, [sp, #0x20]
-    str r4, [sp, #0x1c]
-    cmp r2, r1
-    bic r6, r0, #7
-    addge sp, sp, #0x30
-    ldmgefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20c5b30:
-    ldr r1, [sp, #0x2c]
-    ldr r0, [sp, #0xc]
-    ldr r7, [sp, #0x1c]
-    cmp r1, r0
-    movlt r1, r0
-    ldrlt r0, [sp, #0x2c]
-    sublt r8, r1, r0
-    ldr r1, [sp, #0x24]
-    ldr r0, [sp, #0x2c]
-    movge r8, #0
-    sub r0, r1, r0
-    cmp r0, #8
-    movgt r0, #8
-    sub r5, r0, r8
-    ldr r0, [sp, #0x18]
-    cmp r0, r6
-    mov r4, r0
-    bge _L20c5bbc
-_L20c5b78:
-    ldr r0, [sp, #0x28]
-    sub r1, sb, r4
-    sub r0, r0, r4
-    cmp r4, sb
-    movge r1, #0
-    cmp r0, #8
-    movgt r0, #8
-    sub r3, r0, r1
-    mov r0, r7
-    mov r2, r8
-    stmia sp, {r5, r10, r11}
-    bl func_020c5284
-    ldr r0, [sp, #0x14]
-    add r4, r4, #8
-    add r7, r7, r0
-    cmp r4, r6
-    blt _L20c5b78
-_L20c5bbc:
-    ldr r1, [sp, #0x1c]
-    ldr r0, [sp, #0x10]
-    add r0, r1, r0
-    str r0, [sp, #0x1c]
-    ldr r0, [sp, #0x2c]
-    add r1, r0, #8
-    ldr r0, [sp, #0x20]
-    str r1, [sp, #0x2c]
-    cmp r1, r0
-    blt _L20c5b30
-    add sp, sp, #0x30
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    s32 cy;
+    s32 right;
+    s32 bottom;
+    s32 roundedBottom;
+    u8* rowDst;
+    s32 left;
+    long tileBytes;
+    long rowBytes;
+    s32 cx;
+    u32 hh;
+    s32 roundedRight;
+    u8* dst;
+    s32 oy;
+    s32 ox;
+    s32 ww;
+    u32 bpp = cc->format;
+    right = x + w;
+    bottom = y + h;
+    if (bpp == 4) {
+        color |= color << 4;
+        color |= color << 8;
+        color |= color << 16;
+    } else {
+        color |= color << 8;
+        color |= color << 16;
+    }
+    cy = y & ~7;
+    left = x & ~7;
+    roundedRight = (right + 7) & ~7;
+    roundedBottom = (bottom + 7) & ~7;
+    tileBytes = (s32)(bpp << 6) / 8;
+    rowBytes = cc->size * tileBytes;
+    rowDst = (u8*)cc->vram + tileBytes * ((cy / 8) * cc->size + left / 8);
+    for (; cy < roundedBottom; cy += 8) {
+        s32 bh;
+        dst = rowDst;
+        oy = (cy < y) ? y - cy : 0;
+        bh = bottom - cy;
+        if (bh > 8) bh = 8;
+        hh = bh - oy;
+        for (cx = left; cx < roundedRight; cx += 8) {
+            ox = (cx < x) ? x - cx : 0;
+            ww = right - cx;
+            if (ww > 8) ww = 8;
+            ww -= ox;
+            func_020c5284((u32*)dst, ox, oy, ww, hh, color, bpp);
+            dst += tileBytes;
+        }
+        rowDst += rowBytes;
+    }
 }
 
 // rom: 0x020c5bec func_020c5bec
