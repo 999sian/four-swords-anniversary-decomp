@@ -75,6 +75,10 @@ public:
     unsigned char selValid;     // +60 (=1)
 };
 
+static inline int ItemsPanel_SlotCount(const ItemsPanel* p) {
+    return (unsigned short)(*(volatile unsigned short*)&p->rows + 1);
+}
+
 }  // namespace detail
 
 struct TocEntry {                                    // 24 bytes
