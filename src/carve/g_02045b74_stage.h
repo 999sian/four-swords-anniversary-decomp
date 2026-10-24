@@ -53,6 +53,5 @@ static inline void Stage_CpuClear32(void* dest, unsigned int size) { func_02015b
 
 // En_table record +0x3e
 struct PFlags { unsigned char a : 2; unsigned char b : 2; unsigned char c : 2; };
-struct StagePlayer { unsigned char pad00[0x3e]; PFlags flags; unsigned char pad3f[0x55]; };
 
 #endif
