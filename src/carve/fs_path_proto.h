@@ -1,10 +1,10 @@
 #pragma once
 
 struct FSPathEntry {
-    u8 pad00[0x14];
+    unsigned char pad00[0x14];
     char name[0x108];
-    u32 flags;
-    u8 tail120[0x50];
+    unsigned int flags;
+    unsigned char tail120[0x50];
 };
 
 // The legacy declaration predates the path argument and success result.
