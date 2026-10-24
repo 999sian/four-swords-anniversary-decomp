@@ -21,6 +21,7 @@ struct SceneChildVtables {
     void* primary;
     unsigned char pad04[0x2c];
     void* secondary;
+    SceneChildVtables();
     SceneChildVtables(void* primaryTable, void* secondaryTable)
         : primary(primaryTable), secondary(secondaryTable) {}
     static void* operator new(unsigned long, void* place) { return place; }
