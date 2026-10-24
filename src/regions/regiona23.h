@@ -299,5 +299,3 @@ struct Flag7 {
     u8 v  : 7;
     u8 hi : 1;
 };
-// Empty action retained by the original message update condition.
-static inline void Msg_Nop(void) {}
