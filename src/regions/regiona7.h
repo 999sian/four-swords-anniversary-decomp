@@ -256,3 +256,9 @@ struct VideoBgInit {
     u8 pad32[0x34]; u16 unk66;
 };
 extern "C" u8 data_0212c4e0[], data_0212c4c8[], data_0212c56c[], a26_c570[], a26_c528[];
+static inline void StateMachineF_BeginFade(u32 mask, Cam* camera, Cam* video, u8 next)
+{
+    camera->objptr = mask;
+    ((volatile Cam*)camera)->counterHi = 0x1c;
+    ((volatile Cam*)video)->state = next;
+}
