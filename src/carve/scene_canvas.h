@@ -1,10 +1,5 @@
 #pragma once
 
-struct SceneBgControl {
-    unsigned short priority : 2;
-    unsigned short settings : 14;
-};
-
 struct SceneSubBgState {
     unsigned char pad00[0xfc];
     int fade0, fade1, fade2, fade3;
