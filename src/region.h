@@ -104,5 +104,25 @@ extern "C" inline unsigned int *arm9i_word_021bfb08() { return (unsigned int *)R
 #ifdef __cplusplus
 #define Cls_02124b38__vptr_user4(args) Cls_02124b38__vptr_user4(unsigned char* receiver)
 #endif
+/* Names the carving doesn't export: main-mode-5's UI block (0x02171D58) and word view of the
+   file records (0x0212C7C8, exported as g_0212c7c8), and the ARM9i Thumb routine at
+   0x021870E0, which lives outside the ARM9 image (the original's blx carries no relocation).
+   The accessor form keeps `extern "C" u8 MM5_UI[];` / `extern "C" void arm9i_021870e0(int);`
+   valid declarations (of the accessors). */
+#define MM5_REC32 g_0212c7c8
+#ifdef __cplusplus
+extern "C" inline unsigned char (*carve_ui_02171d58())[] { return (unsigned char (*)[])REGW(0x02171d58, 0x02171d38, 0x02171e18); }
+extern "C" inline void (*arm9i_fn_021870e0())(int) { return (void (*)(int))REGW(0x021870e0, 0x021870c0, 0x021871a0); }
+#define MM5_UI (*carve_ui_02171d58())
+#define arm9i_021870e0 (*arm9i_fn_021870e0())
+/* Main-mode-5 views of the display-control shadow (0x0212C75C), the name-entry block (0x0212C9A8)
+   and the second icon tile page (0x02150FA0): same accessor form as MM5_UI. */
+extern "C" inline unsigned char (*carve_disp_0212c75c())[] { return (unsigned char (*)[])REGW(0x0212c75c, 0x0212c73c, 0x0212c81c); }
+extern "C" inline unsigned char (*carve_name_0212c9a8())[] { return (unsigned char (*)[])REGW(0x0212c9a8, 0x0212c988, 0x0212ca68); }
+extern "C" inline unsigned char (*carve_tiles_02150fa0())[] { return (unsigned char (*)[])REGW(0x02150fa0, 0x02150f80, 0x02151060); }
+#define MM5_DISP (*carve_disp_0212c75c())
+#define MM5_NAME (*carve_name_0212c9a8())
+#define MM5_FA0 (*carve_tiles_02150fa0())
+#endif
 
 #endif
