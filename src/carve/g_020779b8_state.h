@@ -1,6 +1,7 @@
 #pragma once
 #include "w3_b2020_d.h"
 
+struct StageBgState { u16 f00; u8 pad02[6]; u16 f08; u8 pad0a[0x5e]; u16 f68; };
 struct StageTickState { u16 elapsed; u16 remaining; };
 struct StageTimer { volatile u16 elapsed; volatile u16 remaining; };
 struct StageCountState {
