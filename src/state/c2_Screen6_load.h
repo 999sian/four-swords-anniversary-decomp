@@ -17,6 +17,3 @@ static inline void Screen6_LoadLayerBMap(Screen6LayerB* lb, int entry) {
     DC_FlushRange(buf, size);
     NNS_G2dGetUnpackedScreenData(lb->raw, &lb->scr);
 }
-static inline Screen6Area* Screen6_GetArea(Screen6Work* work) {
-    return &work->s6;
-}
