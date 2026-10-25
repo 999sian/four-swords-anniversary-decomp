@@ -7,6 +7,7 @@ static inline u16 StageTick_Step(volatile StageTickState* t) { t->elapsed++; t->
 struct StageTimer { volatile u16 elapsed; volatile u16 remaining; };
 extern "C" u16 g_entTick[2];
 static inline volatile StageTickState* StageTick_Get(void) { return (volatile StageTickState*)g_entTick; }
+static inline void StageTick_Advance(volatile StageTickState* t) { t->elapsed++; t->remaining--; }
 struct StageCountState {
     u8 pad0[0x1c];
     u32 frame;
