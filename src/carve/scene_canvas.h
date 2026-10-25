@@ -17,12 +17,13 @@ struct SceneCanvasRef {
 extern "C" SceneCanvasRef g_0217a258;
 static inline SceneCanvasRef* SceneCanvas(void) { return &g_0217a258; }
 #define g_0217a258 g_0217a258_untyped
+extern "C" unsigned char data_02124b88[], data_02124bb0[];
 struct SceneChildVtables {
     void* primary;
     unsigned char pad04[0x2c];
     void* secondary;
+    SceneChildVtables() { primary = (void*)data_02124b88; secondary = (void*)data_02124bb0; }
 };
-extern "C" unsigned char data_02124b88[], data_02124bb0[];
 static inline void SceneInitChildVtables(SceneChildVtables* child)
 {
     child->primary = (void*)data_02124b88;
