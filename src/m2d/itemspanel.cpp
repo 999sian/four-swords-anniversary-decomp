@@ -575,127 +575,53 @@ _L20b9de8:
 }
 
 // rom: 0x020b9df0 scrollStep (ItemsPanel::scrollStep)
-extern "C" asm int scrollStep(register ItemsPanel* p, register ntmv::m2d::ItemGetter get, register const void* user)
+#pragma push
+#pragma opt_propagation off
+extern "C" int scrollStep(ItemsPanel* p, ntmv::m2d::ItemGetter get, const void* user)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x10
-    mov r10, r0
-    ldrsh r3, [r10, #0x3a]
-    ldrsh r0, [r10, #0x38]
-    mov r11, r1
-    str r2, [sp]
-    cmp r0, r3
-    addeq sp, sp, #0x10
-    moveq r0, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    bge _L20b9e38
-    add r0, r0, #0xc
-    mov r0, r0, lsl #0x10
-    cmp r3, r0, asr #16
-    mov r0, r0, asr #0x10
-    movge r3, r0
-    b _L20b9e4c
-_L20b9e38:
-    sub r0, r0, #0xc
-    mov r0, r0, lsl #0x10
-    cmp r3, r0, asr #16
-    mov r0, r0, asr #0x10
-    movle r3, r0
-_L20b9e4c:
-    strh r3, [r10, #0x38]
-    ldrsh r4, [r10, #0x38]
-    ldr r2, [pc, #0x14c]
-    ldrh r3, [r10, #0x24]
-    smull r1, r5, r2, r4
-    add r1, r3, #1
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    mov r0, r4, lsr #0x1f
-    add r5, r4, r5
-    cmp r1, #0
-    add r5, r0, r5, asr #4
-    mov r6, #0
-    ble _L20b9f9c
-    mvn r4, #0
-_L20b9e88:
-    ldrh r1, [r10, #0x20]
-    add r0, r5, r6
-    mov r0, r0, lsl #0x10
-    cmp r1, r0, asr #16
-    ldrh r1, [r10, #0x24]
-    mov r7, r0, asr #0x10
-    mov r8, #1
-    add r1, r1, #1
-    mov r1, r1, lsl #0x10
-    mov r0, r7
-    mov r1, r1, lsr #0x10
-    movle r8, #0
-    bl a5_alloc
-    mov sb, r1
-    ldr r0, [r10, #0x30]
-    mov r1, r8
-    ldr r0, [r0, sb, lsl #2]
-    ldr r2, [r0]
-    ldr r2, [r2, #0x10]
-    blx r2
-    cmp r8, #0
-    beq _L20b9f84
-    mov r1, #0x17
-    ldr r0, [r10, #0x30]
-    mul r8, r7, r1
-    ldr r1, [r0, sb, lsl #2]
-    ldrsh r3, [r10, #0x38]
-    ldrsh r2, [r1, #4]
-    add r1, sp, #0xc
-    sub r3, r8, r3
-    strh r2, [sp, #0xc]
-    strh r3, [sp, #0xe]
-    ldr r0, [r0, sb, lsl #2]
-    ldr r2, [r0]
-    ldr r2, [r2, #8]
-    blx r2
-    ldrsh r3, [r10, #0x2a]
-    mov r2, #0
-    mov r1, r2
-    cmp r3, r4
-    ldrneb r0, [r10, #0x3c]
-    cmpne r0, #0
-    movne r1, #1
-    cmp r1, #0
-    beq _L20b9f44
-    cmp r7, r3
-    moveq r2, #1
-_L20b9f44:
-    ldr r1, [r10, #0x30]
-    mov r0, sb, lsl #1
-    ldr r1, [r1, sb, lsl #2]
-    strb r2, [r1, #0x29]
-    ldr r1, [r10, #0x34]
-    ldrsh r0, [r1, r0]
-    cmp r7, r0
-    beq _L20b9f84
-    ldr r1, [sp]
-    add r0, sp, #4
-    mov r2, r7
-    blx r11
-    mov r2, r7
-    mov r0, r10
-    add r1, sp, #4
-    bl drawNumberedItem
-_L20b9f84:
-    add r6, r6, #1
-    ldrh r0, [r10, #0x24]
-    add r0, r0, #1
-    mov r0, r0, lsl #0x10
-    cmp r6, r0, lsr #16
-    blt _L20b9e88
-_L20b9f9c:
-    mov r0, #1
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    dcd 0xb21642c9
+    if (p->scrollPx == p->scrollTarget) return 0;
+    if (p->scrollPx < p->scrollTarget) {
+        short next = p->scrollPx + 12;
+        p->scrollPx = p->scrollTarget < next ? p->scrollTarget : next;
+    } else {
+        short next = p->scrollPx - 12;
+        p->scrollPx = p->scrollTarget > next ? p->scrollTarget : next;
+    }
+    int scroll = p->scrollPx;
+    int rows;
+    int first = scroll / 23;
+    int i = 0;
+    if ((rows = p->slotCount()) > 0) {
+        do {
+            short idx = first + i;
+            int on = idx < p->itemCount;
+            int slot = idx % ntmv::m2d::detail::ItemsPanel_SlotCount(p);
+            int valid = on;
+            p->buttons[slot]->setVisible(on);
+            if (valid) {
+                ManualButton** buttons = p->buttons;
+                ManualButton* button = buttons[slot];
+                int pixelY = idx * 23;
+                Point pos;
+                pos.y = pixelY - p->scrollPx;
+                pos.x = button->x;
+                p->buttons[slot]->setPos(pos);
+                int hl = 0;
+                int active = p->selected != -1 && p->selValid != 0;
+                if (active) {
+                    if (idx == p->selected) hl = 1;
+                }
+                p->buttons[slot]->highlighted = hl;
+                if (idx != p->slotItem[slot]) {
+                    drawNumberedItem(p, &(const ntmv::m2d::ItemRec&)get(user, idx), idx);
+                }
+            }
+            i++;
+        } while (i < ntmv::m2d::detail::ItemsPanel_SlotCount(p));
+    }
+    return 1;
 }
-
+#pragma pop
 namespace ntmv { namespace m2d {
 
 // rom: 0x020b9fac _ZN4ntmv3m2d17m2d_TocItemGetterEPKNS0_8TocTableEs
