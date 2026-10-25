@@ -7,8 +7,8 @@ struct WirelessAdvert {
     union {
         struct {
             volatile unsigned int kind:2;
-            unsigned int flag2:1, flag1:1, flag200:1, flag400:1;
-            unsigned int flag1000:1;
+            volatile unsigned int flag2:1, flag1:1, flag200:1, flag400:1;
+            volatile unsigned int flag1000:1;
             unsigned int attr2:2, attr0:2, attr4:2, value:10, mode:7, reserved:2;
         };
         unsigned int packed;
