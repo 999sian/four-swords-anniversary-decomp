@@ -1,5 +1,5 @@
 #pragma once
 
-static void Msg_Idle(void)
+static inline void Msg_Idle(void)
 {
 }
