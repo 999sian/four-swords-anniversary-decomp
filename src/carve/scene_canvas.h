@@ -5,6 +5,16 @@ struct SceneSubBgState {
     int fade0, fade1, fade2, fade3;
 };
 
+static inline SceneSubBgState* SceneFinishSubBg(SceneSubBgState* state, int fade1, unsigned int control)
+{
+    *(volatile unsigned short*)0x0400100e = (control & ~3u) | 3u;
+    state->fade0 = 4;
+    state->fade1 = fade1;
+    state->fade2 = 10;
+    state->fade3 = 6;
+    return state;
+}
+
 struct SceneCanvasRef {
     unsigned char pad00[0x1c];
     void* cellData;
