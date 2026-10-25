@@ -61,7 +61,4 @@ struct StagePlayer {
     unsigned char pad3f[0x55];
 };
 
-namespace mode2stage {
-    extern "C" StageState g_0212c7c8;
-}
 #endif
