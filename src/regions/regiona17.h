@@ -243,34 +243,6 @@ static inline Ent8* PickStickyN(u8* src, u8* dst, u8* nib)
     *dst = flags;
     return result;
 }
-// PickStickyN with plain (non-volatile) table reads: the 0x10 case loads g_layerTab[7] after the nibble add.
-static inline Ent8* PickStickyT(u8* src, u8* dst, u8* nib)
-{
-    u8 flags = *src;
-    if (flags & 0x10) {
-        s32 n;
-        if (g_map.f00 >= 2) n = g_map.f00 - 2;
-        else n = 0;
-        u8 offset = n * 8;
-        s32 index = offset + (*nib & 15) + 1;
-        Ent8* result = g_tbl19[7] + index;
-        *dst = flags;
-        return result;
-    }
-    if (flags & 0x20) {
-        Ent8* result = ((Ent8* volatile*)g_tbl19)[7];
-        *dst = flags;
-        return result;
-    }
-    if (!(flags & 0x40)) {
-        Ent8* result = ((Ent8* volatile*)g_tbl19)[7];
-        *dst = flags;
-        return result;
-    }
-    Ent8* result = ((Ent8* volatile*)g_tbl19)[4] + ((g_map.span - 1) + (g_map.f00 - 2) * 2);
-    *dst = flags;
-    return result;
-}
 EXTERN_C_DECL Ent8*     g_layerTab[8];               // 0x02103DA4
 EXTERN_C_DECL u32       g_optTab[8];                 // 0x02103D68
 EXTERN_C_DECL u16       g_cntTab[8];                 // 0x02103D78
