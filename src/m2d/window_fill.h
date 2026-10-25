@@ -3,7 +3,7 @@
 
 extern "C" void _ZN4ntmv3m2d7Surface8fillRectENS0_5PointES2_t(...);
 
-static inline void WindowFillRect(void* ctx, short width, short height, short x, short y, unsigned short color)
+static inline void WindowFillRect(void* ctx, short width, short height, short x, short y, unsigned int color)
 {
     ntmv::m2d::Point size;
     ntmv::m2d::Point origin;
