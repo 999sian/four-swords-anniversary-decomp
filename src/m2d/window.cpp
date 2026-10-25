@@ -193,173 +193,33 @@ asm void Window::fillInterior(void* ctx, Point pos, Insets ins)
 // 0x020b5ec4 (vf05): one texture drawn as four rotated corners.  Each corner rectangle comes out
 // of a nine-slice helper; the literal index picks which corner of the texture it starts from.
 // rom: 0x020b5ec4 _ZN4ntmv3m2d6Window12drawOnePieceEPvNS0_5PointEPNS0_11WindowPieceENS0_6InsetsE
-asm void Window::drawOnePiece(void* ctx, Point pos, WindowPiece* p, Insets ins)
-{
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x50
-    mov r6, r3
-    ldr r3, [r6]
-    mov r7, r2
-    ldr r2, [r3]
-    mov sb, r0
-    ldrh r3, [r2, #2]
-    ldrh r2, [r2]
-    mov r10, #0
-    ldrsh r0, [r7, #2]
-    strh r2, [sp, #0x4c]
-    strh r10, [sp, #0x48]
-    strh r10, [sp, #0x4a]
-    strh r10, [sp, #0x44]
-    strh r10, [sp, #0x46]
-    strh r10, [sp, #0x40]
-    strh r10, [sp, #0x42]
-    strh r3, [sp, #0x4e]
-    ldrsh r3, [sb, #0x14]
-    ldrsh r2, [r7]
-    add r4, sp, #0x44
-    strh r3, [sp, #0x38]
-    ldrsh r3, [sb, #0x16]
-    add r11, sp, #0x40
-    mov r8, r1
-    strh r3, [sp, #0x3a]
-    strh r2, [sp, #0x3c]
-    strh r0, [sp, #0x3e]
-    ldr r5, [sp, #0x78]
-    add r2, sp, #0x3c
-    add r3, sp, #0x38
-    mov r0, r4
-    mov r1, r11
-    str r5, [sp]
-    bl _ZN4ntmv3m2d11m2d_rgn5950EPNS0_5PointES2_PKS1_S4_PKNS0_7Insets4E
-    mov r0, r10
-    bl _ZN4ntmv3m2d16m2d_GetFlipEntryEi
-    mov r10, r0
-    mov r1, r11
-    add r0, sp, #0x48
-    mov r3, r10
-    add r2, sp, #0x4c
-    bl _ZN4ntmv3m2d11m2d_rgn5984EPKNS0_5PointES3_PKNS0_9FlipEntryE
-    ldrsh r2, [sp, #0x48]
-    ldrsh r1, [sp, #0x4a]
-    ldrsh r0, [sp, #0x40]
-    strh r2, [sp, #0x2c]
-    strh r1, [sp, #0x2e]
-    strh r0, [sp, #0x30]
-    ldrsh r2, [sp, #0x42]
-    ldrsh r1, [sp, #0x44]
-    ldrsh r0, [sp, #0x46]
-    strh r2, [sp, #0x32]
-    strh r1, [sp, #0x34]
-    strh r0, [sp, #0x36]
-    add r1, sp, #0x2c
-    stmia sp, {r1, r10}
-    mov r0, r8
-    add r1, sp, #0x34
-    add r2, sp, #0x30
-    mov r3, r6
-    bl blitTransformed
-    mov r0, r4
-    mov r1, r11
-    mov r2, r7
-    add r3, sb, #0x14
-    str r5, [sp]
-    bl m2d_rgn5998
-    mov r0, #1
-    bl _ZN4ntmv3m2d16m2d_GetFlipEntryEi
-    mov r10, r0
-    add r0, sp, #0x48
-    mov r1, r11
-    add r2, sp, #0x4c
-    mov r3, r10
-    bl m2d_rgn59dc
-    ldrsh r2, [sp, #0x48]
-    ldrsh r1, [sp, #0x4a]
-    ldrsh r0, [sp, #0x40]
-    ldrsh r3, [sp, #0x42]
-    strh r2, [sp, #0x20]
-    ldrsh r2, [sp, #0x44]
-    strh r1, [sp, #0x22]
-    ldrsh r1, [sp, #0x46]
-    strh r0, [sp, #0x24]
-    strh r3, [sp, #0x26]
-    strh r2, [sp, #0x28]
-    strh r1, [sp, #0x2a]
-    add r0, sp, #0x20
-    str r0, [sp]
-    add r1, sp, #0x28
-    add r2, sp, #0x24
-    mov r0, r8
-    mov r3, r6
-    str r10, [sp, #4]
-    bl blitTransformed
-    mov r0, r4
-    mov r1, r11
-    mov r2, r7
-    add r3, sb, #0x14
-    str r5, [sp]
-    bl m2d_rgn5ae4
-    mov r0, #4
-    bl _ZN4ntmv3m2d16m2d_GetFlipEntryEi
-    mov r10, r0
-    add r0, sp, #0x48
-    mov r1, r11
-    add r2, sp, #0x4c
-    mov r3, r10
-    bl m2d_rgn5b30
-    ldrsh r2, [sp, #0x48]
-    ldrsh r1, [sp, #0x4a]
-    ldrsh r0, [sp, #0x40]
-    strh r2, [sp, #0x14]
-    strh r1, [sp, #0x16]
-    strh r0, [sp, #0x18]
-    ldrsh r2, [sp, #0x42]
-    ldrsh r1, [sp, #0x44]
-    ldrsh r0, [sp, #0x46]
-    strh r2, [sp, #0x1a]
-    strh r1, [sp, #0x1c]
-    strh r0, [sp, #0x1e]
-    add r1, sp, #0x14
-    stmia sp, {r1, r10}
-    mov r0, r8
-    add r1, sp, #0x1c
-    add r2, sp, #0x18
-    mov r3, r6
-    bl blitTransformed
-    mov r0, r4
-    mov r2, r7
-    add r3, sb, #0x14
-    mov r1, r11
-    str r5, [sp]
-    bl m2d_rgn5a34
-    mov r0, #2
-    bl _ZN4ntmv3m2d16m2d_GetFlipEntryEi
-    mov r4, r0
-    mov r1, r11
-    add r2, sp, #0x4c
-    add r0, sp, #0x48
-    mov r3, r4
-    bl m2d_rgn5a70
-    ldrsh r5, [sp, #0x48]
-    ldrsh r2, [sp, #0x4a]
-    ldrsh r1, [sp, #0x40]
-    strh r5, [sp, #8]
-    strh r2, [sp, #0xa]
-    strh r1, [sp, #0xc]
-    ldrsh r5, [sp, #0x42]
-    ldrsh r2, [sp, #0x44]
-    ldrsh r1, [sp, #0x46]
-    strh r5, [sp, #0xe]
-    strh r2, [sp, #0x10]
-    strh r1, [sp, #0x12]
-    add r2, sp, #8
-    stmia sp, {r2, r4}
-    mov r0, r8
-    mov r3, r6
-    add r1, sp, #0x10
-    add r2, sp, #0xc
-    bl blitTransformed
-    add sp, sp, #0x50
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+void Window::drawOnePiece(void* ctx, const Point pos, WindowPiece* p, Insets ins) {
+    typedef void (*BlitFn)(Surface*, Point, Point, const void*, Point, const FlipEntry*);
+    Point tsz; Point o; Point a; Point b; Point ppos; Point wsz;
+    const FlipEntry* f;
+    const Texture* t=*p->tex;
+    unsigned short th=t->h;
+    unsigned short tw=t->w;
+    ((volatile Point&)tsz).x=tw;
+    ((volatile Point&)o).x=0;((volatile Point&)o).y=0;((volatile Point&)a).x=0;((volatile Point&)a).y=0;((volatile Point&)b).x=0;((volatile Point&)b).y=0;((volatile Point&)tsz).y=th;
+    short wy=this->h;short wx=this->w;short px=pos.x;const short& py=pos.y;
+    ((volatile Point&)wsz).x=this->w;((volatile Point&)wsz).y=this->h;((volatile Point&)ppos).x=pos.x;((volatile Point&)ppos).y=py;
+    ((void (*)(Point*, Point*, const Point*, const Point*, const Insets*))_ZN4ntmv3m2d11m2d_rgn5950EPNS0_5PointES2_PKS1_S4_PKNS0_7Insets4E)(&a,&b,&ppos,&wsz,&ins);
+    f=m2d_GetFlipEntry(0);
+    ((void (*)(Point*, const Point*, const Point*, const FlipEntry*))m2d_rgn5984)(&o,&b,&tsz,f);
+    ((BlitFn)blitTransformed)((Surface*)ctx,a,b,&p->tex,o,f);
+    m2d_rgn5998(&a,&b,&pos,paneSize(this),&ins);
+    f=m2d_GetFlipEntry(1);
+    ((void (*)(Point*, const Point*, const Point*, const FlipEntry*))m2d_rgn59dc)(&o,&b,&tsz,f);
+    ((BlitFn)blitTransformed)((Surface*)ctx,a,b,&p->tex,o,f);
+    m2d_rgn5ae4(&a,&b,&pos,paneSize(this),&ins);
+    f=m2d_GetFlipEntry(4);
+    ((void (*)(Point*, const Point*, const Point*, const FlipEntry*))m2d_rgn5b30)(&o,&b,&tsz,f);
+    ((BlitFn)blitTransformed)((Surface*)ctx,a,b,&p->tex,o,f);
+    m2d_rgn5a34(&a,&b,&pos,paneSize(this),&ins);
+    f=m2d_GetFlipEntry(2);
+    ((void (*)(Point*, const Point*, const Point*, const FlipEntry*))m2d_rgn5a70)(&o,&b,&tsz,f);
+    ((BlitFn)blitTransformed)((Surface*)ctx,a,b,&p->tex,o,f);
 }
 
 // 0x020b6158 (vf06): four textures, one per edge/corner; each piece carries its own flip index.
