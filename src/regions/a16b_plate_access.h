@@ -15,3 +15,4 @@ static inline void PlateClearStatus(PlateBits* const& word)
     word->linked = 0;
     word->f8 = 0;
 }
+#pragma pop
