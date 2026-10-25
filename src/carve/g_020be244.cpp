@@ -5,6 +5,7 @@
 #include "../data/font_decoders.h"
 #include "g_020be244_oam.h"
 #include "g_020be244_oam_apply.h"
+#include "../regions/r7_nssnd.h"
 // Callback record embedded at +0x20 of the animation controller.
 struct SDKAnimCallback {
     u32 type;
@@ -2498,55 +2499,34 @@ extern "C" void func_020c048c(void)
 }
 
 // rom: 0x020c050c func_020c050c
-extern "C" asm void func_020c050c(void* archive, const void* sdat)
+extern "C" void func_020c050c(void* archive,const void* sdat)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    mov r5, r0
-    mov r4, r1
-    mov r0, r4
-    mov r1, r5
-    mov r2, #0x30
-    mov r6, #0
-    bl func_02015af8
-    ldr r0, [r5, #0x18]
-    mov r2, #0
-    mov r1, r6
-    cmp r0, #0
-    addne r1, r4, r0
-    ldr r0, [r5, #0x20]
-    str r1, [r5, #0x98]
-    mov r1, #0
-    cmp r0, #0
-    addne r1, r4, r0
-    ldr r0, [r5, #0x10]
-    str r1, [r5, #0x90]
-    cmp r0, #0
-    moveq r0, #0
-    addne r0, r4, r0
-    ldr r1, [r5, #0x90]
-    str r2, [r5, #0x9c]
-    str r0, [r5, #0x94]
-    ldr r0, [r1, #8]
-    cmp r0, #0
-    bls _L20c05b0
-_L20c0580:
-    add r0, r1, #0xc
-    add r1, r0, r2, lsl #4
-    ldr r0, [r1]
-    add r2, r2, #1
-    cmp r0, #0
-    moveq r0, r6
-    addne r0, r4, r0
-    str r0, [r1, #8]
-    ldr r1, [r5, #0x90]
-    ldr r0, [r1, #8]
-    cmp r2, r0
-    blo _L20c0580
-_L20c05b0:
-    ldr r0, =REGW_DATA(0x021848b0)
-    str r6, [r5, #0x30]
-    str r5, [r0]
-    ldmia sp!, {r4, r5, r6, pc}
+ NNS_SND_ARC* arc=(NNS_SND_ARC*)archive;
+ u8* base=(u8*)sdat;
+ func_02015af8(base,arc,0x30);
+ void* none=0;
+ u8* dir=(u8*)none;
+ if(arc->dirOffset) dir=base+arc->dirOffset;
+ arc->dir=dir;
+ u8* fat=0;
+ if(arc->fatOffset) fat=base+arc->fatOffset;
+ arc->fat=fat;
+ u8* sym;
+ if(arc->sym2Offset==0) sym=0;
+ else sym=base+arc->sym2Offset;
+ arc->sym2=sym;
+ arc->chunkSize=0;
+ for(u32 i=0;i<((NNS_SND_ARC_FAT*)arc->fat)->count;i++) {
+   NNS_SND_ARC_FILE* f=&((NNS_SND_ARC_FAT*)arc->fat)->files[i];
+   void** loaded=&f->loaded;
+   u32 offset=*(u32*)((u8*)loaded-8);
+   void* p;
+   if(offset==0) p=none;
+   else p=base+offset;
+   *loaded=p;
+ }
+ arc->zeroed=(u32)none;
+ sdkCurrentArchive=(SDKSoundArchive*)arc;
 }
 
 // rom: 0x020c05c4 NNS_SndArcSetCurrent
