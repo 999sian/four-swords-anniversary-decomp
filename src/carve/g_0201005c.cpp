@@ -1,5 +1,6 @@
 #include "../region.h"
 #include "g_0201005c_recv_proto.h"
+#include "fs_path_proto.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -519,138 +520,60 @@ extern "C" s32 func_020106d8(const char* path, s32 perm)
     return ret;
 }
 // rom: 0x02010728 func_02010728
-extern "C" asm void func_02010728(void)
+extern "C" char* _Z10R1g_StrCpyPaS_(char* d, char* s);
+extern "C" s32 _Z12R1e_CmpWordsPKvS0_(const void* a, const void* b);
+extern "C" void func_02010728(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x2e0
-    movs r1, r0
-    ldrnesb r0, [r1]
-    mov r10, #0
-    cmpne r0, #0
-    beq _L20108fc
-    add r4, sp, #0x1c8
-    mov r0, r4
-    bl func_02010534
-    cmp r0, #0
-    beq _L20108fc
-    mov r0, r4
-    bl func_02010290
-    str r0, [sp, #8]
-    add r0, r4, r0
-    str r0, [sp]
-    mov r0, #1
-    str r0, [sp, #0xc]
-_L2010774:
-    ldr r0, [sp]
-    mov r1, #0
-    strb r1, [r0, r10]
-    ldr r0, [sp, #0xc]
-    str r1, [sp, #4]
-    cmp r0, #0
-    beq _L20107c8
-    add r4, sp, #0x1c8
-    mov r0, r4
-    bl func_020104c8
-    cmp r0, #0
-    bne _L20107b4
-    mov r0, r4
-    bl func_0200f860
-    cmp r0, #8
-    bne _L20107c8
-_L20107b4:
-    ldr r0, [sp]
-    mov r1, r10
-    bl func_0201025c
-    mov r10, r0
-    b _L20108dc
-_L20107c8:
-    add sb, sp, #0x180
-    mov r0, sb
-    bl FSi_InitCommandFile
-    add r8, sp, #0x1c8
-    mov r4, #1
-    mov r0, sb
-    mov r1, r8
-    mov r2, r4
-    bl func_02010dcc
-    cmp r0, #0
-    streq r4, [sp, #4]
-    beq _L20108dc
-    add r11, sp, #0x10
-    ldr r2, [sp]
-    mov r3, #0x2f
-    mov r0, sb
-    mov r1, r11
-    str r4, [sp, #0xc]
-    strb r3, [r2, r10]
-    bl func_02010e78
-    cmp r0, #0
-    beq _L20108d4
-    ldr r0, [sp, #8]
-    ldr r4, =data_020dfb4c
-    add r0, r0, r10
-    ldr r5, =data_020dfb48
-    add r7, r0, #1
-    add r6, sp, #0x24
-_L2010838:
-    mov r1, r6
-    add r0, r8, r7
-    bl func_0201d7d0
-    ldr r0, [sp, #0x12c]
-    tst r0, #0x100
-    bne _L201086c
-    mov r0, r8
-    bl func_02010374
-    cmp r0, #0
-    bne _L20108c0
-    mov r0, #1
-    str r0, [sp, #4]
-    b _L20108d4
-_L201086c:
-    mov r0, r6
-    mov r1, r5
-    bl func_0201d9f0
-    cmp r0, #0
-    beq _L20108c0
-    mov r0, r6
-    mov r1, r4
-    bl func_0201d9f0
-    cmp r0, #0
-    beq _L20108c0
-    mov r0, r8
-    bl func_020104c8
-    cmp r0, #0
-    bne _L20108c0
-    mov r0, r6
-    bl func_0201d96c
-    add r0, r0, #1
-    add r10, r10, r0
-    mov r0, #0
-    str r0, [sp, #0xc]
-    b _L20108d4
-_L20108c0:
-    mov r0, sb
-    mov r1, r11
-    bl func_02010e78
-    cmp r0, #0
-    bne _L2010838
-_L20108d4:
-    add r0, sp, #0x180
-    bl func_02010e50
-_L20108dc:
-    ldr r0, [sp, #4]
-    cmp r0, #0
-    bne _L20108f0
-    cmp r10, #0
-    bge _L2010774
-_L20108f0:
-    cmp r10, #0
-    movlt r10, #1
-    movge r10, #0
-_L20108fc:
-    mov r0, r10
-    add sp, sp, #0x2e0
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    struct { u32 file[0x12]; char buf[0x118]; } w;
+    FSPathEntry entry;
+    s32 descend;
+    s32 len;
+    s32 error;
+    char* end;
+    s32 depth = 0;
+    char* p;
+    if (path && *path && func_02010534(p = w.buf, path)) {
+        len = func_02010290((int)p);
+        end = p + len;
+        descend = 1;
+        do {
+            end[depth] = 0;
+            error = 0;
+            if (descend && (func_020104c8(w.buf) || ((s32 (*)(char*))func_0200f860)(w.buf) == 8)) {
+                depth = func_0201025c(end, depth);
+            } else {
+                char* q;
+                u32* f;
+                f = w.file;
+                FSi_InitCommandFile(f);
+                q = (char*)(f + 0x12);
+                if (!func_02010dcc((R1Obj*)f, (u32)q, 1)) {
+                    error = 1;
+                } else {
+                    descend = 1;
+                    end[depth] = '/';
+                    while (func_02010e78((R1Obj*)f, (R1Obj*)&entry)) {
+                        _Z10R1g_StrCpyPaS_(q + (len + depth + 1), entry.name);
+                        if (!(entry.flags & 0x100)) {
+                            if (!(func_02010374)(q)) {
+                                error = 1;
+                                break;
+                            }
+                        } else if (_Z12R1e_CmpWordsPKvS0_(entry.name, (const void*)data_020dfb48) &&
+                                   _Z12R1e_CmpWordsPKvS0_(entry.name, (const void*)data_020dfb4c) &&
+                                   !func_020104c8(q)) {
+                            depth += func_0201d96c(entry.name) + 1;
+                            descend = 0;
+                            break;
+                        }
+                    }
+                    func_02010e50((int)w.file);
+                }
+            }
+        } while (!error && depth >= 0);
+        depth = depth < 0;
+    }
+    return depth;
 }
 // rom: 0x02010910 FS_GetArchiveResource
 s32 FS_GetArchiveResource(const char* path, void* out) {
