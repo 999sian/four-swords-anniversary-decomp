@@ -1,4 +1,5 @@
 #include "../region.h"
+#include "g_0201005c_recv_proto.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -363,36 +364,22 @@ s32 FS_CreateFile(const char* path, s32 perm) {
     return ret;
 }
 // rom: 0x02010374 R1e_RecvCmd
-extern "C" asm void R1e_RecvCmd(register u32 a0)
-{
-    stmfd sp!, {r3, r4, r5, r6, lr}
-    sub sp, sp, #0x16c
-    add r6, sp, #0x54
-    mov r4, #0
-    add r1, sp, #8
-    mov r2, r6
-    str r4, [sp, #8]
-    bl func_0200f9fc
-    movs r5, r0
-    beq _L20103d4
-    add r4, sp, #0xc
-    mov r0, r4
-    bl FSi_InitCommandFile
-    ldr r3, [sp, #8]
-    add ip, sp, #0
-    mov r0, r4
-    mov r1, #0x15
-    mov r2, #1
-    str r5, [sp, #0x14]
-    str ip, [sp, #0x1c]
-    str r3, [sp]
-    str r6, [sp, #4]
-    bl func_0200f69c
-    mov r4, r0
-_L20103d4:
-    mov r0, r4
-    add sp, sp, #0x16c
-    ldmia sp!, {r3, r4, r5, r6, pc}
+extern "C" void func_02010374(void) {
+    s32 head = 0;
+    char buf[0x118];
+    s32 ret = 0;
+    void* arc = FSi_ResolvePath(path, &head, buf);
+    if (arc) {
+        WFile f;
+        s32 args[2];
+        FSi_InitCommandFile((R1fInit*)&f);
+        f.wf_arc = arc;
+        f.wf_arg = args;
+        args[0] = head;
+        args[1] = (s32)buf;
+        ret = FSi_SendCommand(&f, 0x15, 1);
+    }
+    return ret;
 }
 // rom: 0x020103e0 FS_GetPathInfo
 s32 FS_GetPathInfo(const char* path, s32* out) {
