@@ -123,6 +123,9 @@ extern "C" inline unsigned char (*carve_tiles_02150fa0())[] { return (unsigned c
 #define MM5_DISP (*carve_disp_0212c75c())
 #define MM5_NAME (*carve_name_0212c9a8())
 #define MM5_FA0 (*carve_tiles_02150fa0())
+/* Exported under their carve names (a_icon / c_mainmode5_update view MM5_BG as u8[] and u16[]). */
+#define MM5_BG g_021349c0
+#define MM5_CUR g_0212c648
 #endif
 
 #endif
