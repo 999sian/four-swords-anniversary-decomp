@@ -10,7 +10,7 @@ struct WirelessAdvert {
             unsigned int flag1000:1;
             unsigned int attr2:2, attr0:2, attr4:2, value:10, mode:7, reserved:2;
         };
-        unsigned int packed;
+                  volatile unsigned int packed;
     };
     unsigned int extra;
 };
