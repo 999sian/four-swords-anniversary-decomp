@@ -69,20 +69,5 @@ static inline void Mode2_HandlePlayers(Mode2Record* records, unsigned short* key
             if (records[0].bits.state && (keys[0] & 0x1000)) keys[0] &= 0x170c;
 }
 
-static inline void Mode2_CheckOffscreen(unsigned char player, int offset, const Mode2Camera* camera, Mode2Fx* fx)
-{
-    if (camera->actor == ((Mode2Fx*)(offset + (unsigned int)fx))->actor) {
-        short dx = (short)((int(*)(int))func_02029a44)(((Mode2Fx*)(offset + (unsigned int)fx))->actor->x - camera->x - 0x80);
-        dx = (short)(dx * 2);
-        short dy = (short)((int(*)(int))func_02029a44)(((Mode2Fx*)(offset + (unsigned int)fx))->actor->y - camera->y - 0x60);
-        dy = (short)(dy * 2);
-        if (dx >= 0x120 || dy >= 0xe0) {
-            data_0212c584[player] |= 0x1000;
-            MM06_SlotInit(player);
-            ((Mode2Record*)(offset + (unsigned int)En_table))->bits.state |= 1;
-        }
-    }
-}
-
 #endif
 
