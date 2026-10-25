@@ -3,8 +3,8 @@
 
 extern "C" unsigned char data_0212c5ec[];        // saved stage record
 extern "C" unsigned short data_0212c540;
-extern "C" unsigned int data_0212c558;
 extern "C" unsigned int data_0212c54c;
+extern "C" unsigned int data_0212c558;
 
 // g_0212c7c8 view
 struct StageState {
@@ -52,11 +52,6 @@ extern "C" void func_02015b10(...);
 static inline void Stage_CpuClear32(void* dest, unsigned int size) { func_02015b10(0, dest, size); }
 static inline void Stage_CpuFill32(void* dest, unsigned int data, unsigned int size) { func_02015b10(data, dest, size); }
 static inline void Stage_CpuClear32b(void* dest, unsigned int size) { Stage_CpuFill32(dest, 0, size); }
-static inline void Stage_ResetCounters(unsigned short* counter, unsigned int* first, unsigned int* second, unsigned int zero) {
-    *counter = zero;
-    *second = zero;
-    *first = zero;
-}
 
 // En_table record +0x3e
 struct PFlags { unsigned char a : 2; unsigned char b : 2; unsigned char c : 2; };
