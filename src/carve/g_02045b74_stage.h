@@ -3,8 +3,8 @@
 
 extern "C" unsigned char data_0212c5ec[];        // saved stage record
 extern "C" unsigned short data_0212c540;
-extern "C" unsigned int data_0212c54c;
 extern "C" unsigned int data_0212c558;
+extern "C" unsigned int data_0212c54c;
 
 // g_0212c7c8 view
 struct StageState {
