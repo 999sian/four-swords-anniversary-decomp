@@ -243,8 +243,8 @@ static inline Ent8* PickStickyN(u8* src, u8* dst, u8* nib)
     *dst = flags;
     return result;
 }
-// PickSticky with the nibble read through a volatile view of the selector byte.
-static inline Ent8* PickStickyV(u8* src, u8* dst, volatile u8* nib)
+// PickSticky with the destination first.
+static inline Ent8* PickStickyD(u8* dst, u8* src)
 {
     u8 flags = *src;
     if (flags & 0x10) {
@@ -252,7 +252,7 @@ static inline Ent8* PickStickyV(u8* src, u8* dst, volatile u8* nib)
         if (g_map.f00 >= 2) n = g_map.f00 - 2;
         else n = 0;
         u8 offset = n * 8;
-        s32 index = offset + (*nib & 15) + 1;
+        s32 index = offset + (g_map.flag & 15) + 1;
         Ent8* result = index + ((Ent8* volatile*)g_tbl19)[7];
         *dst = flags;
         return result;
