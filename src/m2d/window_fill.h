@@ -1,0 +1,15 @@
+#pragma once
+#include "window.h"
+
+extern "C" void _ZN4ntmv3m2d7Surface8fillRectENS0_5PointES2_t(...);
+
+static inline void WindowFillRect(void* ctx, int width, int height, int x, int y, unsigned short color)
+{
+    ntmv::m2d::Point origin;
+    ntmv::m2d::Point size;
+    size.x = width;
+    size.y = height;
+    origin.x = x;
+    origin.y = y;
+    ((void (*)(void*, const ntmv::m2d::Point*, const ntmv::m2d::Point*, unsigned short))_ZN4ntmv3m2d7Surface8fillRectENS0_5PointES2_t)(ctx, &origin, &size, color);
+}
