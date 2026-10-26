@@ -26,3 +26,8 @@ static inline void C0_EmitOam(u8** work, const int& count)
     NNS_G2dEntryOamManagerOam(g_sub, *work + 0x3e0, (u16)count);
     *(s32*)(*work + 0x460) += count;
 }
+static inline void C0_EmitPaneOam(const int& count)
+{
+    NNS_G2dEntryOamManagerOam(g_sub, (u8*)g_work + 0x3e0, (u16)count);
+    ((C0RenderWork*)g_work)->oamCount += count;
+}
