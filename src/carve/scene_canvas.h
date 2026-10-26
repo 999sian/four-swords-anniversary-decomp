@@ -44,7 +44,6 @@ static inline SceneCanvasRef* SceneCanvas(void) { return &g_0217a258; }
 #define g_0217a258 g_0217a258_untyped
 extern "C" unsigned char data_02124b88[], data_02124bb0[];
 struct SceneChildVtables {
-    SceneChildVtables() : primary(data_02124b88), secondary(data_02124bb0) {}
     void* primary;
     unsigned char pad04[0x2c];
     void* secondary;
