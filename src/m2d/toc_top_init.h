@@ -1,7 +1,7 @@
 #pragma once
 namespace ntmv { namespace m2d {
 static inline void Toc_InitTop(UIPanel* top, Allocator* allocator, ManualTocPanel* self,
-                               UIElement** children, UIStatic* bar, Point* pos, Point* size, int count)
+                               UIElement* (&children)[5], UIStatic* bar, Point* pos, Point* size, int count)
 {
     self->barA=bar;
     children[0]=self->buttons[0];
