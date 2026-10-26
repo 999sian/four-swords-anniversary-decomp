@@ -4,11 +4,13 @@ static inline Ent8* PickResidentEntry(const SelEnt* src, MapState* dst)
 {
     u8 flags = src->sticky;
     if (flags & 0x10) {
-        s32 n = g_map.f00 - 2;
-        if (g_map.f00 < 2U) n = 0;
+        s32 n;
+        if (g_map.f00 >= 2U) n = g_map.f00 - 2;
+        else n = 0;
         u8 offset = n * 8;
-        s32 index = offset + (dst->flag & 15) + 1;
-        Ent8* result = ((Ent8* volatile*)g_tbl19)[7] + index;
+        s32 index = offset + (dst->flag & 15);
+        Ent8* base = g_tbl19[7];
+        Ent8* result = base + (index + 1);
         dst->flag = flags;
         return result;
     }
