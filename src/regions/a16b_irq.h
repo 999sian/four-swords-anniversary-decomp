@@ -11,3 +11,7 @@ static inline void A16bRequestInterrupt(volatile unsigned short* ime, A16bShared
     (void)*ime;
     *ime = 1;
 }
+static inline unsigned int A16bReadReady(volatile unsigned short* snapshot)
+{
+    return (unsigned int)snapshot[4] << 25;
+}
