@@ -205,3 +205,5 @@ extern "C" void func_02017f04(void);
 extern "C" void func_02017f64(void);
 extern "C" unsigned int func_02017f9c(void);
 extern "C" int func_02017ffc(void* queue, void* message, int flags);
+extern "C" void _Z13func_02019704v(void);
+extern "C" void _Z13R1h_EnableIrqj(u32);
