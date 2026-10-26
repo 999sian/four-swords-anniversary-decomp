@@ -1,7 +1,8 @@
 #pragma once
 namespace ntmv { namespace m2d {
+enum TocTopChildCount { TocNoChild=-1, TocFiveChildren=5 };
 static inline void Toc_InitTop(UIPanel* top, Allocator* allocator, ManualTocPanel* self,
-                               UIElement* (&children)[5], UIStatic* bar, Point* pos, Point* size, int count)
+                               UIElement* (&children)[5], UIStatic* bar, Point* pos, Point* size, TocTopChildCount count)
 {
     self->barA=bar;
     children[0]=self->buttons[0];
