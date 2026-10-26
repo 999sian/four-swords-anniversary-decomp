@@ -286,29 +286,3 @@ EXTERN_C_DECL u16       g_palC[8];                   // 0x020D7D84
 EXTERN_C_DECL u16       g_palD[8];                   // 0x020D7DA8
 EXTERN_C_DECL u16       g_blkOut[1];                 // 0x021355A0
 EXTERN_C_DECL u8        g_hdr[28];                   // 0x020FD938
-static inline Ent8* PickStickyValue(MapState* state, u8 flags, u8* dst)
-{
-    if (flags & 0x10) {
-        s32 n;
-        if (state->f00 >= 2) n = state->f00 - 2;
-        else n = 0;
-        u8 offset = n * 8;
-        s32 index = offset + (state->flag & 15) + 1;
-        Ent8* result = index + ((Ent8* volatile*)g_tbl19)[7];
-        *dst = flags;
-        return result;
-    }
-    if (flags & 0x20) {
-        Ent8* result = ((Ent8* volatile*)g_tbl19)[7];
-        *dst = flags;
-        return result;
-    }
-    if (!(flags & 0x40)) {
-        Ent8* result = ((Ent8* volatile*)g_tbl19)[7];
-        *dst = flags;
-        return result;
-    }
-    Ent8* result = ((Ent8* volatile*)g_tbl19)[4] + ((state->span - 1) + (state->f00 - 2) * 2);
-    *dst = flags;
-    return result;
-}
