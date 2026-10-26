@@ -17,3 +17,8 @@ struct ScreenTransitionSubScene {
     unsigned char prefix[0x40c];
     ScreenTransitionLayer layers[24];
 };
+struct ScreenGuardedLayer {
+    void* vtable;
+    unsigned char pad04[0x2c];
+    void* subVtable;
+};
