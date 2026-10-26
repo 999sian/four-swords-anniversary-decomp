@@ -56,4 +56,5 @@ static inline void Manual_InitBgShadow(unsigned short tile1, unsigned short tile
     bg->h1 = 0;
     bg->control |= 0x1b40;
 }
+#pragma pop
 #endif
