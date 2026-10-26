@@ -42,6 +42,8 @@ struct ManualPageState {
 extern "C" unsigned short data_021355a0;
 extern "C" unsigned char data_0212c508;
 extern "C" ManualBgShadow g_0212C75C;
+#pragma push
+#pragma opt_propagation off
 static inline void Manual_InitBgShadow(unsigned short tile1, unsigned short tile0)
 {
     volatile ManualBgShadow* bg = &g_0212C75C;
