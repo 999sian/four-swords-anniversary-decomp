@@ -10,7 +10,7 @@ extern "C" void func_020a6788(int,void*);
 extern "C" void func_020a6830(int,void*);
 static inline void Screen6_BuildObjects(const Screen6Area* base)
 {
-    func_020a3570(base->id);
+    func_020a3570((void*)base->id);
     { Screen6Work* work = (Screen6Work*)*(WorkArea* volatile*)&g_work;
       int id = ((volatile Screen6Area*)base)->id[0];
       func_020a6480(id, work->map); }
