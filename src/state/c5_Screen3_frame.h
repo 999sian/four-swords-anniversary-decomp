@@ -1,6 +1,7 @@
 #pragma once
 
-static inline u32 Screen3_AdvanceFrame(Screen3Work** work)
+template<class Work>
+static inline u32 Screen3_AdvanceFrame(Work** work)
 {
     (*work)->frame++;
     return (*work)->frame;
