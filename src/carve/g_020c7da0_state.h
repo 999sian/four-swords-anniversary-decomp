@@ -43,20 +43,4 @@ extern "C" unsigned short data_021355a0;
 extern "C" unsigned char data_0212c508;
 extern "C" ManualBgShadow g_0212C75C;
 
-#pragma push
-#pragma opt_propagation off
-static inline void Manual_InitBgShadow(volatile ManualBgShadow* bg, const ManualTileSource* source)
-{
-    unsigned short tile0 = source->tile0;
-    unsigned short tile1 = source->tile1;
-    bg->tile0 = tile0;
-    bg->v0 = 0;
-    bg->h0 = 0;
-    bg->control = 0x1340;
-    bg->tile1 = tile1;
-    bg->v1 = 0;
-    bg->h1 = 0;
-    bg->control |= 0x1b40;
-}
-#pragma pop
 #endif
