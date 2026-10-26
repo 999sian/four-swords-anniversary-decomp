@@ -8,6 +8,15 @@ struct SceneBgControl {
 struct SceneSubBgState {
     unsigned char pad00[0xfc];
     int fade0, fade1, fade2, fade3;
+    inline SceneSubBgState* finish(const int fade, const unsigned int control, volatile unsigned short* bg)
+    {
+        *bg = (control & ~3u) | 3u;
+        fade0 = 4;
+        fade1 = fade;
+        fade2 = 10;
+        fade3 = 6;
+        return this;
+    }
 };
 
 static inline SceneSubBgState* SceneFinishSubBg(SceneSubBgState* tail, int fade, unsigned int control, volatile unsigned short* bg)
