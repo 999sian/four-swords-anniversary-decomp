@@ -9,3 +9,10 @@ struct WirelessPacket {
     unsigned int unk2c;
     unsigned int id;
 };
+static inline unsigned int WirelessPacket_Checksum(const unsigned short* words)
+{
+    unsigned int sum = 0;
+    unsigned int i = 0;
+    do { sum += words[i]; ++i; } while (i < 12);
+    return ~sum - 14;
+}
