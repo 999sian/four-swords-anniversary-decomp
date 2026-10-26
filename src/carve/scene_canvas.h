@@ -58,3 +58,15 @@ static inline void SceneSetChildVtables(SceneChildVtables* child, void* primary,
     child->primary = primary;
     child->secondary = secondary;
 }
+#pragma push
+#pragma opt_propagation off
+static inline SceneSubBgState* SceneFinishSubBgArgs(SceneSubBgState* tail, int fade, unsigned int control, volatile unsigned short* bg)
+{
+    *bg = (control & ~3u) | 3u;
+    tail->fade0 = 4;
+    tail->fade1 = fade;
+    tail->fade2 = 10;
+    tail->fade3 = 6;
+    return tail;
+}
+#pragma pop
