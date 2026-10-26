@@ -58,12 +58,3 @@ static inline void SceneSetChildVtables(SceneChildVtables* child, void* primary,
     child->primary = primary;
     child->secondary = secondary;
 }
-static inline SceneSubBgState* SceneFinishSubBgConst(SceneSubBgState* const tail, const int fade, const unsigned int control, volatile unsigned short* const bg)
-{
-    *bg = (control & ~3u) | 3u;
-    tail->fade0 = 4;
-    tail->fade1 = fade;
-    tail->fade2 = 10;
-    tail->fade3 = 6;
-    return tail;
-}
