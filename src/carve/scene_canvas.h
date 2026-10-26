@@ -30,6 +30,17 @@ static inline SceneSubBgState* SceneFinishSubBgReg(SceneSubBgState* tail, int fa
     return tail;
 }
 
+enum SceneBgPriorityControl { SceneBgPriorityControlNone = 0, SceneBgPriorityControlMask = 0xffff };
+static inline SceneSubBgState* SceneFinishSubBgControl(SceneSubBgState* tail, int fade, SceneBgPriorityControl control, volatile unsigned short* bg)
+{
+    *bg = ((unsigned int)control & ~3u) | 3u;
+    tail->fade0 = 4;
+    tail->fade1 = fade;
+    tail->fade2 = 10;
+    tail->fade3 = 6;
+    return tail;
+}
+
 struct SceneCanvasRef {
     unsigned char pad00[0x1c];
     void* cellData;
