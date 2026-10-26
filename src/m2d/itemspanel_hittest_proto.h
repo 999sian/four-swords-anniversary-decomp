@@ -1,4 +1,7 @@
 #pragma once
 #include "itemspanel.h"
-// Point is passed indirectly by the C++ ABI through its copy constructor.
-#define func_020b9d58(panel, point) func_020b9d58(panel, ntmv::m2d::Point pt)
+extern "C" void contains(...);
+static inline bool ItemsPanel_Contains(ntmv::m2d::UIElement** children, short index, const ntmv::m2d::Point* point)
+{
+    return ((bool (*)(ntmv::m2d::UIElement*, ntmv::m2d::Point))contains)(children[index], *point);
+}
