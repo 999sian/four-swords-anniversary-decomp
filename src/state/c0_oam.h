@@ -21,7 +21,7 @@ struct C0RenderWork {
     void* map;
 };
 
-static inline void C0_EmitOam(u8** const& work, const int& count)
+static inline void C0_EmitOam(u8** work, const int& count)
 {
     NNS_G2dEntryOamManagerOam(g_sub, *work + 0x3e0, (u16)count);
     *(s32*)(*work + 0x460) += count;
