@@ -11,6 +11,16 @@ extern u16 g_0212c58c[4];
 extern u16 g_0212c584[2];
 static inline void StageKeys_Clear(void) { u8 i; for (i = 0; i < 4; i++) { g_0212c58c[i] = 0; g_0212c584[i] = g_0212c58c[i]; } }
 static inline void StageTick_Advance(volatile StageTickState* t) { t->elapsed++; t->remaining--; }
+static inline bool StageTick_ClearInputs(u16* key0, u16* key1, u8* player,
+                                        volatile StageTickState* tick)
+{
+    tick->elapsed++;
+    tick->remaining--;
+    *key0 = 0;
+    *key1 = 0;
+    g_02134cb0[*player][g_0212c538 & 15] = 0;
+    return tick->remaining == 0;
+}
 struct StageCountState {
     u8 pad0[0x1c];
     u32 frame;
