@@ -9,7 +9,7 @@ struct SceneSubBgState {
     unsigned char pad00[0xfc];
     int fade0, fade1, fade2, fade3;
     enum Fade { FadeEight = 8 };
-    inline SceneSubBgState* finish(Fade fade, const unsigned int control, volatile unsigned short* bg)
+    inline SceneSubBgState* finish(Fade fade, const unsigned int& control, volatile unsigned short* bg)
     {
         *bg = (control & ~3u) | 3u;
         fade0 = 4;
