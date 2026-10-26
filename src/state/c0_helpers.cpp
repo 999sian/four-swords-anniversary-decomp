@@ -27,6 +27,7 @@
 
 #include "state.h"
 #include "../region.h"
+#include "c0_oam.h"
 extern "C" signed char gPanelValues[];
 
 extern "C" void _Z9Main_FreePv(...);
@@ -259,363 +260,124 @@ struct C0ObjTick {
 };
 
 // 0x0209D128: update four animated panes, flush both screen maps, and queue them.
-extern "C" asm int func_0209d128(int mode, int screen)
+#pragma opt_lifetimes off
+extern "C" int func_0209d128(int mode, int screen)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x2c
-    ldr r3, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    ldr r10, =REGW(0x217d348, 0x217d328, 0x217d408)
-    ldr r4, [r3, #0xb0]
-    ldr r2, [r10]
-    add r4, r4, #0xc
-    str r4, [r2, #0x934]
-    str r0, [sp, #8]
-    mov r2, #0
-    ldr r0, [r3, #0xd0]
-    str r2, [sp, #0x1c]
-    str r1, [sp, #0xc]
-    mov r11, r2
-    str r0, [sp, #0x20]
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    ldr r4, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    moveq r11, #1
-    mov r8, #0
-_L209d17c:
-    ldr r0, =REGW(0x217d0ec, 0x217d0cc, 0x217d1ac)
-    mov r1, #0x18
-    mla r7, r8, r1, r0
-    mov r0, #0x14
-    mul r5, r8, r0
-    ldr r1, [r10]
-    ldr r2, [r7, #0xc]
-    add r0, r1, #0x64
-    ldr r1, =REGW(0x217a41c, 0x217a3fc, 0x217a4dc)
-    add r6, r0, #0x400
-    add r1, r1, r2, lsl #4
-    str r1, [sp, #0x18]
-    mov r0, r8
-    add r1, r6, r5
-    bl func_020a31ac
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L209d1d8
-    cmp r8, #0
-    ldrgt r0, [r6, r5]
-    bicgt r0, r0, #1
-    strgt r0, [r6, r5]
-_L209d1d8:
-    ldr r0, [r6, r5]
-    mov r1, r0, lsl #0x1f
-    movs r1, r1, lsr #0x1f
-    bne _L209d260
-    add r0, r4, r8, lsl #2
-    add r1, r0, #0x2000
-    ldr r0, [r1, #0xf2c]
-    mov r3, #0x1c
-    cmp r0, #0
-    moveq r0, #0xf0
-    streq r0, [r1, #0xf3c]
-    ldr r0, [r6, r5]
-    mov r5, r8, lsl #2
-    mov r0, r0, lsl #0x1f
-    mov r1, r0, lsr #0x1f
-    add r0, r4, r8, lsl #2
-    add r0, r0, #0x2000
-    str r1, [r0, #0xf28]
-    mov r0, #4
-    str r0, [sp]
-    ldr r0, [r10]
-    mov r1, #2
-    ldr r0, [r0, #0x934]
-    add r2, r5, #4
-    bl func_0209b4c0
-    mov r0, #4
-    str r0, [sp]
-    ldr r0, [sp, #0x20]
-    add r2, r5, #4
-    add r0, r0, #0xc
-    mov r1, #2
-    mov r3, #0x1c
-    bl func_0209b4c0
-    b _L209d5d8
-_L209d260:
-    mov r0, r0, lsl #0x1c
-    mov r0, r0, lsr #0x1e
-    str r0, [r7, #0xc]
-    ldr r0, [sp, #0x1c]
-    add r0, r0, #1
-    str r0, [sp, #0x1c]
-    mov r0, r8, lsl #2
-    str r0, [sp, #0x14]
-    add r0, r4, r8, lsl #2
-    str r0, [sp, #0x10]
-    add r0, r0, #0x328
-    add sb, r0, #0x2c00
-    ldr r0, [sp, #0x10]
-    add r0, r0, #0x2000
-    ldr r0, [r0, #0xf28]
-    cmp r0, #0
-    bne _L209d2ac
-    mov r0, r8
-    bl _Z11Panel_Reseti
-_L209d2ac:
-    ldr r1, [r6, r5]
-    ldr r0, [sp, #0x10]
-    mov r1, r1, lsl #0x1f
-    mov r1, r1, lsr #0x1f
-    add r0, r0, #0x33c
-    str r1, [sb]
-    add sb, r0, #0x2c00
-    ldr r0, [sp, #0x10]
-    add r0, r0, #0x2000
-    ldr r0, [r0, #0xf3c]
-    cmp r0, #0
-    ble _L209d318
-    cmp r0, #0x40
-    subgt r0, r0, #8
-    strgt r0, [sb]
-    bgt _L209d318
-    cmp r0, #0x20
-    subgt r0, r0, #4
-    strgt r0, [sb]
-    bgt _L209d318
-    cmp r0, #0x10
-    subgt r0, r0, #2
-    strgt r0, [sb]
-    bgt _L209d318
-    cmp r0, #0
-    subgt r0, r0, #1
-    strgt r0, [sb]
-_L209d318:
-    ldr r0, [sp, #8]
-    cmp r0, #0
-    bne _L209d380
-    ldr r0, [r6, r5]
-    mov r1, r0, lsl #0x1f
-    movs r1, r1, lsr #0x1f
-    beq _L209d380
-    cmp r11, #0
-    beq _L209d34c
-    mov r0, #3
-    ldr r3, [sp, #0x14]
-    str r0, [sp]
-    b _L209d368
-_L209d34c:
-    mov r0, r0, lsl #0x1c
-    mov r0, r0, lsr #0x1e
-    add r0, r0, #5
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    ldr r3, [sp, #0x14]
-    str r0, [sp]
-_L209d368:
-    ldr r0, [r10]
-    ldr r1, [r4, #0xd0]
-    ldr r0, [r0, #0x934]
-    add r1, r1, #0xc
-    add r2, r6, r5
-    bl _Z11Panel_BuildiiP8PanelCfgit
-_L209d380:
-    ldr r0, [r6, r5]
-    mov r0, r0, lsl #0x1e
-    movs r0, r0, lsr #0x1f
-    beq _L209d460
-    ldr r0, [r7, #0x10]
-    ldr r1, =0x88888889
-    add r0, r0, #1
-    umull r1, r2, r0, r1
-    mov r2, r2, lsr #4
-    mov r1, #0x1e
-    umull r2, r3, r1, r2
-    str r0, [r7, #0x10]
-    subs r2, r0, r2
-    ldreq r0, [r7, #0x14]
-    addeq r0, r0, #1
-    streq r0, [r7, #0x14]
-    ldr r0, [r7, #0x14]
-    tst r0, #1
-    bne _L209d460
-    ldr r0, [sp, #8]
-    ldr r1, [r7, #4]
-    cmp r0, #0
-    ldr r2, [r7]
-    ldr r0, [sb]
-    mov r1, r1, asr #0xc
-    add r0, r0, r2, asr #12
-    ldr r2, [sp, #0x18]
-    sub r0, r0, #0xc
-    ldrh r2, [r2]
-    cmpne r8, #0
-    addne r0, r0, #0x20
-    add r2, r2, #7
-    bne _L209d420
-    ldr r3, [sp, #0xc]
-    cmp r3, #2
-    beq _L209d420
-    cmp r8, #0
-    sub r0, r0, #2
-    sub r1, r1, #6
-    movgt r2, #0xb
-_L209d420:
-    ldr r3, [r10]
-    add r3, r3, #0x3e0
-    bl Dl_MakeCmd80
-    str r0, [sp, #0x24]
-    ldr r1, [sp, #0x24]
-    ldr r3, [r10]
-    mov r2, r1, lsl #0x10
-    mov r0, r4
-    add r1, r3, #0x3e0
-    mov r2, r2, lsr #0x10
-    bl NNS_G2dEntryOamManagerOam
-    ldr r2, [r10]
-    ldr r0, [sp, #0x24]
-    ldr r1, [r2, #0x460]
-    add r0, r1, r0
-    str r0, [r2, #0x460]
-_L209d460:
-    cmp r11, #0
-    bne _L209d4e8
-    ldr r3, [sp, #0x18]
-    ldr r0, [sp, #0xc]
-    ldrh r3, [r3]
-    cmp r0, #2
-    ldr r0, [sb]
-    mov ip, #0x4000
-    str ip, [sp]
-    ldr ip, [r10]
-    mov r1, r8, lsl #5
-    mov r2, r8, lsl #1
-    add ip, ip, #0x3e0
-    add r3, r3, #7
-    cmpne r8, #0
-    movgt r3, #0xb
-    add r0, r0, #0x11
-    add r1, r1, #0x21
-    add r2, r2, #0x104
-    str ip, [sp, #4]
-    bl Dl_MakeCmd
-    str r0, [sp, #0x28]
-    ldr r1, [sp, #0x28]
-    ldr r3, [r10]
-    mov r2, r1, lsl #0x10
-    mov r0, r4
-    add r1, r3, #0x3e0
-    mov r2, r2, lsr #0x10
-    bl NNS_G2dEntryOamManagerOam
-    ldr r2, [r10]
-    ldr r0, [sp, #0x28]
-    ldr r1, [r2, #0x460]
-    add r0, r1, r0
-    str r0, [r2, #0x460]
-_L209d4e8:
-    ldr r0, [sp, #0xc]
-    cmp r0, #2
-    bne _L209d5d8
-    ldr r0, [sb]
-    ldr r2, [r7]
-    cmp r11, #0
-    subne r0, r0, #6
-    add r0, r2, r0, lsl #12
-    ldr r1, [r7, #4]
-    mov r2, #0
-    str r2, [sp]
-    ldr r2, [sp, #0x18]
-    ldr r3, [r10]
-    ldr r2, [r2, #0xc]
-    add r3, r3, #0x3e0
-    bl func_0209cee4
-    mov sb, r0
-    ldr r1, [r10]
-    mov r2, sb, lsl #0x10
-    mov r0, r4
-    add r1, r1, #0x3e0
-    mov r2, r2, lsr #0x10
-    bl NNS_G2dEntryOamManagerOam
-    ldr r1, [r10]
-    cmp r11, #0
-    ldr r0, [r1, #0x460]
-    add r0, r0, sb
-    str r0, [r1, #0x460]
-    beq _L209d5d8
-    mov r0, #1
-    add r1, r6, r5
-    bl func_020a31ac
-    ldr r0, [r6, r5]
-    mov r1, #0x30000
-    mov r0, r0, lsl #0x1c
-    mov r2, r0, lsr #0x1e
-    ldr r0, =REGW(0x217d104, 0x217d0e4, 0x217d1c4)
-    str r2, [r0, #0xc]
-    mov r0, #0
-    str r0, [sp]
-    ldr r0, =REGW(0x217d104, 0x217d0e4, 0x217d1c4)
-    ldr r3, [r7]
-    ldr r2, [r0, #0xc]
-    add r0, r3, #0xa000
-    add r2, r4, r2, lsl #4
-    ldr r3, [r10]
-    ldr r2, [r2, #0x1ec]
-    add r3, r3, #0x3e0
-    bl func_0209cee4
-    mov r5, r0
-    ldr r1, [r10]
-    mov r2, r5, lsl #0x10
-    mov r0, r4
-    add r1, r1, #0x3e0
-    mov r2, r2, lsr #0x10
-    bl NNS_G2dEntryOamManagerOam
-    ldr r1, [r10]
-    ldr r0, [r1, #0x460]
-    add r0, r0, r5
-    str r0, [r1, #0x460]
-_L209d5d8:
-    add r8, r8, #1
-    cmp r8, #4
-    blt _L209d17c
-    ldr r0, [sp, #0xc]
-    mov r4, #0
-    cmp r0, #2
-    bne _L209d618
-    ldr r5, =REGW(0x217a41c, 0x217a3fc, 0x217a4dc)
-    mov r6, r4
-_L209d5fc:
-    add r1, r5, r6, lsl #4
-    ldr r0, [r1, #0xc]
-    ldr r1, [r1, #8]
-    bl NNS_G2dTickCellAnimation
-    add r6, r6, #1
-    cmp r6, #4
-    blt _L209d5fc
-_L209d618:
-    ldr r0, [r10]
-    mov r5, #0x600
-    ldr r0, [r0, #0x934]
-    mov r1, r5
-    bl DC_FlushRange
-    ldr r0, [r10]
-    mov r2, r4
-    ldr r1, [r0, #0x934]
-    mov r3, r5
-    mov r0, #1
-    bl Vram_LoadScr
-    ldr r0, [sp, #0x20]
-    mov r1, r5
-    add r0, r0, #0xc
-    bl DC_FlushRange
-    ldr r0, [sp, #0x20]
-    mov r2, r4
-    add r1, r0, #0xc
-    mov r3, r5
-    mov r0, #2
-    bl Vram_LoadScr
-    ldr r0, [sp, #0x1c]
-    add sp, sp, #0x2c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    u8* map2;
+    int count;
+    int idle;
+    C0Pane* pane;
+    long i;
+    s32* slide;
+    u8** work = (u8**)&g_work;
+    ((C0RenderWork*)*work)->map = ((C0RenderSub*)g_sub)->map + 0xc;
+    count = 0;
+    idle = 0;
+    map2 = ((C0RenderSub*)g_sub)->map2;
+    GetGlobalContext();
+    if (((int(*)(void))_Z11Game_IsBusyv)() == 0) idle = 1;
+    for (i = 0; i < 4; i++) {
+        pane = &((C0Pane*)(g_dl + 0xeb0))[i];
+        C0PaneState* st = (C0PaneState*)(*work + 0x464 + i * 0x14);
+        C0ObjTick* tick = (C0ObjTick*)(g_sub + 0x1e0 + pane->stateIndex * 16);
+        ((void(*)(long, void*))func_020a31ac)(i, st);
+        GetGlobalContext();
+        if (((int(*)(void))_Z11Game_IsBusyv)() == 0) {
+            if (i > 0) st->active = 0;
+        }
+        if (!st->active) {
+            if ((&((s32*)g_sub)[i])[0x2f2c / 4] == 0)
+                (&((s32*)g_sub)[i])[0x2f3c / 4] = 0xf0;
+            (&((s32*)g_sub)[i])[0x2f28 / 4] = st->active;
+            func_0209b4c0((int)((C0RenderWork*)*work)->map, 2, (int)(i * 4 + 4), 0x1c, 4);
+            func_0209b4c0((int)(map2 + 0xc), 2, (int)(i * 4 + 4), 0x1c, 4);
+            continue;
+        }
+        pane->stateIndex = st->kind;
+        count++;
+        int row = i * 4;
+        u8* ps = g_sub + row;
+        slide = (s32*)(ps + 0x2f28);
+        if (((s32*)(ps + 0x2f28))[0] == 0) Panel_Reset(i);
+        *slide = st->active;
+        slide = (s32*)(ps + 0x2f3c);
+        {
+            s32 v = *slide;
+            if (v > 0) {
+                if (v > 0x40) *slide = v - 8;
+                else if (v > 0x20) *slide = v - 4;
+                else if (v > 0x10) *slide = v - 2;
+                else if (v > 0) *slide = v - 1;
+            }
+        }
+        if (mode == 0 && st->active) {
+            if (idle)
+                Panel_Build((int)((C0RenderWork*)*work)->map, (int)(((C0RenderSub*)g_sub)->map2 + 0xc), (PanelCfg*)st, row, 3);
+            else
+                Panel_Build((int)((C0RenderWork*)*work)->map, (int)(((C0RenderSub*)g_sub)->map2 + 0xc), (PanelCfg*)st, row, (u16)(st->kind + 5));
+        }
+        if (st->pulse) {
+            pane->frame++;
+            if (pane->frame % 30 == 0) pane->pulse++;
+            if (!(pane->pulse & 1)) {
+                int x = (pane->dst >> 12) + *slide - 12;
+                int y = *(volatile s32*)&pane->off >> 12;
+                int size = *(u16*)tick + 7;
+                if (mode != 0 && i != 0) x += 0x20;
+                else if (screen != 2) {
+                    x -= 2;
+                    y -= 6;
+                    if (i > 0) size = 0xb;
+                }
+                int n80 = Dl_MakeCmd80(x, y, size, *work + 0x3e0);
+                C0_EmitOam(work, n80);
+            }
+        }
+        if (!idle) {
+            u16 size = *(u16*)tick;
+            int x = *slide + 17;
+            int y = i * 32 + 33;
+            int icon = i * 2 + 260;
+            int kind = size + 7;
+            if (screen != 2 && i > 0) kind = 11;
+            int nCmd = Dl_MakeCmd(x, y, icon, kind, 0x4000, *work + 0x3e0);
+            C0_EmitOam(work, nCmd);
+        }
+        if (screen == 2) {
+            int x = *slide;
+            s32 d = pane->dst;
+            s32 y = *(volatile s32*)&pane->off;
+            if (idle) x -= 6;
+            d += x << 12;
+            int n;
+            { n = func_0209cee4(d, y, (TextSrc*)tick->anim, *work + 0x3e0, 0); }
+            C0_EmitOam(work, n);
+            if (idle) {
+                ((void(*)(long, void*))func_020a31ac)(1, st);
+                #pragma opt_propagation off
+                C0Pane* secondary = (C0Pane*)REGW(0x0217d104, 0x0217d0e4, 0x0217d1c4);
+                secondary->stateIndex = st->kind;
+                int n2 = func_0209cee4(pane->dst + 0xa000, 0x30000, (TextSrc*)((C0ObjTick*)g_sub)[secondary->stateIndex + 0x1e].anim, *work + 0x3e0, 0);
+                #pragma opt_propagation reset
+                C0_EmitOam(work, n2);
+            }
+        }
+    }
+    if (screen == 2) {
+        C0ObjTick* ticks = (C0ObjTick*)(g_sub + 0x1e0);
+        int j;
+        for (j = 0; j < 4; j++) {
+            C0ObjTick* t = &ticks[j];
+            NNS_G2dTickCellAnimation((TextSrc*)t->anim, t->size);
+        }
+    }
+    DC_FlushRange(((C0RenderWork*)*work)->map, 0x600);
+    Vram_LoadScr(1, ((C0RenderWork*)*work)->map, 0, 0x600);
+    DC_FlushRange(map2 + 0xc, 0x600);
+    Vram_LoadScr(2, map2 + 0xc, 0, 0x600);
+    return count;
 }
+#pragma opt_lifetimes on
 // ---- per-object-slot teardown (shared by every screen; the two functions live in the
 // 0x0209D6xx range of the ROM but are declared in state.h and called from all clusters) ------
 extern void Main_Free(void* p); // 0x0208E188
