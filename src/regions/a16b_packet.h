@@ -9,7 +9,3 @@ struct WirelessPacket {
     unsigned int unk2c;
     unsigned int id;
 };
-static inline SrcB* WirelessPacketSlot(SrcB* slots, short index)
-{
-    return &slots[index];
-}
