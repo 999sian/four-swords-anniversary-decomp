@@ -1,5 +1,6 @@
 #pragma once
 #include "a16b_packet.h"
+extern "C" void Slot50_table(...);
 extern "C" unsigned char g_021350b5[], g_021350f8[];
 extern "C" unsigned short g_021350b6[];
 extern "C" unsigned int g_021350c8[];
