@@ -8,7 +8,8 @@ struct SceneBgControl {
 struct SceneSubBgState {
     unsigned char pad00[0xfc];
     int fade0, fade1, fade2, fade3;
-    inline SceneSubBgState* finish(const int fade, const unsigned int control, volatile unsigned short* bg)
+    enum Fade { FadeEight = 8 };
+    inline SceneSubBgState* finish(Fade fade, const unsigned int control, volatile unsigned short* bg)
     {
         *bg = (control & ~3u) | 3u;
         fade0 = 4;
