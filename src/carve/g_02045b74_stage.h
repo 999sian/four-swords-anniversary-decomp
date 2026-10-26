@@ -54,6 +54,7 @@ static inline void Stage_CpuFill32(void* dest, unsigned int data, unsigned int s
 static inline void Stage_CpuClear32b(void* dest, unsigned int size) { Stage_CpuFill32(dest, 0, size); }
 
 struct StageFillArgs { unsigned int data; void* dest; };
+struct StageFillDestination { void* dest; };
 
 // En_table record +0x3e
 struct PFlags { unsigned char a : 2; unsigned char b : 2; unsigned char c : 2; };
