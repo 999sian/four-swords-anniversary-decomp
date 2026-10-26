@@ -1,8 +1,6 @@
 #pragma once
 
-template<class Work>
-static inline bool Screen3_FrameReached(Work** work, u32 limit)
+static inline void Screen3_AdvanceFrame(u16& frame)
 {
-    (*work)->frame++;
-    return (*work)->frame >= limit;
+    ++frame;
 }
