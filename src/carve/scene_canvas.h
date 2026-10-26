@@ -30,6 +30,13 @@ static inline SceneSubBgState* SceneFinishSubBgReg(SceneSubBgState* tail, int fa
     return tail;
 }
 
+static inline unsigned int SceneSetSubBgPriority(volatile unsigned short* bg, unsigned int priority)
+{
+    unsigned int control = (*bg & ~3u) | priority;
+    *bg = control;
+    return control;
+}
+
 struct SceneCanvasRef {
     unsigned char pad00[0x1c];
     void* cellData;
