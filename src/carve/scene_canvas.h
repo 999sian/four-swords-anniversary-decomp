@@ -47,7 +47,9 @@ struct SceneChildVtables {
     void* primary;
     unsigned char pad04[0x2c];
     void* secondary;
+    SceneChildVtables() : primary((void*)data_02124b88), secondary((void*)data_02124bb0) {}
 };
+inline void* operator new(unsigned long, SceneChildVtables* p) { return p; }
 static inline void SceneInitChildVtables(SceneChildVtables* child)
 {
     child->primary = (void*)data_02124b88;
