@@ -9,3 +9,7 @@ struct WirelessPacket {
     unsigned int unk2c;
     unsigned int id;
 };
+static inline unsigned int PacketSlotHasFlag(const SrcB* slots, const Sel* selected, unsigned int mask)
+{
+    return (slots[selected->idx].flags & mask) != 0;
+}
