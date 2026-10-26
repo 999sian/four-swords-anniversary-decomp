@@ -9,7 +9,3 @@ struct WirelessPacket {
     unsigned int unk2c;
     unsigned int id;
 };
-static inline void WirelessPacket_SetFlag1000(WirelessPacket* p, unsigned int flags)
-{
-    p->flag1000 = (flags & 0x1000) ? 1 : 0;
-}
