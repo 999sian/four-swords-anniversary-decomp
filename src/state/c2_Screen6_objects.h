@@ -8,7 +8,7 @@ extern "C" void func_020a6658(int,void*);
 extern "C" void func_020a66f0(int,void*);
 extern "C" void func_020a6788(int,void*);
 extern "C" void func_020a6830(int,void*);
-static inline void Screen6_BuildObjects(Screen6Area* const& base)
+static inline void Screen6_BuildObjects(Screen6Area* base)
 {
     func_020a3570(base->id);
     { Screen6Work* work = (Screen6Work*)*(WorkArea* volatile*)&g_work;
