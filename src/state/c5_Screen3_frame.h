@@ -1,8 +1,8 @@
 #pragma once
 
 template<class T>
-static inline bool Screen3_AdvanceFrame(u32 limit, T** work)
+static inline u32 Screen3_AdvanceFrame(T** work)
 {
     (*work)->frame++;
-    return (*work)->frame >= limit;
+    return (*work)->frame;
 }
