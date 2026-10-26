@@ -10,8 +10,6 @@ struct SceneSubBgState {
     int fade0, fade1, fade2, fade3;
 };
 
-#pragma push
-#pragma opt_propagation off
 static inline SceneSubBgState* SceneFinishSubBg(SceneSubBgState* tail, int fade, unsigned int control, volatile unsigned short* bg)
 {
     *bg = (control & ~3u) | 3u;
@@ -21,7 +19,6 @@ static inline SceneSubBgState* SceneFinishSubBg(SceneSubBgState* tail, int fade,
     tail->fade3 = 6;
     return tail;
 }
-#pragma pop
 
 static inline SceneSubBgState* SceneFinishSubBgReg(SceneSubBgState* tail, int fade, volatile unsigned short* bg)
 {
