@@ -17,7 +17,3 @@ struct ScreenTransitionSubScene {
     unsigned char prefix[0x40c];
     ScreenTransitionLayer layers[24];
 };
-static inline ScreenTransitionLayer* ScreenTransitionLayerAt(ScreenTransitionLayer* layers, unsigned char index)
-{
-    return &layers[index];
-}
