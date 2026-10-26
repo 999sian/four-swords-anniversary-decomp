@@ -1,5 +1,5 @@
 #pragma once
-struct TextByteCount { int value; TextByteCount() : value(0) {} };
+struct TextByteCount { int value; TextByteCount() : value(0) {} void add(int n) { value += n; } };
 
 // Encode every character left in `cur` through `enc` (fullwidth-mapped), returning the bytes written.
 static inline int encodeFullwidthAll(Cursor* cur, char* dst, int n, Encoding* enc)
