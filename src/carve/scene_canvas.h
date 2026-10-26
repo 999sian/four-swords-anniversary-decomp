@@ -30,17 +30,6 @@ static inline SceneSubBgState* SceneFinishSubBgReg(SceneSubBgState* tail, int fa
     return tail;
 }
 
-enum SceneSubFade { SceneSubFade8 = 8 };
-static inline SceneSubBgState* SceneFinishSubBgTyped(SceneSubBgState* tail, SceneSubFade fade, unsigned long control, volatile unsigned short* bg)
-{
-    *bg = (control & ~3ul) | 3ul;
-    tail->fade0 = 4;
-    tail->fade1 = fade;
-    tail->fade2 = 10;
-    tail->fade3 = 6;
-    return tail;
-}
-
 struct SceneCanvasRef {
     unsigned char pad00[0x1c];
     void* cellData;
