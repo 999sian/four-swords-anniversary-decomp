@@ -233,9 +233,9 @@ static inline void a5_spliceRow(const u8* s, u8* d, u32 i, u32 j, u32 end)
 // file's C++ prototype and calls to it so the link resolves.
 extern "C" void _Z9a5_expandiii(u32 skip, s32 skipY, const u8* src, u8* dst, s32 pitch);
 #define a5_expand _Z9a5_expandiii
-static inline s32 ItemWobbleIndex(s32 frame)
+static inline s32 ItemWobbleIndex(const Item* item)
 {
-    s32 quarter = frame / 4;
+    s32 quarter = item->frame / 4;
     enum WobPeriod { WobNegative = -1, WobFive = 5 };
     WobPeriod period = WobFive;
     s32 quotient = quarter / 5;
