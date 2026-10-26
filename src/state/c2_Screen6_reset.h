@@ -12,3 +12,7 @@ static inline Screen6Area* Screen6_ResetWork(int zero)
     base->life[0] = -1;
     return base;
 }
+static inline Screen6Area* Screen6_GetArea(Screen6Work* work)
+{
+    return &work->s6;
+}
