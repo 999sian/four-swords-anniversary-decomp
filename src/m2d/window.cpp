@@ -35,6 +35,7 @@
 #define EXTERN_C_DECL extern "C"
 
 #include "window.h"
+#include "window_fill.h"
 
 extern "C" unsigned int NNS_G2dFontGetGlyphIndex(const ntmv::m2d::nns::Font* font, unsigned int code);
 
@@ -155,39 +156,19 @@ void Window::draw(void* ctx)
 
 // 0x020b5e48 (vf04): fill the interior rectangle when the layout set the "fill" bit.
 // rom: 0x020b5e48 _ZN4ntmv3m2d6Window12fillInteriorEPvNS0_5PointENS0_6InsetsE
-asm void Window::fillInterior(void* ctx, Point pos, Insets ins)
+void Window::fillInterior(void* ctx, const Point pos, const Insets ins)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    sub sp, sp, #8
-    ldrh r6, [r0, #0x1e]
-    tst r6, #0x8000
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
-    ldrsh r7, [r2, #2]
-    ldrsh r4, [r3, #4]
-    ldrsh r5, [r0, #0x16]
-    ldrsh lr, [r0, #0x14]
-    mov r0, r1
-    add r8, r7, r4
-    ldrsh ip, [r3]
-    ldrsh r2, [r2]
-    ldrsh sb, [r3, #6]
-    ldrsh r1, [r3, #2]
-    add r7, r2, ip
-    sub r3, r5, r4
-    sub r5, r3, sb
-    sub r2, lr, ip
-    sub r4, r2, r1
-    add r1, sp, #4
-    add r2, sp, #0
-    mov r3, r6
-    strh r4, [sp]
-    strh r5, [sp, #2]
-    strh r7, [sp, #4]
-    strh r8, [sp, #6]
-    bl _ZN4ntmv3m2d7Surface8fillRectENS0_5PointES2_t
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+ unsigned short color=fill;
+ if(color&0x8000) {
+  enum Extent { EmptyExtent=0, MaximumExtent=65535 };
+  Extent height=(Extent)h;
+  height=(Extent)(height-ins.top-ins.bottom);
+  Extent width=(Extent)w;
+  width=(Extent)(width-ins.left-ins.right);
+  unsigned int y=pos.y+ins.top;
+  unsigned int x=pos.x+ins.left;
+  WindowFillRect(ctx,width,height,x,y,color);
+ }
 }
 
 // 0x020b5ec4 (vf05): one texture drawn as four rotated corners.  Each corner rectangle comes out
