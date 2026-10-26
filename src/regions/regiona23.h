@@ -294,6 +294,8 @@ EXTERN_C_DECL void Calls_fn_02028068(u8 bank);                       // 0x020280
 EXTERN_C_DECL void func_02015b10(...);
 EXTERN_C_DECL void Msg_WindowStep(void);
 
+static inline void Msg_IdleStep(void) {}
+
 // 0x0217D384 viewed as its bitfields.
 struct Flag7 {
     u8 v  : 7;
