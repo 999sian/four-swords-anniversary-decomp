@@ -1,5 +1,13 @@
 #pragma once
 #include "state.h"
+extern "C" void func_020a3570(void*);
+extern "C" void func_020a6480(int,void*);
+extern "C" void func_020a64c8(int,void*);
+extern "C" void func_020a650c(int,void*);
+extern "C" void func_020a6658(int,void*);
+extern "C" void func_020a66f0(int,void*);
+extern "C" void func_020a6788(int,void*);
+extern "C" void func_020a6830(int,void*);
 static inline void Screen6_BuildObjects(Screen6Area* base)
 {
     func_020a3570(base->id);
