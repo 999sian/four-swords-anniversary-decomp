@@ -30,9 +30,9 @@ static inline SceneSubBgState* SceneFinishSubBgReg(SceneSubBgState* tail, int fa
     return tail;
 }
 
-static inline SceneSubBgState* SceneFinishSubBgControl(unsigned int control, SceneSubBgState* tail, int fade, volatile unsigned short* bg)
+static inline SceneSubBgState* SceneFinishSubBgControl(SceneSubBgState* tail, int fade, unsigned int control)
 {
-    *bg = (control & ~3u) | 3u;
+    *(volatile unsigned short*)0x0400100e = (control & ~3u) | 3u;
     tail->fade0 = 4;
     tail->fade1 = fade;
     tail->fade2 = 10;
