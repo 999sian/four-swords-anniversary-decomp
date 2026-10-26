@@ -50,6 +50,15 @@ struct OSAlarm {
 };
 extern "C" void OS_CreateAlarm(OSAlarm* alarm);
 void OS_SetAlarm(OSAlarm* alarm, unsigned long long tick, void (*handler)(void*), void* arg);
+struct OSCacheNode {
+    OSCacheNode* next;
+    u32 index;
+    u8* data;
+};
+struct OSCache {
+    u32 shift;
+    OSCacheNode* head;
+};
 struct OSIrqCallbackInfo {
     void (*func)(void);
     u32 enable;
@@ -58,7 +67,7 @@ struct OSIrqCallbackInfo {
 // 0x02FE0000 + 0x3000 + 0xFF8. A local pointer keeps the add and ldr offset apart.
 struct OSiDtcmCheck {
     u8 pad[0x3000];
-    volatile u32 words[0x400];
+    u32 words[0x400];
 };
 extern "C" OSIrqCallbackInfo SDKIrqCallbacks[];
 extern "C" const u16 SDKIrqCallbackBits[];
@@ -74,7 +83,6 @@ extern "C" void func_02016f78(unsigned int mask);
 extern "C" unsigned int func_02016fa8(unsigned int mask);
 extern "C" void func_02016fd4(void);
 extern "C" void func_02017054(u32 value);  // PXI command word
-#define func_02017054(...) func_02017054(u32 value)
 struct OSLockArea {
     s32 unk_00;
     s32 unk_04;
@@ -158,7 +166,6 @@ extern "C" void OS_WakeupThreadDirect(void*);
 // header into `void *func_02017b3c(void)` so it agrees with this prototype; g_02016440_b3c.h
 // ends it before the C definition.
 extern "C" void* func_02017b3c(void);
-#define func_02017b3c(v) *func_02017b3c(v)
 extern "C" void func_02017b68(void);
 extern "C" void OS_YieldThread(void);
 extern "C" void OSi_NopStub_02017c34(void);
