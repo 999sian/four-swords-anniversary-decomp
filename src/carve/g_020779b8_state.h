@@ -3,7 +3,6 @@
 
 struct StageBgState { u16 f00; u8 pad02[6]; u16 f08; u8 pad0a[0x5e]; u16 f68; };
 struct StageTickState { u16 elapsed; u16 remaining; };
-namespace StageTicks { extern "C" volatile StageTickState g_entTick; }
 static inline u16 StageTick_Step(volatile StageTickState* t) { t->elapsed++; t->remaining--; return t->remaining; }
 struct StageTimer { volatile u16 elapsed; volatile u16 remaining; };
 extern "C" u16 g_entTick[2];
