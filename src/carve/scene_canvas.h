@@ -58,3 +58,8 @@ static inline void SceneSetChildVtables(SceneChildVtables* child, void* primary,
     child->primary = primary;
     child->secondary = secondary;
 }
+static inline void SceneSetChildVtables(volatile SceneChildVtables* child, void* primary, void* secondary)
+{
+    child->primary = primary;
+    child->secondary = secondary;
+}
