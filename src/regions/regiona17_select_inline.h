@@ -1,6 +1,6 @@
 #ifndef REGIONA17_SELECT_INLINE_H
 #define REGIONA17_SELECT_INLINE_H
-static inline Ent8* PickResidentEntry(const SelEnt* src, MapState* dst)
+static inline Ent8* PickResidentEntry(const volatile SelEnt* src, MapState* dst)
 {
     u8 flags = src->sticky;
     if (flags & 0x10) {
