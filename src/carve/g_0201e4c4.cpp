@@ -1694,7 +1694,7 @@ int WM_StepDataSharing(DS* ds, const u16* sendData, u16* receiveData)
         }
         if (ds->readIdx != ds->sendIdx) {
             ds->buf[ds->readIdx][0] |= 1;
-            fn_02015ac8(ds->buf[ds->readIdx], receiveData, 0x200);
+            func_02015ac8(ds->buf[ds->readIdx], receiveData, 0x200);
             received = 1;
             ds->curSeq = ds->seq[ds->readIdx];
             ds->readIdx = (ds->readIdx + 1) & 3;
@@ -1719,7 +1719,7 @@ int WM_StepDataSharing(DS* ds, const u16* sendData, u16* receiveData)
             if (!(b[0] & 1)) {
                 b[0] |= 1;
             } else {
-                fn_02015ac8(b, receiveData, 0x200);
+                func_02015ac8(b, receiveData, 0x200);
                 result = received;
                 received = 1;
                 ds->curSeq = ds->seq[ds->readIdx];
@@ -1728,7 +1728,7 @@ int WM_StepDataSharing(DS* ds, const u16* sendData, u16* receiveData)
         }
         if (received) {
             u16* b = ds->buf[ds->sendIdx];
-            fn_02015ac8(sendData, b + 16, ds->dataLength);
+            func_02015ac8(sendData, b + 16, ds->dataLength);
             r = WM_SetMPDataToPortEx((void*)Ds_SendDone, ds, b + 16, ds->dataLength, ds->aidBitmap, ds->port, 1);
             ds->sendIdx = (ds->sendIdx + 1) & 3;
             if (r != 2 && r != 0) {
