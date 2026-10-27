@@ -17,6 +17,10 @@ A work-in-progress **matching decompilation** of *The Legend of Zelda: Four Swor
 
 C/C++ counts come from `python3 tools/audit_public.py` and measure how much of the code is written as C/C++ rather than assembly. They are not match percentages. Per-function byte matching is checked with objdiff (see *Building / verifying*). Detailed audit tables and batch ledgers are in [docs/STATUS.md](docs/STATUS.md).
 
+## Tooling
+
+Decompiled with **decompdecomp 1.0.7-alpha.1** (AI-assisted matching decompilation).
+
 ## Repository layout
 
 ```text
