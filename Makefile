@@ -214,6 +214,22 @@ link-src: $(BUILD)/.delink.stamp $(SWAP_OBJS) tools/arm9_interworking.py | wire
 		| grep -v -e 'Usage Warning' -e "Environment variable 'MW" ; test $${PIPESTATUS[0]} -eq 0
 	@python3 tools/cmp_rom.py $(BUILD)/link-src/build/arm9.bin $(ROM)
 
+# --- unit gate -----------------------------------------------------------------------------
+# Fast check: every compiled unit must occupy the same .text extent as its ROM twin.
+# A conversion that changes the unit size cannot reproduce the image, even if it compiles.
+.PHONY: unit-sizes
+unit-sizes:
+	@$(PYTHON) tools/check_unit_sizes.py $(UNIT_SIZE_FLAGS)
+
+# Authoritative proof for one unit: byte-identical in all three regions.
+.PHONY: proof
+proof:
+	@test -n "$(SWAP)" || { echo "proof: set SWAP=<src/path/unit>"; exit 2; }
+	@for region in pal usa jpn; do \
+	    echo "== proof $$region: $(SWAP)"; \
+	    $(MAKE) --no-print-directory link-src REGION=$$region SWAP=$(SWAP) || exit 1; \
+	done
+
 # --- objdiff ---------------------------------------------------------------------------
 $(OBJDIFF_CFG): $(DSDIN) tools/fix_objdiff.py
 	@mkdir -p $(dir $@)

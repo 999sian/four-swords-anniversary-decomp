@@ -6,6 +6,7 @@ extern "C" void* state_handlers_02115b84[];
 extern "C" void* state_handlers_02115b90[];
 extern "C" void* state_handlers_02115bac[];
 #include "region.h"
+#include "g_20678e4_proto.h"
 typedef unsigned int u32;
 typedef unsigned short u16;
 typedef unsigned char u8;
@@ -109,80 +110,30 @@ extern "C" void func_020678e4(E* s)
 }
 
 // rom: 0x2067924 func_02067924
-extern "C" asm void func_02067924(void)
+#pragma push
+#pragma opt_propagation off
+extern "C" void EntTileUpdate::func_02067924(E* s)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    mov r6, r0
-    ldrb r0, [r6, #0x41]
-    cmp r0, #0x95
-    ldmnefd sp!, {r4, r5, r6, pc}
-    ldr r0, [r6, #0x4c]
-    ldrb r0, [r0, #0x2b]
-    add r0, r0, #4
-    tst r0, #0x18
-    ldmnefd sp!, {r4, r5, r6, pc}
-    ldrb r0, [r6, #0x3c]
-    ldr r4, [pc, #0xd4]
-    ldrb r5, [r6, #0x52]
-    and r0, r0, #0x7f
-    ldrb r2, [r6, #0xa]
-    ldr r1, [pc, #0xc8]
-    ldr ip, [pc, #0xc8]
-    strb r0, [r6, #0x3c]
-    ldr r0, [pc, #0xc4]
-    ldr r3, [ip, r5, lsl #2]
-    ldr r1, [r1, r2, lsl #2]
-    ldrh r2, [r0, #0x18]
-    orr r1, r3, r1
-    str r1, [ip, r5, lsl #2]
-    ldrsh r1, [r6, #0x36]
-    ldrsh r3, [r6, #0x32]
-    ldrh r0, [r0, #0x1a]
-    sub r1, r1, #8
-    sub r3, r3, #8
-    sub r0, r1, r0
-    mov r0, r0, asr #4
-    sub r1, r3, r2
-    mov r0, r0, lsl #6
-    orr r0, r0, r1, asr #4
-    mov r0, r0, lsl #0x10
-    mov r5, r0, lsr #0x10
-    mov r1, r5, lsl #0x10
-    ldrh r2, [r6, #0x50]
-    mov r0, r4
-    mov r1, r1, lsr #0x10
-    bl func_02021c28
-    add r0, r5, #1
-    mov r1, r0, lsl #0x10
-    ldrh r2, [r6, #0x50]
-    add r0, r4, #1
-    mov r1, r1, lsr #0x10
-    bl func_02021c28
-    add r0, r5, #0x40
-    mov r1, r0, lsl #0x10
-    mov r4, #0x154
-    ldrh r2, [r6, #0x50]
-    mov r0, r4
-    mov r1, r1, lsr #0x10
-    bl func_02021c28
-    add r0, r5, #0x41
-    mov r1, r0, lsl #0x10
-    ldrh r2, [r6, #0x50]
-    add r0, r4, #1
-    mov r1, r1, lsr #0x10
-    bl func_02021c28
-    mov r0, r6
-    mov r1, #0x17
-    dcd REGW(0xfa00795d, 0xfa007955, 0xfa007944) // blx L_02085f98
-    mov r0, r6
-    bl Ent_Free
-    ldmia sp!, {r4, r5, r6, pc}
-    dcd 0x152
-    dcd REGW(0x020cf9b8, 0x020cf998, 0x020cf9d4)
-    dcd REGW(0x02134954, 0x02134934, 0x02134a14)
-    dcd REGW(0x0212c648, 0x0212c628, 0x0212c708)
+    int t;
+    int x, y;
+    if (s->f41 != 0x95) return;
+    if ((s->src->dir + 4) & 0x18) return;
+    s->f3c &= 0x7f;
+    t = s->slot;
+    g_02134954[t] |= g_entSlots[s->variant];
+    x = data_0212c648.x;
+    y = data_0212c648.y;
+    x = (s->x - 8) - x;
+    y = (s->y - 8) - y;
+    t = (u16)((x >> 4) | ((y >> 4) << 6));
+    func_02021c28(0x152, t, s->pal);
+    func_02021c28(0x153, t + 1, s->pal);
+    func_02021c28(0x154, t + 0x40, s->pal);
+    func_02021c28(0x155, t + 0x41, s->pal);
+    L_02085f98(s, 0x17);
+    Ent_Free(s);
 }
-
+#pragma pop
 // rom: 0x2067a3c func_02067a3c
 extern "C" void func_02067a3c(E* s)
 {

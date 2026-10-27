@@ -19,6 +19,9 @@ def process_info(pid):
     except (ProcessLookupError, PermissionError):
         return None
     proc = Path(f"/proc/{pid}/stat")
+    comm = Path(f"/proc/{pid}/comm")
+    if comm.is_file() and "make" not in comm.read_text(errors="ignore").lower():
+        return None
     if proc.is_file():
         fields = proc.read_text().rsplit(")", 1)[1].split()
         if fields[0] == "Z":

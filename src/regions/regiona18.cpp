@@ -520,7 +520,7 @@ void Actor_Collide(Actor* a)
     void* m;
     u8 hit;
     u8 dir;
-    u16 d;
+    u32 d;
 
     m = (void*)Func_02056f30(a->id);
     *(u16*)a->w7c = a->x;
@@ -533,25 +533,70 @@ void Actor_Collide(Actor* a)
     switch (dir) {
     case 0:
     case 1:
-        COLLIDE_SIDE(Actor_TouchLeft, 0x00, *(u16*)&a->a7e - a->y);
+        Actor_TouchLeft(a, m);
+        Func_0208530c(a, a->anim, 0x00, a->touched);
+        d = ((u32)(*(u16*)&a->a7e - a->y) << 24) >> 16;
+        if (d != 0) {
+            if (hit & 1) Func_020852f8(*(void**)(g_0212ceb0[0].b + 0x28), d, 0x00);
+            if (hit & 2) Func_020852f8(*(void**)(g_0212ceb0[1].b + 0x28), d, 0x00);
+            if (hit & 4) Func_020852f8(*(void**)(g_0212ceb0[2].b + 0x28), d, 0x00);
+            if (hit & 8) Func_020852f8(*(void**)(g_0212ceb0[3].b + 0x28), d, 0x00);
+        }
+        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, 0x00);
         if (dir != 1)
             return;
     case 2:
     case 3:
-        COLLIDE_SIDE(Actor_TouchDown, 0x08, a->x - *(u16*)a->w7c);
+        Actor_TouchDown(a, m);
+        Func_0208530c(a, a->anim, 0x08, a->touched);
+        d = ((u32)(a->x - *(u16*)a->w7c) << 24) >> 16;
+        if (d != 0) {
+            if (hit & 1) Func_020852f8(*(void**)(g_0212ceb0[0].b + 0x28), d, 0x08);
+            if (hit & 2) Func_020852f8(*(void**)(g_0212ceb0[1].b + 0x28), d, 0x08);
+            if (hit & 4) Func_020852f8(*(void**)(g_0212ceb0[2].b + 0x28), d, 0x08);
+            if (hit & 8) Func_020852f8(*(void**)(g_0212ceb0[3].b + 0x28), d, 0x08);
+        }
+        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, 0x08);
         if (dir != 3)
             return;
     case 4:
     case 5:
-        COLLIDE_SIDE(Actor_TouchRight, 0x10, a->y - *(u16*)&a->a7e);
+        Actor_TouchRight(a, m);
+        Func_0208530c(a, a->anim, 0x10, a->touched);
+        d = ((u32)(a->y - *(u16*)&a->a7e) << 24) >> 16;
+        if (d != 0) {
+            if (hit & 1) Func_020852f8(*(void**)(g_0212ceb0[0].b + 0x28), d, 0x10);
+            if (hit & 2) Func_020852f8(*(void**)(g_0212ceb0[1].b + 0x28), d, 0x10);
+            if (hit & 4) Func_020852f8(*(void**)(g_0212ceb0[2].b + 0x28), d, 0x10);
+            if (hit & 8) Func_020852f8(*(void**)(g_0212ceb0[3].b + 0x28), d, 0x10);
+        }
+        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, 0x10);
         if (dir != 5)
             return;
     case 6:
     case 7:
-        COLLIDE_SIDE(Actor_TouchUp, 0x18, *(u16*)a->w7c - a->x);
+        Actor_TouchUp(a, m);
+        Func_0208530c(a, a->anim, 0x18, a->touched);
+        d = ((u32)(*(u16*)a->w7c - a->x) << 24) >> 16;
+        if (d != 0) {
+            if (hit & 1) Func_020852f8(*(void**)(g_0212ceb0[0].b + 0x28), d, 0x18);
+            if (hit & 2) Func_020852f8(*(void**)(g_0212ceb0[1].b + 0x28), d, 0x18);
+            if (hit & 4) Func_020852f8(*(void**)(g_0212ceb0[2].b + 0x28), d, 0x18);
+            if (hit & 8) Func_020852f8(*(void**)(g_0212ceb0[3].b + 0x28), d, 0x18);
+        }
+        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, 0x18);
         if (dir != 7)
             return;
-        COLLIDE_SIDE(Actor_TouchLeft, 0x00, *(u16*)&a->a7e - a->y);
+        Actor_TouchLeft(a, m);
+        Func_0208530c(a, a->anim, 0x00, a->touched);
+        d = ((u32)(*(u16*)&a->a7e - a->y) << 24) >> 16;
+        if (d != 0) {
+            if (hit & 1) Func_020852f8(*(void**)(g_0212ceb0[0].b + 0x28), d, 0x00);
+            if (hit & 2) Func_020852f8(*(void**)(g_0212ceb0[1].b + 0x28), d, 0x00);
+            if (hit & 4) Func_020852f8(*(void**)(g_0212ceb0[2].b + 0x28), d, 0x00);
+            if (hit & 8) Func_020852f8(*(void**)(g_0212ceb0[3].b + 0x28), d, 0x00);
+        }
+        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, 0x00);
         break;
     }
 }

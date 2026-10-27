@@ -324,56 +324,25 @@ extern "C" int func_0206d3fc(int r0)
 }
 
 // rom: 0x0206d418 func_0206d418
-asm void func_0206d418(void* p)
+void func_0206d418(u8* p)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    mov r5, r0
-    ldr r0, [r5, #0x1c]
-    mov r4, #1
-    bic r0, r0, #3
-    orr r1, r0, #1
-    mov r2, #0x3c
-    str r1, [r5, #0x1c]
-    ldr r0, [pc, #0x8c]
-    strb r4, [r5, #0x14]
-    strb r2, [r5, #0x17]
-    ldrh r1, [r5, #0x50]
-    ldrsh r3, [r5, #0x36]
-    ldrh r2, [r0, #0x1a]
-    ldrh r6, [r0, #0x18]
-    mov r1, r1, asr #0xe
-    sub r0, r3, r2
-    ldrsh ip, [r5, #0x32]
-    mov r0, r0, asr #4
-    mov r0, r0, lsl #6
-    sub r2, ip, r6
-    orr r0, r0, r2, asr #4
-    strh r0, [r5, #0x7c]
-    cmp r1, #2
-    ldrh r1, [r5, #0x7c]
-    beq _L206d490
-    mov r6, #0x4000
-    mov r2, r6
-    mov r0, #0x2f
-    b _L206d49c
-_L206d490:
-    mov r6, #0x8000
-    mov r2, r6
-    mov r0, #0x58
-_L206d49c:
-    bl func_02021c28
-    ldrh r1, [r5, #0x7c]
-    mov r0, r4
-    mov r2, r6
-    dcd REGW(0xfa00586e, 0xfa005866, 0xfa005855)
-    ldrb r1, [r5, #0xa]
-    mov r0, r5
-    and r1, r1, #3
-    dcd REGW(0xfa006147, 0xfa00613f, 0xfa00612e)
-    mov r0, #0x88
-    dcd REGW(0xfa0062ad, 0xfa0062a5, 0xfa006294)
-    ldmia sp!, {r4, r5, r6, pc}
-    dcd REGW(0x0212c648, 0x0212c628, 0x0212c708)
+    u32 tile;
+    u32 mode;
+    ((u32*)p)[0x1C / 4] = (((u32*)p)[0x1C / 4] & ~3) | 1;
+    p[0x14] = 1;
+    p[0x17] = 0x3C;
+    tile = (((s32)*(s16*)(p + 0x36) - ((s32)((u16*)0x0212C648)[0x1A / 2])) >> 4) << 6;
+    tile |= ((s32)*(s16*)(p + 0x32) - ((s32)((u16*)0x0212C648)[0x18 / 2])) >> 4;
+    *(u16*)(p + 0x7C) = tile;
+    if ((*(u16*)(p + 0x50) >> 0xE) == 2) {
+        func_02021c28(0x58, *(u16*)(p + 0x7C), 0x8000);
+        A6_TileStore16(1, *(u16*)(p + 0x7C), 0x8000);
+    } else {
+        func_02021c28(0x2F, *(u16*)(p + 0x7C), 0x4000);
+        A6_TileStore16(1, *(u16*)(p + 0x7C), 0x4000);
+    }
+    Obj_SetTile(p, p[0xA] & 3);
+    Ent_PlaySfx(0x88);
 }
 
 // rom: 0x0206d4d0 func_0206d4d0

@@ -728,9 +728,15 @@ s32 func_02012fd8(u32 dmaNo)
 }
 
 // rom: 0x2013030 G2x_SetBGyAffine_
-asm void G2x_SetBGyAffine_(u32 addr, const s32* mtx, int centerX, int centerY, int x1, int y1)
+void G2x_SetBGyAffine_(u32 addr, const s32* mtx, int centerX, int centerY, int x1, int y1)
 {
-#include "romasm/carve/g_0201202c/G2x_SetBGyAffine_.inc"
+    s32 dx = x1 - centerX;
+    s32 dy = y1 - centerY;
+    s32* out = (s32*)addr;
+    out[0] = (u16)((s32)(mtx[0] << 12) >> 16) | ((u16)((s32)(mtx[1] << 12) >> 16) << 16);
+    out[1] = (u16)((s32)(mtx[2] << 12) >> 16) | ((u16)((s32)(mtx[3] << 12) >> 16) << 16);
+    out[2] = ((mtx[0] * dx + mtx[1] * dy) + (centerX << 12)) >> 4;
+    out[3] = ((mtx[2] * dx + mtx[3] * dy) + (centerY << 12)) >> 4;
 }
 
 // rom: 0x20130d0 G2x_SetBlendAlpha_

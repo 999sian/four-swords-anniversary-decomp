@@ -1,4 +1,5 @@
 #include "../region.h"
+#include "c6d_02099f5c.h"
 
 struct LongFormat { unsigned char text[5]; };
 struct ShortFormat { unsigned char text[4]; };
@@ -490,190 +491,86 @@ extern "C" void func_0209aa2c(int enabled)
 }
 
 // rom: 0x0209aa58 func_0209aa58
-extern "C" asm void func_0209aa58(void)
+extern "C" void (* const data_0211c148[4])();
+extern "C" void (* const data_0211c158[4])();
+extern "C" unsigned char data_0212c4a0[];
+extern "C" void func_0209aa58(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x24
-    ldr r6, [pc, #0x264]
-    ldr r7, [pc, #0x264]
-    ldr r1, [r6, #0xf8]
-    mov r0, r7
-    mov r5, #0xc
-    mov r4, #0
-    bl GXx_SetMasterBrightness_
-    ldr r1, [r6, #0x108]
-    sub r0, r7, #0x1c
-    str r1, [sp]
-    ldr r1, [r6, #0xfc]
-    ldr r2, [r6, #0x100]
-    ldr r3, [r6, #0x104]
-    bl G2x_SetBlendAlpha_
-    ldr r0, [r6, #0xd8]
-    ldr r1, [pc, #0x230]
-    ldr r2, [r6, #0xdc]
-    and r3, r0, r1
-    mov r0, r1, lsl #0x10
-    and r0, r0, r2, lsl #16
-    orr r0, r3, r0
-    str r0, [r7, #-0x5c]
-    ldr r0, [r6, #0xe0]
-    ldr r2, [r6, #0xe4]
-    and r3, r0, r1
-    mov r0, r1, lsl #0x10
-    and r0, r0, r2, lsl #16
-    orr r0, r3, r0
-    str r0, [r7, #-0x58]
-    ldr r0, [r6, #0xe8]
-    ldr r2, [r6, #0xec]
-    and r3, r0, r1
-    mov r0, r1, lsl #0x10
-    and r0, r0, r2, lsl #16
-    orr r0, r3, r0
-    str r0, [r7, #-0x54]
-    ldr r0, [r6, #0xf0]
-    ldr r2, [r6, #0xf4]
-    and r3, r0, r1
-    mov r0, r1, lsl #0x10
-    and r0, r0, r2, lsl #16
-    orr r0, r3, r0
-    str r0, [r7, #-0x50]
-    ldr r8, [pc, #0x1c4]
-    ldr r0, [pc, #0x1c4]
-    ldr r7, [r8]
-    ldr r10, [pc, #0x1c0]
-    add r11, sp, #0x14
-    ldmia r0, {r0, r1, r2, r3}
-    stmia r11, {r0, r1, r2, r3}
-    add sb, sp, #4
-    ldmia r10, {r0, r1, r2, r3}
-    stmia sb, {r0, r1, r2, r3}
-    mov r6, r4
-    cmp r7, #0
-    bls _L209ab6c
-    ldr r7, [pc, #0x19c]
-_L209ab44:
-    mul r2, r6, r5
-    add r1, r7, r2
-    ldr r0, [r1, #8]
-    ldr r1, [r1, #4]
-    ldr r2, [r7, r2]
-    bl func_02013780
-    ldr r0, [r8]
-    add r6, r6, #1
-    cmp r6, r0
-    blo _L209ab44
-_L209ab6c:
-    ldr sb, [pc, #0x174]
-    mov r6, #0
-    ldr r0, [sb]
-    str r6, [r8]
-    cmp r0, #0
-    bls _L209abb0
-    ldr r7, [pc, #0x160]
-_L209ab88:
-    mul r2, r6, r5
-    add r1, r7, r2
-    ldr r0, [r1, #8]
-    ldr r1, [r1, #4]
-    ldr r2, [r7, r2]
-    bl GXS_LoadBGPltt
-    ldr r0, [sb]
-    add r6, r6, #1
-    cmp r6, r0
-    blo _L209ab88
-_L209abb0:
-    mov r6, #0
-    str r6, [sb]
-    mov r11, r6
-_L209abbc:
-    mov r0, #0xc
-    mul r1, r6, r0
-    ldr r0, [pc, #0x124]
-    ldr r2, [r0, r1]
-    add r5, r0, r1
-    cmp r2, #0
-    beq _L209abf4
-    add r3, sp, #0x14
-    ldr r0, [r5, #8]
-    ldr r1, [r5, #4]
-    ldr r3, [r3, r6, lsl #2]
-    blx r3
-    mov r0, #0
-    str r0, [r5]
-_L209abf4:
-    ldr r0, [pc, #0xf8]
-    mov r7, #0
-    add r2, r0, r6, lsl #2
-    add r0, r2, #0x3000
-    ldr r1, [r0, #0x14]
-    add r0, r2, #0x14
-    cmp r1, #0
-    add r10, r0, #0x3000
-    bls _L209ac5c
-    ldr r0, [pc, #0xd8]
-    mov r1, #0x24
-    mla r8, r6, r1, r0
-    add r0, sp, #4
-    ldr sb, [r0, r6, lsl #2]
-_L209ac2c:
-    mov r0, #0xc
-    mul r5, r7, r0
-    add r1, r8, r5
-    ldr r0, [r1, #8]
-    ldr r1, [r1, #4]
-    ldr r2, [r8, r5]
-    blx sb
-    str r4, [r8, r5]
-    ldr r0, [r10]
-    add r7, r7, #1
-    cmp r7, r0
-    blo _L209ac2c
-_L209ac5c:
-    add r6, r6, #1
-    str r11, [r10]
-    cmp r6, #4
-    blo _L209abbc
-    ldr r5, [pc, #0x88]
-    mov r6, #0xc
-    ldr r0, [r5]
-    mov r7, #0
-    cmp r0, #0
-    bls _L209acb0
-    ldr r4, [pc, #0x74]
-_L209ac88:
-    mul r2, r11, r6
-    add r1, r4, r2
-    ldr r0, [r1, #8]
-    ldr r1, [r1, #4]
-    ldr r2, [r4, r2]
-    bl func_020139b4
-    ldr r0, [r5]
-    add r11, r11, #1
-    cmp r11, r0
-    blo _L209ac88
-_L209acb0:
-    ldr r0, [pc, #0x4c]
-    str r7, [r5]
-    ldrb r1, [r0]
-    add r1, r1, #1
-    strb r1, [r0]
-    add sp, sp, #0x24
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    dcd REGW(0x217d23c, 0x217d21c, 0x217d2fc)
-    dcd 0x400106c
-    dcd 0x1ff
-    dcd REGW(0x217d21c, 0x217d1fc, 0x217d2dc)
-    dcd REGW(0x211c148, 0x211c128, 0x211c208)
-    dcd REGW(0x211c158, 0x211c138, 0x211c218)
-    dcd REGW(0x217d220, 0x217d200, 0x217d2e0)
-    dcd REGW(0x217d1e8, 0x217d1c8, 0x217d2a8)
-    dcd REGW(0x217d1ec, 0x217d1cc, 0x217d2ac)
-    dcd REGW(0x217d1b8, 0x217d198, 0x217d278)
-    dcd REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    dcd REGW(0x217d260, 0x217d240, 0x217d320)
-    dcd REGW(0x217d2f0, 0x217d2d0, 0x217d3b0)
-    dcd REGW(0x217d2f4, 0x217d2d4, 0x217d3b4)
-    dcd REGW(0x212c4c0, 0x212c4a0, 0x212c580)
+    typedef void (*LoadFn)(unsigned int, unsigned int, unsigned int);
+    struct LoadFunctions { LoadFn fn[4]; };
+    struct Transfer { unsigned int size, offset, source; };
+    struct SubDisplay {
+        unsigned char pad[0xd8];
+        unsigned int scroll[4][2];
+        int brightness, plane1, plane2, alpha1, alpha2;
+    };
+    struct ChrCounts {
+        unsigned char pad[0x3014];
+        unsigned int count[4];
+    };
+
+    GXx_SetMasterBrightness_((void*)0x0400106c, ((SubDisplay*)g_0217d23c)->brightness);
+    G2x_SetBlendAlpha_((void*)0x04001050, ((SubDisplay*)g_0217d23c)->plane1, ((SubDisplay*)g_0217d23c)->plane2, ((SubDisplay*)g_0217d23c)->alpha1, ((SubDisplay*)g_0217d23c)->alpha2);
+    *(volatile unsigned int*)0x04001010 = (((SubDisplay*)g_0217d23c)->scroll[0][0] & 0x1ff) | ((0x1ffu << 16) & (((SubDisplay*)g_0217d23c)->scroll[0][1] << 16));
+    *(volatile unsigned int*)0x04001014 = (((SubDisplay*)g_0217d23c)->scroll[1][0] & 0x1ff) | ((0x1ffu << 16) & (((SubDisplay*)g_0217d23c)->scroll[1][1] << 16));
+    *(volatile unsigned int*)0x04001018 = (((SubDisplay*)g_0217d23c)->scroll[2][0] & 0x1ff) | ((0x1ffu << 16) & (((SubDisplay*)g_0217d23c)->scroll[2][1] << 16));
+    *(volatile unsigned int*)0x0400101c = (((SubDisplay*)g_0217d23c)->scroll[3][0] & 0x1ff) | ((0x1ffu << 16) & (((SubDisplay*)g_0217d23c)->scroll[3][1] << 16));
+
+    unsigned int mainIndex = 0;
+    unsigned int count = *(unsigned int*)(g_sub + 0x2fe0);
+    LoadFunctions single = *(const LoadFunctions*)data_0211c148;
+    LoadFunctions multi = *(const LoadFunctions*)data_0211c158;
+
+    if (mainIndex < count) do {
+        Transfer* t = (Transfer*)(g_sub + 0x2fe4);
+        func_02013780(t[mainIndex].source, t[mainIndex].offset, t[mainIndex].size);
+        count = *(unsigned int*)(g_sub + 0x2fe0);
+        ++mainIndex;
+    } while (mainIndex < count);
+
+    unsigned int i = 0;
+    count = *(unsigned int*)(g_sub + 0x2fac);
+    *(unsigned int*)(g_sub + 0x2fe0) = 0;
+    if (i < count) do {
+        Transfer* t = (Transfer*)(g_sub + 0x2fb0);
+        GXS_LoadBGPltt(t[i].source, t[i].offset, t[i].size);
+        count = *(unsigned int*)(g_sub + 0x2fac);
+        ++i;
+    } while (i < count);
+    *(unsigned int*)(g_sub + 0x2fac) = 0;
+
+    for (i = 0; i < 4; ++i) {
+        Transfer* r = (Transfer*)(g_sub + 0x2f7c) + i;
+        if (r->size) {
+            single.fn[i](r->source, r->offset, r->size);
+            r->size = 0;
+        }
+        unsigned int j = 0;
+        unsigned int chrCount = ((ChrCounts*)g_sub)->count[i];
+        if (j < chrCount) {
+            LoadFn fn = multi.fn[i];
+            Transfer* base = ((Transfer (*)[3])(g_sub + 0x3024))[i];
+            do {
+                Transfer* q = base + j;
+                fn(q->source, q->offset, q->size);
+                q->size = 0;
+                chrCount = ((ChrCounts*)g_sub)->count[i];
+                ++j;
+            } while (j < chrCount);
+        }
+        ((ChrCounts*)g_sub)->count[i] = 0;
+    }
+
+    unsigned int k = 0;
+    unsigned int objN = *(unsigned int*)(g_sub + 0x30b4);
+    if (k < objN) do {
+        Transfer* t = (Transfer*)(g_sub + 0x30b8);
+        func_020139b4(t[k].source, t[k].offset, t[k].size);
+        objN = *(unsigned int*)(g_sub + 0x30b4);
+        ++k;
+    } while (k < objN);
+    *(unsigned int*)(g_sub + 0x30b4) = 0;
+    ++data_0212c4a0[0];
 }
 
 // rom: 0x0209ad08 func_0209ad08
@@ -769,104 +666,43 @@ extern "C" unsigned int func_0209af98(unsigned int c)
 }
 
 // rom: 0x0209b078 func_0209b078
-extern "C" asm void func_0209b078(void)
+extern "C" int func_0209b078(unsigned short* tiles, int x, int y, int palette, int value, int digits, int mode)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add r4, r2, #1
-    add r2, r1, r2, lsl #5
-    add r1, r1, r4, lsl #5
-    ldr r10, [sp, #0x2c]
-    add r5, r0, r2, lsl #1
-    add r6, r0, r1, lsl #1
-    ldr r0, [sp, #0x30]
-    ldr r2, [sp, #0x28]
-    mov r1, r10
-    mov r4, r3
-    bl func_0209ae98
-    mov r8, r0
-    cmp r8, #0
-    mov r1, #0
-    ble _L209b0dc
-    ldr r0, [pc, #0x118]
-    ldr r2, [r0, #0x10c]
-_L209b0c0:
-    add r0, r2, r1
-    ldrb r0, [r0, #0x938]
-    cmp r0, #0x20
-    bne _L209b0dc
-    add r1, r1, #1
-    cmp r1, r8
-    blt _L209b0c0
-_L209b0dc:
-    sub r8, r8, r1
-    sub r2, r10, r8
-    cmp r2, #0
-    mov r3, #0
-    ble _L209b10c
-    mov r0, r3
-_L209b0f4:
-    mov r1, r3, lsl #1
-    strh r0, [r5, r1]
-    add r3, r3, #1
-    strh r0, [r6, r1]
-    cmp r3, r2
-    blt _L209b0f4
-_L209b10c:
-    add r0, r6, r10, lsl #1
-    add r1, r5, r10, lsl #1
-    cmp r8, #0
-    sub r6, r1, #2
-    sub r7, r0, #2
-    mov sb, #0
-    cmpgt r8, #0
-    ble _L209b1d0
-    mov r0, r4, lsl #0x10
-    mov r0, r0, lsr #0x10
-    mov r4, #0x400
-    ldr r11, [pc, #0x9c]
-    mov r5, r0, lsl #0x1c
-    rsb r4, r4, #0
-_L209b144:
-    ldrh r1, [r6]
-    add r0, sb, #1
-    sub r0, r10, r0
-    bic r1, r1, #0xf000
-    orr r1, r1, r5, lsr #16
-    strh r1, [r6]
-    ldrh r1, [r7]
-    bic r1, r1, #0xf000
-    orr r1, r1, r5, lsr #16
-    strh r1, [r7]
-    ldr r1, [r11]
-    add r0, r1, r0
-    ldrb r0, [r0, #0x938]
-    bl func_0209aeb8
-    ldrh r1, [r6]
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    and r1, r1, r4
-    and r0, r0, r4, lsr #22
-    orr r0, r1, r0
-    strh r0, [r6]
-    ldrh r1, [r6], #-2
-    ldrh r0, [r7]
-    add sb, sb, #1
-    mov r1, r1, lsl #0x16
-    mov r1, r1, lsr #0x16
-    add r1, r1, #0x20
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    and r2, r0, r4
-    and r0, r1, r4, lsr #22
-    orr r0, r2, r0
-    cmp sb, r8
-    strh r0, [r7], #-2
-    blt _L209b144
-_L209b1d0:
-    mov r0, r8
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    dcd REGW(0x217d23c, 0x217d21c, 0x217d2fc)
-    dcd REGW(0x217d348, 0x217d328, 0x217d408)
+    ScreenCell* row = (ScreenCell*)tiles + (x + y * 32);
+    ScreenCell* row2 = (ScreenCell*)tiles + (x + (y + 1) * 32);
+    ScreenCell* p;
+    ScreenCell* q;
+    int len = func_0209ae98(mode, digits, value);
+    GraphicsScanlineState** state;
+    int i;
+    for (i = 0; i < len; i++) {
+        if (((unsigned char*)(*(void**)(g_0217d23c + 0x10c)) + i)[0x938] != ' ')
+            break;
+    }
+    len -= i;
+    int pad = digits - len;
+    for (i = 0; i < pad; i++) {
+        *(unsigned short*)(row + i) = 0;
+        *(unsigned short*)(row2 + i) = 0;
+    }
+    p = row + digits - 1;
+    q = row2 + digits - 1;
+    i = 0;
+    if (len > 0) {
+        if (len > 0) {
+            state = &g_graphicsScanlineState;
+            do {
+                p->pal = palette;
+                q->pal = palette;
+                p->tile = func_0209aeb8(((unsigned char*)(*state) + (digits - (i + 1)))[0x938]);
+                q->tile = p->tile + 32;
+                p--;
+                q--;
+                i++;
+            } while (i < len);
+        }
+    }
+    return len;
 }
 
 // rom: 0x0209b1e0 func_0209b1e0

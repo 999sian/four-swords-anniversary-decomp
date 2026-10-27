@@ -36,6 +36,10 @@ struct ScreenNodeOwner {
 #define EXTERN_C_DECL extern "C"
 
 #include "region.h"
+#include "g_020a74cc_layers.h"
+#include "g_020a74cc_reset_proto.h"
+#include "g_020a74cc_init.h"
+#include "g_020a74cc_transition_tables.h"
 
 extern "C" unsigned char* GetGlobalContext(...);
 
@@ -95,83 +99,50 @@ extern "C" void func_020a74d4(void)
 }
 
 // rom: 0x020a74fc Cls_02124b38__vptr_user1
-extern "C" asm void Cls_02124b38__vptr_user1(void)
+extern "C" unsigned char data_021250e0[], data_02125108[], data_02124b40[], data_02124b64[];
+extern "C" unsigned int g_0217e2d4[];
+extern "C" unsigned char g_02171df8[];
+extern "C" unsigned char g_0217e354[], g_0217e3d4[], g_02171df8[];
+#pragma opt_common_subs reset
+#pragma opt_propagation reset
+extern "C" ScreenNode data_0217e384, data_0217e434, data_0217e324;
+#pragma opt_global_regalloc off
+extern "C" void Cls_02124b38__vptr_user1(void)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    ldr r1, [pc, #0xec]
-    mov r4, r0
-    ldr r5, [r1, #0x18]
-    tst r5, #1
-    bne _L20a7530
-    ldr r0, [pc, #0xdc]
-    ldr r3, [pc, #0xdc]
-    ldr r2, [pc, #0xdc]
-    str r3, [r0]
-    str r2, [r0, #0x30]
-    orr r0, r5, #1
-    str r0, [r1, #0x18]
-_L20a7530:
-    ldr r0, [pc, #0xbc]
-    ldr r1, [r0, #0x14]
-    tst r1, #1
-    ldreq r2, [pc, #0xc0]
-    orreq r1, r1, #1
-    streq r2, [r0, #0x50]
-    streq r1, [r0, #0x14]
-    ldr r1, [pc, #0xa0]
-    ldr r2, [r1, #4]
-    tst r2, #1
-    orreq r2, r2, #1
-    ldreq r0, [pc, #0xa4]
-    ldreq r3, [pc, #0xa4]
-    streq r2, [r1, #4]
-    streq r3, [r0]
-    mov r0, r4
-    bl Node_Reset
-    ldr r0, [pc, #0x94]
-    ldr r2, [pc, #0x88]
-    ldr r1, [pc, #0x74]
-    mov r5, #0
-    str r0, [r4, #0x34]
-    str r2, [r4, #0x38]
-    str r5, [r4, #4]
-    str r1, [r4, #0x3c]
-    ldr r1, [r0]
-    ldr r1, [r1]
-    blx r1
-    ldr r0, [r4, #0x38]
-    ldr r1, [r0]
-    ldr r1, [r1]
-    blx r1
-    ldr r0, [r4, #0x3c]
-    ldr r1, [r0]
-    ldr r1, [r1]
-    blx r1
-    ldr r1, [pc, #0x4c]
-    ldr r0, [pc, #0x4c]
-    ldrb r1, [r1, #4]
-    strb r1, [r4, #0x40]
-    strb r5, [r4, #0x41]
-    str r5, [r4, #0x48]
-    strb r5, [r4, #0x43]
-    bl a5_sound
-    bl func_020a74d4
-    ldr r1, [r4, #0x34]
-    mov r0, r4
-    bl Node_ClearChild
-    ldmia sp!, {r3, r4, r5, pc}
-    dcd REGW(0x217e2d4, 0x217e2b4, 0x217e394)
-    dcd REGW(0x217e384, 0x217e364, 0x217e444)
-    dcd REGW(0x21250e0, 0x21250c0, 0x21251a0)
-    dcd REGW(0x2125108, 0x21250e8, 0x21251c8)
-    dcd REGW(0x2124b40, 0x2124b20, 0x2124c00)
-    dcd REGW(0x217e434, 0x217e414, 0x217e4f4)
-    dcd REGW(0x2124b64, 0x2124b44, 0x2124c24)
-    dcd REGW(0x217e324, 0x217e304, 0x217e3e4)
-    dcd REGW(0x2171df8, 0x2171dd8, 0x2171eb8)
-    dcd 0x193
+    ScreenNodeOwner* node = self;
+    {
+        unsigned int guard = g_0217e2d4[6];
+        if (!(guard & 1)) {
+            *(void**)&data_0217e384 = data_021250e0;
+            ((void**)&data_0217e384)[12] = data_02125108;
+            g_0217e2d4[6] = guard | 1;
+        }
+    }
+    if (!(g_0217e2d4[5] & 1)) {
+        *(void**)((unsigned char*)g_0217e2d4 + 0x50) = data_02124b40;
+        g_0217e2d4[5] |= 1;
+    }
+    if (!(g_0217e2d4[1] & 1)) {
+        g_0217e2d4[1] |= 1;
+        *(void**)&data_0217e434 = data_02124b64;
+    }
+    Node_Reset(node);
+    node->primaryChild = &data_0217e324;
+    node->immediateChild = &data_0217e434;
+    *(int*)((unsigned char*)node + 4) = 0;
+    node->tertiaryChild = &data_0217e384;
+    node->primaryChild->vf00();
+    node->immediateChild->vf00();
+    node->tertiaryChild->vf00();
+    node->selection = g_02171df8[4];
+    node->queuedSelection = 0;
+    node->queuedCount = 0;
+    node->needsRefresh = 0;
+    a5_sound(0x193);
+    func_020a74d4();
+    Node_ClearChild(node, node->primaryChild);
 }
-
+#pragma opt_global_regalloc reset
 // rom: 0x020a761c Cls_02124b80_vf03
 extern "C" void Cls_02124b80_vf03(ScreenNodeOwner* self)
 {
@@ -333,457 +304,157 @@ extern "C" void func_020a79d8(ScreenNodeOwner* unused, int x, int y)
 }
 
 // rom: 0x020a7a60 func_020a7a60
-extern "C" asm void func_020a7a60(void* self, int which)
+extern "C" const ScreenLayerPairs data_020de7b8;
+extern "C" const ScreenOffsetPair data_020de85c[], data_020de864[], data_020de84c[];
+extern "C" const int data_020de834[], data_020de840[];
+extern "C" const unsigned int data_020de838[], data_020de844[];
+#pragma opt_propagation off
+extern "C" char g_0217fe6c[];
+extern "C" char g_0217f314[];
+#pragma scheduling reset
+extern "C" void func_020a7a60(void* self, int which)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x10
-    ldr r0, [pc, #0x680]
-    cmp r1, #3
-    ldrb r6, [r0]
-    ldrb r5, [r0, #1]
-    ldrb r4, [r0, #2]
-    ldrb r3, [r0, #3]
-    ldrb r2, [r0, #4]
-    ldrb r0, [r0, #5]
-    strb r6, [sp, #8]
-    strb r5, [sp, #9]
-    strb r4, [sp, #0xa]
-    strb r3, [sp, #0xb]
-    strb r2, [sp, #0xc]
-    strb r0, [sp, #0xd]
-    mov r6, #1
-    mov r5, #0x58
-    add r4, sp, #8
-    addls pc, pc, r1, lsl #2
-    b _L20a80e8
-    b _L20a7ac4
-    b _L20a7cb0
-    b _L20a7ebc
-    b _L20a7fa0
-_L20a7ac4:
-    ldr r7, [pc, #0x628]
-    ldr r10, [pc, #0x628]
-    strb r6, [r7, #0x59f]
-    strb r6, [r7, #0xc27]
-    ldr r2, [pc, #0x620]
-    mov r6, #0
-    ldr r0, [pc, #0x61c]
-    str r6, [r2, #0x6f4]
-    ldr r1, [r0]
-    ldr r11, [r10]
-    mov sb, r1, lsl #0xc
-    str sb, [r2, #0x6fc]
-    sub ip, r1, #0x100
-    ldr r0, [r0, #4]
-    mov ip, ip, lsl #0xc
-    mov r8, r0, lsl #0xc
-    str r8, [r2, #0x700]
-    str r6, [r2, #0x74c]
-    str ip, [r2, #0x754]
-    ldr r5, [pc, #0x5ec]
-    str r8, [r2, #0x758]
-    str r6, [r2, #0x7a4]
-    str ip, [r2, #0x7ac]
-    ldr r1, [pc, #0x5e0]
-    ldr r0, [pc, #0x5e0]
-    ldr r3, [r1]
-    str r8, [r2, #0x7b0]
-    ldr r10, [r10, #4]
-    ldr r5, [r5]
-    mov r11, r11, lsl #0xc
-    add r10, r10, r5
-    str r6, [r7, #0x5c4]
-    ldr lr, [pc, #0x5c4]
-    str r11, [r7, #0x5cc]
-    mov r2, r10, lsl #0xc
-    str r2, [r7, #0x5d0]
-    ldr r1, [r1, #4]
-    ldr r0, [r0]
-    mov r3, r3, lsl #0xc
-    add r0, r1, r0
-    str r6, [r7, #0xc4c]
-    mov r10, r0, lsl #0xc
-    str r3, [r7, #0xc54]
-    ldr r5, [lr]
-    str r10, [r7, #0xc58]
-    mov r7, #2
-    ldr r0, [pc, #0x590]
-    mov r1, sb
-    mov r2, r8
-    mov r3, r5
-    str r7, [sp]
-    bl Vram_Blit
-    ldr r0, [pc, #0x57c]
-    mov r1, sb
-    mov r2, r8
-    mov r3, r5
-    str r7, [sp]
-    bl Vram_Blit
-    ldr r11, [pc, #0x568]
-_L20a7bb0:
-    add r0, r4, r6, lsl #1
-    ldrb r2, [r0, #1]
-    ldrb r3, [r4, r6, lsl #1]
-    and r1, r6, #0xff
-    mov r0, #0x58
-    mla r0, r1, r0, r11
-    mov r1, #0x58
-    mla r8, r2, r1, r11
-    mla r7, r3, r1, r11
-    mov r1, #1
-    strb r1, [r0, #3]
-    strb r1, [r7, #3]
-    strb r1, [r8, #3]
-    mov r1, #0
-    str r1, [r0, #0x28]
-    ldr r1, [pc, #0x52c]
-    ldr r2, [pc, #0x528]
-    ldr r1, [r1, r6, lsl #3]
-    add r2, r2, r6, lsl #3
-    add r3, r1, #0x100
-    ldr r2, [r2, #4]
-    mov r3, r3, lsl #0xc
-    str r3, [r0, #0x30]
-    mov r2, r2, lsl #0xc
-    str r2, [r0, #0x34]
-    mov r3, #0
-    str r3, [r7, #0x28]
-    ldr r3, [pc, #0x500]
-    mov ip, #0
-    add r3, r3, r6, lsl #3
-    ldmia r3, {sb, r10}
-    add r3, sb, #0x100
-    mov r3, r3, lsl #0xc
-    mov r10, r10, lsl #0xc
-    str r3, [r7, #0x30]
-    str r10, [r7, #0x34]
-    str ip, [r8, #0x28]
-    str r3, [r8, #0x30]
-    str r10, [r8, #0x34]
-    mov r3, #2
-    str r3, [sp]
-    mov r1, r1, lsl #0xc
-    mov r3, r5
-    bl Vram_Blit
-    mov r1, #2
-    mov sb, sb, lsl #0xc
-    str r1, [sp]
-    mov r0, r7
-    mov r1, sb
-    mov r2, r10
-    mov r3, r5
-    bl Vram_Blit
-    mov r3, #2
-    str r3, [sp]
-    mov r0, r8
-    mov r1, sb
-    mov r2, r10
-    mov r3, r5
-    bl Vram_Blit
-    add r6, r6, #1
-    cmp r6, #3
-    blo _L20a7bb0
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20a7cb0:
-    ldr r0, [pc, #0x470]
-    ldr r6, [pc, #0x43c]
-    ldrb ip, [r0, #0x53d]
-    ldr r8, [pc, #0x438]
-    mov r5, #0
-    ldr r1, [pc, #0x434]
-    str r5, [r8, #0x6f4]
-    ldr r11, [r1]
-    ldr sb, [r6]
-    mov r7, r11, lsl #0xc
-    str r7, [r8, #0x6fc]
-    ldr r10, [r1, #4]
-    ldr r3, [pc, #0x41c]
-    mov r1, r10, lsl #0xc
-    str r1, [r8, #0x700]
-    ldr r1, [pc, #0x400]
-    ldr r0, [pc, #0x410]
-    ldr r6, [r6, #4]
-    ldr r3, [r3]
-    ldr r2, [r0]
-    add r3, r6, r3
-    mov r6, #0x30
-    smulbb r6, ip, r6
-    str r6, [sp, #4]
-    add r6, r10, r6
-    ldr lr, [pc, #0x3f0]
-    mov sb, sb, lsl #0xc
-    str r5, [r1, #0x5c4]
-    str sb, [r1, #0x5cc]
-    mov r3, r3, lsl #0xc
-    str r3, [r1, #0x5d0]
-    ldr r3, [r0, #4]
-    ldr r0, [lr]
-    ldr r10, [pc, #0x3d4]
-    add r0, r3, r0
-    ldr sb, [r10]
-    mov r2, r2, lsl #0xc
-    str r5, [r1, #0xc4c]
-    str r2, [r1, #0xc54]
-    mov r0, r0, lsl #0xc
-    str r0, [r1, #0xc58]
-    add r11, r11, #0x100
-    mov r6, r6, lsl #0xc
-    str r5, [r8, #0x74c]
-    mov r0, r11, lsl #0xc
-    str r0, [r8, #0x754]
-    str r6, [r8, #0x758]
-    str r5, [r8, #0x7a4]
-    str r0, [r8, #0x7ac]
-    str r6, [r8, #0x7b0]
-    mov r8, #2
-    ldr r0, [pc, #0x390]
-    mov r1, r7
-    mov r2, r6
-    mov r3, sb
-    str r8, [sp]
-    bl Vram_Blit
-    ldr r0, [pc, #0x37c]
-    mov r1, r7
-    mov r2, r6
-    mov r3, sb
-    str r8, [sp]
-    bl Vram_Blit
-_L20a7dac:
-    ldr r0, [pc, #0x368]
-    and r2, r5, #0xff
-    mov r1, #0x58
-    mla r0, r2, r1, r0
-    ldr r1, [pc, #0x35c]
-    ldrb r7, [r4, r5, lsl #1]
-    ldr r2, [r1, r5, lsl #3]
-    mov r1, #0
-    str r1, [r0, #0x28]
-    sub r1, r2, #0x100
-    mov r1, r1, lsl #0xc
-    str r1, [r0, #0x30]
-    mov r1, r2, lsl #0xc
-    ldr r2, [pc, #0x338]
-    mov r6, #0x58
-    add r2, r2, r5, lsl #3
-    ldr r3, [r2, #4]
-    ldr r2, [sp, #4]
-    mov r10, #0x58
-    sub r2, r3, r2
-    ldr r3, [pc, #0x318]
-    mov r2, r2, lsl #0xc
-    mla r11, r7, r6, r3
-    str r2, [r0, #0x34]
-    mov r3, #0
-    str r3, [r11, #0x28]
-    ldr r3, [pc, #0x308]
-    ldr r7, [r3, r5, lsl #3]!
-    ldr r6, [r3, #4]
-    sub r3, r7, #0x100
-    mov lr, r3, lsl #0xc
-    ldr r3, [sp, #4]
-    str lr, [r11, #0x30]
-    sub r3, r6, r3
-    mov r8, r3, lsl #0xc
-    add r3, r4, r5, lsl #1
-    ldrb ip, [r3, #1]
-    ldr r6, [pc, #0x2d4]
-    str r8, [r11, #0x34]
-    mla r6, ip, r10, r6
-    mov r10, #0
-    str r10, [r6, #0x28]
-    str lr, [r6, #0x30]
-    mov r3, sb
-    str r8, [r6, #0x34]
-    mov r10, #2
-    str r10, [sp]
-    bl Vram_Blit
-    mov r1, r10
-    mov r7, r7, lsl #0xc
-    str r1, [sp]
-    mov r0, r11
-    mov r1, r7
-    mov r2, r8
-    mov r3, sb
-    bl Vram_Blit
-    mov r3, r10
-    str r3, [sp]
-    mov r0, r6
-    mov r1, r7
-    mov r2, r8
-    mov r3, sb
-    bl Vram_Blit
-    add r5, r5, #1
-    cmp r5, #3
-    blo _L20a7dac
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20a7ebc:
-    ldr r0, [pc, #0x23c]
-    ldr r1, [pc, #0x248]
-    ldr r0, [r0]
-    ldr r7, [pc, #0x22c]
-    add r0, r0, #0x100
-    ldr r10, [r1]
-    mov r8, r0, lsl #0xc
-    str r6, [sp]
-    ldr r2, [r7, #0x758]
-    ldr r0, [pc, #0x22c]
-    mov r1, r8
-    mov r3, r10
-    bl Vram_Blit
-    str r6, [sp]
-    ldr r2, [r7, #0x7b0]
-    ldr r0, [pc, #0x218]
-    mov r1, r8
-    mov r3, r10
-    bl Vram_Blit
-    ldr r7, [pc, #0x20c]
-    ldr r11, [pc, #0x20c]
-    mov r8, #0
-_L20a7f14:
-    and r1, r8, #0xff
-    mov r0, #0x58
-    mla r0, r1, r0, r7
-    ldr r1, [r11, r8, lsl #3]
-    str r6, [sp]
-    sub r1, r1, #0x100
-    ldr r2, [r0, #0x34]
-    mov r3, r10
-    mov r1, r1, lsl #0xc
-    bl Vram_Blit
-    ldr r0, [pc, #0x1e0]
-    ldrb r2, [r4, r8, lsl #1]
-    ldr r1, [r0, r8, lsl #3]
-    mov r0, #0x58
-    sub r1, r1, #0x100
-    mov sb, r1, lsl #0xc
-    mla r0, r2, r0, r7
-    str r6, [sp]
-    ldr r2, [r0, #0x34]
-    mov r3, r10
-    mov r1, sb
-    bl Vram_Blit
-    add r0, r4, r8, lsl #1
-    ldrb r2, [r0, #1]
-    str r6, [sp]
-    mov r1, sb
-    mla r0, r2, r5, r7
-    ldr r2, [r0, #0x34]
-    mov r3, r10
-    bl Vram_Blit
-    add r8, r8, #1
-    cmp r8, #3
-    blo _L20a7f14
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20a7fa0:
-    ldr r0, [pc, #0x158]
-    ldr r1, [pc, #0x164]
-    ldr r0, [r0]
-    ldr r7, [pc, #0x148]
-    sub r0, r0, #0x100
-    ldr r10, [r1]
-    mov r8, r0, lsl #0xc
-    str r6, [sp]
-    ldr r2, [r7, #0x758]
-    ldr r0, [pc, #0x148]
-    mov r1, r8
-    mov r3, r10
-    bl Vram_Blit
-    str r6, [sp]
-    ldr r2, [r7, #0x7b0]
-    ldr r0, [pc, #0x134]
-    mov r1, r8
-    mov r3, r10
-    bl Vram_Blit
-    ldr r1, [pc, #0x104]
-    ldr r0, [pc, #0x10c]
-    ldr r2, [pc, #0x130]
-    ldr r3, [r0]
-    ldr r7, [r2]
-    ldr r2, [r1, #4]
-    ldr r8, [r1]
-    add r2, r2, r3
-    ldr r0, [pc, #0x11c]
-    mov r1, r8, lsl #0xc
-    mov r2, r2, lsl #0xc
-    mov r3, r7
-    str r6, [sp]
-    bl Vram_Blit
-    ldr r2, [pc, #0xe0]
-    ldr r1, [pc, #0xd8]
-    str r6, [sp]
-    mov r3, r7
-    ldr r6, [r1, #4]
-    ldr r2, [r2]
-    ldr r7, [r1]
-    add r2, r6, r2
-    ldr r0, [pc, #0xe8]
-    mov r1, r7, lsl #0xc
-    mov r2, r2, lsl #0xc
-    bl Vram_Blit
-    ldr r7, [pc, #0xc0]
-    ldr r11, [pc, #0xc0]
-    mov r8, #0
-    mov r6, #1
-_L20a8064:
-    and r1, r8, #0xff
-    mov r0, #0x58
-    mla r0, r1, r0, r7
-    ldr r1, [r11, r8, lsl #3]
-    str r6, [sp]
-    add r1, r1, #0x100
-    ldr r2, [r0, #0x34]
-    mov r3, r10
-    mov r1, r1, lsl #0xc
-    bl Vram_Blit
-    ldr r0, [pc, #0x90]
-    ldrb r2, [r4, r8, lsl #1]
-    ldr r1, [r0, r8, lsl #3]
-    mov r0, #0x58
-    add r1, r1, #0x100
-    mov sb, r1, lsl #0xc
-    mla r0, r2, r0, r7
-    str r6, [sp]
-    ldr r2, [r0, #0x34]
-    mov r3, r10
-    mov r1, sb
-    bl Vram_Blit
-    add r0, r4, r8, lsl #1
-    ldrb r2, [r0, #1]
-    str r6, [sp]
-    mov r1, sb
-    mla r0, r2, r5, r7
-    ldr r2, [r0, #0x34]
-    mov r3, r10
-    bl Vram_Blit
-    add r8, r8, #1
-    cmp r8, #3
-    blo _L20a8064
-_L20a80e8:
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    dcd REGW(0x20de7b8, 0x20de798, 0x20de7d4)
-    dcd REGW(0x217e6f0, 0x217e6d0, 0x217e7b0)
-    dcd REGW(0x20de864, 0x20de844, 0x20de880)
-    dcd REGW(0x217f6f0, 0x217f6d0, 0x217f7b0)
-    dcd REGW(0x20de85c, 0x20de83c, 0x20de878)
-    dcd REGW(0x20de834, 0x20de814, 0x20de850)
-    dcd REGW(0x20de84c, 0x20de82c, 0x20de868)
-    dcd REGW(0x20de840, 0x20de820, 0x20de85c)
-    dcd REGW(0x20de838, 0x20de818, 0x20de854)
-    dcd REGW(0x217fe14, 0x217fdf4, 0x217fed4)
-    dcd REGW(0x217fe6c, 0x217fe4c, 0x217ff2c)
-    dcd REGW(0x217eb2c, 0x217eb0c, 0x217ebec)
-    dcd REGW(0x20de8fc, 0x20de8dc, 0x20de918)
-    dcd REGW(0x20de92c, 0x20de90c, 0x20de948)
-    dcd REGW(0x21806f0, 0x21806d0, 0x21807b0)
-    dcd REGW(0x20de844, 0x20de824, 0x20de860)
-    dcd REGW(0x217ec8c, 0x217ec6c, 0x217ed4c)
-    dcd REGW(0x217f314, 0x217f2f4, 0x217f3d4)
+    ScreenLayerPairs idx = data_020de7b8;
+    switch (which) {
+    case 0: {
+        int y, x, rawX, x2;
+        ScreenOffsetPair* origin = ScreenTransitionTables::data_020de85c;
+        unsigned int k;
+        unsigned int i;
+        ScreenTransitionScene* a = (ScreenTransitionScene*)&g_scene;
+        ScreenTransitionSubScene* b = (ScreenTransitionSubScene*)REGW(0x217f6f0,0x217f6d0,0x217f7b0);
+        a->layers[4].visible = 1;
+        a->layers[23].visible = 1;
+        b->layers[8].mode = 0;
+        rawX = origin[0].x;
+        x = rawX << 12;
+        b->layers[8].x = x;
+        x2 = (rawX - 256) << 12;
+        y = origin[0].y << 12;
+        b->layers[8].y = y;
+        b->layers[9].mode = 0; b->layers[9].x = x2; b->layers[9].y = y;
+        b->layers[10].mode = 0; b->layers[10].x = x2;
+        a->layers[4].mode = 0;
+        b->layers[10].y = y;
+        a->layers[4].x = data_020de864[0].x << 12;
+        a->layers[4].y = (data_020de864[0].y + data_020de834[0]) << 12;
+        a->layers[23].mode = 0;
+        a->layers[23].x = data_020de84c[0].x << 12;
+        a->layers[23].y = (data_020de84c[0].y + data_020de840[0]) << 12;
+        k = data_020de838[0];
+        Vram_Blit((ScreenTransitionLayer*)REGW(0x217fe14,0x217fdf4,0x217fed4), x,y,k,2);
+        Vram_Blit((ScreenTransitionLayer*)g_0217fe6c, x,y,k,2);
+        i=0;
+        do {
+            ScreenTransitionLayer* p=(ScreenTransitionLayer*)&g_layers[(unsigned char)i];
+            ScreenTransitionLayer* q=(ScreenTransitionLayer*)&g_layers[idx.ids[i][0]];
+            ScreenTransitionLayer* r=(ScreenTransitionLayer*)&g_layers[idx.ids[i][1]];
+            p->visible=1; q->visible=1; r->visible=1;
+            p->mode=0;
+            int px = data_020de8fc[i].x;
+            int py = data_020de8fc[i].y << 12;
+            p->x=(px+256)<<12; p->y=py;
+            q->mode=0;
+            int qx = ScreenTransitionTables::data_020de92c[i].x;
+            int qy = ScreenTransitionTables::data_020de92c[i].y << 12;
+            q->x=(qx+256)<<12; q->y=qy;
+            r->mode=0; r->x=(qx+256)<<12; r->y=qy;
+            Vram_Blit(p,px<<12,py,k,2);
+            Vram_Blit(q,qx<<12,qy,k,2);
+            Vram_Blit(r,qx<<12,qy,k,2);
+        } while (++i < 3);
+        break;
+    }
+    case 1: {
+        unsigned int i;
+        ScreenTransitionLayer* r;
+        int x, y;
+        int qx, qy;
+        ScreenTransitionScene* a = (ScreenTransitionScene*)&g_scene;
+        unsigned long sceneAddress = REGW(0x217f6f0,0x217f6d0,0x217f7b0);
+        int off = g_namebase[0x53d] * 48;
+        ((ScreenTransitionSubScene*)sceneAddress)->layers[8].mode=0;
+        int rawX = ScreenTransitionTables::data_020de85c[0].x;
+        x = rawX << 12;
+        ((ScreenTransitionSubScene*)sceneAddress)->layers[8].x=x;
+        int rawY = ScreenTransitionTables::data_020de85c[0].y;
+        ((ScreenTransitionSubScene*)sceneAddress)->layers[8].y=rawY<<12;
+        y = (rawY + off) << 12;
+        a->layers[4].mode=0; a->layers[4].x=data_020de864[0].x<<12;
+        a->layers[4].y=(data_020de864[0].y+data_020de834[0])<<12;
+        a->layers[23].mode=0; a->layers[23].x=data_020de84c[0].x<<12;
+        a->layers[23].y=(data_020de84c[0].y+data_020de840[0])<<12;
+        unsigned int k=data_020de838[0];
+        ((ScreenTransitionSubScene*)sceneAddress)->layers[9].mode=0; ((ScreenTransitionSubScene*)sceneAddress)->layers[9].x=(rawX+256)<<12; ((ScreenTransitionSubScene*)sceneAddress)->layers[9].y=y;
+        ((ScreenTransitionSubScene*)sceneAddress)->layers[10].mode=0; ((ScreenTransitionSubScene*)sceneAddress)->layers[10].x=(rawX+256)<<12; ((ScreenTransitionSubScene*)sceneAddress)->layers[10].y=y;
+        Vram_Blit((ScreenTransitionLayer*)REGW(0x217fe14,0x217fdf4,0x217fed4),x,y,k,2);
+        Vram_Blit((ScreenTransitionLayer*)g_0217fe6c,x,y,k,2);
+        i=0;
+        do {
+            ScreenTransitionLayer* p=(ScreenTransitionLayer*)&g_layers[(unsigned char)i];
+            int px=data_020de8fc[i].x;
+            p->mode=0; p->x=(px-256)<<12;
+            int py=(data_020de8fc[i].y-off)<<12;
+            p->y=py;
+            ScreenTransitionLayer* q=(ScreenTransitionLayer*)&g_layers[idx.ids[i][0]];
+            q->mode=0;
+            qx=ScreenTransitionTables::data_020de92c[i].x;
+            q->x=(qx-256)<<12;
+            qy=(ScreenTransitionTables::data_020de92c[i].y-off)<<12;
+            q->y=qy;
+            r=(ScreenTransitionLayer*)&g_layers[idx.ids[i][1]];
+            r->mode=0; r->x=(qx-256)<<12; r->y=qy;
+            Vram_Blit(p,px<<12,py,k,2);
+            Vram_Blit(q,qx<<12,qy,k,2);
+            Vram_Blit(r,qx<<12,qy,k,2);
+        } while (++i < 3);
+        break;
+    }
+    case 2: {
+        unsigned int i;
+        int qx;
+        ScreenTransitionSubScene* b = (ScreenTransitionSubScene*)REGW(0x217f6f0,0x217f6d0,0x217f7b0);
+        int x=(ScreenTransitionTables::data_020de85c[0].x+256)<<12;
+        unsigned int k=data_020de838[0];
+        Vram_Blit((ScreenTransitionLayer*)REGW(0x217fe14,0x217fdf4,0x217fed4),x,b->layers[9].y,k,1);
+        Vram_Blit((ScreenTransitionLayer*)g_0217fe6c,x,b->layers[10].y,k,1);
+        i=0;
+        do {
+            ScreenTransitionLayer* p=(ScreenTransitionLayer*)&g_layers[(unsigned char)i];
+            Vram_Blit(p,(data_020de8fc[i].x-256)<<12,p->y,k,1);
+            ScreenTransitionLayer* q=(ScreenTransitionLayer*)&g_layers[idx.ids[i][0]];
+            qx=(ScreenTransitionTables::data_020de92c[i].x-256)<<12;
+            Vram_Blit(q,qx,q->y,k,1);
+            ScreenTransitionLayer* r=(ScreenTransitionLayer*)&g_layers[idx.ids[i][1]];
+            Vram_Blit(r,qx,r->y,k,1);
+        } while (++i < 3);
+        break;
+    }
+    case 3: {
+        unsigned int i;
+        int qx;
+        ScreenTransitionSubScene* b = (ScreenTransitionSubScene*)REGW(0x217f6f0,0x217f6d0,0x217f7b0);
+        int x=(ScreenTransitionTables::data_020de85c[0].x-256)<<12;
+        unsigned int k=data_020de838[0];
+        Vram_Blit((ScreenTransitionLayer*)REGW(0x217fe14,0x217fdf4,0x217fed4),x,b->layers[9].y,k,1);
+        Vram_Blit((ScreenTransitionLayer*)g_0217fe6c,x,b->layers[10].y,k,1);
+        unsigned int k2=data_020de844[0];
+        Vram_Blit((ScreenTransitionLayer*)REGW(0x217ec8c,0x217ec6c,0x217ed4c),data_020de864[0].x<<12,(data_020de864[0].y+data_020de834[0])<<12,k2,1);
+        Vram_Blit((ScreenTransitionLayer*)g_0217f314,data_020de84c[0].x<<12,(data_020de84c[0].y+data_020de840[0])<<12,k2,1);
+        i=0;
+        do {
+            ScreenTransitionLayer* p=(ScreenTransitionLayer*)&g_layers[(unsigned char)i];
+            Vram_Blit(p,(data_020de8fc[i].x+256)<<12,p->y,k,1);
+            ScreenTransitionLayer* q=(ScreenTransitionLayer*)&g_layers[idx.ids[i][0]];
+            qx=(ScreenTransitionTables::data_020de92c[i].x+256)<<12;
+            Vram_Blit(q,qx,q->y,k,1);
+            ScreenTransitionLayer* r=(ScreenTransitionLayer*)&g_layers[idx.ids[i][1]];
+            Vram_Blit(r,qx,r->y,k,1);
+        } while (++i < 3);
+        break;
+    }
+    }
 }
-
 // rom: 0x020a8138 func_020a8138
 extern "C" void func_020a8138(void* self)
 {

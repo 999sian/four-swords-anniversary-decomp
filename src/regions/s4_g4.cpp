@@ -371,64 +371,23 @@ extern "C" void func_0203ca40(S4Ent* e)
 }
 
 // rom: 0x0203cbe4 func_0203cbe4 (Ent_pick_anchor)
-extern "C" asm s32 func_0203cbe4(S4Ent* e)
+extern "C" s32 func_0203cbe4(S4Ent* e)
 {
-    stmfd sp!, {r4, lr}
-    mov r4, r0
-    dcd REGW(0xfa011e5a, 0xfa011e52, 0xfa011e41) // blx Rand32
-    ldr r1, =0xaaaaaaab
-    mov r3, #3
-    umull r1, r2, r0, r1
-    mov r2, r2, lsr #1
-    umull r1, r2, r3, r2
-    ldr r3, [r4, #0x58]
-    sub r2, r0, r1
-    ldrb r1, [r3, #0x2a]
-    sub r0, r2, #1
-    add r0, r1, r0, lsl #1
-    and r0, r0, #6
-    mov r1, r0, lsl #2
-    and r0, r1, #0xff
-    mov r0, r0, asr #3
-    strb r1, [r4, #0x2b]
-    strb r0, [r4, #0x2a]
-    dcd REGW(0xfa011e49, 0xfa011e41, 0xfa011e30) // blx Rand32
-    and r0, r0, #2
-    ldrb r1, [r4, #0x2b]
-    ldr ip, [r4, #0x58]
-    ldr r2, =data_020d2420
-    add r0, r0, r1, asr #1
-    mov r1, r0, lsl #1
-    add r0, r2, r0, lsl #1
-    ldrsh r3, [ip, #0x32]
-    ldrsh r2, [r2, r1]
-    ldrsh r1, [r0, #2]
-    mov r0, r4
-    add r2, r3, r2
-    strh r2, [r4, #0x32]
-    ldrsh r2, [ip, #0x36]
-    add r1, r2, r1
-    strh r1, [r4, #0x36]
-    ldrh r1, [ip, #0x50]
-    strh r1, [r4, #0x50]
-    dcd REGW(0xfa01386b, 0xfa013863, 0xfa013852) // blx L_0208ae30
-    mov r0, r4
-    dcd REGW(0xfa011c27, 0xfa011c1f, 0xfa011c0e) // blx L_02083d28
-    cmp r0, #0
-    beq _L203cc9c
-    cmp r0, #0x20
-    movlo r0, #0
-    ldmlofd sp!, {r4, pc}
-_L203cc9c:
-    ldrsh r3, [r4, #0x32]
-    ldrsh r2, [r4, #0x36]
-    ldrb r1, [r4, #0x2a]
-    mov r0, r4
-    strh r3, [r4, #0x70]
-    strh r2, [r4, #0x72]
-    dcd REGW(0xfa012349, 0xfa012341, 0xfa012330) // blx Obj_SetTile
-    mov r0, #1
-    ldmia sp!, {r4, pc}
+    s32 m = (s32)(Rand32() % 3) - 1;
+    e->f2b = ((((S4Ent*)NW(e, 0x58))->f2a + m * 2) & 6) << 2;
+    e->f2a = e->f2b >> 3;
+    s32 i = (Rand32() & 2) + (e->f2b >> 1);
+    S4Ent* t = (S4Ent*)NW(e, 0x58);
+    NH(e, 0x32) = NH(t, 0x32) + data_020d2420[i];
+    NH(e, 0x36) = NH(t, 0x36) + data_020d2420[i + 1];
+    NU(e, 0x50) = NU(t, 0x50);
+    L_0208ae30(e);
+    u32 v = L_02083d28(e);
+    if (v != 0 && v < 0x20) return 0;
+    NH(e, 0x70) = NH(e, 0x32);
+    NH(e, 0x72) = NH(e, 0x36);
+    Obj_SetTile(e, e->f2a);
+    return 1;
 }
 
 // rom: 0x0203ccc8 Tail_fn_02084a7c_0203ccc8
@@ -649,38 +608,19 @@ extern "C" void func_0203d188(S4Ent* e)
         e->f14 = 3;
 }
 // rom: 0x0203d1a4 func_0203d1a4 (Ent_pick_dir)
-extern "C" asm void func_0203d1a4(S4Ent* e)
-{
-    stmfd sp!, {r4, lr}
-    mov r4, r0
-    mov r0, #4
-    strb r0, [r4, #0x14]
-    dcd REGW(0xfa011ce8, 0xfa011ce0, 0xfa011ccf) // blx Rand32
-    ldr r1, [r4, #0x64]
-    ldr r2, =data_020d25a8
-    and r0, r0, #3
-    ldrb r0, [r2, r0]
-    cmp r1, #0
-    strb r0, [r4, #0x17]
-    bne _L203d1dc
-    dcd REGW(0xfa011ce0, 0xfa011cd8, 0xfa011cc7) // blx Rand32
-    b _L203d1e8
-_L203d1dc:
-    mov r0, r4
-    bl Ent_InheritDir
-    add r0, r0, #4
-_L203d1e8:
-    and r0, r0, #0x18
-    mov r1, r0
-    mov r2, r1, asr #3
-    and r1, r2, #0xff
-    add r1, r1, #8
-    strb r0, [r4, #0x2b]
-    mov r0, r4
-    and r1, r1, #0xff
-    strb r2, [r4, #0x2a]
-    dcd REGW(0xfa0121f3, 0xfa0121eb, 0xfa0121da) // blx Obj_SetTile
-    ldmia sp!, {r4, pc}
+extern "C" void func_0203d1a4(S4Ent* e) {
+    e->f14 = 4;
+    u32 r = Rand32();
+    e->f17 = ((u8*)data_020d25a8)[r & 3];
+    if (NW(e, 0x64) == 0) {
+        r = Rand32();
+    } else {
+        r = Ent_InheritDir(e, (S4Ent*)NW(e, 0x64));
+        r += 4;
+    }
+    r &= 0x18;
+    e->f2b = (u8)r;
+    Obj_SetTile(e, (u8)(((u8)(e->f2a = (u8)(r >> 3))) + 8));
 }
 
 // rom: 0x0203d218 func_0203d218 (Ent_try_retarget)

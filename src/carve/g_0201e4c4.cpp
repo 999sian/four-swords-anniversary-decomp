@@ -158,7 +158,7 @@ u32 func_0201f730(void);
 s32 WM_StartScanEx(void* callback, const void* p);
 s32 WM_StartConnectEx(void* callback, void* descriptor, const void* info, u32 powerSave, u16 authentication);
 s32 WM_Disconnect(void* callback, u32 aid);
-void WM_StepDataSharing(void);
+int WM_StepDataSharing(struct DS*, const unsigned short*, unsigned short*);
 void func_02020894(void* arg);
 void func_0202096c(void* arg);
 void func_02020aa0(char* event);
@@ -196,7 +196,7 @@ u32 func_0201f730(void);
 s32 WM_StartScanEx(void* callback, const void* p);
 s32 WM_StartConnectEx(void* callback, void* descriptor, const void* info, u32 powerSave, u16 authentication);
 s32 WM_Disconnect(void* callback, u32 aid);
-void WM_StepDataSharing(void);
+int WM_StepDataSharing(struct DS*, const unsigned short*, unsigned short*);
 void func_02020894(void* arg);
 void func_0202096c(void* arg);
 void func_02020aa0(char* event);
@@ -1657,227 +1657,89 @@ extern "C" int WM_EndDataSharing(DS* ds)
 #define func_0201f318 W5_F2_func_0201f318
 extern "C" {
 // rom: 0x2020564 WM_StepDataSharing
-asm void WM_StepDataSharing(void)
+#pragma opt_propagation off
+// rom: 0x2020564 WM_StepDataSharing
+int WM_StepDataSharing(DS* ds, const u16* sendData, u16* receiveData)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x10
-    mov r10, r0
-    mov sb, r1
-    mov r8, r2
-    mov r0, #2
-    mov r1, #9
-    mov r2, #0xa
-    mov r5, #0
-    mov r11, #1
-    bl func_0201ee4c
-    cmp r0, #0
-    addne sp, sp, #0x10
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    cmp r10, #0
-    addeq sp, sp, #0x10
-    moveq r0, #6
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    cmp sb, #0
-    addeq sp, sp, #0x10
-    moveq r0, #6
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    cmp r8, #0
-    addeq sp, sp, #0x10
-    moveq r0, #6
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    bl func_0201f2e8
-    movs r6, r0
-    bne _L20205e0
-    bl func_0201f318
-    mov r4, r0
-_L20205e0:
-    add r0, r10, #0x800
-    ldrh r0, [r0, #0x1c]
-    cmp r0, #5
-    addeq sp, sp, #0x10
-    moveq r0, #1
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    cmp r0, #1
-    cmpne r0, #4
-    addne sp, sp, #0x10
-    movne r0, #3
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    cmp r6, #0
-    mov r7, #5
-    bne _L2020798
-    mov r5, #0
-    str r5, [sp, #0xc]
-    cmp r0, #4
-    bne _L20206b8
-    add r2, r10, #0x800
-    ldrh r1, [r2, #0xe]
-    ldrh r0, [r2, #8]
-    strh r11, [r2, #0x1c]
-    and r1, r1, r4
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    str r1, [sp]
-    ldrh r1, [r2, #0x16]
-    add r0, r0, #3
-    and r6, r0, #3
-    stmib sp, {r1, r11}
-    ldrh r3, [r2, #0x14]
-    ldr r0, =func_02020894
-    mov r1, r10
-    add r2, r10, r6, lsl #9
-    bl func_02020128
-    cmp r0, #7
-    bne _L202069c
-    add r0, r10, r6, lsl #1
-    rsb r1, r11, #0x10000
-    add r0, r0, #0x800
-    strh r1, [r0]
-    add r0, r10, #0x800
-    ldrh r1, [r0, #0xa]
-    add r1, r1, #1
-    and r1, r1, #3
-    strh r1, [r0, #0xa]
-    b _L20206b8
-_L202069c:
-    cmp r0, #0
-    cmpne r0, #2
-    addne r1, r10, #0x800
-    addne sp, sp, #0x10
-    movne r0, r11
-    strneh r7, [r1, #0x1c]
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20206b8:
-    add r0, r10, #0x800
-    ldrh r2, [r0, #0xc]
-    ldrh r1, [r0, #0xa]
-    cmp r2, r1
-    beq _L2020750
-    mov r5, r2, lsl #9
-    ldrh r3, [r10, r5]
-    mov r1, r8
-    mov r2, #0x200
-    orr r3, r3, #1
-    strh r3, [r10, r5]
-    ldrh r0, [r0, #0xc]
-    add r0, r10, r0, lsl #9
-    bl func_02015ac8
-    add r1, r10, #0x800
-    ldrh r6, [r1, #0xc]
-    ldrh r2, [r1, #0x18]
-    mov r5, #1
-    add r0, r10, r6, lsl #1
-    add r0, r0, #0x800
-    ldrh r3, [r0]
-    add r0, r6, #1
-    and r0, r0, #3
-    strh r3, [r1, #0x1a]
-    strh r0, [r1, #0xc]
-    cmp r2, #0
-    mov r7, #0
-    bne _L2020748
-    cmp r4, #0
-    beq _L2020748
-    ldrh r0, [r1, #8]
-    mov r0, r0, lsl #9
-    ldrh r0, [r10, r0]
-    cmp r0, #1
-    streq r5, [sp, #0xc]
-    beq _L2020750
-_L2020748:
-    mov r0, #0
-    str r0, [sp, #0xc]
-_L2020750:
-    mov r4, #0
-    mov r0, r10
-    mov r1, r4
-    bl func_02020c54
-    cmp r5, #0
-    beq _L2020884
-    mov r0, r10
-    mov r1, r4
-    mov r2, sb
-    bl func_02020b84
-    add r0, r10, #0x800
-    ldrh r0, [r0, #0x18]
-    cmp r0, #0
-    bne _L2020884
-    ldr r1, [sp, #0xc]
-    mov r0, r10
-    bl func_02020c54
-    b _L2020884
-_L2020798:
-    cmp r0, #4
-    add r0, r10, #0x800
-    moveq r5, #1
-    streqh r5, [r0, #0x1c]
-    beq _L2020810
-    ldrh r1, [r0, #0xc]
-    ldrh r0, [r0, #8]
-    cmp r1, r0
-    beq _L2020810
-    mov r2, r1, lsl #9
-    ldrh r0, [r10, r2]
-    tst r0, #1
-    orreq r0, r0, #1
-    streqh r0, [r10, r2]
-    beq _L2020810
-    mov r1, r8
-    add r0, r10, r2
-    mov r2, #0x200
-    bl func_02015ac8
-    add r1, r10, #0x800
-    ldrh r3, [r1, #0xc]
-    mov r7, r5
-    mov r5, #1
-    add r0, r10, r3, lsl #1
-    add r0, r0, #0x800
-    ldrh r2, [r0]
-    add r0, r3, #1
-    and r0, r0, #3
-    strh r2, [r1, #0x1a]
-    strh r0, [r1, #0xc]
-_L2020810:
-    cmp r5, #0
-    beq _L2020884
-    add r0, r10, #0x800
-    ldrh r1, [r0, #0xa]
-    ldrh r2, [r0, #0x10]
-    mov r0, sb
-    add r5, r10, r1, lsl #9
-    add r1, r5, #0x20
-    bl func_02015ac8
-    add r3, r10, #0x800
-    ldrh r1, [r3, #0xe]
-    ldr r0, =func_02020894
-    add r2, r5, #0x20
-    str r1, [sp]
-    ldrh r4, [r3, #0x16]
-    mov r1, r10
-    stmib sp, {r4, r11}
-    ldrh r3, [r3, #0x10]
-    bl func_02020128
-    add r1, r10, #0x800
-    ldrh r2, [r1, #0xa]
-    cmp r0, #2
-    cmpne r0, #0
-    add r2, r2, #1
-    and r2, r2, #3
-    movne r0, #5
-    strh r2, [r1, #0xa]
-    movne r7, r11
-    strneh r0, [r1, #0x1c]
-_L2020884:
-    mov r0, r7
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    u32 mine;
+    int received = 0;
+    int result;
+    int r = fn_0201ee4c(2, 9, 10);
+    if (r != 0) return r;
+    if (ds == 0) return 6;
+    if (sendData == 0) return 6;
+    if (receiveData == 0) return 6;
+    u32 aid = fn_0201f2e8();
+    if (aid == 0) mine = fn_0201f318();
+    u16 state = ds->state;
+    if (state == 5) return 1;
+    if (state != 1 && state != 4) return 3;
+    result = 5;
+    if (aid == 0) {
+        int excl;
+        received = 0;
+        excl = 0;
+        if (state == 4) {
+            ds->state = 1;
+            int i = (ds->writeIdx + 3) & 3;
+            r = WM_SetMPDataToPortEx((void*)Ds_SendDone, ds, ds->buf[i], ds->dataSetLen,
+                                     (u16)(ds->aidBitmap & mine), ds->port, 1);
+            if (r == 7) {
+                ds->seq[i] = 0xffff;
+                ds->sendIdx = (ds->sendIdx + 1) & 3;
+            } else if (r != 0 && r != 2) {
+                ds->state = 5;
+                return 1;
+            }
+        }
+        if (ds->readIdx != ds->sendIdx) {
+            ds->buf[ds->readIdx][0] |= 1;
+            fn_02015ac8(ds->buf[ds->readIdx], receiveData, 0x200);
+            received = 1;
+            ds->curSeq = ds->seq[ds->readIdx];
+            ds->readIdx = (ds->readIdx + 1) & 3;
+            result = 0;
+            if (ds->doubleMode == 0 && mine != 0 && ds->buf[ds->writeIdx][0] == 1)
+                excl = 1;
+            else
+                excl = 0;
+        }
+        func_02020c54((char*)ds, 0);
+        if (received) {
+            func_02020b84((char*)ds, 0, sendData);
+            if (ds->doubleMode == 0)
+                func_02020c54((char*)ds, excl);
+        }
+    } else {
+        if (state == 4) {
+            received = 1;
+            ds->state = 1;
+        } else if (ds->readIdx != ds->writeIdx) {
+            u16* b = ds->buf[ds->readIdx];
+            if (!(b[0] & 1)) {
+                b[0] |= 1;
+            } else {
+                fn_02015ac8(b, receiveData, 0x200);
+                result = received;
+                received = 1;
+                ds->curSeq = ds->seq[ds->readIdx];
+                ds->readIdx = (ds->readIdx + 1) & 3;
+            }
+        }
+        if (received) {
+            u16* b = ds->buf[ds->sendIdx];
+            fn_02015ac8(sendData, b + 16, ds->dataLength);
+            r = WM_SetMPDataToPortEx((void*)Ds_SendDone, ds, b + 16, ds->dataLength, ds->aidBitmap, ds->port, 1);
+            ds->sendIdx = (ds->sendIdx + 1) & 3;
+            if (r != 2 && r != 0) {
+                ds->state = 5;
+                result = 1;
+            }
+        }
+    }
+    return result;
 }
-}
-#undef func_0201f2e8
-#undef func_0201f318
-
-#define func_0201eddc W5_F2_func_0201eddc
-#define func_0201f2e8 W5_F2_func_0201f2e8
-extern "C" {
+#pragma opt_propagation reset
 // rom: 0x2020894 func_02020894
 void func_02020894(void* arg)
 {

@@ -1027,7 +1027,7 @@
         "source_path": "src/carve/g_02018090.cpp"
       },
       "symbol_mappings": {
-        "_Z13func_02018768v": "_Z17OS_GetInitArenaHii"
+        "_Z13func_02018768v": "_Z13func_02018768i"
       }
     },
     {
@@ -1068,7 +1068,6 @@
         "_Z13func_0201c958v": "_Z13func_0201c958jji",
         "_Z14R1b_DispCntSetjjjj": "_Z14R1b_DispCntSetjjjjj",
         "_Z14Os_RequestSloti": "_Z14Os_RequestSlotiii",
-        "_Z10R1g_SelectiiPv": "_Z10R1g_SelectiiPvS_",
         "_Z13func_0201cde0v": "_Z13func_0201cde0ii",
         "_Z13func_0201d038v": "_Z13func_0201d038jjj",
         "_Z10Cache_Syncv": "_Z10Cache_Synciiii",
@@ -1727,11 +1726,7 @@
         "source_path": "src/regions/gap_0204370c.cpp"
       },
       "symbol_mappings": {
-        "func_0204370c": "_Z16Tail_fn_02044324v",
-        "func_02043728": "_Z11Dispatch_12v",
-        "func_02043760": "_Z10Spawn_pickv",
-        "func_020438b4": "_Z9Spawn_tryv",
-        "func_020439f4": "_Z11Spawn_shapev"
+        "func_020438b4": "_Z9Spawn_tryv"
       }
     },
     {
@@ -1925,38 +1920,32 @@
       },
       "symbol_mappings": {
         "Scroll_SetTarget": "_Z15SetScrollTargetP3CamPK6Point2i",
-        "Scroll_Update": "_Z12ScrollUpdateP3Cam",
-        "Scroll_FindNearest": "_Z15FindNearestNodeP3Camii",
-        "Sprite_ResetAnimState": "_Z13ResetIfNoAnimP3Cam",
+        "Scroll_Update": "_Z13Scroll_UpdateP3Cam",
+        "Scroll_FindNearest": "_Z18Scroll_FindNearestP3Camii",
+        "Sprite_ResetAnimState": "_Z21Sprite_ResetAnimStateP3Cam",
         "Palette_Blend": "_Z11PaletteFadeii",
         "Display_ApplyMode": "_Z12SetupDisplayP3Cam",
         "Palette_InitFromGameContext": "_Z14InitVideoStatev",
         "Display_RestoreCP15": "_Z11RestoreRegsv",
-        "Anim_AllFinished": "_Z11AnyAnimDonev",
-        "Anim_FreeFinished": "_Z11MarkPendingv",
         "Video_InitAll": "_Z7InitAllv",
         "Video_FrameStart": "_Z13VBlankHandlerv",
         "Video_ApplyPaletteFrame": "_Z13DisplaySetup2v",
         "Video_StartTransition": "_Z15StartTransitionv",
-        "Video_VCountDispatch": "_Z14VCountDispatchv",
         "StateMachine_A": "_Z13StateMachineAv",
         "StateMachine_B": "_Z13StateMachineBv",
         "StateMachine_ResetPhase": "_Z10ResetStatev",
-        "StateMachine_C": "_Z13StateMachineCv",
         "StateMachine_D": "_Z13StateMachineDv",
         "StateMachine_Advance": "_Z8SubStateii",
-        "StateMachine_E": "_Z13StateMachineEv",
+        "StateMachine_E": "_Z14StateMachine_Ev",
         "Sprite_InitScrollTargets": "_Z11InitSpritesv",
         "StateMachine_F": "_Z13StateMachineFv",
         "Sprite_SetScrollTarget": "_Z9SpriteSetiii",
         "Sprite_SetMode": "_Z10SpriteSet2ii",
         "Scroll_EaseStep": "_Z10ScrollStepv",
-        "Video_ScanlineDispatch2": "_Z15VCountDispatch2v",
         "Video_InitVRAM": "_Z12InitSprites2v",
-        "StateMachine_NextPhase": "_Z9NextStatev",
         "Wireless_UpdateFlags": "_Z11UpdateFlagsv",
         "Wireless_Update": "_Z12CameraUpdatev",
-        "Palette_CheckConsistency": "_Z13CheckPalettesv"
+        "Palette_CheckConsistency": "_Z24Palette_CheckConsistencyv"
       }
     },
     {
@@ -2275,21 +2264,16 @@
       },
       "symbol_mappings": {
         "Ctx_EnterIdle": "_Z13Ctx_EnterIdleP3Ctx",
-        "Actor_Retire": "_Z12Actor_RetireP5Actor",
         "Ctx_Spawn": "_Z9Ctx_SpawnP3Ctxh",
         "Ctx_SweepActors": "_Z15Ctx_SweepActorsv",
-        "Actor_Release": "_Z13Actor_ReleaseP5Actor",
         "Ctx_RespawnAll": "_Z14Ctx_RespawnAllP5Actor",
         "Ctx_UpdateZones": "_Z15Ctx_UpdateZonesP5Actor",
         "Actor_Dispatch1": "_Z15Actor_Dispatch1P5Actor",
         "Actor_WalkUpdate": "_Z16Actor_WalkUpdateP5Actor",
         "func_020635d8": "_Z17Actor_EnterChargeP5Actor",
         "Actor_ChargeUpdate": "_Z18Actor_ChargeUpdateP5Actor",
-        "Actor_Dispatch2": "_Z15Actor_Dispatch2P5Actor",
         "Actor_EnterThrow": "_Z16Actor_EnterThrowP5Actor",
         "Actor_ThrowUpdate": "_Z17Actor_ThrowUpdateP5Actor",
-        "Actor_ThrowReturn": "_Z17Actor_ThrowReturnP5Actor",
-        "Actor_ThrowFail": "_Z15Actor_ThrowFailP5Actor",
         "Actor_PushOut": "_Z13Actor_PushOutP5Actor",
         "Actor_Collide": "_Z13Actor_CollideP5Actor",
         "Party_IsBlocked": "_Z15Party_IsBlockedP5Party",
@@ -2549,9 +2533,7 @@
         "Chime_EnterSlot0": "_Z13func_0206dc1cPv",
         "Chime_TickF18": "_Z13func_0206dc6cPv",
         "Chime_SpawnOne": "func_0206dcc8",
-        "Chime_TickF17": "_Z13func_0206dd84Pv",
-        "Chime_DispatchA": "_Z13func_0206ddc8Pv",
-        "Chime_AdvanceA": "_Z13func_0206dde4Pv",
+        "Chime_AdvanceA": "_Z14Chime_AdvanceAPv",
         "Chime_SpinA": "_Z13func_0206de60Pv",
         "Chime_CycleA": "_Z13func_0206df1cPv",
         "Chime_DispatchB": "_Z13func_0206dfe4Pv",
@@ -2560,7 +2542,6 @@
         "Chime_TrackB": "_Z13func_0206e11cPv",
         "Chime_SpawnAll": "func_0206e1b8",
         "Chime_PickTile": "func_0206e210",
-        "Chime_DispatchC": "_Z13func_0206e2c8Pv",
         "Chime_EnterC": "_Z13func_0206e2e4Pv",
         "Chime_TickC": "_Z13func_0206e34cPv",
         "Chime_DispatchD": "_Z13func_0206e3d0Pv",
@@ -2569,35 +2550,23 @@
         "Chime_DispatchE": "_Z13func_0206e4d8Pv",
         "Chime_EnterE": "_Z13func_0206e4f4Pv",
         "Chime_TickE": "_Z13func_0206e598Pv",
-        "Chime_DispatchF": "_Z13func_0206e5fcPv",
         "Chime_EnterF": "_Z13func_0206e618Pv",
         "Chime_TickF": "_Z13func_0206e688Pv",
-        "Chime_DispatchG": "_Z13func_0206e87cPv",
         "Chime_EnterG": "_Z13func_0206e898Pv",
         "Chime_TickG": "_Z13func_0206e8e4Pv",
-        "Chime_DispatchH": "_Z13func_0206e93cPv",
         "Chime_EnterH": "_Z13func_0206e958Pv",
         "Chime_ArcH": "_Z13func_0206e9acPv",
-        "Chime_DispatchI": "Dispatch_14_0206eba0",
-        "Chime_EnterI": "_Z13func_0206ebbcPv",
         "Chime_TickI": "_Z13func_0206ec68Pv",
-        "Chime_DispatchJ": "Dispatch_14_0206ecdc",
         "Chime_EnterJ": "_Z13func_0206ecf8Pv",
         "Chime_TickJ": "_Z13func_0206edbcPv",
         "Chime_DispatchK": "Dispatch_14_0206ee40",
         "Chime_EnterK": "_Z13func_0206ee5cPv",
         "Chime_TickK": "_Z13func_0206ef08Pv",
-        "Chime_DispatchL": "Dispatch_14_0206ef6c",
-        "Chime_EnterL": "_Z13func_0206ef88Pv",
-        "Chime_TickL": "_Z13func_0206f034Pv",
-        "Chime_DispatchM": "Dispatch_14_0206f0a8",
         "Chime_EnterM": "_Z13func_0206f0c4Pv",
-        "Chime_TickM": "_Z13func_0206f114Pv",
         "Chime_DispatchN": "Dispatch_14_0206f174",
         "Chime_EnterN": "_Z13func_0206f190Pv",
         "Chime_TickN": "_Z13func_0206f354Pv",
         "Chime_EnterO": "_Z13func_0206f400Pv",
-        "Chime_SelectCell": "_Z13func_0206f544Pv",
         "Chime_ClearCell": "_Z13func_0206f5a8Pv",
         "Chime_PlacePlayer": "_Z13func_0206f69cPv",
         "Chime_DrawBoard": "_Z13func_0206f750Pv"
@@ -3655,9 +3624,7 @@
         "_Z11lerpScrollYP4Vec3PKS_S2_i": "_Z11lerpScrollYPK4Vec3S1_i",
         "_Z7pickVecP4Vec3PKS_S2_i": "_Z7pickVecPK4Vec3S1_i",
         "_Z7lerpVecP4Vec3PKS_S2_i": "_Z7lerpVecPK4Vec3S1_i",
-        "_Z10lerpVecRevP4Vec3PKS_S2_i": "_Z10lerpVecRevPK4Vec3S1_i",
-        "_Z9a5_expandiii": "_Z9a5_expandjiPKhPhi",
-        "blitPattern": "_Z11blitPatterniP3Gfxii"
+        "_Z10lerpVecRevP4Vec3PKS_S2_i": "_Z10lerpVecRevPK4Vec3S1_i"
       }
     },
     {

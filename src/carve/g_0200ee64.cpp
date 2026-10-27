@@ -108,15 +108,24 @@ int func_0200ee64(u32 handle, struct FATFS_Info_0200ee64* out)
 }
 
 // rom: 0x0200eec8 CP_SaveContext
-asm void func_0200eec8(register CPContext* context)
-{
-#include "romasm/carve/g_0200ee64/func_0200eec8.inc"
+extern "C" void func_0200eec8(CPContext* context) {
+    struct Q4 { u32 w[4]; };
+    struct Q2 { u32 w[2]; };
+    *(Q4*)((u8*)context) = *(Q4*)0x04000290;
+    *(Q2*)((u8*)context + 0x10) = *(Q2*)0x040002b8;
+    F(u16, context, 0x18) = *(volatile u16*)0x04000280 & 0x3;
+    F(u16, context, 0x1a) = *(volatile u16*)0x040002b0 & 0x1;
 }
 
 // rom: 0x0200ef08 CPi_RestoreContext
-asm void func_0200ef08(register const CPContext* context)
+extern "C" void func_0200ef08(const CPContext* context)
 {
-#include "romasm/carve/g_0200ee64/func_0200ef08.inc"
+    typedef struct { u32 w[4]; } CPQuad;
+    *(CPQuad*)0x04000290 = *(const CPQuad*)context;
+    *(u16*)(0x04000280) = *(const u16*)((const u8*)context + 0x18);
+    *(u16*)(0x040002B0) = *(const u16*)((const u8*)context + 0x1A);
+    *(u32*)0x040002B8 = *(const u32*)((const u8*)context + 0x10);
+    *(u32*)0x040002BC = *(const u32*)((const u8*)context + 0x14);
 }
 
 int func_0200ef44(int r0)

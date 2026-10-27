@@ -8,6 +8,7 @@ struct SceneLayerOwner {
 #define EXTERN_C_DECL extern "C"
 
 #include "region.h"
+#include "scene_canvas.h"
 
 extern "C" void Node_Reset(...);
 
@@ -66,319 +67,145 @@ extern "C" void func_020ad020(SceneLayerOwner* self)
 }
 
 // rom: 0x020ad070 Cls_02124b38__vptr_user4
-extern "C" asm void Cls_02124b38__vptr_user4(void)
+extern "C" unsigned char data_020de964[], data_02124b40[], data_02124b88[], data_02124bb0[];
+extern "C" unsigned char g_0217e684[], data_0217e604[], g_sub[], g_0217a2b8[], g_0217a258[], g_objB[], g_claim[], g_subTail[];
+#pragma push
+#pragma scheduling off
+extern "C" unsigned char g_0217e684[];
+#pragma scheduling off
+extern "C" void Cls_02124b38__vptr_user4(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x3c
-    ldr r4, [pc, #0x46c]
-    add r3, sp, #8
-    mov r10, r0
-    mov r2, #0x19
-_L20ad088:
-    ldrb r0, [r4, #1]
-    ldrb r1, [r4], #2
-    subs r2, r2, #1
-    strb r0, [r3, #1]
-    strb r1, [r3], #2
-    bne _L20ad088
-    ldr r0, [pc, #0x448]
-    ldrb r2, [r4]
-    ldr r1, [r0, #0x14]
-    tst r1, #1
-    strb r2, [r3]
-    ldreq r2, [pc, #0x438]
-    orreq r1, r1, #1
-    streq r2, [r0, #0x18]
-    streq r1, [r0, #0x14]
-    ldr r1, [pc, #0x424]
-    ldr r2, [r1]
-    tst r2, #1
-    bne _L20ad0f0
-    ldr r0, [pc, #0x41c]
-    ldr r4, [pc, #0x41c]
-    orr r2, r2, #1
-    ldr r3, [pc, #0x418]
-    str r4, [r0]
-    str r3, [r0, #0x30]
-    str r2, [r1]
-_L20ad0f0:
-    mov r0, r10
-    bl Node_Reset
-    mov sb, #4
-    mov r1, sb
-    add r2, r10, #0x2000
-    mov r6, #0
-    mov r0, #0x200
-    strb r6, [r2, #0x53e]
-    bl _Z15Main_AllocAlignji
-    add r1, r10, #0x2000
-    str r0, [r1, #0x544]
-    mov r0, #0x8000
-    mov r1, #0x20
-    bl _Z15Main_AllocAlignji
-    add r1, r10, #0x2000
-    str r0, [r1, #0x6b4]
-    mov r0, r10
-    bl func_020ad020
-    ldr r0, [pc, #0x3c4]
-    mov r1, r6
-    mov r4, #0x80
-    mov r2, r4
-    bl MI_CpuFill8
-    add r0, r10, #0x1ac
-    add r0, r0, #0x2400
-    mov r1, r6
-    mov r2, r4
-    bl MI_CpuFill8
-    add r0, r10, #0x22c
-    add r0, r0, #0x2400
-    mov r1, r6
-    mov r2, r4
-    bl MI_CpuFill8
-    mov r0, r10
-    bl func_020ad528
-    sub r7, r4, #0x81
-    ldr r8, [pc, #0x380]
-    add r0, r10, #0x2000
-    str r8, [r0, #0x540]
-    str r7, [sp]
-    str r6, [sp, #4]
-    ldr r0, [r0, #0x540]
-    mov r5, #1
-    add r0, r0, #0x9c
-    mov r1, r5
-    mov r2, #0x12
-    mov r3, #0x13
-    bl func_020ac428
-    str r6, [sp]
-    add r0, r10, #0x24c
-    add r0, r0, #0x2400
-    mov r1, r5
-    mov r2, #0x80000000
-    mov r11, #0x2000
-    mov r3, r11
-    bl func_020ac594
-    str r7, [sp]
-    str r6, [sp, #4]
-    add r0, r10, #0x2000
-    ldr r0, [r0, #0x540]
-    mov r4, #2
-    add r0, r0, #0xbc
-    mov r1, r4
-    mov r2, r7
-    mov r3, r7
-    bl func_020ac428
-    add r0, r10, #0x2000
-    ldr r0, [r0, #0x540]
-    mov r1, r5
-    add r0, r0, #0x9c
-    mov r2, #0x21
-    bl func_020ac64c
-    add r0, r10, #0x2000
-    ldr r0, [r0, #0x540]
-    mov r1, r4
-    add r0, r0, #0xbc
-    mov r2, #0x22
-    bl func_020ac64c
-    ldr r0, [r8, #0xb0]
-    mov r1, sb
-    ldr r0, [r0, #8]
-    bl _Z15Main_AllocAlignji
-    add r1, r10, #0x2000
-    str r0, [r1, #0x6ac]
-    ldr r0, [r8, #0xd0]
-    mov r1, sb
-    ldr r0, [r0, #8]
-    bl _Z15Main_AllocAlignji
-    add r2, r10, #0x2000
-    str r0, [r2, #0x6b0]
-    add r0, r10, #0x1cc
-    mov r1, r5
-    add r0, r0, #0x2400
-    mov r2, #0x80000005
-    bl func_020ac64c
-    add r0, r10, #0x1ec
-    mov r1, r4
-    add r0, r0, #0x2400
-    mov r2, #0x29
-    bl func_020ac64c
-    ldr r4, [pc, #0x284]
-    ldr r0, [pc, #0x284]
-    ldr r2, [r4]
-    mov r1, #0x1f4
-    and r0, r2, r0
-    str r0, [r4]
-    str r1, [sp]
-    ldr r0, [pc, #0x270]
-    mov r1, #0x80000002
-    mov r2, r7
-    mov r3, #0x1f
-    bl func_020ac6b0
-    ldr r0, [pc, #0x25c]
-    mov r1, #0x1d
-    mov r2, #0x1e
-    bl func_020ac7dc
-    add r0, r10, #0x148
-    mov r2, r11
-    mov r3, r7
-    add r0, r0, #0x2400
-    mov r1, #0x17
-    str r6, [sp]
-    bl func_020ac6b0
-    add r0, r10, #0x148
-    add r0, r0, #0x2400
-    mov r1, #0x1b
-    mov r2, #0x1c
-    bl func_020ac7dc
-    ldr r1, [r4]
-    ldr r0, [pc, #0x218]
-    bic r1, r1, #0x1f00
-    orr r1, r1, #0x1900
-    add r0, r0, #0x28
-    str r1, [r4]
-    bl NNSi_G2dInitPlttRefs
-    ldr r0, [pc, #0x200]
-    add r0, r0, #0x4c
-    bl NNSi_G2dInitPlttRefs2
-    bl _Z21Subtask_ClearSlotUsedv
-    add r0, r10, #0x3c
-    add r1, r10, #0x13c
-    mov r7, r6
-    add r11, r0, #0x400
-    add r5, r1, #0x2400
-    add r4, r10, #0x2000
-    mov r8, r6
-_L20ad338:
-    and r1, r6, #0xff
-    mov r0, #0x58
-    mla sb, r1, r0, r11
-    strh r8, [sb, #0x48]
-    mov r0, #0x1000
-    str r0, [sb, #0x50]
-    add r0, sb, #0x4c
-    bl _Z17Subtask_AllocSlotPi
-    str r0, [sb, #0x54]
-    ldrh r1, [sb, #0x48]
-    ldr r0, [r4, #0x56c]
-    bl NNSi_G2dGetAnimSequenceByIdx
-    mov r1, r0
-    ldr r0, [sb, #0x54]
-    ldr r2, [r4, #0x564]
-    bl NNS_G2dInitCellAnimation
-    ldrb r0, [r5]
-    add r7, r7, #1
-    add r6, r6, #1
-    add r0, r0, #1
-    cmp r7, #3
-    strb r0, [r5]
-    blt _L20ad338
-    add r0, r10, #0x3c
-    add r1, r10, #0x13c
-    add r7, r0, #0x400
-    add r4, r1, #0x2400
-    add r5, sp, #8
-    mov r11, #0x1000
-_L20ad3ac:
-    and r1, r6, #0xff
-    mov r0, #0x58
-    mla sb, r1, r0, r7
-    ldrb r1, [r5, r8]
-    add r0, sb, #0x4c
-    strh r1, [sb, #0x48]
-    str r11, [sb, #0x50]
-    bl _Z17Subtask_AllocSlotPi
-    str r0, [sb, #0x54]
-    ldr r0, [pc, #0x13c]
-    ldrh r1, [sb, #0x48]
-    ldr r0, [r0, #0x24]
-    bl NNSi_G2dGetAnimSequenceByIdx
-    ldr r2, [pc, #0x12c]
-    mov r1, r0
-    ldr r0, [sb, #0x54]
-    ldr r2, [r2, #0x1c]
-    bl NNS_G2dInitCellAnimation
-    ldrb r0, [r4]
-    add r8, r8, #1
-    add r6, r6, #1
-    add r0, r0, #1
-    cmp r8, #0x33
-    strb r0, [r4]
-    blt _L20ad3ac
-    mov r4, #0
-    add r0, r10, #0x13c
-    add r2, r0, #0x2400
-    mov r5, r4
-    mov r0, #0x58
-_L20ad424:
-    add r1, r5, #0x36
-    and r3, r1, #0xff
-    mla r1, r3, r0, r10
-    and r3, r5, #0xff
-    add r3, r3, #1
-    strb r3, [r1, #0x43e]
-    ldrb r1, [r2]
-    add r5, r5, #1
-    cmp r5, #4
-    add r1, r1, #1
-    strb r1, [r2]
-    blo _L20ad424
-    ldr r1, [pc, #0xbc]
-    mov r2, #0x40000
-    mov r0, #0xde
-    str r2, [r1, #0x808]
-    bl func_020a3778
-    bl GetGlobalContext
-    str r4, [r0, #0x10]
-    str r4, [r0, #0x14]
-    ldr r2, [pc, #0xa0]
-    ldr r1, [pc, #0x78]
-    ldr r0, [pc, #0x9c]
-    str r2, [r10, #0x434]
-    str r1, [r10, #0x438]
-    ldrb r1, [r0, #0xd0]
-    cmp r1, #0
-    beq _L20ad4a8
-    ldrsb r0, [r0, #0xd1]
-    cmp r0, #3
-    cmpne r0, #2
-    cmpne r0, #4
-    beq _L20ad4c8
-_L20ad4a8:
-    ldr r0, [r10, #0x434]
-    ldr r1, [r0]
-    ldr r1, [r1]
-    blx r1
-    ldr r0, [r10, #0x438]
-    ldr r1, [r0]
-    ldr r1, [r1]
-    blx r1
-_L20ad4c8:
-    ldr r1, [r10, #0x438]
-    mov r0, r10
-    bl Node_ClearChild
-    add r1, r10, #0x2d
-    ldr r0, [pc, #0x44]
-    str r1, [r10, #0x430]
-    str r4, [r0]
-    add sp, sp, #0x3c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    dcd REGW(0x20de964, 0x20de944, 0x20de980)
-    dcd REGW(0x217e604, 0x217e5e4, 0x217e6c4)
-    dcd REGW(0x2124b40, 0x2124b20, 0x2124c00)
-    dcd REGW(0x217e684, 0x217e664, 0x217e744)
-    dcd REGW(0x2124b88, 0x2124b68, 0x2124c48)
-    dcd REGW(0x2124bb0, 0x2124b90, 0x2124c70)
-    dcd REGW(0x217a2b8, 0x217a298, 0x217a378)
-    dcd REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    dcd 0x4001000
-    dcd 0xffcfffef
-    dcd REGW(0x217a258, 0x217a238, 0x217a318)
-    dcd REGW(0x217f6f0, 0x217f6d0, 0x217f7b0)
-    dcd REGW(0x217e61c, 0x217e5fc, 0x217e6dc)
-    dcd REGW(0x217d23c, 0x217d21c, 0x217d2fc)
-    dcd REGW(0x21348fc, 0x21348dc, 0x21349bc)
-}
+    unsigned char* me;
+    unsigned char ids[52];
+    unsigned int i;
+    unsigned char* d;
+    unsigned char* s;
+    unsigned char* work;
+    unsigned int flags;
+    int n;
+    int a;
+    int b;
+    unsigned int c;
+    SceneCanvasRef* canvas;
 
+    me = receiver;
+    s = data_020de964;
+    d = ids;
+    for (i = 0x19; i != 0; i--) {
+        unsigned char hi = s[1];
+        unsigned char lo = s[0];
+        d[1] = hi;
+        d[0] = lo;
+        d += 2;
+        s += 2;
+    }
+    *d = *s;
+
+    flags = *(unsigned int*)(data_0217e604 + 0x14);
+    if (!(flags & 1)) {
+        *(void**)(data_0217e604 + 0x18) = (void*)data_02124b40;
+        *(unsigned int*)(data_0217e604 + 0x14) = flags | 1;
+    }
+    flags = *(unsigned int*)data_0217e604;
+    if (!(flags & 1)) {
+        *(void**)g_0217e684 = (void*)data_02124b88;
+        *(void**)(g_0217e684 + 0x30) = (void*)data_02124bb0;
+        *(unsigned int*)data_0217e604 = flags | 1;
+    }
+
+    ((void (*)(void*))Node_Reset)((void*)me);
+    *(unsigned char*)(me + 0x253e) = 0;
+    *(void**)(me + 0x2544) = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(0x200, 4);
+    *(void**)(me + 0x26b4) = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(0x8000, 0x20);
+    func_020ad020((SceneLayerOwner*)me);
+    MI_CpuFill8(g_0217a2b8, 0, 0x80);
+    MI_CpuFill8(me + 0x25ac, 0, 0x80);
+    MI_CpuFill8(me + 0x262c, 0, 0x80);
+    ((void (*)(void*))func_020ad528)((void*)me);
+
+    work = g_sub;
+    *(void**)(me + 0x2540) = (void*)work;
+    func_020ac428((void*)(*(unsigned int*)(me + 0x2540) + 0x9c), 1, 0x12, 0x13, -1, 0);
+    func_020ac594(me + 0x264c, 1, 0x80000000, 0x2000, 0);
+    func_020ac428((void*)(*(unsigned int*)(me + 0x2540) + 0xbc), 2, -1, -1, -1, 0);
+    func_020ac64c((void*)(*(unsigned int*)(me + 0x2540) + 0x9c), 1, 0x21);
+    func_020ac64c((void*)(*(unsigned int*)(me + 0x2540) + 0xbc), 2, 0x22);
+    *(void**)(me + 0x26ac) = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(
+        *(unsigned int*)(*(unsigned int*)(work + 0xb0) + 8), 4);
+    *(void**)(me + 0x26b0) = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(
+        *(unsigned int*)(*(unsigned int*)(work + 0xd0) + 8), 4);
+    func_020ac64c(me + 0x25cc, 1, 0x80000005);
+    func_020ac64c(me + 0x25ec, 2, 0x29);
+
+    *(unsigned int*)0x4001000 = *(unsigned int*)0x4001000 & 0xffcfffef;
+    func_020ac6b0((void*)SceneCanvas(), 0x80000002, -1, 0x1f, 0x1f4);
+    func_020ac7dc((void*)SceneCanvas(), 0x1d, 0x1e);
+    func_020ac6b0(me + 0x2548, 0x17, 0x2000, -1, 0);
+    func_020ac7dc(me + 0x2548, 0x1b, 0x1c);
+    *(unsigned int*)0x4001000 = (*(unsigned int*)0x4001000 & ~0x1f00) | 0x1900;
+    NNSi_G2dInitPlttRefs((void*)(0x28 + (unsigned int)SceneCanvas()));
+    NNSi_G2dInitPlttRefs2((void*)(0x4c + (unsigned int)SceneCanvas()));
+    canvas = SceneCanvas();
+    _Z21Subtask_ClearSlotUsedv();
+
+    n = 0;
+    for (a = 0; a < 3; a++) {
+        unsigned char* p = me + 0x43c + (unsigned char)n * 0x58;
+        *(unsigned short*)(p + 0x48) = 0;
+        *(unsigned int*)(p + 0x50) = 0x1000;
+        *(void**)(p + 0x54) = ((void* (*)(int*))_Z17Subtask_AllocSlotPi)((int*)(p + 0x4c));
+        NNS_G2dInitCellAnimation(*(void**)(p + 0x54),
+            ((void* (*)(void*, unsigned int))NNSi_G2dGetAnimSequenceByIdx)(*(void**)(me + 0x256c), *(unsigned short*)(p + 0x48)),
+            *(void**)(me + 0x2564));
+        n++;
+        (*(volatile unsigned char*)(me + 0x253c))++;
+    }
+
+    for (b = 0; b < 0x33; b++) {
+        unsigned char* p = me + 0x43c + (unsigned char)n * 0x58;
+        *(unsigned short*)(p + 0x48) = ids[b];
+        *(unsigned int*)(p + 0x50) = 0x1000;
+        *(void**)(p + 0x54) = ((void* (*)(int*))_Z17Subtask_AllocSlotPi)((int*)(p + 0x4c));
+        NNS_G2dInitCellAnimation(*(void**)(p + 0x54),
+            ((void* (*)(void*, unsigned int))NNSi_G2dGetAnimSequenceByIdx)(
+                canvas->animBank, *(unsigned short*)(p + 0x48)),
+            canvas->cellData);
+        n++;
+        (*(volatile unsigned char*)(me + 0x253c))++;
+    }
+
+    for (c = 0; c < 4; c++) {
+        *(unsigned char*)((unsigned char)(c + 0x36) * 0x58 + (unsigned int)me + 0x43e) = (unsigned char)c + 1;
+        (*(unsigned char*)(me + 0x253c))++;
+    }
+
+    *(unsigned int*)(g_objB + 0x808) = 0x40000;
+    func_020a3778(0xde);
+    {
+        unsigned char* ctx = (unsigned char*)((void* (*)(void))GetGlobalContext)();
+        *(unsigned int*)(ctx + 0x10) = 0;
+        *(unsigned int*)(ctx + 0x14) = 0;
+    }
+    *(void**)(me + 0x434) = (void*)REGW(0x217e61c, 0x217e5fc, 0x217e6dc);
+    *(void**)(me + 0x438) = (void*)g_0217e684;
+    if (g_subTail[0xd0] == 0 ||
+        ((signed char)g_subTail[0xd1] != 3 && (signed char)g_subTail[0xd1] != 2 && (signed char)g_subTail[0xd1] != 4)) {
+        void* child = *(void**)(me + 0x434);
+        ((void (*)(void*))**(void***)child)(child);
+        child = *(void**)(me + 0x438);
+        ((void (*)(void*))**(void***)child)(child);
+    }
+    ((void (*)(void*, void*))Node_ClearChild)((void*)me, *(void**)(me + 0x438));
+    *(void**)(me + 0x430) = (void*)(me + 0x2d);
+    *(unsigned int*)g_claim = 0;
+}
+#pragma scheduling reset
+static inline void SetBgPriority(unsigned int addr, int priority)
+{
+    *(volatile unsigned short*)addr = (*(volatile unsigned short*)addr & ~3) | priority;
+}
+extern "C" unsigned int g_0217d23c[];
+#pragma opt_propagation off
 // rom: 0x020ad528 func_020ad528
 extern "C" asm void func_020ad528(void)
 {

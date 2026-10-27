@@ -521,11 +521,261 @@ s32 STD_TSNPrintf(char* dst, s32 len, const char* fmt, ...)
 }
 
 // rom: 0x201dcbc func_0201dcbc
-extern "C" asm s32 _Z13func_0201dcbcv(char* dst, u32 len, const char* fmt, va_list vlist)
+#pragma opt_lifetimes off
+extern "C" s32 _Z13func_0201dcbcv(char* dst, u32 len, const char* fmt, va_list vlist)
 {
-#include "romasm/carve/g_0201d804/func_0201dcbc.inc"
+    signed char prefix[2];
+    signed char digits[24];
+    char* begin;
+    R1gRing out;
+    const u32 size = len;
+    out.len = len;
+    begin = dst;
+    out.buf = (u8*)dst;
+    while (*(const volatile char*)fmt) {
+        int literal = *fmt;
+        if ((u32)(((u8)literal ^ 0x20) - 0xa1) < 0x3c) {
+            ((void (*)(R1gRing*, int))string_put_char)(&out, literal);
+            literal = *++fmt;
+            if (literal) {
+                ++fmt;
+                ((void (*)(R1gRing*, int))string_put_char)(&out, literal);
+            }
+            continue;
+        }
+        if (literal != '%') {
+            ++fmt;
+            ((void (*)(R1gRing*, int))string_put_char)(&out, literal);
+            continue;
+        }
+        int ch;
+        int padChar;
+        int prefixCount;
+        int flags = 0;
+        int width = 0;
+        int precision = -1;
+        const char* start = fmt;
+        int base = 10;
+        int hexOffset = 0x57;
+        for (;;) {
+            switch (ch = *++fmt) {
+            case '+':
+                if (fmt[-1] != ' ') goto flags_done;
+                flags |= 2;
+                break;
+            case ' ': flags |= 1; break;
+            case '-': flags |= 8; break;
+            case '0': flags |= 16; break;
+            default: goto flags_done;
+            }
+        }
+    flags_done:
+        if (*fmt == '*') {
+            width = *(int*)((vlist += 4) - 4);
+            ++fmt;
+            if (width < 0) {
+                width = -width;
+                flags |= 8;
+            }
+        } else {
+            while ((ch = *fmt) >= '0' && ch <= '9')
+                width = width * 10 + *fmt++ - '0';
+        }
+        if (*fmt == '.') {
+            ++fmt;
+            precision = 0;
+            if (*fmt == '*') {
+                precision = *(int*)((vlist += 4) - 4);
+                ++fmt;
+                if (precision < 0) precision = -1;
+            } else {
+                while ((ch = *fmt) >= '0' && ch <= '9')
+                    precision = precision * 10 + *fmt++ - '0';
+            }
+        }
+        switch (*fmt) {
+        case 'h':
+            if (*++fmt != 'h') flags |= 0x40;
+            else { ++fmt; flags |= 0x100; }
+            break;
+        case 'l':
+            if (*++fmt != 'l') flags |= 0x20;
+            else { ++fmt; flags |= 0x80; }
+            break;
+        }
+        switch (*fmt) {
+        case 'o': flags |= 0x1000; base = 8; goto integer;
+        case 'u': flags |= 0x1000; goto integer;
+        case 'X': hexOffset = 0x37; goto hexadecimal;
+        case 'p': flags |= 4; precision = 8; goto hexadecimal;
+        case 'x': goto hexadecimal;
+        case 'd': case 'i': goto integer;
+        case 'c': {
+            if (precision >= 0) goto invalid;
+            int ch = *(int*)((vlist += 4) - 4);
+            if (flags & 8) {
+                ((void (*)(R1gRing*, int))string_put_char)(&out, (signed char)ch);
+                ((void (*)(R1gRing*, int, u32))R1g_RingPush)(&out, ' ', width - 1);
+            } else {
+                padChar = (flags & 16) ? '0' : ' ';
+                ((void (*)(R1gRing*, int, u32))R1g_RingPush)(&out, (signed char)padChar, width - 1);
+                ((void (*)(R1gRing*, int))string_put_char)(&out, (signed char)ch);
+            }
+            ++fmt;
+            continue;
+        }
+        case 's': {
+            int count;
+            const s8* text;
+            R1gRing* ring;
+            text = *(const s8**)((vlist += 4) - 4);
+            ring = &out;
+            count = 0;
+            if (precision < 0) {
+                while (text[count]) ++count;
+            } else {
+                while (count < precision && text[count]) ++count;
+            }
+            width -= count;
+            if (flags & 8) {
+                Ring_Advance((R1fRing*)ring, text, count);
+                ((void (*)(R1gRing*, int, u32))R1g_RingPush)(ring, ' ', width);
+            } else {
+                ch = (flags & 16) ? '0' : ' ';
+                ((void (*)(R1gRing*, int, u32))R1g_RingPush)(ring, (signed char)ch, width);
+                Ring_Advance((R1fRing*)ring, text, count);
+            }
+            ++fmt;
+            continue;
+        }
+        case '%':
+            if (start + 1 == fmt) {
+                literal = *fmt;
+                ++fmt;
+                ((void (*)(R1gRing*, int))string_put_char)(&out, literal);
+                continue;
+            }
+        default:
+        invalid:
+            Ring_Advance((R1fRing*)&out, (const s8*)start, fmt - start);
+            continue;
+        }
+    hexadecimal:
+        flags |= 0x1000;
+        base = 16;
+    integer:
+        prefixCount = 0;
+        if (flags & 8) flags &= ~16;
+        if (precision >= 0) flags &= ~16;
+        else precision = 1;
+        unsigned long long number;
+        if (flags & 0x1000) {
+            if (flags & 0x100)
+                number = (u8)*(u32*)((vlist += 4) - 4);
+            else if (flags & 0x40)
+                number = (u16)*(u32*)((vlist += 4) - 4);
+            else if (flags & 0x80)
+                number = *(unsigned long long*)((vlist += 8) - 8);
+            else
+                number = *(u32*)((vlist += 4) - 4);
+            flags &= ~3;
+            if (flags & 4) {
+                if (base == 16) {
+                    if (number != 0) {
+                        prefix[0] = hexOffset + 0x21;
+                        prefix[1] = '0';
+                        prefixCount = 2;
+                    }
+                } else if (base == 8) {
+                    prefix[0] = '0';
+                    prefixCount = 1;
+                }
+            }
+        } else {
+            long long value;
+            if (flags & 0x100)
+                value = (s8)*(int*)((vlist += 4) - 4);
+            else if (flags & 0x40)
+                value = (short)*(int*)((vlist += 4) - 4);
+            else if (flags & 0x80)
+                value = *(long long*)((vlist += 8) - 8);
+            else
+                value = *(int*)((vlist += 4) - 4);
+            if (((unsigned long long)(u32)((unsigned long long)value >> 32) & 0x80000000ULL) != 0) {
+                number = ~(unsigned long long)value + 1;
+                prefix[0] = '-';
+                prefixCount = 1;
+            } else {
+                number = value;
+                if (number || precision) {
+                    if (flags & 2) { prefix[0] = '+'; prefixCount = 1; }
+                    else if (flags & 1) { prefix[0] = ' '; prefixCount = 1; }
+                }
+            }
+        }
+        int count = 0;
+        switch (base) {
+        case 8:
+            while (number) {
+                u32 digit = (u32)(number & 7);
+                number >>= 3;
+                digits[count++] = digit + '0';
+            }
+            break;
+        case 10:
+            if ((number >> 32) == 0) {
+                u32 value = (u32)number;
+                while (value) {
+                    u32 quotient = value / 10;
+                    u32 remainder = value - quotient * 10;
+                    value = quotient;
+                    digits[count++] = remainder + '0';
+                }
+            } else {
+                while (number) {
+                    unsigned long long quotient = number / 10;
+                    digits[count++] = (u32)(number - quotient * 10) + '0';
+                    number = quotient;
+                }
+            }
+            break;
+        case 16:
+            while (number) {
+                int digit = number & 15;
+                number >>= 4;
+                digits[count++] = digit < 10 ? digit + '0' : digit + hexOffset;
+            }
+            break;
+        }
+        if (prefixCount > 0 && prefix[0] == '0') {
+            digits[count] = '0';
+            prefixCount = 0;
+            ++count;
+        }
+        precision -= count;
+        if (flags & 16) {
+            int pad = width - count - prefixCount;
+            if (precision < pad) precision = pad;
+        }
+        if (precision > 0) width -= precision;
+        width -= prefixCount + count;
+        int left = flags & 8;
+        if (!left) ((void (*)(R1gRing*, int, u32))R1g_RingPush)(&out, ' ', width);
+        R1gRing* prefixRing = &out;
+        while (prefixCount > 0)
+            ((void (*)(R1gRing*, int))string_put_char)(prefixRing, prefix[--prefixCount]);
+        R1gRing* ring = &out;
+        ((void (*)(R1gRing*, int, u32))R1g_RingPush)(ring, '0', precision);
+        while (count > 0)
+            ((void (*)(R1gRing*, int))string_put_char)(ring, digits[--count]);
+        if (left) ((void (*)(R1gRing*, int, u32))R1g_RingPush)(&out, ' ', width);
+        ++fmt;
+    }
+    if (out.len) *out.buf = 0;
+    else if (size) (*(char* volatile*)&begin + size)[-1] = 0;
+    return (char*)out.buf - *(char* volatile*)&begin;
 }
-
+#pragma opt_lifetimes reset
 // rom: 0x0201e498 func_0201e498
 extern "C" u32 data_020dfbec;
 extern "C" u32 data_020dfbf0;

@@ -463,256 +463,112 @@ wchar_t* longlong2str_wchar(long long num, wchar_t* buff, print_format format)
     return p;
 }
 
-asm wchar_t* double2hex_wchar(double num, wchar_t* buff, print_format format)
+wchar_t* double2hex_wchar(double num, wchar_t* buff, print_format format)
 {
-    stmfd sp!, {r0, r1, r2, r3}
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x4c
-    ldr r6, [sp, #0x88]
-    ldr r0, =0x1fd
-    ldrh r5, [sp, #0x82]
-    cmp r6, r0
-    ldr r0, [sp, #0x70]
-    ldrb r11, [sp, #0x7f]
-    str r0, [sp, #8]
-    ldr r0, [sp, #0x74]
-    ldrb r4, [sp, #0x7d]
-    str r0, [sp, #0xc]
-    mov r8, r2
-    addgt sp, sp, #0x4c
-    movgt r0, #0
-    ldmgtfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    addgt sp, sp, #0x10
-    bxgt lr
-    ldr r1, [sp, #8]
-    mov r7, #0
-    mov sb, #0x20
-    ldr r2, [sp, #0xc]
-    add r0, sp, #0x10
-    add r3, sp, #0x14
-    strb r7, [sp, #0x10]
-    strh sb, [sp, #0x12]
-    bl __num2dec
-    ldrb r0, [sp, #0x19]
-    cmp r0, #0x30
-    beq _L2008f44
-    cmp r0, #0x49
-    beq _L2008fa4
-    cmp r0, #0x4e
-    beq _L2009000
-    b _L200905c
-_L2008f44:
-    ldrb r0, [sp, #0x14]
-    strh r7, [sp, #0x16]
-    cmp r0, #0
-    beq _L2008f70
-    cmp r5, #0x41
-    sub r4, r8, #0xa
-    bne _L2008f68
-    ldr r1, =__wprintf_strings.hex_neg_upper
-    b _L2008f88
-_L2008f68:
-    ldr r1, =__wprintf_strings.hex_neg_lower
-    b _L2008f88
-_L2008f70:
-    cmp r5, #0x41
-    sub r4, r8, #8
-    bne _L2008f84
-    ldr r1, =__wprintf_strings.hex_upper
-    b _L2008f88
-_L2008f84:
-    ldr r1, =__wprintf_strings.hex_lower
-_L2008f88:
-    mov r0, r4
-    bl wcscpy
-    add sp, sp, #0x4c
-    mov r0, r4
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2008fa4:
-    ldrb r0, [sp, #0x14]
-    cmp r0, #0
-    beq _L2008fcc
-    cmp r5, #0x41
-    sub r4, r8, #0xa
-    bne _L2008fc4
-    ldr r1, =__wprintf_strings.inf_neg_upper
-    b _L2008fe4
-_L2008fc4:
-    ldr r1, =__wprintf_strings.inf_neg_lower
-    b _L2008fe4
-_L2008fcc:
-    cmp r5, #0x41
-    sub r4, r8, #8
-    bne _L2008fe0
-    ldr r1, =__wprintf_strings.inf_upper
-    b _L2008fe4
-_L2008fe0:
-    ldr r1, =__wprintf_strings.inf_lower
-_L2008fe4:
-    mov r0, r4
-    bl wcscpy
-    add sp, sp, #0x4c
-    mov r0, r4
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2009000:
-    ldrb r0, [sp, #0x14]
-    cmp r0, #0
-    beq _L2009028
-    cmp r5, #0x41
-    sub r4, r8, #0xa
-    bne _L2009020
-    ldr r1, =__wprintf_strings.nan_neg_upper
-    b _L2009040
-_L2009020:
-    ldr r1, =__wprintf_strings.nan_neg_lower
-    b _L2009040
-_L2009028:
-    cmp r5, #0x41
-    sub r4, r8, #8
-    bne _L200903c
-    ldr r1, =__wprintf_strings.nan_upper
-    b _L2009040
-_L200903c:
-    ldr r1, =__wprintf_strings.nan_lower
-_L2009040:
-    mov r0, r4
-    bl wcscpy
-    add sp, sp, #0x4c
-    mov r0, r4
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L200905c:
-    mov r1, #1
-    mov r0, #0x64
-    add r3, sp, #0x70
-    strb r1, [sp, #0x3c]
-    strb r1, [sp, #0x3d]
-    strb r7, [sp, #0x3e]
-    strb r7, [sp, #0x3f]
-    strb r7, [sp, #0x40]
-    str r7, [sp, #0x44]
-    str r1, [sp, #0x48]
-    strh r0, [sp, #0x42]
-_L2009088:
-    rsb r1, r7, #7
-    ldrb r2, [r3, r7]
-    ldrb r0, [r3, r1]
-    strb r0, [r3, r7]
-    add r7, r7, #1
-    strb r2, [r3, r1]
-    cmp r7, #4
-    blt _L2009088
-    ldrb r1, [sp, #0x71]
-    ldrb r2, [sp, #0x70]
-    ldr r0, =0x7ff
-    mov r1, r1, lsl #0x11
-    orr r1, r1, r2, lsl #25
-    ands r1, r0, r1, lsr #21
-    rsbne r0, r0, #0x400
-    addne r0, r1, r0
-    ldr r1, [sp, #0x44]
-    ldr r3, [sp, #0x48]
-    str r1, [sp]
-    moveq r0, #0
-    add r2, sp, #0x3c
-    str r3, [sp, #4]
-    mov r1, r8
-    ldmia r2, {r2, r3}
-    bl long2str_wchar
-    cmp r5, #0x61
-    sub r7, r0, #2
-    moveq r0, #0x70
-    movne r0, #0x50
-    strh r0, [r7]
-    mov r0, r6, lsl #2
-    mov sb, r6
-    cmp r6, #1
-    add r10, r0, #0xb
-    add lr, sp, #0x70
-    blt _L20091a4
-    mov r0, #0x30
-_L200911c:
-    cmp r10, #0x40
-    bge _L200918c
-    ldrb r1, [lr, r10, asr #3]
-    and r2, r10, #7
-    rsb r3, r2, #7
-    mov r2, r1, asr r3
-    sub r1, r10, #4
-    and r8, r2, #0xff
-    bic r1, r1, #7
-    bic r2, r10, #7
-    add ip, lr, r10, asr #3
-    cmp r2, r1
-    ldrneb r1, [ip, #-1]
-    movne r1, r1, lsl #8
-    movne r1, r1, asr r3
-    andne r1, r1, #0xff
-    orrne r8, r8, r1
-    and r1, r8, #0xf
-    cmp r1, #0xa
-    addlo r1, r1, #0x30
-    andlo r8, r1, #0xff
-    blo _L2009190
-    cmp r5, #0x61
-    addeq r1, r1, #0x57
-    andeq r8, r1, #0xff
-    addne r1, r1, #0x37
-    andne r8, r1, #0xff
-    b _L2009190
-_L200918c:
-    mov r8, r0
-_L2009190:
-    sub sb, sb, #1
-    cmp sb, #1
-    strh r8, [r7, #-2]!
-    sub r10, r10, #4
-    bge _L200911c
-_L20091a4:
-    cmp r6, #0
-    cmpeq r11, #0
-    movne r0, #0x2e
-    strneh r0, [r7, #-2]!
-    ldr r0, [sp, #8]
-    ldr r1, [sp, #0xc]
-    bl fabs
-    mov r2, r0
-    mov r0, #0
-    mov r3, r1
-    mov r1, r0
-    bl func_0200d66c
-    movne r0, #0x31
-    moveq r0, #0x30
-    strh r0, [r7, #-2]!
-    mov r0, #0x78
-    cmp r5, #0x61
-    movne r0, #0x58
-    strh r0, [r7, #-2]!
-    mov r0, #0x30
-    strh r0, [r7, #-2]!
-    ldrb r0, [sp, #0x14]
-    cmp r0, #0
-    movne r0, #0x2d
-    strneh r0, [r7, #-2]!
-    bne _L2009228
-    cmp r4, #1
-    moveq r0, #0x2b
-    streqh r0, [r7, #-2]!
-    beq _L2009228
-    cmp r4, #2
-    moveq r0, #0x20
-    streqh r0, [r7, #-2]!
-_L2009228:
-    mov r0, r7
-    add sp, sp, #0x4c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
+    double original = num;
+    decform form;
+    print_format exponentFormat;
+    decimal dec;
+    wchar_t* p;
+    unsigned char ch;
+    int exponent, bit, i;
+    typedef struct { unsigned int words[2]; } FormatHead;
+    typedef wchar_t* (*Convert)(long, wchar_t*, FormatHead, int, int);
+
+    if (format.precision > 509) return 0;
+    i = 0;
+    form.style = i;
+    form.digits = 32;
+    __num2dec(&form, original, &dec);
+    switch (dec.sig.text[0]) {
+    case '0':
+        dec.exp = i;
+        if (dec.sign) {
+            p = buff - 5;
+            if (format.conversion_char == 'A') wcscpy(p, __wprintf_strings.hex_neg_upper);
+            else wcscpy(p, __wprintf_strings.hex_neg_lower);
+        } else {
+            p = buff - 4;
+            if (format.conversion_char == 'A') wcscpy(p, __wprintf_strings.hex_upper);
+            else wcscpy(p, __wprintf_strings.hex_lower);
+        }
+        return p;
+    case 'I':
+        if (dec.sign) {
+            p = buff - 5;
+            if (format.conversion_char == 'A') wcscpy(p, __wprintf_strings.inf_neg_upper);
+            else wcscpy(p, __wprintf_strings.inf_neg_lower);
+        } else {
+            p = buff - 4;
+            if (format.conversion_char == 'A') wcscpy(p, __wprintf_strings.inf_upper);
+            else wcscpy(p, __wprintf_strings.inf_lower);
+        }
+        return p;
+    case 'N':
+        if (dec.sign) {
+            p = buff - 5;
+            if (format.conversion_char == 'A') wcscpy(p, __wprintf_strings.nan_neg_upper);
+            else wcscpy(p, __wprintf_strings.nan_neg_lower);
+        } else {
+            p = buff - 4;
+            if (format.conversion_char == 'A') wcscpy(p, __wprintf_strings.nan_upper);
+            else wcscpy(p, __wprintf_strings.nan_lower);
+        }
+        return p;
+    }
+    exponentFormat.justification_options = right_justification;
+    exponentFormat.sign_options = sign_always;
+    exponentFormat.precision_specified = 0;
+    exponentFormat.alternate_form = 0;
+    exponentFormat.argument_options = normal_argument;
+    exponentFormat.field_width = 0;
+    exponentFormat.precision = 1;
+    exponentFormat.conversion_char = 'd';
+    {
+        unsigned char* bytes = (unsigned char*)&num;
+        for (; i < 4; ++i) {
+            unsigned char temp = bytes[i];
+            bytes[i] = bytes[7-i];
+            bytes[7-i] = temp;
+        }
+    }
+    exponent = (((unsigned int)((unsigned char*)&num)[0] << 25 |
+                 (unsigned int)((unsigned char*)&num)[1] << 17) >> 21) & 0x7ff;
+    exponent = exponent ? exponent + (0x400 - 0x7ff) : 0;
+    p = ((Convert)long2str_wchar)(exponent, buff, *(FormatHead*)&exponentFormat,
+                                exponentFormat.field_width, exponentFormat.precision) - 1;
+    if (format.conversion_char == 'a') *p = 'p';
+    else *p = 'P';
+    {
+    unsigned char* bytes = (unsigned char*)&num;
+    unsigned char digit;
+    int remaining = format.precision;
+    int position = format.precision * 4 + 11;
+    for (; remaining >= 1; remaining--, position -= 4) {
+        if (position < 64) {
+            unsigned char* current = bytes + (position >> 3);
+            int shift = 7 - (position & 7);
+            digit = *current >> shift;
+            if ((position & ~7) != ((position - 4) & ~7))
+                digit |= (unsigned char)((current[-1] << 8) >> shift);
+            digit &= 15u;
+            if (digit < 10u) digit += '0';
+            else if (format.conversion_char == 'a') digit += 87;
+            else digit += 55;
+        } else digit = '0';
+        *--p = digit;
+    }
+    }
+    if (format.precision != 0 || format.alternate_form) *--p = '.';
+    if (fabs(original) != 0.0) *--p = '1';
+    else *--p = '0';
+    if (format.conversion_char == 'a') *--p = 'x';
+    else *--p = 'X';
+    *--p = '0';
+    if (dec.sign) *--p = '-';
+    else if (format.sign_options == sign_always) *--p = '+';
+    else if (format.sign_options == space_holder) *--p = ' ';
+    return p;
 }
 
 void round_decimal_wchar(decimal* dec, int new_length)

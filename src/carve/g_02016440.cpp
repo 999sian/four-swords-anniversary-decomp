@@ -376,147 +376,94 @@ _L20168d4:
 }
 
 // rom: 0x2016900 func_02016900
-asm void func_02016900(void)
+#pragma opt_strength_reduction off
+extern "C" int func_02016900(u32* rawCache, u8* dst, u32 start, u32 size)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x1c
-    mov r10, r0
-    ldr r0, [r10]
-    mov r8, r3
-    str r0, [sp, #0x10]
-    mov r0, #1
-    str r0, [sp, #0xc]
-    mov r0, r2
-    add r3, r0, r8
-    mov sb, r1
-    str r2, [sp]
-    ldr r0, [sp, #0x10]
-    ldr r1, [sp, #0xc]
-    ldr r2, [sp, #0xc]
-    mov r7, r1, lsl r0
-    ldr r1, [sp]
-    add r2, r3, r2, lsl r0
-    mov r0, r1, lsr r0
-    str r0, [sp, #8]
-    sub r0, r2, #1
-    str r0, [sp, #0x14]
-    b _L2016a58
-_L201695c:
-    mov r0, #1
-    mov r0, r0, lsl r11
-    sub r5, r0, #1
-    bl func_02019704
-    add r6, r10, #4
-    str r0, [sp, #4]
-    str r6, [sp, #0x18]
-    b _L2016a10
-_L201697c:
-    ldr r1, [lr, #4]
-    ldr r0, [sp, #8]
-    sub r4, r1, r0
-    cmp r4, r11
-    bhs _L2016a0c
-    mov r0, #1
-    tst r5, r0, lsl r4
-    beq _L2016a0c
-    ldr r0, [lr]
-    cmp sb, #0
-    str r0, [r6]
-    ldr r0, [r10, #4]
-    ldr r6, [sp, #0x18]
-    str r0, [lr]
-    str lr, [r10, #4]
-    beq _L2016a00
-    ldr r3, [lr, #4]
-    ldr r1, [r10]
-    ldr r0, [sp]
-    mov ip, #0
-    rsbs r0, r0, r3, lsl r1
-    mov r2, r7
-    movmi r1, ip
-    addmi r2, r7, r0
-    submi ip, r1, r0
-    movmi r0, r1
-    add r1, r0, r2
-    cmp r1, r8
-    ldr r3, [lr, #8]
-    subhi r2, r8, r0
-    add r1, sb, r0
-    add r0, r3, ip
-    bl Mem_Copy1
-_L2016a00:
-    mov r0, #1
-    mvn r0, r0, lsl r4
-    and r5, r5, r0
-_L2016a0c:
-    ldr r6, [r6]
-_L2016a10:
-    ldr lr, [r6]
-    cmp lr, #0
-    beq _L2016a24
-    cmp r5, #0
-    bne _L201697c
-_L2016a24:
-    ldr r0, [sp, #4]
-    bl func_02019718
-    cmp r5, #0
-    beq _L2016a4c
-    ldr r1, [sp, #8]
-    mov r3, #0
-    mov r0, r10
-    mov r2, r5
-    str r3, [sp, #0xc]
-    bl func_02016788
-_L2016a4c:
-    ldr r0, [sp, #8]
-    add r0, r0, r11
-    str r0, [sp, #8]
-_L2016a58:
-    ldr r2, [sp, #8]
-    ldr r1, [sp, #0x14]
-    ldr r0, [sp, #0x10]
-    rsb r11, r2, r1, lsr r0
-    cmp r11, #0x20
-    movhi r11, #0x20
-    cmp r11, #0
-    bne _L201695c
-    ldr r0, [sp, #0xc]
-    add sp, sp, #0x1c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    void _Z13func_02019704v(void);
+    void _Z13R1h_EnableIrqj(u32);
+    OSCache* cache = (OSCache*)rawCache;
+    u32 idx;
+    u32 mask;
+    OSCacheNode** prev;
+    u32 blockSize;
+    OSCacheNode** head;
+    u32 end;
+    u32 shift;
+    int result;
+    u32 base;
+    u32 n;
+    shift = cache->shift;
+    result = 1;
+    end = start + size + (1 << shift) - 1;
+    blockSize = 1 << shift;
+    base = start >> shift;
+    for (; (n = (end >> shift) - base, n = n > 32 ? 32 : n) != 0; base += n) {
+        mask = (1 << n) - 1;
+        u32 irq = ((u32 (*)(void))_Z13func_02019704v)();
+        prev = &cache->head;
+        OSCacheNode* node;
+        head = prev;
+        while ((node = *prev) != 0 && mask != 0) {
+            idx = node->index - base;
+            if (idx < n && (mask & (1 << idx))) {
+                *prev = node->next;
+                prev = head;
+                node->next = cache->head;
+                cache->head = node;
+                if (dst != 0) {
+                    s32 srcOff = 0;
+                    s32 off = (node->index << cache->shift) - start;
+                    u32 len = blockSize;
+                    if (off < 0) {
+                        len = blockSize + off;
+                        srcOff -= off;
+                        off = 0;
+                    }
+                    if (off + len > size) {
+                        len = size - off;
+                    }
+                    Mem_Copy1(node->data + srcOff, dst + off, len);
+                }
+                mask &= ~(1 << idx);
+            }
+            prev = (OSCacheNode**)*prev;
+        }
+        _Z13R1h_EnableIrqj(irq);
+        if (mask != 0) {
+            result = 0;
+            ((void (*)(u32*, u32, u32, int))func_02016788)(rawCache, base, mask, 0);
+        }
+    }
+    return result;
 }
-
+#pragma opt_strength_reduction reset
 // rom: 0x2016a84 func_02016a84
-extern "C" asm void func_02016a84(unsigned long* obj, unsigned long* cb)
+void func_02016a84(unsigned long* obj, unsigned long* cb)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    mov r7, r0
-    mov r6, r1
-    mov r4, #1
-_L2016a94:
-    ldr r5, [r7, #0xc]
-    cmp r5, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
-    ldr r1, [r7]
-    ldr r0, [r5, #4]
-    mov r3, r4, lsl r1
-    mov r2, r0, lsl r1
-    ldr r1, [r5, #8]
-    ldmia r6, {r0, ip}
-    blx ip
-    bl func_02019704
-    ldr r2, [r5]
-    ldr r1, [r7, #4]
-    str r2, [r7, #0xc]
-    str r1, [r5]
-    ldr r2, [r7, #0x10]
-    ldr r1, [r7, #0x18]
-    add r2, r2, #1
-    add r1, r1, #1
-    str r5, [r7, #4]
-    str r2, [r7, #0x10]
-    str r1, [r7, #0x18]
-    bl func_02019718
-    b _L2016a94
+    unsigned long func_02019704(void);
+    void R1h_EnableIrq(unsigned int);
+    unsigned long* node;
+    unsigned long one = 1;
+    for (;;) {
+        node = (unsigned long*)obj[3];
+        if (node == 0) {
+            return;
+        }
+        ((void (*)(unsigned long, unsigned long, unsigned long, unsigned long))cb[1])(cb[0], node[2], node[1] << obj[0], one << obj[0]);
+        unsigned long irq = func_02019704();
+        unsigned long next = node[0];
+        unsigned long head = obj[1];
+        obj[3] = next;
+        node[0] = head;
+        unsigned long count = obj[4];
+        unsigned long total = obj[6];
+        count++;
+        total++;
+        obj[1] = (unsigned long)node;
+        obj[4] = count;
+        obj[6] = total;
+        R1h_EnableIrq(irq);
+    }
 }
 
 // rom: 0x2016af4 func_02016af4
@@ -655,43 +602,19 @@ extern "C" void func_02016c7c(void)
 }
 
 // rom: 0x2016c80 func_02016c80
-extern "C" asm void func_02016c80(s32 idx)
+extern "C" void func_02016c80(s32 idx)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    mov r1, #0xc
-    mul r5, r0, r1
-    ldr r2, [pc, #0x60]
-    ldr r3, [pc, #0x60]
-    mov r4, r0, lsl #1
-    ldr r1, [r2, r5]
-    mov r0, #0
-    ldrh r3, [r3, r4]
-    mov r4, #1
-    str r0, [r2, r5]
-    cmp r1, #0
-    mov r4, r4, lsl r3
-    beq _L2016cc4
-    ldr r0, [pc, #0x3c]
-    ldr r0, [r0, r5]
-    blx r1
-_L2016cc4:
-    ldr r0, [pc, #0x34]
-    ldr r1, [pc, #0x34]
-    add r0, r0, #0x3000
-    ldr r2, [r0, #0xff8]
-    ldr r1, [r1, r5]
-    orr r2, r2, r4
-    str r2, [r0, #0xff8]
-    cmp r1, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    mov r0, r4
-    bl func_02016f78
-    ldmia sp!, {r3, r4, r5, pc}
-    dcd REGW(0x02129884, 0x02129864, 0x02129944)
-    dcd REGW(0x020dfb84, 0x020dfb64, 0x020dfc44)
-    dcd REGW(0x0212988c, 0x0212986c, 0x0212994c)
-    dcd 0x2fe0000
-    dcd REGW(0x02129888, 0x02129868, 0x02129948)
+    extern u8 SDK_AUTOLOAD_DTCM_START[];
+    void (*cb)(void*) = (void (*)(void*))SDKIrqCallbacks[idx].func;
+    int mask = 1 << SDKIrqCallbackBits[idx];
+    SDKIrqCallbacks[idx].func = 0;
+    if (cb) {
+        cb(SDKIrqCallbacks[idx].arg);
+    }
+    *(volatile u32*)((u32)SDK_AUTOLOAD_DTCM_START + 0x3ff8) |= mask;
+    if (!SDKIrqCallbacks[idx].enable) {
+        func_02016f78(mask);
+    }
 }
 
 // rom: 0x2016d08 func_02016d08

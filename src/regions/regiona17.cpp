@@ -144,376 +144,115 @@ void PickTileGroup(int group)
 }
 
 // rom: 0x0204cdd8 MapScreen_Init
-asm void MapScreen_Init(void)
+extern "C" u8 data_021348f8[];
+extern "C" u8 data_02134934[];
+extern "C" u8 data_0212c504;
+void Ent5_ClearKeys(void);
+extern "C" u16 data_0216f82c[];
+void MapScreen_Init(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x14
-    ldr r0, =REGW(0x216f820, 0x216f800, 0x216f8e0)
-    mov r2, #0
-    strb r2, [r0, #1]
-    ldr r1, =REGW(0x2134954, 0x2134934, 0x2134a14)
-    ldr r0, =REGW(0x21348e8, 0x21348c8, 0x21349a8)
-    str r2, [r1, #0x10]
-    str r2, [r1, #0xc]
-    str r2, [r1, #8]
-    str r2, [r1, #4]
-    str r2, [r1]
-    ldr r1, =REGW(0x2134934, 0x2134914, 0x21349f4)
-    strb r2, [r0]
-    mov r3, r2
-_L204ce14:
-    add r0, r2, #1
-    strb r3, [r1, r2]
-    and r2, r0, #0xff
-    cmp r2, #8
-    blo _L204ce14
-    ldr r1, =REGW(0x21348f8, 0x21348d8, 0x21349b8)
-    mov r2, #0
-_L204ce30:
-    add r0, r3, #1
-    strb r2, [r1, r3]
-    and r3, r0, #0xff
-    cmp r3, #4
-    blo _L204ce30
-    ldr r11, =REGW(0x216f820, 0x216f800, 0x216f8e0)
-    ldr r1, =REGW(0x2134968, 0x2134948, 0x2134a28)
-    mov sb, #0
-_L204ce50:
-    add r0, r2, #1
-    str sb, [r1, r2, lsl #2]
-    and r2, r0, #0xff
-    cmp r2, #5
-    blo _L204ce50
-    strh sb, [r11, #0x12]
-    ldrh r0, [r11, #0x12]
-    strh r0, [r11, #0x10]
-    strh r0, [r11, #0xe]
-    strh r0, [r11, #0xc]
-    bl func_0207bcd4
-    ldr r0, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    ldrb r0, [r0, #0x8c]
-    cmp r0, #0
-    bne _L204ce90
-    bl func_0204d650
-_L204ce90:
-    bl func_0204df84
-    bl func_020572b4
-    ldr r0, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    ldrb r0, [r0, #2]
-    cmp r0, #0
-    ldreq r0, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    movne r1, #4
-    ldreqb r1, [r0, #1]
-    ldr r0, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    strb r1, [r0, #7]
-    ldrb r0, [r11, #1]
-    cmp r0, #0
-    beq _L204cee4
-    ldr r0, =REGW(0x212c4c8, 0x212c4a8, 0x212c588)
-    ldr r1, =REGW(0x21348f4, 0x21348d4, 0x21349b4)
-    ldrb r0, [r0]
-    mov r2, #1
-    strb r2, [r1, r0]
-    dcd REGW(0xfa00d86f, 0xfa00d86f - 8, 0xfa00d86f - 0x19) // blx func_0208309c
-    add sp, sp, #0x14
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L204cee4:
-    ldr r6, =data_02103cdc
-    ldr r8, =REGW(0x21348f8, 0x21348d8, 0x21349b8)
-    ldr r4, =0x600c240
-    mov r10, #0
-    mov r7, #0xa3
-    mov r5, #0x40
-_L204cefc:
-    ldrb r0, [r8, r10]
-    cmp r0, #0
-    beq _L204cf30
-    bl GetGlobalContext
-    mov r1, r7
-    bl _ZN11GameContext7getDataEj
-    mov r3, r0
-    add r0, r4, r10, lsl #6
-    ldrb r1, [r8, r10]
-    mov r2, r5
-    ldrb r1, [r6, r1]
-    add r1, r3, r1, lsl #6
-    dcd REGW(0xfa00dd9f, 0xfa00dd9f - 8, 0xfa00dd9f - 0x19) // blx L_020845b0
-_L204cf30:
-    add r0, r10, #1
-    and r10, r0, #0xff
-    cmp r10, #4
-    blo _L204cefc
-    ldr r0, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    ldrb r0, [r0, #1]
-    cmp r0, #1
-    beq _L204cfc0
-    bl GetGlobalContext
-    mov r1, #0xa4
-    bl _ZN11GameContext7getDataEj
-    ldr r5, =REGW(0x212c504, 0x212c4e4, 0x212c5c4)
-    ldr r7, =En_table
-    ldrb r2, [r5]
-    mov r4, #0x94
-    ldr r6, =0x600cc00
-    mla r1, r2, r4, r7
-    ldrb r1, [r1, #0x8b]
-    mov r10, #0x40
-    mov r8, r0
-    mov r0, r1, lsl #0x1c
-    mov r0, r0, lsr #0x1e
-    add r0, r8, r0, lsl #7
-    mov r1, r6
-    mov r2, r10
-    bl MIi_CpuCopyFast
-    ldrb r3, [r5]
-    add r1, r6, #0x400
-    mov r2, r10
-    mla r0, r3, r4, r7
-    ldrb r0, [r0, #0x8b]
-    mov r0, r0, lsl #0x1c
-    mov r0, r0, lsr #0x1e
-    add r0, r8, r0, lsl #7
-    add r0, r0, #0x40
-    bl MIi_CpuCopyFast
-_L204cfc0:
-    mov r2, #0
-    str r2, [r11, #8]
-    ldr r0, =data_020d7d6c
-    str r2, [r11, #4]
-    ldrh r6, [r0]
-    ldrh r5, [r0, #2]
-    ldrh r4, [r0, #4]
-    ldrh r3, [r0, #6]
-    ldr r0, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    strh r6, [sp, #0xc]
-    ldrb r1, [r0]
-    strh r5, [sp, #0xe]
-    strh r4, [sp, #0x10]
-    strh r3, [sp, #0x12]
-    cmp r1, #0
-    add r0, sp, #0xc
-    bls _L204d044
-    ldr r10, =En_table
-    ldr r5, =REGW(0x216f82c, 0x216f80c, 0x216f8ec)
-    mov r3, #0x94
-_L204d010:
-    mla r4, r2, r3, r10
-    ldrb r7, [r4, #0x8b]
-    add r4, r2, #1
-    mov r6, r2, lsl #1
-    mov r2, r7, lsl #0x1c
-    mov r2, r2, lsr #0x1e
-    mov r8, r2, lsl #1
-    ldrh r7, [r0, r8]
-    and r2, r4, #0xff
-    cmp r2, r1
-    strh r7, [r5, r6]
-    strh sb, [r0, r8]
-    blo _L204d010
-_L204d044:
-    cmp r1, #4
-    mov r4, #0x4000
-    bhs _L204d098
-    ldr r2, =REGW(0x216f82c, 0x216f80c, 0x216f8ec)
-    add r5, sp, #0xc
-_L204d058:
-    mov r0, #0
-_L204d05c:
-    mov r6, r0, lsl #1
-    ldrh r3, [r5, r6]
-    cmp r3, #0
-    movne r0, r1, lsl #1
-    strneh r3, [r2, r0]
-    movne r0, #0
-    strneh r0, [r5, r6]
-    bne _L204d088
-    add r0, r0, #1
-    cmp r0, #4
-    blt _L204d05c
-_L204d088:
-    add r0, r1, #1
-    and r1, r0, #0xff
-    cmp r1, #4
-    blo _L204d058
-_L204d098:
-    dcd REGW(0xfa00dd2f, 0xfa00dd2f - 8, 0xfa00dd2f - 0x19) // blx Rand32
-    ldr r5, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    ldrb r1, [r5]
-    bl func_0200db54
-    add r0, r1, #0xf
-    mov r0, r0, lsl #0x10
-    mov r8, r0, lsr #0x10
-    dcd REGW(0xfa00dd28, 0xfa00dd28 - 8, 0xfa00dd28 - 0x19) // blx Rand32
-    ldrb r1, [r5]
-    bl func_0200db54
-    add r0, r1, #0x76
-    add r0, r0, #0x100
-    mov r0, r0, lsl #0x10
-    mov sb, r0, lsr #0x10
-    mov r0, #1
-    ldr r11, =0x17a
-    str r0, [sp, #4]
-_L204d0dc:
-    ldr r0, [sp, #4]
-    mov r6, #0
-    mov r0, r0, lsl #4
-    mov r5, r0, asr #4
-_L204d0ec:
-    mov r0, r6, lsl #4
-    mov r0, r0, asr #4
-    orr r0, r0, r5, lsl #6
-    mov r0, r0, lsl #0x10
-    mov r7, r0, lsr #0x10
-    mov r0, r7
-    mov r1, r4
-    dcd REGW(0xfa00dae6, 0xfa00dae6 - 8, 0xfa00dae6 - 0x19) // blx MapTileAt2
-    mov r10, r0
-    cmp r10, #0x15
-    bne _L204d128
-    mov r0, r8
-    mov r1, r7
-    mov r2, r4
-    bl func_02021a94
-_L204d128:
-    cmp r10, r11
-    bne _L204d140
-    mov r0, sb
-    mov r1, r7
-    mov r2, r4
-    bl func_02021a94
-_L204d140:
-    mov r0, r10
-    mov r1, r7
-    bl func_0204cb20
-    mov r0, r10
-    mov r1, r7
-    bl MapTile_UpdateLiveTiles
-    mov r0, r10
-    mov r1, r7
-    bl func_0204cc40
-    mov r0, r7
-    mov r1, #0x8000
-    dcd REGW(0xfa00dacd, 0xfa00dacd - 8, 0xfa00dacd - 0x19) // blx MapTileAt2
-    mov r1, r7
-    bl MapTile_UpdateLiveTiles
-    add r0, r6, #1
-    and r6, r0, #0xff
-    cmp r6, #0x40
-    blo _L204d0ec
-    ldr r0, [sp, #4]
-    mov r6, #0x4000
-    add r0, r0, #1
-    and r0, r0, #0xff
-    str r0, [sp, #4]
-    cmp r0, #0x40
-    blo _L204d0dc
-    mov r0, #1
-    str r0, [sp]
-_L204d1ac:
-    ldr r0, [sp]
-    ldr r4, =REGW(0x216f82c, 0x216f80c, 0x216f8ec)
-    mov r0, r0, lsl #4
-    mov r11, r0, asr #4
-    ldr r0, =0x179
-    ldr r5, =data_020d7d74
-    sub r0, r0, #3
-    mov sb, #0
-    str r0, [sp, #8]
-_L204d1d0:
-    mov r0, sb, lsl #4
-    mov r0, r0, asr #4
-    orr r0, r0, r11, lsl #6
-    mov r0, r0, lsl #0x10
-    mov r10, r0, lsr #0x10
-    mov r0, r10
-    mov r1, r6
-    dcd REGW(0xfa00daad, 0xfa00daad - 8, 0xfa00daad - 0x19) // blx MapTileAt2
-    mov r8, r0
-    ldr r0, [sp, #8]
-    cmp r8, r0
-    blo _L204d23c
-    ldr r0, =0x179
-    cmp r8, r0
-    bhi _L204d23c
-    mov r7, #0
-_L204d210:
-    mov r1, r7, lsl #1
-    ldrh r0, [r5, r1]
-    cmp r8, r0
-    bne _L204d230
-    ldrh r0, [r4, r1]
-    mov r1, r10
-    mov r2, r6
-    bl func_02021a94
-_L204d230:
-    add r7, r7, #1
-    cmp r7, #4
-    blt _L204d210
-_L204d23c:
-    sub r0, r8, #0xf
-    mov r1, r0, lsl #0x10
-    mov r1, r1, lsr #0x10
-    cmp r1, #4
-    bhs _L204d2c0
-    ldr r1, =REGW(0x216f820, 0x216f800, 0x216f8e0)
-    ldr r3, [r1, #8]
-    ldr r1, =REGW(0x216f934, 0x216f914, 0x216f9f4)
-    mov r2, r3, lsl #2
-    strh r8, [r1, r2]
-    add r1, r1, r3, lsl #2
-    strh r10, [r1, #2]
-    ldr r1, =REGW(0x216f820, 0x216f800, 0x216f8e0)
-    add r2, r3, #1
-    str r2, [r1, #8]
-    ldr r1, =REGW(0x212c504, 0x212c4e4, 0x212c5c4)
-    ldrb r1, [r1]
-    cmp r0, r1
-    beq _L204d2c0
-    sub r0, r10, #0x40
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    mov r1, r6
-    dcd REGW(0xfa00da98, 0xfa00da98 - 8, 0xfa00da98 - 0x19) // blx L_02083d00
-    cmp r0, #0x43
-    cmpne r0, #6
-    mov r1, r10
-    bne _L204d2b4
-    mov r0, #0x13
-    b _L204d2b8
-_L204d2b4:
-    mov r0, #0x14
-_L204d2b8:
-    mov r2, r6
-    bl func_02021a94
-_L204d2c0:
-    add r0, sb, #1
-    and sb, r0, #0xff
-    cmp sb, #0x40
-    blo _L204d1d0
-    ldr r0, [sp]
-    mov r5, #0
-    add r0, r0, #1
-    and r0, r0, #0xff
-    str r0, [sp]
-    cmp r0, #0x40
-    blo _L204d1ac
-    mov r0, r5
-    bl func_0204cd0c
-    mov r4, #1
-    mov r0, r4
-    bl func_0204cd0c
-    mov r0, r5
-    bl func_0204cd30
-    mov r0, r4
-    bl func_0204cd30
-    bl func_0204e8e0
-    ldr r0, =REGW(0x212c4c8, 0x212c4a8, 0x212c588)
-    ldr r1, =REGW(0x21348f4, 0x21348d4, 0x21349b4)
-    ldrb r0, [r0]
-    strb r4, [r1, r0]
-    dcd REGW(0xfa00d75c, 0xfa00d75c - 8, 0xfa00d75c - 0x19) // blx func_0208309c
-    add sp, sp, #0x14
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    struct Position {
+        static u16 pack(s32 x, s32 y) {
+            return ((x << 4) >> 4) | (((y << 4) >> 4) << 6);
+        }
+    };
+    struct Palettes { u16 values[4]; } paletteCopy;
+    u8 i;
+    u8 count;
+    u16 first;
+    u16 second;
+    g_sel.skip = 0;
+    g_blkMask[0] = g_blkMask[1] = g_blkMask[2] = g_blkMask[3] = g_blkMask[4] = 0;
+    g_blkClear = 0;
+    for (i = 0; i < 8; i++) data_02134934[i] = 0;
+    for (i = 0; i < 4; i++) data_021348f8[i] = 0;
+    SelEnt* sel = &g_sel;
+    for (i = 0; i < 5; i++) g_entryPtr[i] = 0;
+    sel->pal[3] = 0;
+    sel->pal[0] = sel->pal[1] = sel->pal[2] = sel->pal[3];
+    Ent5_ClearKeys();
+    if (((MapState*)g_0212c7c8)->resident == 0) ShuffleSlots();
+    ApplyEntry();
+    func_020572b4();
+    ((MapState*)g_0212c7c8)->aux7 = ((MapState*)g_0212c7c8)->mode ? 4 : ((MapState*)g_0212c7c8)->layer;
+    if (sel->skip) {
+        data_021348f4[data_0212c4c8] = 1;
+        func_0208309c();
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        if (data_021348f8[i]) {
+            u8* data = (u8*)((void* (*)(void*, u32))_ZN11GameContext7getDataEj)(GetGlobalContext(), 0xa3);
+            L_020845b0((void*)(0x0600c240 + (i << 6)), data + (gMapScreenTileBlockByType[data_021348f8[i]] << 6), 0x40);
+        }
+    }
+    if (((MapState*)g_0212c7c8)->layer != 1) {
+        u8* data = (u8*)((void* (*)(void*, u32))_ZN11GameContext7getDataEj)(GetGlobalContext(), 0xa4);
+        MIi_CpuCopyFast(data + (((PlayerRec*)En_table)[data_0212c504].half << 7), (void*)0x0600cc00, 0x40);
+        MIi_CpuCopyFast(data + (((PlayerRec*)En_table)[data_0212c504].half << 7) + 0x40, (void*)0x0600d000, 0x40);
+    }
+    sel->f4 = sel->pend = 0;
+    paletteCopy = *(Palettes*)data_020d7d6c;
+    count = ((MapState*)g_0212c7c8)->f00;
+    for (i = 0; i < count; i++) {
+        u32 half = ((PlayerRec*)En_table)[i].half;
+        data_0216f82c[i] = paletteCopy.values[half];
+        paletteCopy.values[half] = 0;
+    }
+    for (; count < 4; count++) {
+        for (int j = 0; j < 4; j++) {
+            if (paletteCopy.values[j]) {
+                data_0216f82c[count] = paletteCopy.values[j];
+                paletteCopy.values[j] = 0;
+                break;
+            }
+        }
+    }
+    first = Rand32() % ((MapState*)g_0212c7c8)->f00 + 0xf;
+    second = Rand32() % ((MapState*)g_0212c7c8)->f00 + 0x176;
+    for (s32 y = 1; y < 64; y = (u8)(y + 1)) {
+        for (s32 x = 0; x < 64; x = (u8)(x + 1)) {
+            u16 pos = Position::pack(x, y);
+            u32 tile = MapTileAt2(pos, 0x4000);
+            if (tile == 0x15) TileSet3(first, pos, 0x4000);
+            if (tile == 0x17a) TileSet3(second, pos, 0x4000);
+            func_0204cb20(tile, pos);
+            DrawTileAttr_Pass1(tile, pos);
+            DrawTileAttr_Pass2(tile, pos);
+            DrawTileAttr_Pass1(MapTileAt2(pos, 0x8000), pos);
+        }
+    }
+    for (s32 y = 1; y < 64; y = (u8)(y + 1)) {
+        for (s32 x = 0; x < 64; x = (u8)(x + 1)) {
+            u16 pos = Position::pack(x, y);
+            u32 tile = MapTileAt2(pos, 0x4000);
+            if (tile >= 0x176 && tile <= 0x179) {
+                for (int j = 0; j < 4; j++)
+                    if (tile == ((u16*)data_020d7d74)[j]) TileSet3(data_0216f82c[j], pos, 0x4000);
+            }
+            s32 player = tile - 0xf;
+            if ((u16)player < 4) {
+                s32 n = ((SelEnt*)REGW(0x0216f820, 0x0216f800, 0x0216f8e0))->pend;
+                g_pend[n][0] = tile;
+                g_pend[n][1] = pos;
+                ((SelEnt*)REGW(0x0216f820, 0x0216f800, 0x0216f8e0))->pend = n + 1;
+                if (player != data_0212c504) {
+                    u32 above = ((u32 (*)(u16, u32))L_02083d00)((u16)(pos - 0x40), 0x4000);
+                    u16 replacement;
+                    if (above == 0x43 || above == 6) replacement = 0x13;
+                    else replacement = 0x14;
+                    TileSet3(replacement, pos, 0x4000);
+                }
+            }
+        }
+    }
+    CallEntryHook7(0);
+    CallEntryHook7(1);
+    PickTileGroup(0);
+    PickTileGroup(1);
+    FlushLiveTiles();
+    data_021348f4[data_0212c4c8] = 1;
+    func_0208309c();
 }
 
 // rom: 0x0204d380 SetTileCursor
@@ -525,98 +264,32 @@ void SetTileCursor(s32 a, s32 b, s32 c)
 }
 
 // rom: 0x0204d3ac FlushPendingTiles
-asm void FlushPendingTiles(void)
+#pragma push
+#pragma opt_propagation off
+void FlushPendingTiles(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    ldr r4, =REGW(0x216f820, 0x216f800, 0x216f8e0)
-    ldr r0, [r4, #4]
-    cmp r0, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r0, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    ldrb r0, [r0]
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    bl GetGlobalContext
-    mov r1, #0xa4
-    bl _ZN11GameContext7getDataEj
-    ldr r2, [r4, #4]
-    ldr r1, [r4, #8]
-    sub r2, r2, #1
-    str r0, [sp]
-    cmp r1, #0
-    and r10, r2, #0xff
-    mov sb, #0
-    bls _L204d490
-    mov r7, #0x4000
-    ldr r8, =REGW(0x216f934, 0x216f914, 0x216f9f4)
-    mov r11, #0x14
-    mov r6, #0x13
-    mov r5, r7
-_L204d410:
-    mov r2, sb, lsl #2
-    ldrh r0, [r8, r2]
-    sub r1, r0, #0xf
-    cmp r10, r1
-    beq _L204d470
-    add r0, r8, r2
-    ldrh r0, [r0, #2]
-    mov r1, r7
-    sub r0, r0, #0x40
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    dcd REGW(0xfa00da2f, 0xfa00da2f - 8, 0xfa00da2f - 0x19) // blx L_02083d00
-    cmp r0, #0x43
-    cmpne r0, #6
-    add r0, r8, sb, lsl #2
-    bne _L204d460
-    ldrh r1, [r0, #2]
-    mov r0, r6
-    mov r2, r5
-    b _L204d47c
-_L204d460:
-    ldrh r1, [r0, #2]
-    mov r0, r11
-    mov r2, r7
-    b _L204d47c
-_L204d470:
-    add r1, r8, r2
-    ldrh r1, [r1, #2]
-    mov r2, #0x4000
-_L204d47c:
-    bl func_02021a94
-    ldr r0, [r4, #8]
-    add sb, sb, #1
-    cmp sb, r0
-    blo _L204d410
-_L204d490:
-    ldr r1, =En_table
-    mov r0, #0x94
-    mla r4, r10, r0, r1
-    ldrb r0, [r4, #0x8b]
-    ldr r6, =0x600cc00
-    mov r5, #0x40
-    mov r0, r0, lsl #0x1c
-    mov r3, r0, lsr #0x1e
-    ldr r0, [sp]
-    mov r1, r6
-    mov r2, r5
-    add r0, r0, r3, lsl #7
-    bl func_02029d88
-    ldrb r0, [r4, #0x8b]
-    mov r2, r5
-    add r1, r6, #0x400
-    mov r0, r0, lsl #0x1c
-    mov r3, r0, lsr #0x1e
-    ldr r0, [sp]
-    add r0, r0, r3, lsl #7
-    add r0, r0, #0x40
-    bl func_02029d88
-    ldr r0, =REGW(0x216f820, 0x216f800, 0x216f8e0)
-    mov r1, #0
-    str r1, [r0, #4]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    if (g_sel.f4 == 0) return;
+    if (g_cam != 0) return;
+    u32 base = ((u32 (*)(void*, u32))_ZN11GameContext7getDataEj)(GetGlobalContext(), 0xa4);
+    u32 i;
+    unsigned long idx = g_sel.f4;
+    idx = (u8)(idx - 1);
+    i = 0;
+    if (i < g_sel.pend) do {
+        u16 a0 = g_pend[i][0];
+        if (idx != (u32)(a0 - 0xf)) {
+            unsigned long r = ((unsigned long (*)(int, int))L_02083d00)((u16)(g_pend[i][1] - 0x40), 0x4000);
+            if (r == 6 || r == 0x43) TileSet3(0x13, g_pend[i][1], 0x4000);
+            else TileSet3(0x14, g_pend[i][1], 0x4000);
+        } else TileSet3(a0, g_pend[i][1], 0x4000);
+        i++;
+    } while (i < g_sel.pend);
+    PlayerRec* e = (PlayerRec*)En_table + idx;
+    func_02029d88((const void*)(base + e->half * 0x80), (void*)0x600cc00, 0x40);
+    func_02029d88((const void*)(base + e->half * 0x80 + 0x40), (void*)0x600d000, 0x40);
+    g_sel.f4 = 0;
 }
-
+#pragma pop
 // rom: 0x0204d50c ResetLayerTable
 void ResetLayerTable(void)
 {

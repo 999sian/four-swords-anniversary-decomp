@@ -227,365 +227,155 @@ struct Packet {                // 24-byte per-frame packet built on the stack
 // the three work buffers, load the field tilesets, initialise the 32 pool slots and the four
 // player records, then post the screen mode.
 // rom: 0x020b1378 Screen4_Enter
-asm void Screen4_Enter(void)
+extern "C" void _Z13func_020b1224v(void);
+#pragma opt_propagation reset
+void Screen4_Enter(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x100
-    ldr r2, =REGW_DATA(0x217d348)
-    mov r7, #0
-    ldr r1, [r2]
-    ldr r0, =REGW_DATA(0x21818a8)
-    str r7, [r1, #0x51c]
-    ldr r1, [r2]
-    ldr r6, =REGW_DATA(0x2181860)
-    str r7, [r1, #0x520]
-    mov r1, r7
-    str r0, [r6, #4]
-    mov r2, #0xbc
-    mov r4, r7
-    bl func_02015c28
-    ldr r0, [r6, #4]
-    mov r5, #0x20
-    strb r7, [r0, #0x28]
-    ldr r1, [r6, #4]
-    mov r0, #0x58
-    strb r5, [r1, #0x38]
-    ldr r1, [r6, #4]
-    ldrsb r1, [r1, #0x38]
-    smulbb r0, r1, r0
-    bl _Z10Main_Allocj
-    ldr r1, [r6, #4]
-    mov r8, #0x600
-    str r0, [r1, #0x34]
-    mov r0, r8
-    mov r1, r5
-    bl _Z15Main_AllocAlignji
-    ldr r2, [r6, #4]
-    mov r1, r5
-    str r0, [r2, #0xb0]
-    mov r0, r8
-    bl _Z15Main_AllocAlignji
-    ldr r2, [r6, #4]
-    mov r1, r5
-    str r0, [r2, #0xb4]
-    mov r0, #0x5000
-    bl _Z15Main_AllocAlignji
-    ldr r3, [r6, #4]
-    ldr r1, =REGW_DATA(0x216f020)
-    str r0, [r3, #0xb8]
-    mov r2, r8
-    mov r0, r7
-    bl func_02015b10
-    ldr r0, =REGW_DATA(0x2171c84)
-    bl func_020a1a1c
-    mov r1, #3
-_L20b1440:
-    ldr r0, [r6, #4]
-    add r0, r0, r7
-    add r7, r7, #1
-    strb r1, [r0, #0x10]
-    cmp r7, #4
-    blo _L20b1440
-    ldr r1, [r6, #4]
-    mov r7, #0
-    ldrsb r0, [r1, #0x38]
-    cmp r0, #0
-    bls _L20b1494
-    mov r5, #0x58
-_L20b1470:
-    ldr r0, [r1, #0x34]
-    and r1, r7, #0xff
-    mla r0, r7, r5, r0
-    bl func_020acbf4
-    ldr r1, [r6, #4]
-    add r7, r7, #1
-    ldrsb r0, [r1, #0x38]
-    cmp r7, r0
-    blo _L20b1470
-_L20b1494:
-    bl func_020b1224
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    ldrne r1, =REGW_DATA(0x217c23c)
-    ldrne r0, =REGW_DATA(0x2126a34)
-    strne r4, [r1, #0xf64]
-    movne r1, #4
-    bne _L20b14f0
-    ldr r0, =REGW_DATA(0x217c23c)
-    mov r3, #2
-    str r3, [r0, #0xf64]
-    ldr r0, [r6, #4]
-    mov r2, #1
-    strb r2, [r0, #0x28]
-    ldr r1, [r6, #4]
-    ldr r0, =REGW_DATA(0x2126a34)
-    strb r2, [r1, #0xad]
-    ldr r2, [r6, #4]
-    mov r1, #6
-    strb r3, [r2, #0xae]
-    ldr r2, [r6, #4]
-    strb r3, [r2, #0xaf]
-_L20b14f0:
-    ldr r3, =REGW_DATA(0x217c23c)
-    str r1, [r0]
-    str r4, [r3, #0xf6c]
-    mov r1, #0x13
-    str r4, [r3, #0xf70]
-    mov r4, #0x40
-    sub r2, r1, #0x14
-    mov r0, #0x12
-    str r4, [r3, #0xf4c]
-    bl _Z19Subtask_LoadGfxSetBiii
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    mov r5, #0x2000
-    cmp r0, #0
-    mov r4, #0x14
-    mov r1, r5
-    mov r0, #0
-    moveq r4, #0x2e
-    bl _Z19Subtask_LoadVarGfxBii
-    ldr r0, =REGW_DATA(0x217a2f8)
-    mov r2, r4
-    mov r1, #2
-    bl func_020ac64c
-    mov r4, #1
-    ldr r0, =REGW_DATA(0x217a2d8)
-    mov r1, r4
-    mov r2, #0x15
-    bl func_020ac64c
-    mov r0, #0x17
-    mov r1, #0x1a
-    mov r2, #0x1b
-    mov r3, #0x1c
-    bl _Z19Subtask_LoadGfxSetAiiii
-    mov r0, r4
-    mov r1, r5
-    bl _Z19Subtask_LoadVarGfxAii
-    ldr r7, =data_020dedd4
-    add r5, sp, #0
-    mov r4, #0x10
-_L20b158c:
-    ldmia r7!, {r0, r1, r2, r3}
-    stmia r5!, {r0, r1, r2, r3}
-    subs r4, r4, #1
-    bne _L20b158c
-    ldr r0, [r6, #4]
-    mov r1, #0x18
-    add r0, r0, #0x3c
-    mov r2, #0x19
-    bl func_020ac7dc
-    ldr r11, =REGW_DATA(0x217a258)
-    mov r8, #0
-    add r7, sp, #0
-    mvn r4, #0
-    mov r5, #0x58
-_L20b15c4:
-    ldr r1, [r6, #4]
-    ldr r0, [r7, r8, lsl #3]
-    ldr r1, [r1, #0x34]
-    cmp r0, #0
-    mla sb, r8, r5, r1
-    sublt r0, r4, r0
-    andlt r0, r0, #0xff
-    addlt r0, r0, #1
-    strltb r0, [sb, #2]
-    blt _L20b163c
-    tst r0, #0x80
-    andne r0, r0, #0x7f
-    strneh r0, [sb, #0x48]
-    streqh r0, [sb, #0x48]
-    ldreq r0, [r6, #4]
-    movne r10, r11
-    addeq r10, r0, #0x3c
-    add r0, r7, r8, lsl #3
-    ldr r1, [r0, #4]
-    add r0, sb, #0x4c
-    str r1, [sb, #0x50]
-    bl _Z17Subtask_AllocSlotPi
-    str r0, [sb, #0x54]
-    ldrh r1, [sb, #0x48]
-    ldr r0, [r10, #0x24]
-    bl NNSi_G2dGetAnimSequenceByIdx
-    mov r1, r0
-    ldr r2, [r10, #0x1c]
-    ldr r0, [sb, #0x54]
-    bl NNS_G2dInitCellAnimation
-_L20b163c:
-    add r8, r8, #1
-    cmp r8, #0x20
-    ldr sb, =REGW_DATA(0x2181860)
-    mov r10, #0
-    blt _L20b15c4
-    ldr r4, =REGW_DATA(0x217a23c)
-    mov r6, r10
-    mov r5, #0x2c000
-    mov r7, #0x18
-_L20b1660:
-    mov r1, r6, lsl #0x18
-    mov r0, r6
-    mov r1, r1, asr #0x18
-    bl _Z9Panel_Setii
-    mla r0, r6, r7, r4
-    add r0, r0, #0x2000
-    add r6, r6, #1
-    str r5, [r0, #0xeb0]
-    cmp r6, #4
-    blt _L20b1660
-    ldr r0, [sb, #4]
-    mov r1, #0
-    ldr r0, [r0, #0x34]
-    sub r2, r1, #0x100000
-    str r1, [r0, #0xa20]
-    ldr r0, [sb, #4]
-    ldr r6, =REGW_DATA(0x217a23c)
-    ldr r0, [r0, #0x34]
-    mov r3, #0x58
-    str r2, [r0, #0xa28]
-    ldr r0, [sb, #4]
-    ldr r0, [r0, #0x34]
-    str r1, [r0, #0xa2c]
-    ldr r0, [sb, #4]
-    ldr r0, [r0, #0x34]
-    str r1, [r0, #0xa78]
-    ldr r0, [sb, #4]
-    ldr r0, [r0, #0x34]
-    str r2, [r0, #0xa80]
-    ldr r0, [sb, #4]
-    ldr r0, [r0, #0x34]
-    str r1, [r0, #0xa84]
-    ldr r2, [sb, #4]
-_L20b16e4:
-    mul r0, r1, r3
-    ldr r5, [r2, #0x34]
-    add r4, r6, r1, lsl #3
-    add r5, r5, r0
-    ldr r5, [r5, #0x9d0]
-    add r4, r4, #0x3000
-    mov r5, r5, asr #0xc
-    str r5, [r4, #0xd8]
-    ldr r5, [r2, #0x34]
-    add r1, r1, #1
-    add r0, r5, r0
-    ldr r0, [r0, #0x9d4]
-    cmp r1, #3
-    mov r0, r0, asr #0xc
-    str r0, [r4, #0xdc]
-    blo _L20b16e4
-    bl GetGlobalContext
-    bl _ZN11GameContext11getLanguageEv
-    ldr r2, =REGW_DATA(0x217a23c)
-    mov r1, r0
-    ldr r2, [r2, #0xb0]
-    ldr r0, =data_0211c168
-    add r3, r2, #0xc
-    mov r2, r10
-    str r3, [r0, #0x38]
-    bl func_020a2b14
-    mov r0, #0xde
-    bl func_020a3778
-    bl GetGlobalContext
-    str r10, [r0, #0x10]
-    ldr r1, =data_020de834
-    ldr r2, =0x4001000
-    str r10, [r0, #0x14]
-    ldr r0, [r2]
-    ldr r1, [r1]
-    bic r0, r0, #0x1f00
-    orr r3, r0, #0x1f00
-    str r3, [r2]
-    ldr r0, =REGW_DATA(0x212c9a8)
-    mov r2, r1, lsl #0xc
-    str r10, [r0, #0x3c]
-    ldr r0, [sb, #4]
-    mov r3, #0x100000
-    ldr r0, [r0, #0x34]
-    mov r6, #0x80000
-    str r10, [r0, #0x28]
-    ldr r1, [sb, #4]
-    ldr r0, =data_020de840
-    ldr r1, [r1, #0x34]
-    ldr r4, [r0]
-    str r3, [r1, #0x30]
-    ldr r0, [sb, #4]
-    mov r1, #0x18000
-    ldr r5, [r0, #0x34]
-    add r0, r4, #0xb4
-    str r2, [r5, #0x34]
-    mov r7, r0, lsl #0xc
-    add r0, r4, #0xc0
-    ldr r4, [sb, #4]
-    mov r0, r0, lsl #0xc
-    ldr r4, [r4, #0x34]
-    mov r5, #0x60000
-    str r10, [r4, #0x80]
-    ldr r8, [sb, #4]
-    mov r4, #1
-    ldr r8, [r8, #0x34]
-    str r3, [r8, #0x88]
-    ldr r8, [sb, #4]
-    ldr r8, [r8, #0x34]
-    str r2, [r8, #0x8c]
-    ldr r2, [sb, #4]
-    ldr r2, [r2, #0x34]
-    str r10, [r2, #0x188]
-    ldr r2, [sb, #4]
-    ldr r2, [r2, #0x34]
-    str r1, [r2, #0x190]
-    ldr r1, [sb, #4]
-    ldr r1, [r1, #0x34]
-    str r7, [r1, #0x194]
-    ldr r1, [sb, #4]
-    ldr r1, [r1, #0x34]
-    str r10, [r1, #0x130]
-    ldr r1, [sb, #4]
-    ldr r1, [r1, #0x34]
-    str r3, [r1, #0x138]
-    ldr r1, [sb, #4]
-    ldr r1, [r1, #0x34]
-    str r0, [r1, #0x13c]
-    ldr r1, [sb, #4]
-    ldr r1, [r1, #0x34]
-    str r10, [r1, #0xd8]
-    ldr r1, [sb, #4]
-    ldr r1, [r1, #0x34]
-    str r3, [r1, #0xe0]
-    ldr r1, [sb, #4]
-    ldr r1, [r1, #0x34]
-    str r0, [r1, #0xe4]
-    ldr r0, [sb, #4]
-    ldr r0, [r0, #0x34]
-    str r10, [r0, #0x1e0]
-    ldr r0, [sb, #4]
-    ldr r0, [r0, #0x34]
-    str r6, [r0, #0x1e8]
-    ldr r0, [sb, #4]
-    ldr r0, [r0, #0x34]
-    str r5, [r0, #0x1ec]
-    ldr r0, [sb, #4]
-    ldr r0, [r0, #0x34]
-    strb r4, [r0, #0x1bc]
-    strb r10, [r0, #0x1bd]
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    beq _L20b18c0
-    bl GetWirelessSession
-    bl Game_MgrCheck
-    cmp r0, #8
-    ldreq r0, [sb, #4]
-    streqb r4, [r0, #0xa4]
-_L20b18c0:
-    mov r0, #1
-    bl _Z13Vram_ClearScri
-    mov r0, #2
-    bl _Z13Vram_ClearScri
-    bl Field_ResetSlots
-    add sp, sp, #0x100
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    struct SubView {
+        u8 pad0[0xb0]; u8* fB0;
+        u8 padB4[0x2eb0 - 0xb4];
+        struct Panel { s32 f0; u8 pad[0x14]; } panel[4];
+        u8 pad2[0x2f4c - 0x2f10]; s32 f2f4c;
+        u8 pad3[0x14]; s32 f2f64;
+        u8 pad4[4]; s32 f2f6c, f2f70;
+        u8 pad5[0x30d8 - 0x2f74];
+        struct Point { s32 x, y; } pos[3];
+    };
+    struct DlView { u8 pad0[0xf4c]; volatile u32 fF4c; u8 pad1[0x14]; volatile u32 fF64; u8 pad2[4]; volatile u32 fF6c, fF70; };
+    struct PoolView {
+        u8 pad0[4]; u8 f4, f5; u8 pad6[0x22]; s32 f28;
+        u8 pad2c[4]; s32 f30, f34;
+        u8 pad38[0x20];
+    };
+    struct ContextView { u8 pad[0x10]; s32 f10, f14; };
+    struct TextView { u8 pad[0x38]; void* f38; };
+    u32 i;
+    (*(WorkArea**)REGW_DATA(0x217d348))->phase = 0;
+    (*(WorkArea**)REGW_DATA(0x217d348))->subPhase = 0;
+    SCENE = (Scene*)REGW_DATA(0x21818a8);
+    func_02015c28(SCENE, 0, sizeof(Scene));
+    SCENE->flag28 = 0;
+    SCENE->poolCount = 32;
+    SCENE->pool = (Slot*)((void*(*)(u32))_Z10Main_Allocj)((s16)SCENE->poolCount * 0x58);
+    SCENE->bufB0 = (u8*)((void*(*)(u32, int))_Z15Main_AllocAlignji)(0x600, 32);
+    SCENE->bufB4 = (u8*)((void*(*)(u32, int))_Z15Main_AllocAlignji)(0x600, 32);
+    SCENE->bufB8 = (u8*)((void*(*)(u32, int))_Z15Main_AllocAlignji)(0x5000, 32);
+    func_02015b10(0, (void*)data_0216f020, 0x600);
+    func_020a1a1c((void*)data_02171c84);
+    for (i = 0; i < 4; ++i) SCENE->state2[i] = 3;
+    for (u32 n = 0; n < (u32)SCENE->poolCount; ++n)
+        func_020acbf4(&SCENE->pool[n], (u8)n);
+    _Z13func_020b1224v();
+    GetGlobalContext();
+    long mode;
+    volatile long* post;
+    if (((int(*)(void))_Z11Game_IsBusyv)()) {
+        ((DlView*)g_dl)->fF64 = 0;
+        post = (volatile long*)data_02126a34;
+        mode = 4;
+    } else {
+        ((DlView*)g_dl)->fF64 = 2;
+        (*(Scene* volatile*)(g_sceneMgr + 4))->flag28 = 1;
+        post = (volatile long*)data_02126a34;
+        (*(Scene* volatile*)(g_sceneMgr + 4))->state[1] = 1;
+        (*(Scene* volatile*)(g_sceneMgr + 4))->state[2] = 2;
+        (*(Scene* volatile*)(g_sceneMgr + 4))->state[3] = 2;
+        mode = 6;
+    }
+    *post = mode;
+    ((DlView*)g_dl)->fF6c = 0;
+    ((DlView*)g_dl)->fF70 = 0;
+    ((DlView*)g_dl)->fF4c = 0x40;
+    _Z19Subtask_LoadGfxSetBiii(0x12, 0x13, -1);
+    GetGlobalContext();
+    int resource = ((int(*)(void))_Z11Game_IsBusyv)() ? 0x14 : 0x2e;
+    _Z19Subtask_LoadVarGfxBii(0, 0x2000);
+    func_020ac64c((void*)(g_sub + 0xbc), 2, resource);
+    func_020ac64c((void*)(g_sub + 0x9c), 1, 0x15);
+    _Z19Subtask_LoadGfxSetAiiii(0x17, 0x1a, 0x1b, 0x1c);
+    _Z19Subtask_LoadVarGfxAii(1, 0x2000);
+    InitTable init = *(InitTable*)data_020dedd4;
+    func_020ac7dc(&SCENE->gfx3c, 0x18, 0x19);
+    for (long j = 0; j < 32; ++j) {
+        Slot* slot = &SCENE->pool[j];
+        ResBlock* res;
+        int value = init.e[j].f0;
+        if (value < 0) {
+            slot->f2 = (u8)(-1 - value) + 1;
+        } else {
+            if (value & 0x80) {
+                slot->f48 = value & 0x7f;
+                res = (ResBlock*)(g_sub + 0x1c);
+            } else {
+                slot->f48 = value;
+                res = (ResBlock*)&SCENE->gfx3c;
+            }
+            slot->f50 = init.e[j].f4;
+            slot->f54 = (void*)((void*(*)(int*))_Z17Subtask_AllocSlotPi)((int*)slot->o4c);
+            NNS_G2dInitCellAnimation(slot->f54, ((void*(*)(void*, u32))NNSi_G2dGetAnimSequenceByIdx)(res->f24, slot->f48), res->f1c);
+        }
+    }
+    for (int k = 0; k < 4; ++k) {
+        _Z9Panel_Setii(k, (s8)k);
+        ((SubView*)g_sub)->panel[k].f0 = 0x2c000;
+    }
+    long p = 0;
+    ((PoolView*)SCENE->pool)[29].f28 = p;
+    ((PoolView*)SCENE->pool)[29].f30 = -0x100000;
+    ((PoolView*)SCENE->pool)[29].f34 = p;
+    ((PoolView*)SCENE->pool)[30].f28 = p;
+    ((PoolView*)SCENE->pool)[30].f30 = -0x100000;
+    ((PoolView*)SCENE->pool)[30].f34 = p;
+    Scene* scene = SCENE;
+    for (; (u32)p < 3; ++p) {
+        ((SubView*)g_sub)->pos[p].x = ((PoolView*)scene->pool)[28 + p].f30 >> 12;
+        ((SubView*)g_sub)->pos[p].y = ((PoolView*)scene->pool)[28 + p].f34 >> 12;
+    }
+    GetGlobalContext();
+    int language = ((int(*)(void))_ZN11GameContext11getLanguageEv)();
+    ((TextView*)data_0211c168)->f38 = ((SubView*)g_sub)->fB0 + 12;
+    func_020a2b14(data_0211c168, language, 0);
+    func_020a3778(0xde);
+    ContextView* ctx = (ContextView*)GetGlobalContext();
+    ctx->f10 = 0;
+    ctx->f14 = 0;
+    register long y = *(s32*)data_020de834;
+    REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00u) | 0x1f00;
+    y <<= 12;
+    *(u32*)(g_gameCtx + 0x3c) = 0;
+    ((PoolView*)SCENE->pool)[0].f28 = 0;
+    ((PoolView*)SCENE->pool)[0].f30 = 0x100000;
+    long origin = *(s32*)data_020de840;
+    ((PoolView*)SCENE->pool)[0].f34 = y;
+    long y1 = (origin + 0xb4) << 12;
+    long y2 = (origin + 0xc0) << 12;
+    ((PoolView*)SCENE->pool)[1].f28 = 0;
+    ((PoolView*)SCENE->pool)[1].f30 = 0x100000;
+    ((PoolView*)SCENE->pool)[1].f34 = y;
+    ((PoolView*)SCENE->pool)[4].f28 = 0;
+    ((PoolView*)SCENE->pool)[4].f30 = 0x18000;
+    ((PoolView*)SCENE->pool)[4].f34 = y1;
+    ((PoolView*)SCENE->pool)[3].f28 = 0;
+    ((PoolView*)SCENE->pool)[3].f30 = 0x100000;
+    ((PoolView*)SCENE->pool)[3].f34 = y2;
+    ((PoolView*)SCENE->pool)[2].f28 = 0;
+    ((PoolView*)SCENE->pool)[2].f30 = 0x100000;
+    ((PoolView*)SCENE->pool)[2].f34 = y2;
+    ((PoolView*)SCENE->pool)[5].f28 = 0;
+    ((PoolView*)SCENE->pool)[5].f30 = 0x80000;
+    ((PoolView*)SCENE->pool)[5].f34 = (unsigned short)0x60000;
+    PoolView* last = &((PoolView*)SCENE->pool)[5];
+    last->f4 = 1;
+    last->f5 = 0;
+    GetGlobalContext();
+    if (((int(*)(void))_Z11Game_IsBusyv)()) {
+        void* session = ((void*(*)(void))GetWirelessSession)();
+        if (((int(*)(void*))Game_MgrCheck)(session) == 8) SCENE->f_a4 = 1;
+    }
+    _Z13Vram_ClearScri(1);
+    _Z13Vram_ClearScri(2);
+    Field_ResetSlots();
 }
-
 // 0x020B1920 SubMode15_v1_s04 (exit): tear down the playfield - free the three heap buffers and
 // the entity pool, release the 4 screen-object slots and both gfx blocks, then reset the field.
 // rom: 0x020b1920 Screen4_Exit

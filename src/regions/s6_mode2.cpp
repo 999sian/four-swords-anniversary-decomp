@@ -1,4 +1,5 @@
 #include "../region.h"
+#include "s6_mode2_phase.h"
 
 extern "C" void Mode2_UpdateTimer(...);
 
@@ -268,371 +269,160 @@ extern "C" void Mode2_FaceFieldAdvance(void); // 0x02048CB8, defined after Stage
 // constant table at 0x020D4470 and, when there is more than one actor, Fisher-Yates shuffles
 // it into 0x0216EFAC so the per-actor OAM order changes every frame.
 // rom: 0x020483f8 Mode2_StagePhase7Way
-extern "C" asm void Mode2_StagePhase7Way(void)
+#pragma optimization_level 4
+#pragma opt_propagation on
+extern "C" unsigned short data_0212c58c[4];
+extern "C" unsigned short g_0212c584[4];
+#pragma optimization_level 4
+#pragma opt_propagation on
+extern "C" void Mode2_StagePhase7Way(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    sub sp, sp, #0x10
-    mov r0, #0
- ldr r5, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
- ldr r7, =REGW(0x212c58c, 0x212c56c, 0x212c64c)
- ldr r2, =REGW(0x212c584, 0x212c564, 0x212c644)
-    mov r1, #5
-    mov r4, r0
-_L2048418:
-    mov r6, r0, lsl #1
-    strh r4, [r7, r6]
-    ldrh r3, [r7, r6]
-    add r0, r0, #1
-    and r0, r0, #0xff
-    strh r3, [r2, r6]
-    cmp r0, #4
-    ldr r6, =g_entTick
-    blo _L2048418
- ldr r7, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r2, [r7]
-    cmp r2, #6
-    addls pc, pc, r2, lsl #2
-    b _L20488d4
-    b _L204846c
-    b _L204848c
-    b _L20485d8
-    b _L204872c
-    b _L2048764
-    b _L20487bc
-    b _L20487ec
-_L204846c:
- ldr r0, =REGW(0x212c540, 0x212c520, 0x212c600)
-    add r1, r2, #1
-    mov r3, #1
-    mov r2, #0x3c
-    strh r3, [r0]
-    strh r2, [r6, #2]
-    strb r1, [r7]
-    b _L20488d4
-_L204848c:
-    ldrh r1, [r6, #2]
-    sub r0, r1, #1
-    strh r0, [r6, #2]
-    cmp r1, #0
-    bne _L20484dc
-    ldrb r0, [r5, #2]
-    mov r1, #0x3c
-    strh r1, [r6, #2]
-    cmp r0, #0
-    beq _L20484c8
-    ldrb r0, [r5, #4]
-    cmp r0, #0
-    moveq r0, #3
-    streqb r0, [r7]
-    beq _L20484dc
-_L20484c8:
-    bl Mode2_UpdateTimer
- ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r1, [r0]
-    add r1, r1, #1
-    strb r1, [r0]
-_L20484dc:
-    ldr r4, =data_02103664
-    ldr r0, =data_020d4470
-    ldrh r8, [r6, #2]
-    ldrh r7, [r4]
-    add sb, sp, #0
-    ldmia r0, {r0, r1, r2, r3}
-    stmia sb, {r0, r1, r2, r3}
-    cmp r8, r7
-    bne _L2048590
- ldr r1, =REGW(0x216efac, 0x216ef8c, 0x216f06c)
-    mov r3, #0
-_L2048508:
-    ldr r2, [sb, r3, lsl #2]
-    add r0, r3, #1
-    str r2, [r1, r3, lsl #2]
-    and r3, r0, #0xff
-    cmp r3, #4
-    blo _L2048508
-    ldrb r0, [r5]
-    cmp r0, #4
-    beq _L2048580
-    sub r0, r0, #1
-    cmp r0, #0
-    mov r8, #0
-    ble _L2048580
- ldr r7, =REGW(0x216efac, 0x216ef8c, 0x216f06c)
-    add r4, sp, #0
-_L2048544:
- dcd REGW(0xfa00f004, 0xfa00effc, 0xfa00efeb) // blx Rand32
-    rsb r1, r8, #3
-    bl func_0200db54
-    add r0, r8, r1
-    and sb, r0, #0xff
-    ldrb r0, [r5]
-    ldr r3, [r7, sb, lsl #2]
-    add r1, r8, #1
-    ldr r2, [r4, r8, lsl #2]
-    str r3, [r7, r8, lsl #2]
-    and r8, r1, #0xff
-    sub r0, r0, #1
-    str r2, [r7, sb, lsl #2]
-    cmp r8, r0
-    blt _L2048544
-_L2048580:
- ldr r0, =REGW(0x216efa8, 0x216ef88, 0x216f068)
-    ldr r0, [r0, #0x10]
-    bl a5_sound
-    b _L20488d4
-_L2048590:
-    ldrh r0, [r4, #2]
-    cmp r8, r0
-    bne _L20488d4
-    ldrb r0, [r5]
-    mov r4, #0
-    sub r0, r0, #1
-    cmp r0, #0
-    ble _L20488d4
- ldr r7, =REGW(0x216efac, 0x216ef8c, 0x216f06c)
-_L20485b4:
-    ldr r0, [r7, r4, lsl #2]
-    bl a5_sound
-    ldrb r0, [r5]
-    add r1, r4, #1
-    and r4, r1, #0xff
-    sub r0, r0, #1
-    cmp r4, r0
-    blt _L20485b4
-    b _L20488d4
-_L20485d8:
-    ldrh r1, [r6, #2]
-    sub r0, r1, #1
-    strh r0, [r6, #2]
-    cmp r1, #0
-    bne _L20488d4
-    bl Mode2_TimerDigits
-    mov r2, #0x3c
-    ldrb r1, [r5, #0x24]
-    mov r7, r0
-    strh r2, [r6, #2]
-    orr r0, r1, #0x80
-    strb r0, [r5, #0x24]
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    beq _L204865c
-    ldrb r0, [r5]
-    cmp r0, #0
-    bls _L2048670
-    mov r0, r7, lsl #0x10
-    ldr r7, =En_table
-    mov r8, r0, asr #0x10
-    mov sb, #0x94
-_L2048634:
-    mla r0, r4, sb, r7
-    ldr r0, [r0, #0x28]
-    mov r1, r8
-    bl Msg_ShakeHp
-    add r1, r4, #1
-    ldrb r0, [r5]
-    and r4, r1, #0xff
-    cmp r4, r0
-    blo _L2048634
-    b _L2048670
-_L204865c:
-    ldr r0, =En_table
-    mov r1, r7, lsl #0x10
-    ldr r0, [r0, #0x28]
-    mov r1, r1, asr #0x10
-    bl Msg_ShakeHp
-_L2048670:
-    ldrb r0, [r5, #0x24]
-    and r0, r0, #0x7f
-    strb r0, [r5, #0x24]
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    beq _L2048718
-    ldrb r1, [r5, #2]
-    cmp r1, #0
-    beq _L20486a8
-    ldrb r0, [r5, #0x4f]
-    cmp r0, #0x4f
-    bne _L20486a8
-    b _L2048708
-_L20486a8:
-    ldrb r0, [r5, #3]
-    cmp r0, #2
-    bne _L20486c4
-    ldrb r0, [r5, #4]
-    cmp r0, #0xb
-    bhs _L20486c4
-    b _L2048708
-_L20486c4:
-    ldrb r0, [r5, #5]
-    cmp r0, #0
-    cmpeq r1, #0
-    bne _L20486e8
-    ldrb r0, [r5, #1]
-    cmp r0, #5
-    cmpne r0, #6
-    beq _L20486e8
-    b _L2048708
-_L20486e8:
-    ldrb r0, [r5, #1]
-    add r0, r0, #0xfb
-    and r0, r0, #0xff
-    cmp r0, #1
-    bhi _L2048718
-    ldrb r0, [r5, #4]
-    cmp r0, #2
-    bhs _L2048718
-_L2048708:
-    mov r1, #0
-    mov r2, r1
-    mov r0, #0x51
-    bl F_02076858
-_L2048718:
- ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r1, [r0]
-    add r1, r1, #1
-    strb r1, [r0]
-    b _L20488d4
-_L204872c:
-    ldrh r1, [r6, #2]
-    sub r0, r1, #1
-    strh r0, [r6, #2]
-    cmp r1, #0
-    bne _L20488d4
-    mov r0, #3
-    strb r0, [r5, #0x6e]
-    ldrb r0, [r5, #1]
-    add r1, r2, #1
-    strb r1, [r7]
-    cmp r0, #5
-    bne _L20488d4
-    bl func_02049a00
-    b _L20488d4
-_L2048764:
-    ldrb r0, [r5, #0x6e]
-    cmp r0, #4
-    bne _L20488d4
-    mov r0, #0x1a
-    bl a5_sound
-    ldrb r0, [r5]
-    cmp r0, #0
-    bls _L20487b8
-    ldr r3, =En_table
-    mov r0, #0x94
-_L204878c:
-    mla r1, r4, r0, r3
-    ldr r2, [r1, #0x28]
-    cmp r2, #0
-    ldrne r1, [r2, #0x1c]
-    bicne r1, r1, #3
-    strne r1, [r2, #0x1c]
-    add r2, r4, #1
-    ldrb r1, [r5]
-    and r4, r2, #0xff
-    cmp r4, r1
-    blo _L204878c
-_L20487b8:
-    b _L2048718
-_L20487bc:
-    ldr r0, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    ldrb r0, [r0]
-    cmp r0, #0
-    bne _L20488d4
-    strb r1, [r5, #0x6e]
-    mov r0, #1
-    mov r1, #8
-    bl Pad_SetBlend
-    ldrb r0, [r7]
-    add r0, r0, #1
-    strb r0, [r7]
-    b _L20488d4
-_L20487ec:
-    ldr r0, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    mov r8, #6
-    ldrb r0, [r0]
-    cmp r0, #0
-    bne _L20488d4
-    ldr r1, [r5, #0x20]
-    ldr r0, [r5, #0x1c]
-    add r0, r1, r0
-    str r0, [r5, #0x20]
-    ldrb r0, [r5, #0x4f]
-    cmp r0, #0x80
-    bne _L2048830
-    mov r8, #5
-    mov r0, r8
-    bl func_02082ee0
-    mov r0, r8
-    b _L20488b4
-_L2048830:
-    bl Mode2_ActorState7
-    cmp r0, #0
-    ldreq r0, =g_mode500
-    moveq r1, #1
-    streqb r1, [r0]
-    streqb r4, [r7]
-    beq _L20488b8
-    ldrb r0, [r5, #7]
-    cmp r0, #2
-    beq _L2048864
-    ldrb r0, [r5, #2]
-    cmp r0, #0
-    beq _L204886c
-_L2048864:
-    mov r0, #6
-    b _L20488a8
-_L204886c:
-    ldrb r0, [r5, #1]
-    cmp r0, #5
-    blo _L20488a4
-    add r0, r0, #0xfb
-    and r0, r0, #0xff
-    cmp r0, #1
-    bhi _L2048894
-    bl Mode2_FaceFieldAdvance
-    mov r0, r8
-    b _L20488a8
-_L2048894:
-    mov r8, #5
-    mov r0, r8
-    bl func_02082ee0
-    b _L20488b0
-_L20488a4:
-    mov r0, #4
-_L20488a8:
-    bl func_02082ee0
-    mov r8, #5
-_L20488b0:
-    mov r0, #5
-_L20488b4:
-    bl func_020827a8
-_L20488b8:
-    mov r0, r8
-    bl func_020827a8
-    bl func_0204bb9c
-    bl func_0204bbb8
-    bl func_0202a700
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
-_L20488d4:
-    ldrh r1, [r6]
- ldr r0, =REGW(0x212c564, 0x212c544, 0x212c624)
-    add r1, r1, #1
-    ldr r0, [r0]
-    strh r1, [r6]
-    blx r0
-    bl func_02056f0c
-    bl Ring_Update
- dcd REGW(0xfa00e9e8, 0xfa00e9e0, 0xfa00e9cf) // blx func_0208309c
-    bl Msg_Update
-    bl func_02080ed4
-    bl MM06_EntityTick
- dcd REGW(0xfa00e9f8, 0xfa00e9f0, 0xfa00e9df) // blx func_020830ec
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+    u8 i;
+    u8 j = 0;
+    M2TransitionState* st = (M2TransitionState*)g_0212C7C8;
+    u8 nextMode = 5;
+    i = 0;
+    do {
+        data_0212c58c[j] = i;
+        g_0212c584[j] = data_0212c58c[j];
+        j++;
+    } while (j < 4);
+    switch (g_0212C4DC) {
+    case 0:
+        g_0212C540 = 1;
+        g_entTick.timer = 60;
+        g_0212C4DC++;
+        break;
+    case 1: {
+        if (g_entTick.timer-- == 0) {
+            g_entTick.timer = 60;
+            if (st->mode && !st->level) g_0212C4DC = 3;
+            else { Mode2_UpdateTimer(); g_0212C4DC++; }
+        }
+        M2CueRow row = *(M2CueRow*)data_020d4470;
+        u16 timer = g_entTick.timer;
+        if (timer == ((u16*)&data_02103664)[0]) {
+            {
+                u32 cue;
+                u32* cues = g_0216EFA8 + 1;
+                u8 j = 0;
+                do { cue = row.cue[j]; cues[j] = cue; j++; } while (j < 4);
+            }
+            if (st->count != 4) {
+                u32* cues;
+                u8 j = 0;
+                if (j < st->count - 1) {
+                    cues = g_0216EFA8 + 1;
+                    do {
+                    u8 k = j + (u32)(((unsigned long long (*)(u32,u32))func_0200db54)(
+                        ((u32 (*)(void))Rand32)(), 3 - j) >> 32);
+                    u32 cue = row.cue[j];
+                    cues[j] = cues[k];
+                    cues[k] = cue;
+                    j++;
+                    } while (j < st->count - 1);
+                }
+            }
+            a5_sound(g_0216EFA8[4]);
+        } else if (timer == ((u16*)&data_02103664)[1]) {
+            u8 j = 0;
+            if (j < st->count - 1) {
+                u32* cues = g_0216EFA8 + 1;
+                do { a5_sound(cues[j]); j++; } while (j < st->count - 1);
+            }
+        }
+        break;
+    }
+    case 2:
+        if (g_entTick.timer-- == 0) {
+            u16 digits = ((u16 (*)(void))Mode2_TimerDigits)();
+            ((volatile M2Tick*)&g_entTick)->timer = 60;
+            ((volatile M2TransitionState*)st)->flags |= 0x80;
+            if (_Z11Game_IsBusyv(GetGlobalContext())) {
+                for (; i < st->count; i++)
+                    Msg_ShakeHp(((M2PhaseRecord*)En_table)[i].actor, (s16)digits);
+            } else Msg_ShakeHp(((M2PhaseRecord*)En_table)[0].actor, (s16)digits);
+            st->flags &= 0x7f;
+            if (_Z11Game_IsBusyv(GetGlobalContext())) {
+                if (st->mode && ((volatile M2TransitionState*)st)->object == 0x4f)
+                    F_02076858(0x51, 0, 0);
+                else if (st->variant == 2 && st->level < 11)
+                    F_02076858(0x51, 0, 0);
+                else if (!st->f05 && !st->mode && st->stage != 5 && st->stage != 6)
+                    F_02076858(0x51, 0, 0);
+                else if ((u8)(st->stage + 0xfb) <= 1 && st->level < 2)
+                    F_02076858(0x51, 0, 0);
+            }
+            g_0212C4DC++;
+        }
+        break;
+    case 3:
+        if (g_entTick.timer-- == 0) {
+            ((volatile M2TransitionState*)st)->phase = 3;
+            g_0212C4DC++;
+            if (((volatile M2TransitionState*)st)->stage == 5) func_02049a00();
+        }
+        break;
+    case 4:
+        if (((volatile M2TransitionState*)st)->phase == 4) {
+            a5_sound(0x1a);
+            for (; i < st->count; i++) {
+                M2PhaseActor* actor = ((M2PhaseRecord*)En_table)[i].actor;
+                if (actor) actor->flags &= ~3;
+            }
+            g_0212C4DC++;
+        }
+        break;
+    case 5:
+        if (!g_0212C5AC) {
+            ((volatile M2TransitionState*)st)->phase = nextMode;
+            Pad_SetBlend(1, 8);
+            g_0212C4DC++;
+        }
+        break;
+    case 6: {
+        u8 mode = 6;
+        if (g_0212C5AC) break;
+        ((volatile M2TransitionState*)st)->total += ((volatile M2TransitionState*)st)->score;
+        if (((volatile M2TransitionState*)st)->object == 0x80) {
+            mode = 5;
+            func_02082ee0(mode);
+            func_020827a8(mode);
+        } else if (!((int (*)(void))Mode2_ActorState7)()) {
+            g_mode500 = 1;
+            g_0212C4DC = i;
+        } else {
+            if (st->f07 == 2 || st->mode) { func_02082ee0(6); mode = 5; }
+            else if (st->stage >= 5) {
+                if ((u8)(st->stage + 0xfb) <= 1) {
+                    Mode2_FaceFieldAdvance();
+                    func_02082ee0(mode);
+                    mode = 5;
+                } else {
+                    mode = 5;
+                    func_02082ee0(mode);
+                }
+            } else { func_02082ee0(4); mode = 5; }
+            func_020827a8(5);
+        }
+        func_020827a8(mode);
+        func_0204bb9c();
+        func_0204bbb8();
+        func_0202a700();
+        return;
+    }
+    }
+    g_entTick.frame++;
+    ((void (*)(void))g_0212C564)();
+    func_02056f0c();
+    Ring_Update();
+    func_0208309c();
+    Msg_Update();
+    func_02080ed4();
+    MM06_EntityTick();
+    func_020830ec();
 }
-
+#pragma opt_propagation on
 // 0x02048948: the stage-result reveal.  Phase 0 steps the face classifier once per frame and
 // advances the countdown; phase 1 builds the reveal window and the two-player OAM; phase 2
 // tears the window down; phase 3 releases the graphics state.

@@ -1143,9 +1143,12 @@ s32 R1i_RoundDown4(u32 n)
     return (s32)n;
 }
 */
-asm s32 R1i_RoundDown4(u32 n)
+s32 R1i_RoundDown4(u32 n)
 {
-#include "romasm/carve/g_02018fac/R1i_RoundDown4.inc"
+    do {
+        n -= 4;
+    } while (n >= 4);
+    return n;
 }
 
 // rom: 0x02019780 func_02019780

@@ -205,6 +205,8 @@ void func_02021fb0(void);
 #define func_02021c28 W6_G20_func_02021c28
 #include "regiona20.h"
 #include "s1_ent.h"
+#include "g_02020fbc_tile_proto.h"
+#include "g_02045b74_stage.h"
 
 #define F(T, p, o) (*(T*)((u8*)(p) + (o)))
 
@@ -667,126 +669,49 @@ void func_02021b90(int param_1, u32 param_2)
 #define func_02021b90 W5_F2_func_02021b90
 extern "C" {
 // rom: 0x2021c28 func_02021c28
-asm void func_02021c28(void)
+extern "C" void _Z13func_02021b90ij(int, u32);
+extern "C" void TilePropagation::func_02021c28(unsigned int a, unsigned int b, int c)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    mov r5, r1
-    mov r4, r2
-    cmp r0, #0x158
-    bne _L2021de4
-    ldr r3, =REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888)
-    ldrb r3, [r3, #1]
-    cmp r3, #1
-    cmpne r3, #6
-    beq _L2021cb8
-    dcd REGW(0xfa01868f, 0xfa018687, 0xfa018676) // blx SDK_0203694
-    mov r0, r5, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    add r0, r5, #1
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    sub r0, r5, #1
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    add r0, r5, #0x40
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    sub r0, r5, #0x40
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    ldmia sp!, {r3, r4, r5, pc}
-_L2021cb8:
-    cmp r3, #6
-    bne _L2021dd4
-    ldr r1, =REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888)
-    ldr r2, =g_tbl19
-    ldrb r1, [r1, #0x48]
-    ldr r2, [r2, r3, lsl #2]
-    ldr r1, [r2, r1, lsl #3]
-    ldrb r1, [r1, #1]
-    cmp r1, #0xb
-    cmpne r1, #0xc
-    bne _L2021d64
-    tst r4, #0x8000
-    mov r1, r5
-    mov r2, r4
-    beq _L2021cfc
-    bl func_02021a94
-    ldmia sp!, {r3, r4, r5, pc}
-_L2021cfc:
-    dcd REGW(0xfa018664, 0xfa01865c, 0xfa01864b) // blx SDK_0203694
-    mov r0, r5, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    add r0, r5, #1
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    sub r0, r5, #1
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    add r0, r5, #0x40
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    sub r0, r5, #0x40
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    ldmia sp!, {r3, r4, r5, pc}
-_L2021d64:
-    mov r1, r5
-    mov r2, r4
-    dcd REGW(0xfa018648, 0xfa018640, 0xfa01862f) // blx SDK_0203694
-    mov r0, r5, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    add r0, r5, #1
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    sub r0, r5, #1
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    add r0, r5, #0x40
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    sub r0, r5, #0x40
-    mov r0, r0, lsl #0x10
-    mov r1, r4
-    mov r0, r0, lsr #0x10
-    bl func_02021b90
-    ldmia sp!, {r3, r4, r5, pc}
-_L2021dd4:
-    mov r1, r5
-    mov r2, r4
-    bl func_02021a94
-    ldmia sp!, {r3, r4, r5, pc}
-_L2021de4:
-    bl func_02021a94
-    ldmia sp!, {r3, r4, r5, pc}
+    if (a == 0x158) {
+        StageState* ctx = (StageState*)REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888);
+        unsigned int mode = ctx->kind;
+        if (mode != 1 && mode != 6) {
+            SDK_0203694(a, b, c);
+    _Z13func_02021b90ij((u16)b, c);
+    _Z13func_02021b90ij((u16)(b + 1), c);
+    _Z13func_02021b90ij((u16)(b - 1), c);
+    _Z13func_02021b90ij((u16)(b + 64), c);
+    _Z13func_02021b90ij((u16)(b - 64), c);
+            return;
+        }
+        if (mode == 6) {
+            const StageState* const (*const* table)[2] = (const StageState* const (*const*)[2])g_tbl19;
+            unsigned int kind = table[mode][ctx->pad28[0x20]][0]->kind;
+            if (kind == 11 || (unsigned long)kind == 12UL) {
+                if (c & 0x8000) {
+                    func_02021a94(a, b, c);
+                    return;
+                }
+                SDK_0203694(a, b, c);
+    _Z13func_02021b90ij((u16)b, c);
+    _Z13func_02021b90ij((u16)(b + 1), c);
+    _Z13func_02021b90ij((u16)(b - 1), c);
+    _Z13func_02021b90ij((u16)(b + 64), c);
+    _Z13func_02021b90ij((u16)(b - 64), c);
+                return;
+            }
+            SDK_0203694(a, b, c);
+    _Z13func_02021b90ij((u16)b, c);
+    _Z13func_02021b90ij((u16)(b + 1), c);
+    _Z13func_02021b90ij((u16)(b - 1), c);
+    _Z13func_02021b90ij((u16)(b + 64), c);
+    _Z13func_02021b90ij((u16)(b - 64), c);
+            return;
+        }
+        func_02021a94(a, b, c);
+        return;
+    }
+    func_02021a94(a, b, c);
 }
 }
 #undef func_02021b90

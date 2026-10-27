@@ -281,13 +281,13 @@ void func_020a3d90(u8* c)
     if (cb) cb(arg);
 }
 // rom: 0x020a3ddc func_020a3ddc
-const void* func_020a3ddc(u32 dma)
+extern "C" const void* func_020a3ddc(u32 dma)
 {
     const void* ret = 0;
     u32 isNew = (dma & 0x10) ? 1 : 0;
     dma &= ~0x10;
     if (dma <= 3) {
-        if (isNew == 0) ret = (const void*)REGW(0x20de6f0, 0x20de6d0, 0x20de70c);
+        if (isNew == 0) ret = (const void*)REGW(data_020de6f0, 0x20de6d0, 0x20de70c);
         else ret = (const void*)REGW(0x218aa08, 0x218a9e8, 0x218aac8);
     }
     return ret;
@@ -407,88 +407,63 @@ void func_020a40f8(void)
     }
 }
 // rom: 0x020a4144 func_020a4144
-asm s32 func_020a4144(void* userdata, void* buffer, u32 offset, u32 length)
+#pragma optimization_level 2
+#pragma opt_propagation off
+#pragma opt_common_subs off
+s32 func_020a4144(void* userdata, void* buffer, u32 offset, u32 length)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #8
-    ldr r0, [pc, #0xfc]
-    mov r8, r3
-    ldr r0, [r0, #4]
-    mov r10, r1
-    mov sb, r2
-    str r8, [sp, #4]
-    str r0, [sp]
-    ldr r11, [pc, #0xe4]
-    ldr r4, [pc, #0xe4]
-    b _L20a4228
-_L20a4174:
-    mov r0, #0x200
-    rsb r0, r0, #0
-    and r6, sb, r0
-    ldr r0, [sp]
-    mov r5, r10
-    cmp r6, r0
-    mov r7, #0x200
-    ldreq r5, [pc, #0xc4]
-    beq _L20a41ec
-    cmp r6, sb
-    bne _L20a41b4
-    tst r10, #3
-    bne _L20a41b4
-    mov r0, r7
-    cmp r8, r0
-    bhs _L20a41bc
-_L20a41b4:
-    ldr r5, [pc, #0xa0]
-    str r6, [sp]
-_L20a41bc:
-    mov r0, r6
-    bl func_020a3f80
-    mov r3, #0
-_L20a41c8:
-    ldr r2, [r4]
-    tst r2, #0x800000
-    beq _L20a41e4
-    ldr r1, [r11]
-    cmp r3, #0x80
-    strlo r1, [r5, r3, lsl #2]
-    addlo r3, r3, #1
-_L20a41e4:
-    tst r2, #0x80000000
-    bne _L20a41c8
-_L20a41ec:
-    ldr r0, [pc, #0x68]
-    cmp r5, r0
-    bne _L20a421c
-    sub r3, sb, r6
-    rsb r7, r3, #0x200
-    ldr r0, [pc, #0x54]
-    cmp r8, r7
-    movls r7, r8
-    mov r1, r10
-    mov r2, r7
-    add r0, r0, r3
-    bl func_02015d0c
-_L20a421c:
-    add r10, r10, r7
-    add sb, sb, r7
-    sub r8, r8, r7
-_L20a4228:
-    cmp r8, #0
-    bne _L20a4174
-    bl func_020a3fc8
-    bl func_020a47e8
-    ldr r2, [pc, #0x10]
-    ldr r1, [sp]
-    ldr r0, [sp, #4]
-    str r1, [r2, #4]
-    add sp, sp, #8
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    dcd REGW(0x212498c, 0x212496c, 0x2124a4c)
-    dcd 0x4100010
-    dcd 0x40001a4
-    dcd REGW(0x217e0c0, 0x217e0a0, 0x217e180)
+    struct CardCacheState { u32 initialized; u32 offset; };
+    u32 originalLength;
+    u32 cached;
+    originalLength = length;
+    cached = ((CardCacheState*)data_0212498c)->offset;
+    u8* dst = (u8*)buffer;
+    goto check;
+    do {
+        u32* out;
+        u32 sector;
+        s32 count;
+        sector = offset & ~0x1ff;
+        out = (u32*)dst;
+        count = 0x200;
+        if (sector == cached) {
+            out = (u32*)REGW(0x217e0c0, 0x217e0a0, 0x217e180);
+        } else {
+            if (sector != offset || ((u32)dst & 3) || length < (u32)count) {
+                out = (u32*)REGW(0x217e0c0, 0x217e0a0, 0x217e180);
+                cached = sector;
+            }
+            func_020a3f80(sector);
+            u32 index = 0;
+            u32 status;
+            do {
+                status = CARD_ROMCTRL;
+                if (status & 0x800000) {
+                    u32 value = CARD_DATA;
+                    if (index < 0x80) out[index++] = value;
+                }
+            } while (status & 0x80000000);
+        }
+        if (out == (u32*)REGW(0x217e0c0, 0x217e0a0, 0x217e180)) {
+            u32 within = offset - sector;
+            count = 0x200 - within;
+            if (length <= (u32)count) count = length;
+            func_02015d0c((u8*)(within + REGW(0x217e0c0, 0x217e0a0, 0x217e180)), dst, count);
+        }
+        dst += count;
+        offset += count;
+        length -= count;
+check:
+        ;
+    } while (length != 0);
+    u32 id = func_020a3fc8();
+    func_020a47e8(id);
+    ((CardCacheState*)data_0212498c)->offset = cached;
+    return originalLength;
 }
+#pragma opt_common_subs reset
+#pragma opt_propagation reset
+#pragma optimization_level reset
 // rom: 0x020a4260 func_020a4260
 void func_020a4260(void)
 {

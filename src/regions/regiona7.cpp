@@ -12,6 +12,9 @@
 #include "regiona7.h"
 #include "s3_Context.h"
 #include "../region.h"
+#include "regiona7_wireless.h"
+#include "wireless_slot.h"
+#include "regiona7_wireless_alias.h"
 
 extern "C" void data_02104a40(...);
 
@@ -156,45 +159,31 @@ void Sprite_ResetAnimState(Cam* s)
         s->f15 = 6;
 }
 
-// rom: 0x02050880 PaletteFade
-asm void PaletteFade(int a, int b)
+// rom: 0x02050880 Palette_Blend
+extern "C++" void Palette_Blend(int a, int b)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    mov r0, r0, lsl #3
-    mul ip, r0, r1
-    rsb lr, r1, #0x100
-    ldr r0, =REGW(0x216fd04, 0x216fce4, 0x216fdc4)
-    ldr r2, =REGW(0x2170104, 0x21700e4, 0x21701c4)
-    mov r1, #0
-_L205089c:
-    mov r3, #0x10
-_L20508a0:
-    ldrh r5, [r0], #2
-    sub r3, r3, #1
-    ands r3, r3, #0xff
-    mov r4, r5, lsr #5
-    mov r6, r5, lsl #0x1b
-    mov r5, r4, lsl #0x1b
-    mov r4, r4, lsr #5
-    mov r8, r6, lsr #0x18
-    mov r5, r5, lsr #0x18
-    mov r4, r4, lsl #0x1b
-    mov r6, r4, lsr #0x18
-    mla r7, r8, lr, ip
-    mla r4, r5, lr, ip
-    mla r5, r6, lr, ip
-    mov r6, r4, lsr #0xb
-    mov r4, r7, lsr #0xb
-    mov r5, r5, lsr #0xb
-    orr r4, r4, r6, lsl #5
-    orr r4, r4, r5, lsl #10
-    strh r4, [r2], #2
-    bne _L20508a0
-    add r1, r1, #1
-    and r1, r1, #0xff
-    cmp r1, #0x20
-    blo _L205089c
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
+    u32 scaled = a * 8;
+    u32 blend = scaled * b;
+    int inverse = 256 - b;
+    u16* src = (u16*)g_0216fd04;
+    u16* dst = (u16*)g_02170104;
+    u8 bank = 0;
+    do {
+        u8 count = 16;
+        do {
+            u32 color = *src++;
+            --count;
+            u32 upper = color >> 5;
+            u32 red = (color & 31) << 3;
+            u32 green = (upper & 31) << 3;
+            u32 blue = ((upper >> 5) & 31) << 3;
+            red = red * inverse + blend;
+            green = green * inverse + blend;
+            blue = blue * inverse + blend;
+            *dst++ = ((green >> 11) << 5) | (red >> 11) | ((blue >> 11) << 10);
+        } while (count != 0);
+        ++bank;
+    } while (bank < 32);
 }
 
 // rom: 0x02050910 func_02050910
@@ -599,283 +588,107 @@ void StateMachineA(void)
     }
 }
 
-// rom: 0x02051508 StateMachineB
-asm void StateMachineB(void)
+// rom: 0x02051508 StateMachine_B
+extern "C" void Calls_fn_02015af8(int);
+#pragma push
+#pragma opt_strength_reduction off
+extern "C" void StateMachine_B(void)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    ldr r4, =REGW(0x21349c0, 0x21349a0, 0x2134a80)
-    ldr r5, =g_frameCounter
-    ldrb r2, [r4]
-    cmp r2, #0xb
-    addls pc, pc, r2, lsl #2
-    ldmia sp!, {r4, r5, r6, pc}
-    b _L2051554
-    b _L2051590
-    b _L2051620
-    b _L20516fc
-    b _L205171c
-    b _L205177c
-    b _L205179c
-    b _L20517bc
-    b _L20517dc
-    b _L205185c
-    b _L2051894
-    b _L205189c
-_L2051554:
-    ldrh r0, [r5]
-    tst r0, #0x1f
-    ldmnefd sp!, {r4, r5, r6, pc}
-    ldrb r0, [r4, #0xc]
-    cmp r0, #7
-    addlo r0, r0, #1
-    strlob r0, [r4, #0xc]
-    ldmlofd sp!, {r4, r5, r6, pc}
-    add r1, r2, #1
-    strb r1, [r4]
-    mov r1, #0x78
-    ldr r0, =0x203
-    strh r1, [r4, #4]
-    bl a5_sound
-    ldmia sp!, {r4, r5, r6, pc}
-_L2051590:
-    ldrh r0, [r5]
-    tst r0, #0xf
-    bne _L20515cc
-    bl Rand32
-    ldr r1, =REGW(0x2134d30, 0x2134d10, 0x2134df0)
-    mov r2, r0, lsl #0x1e
-    ldr r0, [r1, #0xc]
-    mov r1, r2, lsr #0x1d
-    strb r1, [r0, #0x2a]
-    bl Rand32
-    ldr r1, =En_table
-    mov r2, r0, lsl #0x1e
-    ldr r0, [r1, #0x28]
-    mov r1, r2, lsr #0x1d
-    strb r1, [r0, #0x2a]
-_L20515cc:
-    ldr r1, =REGW(0x21349c0, 0x21349a0, 0x2134a80)
-    ldrh r0, [r1, #4]
-    sub r0, r0, #1
-    strh r0, [r1, #4]
-    ldrh r0, [r1, #4]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-    ldrb r2, [r1]
-    ldr r0, =0x1ae
-    add r2, r2, #1
-    strb r2, [r1]
-    bl a5_sound
-    mov r1, #0
-    mov r2, r1
-    mov r0, #0x62
-    bl F_02076858
-    mov r1, #0xa0
-    strh r1, [r0, #0x32]
-    mov r1, #4
-    strh r1, [r0, #0x36]
-    ldmia sp!, {r4, r5, r6, pc}
-_L2051620:
-    ldr r4, =REGW(0x2134d30, 0x2134d10, 0x2134df0)
-    ldr r0, [r4, #0xc]
-    cmp r0, #0
-    beq _L2051668
-    ldrh r0, [r5]
-    tst r0, #0xf
-    bne _L2051668
-    bl Rand32
-    mov r1, r0, lsl #0x1e
-    ldr r0, [r4, #0xc]
-    mov r1, r1, lsr #0x1d
-    strb r1, [r0, #0x2a]
-    bl Rand32
-    ldr r1, =En_table
-    mov r2, r0, lsl #0x1e
-    ldr r0, [r1, #0x28]
-    mov r1, r2, lsr #0x1d
-    strb r1, [r0, #0x2a]
-_L2051668:
-    ldr r5, =REGW(0x21349c0, 0x21349a0, 0x2134a80)
-    ldrb r0, [r5, #0xd]
-    cmp r0, #1
-    bne _L205168c
-    mov r4, #0
-    mov r0, r4
-    bl func_0204fa20
-    strb r4, [r5, #0xd]
-    ldmia sp!, {r4, r5, r6, pc}
-_L205168c:
-    cmp r0, #2
-    ldmnefd sp!, {r4, r5, r6, pc}
-    mov r0, #0x5a
-    mov r1, #1
-    mov r2, #0x14
-    bl F_02076858
-    ldr r4, =En_table
-    mov r1, #0x10
-    ldr r2, [r4, #0x28]
-    mov r6, #0
-    ldrsh ip, [r2, #0x32]
-    mov r2, r1
-    mov r3, #0x3c
-    sub ip, ip, #8
-    strh ip, [r0, #0x32]
-    ldr ip, [r4, #0x28]
-    ldrsh ip, [ip, #0x36]
-    sub ip, ip, #0x10
-    strh ip, [r0, #0x36]
-    ldrb ip, [r5]
-    mov r0, r6
-    add ip, ip, #1
-    strb ip, [r5]
-    strh r3, [r5, #4]
-    bl En_setKindFlags
-    ldr r0, [r4, #0x28]
-    strb r6, [r0, #0x2a]
-    ldmia sp!, {r4, r5, r6, pc}
-_L20516fc:
-    ldrh r0, [r4, #4]
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    addeq r0, r2, #1
-    streqb r0, [r4]
-    ldmia sp!, {r4, r5, r6, pc}
-_L205171c:
-    ldr r0, =REGW(0x212c648, 0x212c628, 0x212c708)
-    ldrsh r1, [r0, #0x22]
-    cmp r1, #0x10
-    ble _L205174c
-    sub r1, r1, #8
-    strh r1, [r0, #0x22]
-    ldrsh r1, [r0, #0x22]
-    ldr r0, =REGW(0x212c75c, 0x212c73c, 0x212c81c)
-    strh r1, [r0, #0x30]
-    ldrh r1, [r0, #0x30]
-    strh r1, [r0, #0x24]
-    ldmia sp!, {r4, r5, r6, pc}
-_L205174c:
-    mov r3, #0x10
-    strh r3, [r0, #0x22]
-    ldr r1, =REGW(0x212c75c, 0x212c73c, 0x212c81c)
-    add r2, r2, #1
-    strh r3, [r1, #0x30]
-    strb r2, [r4]
-    mov r2, #0x28
-    ldr r0, =0x1af
-    strh r3, [r1, #0x24]
-    strh r2, [r4, #4]
-    bl a5_sound
-    ldmia sp!, {r4, r5, r6, pc}
-_L205177c:
-    ldrh r0, [r4, #4]
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-    bl StateMachine_ResetPhase
-    ldmia sp!, {r4, r5, r6, pc}
-_L205179c:
-    ldrh r0, [r4, #4]
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-    bl StateMachine_ResetPhase
-    ldmia sp!, {r4, r5, r6, pc}
-_L20517bc:
-    ldrh r0, [r4, #4]
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-    bl StateMachine_ResetPhase
-    ldmia sp!, {r4, r5, r6, pc}
-_L20517dc:
-    ldr r0, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    ldrb r1, [r0]
-    cmp r1, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-    mov r2, #0
-    ldr r1, =0x20fff0
-    strb r2, [r0, #7]
-    str r1, [r0, #0xc]
-    bl func_02050910
-    ldrh r0, [r5]
-    tst r0, #7
-    ldmnefd sp!, {r4, r5, r6, pc}
-    ldrb r0, [r4, #0xc]
-    cmp r0, #7
-    addlo r0, r0, #1
-    strlob r0, [r4, #0xc]
-    ldmlofd sp!, {r4, r5, r6, pc}
-    ldrb r1, [r4]
-    mov r0, #4
-    add r1, r1, #1
-    strb r1, [r4]
-    bl func_02049f0c
-    ldr r0, =REGW(0x217d384, 0x217d364, 0x217d444)
-    ldrb r1, [r0, #3]
-    bic r1, r1, #0x1f
-    orr r1, r1, #1
-    strb r1, [r0, #3]
-    ldrb r1, [r0, #4]
-    bic r1, r1, #0x1f
-    orr r1, r1, #0x10
-    strb r1, [r0, #4]
-    ldmia sp!, {r4, r5, r6, pc}
-_L205185c:
-    ldr r0, =REGW(0x217d384, 0x217d364, 0x217d444)
-    ldrb r0, [r0]
-    and r0, r0, #0x7f
-    cmp r0, #6
-    ldmnefd sp!, {r4, r5, r6, pc}
-    bl func_02049eb8
-    ldrb r2, [r4]
-    ldr r0, =0x1fa
-    mov r1, #1
-    add r2, r2, #1
-    strb r2, [r4]
-    strb r1, [r4, #0xe]
-    bl a5_sound
-    ldmia sp!, {r4, r5, r6, pc}
-_L2051894:
-    bl Scroll_EaseStep
-    ldmia sp!, {r4, r5, r6, pc}
-_L205189c:
-    ldrh r0, [r5]
-    tst r0, #1
-    ldmeqfd sp!, {r4, r5, r6, pc}
-    ldr r1, =REGW(0x212c648, 0x212c628, 0x212c708)
-    ldrsh r0, [r1, #0x22]
-    cmp r0, #0x88
-    bge _L20518d8
-    add r0, r0, #1
-    strh r0, [r1, #0x22]
-    ldrsh r1, [r1, #0x22]
-    ldr r0, =REGW(0x212c75c, 0x212c73c, 0x212c81c)
-    strh r1, [r0, #0x30]
-    ldrh r1, [r0, #0x30]
-    strh r1, [r0, #0x24]
-    ldmia sp!, {r4, r5, r6, pc}
-_L20518d8:
-    mov r2, #0x88
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    strh r2, [r1, #0x22]
-    ldrb r2, [r0]
-    mov r1, #4
-    strb r1, [r4]
-    add r2, r2, #1
-    mov r1, #0x28
-    strb r2, [r0]
-    strh r1, [r4, #4]
-    ldmia sp!, {r4, r5, r6, pc}
+u8 s=G_VID->state;
+switch(s){
+case 0:{
+ if(*(u16*)g_frameCounter&31)break;
+ u8 c=G_VID->phaseCount;
+ if(c<7){G_VID->phaseCount=c+1;break;}
+ g_021349c0[0]=s+1; G_VID->timer=120; a5_sound(0x203);break;
 }
-
+case 1:{
+ if(!(*(u16*)g_frameCounter&15)){
+ ((Cam*)((Cam*)g_02134d30)->objptr)->mode=(Rand32()&3)*2;
+ ((Cam*)NODE(En_table))->mode=(Rand32()&3)*2;
+ }
+ G_VID->timer=(u16)(G_VID->timer-1);
+ if(G_VID->timer)break;
+ g_021349c0[0]++;
+ a5_sound(0x1ae);
+ Cam* o=(Cam*)((void*(*)(int,int,int))F_02076858)(0x62,0,0);
+ o->posX=0xa0;o->posY=4;break;
+}
+case 2:{
+ if(((Cam*)g_02134d30)->objptr && !(*(u16*)g_frameCounter&15)){
+ ((Cam*)((Cam*)g_02134d30)->objptr)->mode=(Rand32()&3)*2;
+ ((Cam*)NODE(En_table))->mode=(Rand32()&3)*2;
+ }
+ u8 ev=G_VID->event;
+ if(ev==1){func_0204fa20(0);G_VID->event=0;break;}
+ if(ev!=2)break;
+ Cam* o=(Cam*)((void*(*)(int,int,int))F_02076858)(0x5a,1,0x14);
+ o->posX=((Cam*)NODE(En_table))->posX-8;
+ o->posY=((Cam*)NODE(En_table))->posY-16;
+ g_021349c0[0]++;G_VID->timer=60;
+ En_setKindFlags(0,16,16);
+ ((Cam*)NODE(En_table))->mode=0;break;
+}
+case 3:
+ G_VID->timer=(u16)(G_VID->timer-1);
+ if(!G_VID->timer)g_021349c0[0]=s+1;break;
+case 4:{
+ Cam* cam = reinterpret_cast<Cam*>(REGW(0x0212c648,0x0212c628,0x0212c708));
+ if(cam->scrollY>16){
+ cam->scrollY=cam->scrollY-8;
+ ((Cam*)g_0212c75c)->width=cam->scrollY;
+ ((Cam*)g_0212c75c)->scrollCopy=((Cam*)g_0212c75c)->width;
+ break;
+ }
+ cam->scrollY=16;
+ ((Cam*)g_0212c75c)->width=16;
+ g_021349c0[0]=s+1;
+ ((Cam*)g_0212c75c)->scrollCopy=16;
+ G_VID->timer=40;a5_sound(0x1af);break;
+}
+case 5:
+ G_VID->timer=(u16)(G_VID->timer-1);
+ if(G_VID->timer)break;
+ StateMachine_ResetPhase();break;
+case 6:
+ G_VID->timer=(u16)(G_VID->timer-1);
+ if(G_VID->timer)break;
+ StateMachine_ResetPhase();break;
+case 7:
+ G_VID->timer=(u16)(G_VID->timer-1);
+ if(G_VID->timer)break;
+ StateMachine_ResetPhase();break;
+case 8:{
+ if(G_CAM->state)break;
+ G_CAM->counterHi=0;G_CAM->objptr=0x20fff0;
+ func_02050910();
+ if(*(u16*)g_frameCounter&7)break;
+ u8 c=G_VID->phaseCount;
+ if(c<7){G_VID->phaseCount=c+1;break;}
+ g_021349c0[0]++;func_02049f0c(4);
+ data_0217d384[3]=(data_0217d384[3]&~31u)|1;
+ data_0217d384[4]=(data_0217d384[4]&~31u)|16;break;
+}
+case 9:
+ if((data_0217d384[0]&127)!=6)break;
+ func_02049eb8();g_021349c0[0]++;G_VID->phaseFlag=1;a5_sound(0x1fa);break;
+case 10:Scroll_EaseStep();break;
+case 11:{
+ if(!(*(u16*)g_frameCounter&1))break;
+ Cam* cam = reinterpret_cast<Cam*>(REGW(0x0212c648,0x0212c628,0x0212c708));
+ if(cam->scrollY<0x88){
+ cam->scrollY=cam->scrollY+1;
+ ((Cam*)g_0212c75c)->width=cam->scrollY;
+ ((Cam*)g_0212c75c)->scrollCopy=((Cam*)g_0212c75c)->width;break;
+ }
+ cam->scrollY=0x88;
+ u8 phase=*(vu8*)g_0212c4dc;
+ G_VID->state=4;*(vu8*)g_0212c4dc=phase+1;G_VID->timer=40;break;
+}
+default:break;
+}
+}
+#pragma pop
 // rom: 0x0205193c ResetState
 void ResetState(void)
 {
@@ -1156,280 +969,94 @@ void InitSprites(void)
     a5_sound(0x205);
 }
 
-// rom: 0x02052244 StateMachineF
-asm void StateMachineF(void)
-{
-    stmfd sp!, {r3, r4, r5, lr}
-    ldr r4, =REGW(0x21349c0, 0x21349a0, 0x2134a80)
-    ldrb r1, [r4]
-    cmp r1, #0xe
-    addls pc, pc, r1, lsl #2
-    ldmia sp!, {r3, r4, r5, pc}
-    b _L2052298
-    b _L20522e8
-    b _L2052310
-    b _L2052348
-    b _L2052378
-    b _L20523c0
-    b _L2052400
-    b _L205244c
-    b _L2052484
-    b _L2052494
-    b _L20524a4
-    b _L20524b4
-    b _L20524c4
-    b _L2052514
-    b _L2052574
-_L2052298:
-    ldrh r0, [r4, #4]
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    add r1, r1, #1
-    mov r0, #1
-    strb r1, [r4]
-    bl En_spawnKind86
-    mov r0, #2
-    bl En_spawnKind86
-    mov r0, #3
-    bl En_spawnKind86
-    ldr r0, =En_table
-    mov r1, #0xb
-    strb r1, [r0, #0xa0]
-    strb r1, [r0, #0x134]
-    strb r1, [r0, #0x1c8]
-    ldmia sp!, {r3, r4, r5, pc}
-_L20522e8:
-    ldr r0, =0xf877ffff
-    ldr r2, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    mov r3, #0x1c
-    str r0, [r2, #0xc]
-    ldr r0, =0x1fe
-    strb r3, [r2, #7]
-    add r1, r1, #1
-    strb r1, [r4]
-    bl a5_sound
-    ldmia sp!, {r3, r4, r5, pc}
-_L2052310:
-    ldrb r2, [r4, #0xc]
-    cmp r2, #0x10
-    bhs _L2052334
-    ldr r0, =g_frameCounter
-    ldrh r0, [r0]
-    tst r0, #7
-    addeq r0, r2, #1
-    streqb r0, [r4, #0xc]
-    ldmia sp!, {r3, r4, r5, pc}
-_L2052334:
-    add r0, r1, #1
-    strb r0, [r4]
-    mov r0, #0x3c
-    strh r0, [r4, #4]
-    ldmia sp!, {r3, r4, r5, pc}
-_L2052348:
-    ldrh r0, [r4, #4]
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    add r0, r1, #1
-    strb r0, [r4]
-    mov r0, #0xf0
-    strh r0, [r4, #4]
-    bl Sprite_InitScrollTargets
-    ldmia sp!, {r3, r4, r5, pc}
-_L2052378:
-    ldrh r0, [r4, #4]
-    cmp r0, #0x78
-    bne _L205238c
-    mov r0, #0x208
-    bl a5_sound
-_L205238c:
-    ldr r1, =REGW(0x21349c0, 0x21349a0, 0x2134a80)
-    ldrh r0, [r1, #4]
-    sub r0, r0, #1
-    strh r0, [r1, #4]
-    ldrh r0, [r1, #4]
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    ldrb r2, [r1]
-    ldr r0, =0x1ff
-    add r2, r2, #1
-    strb r2, [r1]
-    bl a5_sound
-    ldmia sp!, {r3, r4, r5, pc}
-_L20523c0:
-    ldrb r2, [r4, #0xc]
-    cmp r2, #0
-    beq _L20523e4
-    ldr r0, =g_frameCounter
-    ldrh r0, [r0]
-    tst r0, #7
-    subeq r0, r2, #1
-    streqb r0, [r4, #0xc]
-    ldmia sp!, {r3, r4, r5, pc}
-_L20523e4:
-    add r1, r1, #1
-    strb r1, [r4]
-    mov r1, #0x78
-    ldr r0, =0x1fd
-    strh r1, [r4, #4]
-    bl a5_sound
-    ldmia sp!, {r3, r4, r5, pc}
-_L2052400:
-    ldrh r0, [r4, #4]
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    ldr r2, =En_sharedState
-    add r3, r1, #1
-    ldr r1, [r2]
-    ldr r0, =0x222
-    orr r1, r1, #0x10
-    strb r3, [r4]
-    mov r3, #0x3c
-    strh r3, [r4, #4]
-    str r1, [r2]
-    bl a5_sound
-    ldr r0, =0x800b01b0
-    bl a5_sound
-    ldmia sp!, {r3, r4, r5, pc}
-_L205244c:
-    ldrh r0, [r4, #4]
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    add r0, r1, #1
-    strb r0, [r4]
-    mov r2, #0x1e
-    mov r0, #0
-    mov r1, #0xe
-    strh r2, [r4, #4]
-    bl Sprite_SetMode
-    ldmia sp!, {r3, r4, r5, pc}
-_L2052484:
-    mov r0, #1
-    mov r1, #0xf
-    bl StateMachine_Advance
-    ldmia sp!, {r3, r4, r5, pc}
-_L2052494:
-    mov r0, #2
-    mov r1, #0x10
-    bl StateMachine_Advance
-    ldmia sp!, {r3, r4, r5, pc}
-_L20524a4:
-    mov r0, #0
-    mov r1, #0x11
-    bl StateMachine_Advance
-    ldmia sp!, {r3, r4, r5, pc}
-_L20524b4:
-    mov r0, #1
-    mov r1, #0x12
-    bl StateMachine_Advance
-    ldmia sp!, {r3, r4, r5, pc}
-_L20524c4:
-    ldr r0, =REGW(0x217d384, 0x217d364, 0x217d444)
-    ldrb r0, [r0]
-    and r0, r0, #0x7f
-    cmp r0, #6
-    ldmnefd sp!, {r3, r4, r5, pc}
-    bl func_02049eb8
-    mov r0, #0xff
-    strb r0, [r4, #0xf]
-    ldr r1, =En_sharedState
-    ldrb r3, [r4]
-    ldr r2, [r1]
-    ldr r0, =0x80040000
-    add r3, r3, #1
-    orr r2, r2, #0x20
-    strb r3, [r4]
-    mov r3, #0x78
-    str r2, [r1]
-    strh r3, [r4, #4]
-    bl a5_sound
-    ldmia sp!, {r3, r4, r5, pc}
-_L2052514:
-    ldr r0, =g_frameCounter
-    ldrh r0, [r0]
-    tst r0, #1
-    ldmeqfd sp!, {r3, r4, r5, pc}
-    ldr r0, =REGW(0x212c648, 0x212c628, 0x212c708)
-    ldrsh r1, [r0, #0x22]
-    cmp r1, #0x5b
-    ble _L2052554
-    sub r1, r1, #1
-    strh r1, [r0, #0x22]
-    ldrsh r1, [r0, #0x22]
-    ldr r0, =REGW(0x212c75c, 0x212c73c, 0x212c81c)
-    strh r1, [r0, #0x30]
-    ldrh r1, [r0, #0x30]
-    strh r1, [r0, #0x24]
-    ldmia sp!, {r3, r4, r5, pc}
-_L2052554:
-    ldr r0, =0x1b1
-    bl a5_sound
-    ldrb r1, [r4]
-    mov r0, #0x1a4
-    add r1, r1, #1
-    strb r1, [r4]
-    strh r0, [r4, #4]
-    ldmia sp!, {r3, r4, r5, pc}
-_L2052574:
-    ldrh r0, [r4, #4]
-    cmp r0, #0x3c
-    bne _L20525bc
-    ldr r0, =0x201
-    bl a5_sound
-    mov r4, #0x28
-    mov r2, r4
-    mov r0, #0
-    mov r1, #6
-    bl Sprite_SetScrollTarget
-    mov r2, r4
-    mov r0, #1
-    mov r1, #7
-    bl Sprite_SetScrollTarget
-    mov r2, r4
-    mov r0, #2
-    mov r1, #8
-    bl Sprite_SetScrollTarget
-_L20525bc:
-    ldr r5, =REGW(0x21349c0, 0x21349a0, 0x2134a80)
-    ldrh r0, [r5, #4]
-    sub r0, r0, #1
-    strh r0, [r5, #4]
-    ldrh r0, [r5, #4]
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    ldr r0, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    mvn r1, #0
-    str r1, [r0, #0xc]
-    bl func_02050910
-    mov r4, #0
-    ldr r1, =0x6739
-    mov r0, r4
-    bl func_02029d0c
-    ldr r1, =REGW(0x212c510, 0x212c4f0, 0x212c5d0)
-    ldr r2, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrh ip, [r1]
-    ldr r0, =0xfff7
-    ldr r3, =g_mode500
-    and r0, ip, r0
-    mov ip, #2
-    strb r4, [r5, #9]
-    mov lr, #0xff
-    strb lr, [r5, #0xa]
-    strb ip, [r3]
-    strb r4, [r2]
-    strh r0, [r1]
-    ldmia sp!, {r3, r4, r5, pc}
+// rom: 0x02052244 StateMachine_F
+#include "regiona7_f.h"
+extern "C" u16 data_0212c510;
+extern "C" void StateMachine_F(void) {
+ u8 s=G_VID->state;
+ switch(s) {
+ case 0:
+  G_VID->timer--;
+  if(G_VID->timer) return;
+  ((volatile Cam*)G_VID)->state=s+1;
+  En_spawnKind86(1); En_spawnKind86(2); En_spawnKind86(3);
+  ((Cam*)(En_table+0x94))->phaseCount=11;
+  ((Cam*)(En_table+0x128))->phaseCount=11;
+  ((Cam*)(En_table+0x1bc))->phaseCount=11;
+  return;
+ case 1: {
+  u32 mask=0xf877ffff;
+  enum FadeLimit { FadeMax=0x1c };
+  FadeLimit hi=FadeMax;
+  Cam* c=(Cam*)REGW(0x0212c5ac,0x0212c58c,0x0212c66c);
+  c->objptr=mask;
+  ((volatile Cam*)c)->counterHi=hi;
+  ((volatile Cam*)G_VID)->state=s+1;
+  a5_sound(0x1fe);return;
+ }
+ case 2: {
+  u8 n=G_VID->phaseCount;
+  if(n<16) {if(!(*(u16*)g_frameCounter&7)) G_VID->phaseCount=n+1;return;}
+  ((volatile Cam*)G_VID)->state=s+1;G_VID->timer=60;return;
+ }
+ case 3:
+  G_VID->timer--;
+  if(G_VID->timer)return;
+  ((volatile Cam*)G_VID)->state=s+1;
+  G_VID->timer=240;Sprite_InitScrollTargets();return;
+ case 4:
+  if(G_VID->timer==120)a5_sound(0x208);
+  *(u16*)&((Cam*)g_021349c0)->timer = *(u16*)&((Cam*)g_021349c0)->timer - 1;
+  if(*(u16*)&((Cam*)g_021349c0)->timer)return;
+  g_021349c0[0]++;
+  a5_sound(0x1ff);return;
+ case 5: {
+  u8 n=G_VID->phaseCount;
+  if(n) {if(!(*(u16*)g_frameCounter&7))G_VID->phaseCount=n-1;return;}
+  ((volatile Cam*)G_VID)->state=s+1;G_VID->timer=120;a5_sound(0x1fd);return;
+ }
+ case 6:
+  G_VID->timer--;
+  if(G_VID->timer)return;
+  ((volatile Cam*)G_VID)->state=s+1;G_VID->timer=60;
+  En_sharedState[0]|=16;
+  a5_sound(0x222);a5_sound(0x800b01b0);return;
+ case 7:
+  G_VID->timer--;
+  if(G_VID->timer)return;
+  ((volatile Cam*)G_VID)->state=s+1;G_VID->timer=30;
+  Sprite_SetMode(0,14);return;
+ case 8:StateMachine_Advance(1,15);return;
+ case 9:StateMachine_Advance(2,16);return;
+ case 10:StateMachine_Advance(0,17);return;
+ case 11:StateMachine_Advance(1,18);return;
+ case 12:
+  if((g_0217d384[0]&127)!=6)return;
+  func_02049eb8();G_VID->unk0f=255;
+  G_VID->state++;G_VID->timer=120;En_sharedState[0]|=32;
+  a5_sound(0x80040000);return;
+ case 13: {
+  if(!(*(u16*)g_frameCounter&1))return;
+  s16 y=((Cam*)g_0212c648)->scrollY;
+  if(y>91) {
+   ((Cam*)g_0212c648)->scrollY=y-1;
+   ((Cam*)g_0212c75c)->width=((Cam*)g_0212c648)->scrollY;
+   ((Cam*)g_0212c75c)->scrollCopy=((Cam*)g_0212c75c)->width;
+   return;
+  }
+  a5_sound(0x1b1);G_VID->state++;G_VID->timer=420;return;
+ }
+ case 14:
+  if(G_VID->timer==60) {
+   a5_sound(0x201);u32 d=40;
+   Sprite_SetScrollTarget(0,6,d);Sprite_SetScrollTarget(1,7,d);Sprite_SetScrollTarget(2,8,d);
+  }
+  G_VID->timer--;
+  if(G_VID->timer)return;
+  StateMachineSetObject((Cam*)REGW(0x0212c5ac,0x0212c58c,0x0212c66c), (u32)-1);func_02050910();func_02029d0c(0,0x6739);
+  G_VID->delay=0;G_VID->pal=255;g_mode500[0]=2;g_0212c4dc[0]=0;
+  data_0212c510&=0xfff7;return;
+ }
 }
 
 // rom: 0x02052688 SpriteSet
@@ -1482,117 +1109,55 @@ extern "C" void Video_ScanlineDispatch2(void)
     func_020830ec();
 }
 
-// rom: 0x020527f0 InitSprites2
-asm void InitSprites2(void)
+// rom: 0x020527f0 Video_InitVRAM
+#include "regiona7_vram_proto.h"
+extern "C" u8 a26_ccb0[];
+extern "C" u8 a26_dd90[];
+extern "C" void Video_InitVRAM(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, lr}
-    ldr r0, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    ldrb r0, [r0]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-    bl func_02012e68
-    mov sb, #0x4000000
-    mov r10, #0
-    ldr r1, [sb]
-    mov r0, r10
-    bl func_0202a754
-    ldr r4, =REGW(0x212c75c, 0x212c73c, 0x212c81c)
-    mov r5, #0xc0
-    str r0, [sb]
-    mov r3, #0x40
-    mov r0, r5
-    mov r1, #0x7000000
-    mov r2, #0x400
-    strh r3, [r4]
-    bl func_02015b10
-    ldr r8, =REGW(0x212dd90, 0x212dd70, 0x212de50)
-    mov r0, r5
-    mov r1, r8
-    mov r7, #0x800
-    mov r2, r7
-    bl func_02015b10
-    mov r0, r10
-    ldr r6, =REGW(0x212ccb0, 0x212cc90, 0x212cd70)
-    mov r5, #0x200
-    mov r1, r6
-    mov r2, r5
-    bl func_02015b10
-    ldr r1, =REGW(0x212c4e0, 0x212c4c0, 0x212c5a0)
-    ldr r0, =REGW(0x212c4c8, 0x212c4a8, 0x212c588)
-    strb r10, [r1]
-    strb r10, [r0]
-    ldr r0, =REGW(0x212c56c, 0x212c54c, 0x212c62c)
-    ldr r2, =REGW(0x212cdb0, 0x212cd90, 0x212ce70)
-    str r6, [r0]
-    ldr r1, =REGW(0x212c570, 0x212c550, 0x212c630)
-    ldr r0, =REGW(0x212c528, 0x212c508, 0x212c5e8)
-    str r2, [r1]
-    str r8, [r0]
-    bl func_0204a048
-    bl func_0204bb9c
-    bl func_0204bbb8
-    mov r2, r5
-    mov r0, r10
-    ldr r5, =0x601c000
-    mov r1, r5
-    bl func_02015b10
-    sub r1, r5, #0x1b800
-    mov r2, r7
-    mov r0, r10
-    bl func_02015b10
-    mov r0, #5
-    bl func_02029b38
-    mov r5, #3
-    mov r0, r5
-    bl func_02029fe8
-    ldr r1, =REGW(0x2134914, 0x21348f4, 0x21349d4)
-    mov r0, r10
-    str r10, [r1]
-    ldr r1, =0x6739
-    bl func_02029d0c
-    rsb r0, r5, #0x220
-    ldr r2, =0x3c64
-    mov r1, #0x114
-    strh r2, [r4, #0x66]
-    strh r10, [r4, #0xc]
-    strh r1, [r4, #8]
-    ldr r2, =REGW(0x21361a0, 0x2136180, 0x2136260)
-    ldr r1, =0xfff8
-    str r2, [r4, #0x10]
-    strh r1, [r4, #0x16]
-    sub r1, r1, #8
-    strh r1, [r4, #0x18]
-    strh r0, [r4, #0x14]
-    strh r10, [r4, #0x22]
-    mov r2, #0x5b
-    strh r2, [r4, #0x24]
-    strh r10, [r4, #0x2e]
-    strh r2, [r4, #0x30]
-    ldr r1, =REGW(0x212c648, 0x212c628, 0x212c708)
-    ldr r0, =data_020d80d8
-    strh r10, [r1, #0x20]
-    strh r2, [r1, #0x22]
-    bl f2076804
-    ldr r2, [sb]
-    ldr r0, =0x300010
-    ldr r1, =data_02104a20
-    and r2, r2, r0
-    str r2, [r1]
-    sub r1, r0, #0x200000
-    ldr r3, [sb]
-    ldr r0, =0xffcfffef
-    ldr r2, =REGW(0x21349c0, 0x21349a0, 0x2134a80)
-    and r0, r3, r0
-    orr r0, r0, r1
-    str r0, [sb]
-    strh r10, [r2, #6]
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    mov r1, #4
-    strh r1, [r2, #4]
-    ldrb r1, [r0]
-    add r1, r1, #1
-    strb r1, [r0]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
+    if (g_0212c5ac[0] != 0) return;
+    func_02012e68();
+    volatile VideoDisplayRegs* regs = (volatile VideoDisplayRegs*)0x04000000;
+    regs->control = ((u32 (*)(u32, u32))func_0202a754)(0, regs->control);
+    ((volatile VideoBgInit*)g_0212c75c)->unk00 = 0x40;
+    func_02015b10(0xc0, (void*)0x07000000, 0x400);
+    func_02015b10(0xc0, a26_dd90, 0x800);
+    func_02015b10(0, a26_ccb0, 0x200);
+    data_0212c4e0[0] = 0;
+    data_0212c4c8[0] = 0;
+    ((VideoPointerSlot*)data_0212c56c)->value = a26_ccb0;
+    ((VideoPointerSlot*)a26_c570)->value = (u8*)REGW(0x0212cdb0,0x0212cd90,0x0212ce70);
+    ((VideoPointerSlot*)a26_c528)->value = a26_dd90;
+    func_0204a048();
+    func_0204bb9c();
+    func_0204bbb8();
+    func_02015b10(0, (void*)0x0601c000, 0x200);
+    func_02015b10(0, (void*)0x06000800, 0x800);
+    func_02029b38(5);
+    func_02029fe8(3);
+    ((VideoWordSlot*)g_02134914)->value = 0;
+    func_02029d0c(0, 0x6739);
+    ((volatile VideoBgInit*)g_0212c75c)->unk66 = 0x3c64;
+    ((volatile VideoBgInit*)g_0212c75c)->unk0c = 0;
+    ((volatile VideoBgInit*)g_0212c75c)->unk08 = 0x114;
+    ((volatile VideoBgInit*)g_0212c75c)->tiles = REGW(0x021361a0,0x02136180,0x02136260);
+    ((volatile VideoBgInit*)g_0212c75c)->unk16 = 0xfff8;
+    ((volatile VideoBgInit*)g_0212c75c)->unk18 = 0xfff0;
+    ((volatile VideoBgInit*)g_0212c75c)->unk14 = 0x21d;
+    ((volatile VideoBgInit*)g_0212c75c)->unk22 = 0;
+    ((volatile VideoBgInit*)g_0212c75c)->unk24 = 0x5b;
+    ((volatile VideoBgInit*)g_0212c75c)->unk2e = 0;
+    ((volatile VideoBgInit*)g_0212c75c)->unk30 = 0x5b;
+    VideoCursorInit* cursor = (VideoCursorInit*)REGW(0x0212c648,0x0212c628,0x0212c708);
+    cursor->unk20 = 0;
+    cursor->unk22 = 0x5b;
+    f2076804(&data_020d80d8);
+    data_02104a20[0] = regs->control & 0x300010;
+    Display_SetObjVRamMode((GxObjVRamMode)0x100010);
+    volatile u8* const phase = g_0212c4dc;
+    G_VID->counter = 0;
+    ++phase[0];
+    G_VID->timer = 4;
 }
 
 // rom: 0x020529fc NextState
@@ -1642,389 +1207,159 @@ void UpdateFlags(void)
 }
 
 // rom: 0x02052b3c CameraUpdate
-asm void CameraUpdate(void)
+#pragma push
+#pragma opt_lifetimes off
+void CameraUpdate(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x18
-    ldr r4, =REGW(0x2171df8, 0x2171dd8, 0x2171eb8)
-    mov r11, #0x50
-    mov r8, #0
-    bl GetWirelessSession
-    mov r6, r0
-    bl GetGlobalContext
-    ldr r5, =REGW(0x21349c0, 0x21349a0, 0x2134a80)
-    ldrh r1, [r5, #4]
-    cmp r1, #0
-    subne r1, r1, #1
-    strneh r1, [r5, #4]
-    ldr r1, =REGW(0x212c514, 0x212c4f4, 0x212c5d4)
-    ldrh r1, [r1]
-    tst r1, #9
-    movne r1, #4
-    strneh r1, [r5, #4]
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L2052cac
-    ldrh r0, [r5, #4]
-    cmp r0, #0
-    bne _L2052bf0
-    ldr r0, =REGW(0x212c510, 0x212c4f0, 0x212c5d0)
-    ldrh r0, [r0]
-    tst r0, #2
-    beq _L2052bf0
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r1, [r0]
-    sub r1, r1, #1
-    strb r1, [r0]
-    bl func_0202811c
-    mov r0, r8
-    bl Cls_020463f0
-    ldr r4, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    mov r1, r8
-    ldrb r0, [r4, #7]
-    bl Palette_Blend
-    sub r0, r8, #1
-    str r0, [r4, #0xc]
-    bl func_02050910
-    add sp, sp, #0x18
-    strh r8, [r5, #6]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2052bf0:
-    bl func_020280e0
-    tst r0, #0x40
-    beq _L2052c94
-    ldr r0, [r5, #0x24]
-    add r0, r0, #1
-    cmp r0, #0x78
-    addls sp, sp, #0x18
-    str r0, [r5, #0x24]
-    ldmlsfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldrb r0, [r5, #8]
-    orr r0, r0, #0x80
-    strb r0, [r5, #8]
-    bl Wireless_UpdateFlags
-    ldr r0, =REGW(0x212c58c, 0x212c56c, 0x212c64c)
-    ldrh r0, [r0]
-    tst r0, #9
-    beq _L2052c84
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    strb r8, [r5]
-    ldrb r1, [r0]
-    add r1, r1, #1
-    strb r1, [r0]
-    bl func_020280e0
-    and r0, r0, #0xf
-    dcd REGW(0xfa00c66a, 0xfa00c66a - 8, 0xfa00c66a - 0x19) // blx Rand_Spread
-    ldr r1, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    strb r0, [r1]
-    bl func_0202809c
-    ldr r0, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    sub r1, r8, #1
-    str r1, [r0, #0xc]
-    bl func_02050910
-    mov r0, #3
-    mov r1, #8
-    bl Pad_SetBlend
-    ldr r0, =0x80040000
-    bl a5_sound
-_L2052c84:
-    ldr r0, =REGW(0x212c58c, 0x212c56c, 0x212c64c)
-    add sp, sp, #0x18
-    strh r8, [r0]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2052c94:
-    ldrb r0, [r5, #8]
-    add sp, sp, #0x18
-    and r0, r0, #0x7f
-    strb r0, [r5, #8]
-    str r8, [r5, #0x24]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2052cac:
-    mov r0, r6
-    bl Game_MgrCheck
-    mov r7, r0
-    mov r0, r6
-    bl func_02090ecc
-    cmp r0, #0
-    addne sp, sp, #0x18
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    cmp r7, #2
-    bne _L2052d44
-    mov r0, r6
-    bl wifi_PowerOffReset
-    cmp r7, #0
-    beq _L2052d00
-_L2052ce4:
-    bl OS_WaitVBlankIntr
-    mov r0, r6
-    bl Cls_0211b0cc__vptr_user1
-    mov r0, r6
-    bl Game_MgrCheck
-    cmp r0, #0
-    bne _L2052ce4
-_L2052d00:
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r1, [r0]
-    sub r1, r1, #1
-    strb r1, [r0]
-    bl func_0202811c
-    mov r0, r8
-    bl Cls_020463f0
-    ldr r4, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    mov r1, r8
-    ldrb r0, [r4, #7]
-    bl Palette_Blend
-    sub r0, r8, #1
-    str r0, [r4, #0xc]
-    bl func_02050910
-    add sp, sp, #0x18
-    strh r8, [r5, #6]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2052d44:
-    sub r0, r7, #0xe
-    cmp r0, #1
-    bhi _L2052d60
-    mov r0, r6
-    bl wifi_Reset
-    add sp, sp, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2052d60:
-    cmp r7, #5
-    bne _L2052fc8
-    mov r0, r6
-    bl func_02091d38
-    mov r8, r0
-    cmp r8, #0
-    mov sb, #0
-    ble _L2052f94
-_L2052d80:
-    mov r0, r6
-    mov r1, sb
-    bl func_02091d40
-    movs r10, r0
-    beq _L2052f88
-    mov r0, r6
-    bl wifi_Reset
-    cmp r7, #2
-    beq _L2052dc0
-_L2052da4:
-    bl OS_WaitVBlankIntr
-    mov r0, r6
-    bl Cls_0211b0cc__vptr_user1
-    mov r0, r6
-    bl Game_MgrCheck
-    cmp r0, #2
-    bne _L2052da4
-_L2052dc0:
-    ldrb r1, [r4, #4]
-    ldr r0, =Slot50_table
-    mla r2, r1, r11, r0
-    add r0, sp, #0
-    add r1, r2, #8
-    bl wcscpy
-    ldrb r0, [r4, #4]
-    ldr r2, [sp, #0x10]
-    mul r1, r0, r11
-    ldr r0, =Slot50_table
-    ldr r0, [r0, r1]
-    bic r1, r2, #3
-    tst r0, #2
-    str r1, [sp, #0x10]
-    ldrb r0, [r4, #4]
-    movne r3, #1
-    ldr r2, [sp, #0x10]
-    mul r1, r0, r11
-    ldr r0, =Slot50_table
-    moveq r3, #0
-    ldr r0, [r0, r1]
-    bic r2, r2, #4
-    tst r0, #1
-    mov r1, r3, lsl #0x1f
-    orr r1, r2, r1, lsr #29
-    str r1, [sp, #0x10]
-    ldrb r0, [r4, #4]
-    movne r3, #1
-    ldr r2, [sp, #0x10]
-    mul r1, r0, r11
-    ldr r0, =Slot50_table
-    moveq r3, #0
-    ldr r0, [r0, r1]
-    bic r2, r2, #8
-    tst r0, #0x200
-    mov r1, r3, lsl #0x1f
-    orr r1, r2, r1, lsr #28
-    str r1, [sp, #0x10]
-    ldrb r0, [r4, #4]
-    movne r3, #1
-    ldr r2, [sp, #0x10]
-    mul r1, r0, r11
-    ldr r0, =Slot50_table
-    moveq r3, #0
-    ldr r0, [r0, r1]
-    bic r2, r2, #0x10
-    tst r0, #0x400
-    mov r1, r3, lsl #0x1f
-    orr r1, r2, r1, lsr #27
-    str r1, [sp, #0x10]
-    ldrb r0, [r4, #4]
-    movne r3, #1
-    ldr r2, [sp, #0x10]
-    mul r1, r0, r11
-    ldr r0, =Slot50_table
-    moveq r3, #0
-    ldr r0, [r0, r1]
-    bic r2, r2, #0x20
-    mov r1, r3, lsl #0x1f
-    orr r1, r2, r1, lsr #26
-    str r1, [sp, #0x10]
-    tst r0, #0x1000
-    ldrb r1, [r4, #4]
-    movne r7, #1
-    ldr r3, [sp, #0x10]
-    mul r0, r1, r11
-    ldr r2, =REGW(0x21350b5, 0x2135095, 0x2135175)
-    moveq r7, #0
-    ldrb r5, [r2, r0]
-    bic r3, r3, #0x40
-    mov r2, r7, lsl #0x1f
-    orr r7, r3, r2, lsr #25
-    mov r2, r5, asr #2
-    ldr r1, =REGW(0x21350b6, 0x2135096, 0x2135176)
-    mov r4, r5, asr #4
-    ldrh r3, [r1, r0]
-    ldr r1, =REGW(0x21350f8, 0x21350d8, 0x21351b8)
-    bic r7, r7, #0x180
-    mov r2, r2, lsl #0x1e
-    orr r7, r7, r2, lsr #23
-    ldr r2, =REGW(0x21350c8, 0x21350a8, 0x2135188)
-    bic r7, r7, #0x600
-    mov r5, r5, lsl #0x1e
-    orr r7, r7, r5, lsr #21
-    ldr r5, [r2, r0]
-    ldrb r1, [r1, r0]
-    bic r7, r7, #0x1800
-    mov r2, r4, lsl #0x1e
-    ldr r0, =0xff801fff
-    orr r2, r7, r2, lsr #19
-    and r2, r2, r0
-    mov r0, r3, lsl #0x16
-    orr r0, r2, r0, lsr #9
-    bic r0, r0, #0xc0000000
-    bic r2, r0, #0x3f800000
-    mov r0, r1, lsl #0x19
-    orr r4, r2, r0, lsr #2
-    add r3, sp, #0
-    mov r0, r6
-    mov r1, r10
-    mov r2, #0x34
-    str r5, [sp, #0x14]
-    str r4, [sp, #0x10]
-    bl wifi_StartConnect
-    cmp r0, #0
-    bne _L2052f78
-    mov r0, #0x40
-    bl a5_sound
-    add sp, sp, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2052f78:
-    mov r0, #0x3e
-    bl a5_sound
-    add sp, sp, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2052f88:
-    add sb, sb, #1
-    cmp sb, r8
-    blt _L2052d80
-_L2052f94:
-    ldrh r0, [r5, #4]
-    cmp r0, #0
-    addne sp, sp, #0x18
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r0, =REGW(0x212c510, 0x212c4f0, 0x212c5d0)
-    ldrh r0, [r0]
-    tst r0, #2
-    addeq sp, sp, #0x18
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r0, r6
-    bl wifi_Reset
-    add sp, sp, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2052fc8:
-    cmp r7, #8
-    beq _L2052fdc
-    cmp r7, #0xb
-    addne sp, sp, #0x18
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2052fdc:
-    ldrh r0, [r5, #4]
-    cmp r0, #0
-    bne _L2053008
-    ldr r0, =REGW(0x212c510, 0x212c4f0, 0x212c5d0)
-    ldrh r0, [r0]
-    tst r0, #2
-    beq _L2053008
-    mov r0, r6
-    bl wifi_Reset
-    add sp, sp, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L2053008:
-    bl func_020280e0
-    tst r0, #0x40
-    beq _L20530c0
-    ldr r0, [r5, #0x24]
-    add r0, r0, #1
-    cmp r0, #0x78
-    addls sp, sp, #0x18
-    str r0, [r5, #0x24]
-    ldmlsfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldrb r0, [r5, #8]
-    orr r0, r0, #0x80
-    strb r0, [r5, #8]
-    bl Wireless_UpdateFlags
-    ldr r0, =REGW(0x212c58c, 0x212c56c, 0x212c64c)
-    ldrh r0, [r0]
-    tst r0, #9
-    beq _L20530b0
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    mov r1, #0
-    ldrb r2, [r0]
-    strb r1, [r5]
-    cmp r7, #8
-    add r2, r2, #1
-    strb r2, [r0]
-    bne _L2053074
-    mov r0, r6
-    bl wifi_SetEntry
-_L2053074:
-    bl func_020280e0
-    and r0, r0, #0xf
-    dcd REGW(0xfa00c55f, 0xfa00c55f - 8, 0xfa00c55f - 0x19) // blx Rand_Spread
-    ldr r1, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    strb r0, [r1]
-    bl func_0202809c
-    ldr r0, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    mvn r1, #0
-    str r1, [r0, #0xc]
-    bl func_02050910
-    mov r0, #3
-    mov r1, #8
-    bl Pad_SetBlend
-    ldr r0, =0x80040000
-    bl a5_sound
-_L20530b0:
-    ldr r0, =REGW(0x212c58c, 0x212c56c, 0x212c64c)
-    add sp, sp, #0x18
-    strh r8, [r0]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20530c0:
-    ldrb r0, [r5, #8]
-    and r0, r0, #0x7f
-    strb r0, [r5, #8]
-    str r8, [r5, #0x24]
-    add sp, sp, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    Sel* selected = (Sel*)REGW(0x2171df8,0x2171dd8,0x2171eb8);
+    Cam* v;
+    void* session;
+    int state;
+    int count;
+    int i;
+    void* entry;
+    int stride = 80;
+    count = 0;
+    session = GetWirelessSession();
+    void* ctx = GetGlobalContext();
+    v = G_VID;
+    WirelessAdvert advert;
+    if (v->timer) v->timer--;
+    if (*(u16*)data_0212c514 & 9) v->timer = 4;
+    if (!_Z11Game_IsBusyv(ctx)) {
+        if (!v->timer && (*(u16*)g_0212c510 & 2)) {
+            ((Cam*)g_0212c4dc)->state = ((Cam*)g_0212c4dc)->state - 1;
+            func_0202811c();
+            Cls_020463f0(count);
+            Palette_Blend(((u8*)&G_CAM->counter)[1], count);
+            G_CAM->objptr = count - 1;
+            func_02050910();
+            v->counter = count;
+            return;
+        }
+        if (func_020280e0() & 64) {
+            if (++((WirelessVideoView*)v)->heldFrames <= 120) return;
+            v->flags |= 128;
+            Wireless_UpdateFlags();
+            if (!(*(u16*)g_0212c58c & 9)) {
+            } else {
+                v->state = count;
+                ((Cam*)g_0212c4dc)->state = ((Cam*)g_0212c4dc)->state + 1;
+                g_0212c7c8 = ((u32 (*)(u32))Rand_Spread)(func_020280e0() & 15);
+                func_0202809c();
+                G_CAM->objptr = count - 1;
+                func_02050910();
+                Pad_SetBlend(3,8);
+                a5_sound(0x80040000);
+            }
+            *(u16*)g_0212c58c = count;
+            return;
+        }
+        *(volatile u8*)&v->flags &= 127;
+        *(volatile u32*)&((WirelessVideoView*)v)->heldFrames = count;
+        return;
+    }
+    state = Game_MgrCheck(session);
+    if (func_02090ecc(session)) return;
+    if (state == 2) {
+        wifi_PowerOffReset(session);
+        if (state) {
+            do {
+                OS_WaitVBlankIntr();
+                Cls_0211b0cc__vptr_user1(session);
+            } while (Game_MgrCheck(session));
+        }
+        ((Cam*)g_0212c4dc)->state = ((Cam*)g_0212c4dc)->state - 1;
+        func_0202811c();
+        Cls_020463f0(count);
+        Palette_Blend(((u8*)&G_CAM->counter)[1],count);
+        G_CAM->objptr = count - 1;
+        func_02050910();
+        v->counter = count;
+        return;
+    }
+    if ((u32)(state-14) <= 1) {
+        wifi_Reset(session);
+        return;
+    }
+    if (state == 5) {
+        count = func_02091d38(session);
+        for (i=0; i<count; i++) {
+            entry = (void*)func_02091d40(session,i);
+            if (entry) {
+                wifi_Reset(session);
+                if (state != 2) {
+                    do {
+                        OS_WaitVBlankIntr();
+                        Cls_0211b0cc__vptr_user1(session);
+                    } while (Game_MgrCheck(session) != 2);
+                }
+                ((void (*)(u16*, const void*))wcscpy)(advert.name, ((SrcB*)g_021350b0)[selected->idx].pad8);
+                u32 nextFlag = (((SrcB*)g_021350b0)[selected->idx].flags & 2) != 0;
+                ((volatile WirelessAdvert*)&advert)->kind = 0;
+                u32 flag0 = (((SrcB*)g_021350b0)[selected->idx].flags & 1) != 0;
+                advert.flag2 = nextFlag;
+                u32 flag1 = (((SrcB*)g_021350b0)[selected->idx].flags & 0x200) != 0;
+                advert.flag1 = flag0;
+                u32 flag2 = (((SrcB*)g_021350b0)[selected->idx].flags & 0x400) != 0;
+                advert.flag200 = flag1;
+                u32 flag3 = (((SrcB*)g_021350b0)[selected->idx].flags & 0x1000) != 0;
+                advert.flag400 = flag2;
+                u32 offset = selected->idx * sizeof(SrcB);
+                advert.flag1000 = flag3;
+                short attributes = *((u8*)(g_021350b5 + offset));
+                advert.attr2 = attributes >> 2;
+                u16 value = *((u16*)(g_021350b6 + offset));
+                advert.attr0 = attributes;
+                u8 mode = *((u8*)(g_021350f8 + offset));
+                unsigned long extra = *((u32*)(g_021350c8 + offset));
+                advert.attr4 = attributes >> 4;
+                advert.value = value;
+                advert.reserved = 0;
+                advert.mode = mode;
+                advert.extra = extra;
+                advert.packed = (advert.packed & ~0x3f800000u) | ((mode & 127) << 23);
+                if (!((int (*)(void*,void*,int,WirelessAdvert*))wifi_StartConnect)(session,entry,0x34,&advert)) {
+                    a5_sound(64);
+                    return;
+                }
+                a5_sound(62);
+                return;
+            }
+        }
+        if (v->timer) return;
+        if (!(*(u16*)g_0212c510 & 2)) return;
+        wifi_Reset(session);
+        return;
+    }
+    if (state != 8 && state != 11) return;
+    if (!v->timer && (*(u16*)g_0212c510 & 2)) {
+        wifi_Reset(session);
+        return;
+    }
+    if (func_020280e0() & 64) {
+        if (++((WirelessVideoView*)v)->heldFrames <= 120) return;
+        v->flags |= 128;
+        Wireless_UpdateFlags();
+        if (!(*(u16*)g_0212c58c & 9)) {
+        } else {
+            v->state = 0;
+            ((Cam*)g_0212c4dc)->state = ((Cam*)g_0212c4dc)->state + 1;
+            if (state == 8) wifi_SetEntry(session);
+            g_0212c7c8 = ((u32 (*)(u32))Rand_Spread)(func_020280e0() & 15);
+            func_0202809c();
+            G_CAM->objptr = -1;
+            func_02050910();
+            Pad_SetBlend(3,8);
+            a5_sound(0x80040000);
+        }
+        *(u16*)g_0212c58c = count;
+    } else {
+        *(volatile u8*)&v->flags &= 127;
+        *(volatile u32*)&((WirelessVideoView*)v)->heldFrames = count;
+    }
 }
-
+#pragma pop
 // rom: 0x02053114 CheckPalettes
 EXTERN_C_DECL void Display_RestoreCP15(void);
 void Palette_CheckConsistency(void)

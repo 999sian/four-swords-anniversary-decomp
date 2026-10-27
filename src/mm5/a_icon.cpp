@@ -41,10 +41,10 @@ extern "C" void func_0204bbb8(...);
 extern "C" void func_020830ec(...);
 
 extern "C" void func_0204a048(...);
-extern "C" void g_frameCounter(...);
+extern "C" u8 g_frameCounter[];
 
 extern "C" void Msg_ClearBank(...);
-extern "C" void Mode2_FaceCount(...);
+extern "C" u8 Mode2_FaceCount(void);
 
 extern "C" void func_020827a8(...);
 extern "C" void func_02076f40(...);
@@ -304,119 +304,68 @@ void Mm5_PhaseStep(void)
     }
 }
 
+extern "C" u8 data_0212c4f8;   // 0x0212C4F8
+#define BU_DISP(off) (*(vu16*)((u8*)&g_0212C75C + (off)))
+#define BU_BG ((u8*)data_021349c0)
+#define BU_CUR(off) (*(vs16*)((u8*)&g_0212C648 + (off)))
+#define BU_UI ((u8*)&data_02171d58)
 // rom: 0x02078878 Mm5_ScreenBringUp
-asm void Mm5_ScreenBringUp(void)
+void Mm5_ScreenBringUp(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    ldr r0, =REGW(0x0212c5ac, 0x0212c58c, 0x0212c66c)
-    ldrb r0, [r0]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, r7, r8, pc}
-    bl func_0202a60c
-    mov r6, #0
-    ldr r1, =0x6739
-    mov r0, r6
-    bl func_02029d0c
-    ldr r2, =REGW(0x0212c75c, 0x0212c73c, 0x0212c81c)
-    mov r1, #0x1d40
-    strh r1, [r2]
-    mov r3, #0x10
-    strh r3, [r2, #8]
-    ldr r1, =0x209
-    ldr r3, =0x40a
-    strh r1, [r2, #0x14]
-    ldr r1, =0x60b
-    strh r3, [r2, #0x20]
-    ldr r4, =REGW(0x021349c0, 0x021349a0, 0x02134a80)
-    mov r0, #0x60
-    strh r1, [r2, #0x2c]
-    strh r0, [r4, #0x26]
-    rsb r0, r0, #0
-    strh r0, [r2, #0x16]
-    ldr r7, =0xfff8
-    strh r6, [r2, #0xa]
-    strh r7, [r2, #0x2e]
-    ldrh r1, [r2, #0x2e]
-    ldr r0, =REGW(0x0212c648, 0x0212c628, 0x0212c708)
-    mov r5, #1
-    strh r1, [r2, #0x22]
-    strh r6, [r2, #0xc]
-    strh r7, [r2, #0x30]
-    ldrh r3, [r2, #0x30]
-    sub r1, r7, #0x10000
-    ldr r7, =REGW(0x02171d58, 0x02171d38, 0x02171e18)
-    strh r3, [r2, #0x24]
-    strh r3, [r2, #0x18]
-    strh r1, [r0, #0x22]
-    ldrsh r8, [r0, #0x22]
-    ldr r1, =0x3fbf
-    ldr r3, =0x70c
-    strh r8, [r0, #0x20]
-    str r6, [r7, #0xc]
-    str r6, [r7, #0x1c]
-    str r6, [r7, #8]
-    strh r1, [r2, #0x66]
-    mov r0, r6
-    mov r1, r5
-    strh r3, [r2, #0x68]
-    bl Actor_SpawnSlot58
-    mov r8, #0x46
-    mov r0, r8
-    mov r1, r6
-    mov r2, r6
-    bl F_02076858
-    mov r0, r8
-    mov r1, r5
-    mov r2, r6
-    bl F_02076858
-    ldr r0, =REGW(0x0212c564, 0x0212c544, 0x0212c624)
-    ldr r0, [r0]
-    blx r0
-    dcd REGW(0xfa0029da, 0xfa0029d2, 0xfa0029c1) // blx func_020830ec
-    ldr r1, =g_mode500
-    mov r3, #0x6a
-    ldrb ip, [r1]
-    mov r2, #8
-    ldr r0, =g_frameCounter
-    add ip, ip, #1
-    strb ip, [r1]
-    strh r3, [r4, #4]
-    str r2, [r4, #0x20]
-    strb r5, [r0, #5]
-    strb r6, [r7]
-    bl Mode2_FaceCount
-    strb r0, [r4, #0xa]
-    tst r0, #0xff
-    movne r4, #6
-    ldr r2, =REGW(0x021349c0, 0x021349a0, 0x02134a80)
-    moveq r4, #5
-    ldr r1, =REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888)
-    mov r3, #0
-    ldr r0, =REGW(0x0212c4f8, 0x0212c4d8, 0x0212c5b8)
-    strb r4, [r2, #0xb]
-    strb r3, [r1, #3]
-    strb r3, [r0]
-    bl func_02076f40
-    ldr r0, =0x80010000
-    bl a5_sound
-    mov r0, #0x58
-    bl a5_sound
-    bl WmManager_instance
-    bl Actor_Actor
-    ldr r4, =0x4863
-    mov r3, #0x5000000
-    ldr r2, =0x6524
-    strh r4, [r3, #0x22]
-    ldr r1, =0x7e44
-    strh r2, [r3, #0x24]
-    strh r1, [r3, #0x26]
-    add r1, r1, #0xe1
-    ldr r0, =0x7fb5
-    strh r1, [r3, #0x28]
-    strh r0, [r3, #0x2a]
-    add r0, r0, #0x4a
-    strh r0, [r3, #0x3c]
-    sub r0, r4, #0x3c00
-    strh r0, [r3, #0x3e]
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
+    vu16* desc;
+    u16 y;
+
+    if (g_0212C5AC != 0)
+        return;
+    func_0202a60c();
+    func_02029d0c(0, 0x6739);
+    BU_DISP(0x00) = 0x1d40;
+    BU_DISP(0x08) = 0x10;
+    BU_DISP(0x14) = 0x209;
+    BU_DISP(0x20) = 0x40a;
+    BU_DISP(0x2c) = 0x60b;
+    *(u16*)(BU_BG + 0x26) = 0x60;
+    *(vs16*)((u8*)&g_0212C75C + 0x16) = -*(u16*)(BU_BG + 0x26);
+    BU_DISP(0x0a) = 0;
+    BU_DISP(0x2e) = 0xfff8;
+    BU_DISP(0x22) = BU_DISP(0x2e);
+    BU_DISP(0x0c) = 0;
+    BU_DISP(0x30) = 0xfff8;
+    y = BU_DISP(0x30);
+    BU_DISP(0x24) = y;
+    BU_DISP(0x18) = y;
+    BU_CUR(0x22) = -8;
+    BU_CUR(0x20) = BU_CUR(0x22);
+    *(u32*)(BU_UI + 0x0c) = 0;
+    *(u32*)(BU_UI + 0x1c) = 0;
+    *(u32*)(BU_UI + 0x08) = 0;
+    BU_DISP(0x66) = 0x3fbf;
+    BU_DISP(0x68) = 0x70c;
+    Actor_SpawnSlot58(0, 1);
+    F_02076858(0x46, 0, 0);
+    F_02076858(0x46, 1, 0);
+    g_0212C564_v();
+    func_020830ec();
+    g_mode500++;
+    *(u16*)(BU_BG + 0x04) = 0x6a;
+    *(u32*)(BU_BG + 0x20) = 8;
+    *(vu8*)&g_frameCounter[5] = 1;
+    *(vu8*)&BU_UI[0] = 0;
+    BU_BG[0xa] = Mode2_FaceCount();
+    BU_BG[0xb] = BU_BG[0xa] ? 6 : 5;
+    ((u8*)&data_0212c7c8)[3] = 0;
+    data_0212c4f8 = 0;
+    func_02076f40();
+    a5_sound(0x80010000);
+    a5_sound(0x58);
+    WmManager_instance();
+    Actor_Actor();
+    desc = (vu16*)0x05000000;
+    desc[0x22 / 2] = 0x4863;
+    desc[0x24 / 2] = 0x6524;
+    desc[0x26 / 2] = 0x7e44;
+    desc[0x28 / 2] = 0x7f25;
+    desc[0x2a / 2] = 0x7fb5;
+    desc[0x3c / 2] = 0x7fff;
+    desc[0x3e / 2] = 0xc63;
 }

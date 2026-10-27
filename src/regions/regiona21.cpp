@@ -413,99 +413,50 @@ extern "C" void func_0202c5c0(Ent* e)
 }
 
 // rom: 0x0202c5fc Ent_Place
-asm void Ent_Place(Ent* e)
+extern "C" u16 data_0213492c[];
+extern "C" u8* GetEntryField(u8, s32);
+#define g_tab_1492c ((u16(*)[2])data_0213492c)
+#pragma opt_propagation off
+void Ent_Place(Ent* e)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    mov r7, r0
-    ldrb r0, [r7, #0xa]
-    bl Pad_BitMask
-    str r0, [r7, #0x78]
-    ldrb r0, [r7, #0xb]
-    bl Pad_BitMask
-    ldrb r3, [r7, #0x17]
-    ldrsh r2, [r7, #0x32]
-    ldrsh r1, [r7, #0x36]
-    mov r4, r3, asr #4
-    str r0, [r7, #0x74]
-    mov r0, r1, asr #6
-    and r1, r0, #0x3f
-    and r4, r4, #0xf
-    and r2, r2, #0x3f
-    ldr r0, =data_020cfe0c
-    and r3, r3, #0xf
-    ldrb r3, [r0, r3]
-    ldrb r0, [r7, #0x52]
-    strb r4, [r7, #0xa]
-    strb r3, [r7, #0x17]
-    strb r2, [r7, #0x2b]
-    bl Func_0204d634
-    ldrsh r3, [r7, #0x36]
-    mov r1, #6
-    ldrb r2, [r7, #0x52]
-    and r3, r3, #0x3f
-    smulbb r1, r3, r1
-    ldrb r3, [r0, r1]
-    add r6, r0, r1
-    mov r1, r2, lsl #2
-    ldr r5, =REGW(0x213492c, 0x213490c, 0x21349ec)
-    mov r2, r3, lsl #4
-    ldrh r0, [r5, r1]
-    add r2, r2, #8
-    ldr r4, =REGW(0x213492e, 0x213490e, 0x21349ee)
-    add r0, r2, r0
-    strh r0, [r7, #0x32]
-    ldrb r2, [r6, #1]
-    ldrh r1, [r4, r1]
-    mov r0, r7
-    mov r2, r2, lsl #4
-    add r2, r2, #8
-    add r1, r2, r1
-    strh r1, [r7, #0x36]
-    dcd REGW(0xfa0179dd, 0xfa0179dd - 8, 0xfa0179dd - 0x19) // blx L_0208ae30
-    ldrb r1, [r7, #0x52]
-    ldrb r0, [r7, #0xa]
-    ldrb r3, [r6, #2]
-    mov r2, r1, lsl #2
-    ldrh r1, [r5, r2]
-    tst r0, #1
-    add r0, r1, r3, lsl #4
-    strh r0, [r7, #0x70]
-    ldrb r1, [r6, #3]
-    ldrh r0, [r4, r2]
-    add r0, r0, r1, lsl #4
-    strh r0, [r7, #0x72]
-    ldrb r0, [r6, #4]
-    mov r0, r0, lsl #4
-    add r0, r0, #0x10
-    strh r0, [r7, #0x7c]
-    ldrb r0, [r6, #5]
-    mov r0, r0, lsl #4
-    add r0, r0, #0x10
-    strh r0, [r7, #0x7e]
-    moveq r0, #2
-    streqb r0, [r7, #0x14]
-    beq _L202c730
-    mov r0, #1
-    strb r0, [r7, #0x14]
-    dcd REGW(0xfa015f8e, 0xfa015f8e - 8, 0xfa015f8e - 0x19) // blx Rand32
-    ldrb r1, [r7, #0x17]
-    and r0, r0, #3
-    add r0, r1, r0
-    strb r0, [r7, #0x18]
-_L202c730:
-    ldrb r0, [r7, #0x2b]
-    tst r0, #0x20
-    ldreqb r0, [r7, #0x17]
-    streqb r0, [r7, #0x18]
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, pc}
-    dcd REGW(0xfa015f84, 0xfa015f84 - 8, 0xfa015f84 - 0x19) // blx Rand32
-    ldrb r1, [r7, #0x17]
-    and r0, r0, #3
-    add r0, r1, r0
-    strb r0, [r7, #0x18]
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    u8 t;
+    u8 kind;
+    u8 tm;
+    u8 f2b;
+    s32 row;
+    u8* rec;
+    e->f78 = ((u32 (*)(u8))Pad_BitMask)(e->kind);
+    e->u74.f74 = ((u32 (*)(u8))Pad_BitMask)(e->slot);
+    t = e->timer;
+    kind = (t >> 4) & 0xf;
+    tm = ((u8*)data_020cfe0c)[t & 0xf];
+    f2b = e->x & 0x3f;
+    row = (e->u34.h.y >> 6) & 0x3f;
+    e->kind = kind;
+    e->timer = tm;
+    e->f2b = f2b;
+    rec = GetEntryField(e->f52, row);
+    rec += (e->u34.h.y & 0x3f) * 6;
+    e->x = (rec[0] << 4) + 8 + g_tab_1492c[e->f52][0];
+    e->u34.h.y = (rec[1] << 4) + 8 + g_tab_1492c[e->f52][1];
+    ((void (*)(Ent*))L_0208ae30)(e);
+    e->u70.f70 = g_tab_1492c[e->f52][0] + (rec[2] << 4);
+    e->f72 = g_tab_1492c[e->f52][1] + (rec[3] << 4);
+    e->u7c.h.lo = (rec[4] << 4) + 0x10;
+    e->u7c.h.hi = (rec[5] << 4) + 0x10;
+    if (!(e->kind & 1)) {
+        e->state = 2;
+    } else {
+        e->state = 1;
+        e->timer2 = e->timer + (Rand32() & 3);
+    }
+    if (!(e->f2b & 0x20)) {
+        e->timer2 = e->timer;
+        return;
+    }
+    e->timer2 = e->timer + (Rand32() & 3);
 }
-
+#pragma opt_propagation reset
 // rom: 0x0202c768 Ent_CheckMask
 void Ent_CheckMask(Ent* e)
 {
@@ -1045,345 +996,240 @@ void Ent_Follow(Ent* e)
 }
 
 // rom: 0x0202d5bc Ent_FightStep
-asm void Ent_FightStep(Ent* e)
-{
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    mov r10, r0
-    ldrb r1, [r10, #0x75]
-    ldr r3, [r10, #0x7c]
-    ldr r2, [r10, #0x78]
-    and r0, r1, #0x30
-    ldrsh r5, [r3, #0x32]
-    and r3, r1, #3
-    mov r1, #0x94
-    smulbb r11, r3, r1
-    ldrsh r4, [r2, #0x32]
-    mov r0, r0, asr #4
-    and r2, r0, #0xff
-    sub r0, r5, r4
-    ldr r3, =En_fxTable
-    smulbb sb, r2, r1
-    mov r0, r0, lsl #0x10
-    mov r7, r0, asr #0x10
-    ldr r5, [r3, r11]
-    ldr r6, [r3, sb]
-    mov r4, #0
-    bl GetGlobalContext
-    ldrb r1, [r10, #0x75]
-    and r1, r1, #0xcc
-    and r8, r1, #0xff
-    cmp r8, #0x4c
-    bgt _L202d670
-    movge r7, #0x18
-    bge _L202d88c
-    cmp r8, #0xc
-    bgt _L202d650
-    cmp r8, #0xc
-    mov r2, #0x18
-    bge _L202d69c
-    cmp r8, #4
-    beq _L202d6e8
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202d650:
-    cmp r8, #0x44
-    ldmgtfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    cmp r8, #0x40
-    ldmltfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    beq _L202d79c
-    cmp r8, #0x44
-    beq _L202d804
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202d670:
-    cmp r8, #0xc4
-    mov r11, #8
-    bgt _L202d690
-    cmp r8, #0xc4
-    bge _L202d95c
-    cmp r8, #0xc0
-    beq _L202d74c
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202d690:
-    cmp r8, #0xcc
-    beq _L202da2c
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202d69c:
-    cmp r7, #0
-    bne _L202d6e8
-    mov r0, r5
-    mov r1, #0x40
-    ldrsh r6, [r5, #0x32]
-    dcd REGW(0xfa015f10, 0xfa015f10 - 8, 0xfa015f10 - 0x19) // blx Func_020852f8
-    ldrsh r0, [r5, #0x32]
-    ldrb r1, [r10, #0x70]
-    ldrsh r2, [r10, #0x32]
-    sub r0, r0, r6
-    mov r0, r0, lsl #0x10
-    add r0, r2, r0, asr #16
-    strh r0, [r10, #0x32]
-    cmp r1, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r0, #0x96
-    strb r4, [r10, #0x70]
-    dcd REGW(0xfa016226, 0xfa016226 - 8, 0xfa016226 - 0x19) // blx Ent_PlaySfx
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202d6e8:
-    cmp r7, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r1, =data_020cfe40
-    ldr r3, =REGW(0x212ceb5, 0x212ce95, 0x212cf75)
-    ldrb r1, [r1, r7, asr #2]
-    strb r4, [r3, r11]
-    strb r2, [r5, #0x3e]
-    strb r1, [r5, #0x42]
-    rsb r1, r1, #0
-    strb r1, [r5, #0x3d]
-    ldr r1, [r10, #0x78]
-    ldrsh r1, [r1, #0x32]
-    strh r1, [r10, #0x32]
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L202d730
-    cmp r8, #4
-    strneb r4, [r5, #0x42]
-_L202d730:
-    ldrb r0, [r10, #0x70]
-    cmp r0, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r0, #0x96
-    strb r4, [r10, #0x70]
-    dcd REGW(0xfa01620d, 0xfa01620d - 8, 0xfa01620d - 0x19) // blx Ent_PlaySfx
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202d74c:
-    cmp r7, #0
-    bne _L202d79c
-    mov r0, r6
-    mov r1, #0x40
-    mov r2, r11
-    ldrsh r5, [r6, #0x32]
-    dcd REGW(0xfa015ee3, 0xfa015ee3 - 8, 0xfa015ee3 - 0x19) // blx Func_020852f8
-    ldrsh r0, [r6, #0x32]
-    ldrb r1, [r10, #0x70]
-    ldrsh r2, [r10, #0x32]
-    sub r0, r0, r5
-    mov r0, r0, lsl #0x10
-    add r0, r2, r0, asr #16
-    strh r0, [r10, #0x32]
-    cmp r1, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r0, #0x96
-    strb r4, [r10, #0x70]
-    dcd REGW(0xfa0161f9, 0xfa0161f9 - 8, 0xfa0161f9 - 0x19) // blx Ent_PlaySfx
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202d79c:
-    cmp r7, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r1, =data_020cfe40
-    ldr r3, =REGW(0x212ceb5, 0x212ce95, 0x212cf75)
-    ldrb r2, [r1, r7, asr #2]
-    strb r4, [r3, sb]
-    mov r1, #8
-    strb r1, [r6, #0x3e]
-    strb r2, [r6, #0x42]
-    rsb r1, r2, #0
-    strb r1, [r6, #0x3d]
-    ldr r1, [r10, #0x7c]
-    ldrsh r1, [r1, #0x32]
-    strh r1, [r10, #0x32]
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L202d7e8
-    cmp r8, #0x40
-    strneb r4, [r6, #0x42]
-_L202d7e8:
-    ldrb r0, [r10, #0x70]
-    cmp r0, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r0, #0x96
-    strb r4, [r10, #0x70]
-    dcd REGW(0xfa0161df, 0xfa0161df - 8, 0xfa0161df - 0x19) // blx Ent_PlaySfx
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202d804:
-    cmp r7, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r0, [r10, #0x78]
-    mov r7, #0x20
-    mov r1, r7
-    mov r2, #8
-    ldrsh r8, [r0, #0x32]
-    dcd REGW(0xfa015eb4, 0xfa015eb4 - 8, 0xfa015eb4 - 0x19) // blx Func_020852f8
-    ldr r0, [r10, #0x78]
-    ldrsh r3, [r5, #0x32]
-    ldrsh r0, [r0, #0x32]
-    mov r1, r7
-    mov r2, #0x18
-    sub r0, r0, r8
-    mov r0, r0, lsl #0x10
-    add r0, r3, r0, asr #16
-    strh r0, [r5, #0x32]
-    ldr r0, [r10, #0x7c]
-    ldrsh r5, [r0, #0x32]
-    dcd REGW(0xfa015ea8, 0xfa015ea8 - 8, 0xfa015ea8 - 0x19) // blx Func_020852f8
-    ldr r0, [r10, #0x7c]
-    ldrsh r1, [r6, #0x32]
-    ldrsh r0, [r0, #0x32]
-    sub r0, r0, r5
-    mov r0, r0, lsl #0x10
-    add r0, r1, r0, asr #16
-    strh r0, [r6, #0x32]
-    ldrb r0, [r10, #0x70]
-    cmp r0, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r0, #0x96
-    strb r4, [r10, #0x70]
-    dcd REGW(0xfa0161bd, 0xfa0161bd - 8, 0xfa0161bd - 0x19) // blx Ent_PlaySfx
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202d88c:
-    mov r0, r5
-    mov r2, r7
-    mov r1, #0x40
-    ldrsh r8, [r5, #0x32]
-    dcd REGW(0xfa015e95, 0xfa015e95 - 8, 0xfa015e95 - 0x19) // blx Func_020852f8
-    ldrsh r0, [r5, #0x32]
-    ldrsh r1, [r6, #0x32]
-    sub r0, r0, r8
-    mov r0, r0, lsl #0x10
-    add r1, r1, r0, asr #16
-    strh r1, [r6, #0x32]
-    ldrsh r1, [r10, #0x32]
-    ldr r2, [r10, #0x78]
-    add r1, r1, r0, asr #16
-    strh r1, [r10, #0x32]
-    ldrsh r1, [r2, #0x32]
-    add r1, r1, r0, asr #16
-    strh r1, [r2, #0x32]
-    ldr r2, [r10, #0x7c]
-    ldrsh r1, [r2, #0x32]
-    add r0, r1, r0, asr #16
-    strh r0, [r2, #0x32]
-    ldr r0, [r10, #0x7c]
-    ldr r1, [r10, #0x78]
-    ldrsh r5, [r0, #0x32]
-    ldrsh r1, [r1, #0x32]
-    subs r1, r5, r1
-    beq _L202d940
-    mov r2, r7
-    mov r1, #0x20
-    dcd REGW(0xfa015e7b, 0xfa015e7b - 8, 0xfa015e7b - 0x19) // blx Func_020852f8
-    ldr r0, [r10, #0x7c]
-    ldrsh r1, [r6, #0x32]
-    ldrsh r0, [r0, #0x32]
-    sub r0, r0, r5
-    mov r0, r0, lsl #0x10
-    add r0, r1, r0, asr #16
-    strh r0, [r6, #0x32]
-    ldr r1, [r10, #0x7c]
-    ldr r0, [r10, #0x78]
-    ldrsh r1, [r1, #0x32]
-    ldrsh r0, [r0, #0x32]
-    add r0, r1, r0
-    mov r0, r0, asr #1
-    strh r0, [r10, #0x32]
-_L202d940:
-    ldrb r0, [r10, #0x70]
-    cmp r0, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r0, #0x96
-    strb r4, [r10, #0x70]
-    dcd REGW(0xfa016189, 0xfa016189 - 8, 0xfa016189 - 0x19) // blx Ent_PlaySfx
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202d95c:
-    mov r0, r6
-    mov r2, r11
-    mov r1, #0x40
-    ldrsh r7, [r6, #0x32]
-    dcd REGW(0xfa015e61, 0xfa015e61 - 8, 0xfa015e61 - 0x19) // blx Func_020852f8
-    ldrsh r0, [r6, #0x32]
-    ldrsh r1, [r5, #0x32]
-    sub r0, r0, r7
-    mov r0, r0, lsl #0x10
-    add r1, r1, r0, asr #16
-    strh r1, [r5, #0x32]
-    ldrsh r1, [r10, #0x32]
-    ldr r2, [r10, #0x78]
-    add r1, r1, r0, asr #16
-    strh r1, [r10, #0x32]
-    ldrsh r1, [r2, #0x32]
-    add r1, r1, r0, asr #16
-    strh r1, [r2, #0x32]
-    ldr r2, [r10, #0x7c]
-    ldrsh r1, [r2, #0x32]
-    add r0, r1, r0, asr #16
-    strh r0, [r2, #0x32]
-    ldr r0, [r10, #0x78]
-    ldr r1, [r10, #0x7c]
-    ldrsh r6, [r0, #0x32]
-    ldrsh r1, [r1, #0x32]
-    subs r1, r1, r6
-    beq _L202da10
-    mov r2, r11
-    mov r1, #0x20
-    dcd REGW(0xfa015e47, 0xfa015e47 - 8, 0xfa015e47 - 0x19) // blx Func_020852f8
-    ldr r0, [r10, #0x78]
-    ldrsh r1, [r5, #0x32]
-    ldrsh r0, [r0, #0x32]
-    sub r0, r0, r6
-    mov r0, r0, lsl #0x10
-    add r0, r1, r0, asr #16
-    strh r0, [r5, #0x32]
-    ldr r1, [r10, #0x7c]
-    ldr r0, [r10, #0x78]
-    ldrsh r1, [r1, #0x32]
-    ldrsh r0, [r0, #0x32]
-    add r0, r1, r0
-    mov r0, r0, asr #1
-    strh r0, [r10, #0x32]
-_L202da10:
-    ldrb r0, [r10, #0x70]
-    cmp r0, #0
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r0, #0x96
-    strb r4, [r10, #0x70]
-    dcd REGW(0xfa016155, 0xfa016155 - 8, 0xfa016155 - 0x19) // blx Ent_PlaySfx
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L202da2c:
-    mov r0, r5
-    mov r1, #0x40
-    mov r2, #0x18
-    ldrsh r7, [r5, #0x32]
-    dcd REGW(0xfa015e2d, 0xfa015e2d - 8, 0xfa015e2d - 0x19) // blx Func_020852f8
-    ldrsh r1, [r5, #0x32]
-    ldr r4, [r10, #0x78]
-    mov r0, r6
-    sub r1, r1, r7
-    mov r2, r1, lsl #0x10
-    ldrsh r3, [r4, #0x32]
-    mov r1, #0x40
-    add r2, r3, r2, asr #16
-    strh r2, [r4, #0x32]
-    mov r2, r11
-    ldrsh r4, [r6, #0x32]
-    dcd REGW(0xfa015e21, 0xfa015e21 - 8, 0xfa015e21 - 0x19) // blx Func_020852f8
-    ldrsh r0, [r6, #0x32]
-    ldr r2, [r10, #0x7c]
-    sub r0, r0, r4
-    ldrsh r1, [r2, #0x32]
-    mov r0, r0, lsl #0x10
-    add r0, r1, r0, asr #16
-    strh r0, [r2, #0x32]
-    ldr r2, [r10, #0x78]
-    ldr r0, [r10, #0x7c]
-    ldrb r1, [r10, #0x70]
-    ldrsh r2, [r2, #0x32]
-    ldrsh r0, [r0, #0x32]
-    tst r1, #4
-    add r0, r2, r0
-    add r0, r0, r0, lsr #31
-    mov r0, r0, asr #1
-    strh r0, [r10, #0x32]
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    orr r1, r1, #4
-    mov r0, #0x55
-    strb r1, [r10, #0x70]
-    dcd REGW(0xfa01612d, 0xfa01612d - 8, 0xfa01612d - 0x19) // blx Ent_PlaySfx
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+s32 Game_IsBusy(void);
+#pragma push
+#pragma opt_propagation off
+#pragma opt_lifetimes off
+void Ent_FightStep(Ent* e) {
+    Ent* a;
+    Ent* b;
+    s32 bitsB;
+    s32 bitsA;
+    s16 stride;
+    s16 rightPos;
+    s16 leftPos;
+    s32 leftDir;
+    s32 rightDir;
+    s32 aloneDir;
+    s16 leftDelta;
+    s16 rightDelta;
+    s16 bothOldRight;
+    s16 rightOnlyOldX;
+    s16 separateOldRight;
+    s16 leftChainOldX;
+    s16 leftOnlyOldX;
+    s16 rightChainOldX;
+    s16 dist;
+    s16 rightOldX;
+    s16 separateOldLeft;
+    s16 leftOldX;
+    s32 offsetA;
+    s32 offsetB;
+    u8 flags;
+    u32 sum;
+    u8 selectors;
+    u8 mode;
+    u8 speedA;
+    u8* state;
+    const u8* speeds;
+    u8 speedB;
+    Ent* separateLeft;
+    Ent* separateRight;
+    Ent* leftChain;
+    Ent* rightChain;
+    Ent* leftFirst;
+    Ent* leftSecond;
+    Ent* rightFirst;
+    Ent* rightSecond;
+    Ent* bothRight;
+    Ent* bothLeft;
+    void* ctx;
+
+    selectors = e->u74.h.f75;
+    bitsB = selectors & 0x30;
+    rightPos = ((Ent*)e->u7c.f7c)->x;
+    bitsA = selectors & 3;
+    stride = 0x94;
+    offsetA = (s16)bitsA * stride;
+    leftPos = ((Ent*)e->f78)->x;
+    bitsB = bitsB >> 4;
+    bitsB = (u8)bitsB;
+    dist = rightPos - leftPos;
+    offsetB = (s16)bitsB * stride;
+    a = *(Ent**)((u8*)En_fxTable + offsetA);
+    b = *(Ent**)((u8*)En_fxTable + offsetB);
+    ctx = ((void* (*)(void))GetGlobalContext)();
+    mode = e->u74.h.f75 & 0xCC;
+    if ((s32)mode > 0x4c) goto high;
+    if ((s32)mode >= 0x4c) { leftDir = 0x18; goto left; }
+    if ((s32)mode > 0xc) goto mid;
+    aloneDir = 0x18;
+    if ((s32)mode >= 0xc) goto leftOnly;
+    if (mode == 4) goto leftSeparate;
+    return;
+mid:
+    if ((s32)mode > 0x44) return;
+    if ((s32)mode < 0x40) return;
+    if (mode == 0x40) goto rightSeparate;
+    if (mode == 0x44) goto separate;
+    return;
+high:
+    rightDir = 8;
+    if ((s32)mode > 0xc4) goto highest;
+    if ((s32)mode >= 0xc4) goto right;
+    if (mode == 0xc0) goto rightOnly;
+    return;
+highest:
+    if (mode == 0xcc) goto both;
+    return;
+leftOnly:
+        if (dist == 0) {
+            leftOnlyOldX = a->x;
+            Func_020852f8(a, 0x40, aloneDir);
+            e->x = (s16) (e->x + (s16) (a->x - leftOnlyOldX));
+            if (e->u70.b.lo == 0) {
+                return;
+            }
+            e->u70.b.lo = 0U;
+            Ent_PlaySfx(0x96);
+            return;
+        }
+leftSeparate:
+        if (dist == 0) {
+            return;
+        }
+        state=(&g_rec94[0].rstate)+offsetA;
+        speeds=(const u8*)data_020cfe40;
+        speedA=speeds[dist >> 2];
+        *state=0;
+        a->f3e = aloneDir;
+        a->f42 = speedA;
+        a->f3d = (s8) (0 - speedA);
+        e->x = (s16) ((Ent*)e->f78)->x;
+        if ((((s32 (*)(void*))Game_IsBusy)(ctx) == 0) && (mode != 4)) {
+            a->f42 = 0U;
+        }
+        if (e->u70.b.lo == 0) {
+            return;
+        }
+        e->u70.b.lo = 0U;
+        Ent_PlaySfx(0x96);
+        return;
+rightOnly:
+        if (dist == 0) {
+            rightOnlyOldX = b->x;
+            Func_020852f8(b, 0x40, rightDir);
+            e->x = (s16) (e->x + (s16) (b->x - rightOnlyOldX));
+            if (e->u70.b.lo == 0) {
+                return;
+            }
+            e->u70.b.lo = 0U;
+            Ent_PlaySfx(0x96);
+            return;
+        }
+rightSeparate:
+        if (dist == 0) {
+            return;
+        }
+        speedB = ((u8*)data_020cfe40)[dist >> 2];
+        b->f3e = 8;
+        (&g_rec94[0].rstate)[offsetB] = 0;
+        b->f42 = speedB;
+        b->f3d = (s8) (0 - speedB);
+        e->x = (s16) ((Ent*)e->u7c.f7c)->x;
+        if ((((s32 (*)(void*))Game_IsBusy)(ctx) == 0) && (mode != 0x40)) {
+            b->f42 = 0U;
+        }
+        if (e->u70.b.lo == 0) {
+            return;
+        }
+        e->u70.b.lo = 0U;
+        Ent_PlaySfx(0x96);
+        return;
+separate:
+        if (dist == 0) {
+            return;
+        }
+        separateLeft = ((Ent*)e->f78);
+        separateOldLeft = separateLeft->x;
+        Func_020852f8(separateLeft, 0x20, 8);
+        a->x = (s16) (a->x + (s16) (((Ent*)e->f78)->x - separateOldLeft));
+        separateRight = ((Ent*)e->u7c.f7c);
+        separateOldRight = separateRight->x;
+        Func_020852f8(separateRight, 0x20, 0x18);
+        b->x = (s16) (b->x + (s16) (((Ent*)e->u7c.f7c)->x - separateOldRight));
+        if (e->u70.b.lo == 0) {
+            return;
+        }
+        e->u70.b.lo = 0U;
+        Ent_PlaySfx(0x96);
+        return;
+left:
+        leftOldX = a->x;
+        Func_020852f8(a, 0x40, 0x18);
+        leftDelta = a->x - leftOldX;
+        b->x = (s16) (b->x + leftDelta);
+        leftFirst = ((Ent*)e->f78);
+        e->x = (s16) (e->x + leftDelta);
+        leftFirst->x = (s16) (leftFirst->x + leftDelta);
+        leftSecond = ((Ent*)e->u7c.f7c);
+        leftSecond->x = (s16) (leftSecond->x + leftDelta);
+        leftChain = ((Ent*)e->u7c.f7c);
+        leftChainOldX = leftChain->x;
+        if ((leftChainOldX - ((Ent*)e->f78)->x) != 0) {
+            Func_020852f8(leftChain, 0x20, leftDir);
+            b->x = (s16) (b->x + (s16) (((Ent*)e->u7c.f7c)->x - leftChainOldX));
+            e->x = (s16) ((s32) (((Ent*)e->u7c.f7c)->x + ((Ent*)e->f78)->x) >> 1);
+        }
+        if (e->u70.b.lo == 0) {
+            return;
+        }
+        e->u70.b.lo = 0U;
+        Ent_PlaySfx(0x96);
+        return;
+right:
+        rightOldX = b->x;
+        Func_020852f8(b, 0x40, rightDir);
+        rightDelta = b->x - rightOldX;
+        a->x = (s16) (a->x + rightDelta);
+        rightFirst = ((Ent*)e->f78);
+        e->x = (s16) (e->x + rightDelta);
+        rightFirst->x = (s16) (rightFirst->x + rightDelta);
+        rightSecond = ((Ent*)e->u7c.f7c);
+        rightSecond->x = (s16) (rightSecond->x + rightDelta);
+        rightChain = ((Ent*)e->f78);
+        rightChainOldX = rightChain->x;
+        if ((((Ent*)e->u7c.f7c)->x - rightChainOldX) != 0) {
+            Func_020852f8(rightChain, 0x20, rightDir);
+            a->x = (s16) (a->x + (s16) (((Ent*)e->f78)->x - rightChainOldX));
+            e->x = (s16) ((s32) (((Ent*)e->u7c.f7c)->x + ((Ent*)e->f78)->x) >> 1);
+        }
+        if (e->u70.b.lo == 0) {
+            return;
+        }
+        e->u70.b.lo = 0U;
+        Ent_PlaySfx(0x96);
+        return;
+both:
+    leftDir = 0x18;
+        dist = a->x;
+        Func_020852f8(a, 0x40, 0x18);
+        leftDelta = a->x - dist;
+        bothLeft = ((Ent*)e->f78);
+        bothLeft->x = (s16) (bothLeft->x + leftDelta);
+        bothOldRight = b->x;
+        Func_020852f8(b, 0x40, rightDir);
+        rightDelta = b->x - bothOldRight;
+        bothRight = ((Ent*)e->u7c.f7c);
+        bothRight->x = (s16) (bothRight->x + rightDelta);
+        sum = ((Ent*)e->f78)->x + ((Ent*)e->u7c.f7c)->x;
+        flags = e->u70.b.lo;
+        e->x = (s16) ((s32) (sum + (sum >> 0x1F)) >> 1);
+        if (flags & 4) {
+            return;
+        }
+        e->u70.b.lo = (u8) (flags | 4);
+        Ent_PlaySfx(0x55);
+        return;
 }
+#pragma pop

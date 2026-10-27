@@ -238,89 +238,55 @@ void func_0206bce4(void* p)
 }
 
 // rom: 0x0206bd70 func_0206bd70
-asm void func_0206bd70(void* p)
+void func_0206bd70(void* p)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    mov r8, r0
-    bl Func_0204bcc8
-    movs r7, r0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    bl func_0204bd00
-    movs r6, r0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    mov r5, #6
-    strb r5, [r7, #8]
-    strb r5, [r6, #8]
-    mov r0, #0x40
-    strb r0, [r7, #9]
-    strb r0, [r6, #9]
-    ldrb r0, [r8, #0xa]
-    mov r4, #1
-    mov r2, #2
-    strb r0, [r7, #0xa]
-    ldrb r3, [r8, #0xa]
-    mov r0, r8
-    mov r1, r6
-    strb r3, [r6, #0xa]
-    str r8, [r7, #0x54]
-    str r8, [r6, #0x54]
-    strh r4, [r7, #0x7e]
-    strh r2, [r6, #0x7e]
-    bl Ent_RecalcBox
-    ldrh r2, [r8, #0x50]
-    mov r0, r5
-    mov r1, r7
-    orr r2, r2, #3
-    strh r2, [r6, #0x50]
-    bl func_0204c178
-    mov r0, r5
-    mov r1, r6
-    bl func_0204c178
-    ldrb r0, [r8, #0xa]
-    ldr r1, [r8, #0x1c]
-    strb r4, [r8, #0x14]
-    tst r0, #1
-    ldrne r0, =data_020daa83
-    bic r1, r1, #3
-    orr r2, r1, #1
-    ldreq r0, =data_020daaac
-    mov r1, #0x80
-    str r0, [r8, #0x48]
-    str r2, [r8, #0x1c]
-    mov r2, #1
-    ldrb r0, [r8, #0xa]
-    str r1, [r8, #0xc]
-    ldr r4, =data_020daa94
-    mov r1, r0, lsl #1
-    add r0, r1, #1
-    ldrsb r3, [r4, r1]
-    ldrsh r5, [r8, #0x32]
-    ldrsh r1, [r8, #0x36]
-    ldrsb r0, [r4, r0]
-    add r3, r5, r3
-    strh r3, [r8, #0x32]
-    add r0, r1, r0
-    strh r0, [r8, #0x36]
-    ldrsh r4, [r8, #0x32]
-    ldrsh r3, [r8, #0x36]
-    mov r0, r8
-    mov r1, r7
-    strb r2, [r8, #0x1a]
-    strh r4, [r8, #0x78]
-    strh r3, [r8, #0x7a]
-    bl Ent_RecalcBox
-    ldrh r1, [r8, #0x50]
-    ldr r3, =data_020daa0c
-    mov r0, r8
-    strh r1, [r7, #0x50]
-    ldrb r4, [r8, #0x17]
-    ldrb r2, [r8, #0xb]
-    ldrb r1, [r8, #0xa]
-    ldrb r3, [r3, r4]
-    strb r2, [r8, #0x74]
-    strh r3, [r8, #0x76]
-    dcd REGW(0xfa0066cb, 0xfa0066c3, 0xfa0066b2)
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
+    void* a;
+    void* b;
+    a = Func_0204bcc8();
+    if (a == 0)
+        return;
+    b = func_0204bd00();
+    if (b == 0)
+        return;
+    F(u8, a, 8) = 6;
+    F(u8, b, 8) = 6;
+    F(u8, a, 9) = 0x40;
+    F(u8, b, 9) = 0x40;
+    F(u8, a, 0x0a) = F(u8, p, 0x0a);
+    F(u8, b, 0x0a) = F(u8, p, 0x0a);
+    F(void*, a, 0x54) = p;
+    F(void*, b, 0x54) = p;
+    F(u16, a, 0x7e) = 1;
+    F(u16, b, 0x7e) = 2;
+    Ent_RecalcBox(p, b);
+    F(u16, b, 0x50) = (u16)(F(u16, p, 0x50) | 3);
+    func_0204c178(6, a);
+    func_0204c178(6, b);
+    F(u8, p, 0x14) = 1;
+    if (F(u8, p, 0x0a) & 1)
+        F(void*, p, 0x48) = data_020daa83;
+    else
+        F(void*, p, 0x48) = data_020daaac;
+    F(u32, p, 0x1c) = (F(u32, p, 0x1c) & ~3u) | 1;
+    F(u32, p, 0x0c) = 0x80;
+    {
+        int k = F(u8, p, 0x0a) * 2;
+        int dx = ((volatile s8*)data_020daa94)[k];
+        int x = F(s16, p, 0x32);
+        int y = F(s16, p, 0x36);
+        int dy = ((volatile s8*)data_020daa94)[k + 1];
+        F(s16, p, 0x32) = x + dx;
+        F(s16, p, 0x36) = y + dy;
+    }
+    F(u8, p, 0x1a) = 1;
+    F(s16, p, 0x78) = F(s16, p, 0x32);
+    F(s16, p, 0x7a) = F(s16, p, 0x36);
+    Ent_RecalcBox(p, a);
+    F(u16, a, 0x50) = F(u16, p, 0x50);
+    int tile = data_020daa0c[F(u8, p, 0x17)];
+    F(u8, p, 0x74) = F(u8, p, 0x0b);
+    F(u16, p, 0x76) = tile;
+    Obj_SetTile(p, F(u8, p, 0x0a));
 }
 
 // rom: 0x0206bec4 func_0206bec4
@@ -425,103 +391,49 @@ void func_0206c18c(void* p)
 }
 
 // rom: 0x0206c1c8 func_0206c1c8
-asm void func_0206c1c8(void* p)
+void func_0206c1c8(void* p)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    mov sb, r0
-    ldrb r4, [sb, #0xb]
-    mov r0, #0x94
-    ldrb r5, [sb, #0xa]
-    ldr r3, =data_020daa0f
-    ldrh r2, [sb, #0x76]
-    ldrh r1, [sb, #0x7c]
-    smulbb r4, r4, r0
-    ldr r0, =En_fxTable
-    cmp r2, r1
-    ldr r4, [r0, r4]
-    ldrb r5, [r3, r5]
-    bls _L206c304
-    ldr r1, [sb, #0xc]
-    mov r0, r4
-    mov r2, r5
-    ldrsh r6, [r4, #0x32]
-    ldrsh r7, [r4, #0x36]
-    dcd REGW(0xfa006437, 0xfa00642f, 0xfa00641e)
-    ldrsh r1, [r4, #0x32]
-    cmp r6, r1
-    bne _L206c230
-    ldrsh r0, [r4, #0x36]
-    cmp r7, r0
-    beq _L206c304
-_L206c230:
-    ldrb r0, [sb, #0xa]
-    cmp r0, #3
-    addls pc, pc, r0, lsl #2
-    b _L206c27c
-    b _L206c250
-    b _L206c25c
-    b _L206c264
-    b _L206c270
-_L206c250:
-    ldrsh r0, [r4, #0x36]
-    sub r0, r0, r7
-    b _L206c274
-_L206c25c:
-    sub r0, r6, r1
-    b _L206c274
-_L206c264:
-    ldrsh r0, [r4, #0x36]
-    sub r0, r7, r0
-    b _L206c274
-_L206c270:
-    sub r0, r1, r6
-_L206c274:
-    mov r0, r0, lsl #0x10
-    mov r8, r0, asr #0x10
-_L206c27c:
-    mov r1, r5, lsl #3
-    ldr r2, =data_020d7e58
-    mov r3, r1, lsl #1
-    mov r4, r8, lsl #8
-    mov r0, r4, lsl #0x10
-    add r1, r1, #0x40
-    mov r1, r1, lsl #1
-    ldrsh r1, [r2, r1]
-    ldrsh r2, [r2, r3]
-    ldr r3, [sb, #0x30]
-    mov r0, r0, asr #0x10
-    mla r3, r0, r2, r3
-    smulbb r1, r4, r1
-    ldr r2, [sb, #0x34]
-    mov r0, sb
-    sub r1, r2, r1
-    str r3, [sb, #0x30]
-    str r1, [sb, #0x34]
-    bl func_0206c328
-    ldrh r1, [sb, #0x76]
-    ldrh r0, [sb, #0x7c]
-    cmp r1, r0
-    bhi _L206c2e0
-    mov r0, #0x12
-    b _L206c300
-_L206c2e0:
-    ldrb r0, [sb, #0x18]
-    sub r0, r0, #1
-    strb r0, [sb, #0x18]
-    tst r0, #0xff
-    bne _L206c304
-    mov r1, #8
-    mov r0, #0x8b
-    strb r1, [sb, #0x18]
-_L206c300:
-    dcd REGW(0xfa00671e, 0xfa006716, 0xfa006705)
-_L206c304:
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    moveq r0, #0x258
-    streqh r0, [sb, #0x72]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+    struct Motion {
+        u8 pad00[0xa]; u8 f0a, f0b; u32 f0c;
+        u8 pad10[8]; u8 f18; u8 pad19[0x17];
+        union { s32 x; struct { u16 xFraction; s16 xInteger; }; };
+        union { s32 y; struct { u16 yFraction; s16 yInteger; }; };
+        u8 pad38[0x3a]; u16 f72, f74, f76;
+        u8 pad78[4]; u16 f7c;
+    };
+    struct Slot { Motion* actor; u8 pad04[0x90]; };
+    Motion* actor;
+    int dir;
+    s16 x, y, delta;
+    Motion* self = (Motion*)p;
+    actor = ((Slot*)En_fxTable)[self->f0b].actor;
+    dir = ((u8*)data_020daa0f)[self->f0a];
+    if (self->f76 > self->f7c) {
+        x = actor->xInteger;
+        y = actor->yInteger;
+        Func_020852f8(actor, self->f0c, dir);
+        if (x != actor->xInteger || y != actor->yInteger) {
+            switch (self->f0a) {
+            case 0: delta = actor->yInteger - y; break;
+            case 1: delta = x - actor->xInteger; break;
+            case 2: delta = y - actor->yInteger; break;
+            case 3: delta = actor->xInteger - x; break;
+            }
+            s16 amount = delta << 8;
+            u32 nextX = self->x + amount * ((s16*)data_020d7e58)[dir * 8];
+            u32 nextY = self->y - amount * ((s16*)data_020d7e58)[dir * 8 + 64];
+            self->x = nextX;
+            self->y = nextY;
+            func_0206c328(self);
+            if (self->f76 <= self->f7c) Ent_PlaySfx(0x12);
+            else if (--self->f18 == 0) {
+                self->f18 = 8;
+                Ent_PlaySfx(0x8b);
+            }
+        }
+    }
+    GetGlobalContext();
+    if (((int (*)(void))_Z11Game_IsBusyv)() == 0) self->f72 = 600;
 }
 
 // rom: 0x0206c328 func_0206c328
@@ -732,101 +644,48 @@ int func_0206c894(int r0)
 }
 
 // rom: 0x0206c8b0 func_0206c8b0
-asm void func_0206c8b0(void* p)
+void func_0206c8b0(void* p)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    mov r4, r0
-    ldrb r1, [r4, #0x17]
-    mov r0, #0x3c
-    ldr r2, [r4, #0x1c]
-    smulbb r0, r1, r0
-    strh r0, [r4, #0x66]
-    bic r0, r2, #3
-    orr r5, r0, #1
-    ldrh r3, [r4, #0x66]
-    mov r2, #0x10
-    mov r1, #0
-    ldrh r0, [r4, #0x50]
-    str r5, [r4, #0x1c]
-    strh r3, [r4, #0x64]
-    strb r2, [r4, #0x17]
-    strb r1, [r4, #0x18]
-    bl Func_02056f30
-    ldrb lr, [r4, #0xa]
-    ldr r3, =REGW(0x212c648, 0x212c628, 0x212c708)
-    add r2, r0, #4
-    ldrh r0, [r3, #0x18]
-    ldrsh r1, [r4, #0x32]
-    ldrh r5, [r3, #0x1a]
-    mov ip, lr, asr #4
-    and r3, ip, #3
-    strh r3, [r4, #0x70]
-    ldrsh r6, [r4, #0x36]
-    ldrh ip, [r4, #0x70]
-    sub r1, r1, r0
-    sub r3, r6, r5
-    mov r5, r3, asr #4
-    mov r0, r5, lsl #6
-    ldr r3, =data_020dab6c
-    mov ip, ip, lsl #1
-    ldrh r3, [r3, ip]
-    add r2, r2, #0x2000
-    orr r0, r0, r1, asr #4
-    add r0, r2, r0
-    str r0, [r4, #0x74]
-    tst lr, #8
-    moveq r0, #2
-    str r3, [r4, #0xc]
-    streqb r0, [r4, #0x14]
-    beq _L206c978
-    ldrb r0, [r4, #0xb]
-    mov r1, #1
-    strb r1, [r4, #0x14]
-    bl Pad_BitMask
-    str r0, [r4, #0x60]
-_L206c978:
-    ldrb r1, [r4, #0xa]
-    mov r0, r4
-    and r3, r1, #3
-    mov lr, r1, asr #6
-    mov ip, r1, asr #2
-    eor r2, r3, #2
-    mov r1, r3, lsl #2
-    and lr, lr, #1
-    and ip, ip, #1
-    mov r2, r2, lsl #3
-    strb r3, [r4, #0xa]
-    and r1, r1, #0xff
-    strb lr, [r4, #0x68]
-    strb ip, [r4, #0x72]
-    strb r2, [r4, #0x2b]
-    dcd REGW(0xfa006409, 0xfa006401, 0xfa0063f0)
-    ldrb r0, [r4, #0xa]
-    cmp r0, #3
-    addls pc, pc, r0, lsl #2
-    ldmia sp!, {r4, r5, r6, pc}
-    b _L206c9d8
-    b _L206c9f8
-    b _L206c9d8
-    b _L206c9f8
-_L206c9d8:
-    ldrsh r2, [r4, #0x32]
-    ldrsh r1, [r4, #0x36]
-    mov r0, #0x20
-    sub r2, r2, #0x10
-    strh r2, [r4, #0x78]
-    strh r1, [r4, #0x7a]
-    strh r0, [r4, #0x7c]
-    ldmia sp!, {r4, r5, r6, pc}
-_L206c9f8:
-    ldrsh r1, [r4, #0x36]
-    ldrsh r2, [r4, #0x32]
-    mov r0, #0x20
-    sub r1, r1, #0x10
-    strh r2, [r4, #0x78]
-    strh r1, [r4, #0x7a]
-    strh r0, [r4, #0x7e]
-    ldmia sp!, {r4, r5, r6, pc}
+    struct TileActor {
+        u8 pad00[0xA]; u8 f0a, f0b; u32 f0c; u8 pad10[4];
+        u8 f14, f15, f16, f17, f18; u8 pad19[3]; u32 f1c;
+        u8 pad20[0xB]; u8 f2b; u8 pad2c[6]; s16 x; u8 pad34[2]; s16 y;
+        u8 pad38[0x18]; u16 f50; u8 pad52[0xE]; u32 f60;
+        u16 f64, f66; u8 f68; u8 pad69[7]; u16 f70;
+        u8 f72, pad73; u32 f74; s16 f78, f7a; u16 f7c, f7e;
+    };
+    TileActor* a = (TileActor*)p;
+    a->f66 = a->f17 * 60;
+    a->f1c = (a->f1c & ~3u) | 1;
+    a->f64 = a->f66;
+    a->f17 = 16;
+    a->f18 = 0;
+    u32 base = Func_02056f30(a->f50) + 4;
+    s32 x = a->x - s10g5_0212c648[12];
+    s32 y = a->y - s10g5_0212c648[13];
+    u8 flags = a->f0a;
+    a->f70 = (flags >> 4) & 3;
+    a->f74 = base + 0x2000 + ((y >> 4) * 64 | (x >> 4));
+    a->f0c = ((u16*)data_020dab6c)[a->f70];
+    if (!(flags & 8)) a->f14 = 2;
+    else {
+        a->f14 = 1;
+        a->f60 = Pad_BitMask(a->f0b);
+    }
+    flags = a->f0a;
+    u8 dir = flags & 3;
+    a->f0a = dir;
+    a->f68 = (flags >> 6) & 1;
+    a->f72 = (flags >> 2) & 1;
+    a->f2b = (dir ^ 2) * 8;
+    Obj_SetTile(a, (u8)(dir * 4));
+    switch (a->f0a) {
+    case 0: case 2:
+        a->f78 = a->x - 16; a->f7a = a->y; a->f7c = 32; break;
+    case 1: case 3:
+        a->f78 = a->x; a->f7a = a->y - 16; a->f7e = 32; break;
+    default: break;
+    }
 }
 
 // rom: 0x0206ca20 func_0206ca20

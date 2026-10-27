@@ -687,39 +687,28 @@ extern "C" void En_blit(u8* actor)
 
 
 // rom: 0x020719f0 En_reenter
-asm void En_reenter(...)
+#pragma opt_common_subs off
+extern "C" void En_reenter(u8* actor)
 {
-    stmfd sp!, {r4, lr}
-    mov r4, r0
-    dcd REGW(0xfa004fe0, 0xfa004fd8, 0xfa004fc7) // bl Obj_Commit
-    ldrb r0, [r4, #0x29]
-    tst r0, #0x80
-    ldmeqfd sp!, {r4, pc}
-    ldrb r0, [r4, #0x78]
-    mov lr, #0xff
-    ldrh r1, [r4, #0x72]
-    strb r0, [r4, #0x2a]
-    tst r0, #0xfb
-    ldrne r0, =data_020db85c
-    ldrh r2, [r4, #0x70]
-    ldreq r0, =data_020db864
-    mov ip, #1
-    mov r3, #0
-    strh r1, [r4, #0x36]
-    str r0, [r4, #0x48]
-    mov r1, #0
-    mov r0, r4
-    strb lr, [r4, #0x18]
-    strb lr, [r4, #0x17]
-    strb lr, [r4, #0x23]
-    strb ip, [r4, #0x14]
-    str r3, [r4, #0x7c]
-    strh r2, [r4, #0x32]
-    str r1, [r4, #0x6c]
-    dcd REGW(0xfa004888, 0xfa004880, 0xfa00486f) // bl L_02083c84
-    strh r0, [r4, #0x74]
-    ldmia sp!, {r4, pc}
+    Obj_Commit(actor);
+    if (!(actor[0x29] & 0x80))
+        return;
+    actor[0x2a] = actor[0x78];
+    if (actor[0x2a] & 0xfb)
+        *(void**)(actor + 0x48) = (void*)data_020db85c;
+    else
+        *(void**)(actor + 0x48) = (void*)data_020db864;
+    *(u16*)(actor + 0x36) = *(u16*)(actor + 0x72);
+    actor[0x18] = 0xff;
+    actor[0x17] = 0xff;
+    actor[0x23] = 0xff;
+    actor[0x14] = 1;
+    *(u32*)(actor + 0x7c) = 0;
+    *(u16*)(actor + 0x32) = *(u16*)(actor + 0x70);
+    *(int*)(actor + 0x6c) = 0;
+    *(u16*)(actor + 0x74) = L_02083c84(actor);
 }
+#pragma opt_common_subs reset
 // rom: 0x02071a70 En_speedIndex
 extern "C" u8 En_speedIndex(u8* a, u8* b, int c)
 {

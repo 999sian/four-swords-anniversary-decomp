@@ -615,9 +615,47 @@ extern "C" u32 GX_GetBankForOBJExtPltt(void)
 }
 
 // rom: 0x0201c490 R1e_BlitSetup
-asm s32 R1e_BlitSetup(R1eBlit* p, u16 a, u16 b, u16 c, u16 d, u16 e, u16 f, u16 g, u16 h)
+extern "C" void _Z13R1h_EnableIrqj(u32);
+extern "C" s32 _Z13R1e_BlitSetupP7R1eBlitjjjj(R1eBlit* p, u16 a, u16 b, u16 c, u16 d, u16 e, u16 f, u16 g, u16 h)
 {
-#include "romasm/carve/g_0201c480/R1e_BlitSetup.inc"
+    u32 irq;
+    s32 q;
+    s32 dy;
+    s32 ny;
+    if (a >= 0x1000 || b >= 0x1000 || e >= 0x1000 || f >= 0x1000) return 1;
+    if (c >= 0x100 || g >= 0x100 || d >= 0xC0 || h >= 0xC0) return 1;
+    if (c == g || d == h || a == e || b == f) return 1;
+    irq = ((u32 (*)(void))_Z13func_02019704v)();
+    *(volatile u16*)0x04000280 = 0;
+    *(volatile s32*)0x04000290 = (a - e) << 8;
+    *(u64*)0x04000298 = (u32)(c - g);
+    dy = d - h;
+    ny = b - f;
+    while (*(volatile u16*)0x04000280 & 0x8000) {}
+    q = *(volatile s32*)0x040002A0;
+    *(volatile u16*)0x04000280 = 0;
+    *(volatile s32*)0x04000290 = ny << 8;
+    *(u64*)0x04000298 = (u32)dy;
+    if (q >= 0x8000 || q < -0x8000) {
+        _Z13R1h_EnableIrqj(irq);
+        return 1;
+    }
+    p->f04 = (s16)q;
+    q = (s32)((((a + e) << 8) - p->f04 * (c + g)) << 9) >> 16;
+    if (q >= 0x8000 || q < -0x8000) {
+        _Z13R1h_EnableIrqj(irq);
+        return 1;
+    }
+    p->f00 = (s16)q;
+    while (*(volatile u16*)0x04000280 & 0x8000) {}
+    q = *(volatile s32*)0x040002A0;
+    _Z13R1h_EnableIrqj(irq);
+    if (q >= 0x8000 || q < -0x8000) return 1;
+    p->f06 = (s16)q;
+    q = (s32)((((b + f) << 8) - p->f06 * (d + h)) << 9) >> 16;
+    if (q >= 0x8000 || q < -0x8000) return 1;
+    p->f02 = (s16)q;
+    return 0;
 }
 
 // rom: 0x201c67c func_0201c67c

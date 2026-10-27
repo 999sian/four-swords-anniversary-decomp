@@ -4,6 +4,11 @@ extern "C" StartupFadeOutput g_mainStartupWork;
 #define EXTERN_C_DECL extern "C"
 
 #include "region.h"
+#include "g_02045b74_keys.h"
+#include "g_02045b74_mode2.h"
+#include "g_02045b74_scroll.h"
+#include "g_02045b74_stage.h"
+#include "g_02045b74_typed.h"
 
 extern "C" void data_020d4408(...);
 extern "C" void func_02029650(...);
@@ -617,61 +622,7 @@ extern "C" void Cls_020f2b14_vf01(FadeStepState* self)
 }
 
 // rom: 0x020463f0 Cls_020463f0
-extern "C" asm void Cls_020463f0(int)
-{
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    ldr r2, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    ldr r1, =REGW(0x21355a0, 0x2135580, 0x2135660)
-    ldrb r3, [r2, #7]
-    ldr r2, =REGW(0x2135da0, 0x2135d80, 0x2135e60)
-    rsb lr, r0, #0x100
-    mov r3, r3, lsl #3
-    mul ip, r3, r0
-    mov r0, #0
-_L2046414:
-    ldr r3, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    mov r6, #1
-    ldr r3, [r3, #0xc]
-    tst r3, r6, lsl r0
-    beq _L2046494
-    ldr r4, =REGW(0x2134910, 0x21348f0, 0x21349d0)
-    mov r3, #0x10
-    ldr r5, [r4]
-    orr r5, r5, r6, lsl r0
-    str r5, [r4]
-_L204643c:
-    ldrh r5, [r1], #2
-    sub r3, r3, #1
-    ands r3, r3, #0xff
-    mov r4, r5, lsr #5
-    mov r6, r5, lsl #0x1b
-    mov r5, r4, lsl #0x1b
-    mov r4, r4, lsr #5
-    mov r8, r6, lsr #0x18
-    mov r5, r5, lsr #0x18
-    mov r4, r4, lsl #0x1b
-    mov r6, r4, lsr #0x18
-    mla r7, r8, lr, ip
-    mla r4, r5, lr, ip
-    mla r5, r6, lr, ip
-    mov r6, r4, lsr #0xb
-    mov r4, r7, lsr #0xb
-    mov r5, r5, lsr #0xb
-    orr r4, r4, r6, lsl #5
-    orr r4, r4, r5, lsl #10
-    strh r4, [r2], #2
-    bne _L204643c
-    b _L204649c
-_L2046494:
-    add r1, r1, #0x20
-    add r2, r2, #0x20
-_L204649c:
-    add r0, r0, #1
-    and r0, r0, #0xff
-    cmp r0, #0x20
-    blo _L2046414
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-}
+extern "C" void Cls_020463f0(int amount) { unsigned char bank; unsigned int source, destination; unsigned char count; unsigned int color, inverse; FadeStepState* state; state=(FadeStepState*)g_0212c5ac; source=(unsigned int)g_021355a0; destination=(unsigned int)data_02135da0; inverse=0x100-amount; color=(state->pad05[2]<<3)*amount; bank=0; do { if (((unsigned int*)g_0212c5ac)[3] & (1u<<bank)) { data_02134910 |= 1u<<bank; count=16; do { unsigned int pixel=*(unsigned short*)source; unsigned int red, blue; int middle; source+=2; --count; red=(pixel&31)*8; pixel>>=5; middle=(pixel&31)*8; pixel>>=5; blue=(pixel&31)*8; red=red*inverse+color; middle=(unsigned int)middle*inverse+color; blue=blue*inverse+color; red>>=11; middle=(unsigned int)middle>>11; blue>>=11; *(unsigned short*)destination=(middle<<5)|red|(blue<<10); destination+=2; } while(count); } else { source+=32; destination+=32; } } while(++bank<32); }
 
 // rom: 0x020464c0 Key_Feedback_020464c0
 extern "C" void Key_Feedback_020464c0(void)
@@ -1191,146 +1142,49 @@ extern "C" void Mode2_Stage0Arm(void)
     g_mode500[0]++;
 }
 // rom: 0x02047564 Mode2_StageRecordLoad
-extern "C" asm void Mode2_StageRecordLoad(void)
-{
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, lr}
-    ldr r0, =g_0212c7c8
-    mov r2, #0
-    strb r2, [r0, #0x5f]
-    strb r2, [r0, #0x5e]
-    strb r2, [r0, #0x5d]
-    strb r2, [r0, #0x5c]
-    strh r2, [r0, #0x82]
-    mov r1, #1
-    strh r2, [r0, #0x80]
-    strb r1, [r0, #0x6e]
-    ldrb r3, [r0, #0x6d]
-    rsb r1, r1, #0x10000
-    and r3, r3, #1
-    strb r3, [r0, #0x6d]
-    str r2, [r0, #0x1c]
-    strb r2, [r0, #0x52]
-    strh r1, [r0, #0x26]
-    ldrb r1, [r0, #0x8c]
-    cmp r1, #0
-    beq _L2047674
-    ldr r1, =REGW(0x212c5ec, 0x212c5cc, 0x212c6ac)
-    ldr r8, =En_table
-    mov r3, #0x94
-_L20475c4:
-    mla sb, r2, r3, r8
-    add r10, r1, r2
-    ldrb lr, [r10, #0x24]
-    ldrb r7, [sb, #0x3e]
-    add ip, r1, r2, lsl #2
-    and r6, lr, #3
-    mov r4, lr, asr #2
-    and r5, r4, #3
-    mov r4, lr, asr #4
-    bic r7, r7, #3
-    and r6, r6, #3
-    orr r6, r7, r6
-    and lr, r6, #0xff
-    and r4, r4, #3
-    ldr ip, [ip, #4]
-    add r6, r0, r2, lsl #2
-    str ip, [r6, #0xc]
-    bic ip, lr, #0xc
-    mov r5, r5, lsl #0x1e
-    orr r5, ip, r5, lsr #28
-    add r7, r0, r2
-    ldrb r6, [r10, #0x14]
-    and r5, r5, #0xff
-    add r2, r2, #1
-    strb r6, [r7, #0x68]
-    ldrb lr, [r10, #0x18]
-    ldrb ip, [r10, #0x1c]
-    ldrb r6, [r10, #0x20]
-    strb lr, [r7, #0x58]
-    strb ip, [r7, #0x60]
-    bic r5, r5, #0x30
-    mov r4, r4, lsl #0x1e
-    orr r4, r5, r4, lsr #26
-    strb r6, [r7, #0x64]
-    strb r4, [sb, #0x3e]
-    cmp r2, #4
-    blt _L20475c4
-    ldr r1, =REGW(0x212c5ec, 0x212c5cc, 0x212c6ac)
-    ldr r0, =g_0212c7c8
-    ldr r2, [r1]
-    str r2, [r0, #8]
-    ldrb r1, [r1, #0x28]
-    strb r1, [r0, #0x50]
-    b _L2047708
-_L2047674:
-    ldr sb, =REGW(0x212c5ec, 0x212c5cc, 0x212c6ac)
-    ldr r4, =En_table
-    mov r1, #0x94
-_L2047680:
-    mla r3, r2, r1, r4
-    add r7, r0, r2
-    ldrb ip, [r3, #0x3e]
-    add r3, r0, r2, lsl #2
-    ldr r10, [r3, #0xc]
-    add r8, sb, r2, lsl #2
-    add r6, sb, r2
-    mov r3, ip, lsl #0x1c
-    mov r3, r3, lsr #0x1e
-    mov lr, ip, lsl #0x1a
-    add r2, r2, #1
-    ldrb r5, [r7, #0x68]
-    str r10, [r8, #4]
-    ldrb r10, [r7, #0x58]
-    strb r5, [r6, #0x14]
-    ldrb r8, [r7, #0x60]
-    strb r10, [r6, #0x18]
-    ldrb r5, [r7, #0x64]
-    strb r8, [r6, #0x1c]
-    mov r7, ip, lsl #0x1e
-    mov r3, r3, lsl #2
-    mov r8, lr, lsr #0x1e
-    orr r3, r3, r7, lsr #30
-    strb r5, [r6, #0x20]
-    orr r3, r3, r8, lsl #4
-    strb r3, [r6, #0x24]
-    cmp r2, #4
-    blt _L2047680
-    ldr r1, =g_0212c7c8
-    ldr r0, =REGW(0x212c5ec, 0x212c5cc, 0x212c6ac)
-    ldr r2, [r1, #8]
-    str r2, [r0]
-    ldrb r1, [r1, #0x50]
-    strb r1, [r0, #0x28]
-_L2047708:
-    ldr r2, =REGW(0x212c540, 0x212c520, 0x212c600)
-    mov r4, #0
-    ldr r0, =REGW(0x212c54c, 0x212c52c, 0x212c60c)
-    ldr r1, =REGW(0x212c558, 0x212c538, 0x212c618)
-    strh r4, [r2]
-    str r4, [r1]
-    str r4, [r0]
-    bl func_0202a60c
-    bl _Z10ClearCachev
-    bl func_0202a5f4
-    bl func_02053924
-    bl Heap_Commit
-    bl func_0204a0b4
-    ldr r1, =g_tiles
-    mov r0, r4
-    mov r2, #0x1000
-    bl func_02015b10
-    bl func_0207c334
-    bl _Z14ClearLiveTilesv
-    bl MM06_ResetAll
-    ldr r1, =g_mode500
-    mov r0, #6
-    ldrb r2, [r1]
-    add r2, r2, #1
-    strb r2, [r1]
-    bl func_020827a8
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
+#pragma inline_depth(10)
+extern "C" void Mode2_StageRecordLoad(void) {
+ unsigned int i=0;
+ {
+ ((StageState*)g_0212c7c8)->v5c[0]=((StageState*)g_0212c7c8)->v5c[1]=((StageState*)g_0212c7c8)->v5c[2]=((StageState*)g_0212c7c8)->v5c[3]=i;
+ ((StageState*)g_0212c7c8)->unk80=((StageState*)g_0212c7c8)->unk82=i;
+ ((StageState*)g_0212c7c8)->ready6e=1;
+ ((StageState*)g_0212c7c8)->flags6d=((StageState*)g_0212c7c8)->flags6d&1;
+ ((StageState*)g_0212c7c8)->timer=i;((StageState*)g_0212c7c8)->unk52=i;((StageState*)g_0212c7c8)->unk26=0xffff;
+ }
+ if(((StageState*)g_0212c7c8)->loaded) {
+  for(;(int)i<4;i++) {
+   ((StageState*)g_0212c7c8)->rec[i]=((SavedStage*)data_0212c5ec)->rec[i];
+   ((StageState*)g_0212c7c8)->b68[i]=((SavedStage*)data_0212c5ec)->b14[i];
+   ((StageState*)g_0212c7c8)->b58[i]=((SavedStage*)data_0212c5ec)->b18[i];
+   ((StageState*)g_0212c7c8)->b60[i]=((SavedStage*)data_0212c5ec)->b1c[i];
+   ((StageState*)g_0212c7c8)->b64[i]=((SavedStage*)data_0212c5ec)->b20[i];
+   ((StagePlayer*)En_table)[i].flags.a=((SavedStage*)data_0212c5ec)->bits[i]&3;
+   ((StagePlayer*)En_table)[i].flags.b=(((SavedStage*)data_0212c5ec)->bits[i]>>2)&3;
+   ((StagePlayer*)En_table)[i].flags.c=(((SavedStage*)data_0212c5ec)->bits[i]>>4)&3;
+  }
+  ((volatile StageState*)g_0212c7c8)->stage=((volatile SavedStage*)data_0212c5ec)->stage;
+  ((volatile StageState*)g_0212c7c8)->count=((volatile SavedStage*)data_0212c5ec)->count;
+ } else {
+  for(;(int)i<4;i++) {
+   ((SavedStage*)data_0212c5ec)->rec[i]=((StageState*)g_0212c7c8)->rec[i];
+   ((SavedStage*)data_0212c5ec)->b14[i]=((StageState*)g_0212c7c8)->b68[i];
+   ((SavedStage*)data_0212c5ec)->b18[i]=((StageState*)g_0212c7c8)->b58[i];
+   ((SavedStage*)data_0212c5ec)->b1c[i]=((StageState*)g_0212c7c8)->b60[i];
+   ((SavedStage*)data_0212c5ec)->b20[i]=((StageState*)g_0212c7c8)->b64[i];
+   ((SavedStage*)data_0212c5ec)->bits[i]=((StagePlayer*)En_table)[i].flags.b*4|((StagePlayer*)En_table)[i].flags.a|(((StagePlayer*)En_table)[i].flags.c<<4);
+  }
+  ((volatile SavedStage*)data_0212c5ec)->stage=((volatile StageState*)g_0212c7c8)->stage;
+  ((volatile SavedStage*)data_0212c5ec)->count=((volatile StageState*)g_0212c7c8)->count;
+ }
+ *(volatile unsigned short*)&data_0212c540=0; *(volatile unsigned int*)&data_0212c558=0; data_0212c54c=0;
+ func_0202a60c();_Z10ClearCachev();func_0202a5f4();func_02053924();Heap_Commit();func_0204a0b4();
+ void (&clearTiles)(void*, unsigned int) = Stage_CpuClear32;
+ clearTiles((void*)g_tiles,0x1000);
+ func_0207c334();_Z14ClearLiveTilesv();MM06_ResetAll();
+ g_mode500[0]=g_mode500[0]+1;func_020827a8(6);
 }
-
+#pragma inline_depth reset
 // rom: 0x02047794 Mode2_Phase2
 extern "C" void Mode2_Phase2(void)
 {
@@ -1531,369 +1385,189 @@ extern "C" void Mode2_StageLoad(void)
 }
 
 // rom: 0x02047c9c Mode2_TileScrollAdvance
-extern "C" asm void Mode2_TileScrollAdvance(void)
-{
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    bl func_02028fe8
-    cmp r0, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    mov r0, #0
-    ldr r3, =REGW(0x212c58c, 0x212c56c, 0x212c64c)
-    ldr r1, =REGW(0x212c584, 0x212c564, 0x212c644)
-    mov r4, r0
-_L2047cbc:
-    mov r5, r0, lsl #1
-    strh r4, [r3, r5]
-    ldrh r2, [r3, r5]
-    add r0, r0, #1
-    and r0, r0, #0xff
-    strh r2, [r1, r5]
-    cmp r0, #4
-    blo _L2047cbc
-    ldr r1, =REGW(0x212c504, 0x212c4e4, 0x212c5c4)
-    ldr r0, =REGW(0x212c538, 0x212c518, 0x212c5f8)
-    ldr r6, =g_entTick
-    ldr r2, [r0]
-    ldr r0, =REGW(0x212c554, 0x212c534, 0x212c614)
-    ldrh r5, [r6, #4]
-    mov ip, r2, lsl #0x1c
-    ldr r3, =REGW(0x212c510, 0x212c4f0, 0x212c5d0)
-    ldr r2, =REGW(0x212c514, 0x212c4f4, 0x212c5d4)
-    ldrb r8, [r1]
-    ldr r7, =REGW(0x2134cb0, 0x2134c90, 0x2134d70)
-    ldr r1, [r0]
-    ldr r0, =REGW(0x212c550, 0x212c530, 0x212c610)
-    mov lr, ip, lsr #0x1b
-    add ip, r7, r8, lsl #5
-    strh r4, [r3]
-    strh r4, [r2]
-    strh r4, [lr, ip]
-    str r1, [r0]
-    cmp r5, #0x118
-    bhs _L2047d78
-    ldrh r1, [r6]
-    mov r0, r5, lsl #0x10
-    mov r2, r0, asr #0x10
-    add r0, r1, r1, lsl #2
-    and r3, r0, #0xff
-    mov r0, #0x80
-    mov r1, #0x60
-    bl func_0202b828
-    ldrh r0, [r6, #4]
-    cmp r0, #0x8c
-    addlo r0, r0, #3
-    addhs r0, r0, #4
-    strh r0, [r6, #4]
-    ldr r0, =g_entTick
-    ldrh r1, [r0]
-    add r1, r1, #1
-    strh r1, [r0]
-    b _L2047dc8
-_L2047d78:
-    ldr r5, =g_0212c7c8
-    strb r4, [r5, #0x51]
-    bl Mode2_PickPalette
-    bl func_0202b598
-    ldr r2, =g_mode500
-    ldrb r3, [r5, #5]
-    ldrb ip, [r2]
-    ldr r0, =REGW(0x212c9a8, 0x212c988, 0x212ca68)
-    ldr r1, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    add lr, ip, #1
-    and ip, r3, #0x7f
-    strb r4, [r0, #0x44]
-    and r3, r4, #0xff
-    strb lr, [r2]
-    strb r4, [r1]
-    strh r4, [r6]
-    strb ip, [r5, #5]
-    strb r3, [r0, #0x10]
-    bl Heap_Commit
-    bl func_0204a0b4
-_L2047dc8:
-    ldr r0, =REGW(0x212c564, 0x212c544, 0x212c624)
-    ldr r0, [r0]
-    blx r0
-    bl func_02056f0c
-    bl Ring_Update
-    dcd REGW(0xfa00ecae, 0xfa00eca6, 0xfa00ec95) // blx func_0208309c
-    bl Msg_Update
-    bl MM06_EntityTick
-    dcd REGW(0xfa00ecbf, 0xfa00ecb7, 0xfa00eca6) // blx func_020830ec
-    bl func_02080ed4
-    bl func_0202903c
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
+extern "C" void func_0208309c(void);
+extern "C" void func_020830ec(void);
+extern "C" unsigned short data_0212c58c[], data_0212c584[];
+extern "C" unsigned short data_0212c510, data_0212c514;
+extern "C" unsigned char data_0212c504;
+extern "C" unsigned int data_0212c538;
+extern "C" unsigned short data_02134cb0[][16];
+#pragma scheduling on
+extern "C" unsigned char g_0212c9a8[];
+#pragma push
+#pragma opt_lifetimes off
+extern "C" void Mode2_TileScrollAdvance(void) {
+ typedef unsigned char u8;
+ typedef unsigned short u16;
+ typedef unsigned int u32;
+ extern u16 g_0212c58c[4];
+ extern u16 g_0212c584[2];
+ u8 i;
+ if (!((int(*)())func_02028fe8)()) return;
+ for (i = 0; i < 4; i++) {
+  g_0212c58c[i] = 0;
+  g_0212c584[i] = g_0212c58c[i];
+ }
+ data_0212c510=0;
+ data_0212c514=0;
+ data_02134cb0[data_0212c504][data_0212c538&15]=0;
+ data_0212c550=data_0212c554;
+ if (g_entTick[2]<0x118) {
+  func_0202b828(0x80,0x60,(short)g_entTick[2],(u8)(g_entTick[0]*5));
+  if (g_entTick[2]<0x8c) g_entTick[2]+=3;
+  else g_entTick[2]+=4;
+  g_entTick[0]++;
+ } else {
+  ((ModeState*)g_0212c7c8)->active=0;
+  Mode2_PickPalette();
+  func_0202b598();
+  u32 newMode=g_mode500[0]+1;
+  u32 newFlags=((ModeState*)g_0212c7c8)->flags&0x7f;
+  data_0212c4dc=0;
+  u8 cleared = ((ScreenState*)g_0212c9a8)->unk_44=0;
+  g_mode500[0]=newMode;
+  g_entTick[0]=0;
+  ((ModeState*)g_0212c7c8)->flags=newFlags;
+  ((ScreenState*)g_0212c9a8)->unk_10=cleared;
+  Heap_Commit();
+  func_0204a0b4();
+ }
+ (*(void(**)())REGW(0x0212c564,0x0212c544,0x0212c624))();
+ func_02056f0c();
+ Ring_Update();
+ func_0208309c();
+ Msg_Update();
+ MM06_EntityTick();
+ func_020830ec();
+ func_02080ed4();
+ func_0202903c();
 }
-
+#pragma pop
 // rom: 0x02047e34 Mode2_ActorUpdate
-extern "C" asm void Mode2_ActorUpdate(void)
+extern "C" void func_02083fb8(void);
+#pragma optimization_level reset
+extern "C" void (*g_0212c564)(void);
+#pragma push
+#pragma peephole off
+extern "C" Mode2Fx g_0212ced8[];
+#pragma push
+#pragma scheduling on
+#pragma peephole on
+extern "C" void Mode2_ActorUpdate(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, lr}
-    ldr r7, =g_entTick
-    ldr sb, =REGW(0x212c584, 0x212c564, 0x212c644)
-    ldr r8, =En_table
-    bl func_02028fe8
-    cmp r0, #0
-    beq _L2048200
-    bl func_02029650
-    ldrb r0, [r7, #0x11]
-    cmp r0, #0
-    bne _L2047e70
-    mov r0, #8
-    bl func_020296e8
-    cmp r0, #0
-    beq _L2047e80
-_L2047e70:
-    bl func_02053980
-    bl Msg_Update
-    bl func_0202903c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-_L2047e80:
-    ldrh r0, [sb]
-    tst r0, #0x1000
-    beq _L2047ea8
-    mov r0, #0
-    bl MM06_SlotInit
-    ldrb r0, [r8, #0x8b]
-    mov r0, r0, lsl #0x19
-    movs r0, r0, lsr #0x1d
-    moveq r0, #0x2d
-    streqb r0, [r8, #0x30]
-_L2047ea8:
-    ldrh r0, [sb, #2]
-    tst r0, #0x1000
-    beq _L2047ed0
-    mov r0, #1
-    bl MM06_SlotInit
-    ldrb r0, [r8, #0x11f]
-    mov r0, r0, lsl #0x19
-    movs r0, r0, lsr #0x1d
-    moveq r0, #0x2d
-    streqb r0, [r8, #0xc4]
-_L2047ed0:
-    ldrh r0, [sb, #4]
-    tst r0, #0x1000
-    beq _L2047ef8
-    mov r0, #2
-    bl MM06_SlotInit
-    ldrb r0, [r8, #0x1b3]
-    mov r0, r0, lsl #0x19
-    movs r0, r0, lsr #0x1d
-    moveq r0, #0x2d
-    streqb r0, [r8, #0x158]
-_L2047ef8:
-    ldrh r0, [sb, #6]
-    tst r0, #0x1000
-    beq _L2047f20
-    mov r0, #3
-    bl MM06_SlotInit
-    ldrb r0, [r8, #0x247]
-    mov r0, r0, lsl #0x19
-    movs r0, r0, lsr #0x1d
-    moveq r0, #0x2d
-    streqb r0, [r8, #0x1ec]
-_L2047f20:
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    ldreqb r0, [r7, #0x14]
-    cmpeq r0, #0
-    ldreqb r0, [r7, #0x13]
-    cmpeq r0, #0
-    bne _L2048090
-    ldrb r0, [r8, #0x8b]
-    bic r0, r0, #0x80
-    strb r0, [r8, #0x8b]
-    ldrb r0, [r8, #0x11f]
-    bic r0, r0, #0x80
-    strb r0, [r8, #0x11f]
-    bl WmManager_instance
-    ldrb r4, [r0]
-    mov r0, #0x94
-    ldr r6, =REGW(0x212c648, 0x212c628, 0x212c708)
-    smulbb r5, r4, r0
-    ldr r10, =En_fxTable
-    ldr r0, [r6]
-    ldr r1, [r10, r5]
-    cmp r0, r1
-    bne _L2048014
-    ldrsh r1, [r1, #0x32]
-    ldrsh r0, [r6, #0x20]
-    sub r0, r1, r0
-    sub r0, r0, #0x80
-    bl func_02029a44
-    ldr r1, [r10, r5]
-    mov r0, r0, lsl #0x10
-    ldrsh r2, [r1, #0x36]
-    mov r0, r0, asr #0x10
-    ldrsh r1, [r6, #0x22]
-    mov r0, r0, lsl #0x11
-    mov r6, r0, asr #0x10
-    sub r0, r2, r1
-    sub r0, r0, #0x60
-    bl func_02029a44
-    mov r0, r0, lsl #0x10
-    mov r0, r0, asr #0x10
-    mov r0, r0, lsl #0x11
-    mov r0, r0, asr #0x10
-    cmp r6, #0x120
-    cmplt r0, #0xe0
-    blt _L2048014
-    mov r2, r4, lsl #1
-    ldrh r1, [sb, r2]
-    mov r0, r4
-    orr r1, r1, #0x1000
-    strh r1, [sb, r2]
-    bl MM06_SlotInit
-    add r2, r8, r5
-    ldrb r1, [r2, #0x8b]
-    mov r0, r1, lsl #0x19
-    mov r0, r0, lsr #0x1d
-    orr r0, r0, #1
-    bic r1, r1, #0x70
-    mov r0, r0, lsl #0x1d
-    orr r0, r1, r0, lsr #25
-    strb r0, [r2, #0x8b]
-_L2048014:
-    bl WmManager_instance
-    ldrb r0, [r0, #1]
-    cmp r0, #0
-    beq _L204806c
-    bl WmManager_instance
-    ldrb r1, [r0]
-    mov r0, #0x94
-    eor r1, r1, #1
-    and r2, r1, #0xff
-    mov r3, r2, lsl #1
-    ldrh r1, [sb, r3]
-    smulbb r2, r2, r0
-    ldr r0, =En_fxTable
-    orr r1, r1, #0x1000
-    strh r1, [sb, r3]
-    ldr r0, [r0, r2]
-    mov r1, #0xfe
-    strb r1, [r0, #0x3d]
-    add r1, r8, r2
-    ldrb r0, [r1, #0x8b]
-    orr r0, r0, #0x80
-    strb r0, [r1, #0x8b]
-_L204806c:
-    ldrb r0, [r8, #0x8b]
-    mov r0, r0, lsl #0x19
-    movs r0, r0, lsr #0x1d
-    beq _L2048090
-    ldrh r1, [sb]
-    tst r1, #0x1000
-    ldrne r0, =0x170c
-    andne r0, r1, r0
-    strneh r0, [sb]
-_L2048090:
-    ldr r0, =g_0212c618
-    ldrb r0, [r0, #0xc]
-    cmp r0, #0xff
-    beq _L20480cc
-    ldrb r0, [r7, #0x14]
-    cmp r0, #0
-    ldreqb r0, [r7, #0x11]
-    cmpeq r0, #0
-    bne _L20480cc
-    ldr r1, =g_0212c7c8
-    ldr r0, =0x57e04
-    ldr r2, [r1, #0x1c]
-    cmp r2, r0
-    addlo r0, r2, #1
-    strlo r0, [r1, #0x1c]
-_L20480cc:
-    ldrh r0, [r7]
-    tst r0, #0xff
-    bne _L20480dc
-    bl func_0207c26c
-_L20480dc:
-    ldr r5, =g_0212c7c8
-    mov r4, #0
-    strb r4, [r5, #0x6f]
-    ldrh r0, [r7]
-    add r0, r0, #1
-    strh r0, [r7]
-    bl func_02043728
-    ldr r0, =REGW(0x212c564, 0x212c544, 0x212c624)
-    ldr r0, [r0]
-    blx r0
-    bl func_02021fb0
-    bl func_02056f0c
-    bl Ring_Update
-    bl _Z15UpdateLiveTilesv
-    dcd REGW(0xfa00ebe0, 0xfa00ebd8, 0xfa00ebc7) // blx func_0208309c
-    bl Msg_Update
-    dcd REGW(0xfa00efa5, 0xfa00ef9d, 0xfa00ef8c) // blx func_02083fb8
-    bl MM06_EntityTick
-    bl Ctx_SweepActors
-    dcd REGW(0xfa00ebef, 0xfa00ebe7, 0xfa00ebd6) // blx func_020830ec
-    bl func_02080ed4
-    ldrb r0, [r7, #0x12]
-    cmp r0, #0
-    beq _L204818c
-    bl func_0202809c
-    ldr r0, =0x80040000
-    bl a5_sound
-    bl func_02076f40
-    ldrb r3, [r5, #1]
-    ldr r2, =g_mode500
-    ldr r1, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r0, [r2]
-    mov r5, #0xb4
-    mov r6, #1
-    add r8, r0, #2
-    ldr r0, =REGW(0x212c4b8, 0x212c498, 0x212c578)
-    strb r8, [r2]
-    strb r4, [r1]
-    strb r6, [r0]
-    strh r5, [r7, #2]
-    cmp r3, #5
-    ldmnefd sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-    bl func_02049a00
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-_L204818c:
-    bl Mode2_AllReady
-    cmp r0, #0
-    beq _L20481e4
-    bl func_0202809c
-    bl MM06_SetAnim
-    bl func_02053958
-    ldr r0, =0x80040000
-    bl a5_sound
-    bl func_02076f40
-    ldr r0, =g_0212c618
-    mov r2, #2
-    strb r2, [r0]
-    ldr r1, =g_mode500
-    strb r2, [r5, #0x6e]
-    ldrb r3, [r1]
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldr r2, =REGW(0x212c520, 0x212c500, 0x212c5e0)
-    add r3, r3, #1
-    mov r5, #1
-    strh r5, [r2]
-    strb r3, [r1]
-    strb r4, [r0]
-_L20481e4:
-    dcd REGW(0xfa00f0dc, 0xfa00f0d4, 0xfa00f0c3) // blx Rand32
-    ldr r1, =REGW(0x212c550, 0x212c530, 0x212c610)
-    ldr r0, =REGW(0x212c554, 0x212c534, 0x212c614)
-    ldr r1, [r1]
-    str r1, [r0]
-    bl func_0202903c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-_L2048200:
-    ldr r0, =REGW(0x212c58c, 0x212c56c, 0x212c64c)
-    mov r1, #0
-    strh r1, [r0, #6]
-    strh r1, [r0, #4]
-    strh r1, [r0, #2]
-    strh r1, [r0]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
+    typedef unsigned char u8;
+    typedef unsigned short u16;
+    typedef unsigned int u32;
+    u8 player;
+    const Mode2Camera* camera;
+    if (((int(*)())func_02028fe8)()) {
+        func_02029650();
+        if (((Mode2Tick*)g_entTick)->paused || ((int(*)(int))func_020296e8)(8)) {
+            func_02053980();
+            Msg_Update();
+            func_0202903c();
+            return;
+        }
+        if (data_0212c584[0] & 0x1000) {
+            MM06_SlotInit(0);
+            if (((Mode2Record*)En_table)[0].bits.state == 0) ((Mode2Record*)En_table)[0].anim = 0x2d;
+        }
+        if (data_0212c584[1] & 0x1000) {
+            MM06_SlotInit(1);
+            if (((Mode2Record*)En_table)[1].bits.state == 0) ((Mode2Record*)En_table)[1].anim = 0x2d;
+        }
+        if (data_0212c584[2] & 0x1000) {
+            MM06_SlotInit(2);
+            if (((Mode2Record*)En_table)[2].bits.state == 0) ((Mode2Record*)En_table)[2].anim = 0x2d;
+        }
+        if (data_0212c584[3] & 0x1000) {
+            MM06_SlotInit(3);
+            if (((Mode2Record*)En_table)[3].bits.state == 0) ((Mode2Record*)En_table)[3].anim = 0x2d;
+        }
+        GetGlobalContext();
+        if (!_Z11Game_IsBusyv() && !((Mode2Tick*)g_entTick)->flag14 && !((Mode2Tick*)g_entTick)->flag13) {
+            ((volatile Mode2Record*)((Mode2Record*)En_table))[0].bits.remote = 0;
+            ((volatile Mode2Record*)((Mode2Record*)En_table))[1].bits.remote = 0;
+            player = ((u8*(*)())WmManager_instance)()[0];
+            int offset = (short)player * (short)sizeof(Mode2Fx);
+            camera = (const Mode2Camera*)REGW(0x212c648,0x212c628,0x212c708);
+            if (camera->actor == ((Mode2Fx*)(offset + (unsigned int)mode2::En_fxTable))->actor) {
+                short dx = (short)((int(*)(int))func_02029a44)(((Mode2Fx*)(offset + (unsigned int)mode2::En_fxTable))->actor->x - camera->x - 0x80);
+                dx = (short)(dx * 2);
+                short dy = (short)((int(*)(int))func_02029a44)(((Mode2Fx*)(offset + (unsigned int)mode2::En_fxTable))->actor->y - camera->y - 0x60);
+                dy = (short)(dy * 2);
+                if (dx >= 0x120 || dy >= 0xe0) {
+                    data_0212c584[player] |= 0x1000;
+                    MM06_SlotInit(player);
+                    ((Mode2Record*)(offset + (unsigned int)En_table))->bits.state |= 1;
+                }
+            }
+            if (((u8*(*)())WmManager_instance)()[1]) {
+                u8 other = ((u8*(*)())WmManager_instance)()[0] ^ 1;
+                data_0212c584[other] |= 0x1000;
+                mode2::En_fxTable[other].actor->flag3d = 0xfe;
+                ((Mode2Record*)En_table)[other].bits.remote = 1;
+            }
+            if (((Mode2Record*)En_table)[0].bits.state && (data_0212c584[0] & 0x1000)) data_0212c584[0] &= 0x170c;
+        }
+        if (((Mode2Screen*)g_0212c618)->flagc != 0xff && !((Mode2Tick*)g_entTick)->flag14 && !((Mode2Tick*)g_entTick)->paused) {
+            StageState* stage = (StageState*)REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888);
+            if (stage->timer < 0x57e04) ++stage->timer;
+        }
+        if (!(((Mode2Tick*)g_entTick)->count & 0xff)) func_0207c26c();
+        StageState* stage = (StageState*)REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888);
+        stage->seen6f = 0;
+        ++((Mode2Tick*)g_entTick)->count;
+        func_02043728();
+        g_0212c564();
+        func_02021fb0();
+        func_02056f0c();
+        Ring_Update();
+        _Z15UpdateLiveTilesv();
+        func_0208309c();
+        Msg_Update();
+        func_02083fb8();
+        MM06_EntityTick();
+        Ctx_SweepActors();
+        func_020830ec();
+        func_02080ed4();
+        if (((Mode2Tick*)g_entTick)->finished) {
+            func_0202809c();
+            a5_sound(0x80040000);
+            func_02076f40();
+            u8 kind = stage->kind;
+            g_mode500[0] += 2;
+            data_0212c4dc = 0;
+            data_0212c4b8 = 1;
+            ((Mode2Tick*)g_entTick)->timer = 0xb4;
+            if (kind == 5) func_02049a00();
+            return;
+        }
+        if (Mode2_AllReady()) {
+            func_0202809c();
+            MM06_SetAnim();
+            func_02053958();
+            a5_sound(0x80040000);
+            func_02076f40();
+            ((Mode2Screen*)g_0212c618)->mode = 2;
+            stage->ready6e = 2;
+            u8 mode = g_mode500[0] + 1;
+            data_0212c520 = 1;
+            g_mode500[0] = mode;
+            data_0212c4dc = 0;
+        }
+        Rand32();
+        data_0212c554 = data_0212c550;
+        func_0202903c();
+    } else {
+        u16* clear = (u16*)REGW(0x212c58c,0x212c56c,0x212c64c);
+        clear[3] = 0;
+        clear[2] = 0;
+        clear[1] = 0;
+        clear[0] = 0;
+    }
 }
-
+#pragma pop
 // rom: 0x02048264 Mode2_AllReady
 extern "C" int Mode2_AllReady(void)
 {

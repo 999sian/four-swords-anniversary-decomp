@@ -271,39 +271,16 @@ extern "C" void func_02057e68(MsAct* a)
 }
 
 // rom: 0x02057e74
-extern "C" asm void Ms_EnterB(MsAct* a)
+extern "C" void Ms_EnterB(MsAct* a)
 {
-    stmfd sp!, {r4, lr}
-    mov r4, r0
-    ldr r1, [r4, #0x1c]
-    ldrb r2, [r4, #0x14]
-    bic lr, r1, #3
-    ldr ip, [r4, #0x4c]
-    str lr, [r4, #0x1c]
-    ldr r3, [ip, #0x1c]
-    ldrb r1, [r4, #0xa]
-    mov r3, r3, lsl #0x10
-    mov r3, r3, lsr #0x1e
-    bic lr, lr, #0xc000
-    mov r3, r3, lsl #0x1e
-    orr lr, lr, r3, lsr #16
-    str lr, [r4, #0x1c]
-    ldr r3, [ip, #0x1c]
-    add r2, r2, #1
-    bic ip, lr, #0xc0000000
-    mov r3, r3, lsr #0x1e
-    orr r3, ip, r3, lsl #30
-    ldr ip, =data_0211a4c4
-    str r3, [r4, #0x1c]
-    strb r2, [r4, #0x14]
-    mov r1, r1, lsl #2
-    ldrh r2, [ip, r1]
-    and r1, r2, #0xff
-    strb r2, [r4, #0x2a]
-    dcd REGW(0xfa00b6be, 0xfa00b6b6, 0xfa00b6a5) // blx Obj_SetTile
-    mov r0, #0x24
-    strb r0, [r4, #0x17]
-    ldmia sp!, {r4, pc}
+    u16* tile = &data_0211a4c4[a->f0A * 2];
+    a->f1C &= ~3u;
+    a->fl.f3 = a->f4C->fl.f3;
+    a->fl.f5 = a->f4C->fl.f5;
+    a->f14++;
+    a->f2A = *tile;
+    ((void (*)(MsAct*, int))Obj_SetTile)(a, a->f2A);
+    a->f17 = 0x24;
 }
 
 // rom: 0x02057ef4

@@ -244,53 +244,39 @@ extern "C" void func_0202f36c(Ent26F* e)
 }
 
 // rom: 0x0202f3e4 EntF_Init
-asm void EntF_Init(Ent26F* e)
-{
-    stmfd sp!, {r3, lr}
-    ldrb r1, [r0, #0xa]
-    mov ip, #0x88
-    ldr r2, [r0, #0x1c]
-    cmp r1, #1
-    ldreq r1, =data_020d0348
-    bic r2, r2, #3
-    mov r3, #1
-    ldrne r1, =data_020d032e
-    orr r2, r2, #1
-    strb r3, [r0, #0x14]
-    str r2, [r0, #0x1c]
-    str r1, [r0, #0x48]
-    ldrb r2, [r0, #0x5e]
-    ldrb r1, [r0, #0xa]
-    ldr r3, [r0, #0x54]
-    strb ip, [r0, #0x74]
-    mov r1, r1, lsl #3
-    strb ip, [r0, #0x75]
-    strb ip, [r0, #0x76]
-    strb ip, [r0, #0x77]
-    strb ip, [r0, #0x78]
-    strb ip, [r0, #0x79]
-    strb ip, [r0, #0x7a]
-    strb ip, [r0, #0x7b]
-    bic r2, r2, #3
-    ldrb lr, [r3, #0x2a]
-    orr ip, r2, #1
-    and r1, r1, #0xff
-    orr r2, lr, lr, lsl #4
-    orr r2, r2, lr, lsl #8
-    orr r2, r2, lr, lsl #12
-    orr r3, r2, lr, lsl #16
-    add r2, lr, r1
-    orr r1, r3, lr, lsl #20
-    orr r1, r1, lr, lsl #24
-    orr r3, r1, lr, lsl #28
-    and r1, r2, #0xff
-    strb ip, [r0, #0x5e]
-    str r3, [r0, #0x7c]
-    strb r2, [r0, #0x2a]
-    dcd REGW(0xfa015954, 0xfa015954 - 8, 0xfa015954 - 0x19) // blx Obj_SetTile
-    ldmia sp!, {r3, pc}
-}
+#pragma scheduling on
+void EntF_Init(Ent26F* e) {
+    u32 cb;
+    u8 b5e;
+    Ent26F* partner;
+    u8 lr;
+    u8 tile;
 
+    if (e->kind == 1) {
+        cb = A26F_CB_0348;
+    } else {
+        cb = A26F_CB_032E;
+    }
+    e->state = 1;
+    e->flags = (e->flags & ~3) | 1;
+    e->draw = cb;
+    b5e = e->f5e & ~3;
+    partner = e->partner;
+    e->f74[0] = 0x88;
+    e->f74[1] = 0x88;
+    e->f74[2] = 0x88;
+    e->f74[3] = 0x88;
+    e->f74[4] = 0x88;
+    e->f74[5] = 0x88;
+    e->f74[6] = 0x88;
+    e->f74[7] = 0x88;
+    e->f5e = b5e | 1;
+    lr = partner->f2a;
+    tile = (u8)((e->kind * 8) + lr);
+    e->u7c.f7c = lr | (lr << 4) | (lr << 8) | (lr << 12) | (lr << 16) | (lr << 20) | (lr << 24) | (lr << 28);
+    e->f2a = tile;
+    Obj_SetTile(e, tile);
+}
 // rom: 0x0202f498 EntF_Turn
 void EntF_Turn(Ent26F* e)
 {

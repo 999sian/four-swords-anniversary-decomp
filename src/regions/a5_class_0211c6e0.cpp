@@ -5,6 +5,8 @@
 
 #include "a5_class_0211c6e0.h"
 #include "../region.h"
+#include "w3_b20c0_font.h"
+#include "a5_display.h"
 
 extern "C" void data_020ddd5c(...);
 
@@ -428,169 +430,52 @@ void Cls_0211c6e0::updateSubs(s32 layer)
 }
 
 // rom: 0x0209eef4 12Cls_0211c6e08drawSub0
-asm void Cls_0211c6e0::drawSub0(s32 layer)
+#pragma opt_propagation reset
+void Cls_0211c6e0::drawSub0(s32 layer)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x28
-    mov r10, r0
-    ldr r0, [r10, #8]
-    cmp r0, #2
-    addge sp, sp, #0x28
-    ldmgefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r0, =REGW(0x212dd90, 0x212dd70, 0x212de50)
-    mov sb, #0
-    add r4, r0, r1, lsl #10
-    add r5, r4, #0x20
-    add r3, r4, #0x10
-    add r2, r4, #0x28
-    add r1, r4, #0x18
-    add r0, r4, #0x30
-    str r4, [sp, #0x14]
-    str r5, [sp, #0x18]
-    str r3, [sp, #0xc]
-    str r2, [sp, #0x10]
-    str r1, [sp, #4]
-    str r0, [sp, #8]
-_L209ef48:
-    add r0, r10, sb, lsl #2
-    ldr r8, [r0, #0x70]
-    cmp r8, #0xff
-    bge _L209f13c
-    ldr r0, [r10, #8]
-    mov r7, #1
-    cmp r0, sb
-    beq _L209ef7c
-    cmp r0, #0
-    bge _L209ef78
-    cmp sb, #0
-    beq _L209ef7c
-_L209ef78:
-    mov r7, #0
-_L209ef7c:
-    mov r0, #0x30
-    mla r0, sb, r0, r10
-    add r0, r0, #0x28
-    add r5, sp, #0x1c
-    ldmia r0, {r0, r1, r2}
-    stmia r5, {r0, r1, r2}
-    ldr r2, [sp, #0x1c]
-    ldr r1, [sp, #0x20]
-    mov r0, r2, asr #0xb
-    add r0, r2, r0, lsr #20
-    mov r5, r0, asr #0xc
-    mov r0, r1, asr #0xb
-    add r0, r1, r0, lsr #20
-    mov r0, r0, asr #0xc
-    add r6, r0, #4
-    ldr r0, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    mov r3, #1
-    ldrb r0, [r0, #0x8e]
-    cmp r0, #1
-    cmpne r0, #4
-    movne r3, #0
-    cmp r3, #0
-    beq _L209efe4
-    bl GetGlobalContext
-    ldr r1, =0x287
-    b _L209efec
-_L209efe4:
-    bl GetGlobalContext
-    mov r1, #0xa1
-_L209efec:
-    bl _ZN11GameContext7getDataEj
-    ldr r2, =data_0211c700
-    mov r1, r0
-    ldr r3, [r2, r8, lsl #2]
-    mov r0, sb, lsl #7
-    ldr r3, [r3]
-    add r0, r0, #0x5d00
-    add r0, r0, #0x6400000
-    mov r2, #0x80
-    add r1, r1, r3
-    dcd 0xfaff9565 // blx L_020845b0
-    ldr r0, =data_020ddcd8
-    mov r1, r8, lsl #1
-    ldrsb r0, [r0, r1]
-    cmp r7, #0
-    str r0, [sp]
-    ldr r0, =data_020ddcd8
-    add r0, r0, r8, lsl #1
-    ldrsb r11, [r0, #1]
-    mov r0, #4
-    beq _L209f04c
-    mov r0, r10
-    mov r1, sb
-    bl func_0209ed6c
-_L209f04c:
-    ldr r1, =data_020ddca4
-    cmp r8, #7
-    ldrb r8, [r1, r8]
-    bne _L209f074
-    ldr r1, =En_table
-    mov r2, #0x94
-    mla r1, sb, r2, r1
-    ldrb r1, [r1, #0xf]
-    tst r1, #2
-    movne r8, #1
-_L209f074:
-    ldr r1, =0x711
-    sub ip, r6, #9
-    orr r0, r1, r0, lsl #12
-    add r1, sp, #0x14
-    ldr r3, [r1, sb, lsl #2]
-    ldr r1, [sp]
-    sub r2, r5, #8
-    add r1, r2, r1
-    add r11, ip, r11
-    cmp r7, #0
-    add r7, r7, r11
-    and r7, r7, #0xff
-    mov r1, r1, lsl #0x17
-    orr r7, r7, #0x40000000
-    orr r1, r7, r1, lsr #7
-    str r1, [r3]
-    mov r1, sb, lsl #2
-    add r1, r1, #0x2e8
-    orr r1, r1, #0x400
-    orr r1, r1, r8, lsl #12
-    strh r1, [r3, #4]
-    sub r3, r6, #0x10
-    and r7, r3, #0xff
-    add r1, sp, #0xc
-    orr r7, r7, #0x8000
-    sub r3, r5, #0x10
-    mov r0, r0, lsl #0x10
-    ldr r1, [r1, sb, lsl #2]
-    orr r7, r7, #0x80000000
-    mov r3, r3, lsl #0x17
-    orr r3, r7, r3, lsr #7
-    mov r0, r0, lsr #0x10
-    str r3, [r1]
-    strh r0, [r1, #4]
-    mov r1, r5, lsl #0x17
-    orr r1, r7, r1, lsr #7
-    orr r3, r1, #0x10000000
-    add r1, sp, #4
-    ldr r1, [r1, sb, lsl #2]
-    str r3, [r1]
-    strh r0, [r1, #4]
-    beq _L209f13c
-    sub r0, r6, #0x14
-    and r0, r0, #0xff
-    mov r1, r2, lsl #0x17
-    orr r0, r0, #0x40000000
-    orr r0, r0, r1, lsr #7
-    str r0, [r4, #8]
-    ldr r0, =0x47f6
-    strh r0, [r4, #0xc]
-_L209f13c:
-    add sb, sb, #1
-    cmp sb, #2
-    blt _L209ef48
-    add sp, sp, #0x28
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    if (m08 >= 2) return;
+    GXOamAttr* oam = (GXOamAttr*)((u8*)a5_0212dd90 + layer * 0x400);
+    GXOamAttr* p0[2] = {oam,oam+4};
+    GXOamAttr* p1[2] = {oam+2,oam+5};
+    GXOamAttr* p2[2] = {oam+3,oam+6};
+    for (s32 sb = 0; sb < 2; sb++) {
+        s32 pattern = m70[sb];
+        if (pattern >= 0xff) continue;
+        s32 flag = m08 == sb || (m08 < 0 && sb == 0);
+        Vec3 pos = sub[sb].out;
+        s32 cx = pos.x / 0x1000;
+        s32 cy = pos.y / 0x1000 + 4;
+        s32 alt = 1;
+        u8 mode = ((const A5DisplayState*)REGW(0x212c7c8,0x212c7a8,0x212c888))->getMode();
+        if (mode != 1 && mode != 4) alt = 0;
+        u8* data;
+        if (alt) data = _ZN11GameContext7getDataEj(GetGlobalContext(), 0x287);
+        else data = _ZN11GameContext7getDataEj(GetGlobalContext(), 0xa1);
+        L_020845b0((void*)((sb << 7) + 0x6405d00), data + *(s32*)data_0211c700[pattern], 0x80);
+        s32 ox = data_020ddcd8[pattern * 2];
+        s32 oy = data_020ddcd8[pattern * 2 + 1];
+        u32 v = 4;
+        if (flag) v = func_0209ed6c((u32)this, sb);
+        u32 pal = data_020ddca4[pattern];
+        if (pattern == 7 && (En_table[sb].pad00[0xf] & 2)) pal = 1;
+        u32 attr2 = 0x711 | (v << 12);
+        GXOamAttr* o = p0[sb];
+        s32 x = cx - 8;
+        o->attr01 = (((u32)(x + ox) << 23) >> 7) | (((cy - 9 + oy + flag) & 0xff) | 0x40000000);
+        o->attr2 = ((sb * 4 + 0x2e8) | 0x400) | (pal << 12);
+        o = p1[sb];
+        u32 a0 = ((cy - 0x10) & 0xff) | 0x80008000;
+        o->attr01 = (((u32)(cx - 0x10) << 23) >> 7) | a0;
+        o->attr2 = attr2;
+        o = p2[sb];
+        o->attr01 = ((((u32)cx << 23) >> 7) | a0) | 0x10000000;
+        o->attr2 = attr2;
+        if (flag) {
+            oam[1].attr01 = (((u32)x << 23) >> 7) | (((cy - 0x14) & 0xff) | 0x40000000);
+            oam[1].attr2 = 0x47f6;
+        }
+    }
 }
-
 // OBJ attribute 0/1 word: y in bits 0-7, x in bits 16-24, plus shape/size flags.
 static inline u32 objAttr01(s32 y, s32 x, u32 flags)
 {

@@ -49,454 +49,120 @@ EXTERN_C_DECL void  L_02085f98(Ent*, s32);
 EXTERN_C_DECL u32   Rand32(void);
 
 // rom: 0x0206a0e4 EntB_Enter
-extern "C" asm void EntB_Enter(Ent* e)
+#pragma thumb on
+extern "C" void Obj_SetTile(Ent*, int);
+extern "C" void Ent_PlaySfx(s32);
+#pragma thumb on
+#pragma thumb off
+extern "C" void EntB_Enter(Ent* e)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    mov r4, r0
-    ldrb r1, [r4, #0x5e]
-    ldr r2, [r4, #0x1c]
-    ldrb r0, [r4, #0xa]
-    bic r2, r2, #3
-    orr r3, r2, #1
-    bic r1, r1, #3
-    orr r1, r1, #3
-    cmp r0, #0
-    bic r0, r3, #0x30
-    strb r1, [r4, #0x5e]
-    orreq r0, r0, #0x20
-    ldrb r1, [r4, #0x2b]
-    ldrb r7, [r4, #0xa]
-    orrne r0, r0, #0x30
-    str r3, [r4, #0x1c]
-    mov r2, #0
-    str r0, [r4, #0x1c]
-    eor r6, r1, #0x10
-    and r1, r6, #0xff
-    ldr r0, =REGW(0x212c648, 0x0212c628, 0x0212c708)
-    strb r2, [r4, #0xb]
-    mov r1, r1, asr #2
-    add r2, r1, r7, lsl #3
-    add r3, r2, #1
-    ldrsh r10, [r4, #0x32]
-    ldrh sb, [r0, #0x18]
-    ldrh r8, [r0, #0x1a]
-    add r5, r7, #1
-    mov r0, r5, lsl #0x13
-    add r1, r10, r0, asr #16
-    strh r1, [r4, #0x32]
-    ldrsh r11, [r4, #0x36]
-    mov r1, #1
-    ldr ip, =data_020da89c
-    add r0, r11, r0, asr #16
-    strh r0, [r4, #0x36]
-    sub r0, r11, r8
-    mov r8, r0, asr #4
-    mov r0, r3, lsl #1
-    sub sb, r10, sb
-    ldrsh r10, [ip, r0]
-    mov r0, r8, lsl #6
-    orr r0, r0, sb, asr #4
-    mov r11, #0x10
-    ldr r3, =data_020da858
-    mov r5, r7, lsl #1
-    ldrh r5, [r3, r5]
-    mov r2, r2, lsl #1
-    ldrsh r3, [ip, r2]
-    ldrsh lr, [r4, #0x32]
-    ldrsh r2, [r4, #0x36]
-    mov r0, r0, lsl #0x10
-    add r3, lr, r3
-    add r2, r2, r10
-    str r5, [r4, #0xc]
-    mov r5, r0, lsr #0x10
-    strb r6, [r4, #0x2b]
-    strh r3, [r4, #0x68]
-    strh r2, [r4, #0x6a]
-    strb r1, [r4, #0x14]
-    strb r11, [r4, #0x18]
-    cmp r7, #0
-    mov r0, r4
-    beq _L206a1f4
-    mov r1, #0
-    b _L206a1f4
-_L206a1f4:
-    dcd REGW(0xfa006df9, 0xfa006df1, 0xfa006de0)
-    ldrb r2, [r4, #0xa]
-    ldr r1, =data_020da84c
-    mov r0, r4
-    mov r2, r2, lsl #1
-    ldrh r1, [r1, r2]
-    bl F_02081088
-    ldrh r2, [r4, #0x50]
-    mov r0, r2, asr #0xe
-    cmp r0, #2
-    ldrb r0, [r4, #0xa]
-    beq _L206a4e0
-    cmp r0, #0
-    beq _L206a240
-    cmp r0, #1
-    beq _L206a298
-    cmp r0, #2
-    beq _L206a368
-    b _L206a79c
-_L206a240:
-    mov r0, r5, lsl #0x10
-    mov r1, r0, lsr #0x10
-    mov r0, #0x32
-    bl func_02021c28
-    add r0, r5, #1
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x33
-    bl func_02021c28
-    add r0, r5, #0x40
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x34
-    bl func_02021c28
-    add r0, r5, #0x41
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x35
-_L206a294:
-    b _L206a798
-_L206a298:
-    mov r0, r5, lsl #0x10
-    mov r1, r0, lsr #0x10
-    mov r0, #0x36
-    bl func_02021c28
-    add r0, r5, #1
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x37
-    bl func_02021c28
-    add r0, r5, #2
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x38
-    bl func_02021c28
-    add r0, r5, #0x40
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x39
-    bl func_02021c28
-    mov r0, #0x3a
-    add r1, r5, #0x41
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x3b
-    add r1, r5, #0x42
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x3c
-    add r1, r5, #0x80
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x3d
-    add r1, r5, #0x81
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    add r0, r5, #0x82
-    mov r0, r0, lsl #0x10
-    mov r1, r0, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    mov r0, #0x3e
-    b _L206a294
-_L206a368:
-    mov r0, r5, lsl #0x10
-    mov r1, r0, lsr #0x10
-    mov r0, #0x3f
-    bl func_02021c28
-    add r0, r5, #1
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x40
-    bl func_02021c28
-    add r0, r5, #2
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x41
-    bl func_02021c28
-    add r0, r5, #3
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x42
-    bl func_02021c28
-    mov r0, #0x43
-    add r1, r5, #0x40
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x44
-    add r1, r5, #0x41
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x45
-    add r1, r5, #0x42
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x46
-    add r1, r5, #0x43
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x47
-    add r1, r5, #0x80
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x48
-    add r1, r5, #0x81
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x49
-    add r1, r5, #0x82
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x4a
-    add r1, r5, #0x83
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x4b
-    add r1, r5, #0xc0
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    add r0, r5, #0xc1
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x4c
-    bl func_02021c28
-    add r0, r5, #0xc2
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x4d
-    bl func_02021c28
-    add r0, r5, #0xc3
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x4e
-    b _L206a294
-_L206a4e0:
-    cmp r0, #0
-    beq _L206a4fc
-    cmp r0, #1
-    beq _L206a554
-    cmp r0, #2
-    beq _L206a624
-    b _L206a79c
-_L206a4fc:
-    mov r0, r5, lsl #0x10
-    mov r1, r0, lsr #0x10
-    mov r0, #0x5b
-    bl func_02021c28
-    add r0, r5, #1
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x5c
-    bl func_02021c28
-    add r0, r5, #0x40
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x5d
-    bl func_02021c28
-    add r0, r5, #0x41
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x5e
-    b _L206a294
-_L206a554:
-    mov r0, r5, lsl #0x10
-    mov r1, r0, lsr #0x10
-    mov r0, #0x5f
-    bl func_02021c28
-    add r0, r5, #1
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x60
-    bl func_02021c28
-    add r0, r5, #2
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x61
-    bl func_02021c28
-    add r0, r5, #0x40
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x62
-    bl func_02021c28
-    mov r0, #0x63
-    add r1, r5, #0x41
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x64
-    add r1, r5, #0x42
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x65
-    add r1, r5, #0x80
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x66
-    add r1, r5, #0x81
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    add r0, r5, #0x82
-    mov r0, r0, lsl #0x10
-    mov r1, r0, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    mov r0, #0x67
-    b _L206a294
-_L206a624:
-    mov r0, r5, lsl #0x10
-    mov r1, r0, lsr #0x10
-    mov r0, #0x68
-    bl func_02021c28
-    add r0, r5, #1
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x69
-    bl func_02021c28
-    add r0, r5, #2
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x6a
-    bl func_02021c28
-    add r0, r5, #3
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x6b
-    bl func_02021c28
-    mov r0, #0x6c
-    add r1, r5, #0x40
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x6d
-    add r1, r5, #0x41
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x6e
-    add r1, r5, #0x42
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x6f
-    add r1, r5, #0x43
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x70
-    add r1, r5, #0x80
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x71
-    add r1, r5, #0x81
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x72
-    add r1, r5, #0x82
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x73
-    add r1, r5, #0x83
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    mov r0, #0x74
-    add r1, r5, #0xc0
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    ldrh r2, [r4, #0x50]
-    bl func_02021c28
-    add r0, r5, #0xc1
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x75
-    bl func_02021c28
-    add r0, r5, #0xc2
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x76
-    bl func_02021c28
-    add r0, r5, #0xc3
-    mov r0, r0, lsl #0x10
-    ldrh r2, [r4, #0x50]
-    mov r1, r0, lsr #0x10
-    mov r0, #0x77
-_L206a798:
-    bl func_02021c28
-_L206a79c:
-    mov r0, #0xb
-    dcd REGW(0xfa006df6, 0xfa006dee, 0xfa006ddd)
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    struct Camera { u8 pad[0x18]; u16 x, y; };
+    u8 flags = (e->f5E & ~3) | 3;
+    e->f1C.f0 = 1;
+    e->f5E = flags;
+    if (e->f0A == 0) e->f1C.f1 = 2;
+    else e->f1C.f1 = 3;
+    e->f0B = 0;
+    int kind = e->f0A;
+    u8 direction = e->f2B ^ 0x10;
+    int index = direction >> 2;
+    index += kind << 3;
+    Camera* camera = (Camera*)REGW(0x212c648, 0x212c628, 0x212c708);
+    s16 x = e->f32;
+    u16 cameraX = camera->x;
+    u16 cameraY = camera->y;
+    e->f32 += (s16)((kind + 1) * 8);
+    s16 y = e->f36;
+    e->f36 += (s16)((kind + 1) * 8);
+    u32 tile = (u16)((((y - cameraY) >> 4) * 64) | ((x - cameraX) >> 4));
+    e->f0C = data_020da858[kind];
+    e->f2B = direction;
+    e->f68.s.a = e->f32 + data_020da89c[index];
+    e->f68.s.b = e->f36 + data_020da89c[index + 1];
+    e->f14 = 1;
+    e->f18 = 0x10;
+    if (kind == 0) Obj_SetTile(e, 1);
+    else Obj_SetTile(e, 0);
+    F_02081088(e, data_020da84c[e->f0A]);
+    if ((e->f50 >> 14) != 2) {
+        switch (e->f0A) {
+        case 0:
+            func_02021c28(0x32, (u16)(tile + 0x0), e->f50);
+            func_02021c28(0x33, (u16)(tile + 0x1), e->f50);
+            func_02021c28(0x34, (u16)(tile + 0x40), e->f50);
+            func_02021c28(0x35, (u16)(tile + 0x41), e->f50);
+            break;
+        case 1:
+            func_02021c28(0x36, (u16)(tile + 0x0), e->f50);
+            func_02021c28(0x37, (u16)(tile + 0x1), e->f50);
+            func_02021c28(0x38, (u16)(tile + 0x2), e->f50);
+            func_02021c28(0x39, (u16)(tile + 0x40), e->f50);
+            func_02021c28(0x3a, (u16)(tile + 0x41), e->f50);
+            func_02021c28(0x3b, (u16)(tile + 0x42), e->f50);
+            func_02021c28(0x3c, (u16)(tile + 0x80), e->f50);
+            func_02021c28(0x3d, (u16)(tile + 0x81), e->f50);
+            func_02021c28(0x3e, (u16)(tile + 0x82), e->f50);
+            break;
+        case 2:
+            func_02021c28(0x3f, (u16)(tile + 0x0), e->f50);
+            func_02021c28(0x40, (u16)(tile + 0x1), e->f50);
+            func_02021c28(0x41, (u16)(tile + 0x2), e->f50);
+            func_02021c28(0x42, (u16)(tile + 0x3), e->f50);
+            func_02021c28(0x43, (u16)(tile + 0x40), e->f50);
+            func_02021c28(0x44, (u16)(tile + 0x41), e->f50);
+            func_02021c28(0x45, (u16)(tile + 0x42), e->f50);
+            func_02021c28(0x46, (u16)(tile + 0x43), e->f50);
+            func_02021c28(0x47, (u16)(tile + 0x80), e->f50);
+            func_02021c28(0x48, (u16)(tile + 0x81), e->f50);
+            func_02021c28(0x49, (u16)(tile + 0x82), e->f50);
+            func_02021c28(0x4a, (u16)(tile + 0x83), e->f50);
+            func_02021c28(0x4b, (u16)(tile + 0xc0), e->f50);
+            func_02021c28(0x4c, (u16)(tile + 0xc1), e->f50);
+            func_02021c28(0x4d, (u16)(tile + 0xc2), e->f50);
+            func_02021c28(0x4e, (u16)(tile + 0xc3), e->f50);
+            break;
+        }
+    } else {
+        switch (e->f0A) {
+        case 0:
+            func_02021c28(0x5b, (u16)(tile + 0x0), e->f50);
+            func_02021c28(0x5c, (u16)(tile + 0x1), e->f50);
+            func_02021c28(0x5d, (u16)(tile + 0x40), e->f50);
+            func_02021c28(0x5e, (u16)(tile + 0x41), e->f50);
+            break;
+        case 1:
+            func_02021c28(0x5f, (u16)(tile + 0x0), e->f50);
+            func_02021c28(0x60, (u16)(tile + 0x1), e->f50);
+            func_02021c28(0x61, (u16)(tile + 0x2), e->f50);
+            func_02021c28(0x62, (u16)(tile + 0x40), e->f50);
+            func_02021c28(0x63, (u16)(tile + 0x41), e->f50);
+            func_02021c28(0x64, (u16)(tile + 0x42), e->f50);
+            func_02021c28(0x65, (u16)(tile + 0x80), e->f50);
+            func_02021c28(0x66, (u16)(tile + 0x81), e->f50);
+            func_02021c28(0x67, (u16)(tile + 0x82), e->f50);
+            break;
+        case 2:
+            func_02021c28(0x68, (u16)(tile + 0x0), e->f50);
+            func_02021c28(0x69, (u16)(tile + 0x1), e->f50);
+            func_02021c28(0x6a, (u16)(tile + 0x2), e->f50);
+            func_02021c28(0x6b, (u16)(tile + 0x3), e->f50);
+            func_02021c28(0x6c, (u16)(tile + 0x40), e->f50);
+            func_02021c28(0x6d, (u16)(tile + 0x41), e->f50);
+            func_02021c28(0x6e, (u16)(tile + 0x42), e->f50);
+            func_02021c28(0x6f, (u16)(tile + 0x43), e->f50);
+            func_02021c28(0x70, (u16)(tile + 0x80), e->f50);
+            func_02021c28(0x71, (u16)(tile + 0x81), e->f50);
+            func_02021c28(0x72, (u16)(tile + 0x82), e->f50);
+            func_02021c28(0x73, (u16)(tile + 0x83), e->f50);
+            func_02021c28(0x74, (u16)(tile + 0xc0), e->f50);
+            func_02021c28(0x75, (u16)(tile + 0xc1), e->f50);
+            func_02021c28(0x76, (u16)(tile + 0xc2), e->f50);
+            func_02021c28(0x77, (u16)(tile + 0xc3), e->f50);
+            break;
+        }
+    }
+    Ent_PlaySfx(0xb);
 }
-
 // rom: 0x0206a7b8 EntB_Tick
 extern "C" void EntB_Tick(Ent* e) {
     func_0204fd40(e);

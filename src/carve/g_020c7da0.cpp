@@ -573,178 +573,89 @@ _L20c86d4:
 }
 
 // rom: 0x020c8724 Cls_021271bc_vf03
-extern "C" asm void Cls_021271bc_vf03(void)
+#pragma thumb on
+extern "C" void arm9i_021870e0(int);
+#pragma thumb on
+#pragma thumb off
+extern "C" void Arm9i_021870e0(int);
+#pragma push
+#pragma opt_lifetimes off
+extern "C" void Cls_021271bc_vf03(void)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    ldr r5, =REGW_DATA(0x212c5ac)
-    ldr r4, =REGW_DATA(0x21349c0)
-    bl GetGlobalContext
-    mov r1, #0x5f
-    bl _ZN11GameContext7getDataEj
-    mov r1, #0x15
-    mov r2, #1
-    bl a5_2029c60
-    ldr r6, =REGW_DATA(0x212c4dc)
-    ldrb r0, [r6]
-    cmp r0, #0xb
-    bgt _L20c8790
-    bge _L20c8904
-    cmp r0, #2
-    bgt _L20c8784
-    cmp r0, #0
-    blt _L20c8964
-    beq _L20c87b4
-    cmp r0, #1
-    beq _L20c8844
-    cmp r0, #2
-    beq _L20c88a4
-    b _L20c8964
-_L20c8784:
-    cmp r0, #0xa
-    beq _L20c88c4
-    b _L20c8964
-_L20c8790:
-    cmp r0, #0x14
-    bgt _L20c87a8
-    bge _L20c8954
-    cmp r0, #0xc
-    beq _L20c8944
-    b _L20c8964
-_L20c87a8:
-    cmp r0, #0xff
-    beq _L20c8958
-    b _L20c8964
-_L20c87b4:
-    ldrb r0, [r5]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    bne _L20c8838
-    mov r5, #0x94
-    mov r1, r5
-    mov r0, #0xe0
-    bl func_020c83dc
-    ldr r0, =REGW_DATA(0x212c510)
-    ldrh r0, [r0]
-    tst r0, #1
-    beq _L20c8964
-_L20c87ec:
-    mov r0, #0x3e
-    bl a5_sound
-    mov r1, r5
-    mov r0, #0x140
-    bl func_020c83dc
-    ldr r1, =data_021271cc
-    mov r0, #5
-    ldr r1, [r1, #8]
-    mov r2, #0x600
-    bl MIi_CpuClear16
-    ldr r0, =0x7f7
-    ldr r1, =data_021271d4
-    bl func_0204c4bc
-    ldrb r0, [r6]
-    mov r1, #0x78
-    strh r1, [r4, #4]
-    add r0, r0, #1
-    strb r0, [r6]
-    b _L20c8964
-_L20c8838:
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    b _L20c8964
-_L20c8844:
-    mov r0, #0x140
-    mov r1, #0x94
-    bl func_020c83dc
-    ldrh r0, [r4, #4]
-    cmp r0, #0x3c
-    bne _L20c8860
-    bl Save_InitDefaultImage
-_L20c8860:
-    ldrh r0, [r4, #4]
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    bne _L20c8964
-_L20c8878:
-    mov r4, #8
-    mov r1, r4
-    mov r0, #1
-    bl Pad_SetBlend
-    add r0, r4, #0x880
-    bl func_0209b880
-    ldr r0, =REGW_DATA(0x212c4dc)
-    ldrb r1, [r0]
-    add r1, r1, #1
-    strb r1, [r0]
-    b _L20c8964
-_L20c88a4:
-    ldrb r0, [r5]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-_L20c88b0:
-    mov r0, #0
-    bl func_02082ee0
-    mov r0, #2
-    bl func_020827a8
-    b _L20c8964
-_L20c88c4:
-    ldrb r0, [r5]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    bne _L20c8900
-    mov r5, #0x94
-    mov r1, r5
-    mov r0, #0xe0
-    bl func_020c83dc
-    ldr r0, =REGW_DATA(0x212c510)
-    ldrh r0, [r0]
-    tst r0, #1
-    beq _L20c8964
-    b _L20c87ec
-_L20c8900:
-    b _L20c8838
-_L20c8904:
-    mov r0, #0x140
-    mov r1, #0x94
-    bl func_020c83dc
-    ldrh r0, [r4, #4]
-    cmp r0, #0x3c
-    bne _L20c8928
-    mov r0, #0
- dcd REGW(0xfa02f9ee, 0xfa02f9ee, 0xfa02fa17) // blx arm9i_021870e0
-    bl Save_InitDefaultImage
-_L20c8928:
-    ldrh r0, [r4, #4]
-    sub r0, r0, #1
-    strh r0, [r4, #4]
-    ldrh r0, [r4, #4]
-    cmp r0, #0
-    bne _L20c8964
-    b _L20c8878
-_L20c8944:
-    ldrb r0, [r5]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-    b _L20c88b0
-_L20c8954:
-    b _L20c88b0
-_L20c8958:
-    ldrb r0, [r5]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-_L20c8964:
-    ldr r0, =REGW_DATA(0x212c564)
-    ldr r0, [r0]
-    blx r0
- dcd REGW(0xfafee9dd, 0xfafee9dd, 0xfafee9bd) // blx func_020830ec
-    ldmia sp!, {r4, r5, r6, pc}
+    GState49c0* timer = &g_021349c0;
+    typedef void* (*GetData)(void*, unsigned int);
+    a5_2029c60(((GetData)_ZN11GameContext7getDataEj)(GetGlobalContext(), 0x5f), 0x15, 1);
+    switch (*(volatile unsigned char*)&g_0212c4dc) {
+case 0:
+if (*(volatile unsigned char*)&g_0212c5ac) return;
+        if (!timer->t) {
+            func_020c83dc(0xe0, 0x94);
+            if (data_0212c510 & 1) {
+                a5_sound(0x3e);
+                func_020c83dc(0x140, 0x94);
+                MIi_CpuClear16(5, ((void* const*)data_021271cc)[2], 0x600);
+                func_0204c4bc(0x7f7, data_021271d4);
+                unsigned int value = g_0212c4dc;
+                timer->t = 0x78;
+                g_0212c4dc = value + 1;
+            }
+        } else { --timer->t; }
+        break;
+case 1:
+        func_020c83dc(0x140, 0x94);
+        if (timer->t == 60) Save_InitDefaultImage();
+        --timer->t;
+        if (!timer->t) {
+            Pad_SetBlend(1, 8);
+            func_0209b880(0x888);
+            ++g_0212c4dc;
+        }
+        break;
+case 2:
+        if (*(volatile unsigned char*)&g_0212c5ac) return;
+        func_02082ee0(0); func_020827a8(2); break;
+case 10:
+if (*(volatile unsigned char*)&g_0212c5ac) return;
+        if (!timer->t) {
+            func_020c83dc(0xe0, 0x94);
+            if (data_0212c510 & 1) {
+                a5_sound(0x3e);
+                func_020c83dc(0x140, 0x94);
+                MIi_CpuClear16(5, ((void* const*)data_021271cc)[2], 0x600);
+                func_0204c4bc(0x7f7, data_021271d4);
+                unsigned int value = g_0212c4dc;
+                timer->t = 0x78;
+                g_0212c4dc = value + 1;
+            }
+        } else { --timer->t; }
+        break;
+case 11:
+        func_020c83dc(0x140, 0x94);
+        if (timer->t == 60) {
+            Arm9i_021870e0(0);
+            Save_InitDefaultImage();
+        }
+        --timer->t;
+        if (!timer->t) {
+            Pad_SetBlend(1, 8);
+            func_0209b880(0x888);
+            ++g_0212c4dc;
+        }
+        break;
+case 12:
+        if (*(volatile unsigned char*)&g_0212c5ac) return;
+        func_02082ee0(0); func_020827a8(2); break;
+case 20:
+        func_02082ee0(0); func_020827a8(2); break;
+case 255:
+        if (*(volatile unsigned char*)&g_0212c5ac) return;
+        break;
+default: break;
 }
-
+    void* current = g_0212c564();
+    func_020830ec(current);
+}
+#pragma pop
 // rom: 0x020c8998 _Z10MainMode12v
 extern "C" void _Z10MainMode12v(void) { data_0212720c[g_mode500[0]](); }
 

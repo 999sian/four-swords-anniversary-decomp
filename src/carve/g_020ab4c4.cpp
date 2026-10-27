@@ -46,6 +46,7 @@ extern "C" volatile unsigned int data_02117e60;
 #define EXTERN_C_DECL extern "C"
 
 #include "region.h"
+#include "g_020ab4c4_init.h"
 
 extern "C" void Vram_LayerFree(...);
 
@@ -165,7 +166,7 @@ struct CellObj {
 };
 extern "C" int func_020ac8b4(OamAttr* oams, int max, CellObj* obj);
 // The ROM keeps the buffer address and the zero in callee-saved registers: no propagation.
-#pragma opt_propagation off
+#pragma opt_propagation on
 // rom: 0x020ab4c4 func_020ab4c4
 extern "C" void func_020ab4c4(void)
 {
@@ -201,64 +202,45 @@ struct NodeV3 {
     void push(int v) { stack[depth++] = v; }
 };
 // rom: 0x020ab524 Cls_02124b14_vf00
-extern "C" asm void Cls_02124b14_vf00(void)
+#pragma push
+#pragma opt_propagation off
+extern "C" void NodeInit::Cls_02124b14_vf00(NodeV3* self)
 {
-    stmfd sp!, {r4, lr}
-    ldr r1, [pc, #0xb0]
-    mov r4, r0
-    ldr ip, [r1, #0x1c]
-    tst ip, #1
-    bne _L20ab560
-    ldr r0, [pc, #0xa0]
-    ldr r2, [pc, #0xa0]
-    ldr r3, [pc, #0xa0]
-    str r2, [r0]
-    ldr r2, [pc, #0x9c]
-    str r3, [r0, #0x30]
-    str r2, [r0, #0xd0]
-    orr r0, ip, #1
-    str r0, [r1, #0x1c]
-_L20ab560:
-    ldr r0, [pc, #0x78]
-    ldr r1, [r0]
-    tst r1, #1
-    ldreq r2, [pc, #0x7c]
-    orreq r1, r1, #1
-    streq r2, [r0, #0x20]
-    streq r1, [r0]
-    mov r0, r4
-    bl Node_Reset
-    ldr r0, [pc, #0x68]
-    ldr r1, [pc, #0x54]
-    str r0, [r4, #0x30]
-    str r1, [r4, #0x34]
-    ldr r1, [r0]
-    ldr r1, [r1]
-    blx r1
-    ldr r0, [r4, #0x34]
-    ldr r1, [r0]
-    ldr r1, [r1]
-    blx r1
-    mov r2, #3
-    ldr r1, [r4, #0x30]
-    mov r0, r4
-    str r2, [r4, #4]
-    bl Node_ClearChild
-    mov r0, #0
-    strb r0, [r4, #0x5e]
-    strb r0, [r4, #0x60]
-    strh r0, [r4, #0x5c]
-    strb r0, [r4, #0x5f]
-    str r0, [r4, #0x38]
-    ldmia sp!, {r4, pc}
-    dcd REGW(0x217e2d4, 0x217e2b4, 0x217e394)
-    dcd REGW(0x217e4fc, 0x217e4dc, 0x217e5bc)
-    dcd REGW(0x2126414, 0x21263f4, 0x21264d4)
-    dcd REGW(0x212643c, 0x212641c, 0x21264fc)
-    dcd REGW(0x2124b40, 0x2124b20, 0x2124c00)
-    dcd REGW(0x217e2f4, 0x217e2d4, 0x217e3b4)
+    unsigned long setup;
+    void* primary;
+    void* secondary;
+    void* shared;
+    unsigned int flags = g_0217e2d4[7];
+    if (!(flags & 1)) {
+        setup = (unsigned long)REGW(0x0217e4fc, 0x0217e4dc, 0x0217e5bc);
+        primary = REGW(data_02126414, data_021263f4, data_021264d4);
+        secondary = REGW(data_0212643c, data_0212641c, data_021264fc);
+        ((NodeV3Setup*)setup)->primaryVptr = primary;
+        shared = REGW(data_02124b40, data_02124b20, data_02124c00);
+        ((NodeV3Setup*)setup)->secondaryVptr = secondary;
+        ((NodeV3Setup*)setup)->sharedVptr = shared;
+        g_0217e2d4[7] = flags | 1;
+    }
+    flags = g_0217e2d4[0];
+    if (!(flags & 1)) {
+        g_0217e2d4[8] = (unsigned int)REGW(data_02124b40, data_02124b20, data_02124c00);
+        g_0217e2d4[0] = flags | 1;
+    }
+    Node_Reset(self);
+    self->sub = (void*)(g_0217e2d4 + 8);
+    self->child = (void*)REGW(0x0217e4fc, 0x0217e4dc, 0x0217e5bc);
+    ((void (*)(void*))(*(void**)*(void**)self->sub))(self->sub);
+    ((void (*)(void*))(*(void**)*(void**)self->child))(self->child);
+    void* sub = self->sub;
+    self->kind = 3;
+    Node_ClearChild(self, sub);
+    self->f5e = 0;
+    self->f60 = 0;
+    self->f5c = 0;
+    self->f5f = 0;
+    self->depth = 0;
 }
-
+#pragma pop
 extern "C" unsigned char data_0217d30c;
 extern "C" signed char data_0217d30e;
 extern "C" unsigned char g_subTail[];

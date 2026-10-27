@@ -1262,370 +1262,120 @@ void Actor_TickV(Act* a)
 }
 
 // rom: 0x0205d2f8 Actor_TickW
-asm void Actor_TickW(Act* a)
+void Actor_TickW(Act* a)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    sub sp, sp, #8
-    mov r4, r0
-    mov r5, #0x94
-    mov r7, #0
-    bl GetGlobalContext
- ldr r1, =REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888)
-    mov r8, r0
-    ldrb r0, [r1, #0x6e]
-    cmp r0, #2
-    bhs _L205d3fc
-    ldr r0, [r4, #0x6c]
-    subs r0, r0, #1
-    str r0, [r4, #0x6c]
-    bne _L205d3fc
-    ldrb r0, [r4, #0xb]
- ldr r1, =REGW(0x0212ceec, 0x0212cecc, 0x0212cfac)
-    mul r2, r0, r5
-    ldrb r1, [r1, r2]
-    cmp r1, #0
-    bne _L205d3f4
-    ldr r1, =En_fxTable
-    ldr r1, [r1, r2]
-    ldrb r1, [r1, #0x45]
-    cmp r1, #0
-    beq _L205d3f4
-    ldr r2, [r4, #0x68]
-    rsb r1, r5, #0xb20
-    sub r1, r1, r2
-    ldr r2, =0x708
-    mov r1, r1, lsl #0x10
-    cmp r2, r1, lsr #16
-    mov r1, r1, lsr #0x10
-    movhi r6, #1
-    bhi _L205d390
-    mov r6, #5
-    cmp r1, #0x960
-    movhs r6, #0x14
-_L205d390:
- ldr r1, =REGW(0x0212c7d4, 0x0212c7b4, 0x0212c894)
-    ldr r0, [r1, r0, lsl #2]
-    cmp r0, r6
-    ldrlob r0, [r4, #0x75]
-    addlo r0, r0, #1
-    strlob r0, [r4, #0x75]
-    strhsb r7, [r4, #0x75]
-dcd REGW(0xfa009c6a, 0xfa009c62, 0xfa009c51) // blx Rand32
-    and r2, r0, #0x1f
-    ldrb r0, [r4, #0xb]
-    mov r1, r6
-    bl func_020503d0
-    ldrb r1, [r4, #0x74]
-    mov r2, #0x5a
-    mov r0, r8
-    add r1, r1, #1
-    str r2, [r4, #0x6c]
-    strb r1, [r4, #0x74]
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L205d3fc
-    ldrb r0, [r4, #0x74]
-    cmp r0, #3
-    strhs r7, [r4, #0x68]
-    b _L205d3fc
-_L205d3f4:
-    mov r0, #0x5a
-    str r0, [r4, #0x6c]
-_L205d3fc:
-    mov r0, r4
-    bl func_0205d8e4
-    movs r6, r0
- ldrne r0, =REGW(0x0212c504, 0x0212c4e4, 0x0212c5c4)
-    ldrneb r1, [r4, #0xb]
-    ldrneb r0, [r0]
-    cmpne r0, r1
-    beq _L205d430
-    mov r0, r8
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    strne r7, [r6, #0x30]
-    strne r7, [r6, #0x34]
-_L205d430:
- ldr r0, =REGW(0x0212c504, 0x0212c4e4, 0x0212c5c4)
-    ldrb r1, [r4, #0xb]
-    ldrb r0, [r0]
-    cmp r0, r1
-    beq _L205d454
-    mov r0, r8
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L205d464
-_L205d454:
-    ldr r0, [r4, #0x1c]
-    bic r0, r0, #3
-    orr r0, r0, #1
-    b _L205d46c
-_L205d464:
-    ldr r0, [r4, #0x1c]
-    bic r0, r0, #3
-_L205d46c:
-    str r0, [r4, #0x1c]
-    ldrb r0, [r4, #0xb]
-    ldr r6, =En_fxTable
-    mul r1, r0, r5
-    ldr r1, [r6, r1]
-    mov r0, r4
-    ldrh r1, [r1, #0x50]
-    strh r1, [r4, #0x50]
-    bl func_0204fd40
-    ldrb r1, [r4, #0xb]
-    mov r0, r4
-    mul r2, r1, r5
-    ldr r1, [r6, r2]
-dcd REGW(0xfa00a2f4, 0xfa00a2ec, 0xfa00a2db) // blx F_02086078
-    ldrb r1, [r4, #0x2b]
-    sub r0, r0, r1
-    and r0, r0, #0x1f
-    cmp r0, #0x10
-    subhs r0, r1, #1
-    addlo r0, r1, #1
-    strb r0, [r4, #0x2b]
-    ldrb r0, [r4, #0xb]
-    ldrb r1, [r4, #0x2b]
-    mul r2, r0, r5
-    and r3, r1, #0x1f
- ldr r1, =REGW(0x0212ceec, 0x0212cecc, 0x0212cfac)
-    strb r3, [r4, #0x2b]
-    ldrb r1, [r1, r2]
-    cmp r1, #0
-    bne _L205d4f8
-    ldr r1, =En_fxTable
-    ldr r2, [r1, r2]
-    ldrb r1, [r2, #0x45]
-    cmp r1, #0
-    bne _L205d5d0
-_L205d4f8:
- ldr r1, =REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888)
-    mov r5, #0
-    ldrb ip, [r1]
-    mov r8, r5
-    strb r0, [sp, #4]
-    strb r0, [sp, #5]
-    strb r0, [sp, #6]
-    strb r0, [sp, #7]
-    cmp ip, #0
-    bls _L205d55c
-    ldr r3, =En_table
-    add r1, sp, #4
-    mov r0, #0x94
-_L205d52c:
-    mla r6, r8, r0, r3
-    ldrb r2, [r6, #0x3c]
-    cmp r2, #0
-    bne _L205d550
-    ldr r2, [r6, #0x28]
-    ldrb r2, [r2, #0x45]
-    cmp r2, #0
-    strneb r8, [r1, r5]
-    addne r5, r5, #1
-_L205d550:
-    add r8, r8, #1
-    cmp r8, ip
-    blo _L205d52c
-_L205d55c:
-    cmp r5, #0
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    ldrb r1, [r4, #0x14]
-    ldr r0, [r4, #0x1c]
-    bic r0, r0, #3
-    add r1, r1, #1
-    orr r0, r0, #1
-    strb r1, [r4, #0x14]
-    str r0, [r4, #0x1c]
-dcd REGW(0xfa009bf4, 0xfa009bec, 0xfa009bdb) // blx Rand32
-    mov r1, r5
-    bl func_0200db54
-    add r0, sp, #4
-    ldrb r3, [r0, r1]
-    mov r5, #0x5f
-    mov r2, #0xaa
-    mov r1, #0x78
-    mov r0, r5
-    strb r3, [r4, #0xb]
-    strb r7, [r4, #0x3c]
-    str r2, [r4, #0xc]
-    strh r1, [r4, #0x64]
-    bl a5_sound
-    add r0, r5, #0x3f0
-    bl func_02049f38
-    add sp, sp, #8
-    strb r7, [r4, #0x75]
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-_L205d5d0:
-    ldrb r0, [r2, #0x23]
-    cmp r0, #0xae
-    beq _L205d67c
-    ldrb r0, [r4, #0x41]
-    tst r0, #0x80
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    ands r0, r0, #0x7f
-    beq _L205d600
-    cmp r0, #4
-    addne sp, sp, #8
-    ldmnefd sp!, {r4, r5, r6, r7, r8, pc}
-_L205d600:
-    mov r0, r8
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L205d620
-    ldrb r0, [r4, #0x41]
-    tst r0, #0x7f
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-_L205d620:
-    ldrb r1, [r4, #0x14]
-    ldr r0, [r4, #0x1c]
-    mov r5, #0x5f
-    add r2, r1, #1
-    bic r0, r0, #3
-    orr r1, r0, #1
-    strb r2, [r4, #0x14]
-    str r1, [r4, #0x1c]
-    ldr r0, [r4, #0x4c]
-    mov r2, #0xaa
-    ldrb r3, [r0, #0xa]
-    mov r1, #0x78
-    mov r0, r5
-    strb r3, [r4, #0xb]
-    strb r7, [r4, #0x3c]
-    str r2, [r4, #0xc]
-    strb r7, [r4, #0x75]
-    strh r1, [r4, #0x64]
-    bl a5_sound
-    add r0, r5, #0x3f0
-    bl func_02049f38
-    add sp, sp, #8
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-_L205d67c:
-    ldrb r0, [r4, #0x14]
-    cmp r0, #3
-    bne _L205d7cc
-    mov r0, r8
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    beq _L205d7cc
-    ldrb r0, [r4, #0x75]
-    cmp r0, #3
-    blo _L205d7cc
-    ldr r1, [r4, #0x68]
-    ldrb r3, [r4, #0xb]
-    rsb r0, r5, #0xb20
-    sub r0, r0, r1
-    mov r2, #3
-    ldr r1, =0x708
-    mov r0, r0, lsl #0x10
-    cmp r1, r0, lsr #16
-    strb r3, [sp]
-    strb r3, [sp, #1]
-    strb r3, [sp, #2]
-    strb r3, [sp, #3]
-    strb r2, [r4, #0x75]
-    mov r0, r0, lsr #0x10
-    mov r5, #0
-    movhi r3, #1
-    bhi _L205d6f4
-    mov r3, #5
-    cmp r0, #0x960
-    movhs r3, #0x14
-_L205d6f4:
- ldr r0, =REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888)
-    mov r1, #0
-    ldrb r2, [r0]
-    cmp r2, #0
-    bls _L205d754
-    ldr ip, =En_table
-    add r7, sp, #0
-    mov r6, #0x94
-_L205d714:
-    add r8, r0, r1, lsl #2
-    ldr r8, [r8, #0xc]
-    cmp r8, r3
-    blo _L205d748
-    mla lr, r1, r6, ip
-    ldrb r8, [lr, #0x3c]
-    cmp r8, #0
-    bne _L205d748
-    ldr r8, [lr, #0x28]
-    ldrb r8, [r8, #0x45]
-    cmp r8, #0
-    strneb r1, [r7, r5]
-    addne r5, r5, #1
-_L205d748:
-    add r1, r1, #1
-    cmp r1, r2
-    blo _L205d714
-_L205d754:
-    cmp r5, #0
-    mov r6, #0
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    ldrb r1, [r4, #0x14]
-    ldr r0, [r4, #0x1c]
-    bic r0, r0, #3
-    add r1, r1, #1
-    orr r0, r0, #1
-    strb r1, [r4, #0x14]
-    str r0, [r4, #0x1c]
-dcd REGW(0xfa009b75, 0xfa009b6d, 0xfa009b5c) // blx Rand32
-    mov r1, r5
-    bl func_0200db54
-    add r0, sp, #0
-    ldrb r3, [r0, r1]
-    mov r5, #0x5f
-    mov r2, #0xaa
-    mov r1, #0x78
-    mov r0, r5
-    strb r3, [r4, #0xb]
-    strb r6, [r4, #0x3c]
-    str r2, [r4, #0xc]
-    strh r1, [r4, #0x64]
-    bl a5_sound
-    add r0, r5, #0x3f0
-    bl func_02049f38
-    add sp, sp, #8
-    strb r6, [r4, #0x75]
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-_L205d7cc:
-    mov r0, r8
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    addne sp, sp, #8
-    ldmnefd sp!, {r4, r5, r6, r7, r8, pc}
-    ldrb r2, [r4, #0xb]
-    ldr r0, =En_table
-    mla r0, r2, r5, r0
-    ldrb r0, [r0, #0x8b]
-    mov r0, r0, lsl #0x18
-    movs r0, r0, lsr #0x1f
-    addeq sp, sp, #8
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    ldrb r1, [r4, #0x14]
-    ldr r0, [r4, #0x1c]
-    mov r5, #0x5f
-    add r8, r1, #1
-    eor r3, r2, #1
-    bic r0, r0, #3
-    orr r6, r0, #1
-    mov r2, #0xaa
-    mov r1, #0x78
-    mov r0, r5
-    strb r8, [r4, #0x14]
-    str r6, [r4, #0x1c]
-    strb r3, [r4, #0xb]
-    strb r7, [r4, #0x3c]
-    str r2, [r4, #0xc]
-    strh r1, [r4, #0x64]
-    bl a5_sound
-    add r0, r5, #0x3f0
-    bl func_02049f38
-    strb r7, [r4, #0x75]
-    add sp, sp, #8
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
+    struct Slot { u8 pad00[0x28]; Act* actor; u8 pad2c[0x10]; u8 disabled; u8 pad3d[0x4e]; u8 flags; u8 pad8c[8]; };
+    struct State { u8 count; u8 pad01[11]; u32 values[4]; u8 pad1c[0x52]; u8 mode; };
+    u32 ctx = ((u32(*)(void))GetGlobalContext)();
+    if (((State*)g_0212C7C8)->mode < 2) {
+        if (--a->f6C == 0) {
+            u32 k = a->f0B;
+            if (g_0212CEEC[k * 0x94] == 0 && U8F(*(Act**)((u8*)En_fxTable + k * 0x94), 0x45) != 0) {
+                u16 time = 0xa8c - a->f68;
+                u32 amount;
+                if (time < 1800) amount = 1;
+                else { amount = 5; if (time >= 2400) amount = 20; }
+                if (g_0212C7D4[k] < amount) a->f75++;
+                else a->f75 = 0;
+                u32 random = ((u32(*)(void))Rand32)() & 31;
+                ((void(*)(u8,u32,u32))func_020503d0)(a->f0B, amount, random);
+                a->f6C = 90;
+                a->f74++;
+                if (!((u32(*)(u32))_Z11Game_IsBusyv)(ctx)) {
+                    if (a->f74 >= 3) a->f68 = 0;
+                }
+            } else a->f6C = 90;
+        }
+    }
+    Act* p = ((Act*(*)(Act*))func_0205d8e4)(a);
+    if (p && g_0212C504[0] != a->f0B) {
+        if (((u32(*)(u32))_Z11Game_IsBusyv)(ctx)) {
+            *(s32*)&p->f30 = 0;
+            *(s32*)&p->f34 = 0;
+        }
+    }
+    if (g_0212C504[0] == a->f0B || !((u32(*)(u32))_Z11Game_IsBusyv)(ctx))
+        a->f1C = (a->f1C & ~3u) | 1;
+    else a->f1C &= ~3u;
+    a->f50 = (*(Act**)((u8*)En_fxTable + a->f0B * 0x94))->f50;
+    func_0204fd40(a);
+    u32 dir = ((u32(*)(Act*,Act*))F_02086078)(a, *(Act**)((u8*)En_fxTable + a->f0B * 0x94));
+    if (((dir - F2B(a)) & 31) >= 16) F2B(a)--;
+    else F2B(a)++;
+    F2B(a) &= 31;
+    u32 k = a->f0B;
+    Act* target;
+    if (g_0212CEEC[k * 0x94] || U8F((target = *(Act**)((u8*)En_fxTable + k * 0x94)), 0x45) == 0) {
+        u8 list[4] = {k,k,k,k};
+        u32 n = 0;
+        for (u32 i = 0; i < ((State*)g_0212C7C8)->count; i++) {
+            Slot* s = &((Slot*)En_table)[i];
+            if (!s->disabled && U8F(s->actor,0x45)) list[n++] = i;
+        }
+        if (!n) return;
+        a->f14++;
+        a->f1C = (a->f1C & ~3u) | 1;
+        a->f0B = list[((u32(*)(void))Rand32)() % n];
+        a->f3C = 0;
+        a->f0C = 0xaa;
+        *(u16*)&a->f64 = 120;
+        a5_sound(95);
+        func_02049f38(0x44f);
+        a->f75 = 0;
+        return;
+    }
+    if (U8F(target,0x23) != 0xae) {
+        u32 flags = U8F(a,0x41);
+        if (!(flags & 128)) return;
+        flags &= 127;
+        if (flags != 0 && flags != 4) return;
+        if (!((u32(*)(u32))_Z11Game_IsBusyv)(ctx) && !(U8F(a,0x41) & 127)) return;
+        a->f14++;
+        a->f1C = (a->f1C & ~3u) | 1;
+        a->f0B = ((Act*)a->f4C)->f0A;
+        a->f3C = 0;
+        a->f0C = 0xaa;
+        a->f75 = 0;
+        *(u16*)&a->f64 = 120;
+        a5_sound(95);
+        func_02049f38(0x44f);
+        return;
+    }
+    if (a->f14 == 3 && ((u32(*)(u32))_Z11Game_IsBusyv)(ctx) && a->f75 >= 3) {
+        u16 time = 0xa8c - a->f68;
+        u8 list[4] = {a->f0B,a->f0B,a->f0B,a->f0B};
+        a->f75 = 3;
+        u32 n = 0;
+        u32 amount;
+        if (time < 1800) amount = 1;
+        else { amount = 5; if (time >= 2400) amount = 20; }
+        for (u32 i = 0; i < ((State*)g_0212C7C8)->count; i++) {
+            if (((State*)g_0212C7C8)->values[i] >= amount) {
+                Slot* s = &((Slot*)En_table)[i];
+                if (!s->disabled && U8F(s->actor,0x45)) list[n++] = i;
+            }
+        }
+        if (!n) return;
+        a->f14++;
+        a->f1C = (a->f1C & ~3u) | 1;
+        a->f0B = list[((u32(*)(void))Rand32)() % n];
+        a->f3C = 0;
+        a->f0C = 0xaa;
+        *(u16*)&a->f64 = 120;
+        a5_sound(95);
+        func_02049f38(0x44f);
+        a->f75 = 0;
+        return;
+    }
+    if (((u32(*)(u32))_Z11Game_IsBusyv)(ctx)) return;
+    if (!((ActB7*)&((Slot*)En_table)[a->f0B].flags)->b7) return;
+    a->f14++;
+    a->f1C = (a->f1C & ~3u) | 1;
+    a->f0B ^= 1;
+    a->f3C = 0;
+    a->f0C = 0xaa;
+    *(u16*)&a->f64 = 120;
+    a5_sound(95);
+    func_02049f38(0x44f);
+    a->f75 = 0;
 }

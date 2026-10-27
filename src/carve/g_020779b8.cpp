@@ -1,5 +1,8 @@
 
 #include "../region.h"
+#include "w3_b2020_d.h"
+#include "g_020779b8_state.h"
+#include "g_02045b74_keys.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
@@ -200,96 +203,66 @@ extern "C" asm void func_020779b8(void)
     ldmia sp!, {r3, r4, r5, r6, r7, pc}
 }
 // rom: 0x02077b54 func_02077b54
-extern "C" asm void func_02077b54(void)
+struct St_02077ce8;
+#pragma optimization_level 4
+#pragma opt_propagation reset
+extern "C" void Heap_Commit(void);
+#pragma optimization_level 4
+#pragma opt_propagation reset
+extern "C" u16 g_0212c510;
+extern "C" u16 g_0212c514;
+extern "C" u8 g_0212c7c8[];
+extern "C" u8 g_0212c4b8;
+extern "C" u16 g_0212c520;
+extern "C" struct St_02077ce8 data_021349c0;
+#pragma push
+#pragma opt_common_subs off
+extern "C" void func_02077b54(void)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    bl func_02028fe8
-    cmp r0, #0
-    ldmeqfd sp!, {r3, r4, r5, pc}
-    mov r0, #0
-    ldr r3, =REGW(0x0212c58c, 0x0212c56c, 0x0212c64c)
-    ldr r1, =REGW(0x0212c584, 0x0212c564, 0x0212c644)
-    mov r4, r0
-_L2077b74:
-    mov r5, r0, lsl #1
-    strh r4, [r3, r5]
-    ldrh r2, [r3, r5]
-    add r0, r0, #1
-    and r0, r0, #0xff
-    strh r2, [r1, r5]
-    cmp r0, #4
-    blo _L2077b74
-    ldr r3, =g_entTick
-    ldr r1, =REGW(0x0212c504, 0x0212c4e4, 0x0212c5c4)
-    ldrh r5, [r3]
-    ldr r0, =REGW(0x0212c538, 0x0212c518, 0x0212c5f8)
-    ldr r2, =REGW(0x0212c510, 0x0212c4f0, 0x0212c5d0)
-    add r5, r5, #1
-    strh r5, [r3]
-    ldrh r5, [r3, #2]
-    ldr ip, [r0]
-    ldr r0, =REGW(0x0212c514, 0x0212c4f4, 0x0212c5d4)
-    sub r5, r5, #1
-    strh r5, [r3, #2]
-    ldrh r5, [r3, #2]
-    mov ip, ip, lsl #0x1c
-    ldrb lr, [r1]
-    ldr r1, =REGW(0x02134cb0, 0x02134c90, 0x02134d70)
-    mov ip, ip, lsr #0x1b
-    add r1, r1, lr, lsl #5
-    strh r4, [r2]
-    strh r4, [r0]
-    strh r4, [ip, r1]
-    cmp r5, #0
-    bne _L2077c80
-    ldr r0, =REGW(0x0212c9a8, 0x0212c988, 0x0212ca68)
-    ldr r5, =REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888)
-    ldr r2, =REGW(0x0212c4b8, 0x0212c498, 0x0212c578)
-    ldr r1, =REGW(0x0212c520, 0x0212c500, 0x0212c5e0)
-    strb r4, [r0, #0x10]
-    strh r4, [r3]
-    str r4, [r5, #0x1c]
-    strb r4, [r2]
-    strh r4, [r1]
-    strb r4, [r0, #0x44]
-    bl func_0204a048
-    bl func_0204a0b4
-    ldr r0, =REGW(0x021349c0, 0x021349a0, 0x02134a80)
-    mov r1, #0x28
-    bl func_02029a50
-    ldr r1, =g_mode500
-    ldr r0, =REGW(0x0212c4dc, 0x0212c4bc, 0x0212c59c)
-    ldrb r2, [r1]
-    strb r4, [r0]
-    add r0, r2, #1
-    strb r0, [r1]
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L2077c80
-    ldrb r0, [r5, #0x6d]
-    mov r1, r4
-    mov r2, r4
-    orr r3, r0, #2
-    mov r0, #0x10
-    strb r3, [r5, #0x6d]
-    bl F_02076858
-    mov r1, r4
-    mov r0, #0x2e
-    mov r2, #0xf0
-    bl Func_02076898
-_L2077c80:
-    ldr r0, =REGW(0x0212c564, 0x0212c544, 0x0212c624)
-    ldr r0, [r0]
-    blx r0
-    bl func_02056f0c
-    bl Ring_Update
-    dcd REGW(0xfa002d00, 0xfa002cf8, 0xfa002ce7) // blx func_0208309c
-    dcd REGW(0xfa002d13, 0xfa002d0b, 0xfa002cfa) // blx func_020830ec
-    bl func_02080ed4
-    bl func_0202903c
-    ldmia sp!, {r3, r4, r5, pc}
+    extern u16 g_0212c58c[4];
+    extern u16 g_0212c584[2];
+    extern u8 data_0212c4dc;
+    extern void (*g_0212c564)(void);
+    u8 i;
+    if (func_02028fe8() == 0) return;
+    for (i = 0; i < 4; i++) {
+        g_0212c58c[i] = 0;
+        g_0212c584[i] = g_0212c58c[i];
+    }
+    volatile StageTickState* tick = (volatile StageTickState*)g_entTick;
+    tick->elapsed++;
+    tick->remaining--;
+    g_0212c510 = 0;
+    g_0212c514 = 0;
+    g_02134cb0[g_0212c504][g_0212c538 & 15] = 0;
+    if (tick->remaining == 0) {
+        g_0212c9a8.a10 = 0;
+        tick->elapsed = 0;
+        *(u32*)(g_0212c7c8 + 0x1c) = 0;
+        g_0212c4b8 = 0;
+        g_0212c520 = 0;
+        g_0212c9a8.a44 = 0;
+        Heap_Commit();
+        func_0204a0b4();
+        func_02029a50(&data_021349c0, 0x28);
+        g_mode500++;
+        data_0212c4dc = 0;
+        GetGlobalContext();
+        if (_Z11Game_IsBusyv() == 0) {
+            g_0212c7c8[0x6d] |= 2;
+            F_02076858(0x10, 0, 0);
+            Func_02076898(0x2e, 0, 0xf0);
+        }
+    }
+    g_0212c564();
+    func_02056f0c();
+    Ring_Update();
+    func_0208309c();
+    func_020830ec();
+    func_02080ed4();
+    func_0202903c();
 }
+#pragma pop
 // R10 slice 0x02070000-0x02080000.
 //
 // 0x02077CE8 is the per-frame driver of the 0x0207xxxx mode: it walks the actor table, ticks the

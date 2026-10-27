@@ -110,8 +110,9 @@ unsigned int func_0204ecf8(void);
 void func_0204ed00(void);
 void func_0204edc4(void);
 void func_0204ee08(void);
-void func_0204ee64(void);
-void func_0204f1c0(void);
+#include "a16b_proto.h"
+#undef func_0204ee64
+extern "C" int func_0204ee64(void* slots, int flag);
 u16 func_0204f4a8(u8* a);
 void func_0204f694(void);
 void func_0204f7ac(void);
@@ -285,237 +286,82 @@ void func_0204ee08(void)
 }
 
 // rom: 0x204ee64 func_0204ee64
-asm void func_0204ee64(void)
+extern "C" PlateBits data_0216fb34;
+extern "C" int func_0204ee64(void* slots, int flag)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x14
-    mov r4, r0
-    str r1, [sp]
-    ldr r8, [pc, #0x320]
-    mov r6, #0
-    mov r5, #1
-    bl GetWirelessSession
-    mov r7, r0
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L204efcc
-    ldr r0, [pc, #0x300]
-    ldrb r1, [r8, #1]
-    ldrh r3, [r0, #8]
-    ldrh r2, [r0, #0xa]
-    ldr r0, [pc, #0x2f4]
-    strh r3, [sp, #0x10]
-    strb r6, [r0]
-    strh r2, [sp, #0x12]
-    cmp r1, #0
-    beq _L204eed4
-    cmp r1, #1
-    beq _L204ef30
-    cmp r1, #2
-    beq _L204ef54
-    b _L204ef5c
-_L204eed4:
-    ldr r0, [r8, #0x18]
-    cmp r0, #0xd
-    bne _L204ef2c
-    ldrh r1, [sp, #0x10]
-    mov r0, r1, lsl #0x1c
-    movs r0, r0, lsr #0x1f
-    beq _L204ef5c
-    mov r0, r1, lsl #0x18
-    movs r0, r0, lsr #0x1f
-    bne _L204ef5c
-    mov r0, r1, lsl #0x1d
-    movs r0, r0, lsr #0x1f
-    bne _L204ef2c
-    ldr r6, [pc, #0x298]
-    ldr r2, [pc, #0x298]
-    ldrh r3, [r6]
-    ldr r1, [pc, #0x294]
-    mov r0, #8
-    bic r3, r3, #0x4000
-    strh r3, [r6]
-    str r2, [r1]
-    strb r0, [r8]
-_L204ef2c:
-    strb r5, [r8, #1]
-_L204ef30:
-    ldrb r0, [r8, #2]
-    cmp r0, #0
-    beq _L204ef54
-    ldrb r0, [r8, #8]
-    cmp r0, #8
-    addlo r0, r0, #1
-    strlob r0, [r8, #8]
-    movhs r0, #2
-    strhsb r0, [r8, #1]
-_L204ef54:
-    mov r0, r4
-    bl func_0204f4a8
-_L204ef5c:
-    ldrh r0, [sp, #0x10]
-    ldrb r1, [r8, #0xb]
-    mov r3, #1
-    mov r0, r0, lsl #0x1a
-    add r1, r1, #1
-    strb r1, [r8, #0xb]
-    mov r0, r0, lsr #0x1e
-    cmp r0, #4
-    ldrb r0, [r8, #7]
-    movlo r3, #0
-    mov r4, #1
-    cmp r0, #0
-    ldrb r0, [r8]
-    moveq r4, #0
-    mov r5, #1
-    cmp r0, #8
-    ldrb r0, [r8, #3]
-    movne r5, #0
-    ldrb r1, [r8, #2]
-    orr r0, r0, r5, lsl #7
-    ldrb r2, [r8, #8]
-    orr r0, r0, r1, lsl #8
-    orr r0, r0, r4, lsl #12
-    mov r1, r2, asr #3
-    orr r0, r0, r3, lsl #13
-    add sp, sp, #0x14
-    orr r0, r0, r1, lsl #15
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L204efcc:
-    mov r0, r7
-    bl Game_MgrCheck
-    cmp r0, #8
-    bne _L204f138
-    mov r0, r4
-    bl func_0204f4a8
-    mov r1, r0, lsl #0x10
-    mov r1, r1, lsr #0x10
-    str r1, [sp, #0xc]
-    mov r1, r6
-    mov r0, r7
-    str r1, [sp, #8]
-    bl Cls_0211b0cc__vptr_user14
-    mov r10, r0
-    mov r0, r7
-    bl func_020922d0
-    ldr r1, [pc, #0x1a0]
-    mov r2, r5, lsl r0
-    ldr r1, [r1]
-    sub r2, r2, #1
-    mov r0, r1, lsl #0x1c
-    mov r0, r0, lsr #0x1c
-    mov r1, r0, lsl #0x10
-    mov r0, r2, lsl #0x10
-    mov sb, r1, lsr #0x10
-    mov r0, r0, lsr #0x10
-    cmp sb, r10
-    str r0, [sp, #4]
-    beq _L204f0ac
-    ldr r8, [sp, #8]
-    ldr r4, [pc, #0x16c]
-    mov r11, r6
-_L204f04c:
-    tst sb, r5, lsl r8
-    movne r0, r5
-    moveq r0, r11
-    tst r10, r5, lsl r8
-    movne r1, r5
-    moveq r1, r6
-    cmp r0, #0
-    bne _L204f084
-    cmp r1, #0
-    beq _L204f084
-    mov r0, r8
-    mov r1, r4
-    bl _Z18Plate_SetLowNibblejPj
-    b _L204f0a0
-_L204f084:
-    cmp r0, #0
-    beq _L204f0a0
-    cmp r1, #0
-    bne _L204f0a0
-    mov r0, r8
-    mov r1, r4
-    bl _Z15Plate_PickGlyphjPj
-_L204f0a0:
-    add r8, r8, #1
-    cmp r8, #4
-    blt _L204f04c
-_L204f0ac:
-    mov r0, r7
-    bl func_02091e7c
-    cmp r0, #0
-    bne _L204f104
-    ldr r1, [pc, #0xf0]
-    mov r0, r7
-    ldr r2, [r1]
-    bic r2, r2, #0x80
-    str r2, [r1]
-    bl func_020922d0
-    ldr r1, [pc, #0xe0]
-    ldrb r1, [r1]
-    cmp r1, r0
-    beq _L204f114
-    ldr r0, [sp]
-    cmp r0, #0
-    bne _L204f114
-    mov r0, r7
-    bl wifi_Reset
-    mov r0, #0x1000
-    str r0, [sp, #8]
-    b _L204f114
-_L204f104:
-    ldr r0, [pc, #0xa8]
-    ldr r1, [r0]
-    orr r1, r1, #0x80
-    str r1, [r0]
-_L204f114:
-    ldr r0, [sp, #0xc]
-    orr r1, r0, #0x80
-    ldr r0, [sp, #4]
-    orr r1, r1, r0, lsl #8
-    ldr r0, [sp, #8]
-    add sp, sp, #0x14
-    orr r0, r0, r1
-    orr r0, r0, #0x8000
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L204f138:
-    cmp r0, #0xb
-    bne _L204f174
-    mov r0, r7
-    bl func_020922d0
-    mov r0, r5, lsl r0
-    sub r1, r0, #1
-    mov r0, r4
-    mov r4, r1, lsl #0x10
-    bl func_0204f4a8
-    mov r0, r0, lsl #0x10
-    mov r1, r4, lsr #8
-    orr r0, r1, r0, lsr #16
-    add sp, sp, #0x14
-    orr r0, r0, #0x8000
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L204f174:
-    ldr r1, [pc, #0x38]
-    mov r0, #0x1000
-    ldr r2, [r1]
-    bic r2, r2, #0xf
-    bic r2, r2, #0x70
-    bic r2, r2, #0x80
-    and r2, r2, #0xff
-    str r2, [r1]
-    add sp, sp, #0x14
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
- dcd REGW(0x0216fb38, 0x0216fb18, 0x0216fbf8)
- dcd REGW(0x02171e3c, 0x02171e1c, 0x02171efc)
- dcd REGW(0x0212c4d4, 0x0212c4b4, 0x0212c594)
- dcd REGW(0x02171e44, 0x02171e24, 0x02171f04)
-    dcd 0x6e8b
-    dcd 0x400010c
- dcd REGW(0x0216fb34, 0x0216fb14, 0x0216fbf4)
- dcd REGW(0x0216fb34, 0x0216fb14, 0x0216fbf4)
- dcd REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888)
+    u32 zero = 0;
+    u32 one = 1;
+    void* w = GetWirelessSession();
+    if (_Z11Game_IsBusyv(GetGlobalContext()) == 0) {
+        extern u8 g_mainBootFlag;
+        WStatus st;
+        g_mainBootFlag = 0;
+        st = *(WStatus*)&data_02171e3c[4];
+        switch (data_0216fb38.f1) {
+        case 0:
+            if (data_0216fb38.f18 == 13) {
+                if (!st.f3 || st.f7) break;
+                if (!st.f2) {
+                    ((WCtl*)REGW(0x02171e44, 0x02171e24, 0x02171f04))->f14 = 0;
+                    *(u32*)0x0400010c = 0x6e8b;
+                    data_0216fb38.f0 = 8;
+                }
+            }
+            data_0216fb38.f1 = 1;
+        case 1:
+            if (data_0216fb38.f2) {
+                if (data_0216fb38.f8 < 8) data_0216fb38.f8++;
+                else data_0216fb38.f1 = 2;
+            }
+        case 2:
+            ((int (*)(u8*))func_0204f4a8)((u8*)slots);
+            break;
+        }
+        data_0216fb38.fb++;
+        bool level = st.level >= 4;
+        bool ready = data_0216fb38.f7 != 0;
+        bool linked = data_0216fb38.f0 == 8;
+        return data_0216fb38.f3 | (linked << 7) | (data_0216fb38.f2 << 8) |
+               (ready << 12) | (level << 13) | ((data_0216fb38.f8 >> 3) << 15);
+    }
+    int state = Game_MgrCheck(w);
+    if (state == 8) {
+        u32 r = (u16)((int (*)(u8*))func_0204f4a8)((u8*)slots);
+        u32 result = zero;
+        int i;
+        register s32 has = ((s32 (*)(void*))Cls_0211b0cc__vptr_user14)(w);
+        u16 mask = (one << func_020922d0(w)) - 1;
+        register u16 players = data_0216fb34.players;
+        if (players != has) {
+            for (i = result; i < 4; i++) {
+                int a = (players & (one << i)) ? one : zero;
+                int b = (has & (one << i)) ? one : zero;
+                if (a == 0 && b != 0) _Z18Plate_SetLowNibblejPj(i, (u32*)REGW(0x0216fb34, 0x0216fb14, 0x0216fbf4));
+                else if (a != 0 && b == 0) _Z15Plate_PickGlyphjPj(i, (u32*)REGW(0x0216fb34, 0x0216fb14, 0x0216fbf4));
+            }
+        }
+        if (func_02091e7c(w) == 0) {
+            data_0216fb34.linked = 0;
+            if (g_0212c7c8[0] != func_020922d0(w) && flag == 0) {
+                wifi_Reset(w);
+                result = 0x1000;
+            }
+        } else {
+            data_0216fb34.linked = 1;
+        }
+        return result | (r | 0x80 | (mask << 8)) | 0x8000;
+    }
+    if (state == 11) {
+        u16 mask = (one << func_020922d0(w)) - 1;
+        u16 r = ((int (*)(u8*))func_0204f4a8)((u8*)slots);
+        return (u32)(mask << 8) | r | 0x8000;
+    }
+    PlateBits* pb = &data_0216fb34;
+    pb->players = 0;
+    pb->f4 = 0;
+    pb->linked = 0;
+    pb->f8 = 0;
+    return 0x1000;
 }
 
 // rom: 0x204f1c0 func_0204f1c0
