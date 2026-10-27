@@ -11,9 +11,9 @@ A work-in-progress **matching decompilation** of *The Legend of Zelda: Four Swor
 
 | Region | Supported | C/C++ functions (PAL, current audit) | Source-built image |
 |---|---|---:|---|
-| PAL | yes | 4,994 / 5,392 (92.62%) | byte-identical (last measured 2026-10-27) |
-| USA | yes | 4,994 / 5,385 (92.74%) | byte-identical (last measured 2026-10-27) |
-| JPN | yes | 4,994 / 5,386 (92.72%) | byte-identical (last measured 2026-10-27) |
+| PAL | yes | 4,994 / 5,392 (92.62%) | in progress (49/5546 mismatches as of 2026-10-27) |
+| USA | yes | 4,994 / 5,385 (92.74%) | in progress (49/5546 mismatches as of 2026-10-27) |
+| JPN | yes | 4,994 / 5,386 (92.72%) | in progress (49/5546 mismatches as of 2026-10-27) |
 
 C/C++ counts come from `python3 tools/audit_public.py` and measure how much of the code is written as C/C++ rather than assembly. They are not match percentages. Per-function byte matching is checked with objdiff (see *Building / verifying*). Detailed audit tables and batch ledgers are in [docs/STATUS.md](docs/STATUS.md).
 
