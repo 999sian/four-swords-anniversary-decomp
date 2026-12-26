@@ -132,7 +132,6 @@ int func_02012250(void* unused, int command)
 
 // rom: 0x2012264 func_02012264
 extern "C" int func_02011094(...);
-extern "C" unsigned long long data_021bfae0;
 void R1e_SetReg(u32 idx, u32 v);
 #pragma opt_propagation off
 int func_02012264(R1iPair* self, void* file, u32 arg)
@@ -154,20 +153,21 @@ int func_02012264(R1iPair* self, void* file, u32 arg)
             if (func_02012410((u32*)self, arg, buf->unk_0x48, buf->unk_0x4c,
                               buf->unk_0x40, buf->unk_0x44, readCallback, 0)) {
                 u32 size = func_0218ac04(buf);
-                if (size > ((u32*)&data_021bfae0)[10]) {
+                if (size > data_021bfb08) {
                     u32 lo = (OS_GetArenaLo(0) + 31) & ~31u;
                     u32 hi = OS_GetArenaHi(0) & ~31u;
                     if (lo + size > hi) {
                         func_02019dd4();
                     } else {
                         R1e_SetReg(0, lo + size);
-                        ((u32*)&data_021bfae0)[10] = size;
+                        data_021bfb08 = size;
                         data_021bfb04 = lo;
                     }
                 }
-                func_0218b0e4(arg, (Header*)REGW(0x02129440, 0x02129420, 0x02129500), data_021bfb04, ((u32*)&data_021bfae0)[10], (u32)func_02011094, 0, file);
+                func_0218b0e4(arg, (Header*)REGW(0x02129440, 0x02129420, 0x02129500),
+                              data_021bfb04, data_021bfb08, (u32)func_02011094, 0, file);
                 data_021bfb04 = 0;
-                ((u32*)&data_021bfae0)[10] = 0;
+                data_021bfb08 = 0;
                 result = 1;
             }
         }

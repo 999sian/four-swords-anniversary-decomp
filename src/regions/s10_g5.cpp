@@ -405,12 +405,12 @@ void func_0206c1c8(void* p)
             s16 amount = delta << 8;
             s16 cos = ((s16*)data_020d7e58)[dir * 8 + 64];
             s16 sin = ((s16*)data_020d7e58)[dir * 8];
-            s32 nextX = F(s32, self, 0x30);
-            s32 nextY = F(s32, self, 0x34);
+            s32 nextX = self->fixedX;
             nextX += amount * sin;
+            s32 nextY = self->fixedY;
             nextY -= amount * cos;
-            F(s32, self, 0x30) = nextX;
-            F(s32, self, 0x34) = nextY;
+            self->fixedX = nextX;
+            self->fixedY = nextY;
             func_0206c328(self);
             if (self->f76 <= self->f7c) Ent_PlaySfx(0x12);
             else if (--self->f18 == 0) {

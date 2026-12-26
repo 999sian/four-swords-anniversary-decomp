@@ -48,12 +48,12 @@
 0x0206bc60	func_0206bc60	28	arm	MATCH	src/regions/s10_g5.cpp	Moved from trivial/gen/t0_011.c; table dispatch body byte-exact.
 0x0206bc7c	func_0206bc7c	60	arm	MATCH	src/regions/s10_g5.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
 0x0206bce4	func_0206bce4	140	arm	MATCH	src/regions/s10_g5.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
-0x0206bd70	func_0206bd70	340	arm	MATCH	src/regions/s10_g5.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
+0x0206bd70	func_0206bd70	340	arm	NEAR	src/regions/s10_g5.cpp	Correct extent; 65 linked bytes differ from retail.
 0x0206bf28	func_0206bf28	260	arm	MATCH	src/regions/s10_g5.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
 0x0206c068	func_0206c068	72	arm	MATCH	src/regions/s10_g5.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
 0x0206c0b0	func_0206c0b0	220	arm	MATCH	src/regions/s10_g5.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x0206c18c	func_0206c18c	60	arm	MATCH	src/regions/s10_g5.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
-0x0206c1c8	func_0206c1c8	352	arm	MATCH	src/regions/s10_g5.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
+0x0206c1c8	func_0206c1c8	352	arm	MATCH	src/regions/s10_g5.cpp	C++ fixed-point movement; all 352 linked bytes match PAL/USA/JPN.
 0x0206c328	func_0206c328	112	arm	MATCH	src/regions/s10_g5.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
 0x0206c398	func_0206c398	28	arm	MATCH	src/regions/s10_g5.cpp	Moved from trivial/gen/t0_011.c; table dispatch body byte-exact.
 0x0206c3b4	func_0206c3b4	268	arm	MATCH	src/regions/s10_g5.cpp	asm transcription of the ROM; my_diff words_differ=0
@@ -64,7 +64,7 @@
 0x0206c720	func_0206c720	172	arm	MATCH	src/regions/s10_g5.cpp	CLOSED: Placing the state increment between the low-bit and 0xc000 control-word writes reproduces ROM code. Prior cause: mwcc folded the three control masks (~3, ~0xc000, ~0xc0000000) into one literal-pool AND while ROM uses chained BIC/ORR updates. Pool checker: single slot, vacuous order; ROM call relocations resolve 0x0206c760->0x02085cf8, 0x0206c784->0x0205063c, 0x0206c794->0x02029b38, 0x0206c7b0->0x020859a0, 0x0206c7b8->0x02076fe0, 0x0206c7c0->0x020859e0.
 0x0206c7cc	func_0206c7cc	132	arm	MATCH	src/regions/s10_g5.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
 0x0206c894	func_0206c894	28	arm	MATCH	src/regions/s10_g5.cpp	Moved from trivial/gen/t0_011.c; table dispatch body byte-exact.
-0x0206c8b0	func_0206c8b0	368	arm	MATCH	src/regions/s10_g5.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
+0x0206c8b0	func_0206c8b0	368	arm	NEAR	src/regions/s10_g5.cpp	Correct extent; 50 linked bytes differ from retail.
 0x0206ca20	func_0206ca20	44	arm	MATCH	src/regions/s10_g5.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
 0x0206ca4c	func_0206ca4c	124	arm	MATCH	src/regions/s10_g5.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x0206cb1c	func_0206cb1c	104	arm	MATCH	src/regions/s10_g5.cpp	asm transcription of the ROM; my_diff words_differ=0

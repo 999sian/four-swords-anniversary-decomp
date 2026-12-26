@@ -83,15 +83,6 @@ extern "C" inline unsigned char (*carve_buf_02171c84())[] { return (unsigned cha
 #define g_0212c520 data_0212c520
 #define g_0212c538 data_0212c538
 #define g_02134cb0 data_02134cb0
-/* ARM9i (DSi) work words of func_02012264 that the carving doesn't export at all: they are
-   reached by address.  The accessor form keeps `extern "C" u32 data_021bfb04;` a valid
-   declaration (of the accessor) where a file still declares the name. */
-#ifdef __cplusplus
-extern "C" inline unsigned int *arm9i_word_021bfb04() { return (unsigned int *)REGW(0x021bfb04, 0x021bfae4, 0x021bfbc4); }
-extern "C" inline unsigned int *arm9i_word_021bfb08() { return (unsigned int *)REGW(0x021bfb08, 0x021bfae8, 0x021bfbc8); }
-#define data_021bfb04 (*arm9i_word_021bfb04())
-#define data_021bfb08 (*arm9i_word_021bfb08())
-#endif
 /* Names the carving doesn't export: main-mode-5's UI block (0x02171D58) and word view of the
    file records (0x0212C7C8, exported as g_0212c7c8), and the ARM9i Thumb routine at
    0x021870E0, which lives outside the ARM9 image (the original's blx carries no relocation).

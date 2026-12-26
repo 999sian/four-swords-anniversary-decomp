@@ -8,7 +8,6 @@ extern "C" void Obj_Commit(S4Ent* e);
 extern "C" s32 func_0203d474(S4Ent* e);
 extern "C" S4Ent* Ent_AllocRaw(...);
 extern "C" const s16 data_020d2560[];
-extern "C" s16 data_020d2420[];
 extern "C" void Obj_SetTile(...);
 extern "C" void En_table(...);
 extern "C" u32 Rand32();
@@ -371,21 +370,16 @@ extern "C" void func_0203ca40(S4Ent* e)
 }
 
 // rom: 0x0203cbe4 func_0203cbe4 (Ent_pick_anchor)
-#pragma opt_propagation off
 extern "C" s32 func_0203cbe4(S4Ent* e)
 {
     u32 rnd = Rand32();
     S4Ent* parent = (S4Ent*)NW(e, 0x58);
     e->f2b = ((parent->f2a + ((s32)(rnd % 3) - 1) * 2) & 6) << 2;
     e->f2a = e->f2b >> 3;
-    unsigned long i = (Rand32() & 2) + (e->f2b >> 1);
+    const s16* d = &s4w::data_020d2420[(Rand32() & 2) + (e->f2b >> 1)];
     S4Ent* t = (S4Ent*)NW(e, 0x58);
-    const s16* table = (const s16*)data_020d2420;
-    s32 x = NH(t, 0x32);
-    s32 dx = *(const s16*)((const u8*)table + i * 2);
-    s32 dy = *(const s16*)((const u8*)table + i * 2 + 2);
-    NH(e, 0x32) = x + dx;
-    NH(e, 0x36) = dy + NH(t, 0x36);
+    NH(e, 0x32) = NH(t, 0x32) + d[0];
+    NH(e, 0x36) = NH(t, 0x36) + d[1];
     NU(e, 0x50) = NU(t, 0x50);
     L_0208ae30(e);
     u32 v = L_02083d28(e);
@@ -395,7 +389,7 @@ extern "C" s32 func_0203cbe4(S4Ent* e)
     Obj_SetTile(e, e->f2a);
     return 1;
 }
-#pragma opt_propagation reset
+
 // rom: 0x0203ccc8 Tail_fn_02084a7c_0203ccc8
 extern "C" void func_0203ccc8(S4Ent* e)
 {
@@ -620,13 +614,12 @@ extern "C" void func_0203d1a4(S4Ent* e)
     u32 random = Rand32();
     S4Ent* parent = (S4Ent*)NW(e, 0x64);
     e->f17 = data_020d25a8[random & 3];
-    s32 dir;
-    if (parent == 0) dir = Rand32();
-    else dir = Ent_InheritDir(e, parent) + 4;
-    u8 d = dir & 0x18;
-    s32 facing = (s8)d >> 3;
-    e->f2b = d;
-    Obj_SetTile(e, (u8) ((u8) (e->f2a = facing) + 8));
+    if (parent == 0)
+        e->f2b = Rand32() & DIRECTION_QUARTERS;
+    else
+        e->f2b = (Ent_InheritDir(e, parent) + 4) & DIRECTION_QUARTERS;
+    e->f2a = e->f2b >> 3;
+    Obj_SetTile(e, (u8) (e->f2a + 8));
 }
 
 // rom: 0x0203d218 func_0203d218 (Ent_try_retarget)

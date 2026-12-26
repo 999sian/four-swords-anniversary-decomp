@@ -417,6 +417,7 @@ s32 func_020a4144(void* userdata, void* buffer, u32 offset, u32 length)
         u32* out;
         u32 sector;
         s32 count;
+        u32 status;
         u32 index;
         sector = offset & ~0x1ff;
         out = (u32*)dst;
@@ -429,14 +430,18 @@ s32 func_020a4144(void* userdata, void* buffer, u32 offset, u32 length)
                 cached = sector;
             }
             func_020a3f80(sector);
-            for (index = 0; ; ) {
-                u32 status = CARD_ROMCTRL;
+            index = 0;
+            do {
+                status = CARD_ROMCTRL;
                 if (status & 0x800000) {
                     u32 value = CARD_DATA;
-                    if (index < 0x80) { out[index] = value; ++index; }
+                    if (index < 0x80) {
+                        u32* word = out + index;
+                        ++index;
+                        *word = value;
+                    }
                 }
-                if (!(status & 0x80000000)) break;
-            }
+            } while (status & 0x80000000);
         }
         if (out == (u32*)REGW(0x217e0c0, 0x217e0a0, 0x217e180)) {
             u8* src = (u8*)REGW(0x217e0c0, 0x217e0a0, 0x217e180);

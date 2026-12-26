@@ -14,6 +14,17 @@ make proof SWAP='src/carve/g_0200b1c8.cpp src/carve/g_020be244.cpp src/carve/g_0
 
 All three links used the 23 listed units, verified 464 routed definitions and produced zero byte differences. This includes assembly and local data, not 23 new C/C++ matches.
 
+A separate comparison of four source units verified five more C++ functions on all three releases. The identifiers below use PAL addresses.
+
+| Source | Exact functions | Linked bytes |
+| --- | --- | ---: |
+| `src/carve/g_0201202c.cpp` | `func_02012264` | 344 |
+| `src/regions/s4_g4.cpp` | `func_0203cbe4`, `func_0203d1a4` | 344 |
+| `src/regions/s10_g5.cpp` | `func_0206c1c8` | 352 |
+| `src/carve/g_020a3a60.cpp` | `func_020a4144` | 284 |
+
+The first, second and fourth units reproduce their original bytes in full. In `s10_g5.cpp`, the two remaining differences are confined to `func_0206bd70` (65 bytes) and `func_0206c8b0` (50 bytes). Both are marked `NEAR`, not `MATCH`.
+
 The USA and Japan placement error at `m2d_AlphaStateInit` was caused by several earlier units changing size. Correct placement does not imply identical instructions. `Name5_Update` now matches all 2,052 linked bytes on each release. Its neighboring `Name5_PhaseMachine` still differs by 74 bytes, so the file as a whole is not an exact match. Stage transitions, `Cls_0211b0cc_Resolve`, `Field_ObjTick` and the narrow formatter also remain open for matching C/C++. The earlier audit records below describe their own snapshots.
 
 ## Current requirement: byte-matching C/C++ decompilation

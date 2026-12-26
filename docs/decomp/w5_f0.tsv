@@ -23,7 +23,7 @@
 0x02011f58	FSi_RomArchive_SeekFile	108	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x02012038	func_02012038	88	arm	MATCH	src/carve/g_0201202c.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020120a8	func_020120a8	300	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
-0x02012264	func_02012264	344	arm	MATCH	src/carve/g_0201202c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02012264	func_02012264	344	arm	MATCH	src/carve/g_0201202c.cpp	C++ ARM9i loader; arena start and capacity use the two regional linker symbols. All 344 linked bytes match PAL/USA/JPN.
 0x02012410	func_02012410	108	arm	MATCH	src/carve/g_0201202c.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x0201258c	func_0201258c	320	arm	MATCH	src/carve/g_0201202c.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020126cc	func_020126cc	132	arm	MATCH	src/carve/g_0201202c.cpp	asm transcription of the ROM; my_diff words_differ=0

@@ -210,7 +210,7 @@
 0x020a3fc8	func_020a3fc8	104	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x020a4030	func_020a4030	104	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x020a40f8	func_020a40f8	76	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
-0x020a4144	func_020a4144	284	arm	MATCH	src/carve/g_020a3a60.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
+0x020a4144	func_020a4144	284	arm	MATCH	src/carve/g_020a3a60.cpp	C++ card polling loop; all 284 linked bytes match PAL/USA/JPN.
 0x020a4260	func_020a4260	160	arm	MATCH	src/carve/g_020a3a60.cpp	C decompilation; my_diff words_differ=0
 0x020be370	func_020be370	112	arm	MATCH	src/carve/g_020be244.cpp	compile failed; 2 header(s) changed since HEAD: src/regions/w3_b20b0_f1.h, src/regions/w3_b20b0_f1.h: w3_b20b0_f1.cpp:170: illegal overloading 'f1_beff4(unsigned int *, int, int, [was NEAR; verified MATCH by tools/near_sweep.py]
 0x020be3e0	func_020be3e0	84	arm	MATCH	src/carve/g_020be244.cpp	compile failed; 2 header(s) changed since HEAD: src/regions/w3_b20b0_f1.h, src/regions/w3_b20b0_f1.h: w3_b20b0_f1.cpp:170: illegal overloading 'f1_beff4(unsigned int *, int, int, [was NEAR; verified MATCH by tools/near_sweep.py]
