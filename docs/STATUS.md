@@ -6,6 +6,12 @@ Detailed figures moved out of the top-level README. Regenerate with the tools na
 
 The [README](../README.md#progress) reports ARM9 **source coverage** from the tracked files and the regenerated regional models. Assembly, inline assembly and generated code remain outside the C/C++ count. ARM7 has 901 of 1,017 classified functions in C/C++; ARM7i has 1,453 of 1,558. ARM9i has 138 native functions accounting for 17,412 of 18,324 image bytes; its full function count is unknown.
 
+`python3 tools/audit_public.py --summary-only` now counts 5,084 ARM9 functions in C/C++ per release, up from 5,083. The increase comes from the RTC PXI callback (`func_0201a474`). Its C++ implementation matches all 1,092 linked bytes in PAL, USA and JPN.
+
+Swapping in `src/carve/g_02018fac.cpp` still leaves one differing byte per image at `0x0201977B`, in `R1i_RoundDown4`: the compiler emits `BPL` (`0x5A`) where the ROM uses `BHS` (`0x2A`). The callback matches, not the entire source unit.
+
+### Earlier regional checks
+
 The regional baseline relinks passed. To repeat the separate source-swap check after `make assets`:
 
 ```sh

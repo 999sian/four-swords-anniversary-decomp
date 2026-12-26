@@ -327,12 +327,12 @@ extern "C" void func_02019b00(...);
 
 extern "C" void func_02019668(...);
 extern "C" void func_02019c0c(...);
-extern "C" void func_0201a8b8(...);
+#include "w3_b2010F.h"
+RTCWeek RTC_GetDayOfWeek(RTCDate* date);
 
 extern "C" void func_02016fa8(...);
 extern "C" void func_0200457d_unk(...);
 extern "C" void func_02019ccc(...);
-extern "C" void func_0201a994(...);
 extern "C" void func_0201aff8(...);
 extern "C" void func_0201c848(...);
 extern "C" void func_0201d314(...);
@@ -344,7 +344,7 @@ extern "C" void func_02019980(...);
 extern "C" void func_02015d0c(const void*, void*, u32);
 extern "C" void func_0218a620(...);
 extern "C" void func_02016de0(u32, void (*)(void));
-extern "C" void func_0201a958(...);
+extern "C" int RTCi_WriteRawStatus2Async(void);
 extern "C" void func_0201a1dc(...);
 extern "C" void func_0201849c(...);
 extern "C" void func_0201cd30(...);
@@ -354,7 +354,7 @@ extern "C" void OS_EnableIrqMask(...);
 extern "C" void func_02019334(...);
 extern "C" void MI_CpuFill8(...);
 extern "C" void func_02019cb8(...);
-extern "C" void func_0200dedc(...);
+extern "C" int func_0200dedc(void);
 extern "C" void func_02019dd4(...);
 extern "C" void func_02019780(...);
 extern "C" void func_0201b00c(...);
@@ -384,7 +384,8 @@ s32 func_02019b5c(void);
 void func_02019fa0(void);
 void func_0201a070(void);
 void func_0201a254(void);
-void func_0201a474(void);
+// Keep the existing symbol while exposing the PXI callback arguments.
+extern "C" void _Z13func_0201a474v(u32, u32, int);
 void func_0201b020(void);
 void func_0201d70c(void);
 void func_0201d96c(void);
@@ -412,7 +413,6 @@ s32 func_02019b5c(void);
 void func_02019fa0(void);
 void func_0201a070(void);
 void func_0201a254(void);
-void func_0201a474(void);
 
 // ===== declarations from src/regions/r1b.cpp =====
 #define g_04000208 R1B_g_04000208
@@ -1098,8 +1098,6 @@ u32 R1h_GetMode(void) { u32 psr; __asm("mrs %0, cpsr" : "=r"(psr)); return psr &
 
 // Busy-wait until the decrement borrows, including the final underflowing step.
 // rom: 0x02019774 R1i_RoundDown4
-extern "C" int RTCi_WriteRawStatus2Async(void);
-extern "C" int _Z16RTC_GetDayOfWeekP7RTCDate(void* date);
 s32 R1i_RoundDown4(u32 n)
 {
     s32 left = (s32)n;
@@ -1657,7 +1655,7 @@ extern "C" void func_0201a354(void)
     func_0201a064();
     while (!R1g_TestBit(5, 1))
         ;
-    R1b_SetBlend(5, (u32)func_0201a474);
+    R1b_SetBlend(5, (u32)_Z13func_0201a474v);
 }
 
 // rom: 0x0201a3c0 R1h_PxiSend
@@ -1690,302 +1688,158 @@ extern "C" u32 func_0201a430(u32 a)
 extern "C" void* func_0201a468(void)
 { return (void*)REGW(0x02129d54, 0x02129d34, 0x02129e14); }
 
-// rom: 0x201a474 func_0201a474
-asm void func_0201a474(void)
+struct RTCRawDateTime { RTCRawDate date; RTCRawTime time; };
+struct RtcState {
+    u32 init, busy;
+    void (*callback)(int, void*);
+    void *out, *out2;
+    void *arg;
+    u32 command, step;
+    void (*alarm)();
+};
+
+#define RTC_STATE (*(RtcState*)g_02129d50)
+static inline void writeRtcStatus(int& result)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    cmp r2, #0
-    ldr r0, =0x2fffdea
-    mov r4, #0
-    ldr r6, =REGW(0x02129d50, 0x02129d30, 0x02129e10)
-    beq _L201a4c4
-    ldr r0, [r6, #0x1c]
-    cmp r0, #0
-    strne r4, [r6, #0x1c]
-    ldr r0, [r6, #4]
-    cmp r0, #0
-    strne r4, [r6, #4]
-    ldr r2, [r6, #8]
-    cmp r2, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    str r4, [r6, #8]
-    ldr r1, [r6, #0x14]
-    mov r0, #6
-    blx r2
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-_L201a4c4:
-    and r2, r1, #0x7f00
-    mov r2, r2, lsr #8
-    and r2, r2, #0xff
-    cmp r2, #0x30
-    and r1, r1, #0xff
-    bne _L201a4f0
-    ldr r0, [r6, #0x20]
-    cmp r0, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    blx r0
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-_L201a4f0:
-    cmp r1, #0
-    bne _L201a830
-    ldr r1, [r6, #0x18]
-    mov r5, r4
-    cmp r1, #0xf
-    addls pc, pc, r1, lsl #2
-    b _L201a824
-    b _L201a54c
-    b _L201a5a0
-    b _L201a5e8
-    b _L201a870
-    b _L201a870
-    b _L201a870
-    b _L201a668
-    b _L201a68c
-    b _L201a6ac
-    b _L201a744
-    b _L201a7b0
-    b _L201a870
-    b _L201a870
-    b _L201a870
-    b _L201a870
-    b _L201a870
-_L201a54c:
-    ldr r7, =0x2fffde8
-    ldr r8, [r6, #0xc]
-    ldr r0, [r7]
-    mov r0, r0, lsl #0x18
-    mov r0, r0, lsr #0x18
-    bl func_0201a8b8
-    str r0, [r8]
-    ldr r0, [r7]
-    mov r0, r0, lsl #0x13
-    mov r0, r0, lsr #0x1b
-    bl func_0201a8b8
-    str r0, [r8, #4]
-    ldr r0, [r7]
-    mov r0, r0, lsl #0xa
-    mov r0, r0, lsr #0x1a
-    bl func_0201a8b8
-    str r0, [r8, #8]
-    mov r0, r8
-    bl func_0201a994
-    str r0, [r8, #0xc]
-    b _L201a870
-_L201a5a0:
-    ldr r7, =0x2fffdec
-    ldr r8, [r6, #0xc]
-    ldr r0, [r7]
-    mov r0, r0, lsl #0x1a
-    mov r0, r0, lsr #0x1a
-    bl func_0201a8b8
-    str r0, [r8]
-    ldr r0, [r7]
-    mov r0, r0, lsl #0x11
-    mov r0, r0, lsr #0x19
-    bl func_0201a8b8
-    str r0, [r8, #4]
-    ldr r0, [r7]
-_L201a5d4:
-    mov r0, r0, lsl #9
-    mov r0, r0, lsr #0x19
-    bl func_0201a8b8
-    str r0, [r8, #8]
-    b _L201a870
-_L201a5e8:
-    ldr r7, =0x2fffde8
-    ldr r8, [r6, #0xc]
-    ldr r0, [r7]
-    and r0, r0, #0xff
-    bl func_0201a8b8
-    str r0, [r8]
-    ldr r0, [r7]
-    mov r0, r0, lsl #0x13
-    mov r0, r0, lsr #0x1b
-    bl func_0201a8b8
-    str r0, [r8, #4]
-    ldr r0, [r7]
-    mov r0, r0, lsl #0xa
-    mov r0, r0, lsr #0x1a
-    bl func_0201a8b8
-    str r0, [r8, #8]
-    mov r0, r8
-    bl func_0201a994
-    str r0, [r8, #0xc]
-    ldr r0, [r7, #4]
-    ldr r8, [r6, #0x10]
-    mov r0, r0, lsl #0x1a
-    mov r0, r0, lsr #0x1a
-    bl func_0201a8b8
-    str r0, [r8]
-    ldr r0, [r7, #4]
-    mov r0, r0, lsl #0x11
-    mov r0, r0, lsr #0x19
-    bl func_0201a8b8
-    str r0, [r8, #4]
-    ldr r0, [r7, #4]
-    b _L201a5d4
-_L201a668:
-    ldrh r0, [r0]
-    ldr r1, [r6, #0xc]
-    mov r0, r0, lsl #0x1c
-    mov r0, r0, lsr #0x1c
-    cmp r0, #4
-    moveq r0, #1
-    streq r0, [r1]
-    strne r5, [r1]
-    b _L201a870
-_L201a68c:
-    ldrh r0, [r0]
-    ldr r1, [r6, #0xc]
-    mov r0, r0, lsl #0x19
-    movs r0, r0, lsr #0x1f
-    movne r0, #1
-    strne r0, [r1]
-    streq r5, [r1]
-    b _L201a870
-_L201a6ac:
-    ldr r7, =0x2fffdec
-    ldr r8, [r6, #0xc]
-    ldr r0, [r7]
-    mov r0, r0, lsl #0x1d
-    mov r0, r0, lsr #0x1d
-    str r0, [r8]
-    ldr r0, [r7]
-    mov r0, r0, lsl #0x12
-    mov r0, r0, lsr #0x1a
-    bl func_0201a8b8
-    str r0, [r8, #4]
-    ldr r0, [r7]
-    mov r0, r0, lsl #9
-    mov r0, r0, lsr #0x19
-    bl func_0201a8b8
-    str r0, [r8, #8]
-    str r5, [r8, #0xc]
-    ldr r0, [r7]
-    mov r0, r0, lsl #0x18
-    movs r0, r0, lsr #0x1f
-    ldrne r0, [r8, #0xc]
-    addne r0, r0, #1
-    strne r0, [r8, #0xc]
-    ldr r0, =0x2fffdec
-    ldr r0, [r0]
-    mov r0, r0, lsl #0x10
-    movs r0, r0, lsr #0x1f
-    ldrne r0, [r8, #0xc]
-    addne r0, r0, #2
-    strne r0, [r8, #0xc]
-    ldr r0, =0x2fffdec
-    ldr r0, [r0]
-    mov r0, r0, lsl #8
-    movs r0, r0, lsr #0x1f
-    ldrne r0, [r8, #0xc]
-    addne r0, r0, #4
-    strne r0, [r8, #0xc]
-    b _L201a870
-_L201a744:
-    ldr r2, [r6, #0x1c]
-    cmp r2, #0
-    bne _L201a7a8
-    ldr r1, [r6, #0xc]
-    ldr r1, [r1]
-    cmp r1, #1
-    ldrh r1, [r0]
-    mov r1, r1, lsl #0x1c
-    bne _L201a78c
-    mov r1, r1, lsr #0x1c
-    cmp r1, #4
-    beq _L201a870
-    add r1, r2, #1
-    str r1, [r6, #0x1c]
-    ldrh r1, [r0]
-    bic r1, r1, #0xf
-    orr r1, r1, #4
-    b _L201a808
-_L201a78c:
-    movs r1, r1, lsr #0x1c
-    beq _L201a870
-    add r1, r2, #1
-    str r1, [r6, #0x1c]
-    ldrh r1, [r0]
-    bic r1, r1, #0xf
-    b _L201a808
-_L201a7a8:
-    str r5, [r6, #0x1c]
-    b _L201a870
-_L201a7b0:
-    ldr r2, [r6, #0x1c]
-    cmp r2, #0
-    bne _L201a820
-    ldr r1, [r6, #0xc]
-    ldr r1, [r1]
-    cmp r1, #1
-    ldrh r1, [r0]
-    mov r1, r1, lsl #0x19
-    bne _L201a7f0
-    movs r1, r1, lsr #0x1f
-    bne _L201a870
-    add r1, r2, #1
-    str r1, [r6, #0x1c]
-    ldrh r1, [r0]
-    orr r1, r1, #0x40
-    b _L201a808
-_L201a7f0:
-    movs r1, r1, lsr #0x1f
-    beq _L201a870
-    add r1, r2, #1
-    str r1, [r6, #0x1c]
-    ldrh r1, [r0]
-    bic r1, r1, #0x40
-_L201a808:
-    strh r1, [r0]
-    bl func_0201a958
-    cmp r0, #0
-    streq r5, [r6, #0x1c]
-    moveq r5, #3
-    b _L201a870
-_L201a820:
-    b _L201a7a8
-_L201a824:
-    bl func_0200dedc
-    mov r5, r0
-    b _L201a870
-_L201a830:
-    str r4, [r6, #0x1c]
-    cmp r1, #4
-    addls pc, pc, r1, lsl #2
-    b _L201a86c
-    b _L201a86c
-    b _L201a854
-    b _L201a85c
-    b _L201a864
-    b _L201a86c
-_L201a854:
-    mov r5, #4
-    b _L201a870
-_L201a85c:
-    mov r5, #5
-    b _L201a870
-_L201a864:
-    mov r5, #1
-    b _L201a870
-_L201a86c:
-    mov r5, #6
-_L201a870:
-    ldr r0, [r6, #0x1c]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, r7, r8, pc}
-    ldr r0, [r6, #4]
-    cmp r0, #0
-    strne r4, [r6, #4]
-    ldr r2, [r6, #8]
-    cmp r2, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    str r4, [r6, #8]
-    ldr r1, [r6, #0x14]
-    mov r0, r5
-    blx r2
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
+    if (!RTCi_WriteRawStatus2Async()) {
+        RTC_STATE.step = 0;
+        result = 3;
+    }
 }
+
+static inline void finishRtc(int result)
+{
+    if (RTC_STATE.busy) RTC_STATE.busy = 0;
+    void (*cb)(int, void*) = RTC_STATE.callback;
+    if (cb) {
+        RTC_STATE.callback = 0;
+        cb(result, RTC_STATE.arg);
+    }
+}
+
+static inline void decodeDate(RTCDate *out, volatile RTCRawDate *date)
+{
+    out->year = R1i_NibbleHash(date->year);
+    out->month = R1i_NibbleHash(date->month);
+    out->day = R1i_NibbleHash(date->day);
+    out->week = RTC_GetDayOfWeek(out);
+}
+
+static inline void decodeTime(RTCTime *out, volatile RTCRawTime *time)
+{
+    out->hour = R1i_NibbleHash(time->hour);
+    out->minute = R1i_NibbleHash(time->minute);
+    out->second = R1i_NibbleHash(time->second);
+}
+
+// rom: 0x0201a474 func_0201a474
+extern "C" void _Z13func_0201a474v(u32, u32 data, int error)
+{
+    RTCRawStatus2* status = (RTCRawStatus2*)0x02fffdea;
+    if (error) {
+        if (RTC_STATE.step) RTC_STATE.step = 0;
+        finishRtc(6);
+        return;
+    }
+    u8 command = (data & 0x7f00) >> 8;
+    u8 code = data & 255;
+    if (command == 0x30) {
+        if (RTC_STATE.alarm) RTC_STATE.alarm();
+        return;
+    }
+    int result;
+    u32 step;
+    if (!code) {
+        result = 0;
+        switch (RTC_STATE.command) {
+        case 0:
+            decodeDate((RTCDate*)RTC_STATE.out, (volatile RTCRawDate*)0x02fffde8);
+            break;
+        case 1:
+            decodeTime((RTCTime*)RTC_STATE.out, (volatile RTCRawTime*)0x02fffdec);
+            break;
+        case 2: {
+            volatile RTCRawDateTime* both = (volatile RTCRawDateTime*)0x02fffde8;
+            RTCDate *out = (RTCDate*)RTC_STATE.out;
+            out->year = R1i_NibbleHash(*(volatile u32*)both & 255);
+            out->month = R1i_NibbleHash(both->date.month);
+            out->day = R1i_NibbleHash(both->date.day);
+            out->week = RTC_GetDayOfWeek(out);
+            decodeTime((RTCTime*)RTC_STATE.out2, &both->time);
+            break;
+        }
+        case 6: {
+            int *out = (int*)RTC_STATE.out;
+            if (status->intr_mode == 4) *out = 1;
+            else *out = 0;
+            break;
+        }
+        case 7: {
+            int *out = (int*)RTC_STATE.out;
+            if (status->intr2_mode) *out = 1;
+            else *out = 0;
+            break;
+        }
+        case 8: {
+            volatile RTCRawAlarm* alarm = (volatile RTCRawAlarm*)0x02fffdec;
+            RTCAlarmParam *out = (RTCAlarmParam*)RTC_STATE.out;
+            out->week = (RTCWeek)alarm->week;
+            out->hour = R1i_NibbleHash(alarm->hour);
+            out->minute = R1i_NibbleHash(alarm->minute);
+            out->enable = 0;
+            if (alarm->enable_week) out->enable += 1;
+            if (alarm->enable_hour) out->enable += 2;
+            if (alarm->enable_minute) out->enable += 4;
+            break;
+        }
+        // A changed alarm mode needs a second reply before completion.
+        case 9:
+            step = RTC_STATE.step;
+            if (step == 0) {
+                if (*(int*)RTC_STATE.out == 1) {
+                    if (status->intr_mode == 4) break;
+                    RTC_STATE.step = step + 1;
+                    status->intr_mode = 4;
+                    writeRtcStatus(result);
+                } else {
+                    if (status->intr_mode == 0) break;
+                    RTC_STATE.step = step + 1;
+                    status->intr_mode = 0;
+                    writeRtcStatus(result);
+                }
+            } else RTC_STATE.step = 0;
+            break;
+        case 10:
+            step = RTC_STATE.step;
+            if (step == 0) {
+                if (*(int*)RTC_STATE.out == 1) {
+                    if (status->intr2_mode) break;
+                    RTC_STATE.step = step + 1;
+                    status->intr2_mode = 1;
+                    writeRtcStatus(result);
+                } else {
+                    if (!status->intr2_mode) break;
+                    RTC_STATE.step = step + 1;
+                    status->intr2_mode = 0;
+                    writeRtcStatus(result);
+                }
+            } else RTC_STATE.step = 0;
+            break;
+        case 3: case 4: case 5: case 11: case 12: case 13: case 14: case 15: break;
+        default: result = func_0200dedc(); break;
+        }
+    } else {
+        RTC_STATE.step = 0;
+        switch (code) {
+        case 1: result = 4; break;
+        case 2: result = 5; break;
+        case 3: result = 1; break;
+        case 4: default: result = 6; break;
+        }
+    }
+    if (!RTC_STATE.step) finishRtc(result);
+}
+#undef RTC_STATE
 
 // 0x0201a8b8 - reject any nibble >= 0xa, else fold the eight nibbles as base-10.
 // The accumulator has to be live from the top: the ROM materialises it in ip

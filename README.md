@@ -8,15 +8,17 @@ A matching decompilation of **The Legend of Zelda: Four Swords Anniversary Editi
 
 ## Progress
 
-**5,083 ARM9 functions now have C or C++ implementations.** The table measures source coverage, not how many functions compile byte-for-byte. Assembly, generated fallbacks and functions of unknown origin do not earn C/C++ credit.
+**5,084 ARM9 functions per release now have C or C++ implementations.** The table measures source coverage, not how many functions compile byte-for-byte. Assembly, generated fallbacks and functions of unknown origin do not earn C/C++ credit.
 
 | Release | Functions in C/C++ | Function coverage | Byte coverage |
 | --- | ---: | ---: | ---: |
-| Europe (PAL) | 5,083 / 5,391 | 94.29% | 92.36% |
-| North America (USA) | 5,083 / 5,384 | 94.41% | 92.54% |
-| Japan (JPN) | 5,083 / 5,385 | 94.39% | 92.51% |
+| Europe (PAL) | 5,084 / 5,391 | 94.31% | 92.49% |
+| North America (USA) | 5,084 / 5,384 | 94.43% | 92.67% |
+| Japan (JPN) | 5,084 / 5,385 | 94.41% | 92.64% |
 
-A **23-unit source swap** reproduced all three ARM9 images byte-for-byte. Separate checks verified six more C++ functions (3,952 linked bytes per release), including the 2,628-byte `Actor_Sweep`. These functions were already written in C++, so the coverage percentages did not change. The full source build still has mismatches.
+The new C++ RTC callback matches all 1,092 bytes on all three releases. Another function in the same file, `R1i_RoundDown4`, still differs by one byte (`BPL` instead of `BHS`).
+
+An earlier **23-unit source swap** reproduced all three ARM9 images byte-for-byte. Separate checks verified six functions already written in C++ (3,952 linked bytes per release), including the 2,628-byte `Actor_Sweep`. The full source build still has mismatches.
 
 Run `python3 tools/audit_public.py --summary-only` after `make assets` to reproduce the inventory. Byte coverage includes literal pools. See [status and measurement notes](docs/STATUS.md) for the other processors, what was tested and what remains.
 
