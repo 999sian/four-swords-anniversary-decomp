@@ -14,7 +14,7 @@ make proof SWAP='src/carve/g_0200b1c8.cpp src/carve/g_020be244.cpp src/carve/g_0
 
 All three links used the 23 listed units, verified 464 routed definitions and produced zero byte differences. This includes assembly and local data, not 23 new C/C++ matches.
 
-The USA and Japan placement error at `m2d_AlphaStateInit` was caused by several earlier units changing size. Correct placement does not imply identical instructions: stage transitions and the name-entry update and phase machine still differ from retail. `Cls_0211b0cc_Resolve`, `Field_ObjTick` and the narrow formatter also remain open for matching C/C++. The earlier audit records below describe their own snapshots.
+The USA and Japan placement error at `m2d_AlphaStateInit` was caused by several earlier units changing size. Correct placement does not imply identical instructions. `Name5_Update` now matches all 2,052 linked bytes on each release. Its neighboring `Name5_PhaseMachine` still differs by 74 bytes, so the file as a whole is not an exact match. Stage transitions, `Cls_0211b0cc_Resolve`, `Field_ObjTick` and the narrow formatter also remain open for matching C/C++. The earlier audit records below describe their own snapshots.
 
 ## Current requirement: byte-matching C/C++ decompilation
 

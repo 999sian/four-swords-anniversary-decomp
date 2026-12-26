@@ -116,8 +116,6 @@ extern "C" u8 data_0212c504;
 void Name5_Update(void)
 {
     int direction;
-    u32 bits;
-    u8 index;
     s8 oldSelection;
     long i;
     if (((int (*)(void))func_02028fe8)() == 0) return;
@@ -155,59 +153,59 @@ void Name5_Update(void)
         func_02078A90(CTX_SEL());
         return;
     }
-    index = data_0212c504;
-    bits = ((Name5FileFlag*)data_0212c7f0)[index].lo;
+    unsigned long index = data_0212c504;
+    const u32 bits = ((Name5FileFlag*)data_0212c7f0)[index].lo;
     if (!(bits & 1048576) && (bits & 262144)) {
         BG_D.timer = 0;
         PHASE = 0;
         BG_D.step = 3;
         g_mode500 = 8;
-        ((Name5FileFlag*)data_0212c7f0)[index].lo = bits | 1048576;
+        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 1048576;
         func_0202903c();
         return;
     }
     if (!(bits & 2097152) && (bits & 524288)) {
         BG_D.timer = 0;
-        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 2097152;
         PHASE = 0;
         BG_D.step = 3;
         g_mode500 = 8;
+        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 2097152;
         func_0202903c();
         return;
     }
     if (!(bits & 65536) && (bits & 8192)) {
         BG_D.timer = 0;
-        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 65536;
         PHASE = 0;
         BG_D.step = 4;
         g_mode500 = 8;
+        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 65536;
         func_0202903c();
         return;
     }
     if (!(bits & 131072) && (bits & 16384)) {
         BG_D.timer = 0;
-        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 131072;
         PHASE = 0;
         BG_D.step = 4;
         g_mode500 = 8;
+        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 131072;
         func_0202903c();
         return;
     }
     if (!(bits & 16) && (bits & 1)) {
         BG_D.timer = 0;
-        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 16;
         PHASE = 0;
         BG_D.step = 6;
         g_mode500 = 8;
+        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 16;
         func_0202903c();
         return;
     }
     if (!(bits & 32) && (bits & 2)) {
         BG_D.timer = 0;
-        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 32;
         PHASE = 0;
         BG_D.step = 7;
         g_mode500 = 8;
+        ((Name5FileFlag*)data_0212c7f0)[index].lo |= 32;
         func_0202903c();
         return;
     }

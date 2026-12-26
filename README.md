@@ -16,7 +16,7 @@ A matching decompilation of **The Legend of Zelda: Four Swords Anniversary Editi
 | North America (USA) | 5,083 / 5,384 | 94.41% | 92.54% |
 | Japan (JPN) | 5,083 / 5,385 | 94.39% | 92.51% |
 
-The latest regional checks verified the object layout and a combined **23-unit source swap** against all three ARM9 images, with zero differing bytes. The full source build still has mismatches. Recent recoveries include the C++ exception cleanup dispatcher, sprite conversion and glyph rendering.
+A **23-unit source swap** reproduced all three ARM9 images byte-for-byte. Separately, the file-select update (`Name5_Update`) now matches all 2,052 bytes in each release. The full source build still has mismatches, including the neighboring phase machine.
 
 Run `python3 tools/audit_public.py --summary-only` after `make assets` to reproduce the inventory. Byte coverage includes literal pools. See [status and measurement notes](docs/STATUS.md) for the other processors, what was tested and what remains.
 
