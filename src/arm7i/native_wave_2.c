@@ -15,8 +15,8 @@ extern u8 data_02fd0d30[];
 extern u8 data_02fd1d30[];
 
 #if ARM7I_FUNCTION == 0x02f90620
-extern void func_02f888a8(void);
-void ARM7i_TailCall_02F90620(void) { func_02f888a8(); }
+extern int func_02f888a8(void);
+int ARM7i_TailCall_02F90620(void) { return func_02f888a8(); }
 #endif
 
 #if ARM7I_FUNCTION == 0x02f9062c

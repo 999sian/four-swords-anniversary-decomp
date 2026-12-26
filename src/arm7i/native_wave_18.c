@@ -2321,41 +2321,58 @@ u16 ARM7i_03043C7C(struct Arg3c7c s) {
 #endif
 
 #if ARM7I_FUNCTION == 0x02fb8de0
-extern void func_02fbe3f0(int value);
-extern void func_02fbe420(int value);
-extern u32 func_02fba890(u32 object, u32 entry);
-extern u32 func_02fb80bc(void* request);
-extern void func_02fba8ac(u32 object, u32 entry, u32 flags);
-extern int func_02fb8f00(void* request, u32 a, u32 b);
-extern void func_02fbd908(u32 object, u32 result);
-struct Callback570 { u8 pad[0x14]; int (*call)(u32, u32, u32, u32); };
-struct Object570 { u8 pad[0x570]; struct Callback570* callbacks; };
-int ARM7i_02FB8DE0(void** request) {
-    u32 object = (u32)request[0];
-    u32 entry = (u32)request[1];
-    u32 result;
-    u32 wait;
-    u32 ok;
-    if (F32(entry, 0x24) > 1) {
-        func_02fbe3f0(1);
-        func_02fbe420(8);
+struct Volume8DE0;
+struct Ops8DE0 {
+    u8 pad[0x10];
+    int (*flush)(u32 drive);
+    int (*release)(struct Volume8DE0* volume, u32 cluster, u32 start, u32 end);
+};
+struct Volume8DE0 {
+    u8 pad[0x34];
+    u32 drive;
+    u8 pad38[0x570 - 0x38];
+    struct Ops8DE0* ops;
+};
+struct Entry8DE0 { u8 name[11]; u8 pad[0x24 - 11]; int refs; };
+struct File8DE0 { struct Volume8DE0* volume; struct Entry8DE0* entry; };
+extern int ARM7i_Set_02FBE3F0(u32 error);
+extern void ARM7i_Func_02FBE420(int error);
+extern u32 func_02fba890(struct Volume8DE0* volume, struct Entry8DE0* entry);
+extern int ARM7i_Call7564_02FB80BC(struct File8DE0* file);
+extern void func_02fba8ac(struct Volume8DE0* volume, struct Entry8DE0* entry, u32 cluster);
+extern int ARM7i_02FB8F00(struct File8DE0* file, int setAttr, int setTime);
+extern void ARM7i_02FBD908(struct Volume8DE0* volume, u32 cluster);
+extern int ARM7i_02FBE40C(void);
+int ARM7I_02FB8DE0(struct File8DE0* file)
+{
+    struct Volume8DE0* volume;
+    u32 cluster;
+    if (file->entry->refs > 1) {
+        ARM7i_Set_02FBE3F0(1);
+error:
+        ARM7i_Func_02FBE420(8);
+        goto fail;
+    }
+    volume = file->volume;
+    file->entry->name[0] = 0xff;
+    cluster = func_02fba890(volume, file->entry);
+    if (!ARM7i_Call7564_02FB80BC(file))
+        goto error;
+    func_02fba8ac(volume, file->entry, 0);
+    if (!ARM7i_02FB8F00(file, 1, 1))
+        goto fail;
+    if (!cluster)
+        return 1;
+    ARM7i_02FBD908(volume, cluster);
+    if (!volume->ops->release(volume, cluster, 0, ~0u)) {
+        if (ARM7i_02FBE40C() == 101)
+            volume->ops->flush(file->volume->drive);
         return 0;
     }
-    F8(entry, 0) = 0xff;
-    result = func_02fba890(object, entry);
-    for (;;) {
-        wait = func_02fb80bc(request);
-        if (wait != 0) break;
-        func_02fbe3f0(1);
-        func_02fbe420(8);
-        return 0;
-    }
-    func_02fba8ac(object, entry, 0);
-    if (func_02fb8f00(request, 1, 1) == 0) return 0;
-    if (result == 0) return 1;
-    func_02fbd908(object, result);
-    ok = ((struct Object570*)object)->callbacks->call(object, result, 0, 0xffffffff);
-    return ok != 0 ? 1 : 0;
+    if (volume->ops->flush(file->volume->drive))
+        return 1;
+fail:
+    return 0;
 }
 #endif
 

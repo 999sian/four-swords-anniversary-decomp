@@ -502,14 +502,14 @@ int ARM7i_All_02FB3218(void)
 #endif
 
 #if ARM7I_FUNCTION == 0x02fb0f30
-extern void func_03040fe0(u32 a, int b, void* c, int d, int e, int f);
-void ARM7i_Close_02FB0F30(u8* p)
+extern int func_03040fe0(u32 a, int b, void* c, int d, int e, int f);
+int ARM7i_Close_02FB0F30(u8* p)
 {
     u32 out;
     void (*cb)(u32) = *(void (**)(u32))(p + 0x2ec);
     if (cb != 0)
         cb(*(u32*)(p + 0x40));
-    func_03040fe0(*(u32*)(p + 0x2c), 0x440, &out, 4, 0x259, 0);
+    return func_03040fe0(*(u32*)(p + 0x2c), 0x440, &out, 4, 0x259, 0);
 }
 #endif
 
@@ -1066,6 +1066,56 @@ u16 ARM7i_Start_02FC3F3C(void)
 }
 #endif
 
+#if ARM7I_FUNCTION == 0x02facf6c
+struct ARM7iStreamRequest {
+    u32 params[13];
+    u16 nominalSize, maxSize;
+    u8 index, direction, queue, type, voice, streamId, priority;
+};
+extern int data_03043d78[];
+extern void func_037c75d4(void* dst, int value, u32 size);
+extern int ARM7i_02FAF0AC(s32* p, int mode);
+extern int ARM7I_02FAEB00(u8* obj, u8* p);
+int ARM7I_02FACF6C(u8* dev, u8 index, u8 direction, u8 mode, u8 voice, u8 type,
+                   u8 streamId, u8 priority, u16 nominalSize, u16 maxSize,
+                   u32 minInterval, u32 maxInterval, u32 timeout, u32 minRate,
+                   u32 meanRate, u32 peakRate, u32 suspension, u32 start,
+                   u32 allowance, u32 mediumTime, u32 phyRate)
+{
+    struct ARM7iStreamRequest msg;
+    int ret = 0;
+    if (*(u32*)(dev + 0x34) == 0) {
+        ret--;
+    } else {
+        func_037c75d4(&msg, 0, 63);
+        msg.index = index;
+        msg.direction = direction;
+        msg.voice = voice;
+        msg.type = type;
+        msg.streamId = streamId;
+        msg.priority = priority;
+        msg.nominalSize = nominalSize;
+        msg.maxSize = maxSize;
+        msg.params[0] = minInterval;
+        msg.params[1] = maxInterval;
+        msg.params[2] = timeout;
+        msg.params[5] = minRate;
+        msg.params[6] = meanRate;
+        msg.params[7] = peakRate;
+        msg.params[3] = suspension;
+        msg.params[4] = start;
+        msg.params[11] = allowance;
+        msg.params[12] = mediumTime;
+        msg.params[10] = phyRate;
+        msg.queue = 0xff;
+        ret = ARM7i_02FAF0AC((s32*)msg.params, data_03043d78[4]);
+        if (ret == 0)
+            ret = ARM7I_02FAEB00(*(u8**)dev, (u8*)&msg);
+    }
+    return ret;
+}
+#endif
+
 #if ARM7I_FUNCTION == 0x02fad0b8
 extern void func_037c5794(void* lock);
 extern void func_037c57e8(void* lock);
@@ -1247,6 +1297,29 @@ int ARM7i_AddKey_02FA34C0(int key, u32 d, u32 b, u32 c)
         data_02fd40cc.max = key;
     data_02fd40cc.dirty = 1;
     return 0;
+}
+#endif
+
+#if ARM7I_FUNCTION == 0x02fa3c7c
+extern int func_037c494c(char* dst, u32 size, const char* format, ...);
+extern const char data_02fcbbfc[], data_02fcbc04[]; /* "%02X", "%02x" */
+int ARM7I_02FA3C7C(char* out, u32 size, const u8* data, u32 count, int upper)
+{
+    u32 i;
+    char* p = out;
+    char* end = out + size;
+    if (!size)
+        return 0;
+    for (i = 0; i < count; i++) {
+        int n = func_037c494c(p, end - p, upper ? data_02fcbbfc : data_02fcbc04, data[i]);
+        if (n < 0 || n >= end - p) {
+            end[-1] = 0;
+            return p - out;
+        }
+        p += n;
+    }
+    end[-1] = 0;
+    return p - out;
 }
 #endif
 

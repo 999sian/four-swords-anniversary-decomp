@@ -2846,3 +2846,79 @@ int FUN_037e3c00(u32 mask, int idx)
     return result;
 }
 #endif
+
+#if ARM7_FUNCTION == 86
+typedef struct { u16 first, second, third; } CamSetting;
+extern const CamSetting data_037dc548[];
+extern const CamSetting* data_037df0c0;
+extern const CamSetting* data_037df0c8;
+extern u32 data_037e54e8, data_037e54d8, data_037e54dc;
+extern int FUN_037df458(u32 mask, int reg, int bits);
+extern int FUN_037df69c(u32 mask, int reg, u16 value);
+extern int FUN_037df740(u32 mask);
+extern void OS_Sleep(u32 ms);
+// rom: 0x037e1dac FUN_037e1dac
+int FUN_037e1dac(u32 mask, int idx)
+{
+    int ok;
+    if (idx >= -5 && idx < 6) {
+        ok = FUN_037df458(mask & ~data_037e54e8, 22, 32) ? 1 : 0;
+        if (ok) {
+            if (mask & 1)
+                data_037df0c0 = &data_037dc548[idx + 5];
+            if (mask & 2)
+                data_037df0c8 = &data_037dc548[idx + 5];
+            if (FUN_037df69c(mask, 0xa24f, data_037dc548[idx + 5].third) &&
+                FUN_037df69c(mask, 0xa117, 1) &&
+                FUN_037df69c(mask, 0xa11d, data_037dc548[idx + 5].first) &&
+                FUN_037df69c(mask, 0xa129, data_037dc548[idx + 5].second) &&
+                FUN_037df740(mask)) {
+                if (data_037e54e8 & mask) {
+                    u32 delay = 1;
+                    if (!FUN_037df69c(data_037e54e8, 0xa207, 4)) {
+                        ok = 0;
+                        goto done;
+                    }
+                    if (data_037e54e8 & 1) {
+                        switch (data_037e54d8) {
+                        case 7: delay = 33; break;
+                        case 5: delay = 50; break;
+                        case 0: delay = 66; break;
+                        case 3: delay = 117; break;
+                        case 1: case 4: case 6: case 8: case 9: case 10: case 11:
+                            delay = 200; break;
+                        case 2: delay = 500; break;
+                        }
+                    }
+                    if (data_037e54e8 & 2) {
+                        switch (data_037e54dc) {
+                        case 7: if (delay < 33) delay = 33; break;
+                        case 5: if (delay < 50) delay = 50; break;
+                        case 0: if (delay < 66) delay = 66; break;
+                        case 3: if (delay < 117) delay = 117; break;
+                        case 1: case 4: case 6: case 8: case 9: case 10: case 11:
+                            if (delay < 200) delay = 200; break;
+                        case 2: if (delay < 500) delay = 500; break;
+                        }
+                    }
+                    OS_Sleep(delay);
+                    if (!FUN_037df69c(data_037e54e8, 0xa207, 18)) {
+                        ok = 0;
+                        goto done;
+                    }
+                }
+                ok = 1;
+            } else {
+                ok = 0;
+            }
+        done:
+            ok = ok ? 1 : 0;
+        }
+        ok = ok ? 1 : 0;
+        if (ok)
+            ok = 1;
+        return ok;
+    }
+    return 0;
+}
+#endif

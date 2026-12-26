@@ -147,6 +147,188 @@ int ARM7i_CallOp50_02FA7C00(struct ARM7iDevice* dev, int a)
 }
 #endif
 
+#if ARM7I_FUNCTION == 0x02fa7048 || ARM7I_FUNCTION == 0x02fa7f40
+struct ARM7iProfile {
+    struct ARM7iProfile* next;
+    u8 pad4[12];
+    u8* ssid;
+    int length;
+    u32 pad18;
+    u8 bssid[6];
+    u32 fixedBssid;
+    u8 pad28[0x64 - 0x28];
+    int scan;
+    u8 pad68[0xd4 - 0x68];
+    int disabled;
+};
+struct ARM7iProfileList {
+    struct ARM7iProfile* profiles;
+    u32 pad4[3];
+    int mode;
+};
+struct ARM7iScanOps {
+    const char* name;
+    u32 pad4[2];
+    int (*getSsid)(void*, u8*);
+    u32 pad10[7];
+    int (*scan)(void*, u8*, u32);
+};
+struct ARM7iScanDevice {
+    u8 pad0[0x90];
+    struct ARM7iProfileList* config;
+    u8 pad94[8];
+    u8 bssid[6];
+    u8 padA2[0xb8 - 0xa2];
+    int idle;
+    struct ARM7iProfile* current;
+    u8 padC0[0xd4 - 0xc0];
+    void* arg;
+    struct ARM7iProfile* previous;
+    u8 padDC[8];
+    struct ARM7iScanOps* ops;
+    u8 padE8[16];
+    int state;
+    u8 padFC[32];
+    int request;
+    u32 scans;
+    u32 pad124;
+    int active;
+};
+extern int func_037c7ca0(const char* a, const char* b);
+extern const char data_02fcbd34[];
+#endif
+
+#if ARM7I_FUNCTION == 0x02fa7048
+#define FIRST_PROFILE ((struct ARM7iProfile*)1)
+extern void ARM7i_SetState_02FA6FB4(u8* dev, int state);
+extern struct ARM7iProfile* ARM7I_02FA7F40(struct ARM7iScanDevice* dev);
+extern void* ARM7i_Fill_02FA2288(void* p, u32 value, u32 size);
+extern void ARM7I_02FA9100(struct ARM7iScanDevice* dev, int event, void* info);
+extern int ARM7i_02FA370C(u32 callback, u32 context, u32 arg);
+extern int ARM7i_02FA3604(s32 sec, s32 usec, u32 callback, u32 context, u32 arg);
+extern void ARM7I_02FA7684(struct ARM7iScanDevice* dev, void* entry, struct ARM7iProfile* profile);
+void ARM7I_02FA7048(struct ARM7iScanDevice* dev, int unused)
+{
+    struct ARM7iProfile* p;
+    int enabled;
+    int request;
+    int result;
+    if (dev->idle)
+        return;
+    enabled = 0;
+    for (p = dev->config->profiles; p; p = p->next) {
+        if (!p->disabled) {
+            enabled++;
+            break;
+        }
+    }
+    if (!enabled && !dev->request) {
+        ARM7i_SetState_02FA6FB4((u8*)dev, 1);
+        return;
+    }
+    request = dev->request;
+    dev->request = 0;
+    if (dev->config->mode && dev->ops && !func_037c7ca0(dev->ops->name, data_02fcbd34))
+        dev->config->mode = 0;
+    if (!dev->config->mode) {
+        u32 info[26];
+        p = ARM7I_02FA7F40(dev);
+        if (p) {
+            if (!dev->current)
+                dev->current = p;
+            ARM7i_Fill_02FA2288(info, 0, sizeof(info));
+            ARM7I_02FA9100(dev, 0, info);
+        }
+        return;
+    }
+    if (dev->state == 0 || dev->state == 1u)
+        ARM7i_SetState_02FA6FB4((u8*)dev, 2);
+    p = dev->config->profiles;
+    if (dev->previous != FIRST_PROFILE) {
+        for (; p; p = p->next) {
+            if (p == dev->previous) {
+                p = p->next;
+                break;
+            }
+        }
+    }
+    for (; p; p = p->next) {
+        if (!p->disabled && (p->scan || dev->config->mode == 2))
+            break;
+    }
+    if (request != 2 && dev->config->mode == 2) {
+        if (!p) {
+            dev->previous = FIRST_PROFILE;
+            ARM7i_02FA370C((u32)ARM7I_02FA7048, (u32)dev, 0);
+            ARM7i_02FA3604(0, 0, (u32)ARM7I_02FA7048, (u32)dev, 0);
+        } else {
+            if (p->next)
+                dev->previous = p;
+            else
+                dev->previous = FIRST_PROFILE;
+            ARM7I_02FA7684(dev, 0, p);
+        }
+        return;
+    }
+    if (p)
+        dev->previous = p;
+    else
+        dev->previous = FIRST_PROFILE;
+    if (!dev->scans && dev->config->mode == 1) {
+        dev->scans++;
+        ARM7I_02FA9100(dev, 3, 0);
+        return;
+    }
+    if (dev->active) {
+        result = -1;
+    } else {
+        u32 length = p ? p->length : 0;
+        u8* ssid = p ? p->ssid : 0;
+        result = dev->ops->scan ? dev->ops->scan(dev->arg, ssid, length) : -1;
+    }
+    if (result) {
+        ARM7i_02FA370C((u32)ARM7I_02FA7048, (u32)dev, 0);
+        ARM7i_02FA3604(10, 0, (u32)ARM7I_02FA7048, (u32)dev, 0);
+    }
+}
+#undef FIRST_PROFILE
+#endif
+
+#if ARM7I_FUNCTION == 0x02fa7f40
+extern void* ARM7i_Copy_02FA2230(void* dst, const void* src, u32 size);
+extern int ARM7i_CallOp08_02FA809C(struct ARM7iDevice* dev, int a);
+extern int func_037c7798(const void* a, const void* b, u32 size);
+struct ARM7iProfile* ARM7I_02FA7F40(struct ARM7iScanDevice* dev)
+{
+    u8 ssid[32];
+    u8 bssid[6];
+    struct ARM7iProfile* p;
+    int len;
+    int any;
+    if (dev->active)
+        return 0;
+    len = dev->ops->getSsid ? dev->ops->getSsid(dev->arg, ssid) : -1;
+    if (len < 0)
+        return 0;
+    if (dev->active)
+        ARM7i_Copy_02FA2230(bssid, dev->bssid, 6);
+    else if (ARM7i_CallOp08_02FA809C((struct ARM7iDevice*)dev, (int)bssid) < 0)
+        return 0;
+    any = (!dev->config->mode && dev->ops &&
+           func_037c7ca0(dev->ops->name, data_02fcbd34) == 0) ? 1 : 0;
+    for (p = dev->config->profiles; p; p = p->next) {
+        if (p->disabled)
+            continue;
+        if ((len == p->length && !func_037c7798(ssid, p->ssid, len)) || any) {
+            if (p->fixedBssid && func_037c7798(bssid, p->bssid, 6))
+                continue;
+            return p;
+        }
+    }
+    return 0;
+}
+#endif
+
 #if ARM7I_FUNCTION == 0x02fa809c
 int ARM7i_CallOp08_02FA809C(struct ARM7iDevice* dev, int a)
 {

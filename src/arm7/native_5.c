@@ -548,3 +548,96 @@ int TPi_ReadAdcXY(u16* out, int range, int mode, u16* density)
     return result;
 }
 #endif
+
+#if ARM7_FUNCTION == 16
+typedef struct {
+    u16 cmd[16];
+    u32 state;
+    u8 pad[16];
+    u16 reload, control, index, count;
+} MicWork;
+extern MicWork data_037feae0_buf;
+extern void FUN_037d3ba8(TpRequest*);
+extern u16 MICi_GetSample8(void);
+extern u16 MICi_GetSample12(void);
+extern u32 OS_EnableIrqMask(u32);
+extern void FUN_037cf898(u32 mask, u32 value);
+extern void FUN_037cf498(void);
+extern void FUN_037cf8c0(void);
+extern void FUN_037cf8cc(void);
+#define REG_TM3CNT_L (*(vu16*)0x0400010c)
+#define REG_TM3CNT_H (*(vu16*)0x0400010e)
+// rom: 0x037cf27c FUN_037cf27c
+void FUN_037cf27c(TpRequest* req)
+{
+    int irq;
+    u16 sample;
+    if (OS_IsRunOnTwl() == 1) {
+        FUN_037d3ba8(req);
+        return;
+    }
+    switch (req->command) {
+    case 0x40:
+        irq = OS_DisableIrq();
+        if (!FUN_037cc8f8(2)) {
+            OS_RestoreIrq(irq);
+            SPIi_ReturnResult(req->command, 4);
+            return;
+        }
+        FUN_037cc914(2);
+        OS_RestoreIrq(irq);
+        if ((req->arg & 1) == 1) {
+            sample = MICi_GetSample12();
+            if (req->arg & 2)
+                sample ^= 0x8000;
+            *(u16*)0x02ffff94 = sample;
+            *(u32*)0x02ffff90 = 0x02ffff94;
+        } else {
+            sample = MICi_GetSample8();
+            if (req->arg & 2)
+                sample ^= 0x80;
+            *(u16*)0x02ffff94 = sample;
+            *(u32*)0x02ffff90 = 0x02ffff94;
+        }
+        SPIi_ReturnResult(req->command, 0);
+        FUN_037cc92c(2);
+        break;
+    case 0x41:
+        if (data_037feae0_buf.state == 1) {
+            data_037feae0_buf.count = 0;
+            data_037feae0_buf.index = 0;
+            irq = OS_DisableIrq();
+            OS_EnableIrqMask(0x40);
+            FUN_037cf898(0x40, (u32)FUN_037cf498);
+            FUN_037cf8c0();
+            REG_TM3CNT_L = data_037feae0_buf.reload;
+            REG_TM3CNT_H = data_037feae0_buf.control | 0xc0;
+            data_037feae0_buf.state = 2;
+            OS_RestoreIrq(irq);
+            SPIi_ReturnResult(req->command, 0);
+        } else {
+            SPIi_ReturnResult(req->command, 3);
+        }
+        break;
+    case 0x42:
+        if (data_037feae0_buf.state == 3 || data_037feae0_buf.state == 4) {
+            REG_TM3CNT_H &= 0xff7f;
+            irq = OS_DisableIrq();
+            FUN_037cf898(0x40, 0);
+            FUN_037cf8cc();
+            OS_RestoreIrq(irq);
+            if (data_037feae0_buf.state == 3)
+                SPIi_ReturnResult(0x42, 0);
+            else
+                SPIi_ReturnResult(0x51, 0);
+            data_037feae0_buf.state = 0;
+        } else {
+            if (data_037feae0_buf.state == 3)
+                SPIi_ReturnResult(0x42, 3);
+            else
+                SPIi_ReturnResult(0x51, 3);
+        }
+        break;
+    }
+}
+#endif

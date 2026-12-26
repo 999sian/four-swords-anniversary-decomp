@@ -15,6 +15,7 @@ extern "C" void func_02019054(...);
 
 extern "C" void func_020159cc(...);
 extern "C" void func_02189338(...);
+extern "C" void F_0218a570(u32 slot, u32 handler, u32 arg);
 extern "C" void func_02015528(...);
 extern "C" void Mem_Copy1(...);
 extern "C" void func_0201918c(...);
@@ -644,11 +645,9 @@ extern "C" void func_02016e84(unsigned int idx, unsigned int arg1, unsigned int 
 }
 
 // rom: 0x2016ecc func_02016ecc
-extern "C" asm void func_02016ecc(void)
+extern "C" void func_02016ecc(u32 slot, u32 handler, u32 arg)
 {
-    ldr ip, [pc]
-    bx ip
-    dcd REGW(0x0218a570, 0x0218a550, 0x0218a630)
+    F_0218a570(slot, handler, arg);
 }
 
 // rom: 0x2016ed8 func_02016ed8
@@ -790,44 +789,27 @@ extern "C" void func_02017080(s32 arg0, u8 *arg1)
     }
 }
 
+extern "C" u32 data_02129918;
+extern "C" OSLockArea data_02ffffb0;
+
 // rom: 0x2017160 func_02017160
-extern "C" asm void func_02017160(void)
+extern "C" void func_02017160(void)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    ldr r3, [pc, #0x74]
-    ldr r0, [r3]
-    cmp r0, #0
-    ldmnefd sp!, {r4, r5, r6, pc}
-    mov r5, #1
-    ldr r4, [pc, #0x64]
-    sub r1, r5, #2
-    mov ip, #0x10000
-    mov r6, #0
-    mov r0, r6
-    str r1, [r4]
-    rsb ip, ip, #0
-    add r1, r4, #0x10
-    mov r2, #0x28
-    str r5, [r3]
-    str ip, [r4, #4]
-    bl func_02015ae4
-    ldr r3, [pc, #0x38]
-    mov r0, r6
-    ldrh r2, [r3]
-    add r1, r4, #0x40
-    orr r2, r2, #0x800
-    strh r2, [r3]
-    ldrh r2, [r3]
-    orr r2, r2, #0x80
-    strh r2, [r3]
-    bl func_02017080
-    mov r0, r5
-    add r1, r4, #0x40
-    bl func_02017080
-    ldmia sp!, {r4, r5, r6, pc}
-    dcd REGW(0x02129918, 0x021298f8, 0x021299d8)
-    dcd 0x2ffffb0
-    dcd 0x4000204
+    if (data_02129918)
+        return;
+    data_02129918 = 1;
+
+    // The ARM9 lock ID bitmap starts with 48 free IDs.
+    u8* area = (u8*)&data_02ffffb0;
+    data_02ffffb0.unk_00 = -1;
+    data_02ffffb0.unk_04 = -65536;
+    func_02015ae4(0, area + 0x10, sizeof(data_02ffffb0.locks));
+
+    *(volatile u16*)0x04000204 |= 0x800;
+    *(volatile u16*)0x04000204 |= 0x80;
+    u8* handshake = area + 0x40;
+    func_02017080(0, handshake);
+    func_02017080(1, handshake);
 }
 
 // rom: 0x20171ec func_020171ec

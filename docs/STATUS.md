@@ -8,13 +8,13 @@ The [README](../README.md#progress) reports ARM9 **source coverage** from the tr
 
 | Processor | C/C++ functions | C/C++ extent bytes | Denominator |
 | --- | ---: | ---: | --- |
-| ARM7 | 916 / 1,021 | 126,620 / 146,240 | Classified functions; inventory incomplete |
-| ARM7i | 1,465 / 1,560 | 214,944 / 292,758 | Function inventory, including the assembly formatter and its pool at `0x02FAC184` |
+| ARM7 | 923 / 1,021 | 132,180 / 146,240 | Classified functions; inventory incomplete |
+| ARM7i | 1,492 / 1,560 | 228,392 / 292,758 | Function inventory, including the assembly formatter and its pool at `0x02FAC184` |
 | ARM9i | 138 / unknown | 17,412 / 18,324 | Complete image, including data |
 
-ARM7 gained 15 C implementations (1,464 bytes). Splitting the transfer routines added four inventory entries; the startup check owns its four-byte literal. ARM7i gained 12 C implementations (2,812 bytes), one in a previously unregistered gap. The remaining ARM9i image includes a 684-byte cache initializer, 44 bytes of BIOS wrappers and 184 bytes of data.
+This round gained 43 C implementations (20,696 bytes): 9 ARM9 functions (1,688 bytes), 7 ARM7 functions (5,560 bytes) and 27 ARM7i functions (13,448 bytes). The ARM7 additions include `FUN_037ca114`, three large routines (`FUN_037cf27c`, `FUN_037e1dac`, `FUN_037e2804`) and three camera routines now in `src/arm7/camera.c`; ARM7i additions include the new `src/arm7i/native_network_start.c`. Earlier gains were 15 ARM7 C implementations (1,464 bytes) and 12 ARM7i implementations (2,812 bytes). The remaining ARM9i image includes a 684-byte cache initializer, 44 bytes of BIOS wrappers and 184 bytes of data.
 
-`python3 tools/audit_public.py --summary-only` counts 5,110 ARM9 C/C++ entries per release. Of the 26 additional entries, 19 are conversions or newly separated functions: 16 runtime routines, the ROM-resource query, the sound wrapper and `Plate_VramTiles` (previously C++ only on Japan). The other seven are existing implementations now identified: six header constructors and `FS_GetFileLength`. Splitting the sound wrapper also added two modeled extents to the denominator. Of the overall count, 62 entries are inferred from their containing source unit rather than individually attributed.
+`python3 tools/audit_public.py --summary-only` counts 5,119 ARM9 C/C++ entries per release. Of the 35 additional entries, 28 are conversions or newly separated functions: the earlier 19 (16 runtime routines, the ROM-resource query, the sound wrapper and `Plate_VramTiles`, previously C++ only on Japan) plus six filesystem routines, two cache routines and one path initializer. The other seven are existing implementations now identified: six header constructors and `FS_GetFileLength`. Splitting the sound wrapper also added two modeled extents to the denominator. Of the overall count, 62 entries are inferred from their containing source unit rather than individually attributed.
 
 The RTC PXI callback (`func_0201a474`) matches all 1,092 linked bytes in PAL, USA and JPN.
 

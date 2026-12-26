@@ -332,6 +332,50 @@ void FUN_037ca0b0(void) {
 }
 #endif
 
+#if ARM7_FUNCTION == 84
+// rom: 0x037ca114 FUN_037ca114
+void FUN_037ca114(int frame) {
+    SndPlayer* p;
+    int i;
+    u32 status = 0;
+    for (i = 0; i < 16; i++) {
+        p = &data_037fd3d4[i];
+        if (!p->active)
+            continue;
+        if (p->prepared) {
+            int j;
+            if (frame && !p->paused) {
+                int n;
+                int ticks = 0;
+                while (p->tempoCounter >= 240) {
+                    p->tempoCounter -= 240;
+                    ticks++;
+                }
+                for (n = 0; n < ticks; n++) {
+                    if (FUN_037cae54(p, 1)) {
+                        PlayerStop(p);
+                        break;
+                    }
+                }
+                if (data_037fce90 != 0)
+                    data_037fce90->player[p->myNo].tick += n;
+                u16 step = ((u32)p->tempo * p->tempoRatio) >> 8;
+                p->tempoCounter = step + p->tempoCounter;
+            }
+            for (j = 0; j < 16; j++) {
+                SndTrack* t = PlayerGetTrack(p, j);
+                if (t)
+                    TrackUpdateChannel(t, p, 1);
+            }
+        }
+        if (p->active)
+            status |= 1 << i;
+    }
+    if (data_037fce90 != 0)
+        data_037fce90->playerStatus = status;
+}
+#endif
+
 #if ARM7_FUNCTION == 17
 // rom: 0x037ca4dc FUN_037ca4dc
 void FUN_037ca4dc(int id) {

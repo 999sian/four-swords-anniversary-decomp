@@ -628,19 +628,18 @@ void ARM7i_02F9DF7C(void)
 }
 #endif
 
-/* NEAR (not registered): 88/88 bytes, 8 words: tail register choice (ROM address r0, bit r1, byte r2) */
 #if ARM7I_FUNCTION == 0x02fc64e8
-#define PARITY_BYTE (*(volatile u8*)0x02fe1718)
-void ARM7i_02FC64E8(void)
+extern u8 data_02fe1718;
+/* Set bit 7 for odd parity across the state byte. */
+void ARM7I_02FC64E8(void)
 {
+    u8 i;
     u8 count = 1;
-    u8 value = PARITY_BYTE;
-    u8 i = 0;
-    while (i < 7) {
+    u8 value = data_02fe1718;
+    for (i = 0; i < 7; i++)
         count += (value >> i) & 1;
-        i++;
-    }
-    PARITY_BYTE = (PARITY_BYTE & 0x7f) | (u8)((count << 7) & 0x80);
+    data_02fe1718 &= 0x7f;
+    data_02fe1718 |= (u8)((count << 7) & 0x80);
 }
 #endif
 
@@ -1553,115 +1552,6 @@ int ARM7i_02F946C4(u8* ind, u32 len)
     return 0;
 }
 #pragma always_inline reset
-#endif
-
-/* NEAR (not registered): 636/636 bytes, 10 words: scratch register order of the cfg block loads (ROM r1/r0/r3/r2/r1, mwcc picks r5 for the g->f8 temp) */
-#if ARM7I_FUNCTION == 0x02f91550
-struct W02F91550 { u32 f0; u32 f4; u32 f8; u32 fc; u8 pad[0x2298 - 0x10]; u8 mutex[0x22c8 - 0x2298]; u32 f22c8; u32 f22cc; u8* f22d0; u8* f22d4; u8 pad1[0x23b4 - 0x22d8]; u8 queue[0x20]; u8 qbuf[0x40]; u8 pad2[0x3914 - 0x2414]; u32 f3914; };
-struct Cfg02F91550 { void* f0; void* f4; u32 f8; u32 fc; u32 f10; u32 f14; };
-extern u8 data_037fc5ac[];
-extern struct W02F91550 data_02fced30;
-extern u32 data_02fcbad4;
-extern u8* data_02fffdfc;
-extern int ARM7i_TailCall_02F90620(void);
-extern void func_037c5794(void* mutex);
-extern void func_037c57e8(void* mutex);
-extern u8* ARM7i_02F90940(void);
-extern void ARM7i_02F909A4(u8* m);
-extern void func_037c5518(void* queue, void* buf, u32 n);
-extern void ARM7i_02F909E4(int v);
-extern void ARM7i_02F917CC(int v);
-extern void func_037c513c(u32 n);
-extern void func_037c886c(int v);
-extern int ARM7i_02F91834(u32 v);
-extern u32 func_037c5134(u32 h);
-extern void func_037c5088(u32 h, u32 prio);
-extern int func_037d82d0(Arm7NetworkConfig a, unsigned int unused);
-extern int func_037d8e94(int v, u32 w);
-extern void ARM7i_02F94368(void);
-extern void ARM7i_02F941A8(void);
-extern void ARM7i_02FAAD3C(struct Cfg02F91550* cfg);
-extern void ARM7i_02FAD168(int v, void* fn);
-extern void ARM7i_02F9443C(void);
-extern void ARM7i_02F90A38(int v);
-void ARM7i_02F91550(u8* req)
-{
-    struct W02F91550* g = &data_02fced30;
-    u8* m;
-    u8* p;
-    u32 flag;
-    u32 h = F32(data_037fc5ac, 4);
-    u32 old;
-    Arm7NetworkConfig arg;
-    struct Cfg02F91550 cfg;
-    if (ARM7i_TailCall_02F90620() == 0) {
-        func_037c5794(g->mutex);
-        m = ARM7i_02F90940();
-        if (m != 0) {
-            F16(m, 0) = 3;
-            F16(m, 2) = 3;
-            ARM7i_02F909A4(m);
-        }
-        func_037c57e8(g->mutex);
-        return;
-    }
-    p = FPTR(req, 4);
-    g->f22d0 = p;
-    g->f22d4 = FPTR(req, 8);
-    FPTR(p, 0xc) = FPTR(req, 8);
-    F32(p, 4) = F32(req, 0xc);
-    flag = F32(req, 0x10);
-    g->f22cc = flag;
-    F32(g->f22d4, 0x30) = 0x210000b1;
-    func_037c5518(g->queue, g->qbuf, 0x10);
-    ARM7i_02F909E4(3);
-    if (flag != 0) {
-        if (data_02fcbad4 == 1) {
-            ARM7i_02F917CC(0);
-            func_037c513c(1);
-            data_02fcbad4 = 0;
-        }
-        func_037c886c(0);
-        func_037c513c(5);
-        if (((ARM7i_02F91834(0x30) & 0x10) >> 4) == 0) {
-            ARM7i_02F917CC(1);
-            func_037c513c(1);
-        }
-    }
-    old = func_037c5134(h);
-    func_037c5088(h, g->fc);
-    arg.arena = g->f0;
-    arg.heap = g->f4;
-    arg.clock = g->f8;
-    arg.receiver_priority = g->f8;
-    arg.priority = g->fc;
-    if (func_037d82d0(arg, 3) == 1 && func_037d8e94(3, g->f22c8) == 1) {
-        u8* d = data_02fffdfc;
-        cfg.f8 = g->f8;
-        cfg.f0 = (void*)ARM7i_02F94368;
-        cfg.f4 = (void*)ARM7i_02F941A8;
-        cfg.fc = F32(d, 0x1e4);
-        cfg.f10 = F32(d, 0x1e8);
-        cfg.f14 = F32(d, 0x1ec);
-        ARM7i_02FAAD3C(&cfg);
-        ARM7i_02FAD168(0, (void*)ARM7i_02F9443C);
-        func_037c5088(h, old);
-        g->f3914 = 1;
-        return;
-    }
-    func_037c5794(g->mutex);
-    ARM7i_02F90A38(3);
-    m = ARM7i_02F90940();
-    if (m != 0) {
-        F16(m, 0) = 3;
-        F16(m, 2) = 0xa;
-        ARM7i_02F909A4(m);
-    }
-    func_037c57e8(g->mutex);
-    F32(g->f22d0, 4) = 0;
-    g->f22d0 = 0;
-    g->f22d4 = 0;
-}
 #endif
 
 #if ARM7I_FUNCTION == 0x02f9e9a8

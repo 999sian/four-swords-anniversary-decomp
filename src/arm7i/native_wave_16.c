@@ -1674,7 +1674,7 @@ int ARM7i_02FBB9F0(u8* vol, u32 cl, u32 min, u32 count)
 
 #if ARM7I_FUNCTION == 0x02fb0e34
 extern int func_03040fe0(u32 h, int reg, void* buf, int n, int t, int f);
-extern void ARM7i_Close_02FB0F30(u8* d);
+extern int ARM7i_Close_02FB0F30(u8* d);
 extern void func_037c513c(int ms);
 int ARM7i_02FB0E34(u8* d, u32* out, int timeout)
 {
@@ -3119,30 +3119,31 @@ out:
 }
 #endif
 
-/* NEAR 0x02fb33ac: 900/900 bytes, 27 words; register rotation (ROM r6=const 2, r7=dir/entry, r8=data_02fd63be, fp=data_02fd63a4); declaration orders/2.0sp2 tried */
 #if ARM7I_FUNCTION == 0x02fb33ac
 struct Walk02FB33AC { u8 pad[0x4c0]; int depth; u32 total; u8 pad4c8[8]; u32 recount; };
-struct Stat02FB33AC { u32 verbose; u32 unit; u8 pad8[8]; u32 files; u32 hidden; u32 empty; };
+struct Stat02FB33AC { u32 verbose; u32 repair; u8 pad8[8]; u32 files; u32 hidden; u32 directories; };
 extern struct Walk02FB33AC data_02fd610c;
 extern struct Stat02FB33AC data_02fd410c;
 extern u8 data_02fd63a4[];
 extern u8 data_02fd63be[];
 extern void ARM7i_Print_02FB5200(u32 msg, u8* path, int level);
-extern u32 func_02fb8124(u8* dir, u32 unit);
+extern int ARM7i_02FB8124(void* dir, int remove);
 extern void ARM7i_Free_02FB95E0(u8* p);
 extern u32 ARM7i_GetWord14_02FB96C4(u8* dir);
-extern int func_02fb3730(u8* obj, u8* path);
-extern int ARM7i_02FB8780(u8* ent, u8* dir, u32 a, u32 b, u32 c);
+extern int ARM7I_02FB3730(u8* obj, u8* path);
+extern u8* ARM7i_02FB8780(u8* ent, u8* dir, u32 a, u32 b, u32 c);
 extern void ARM7i_02FBAFD8(u8* dst, u8* name, u8* ext);
-extern void ARM7i_02FB551C(u8* dst, u8* dir, u8* name);
+extern u8* ARM7i_02FB551C(u8* dst, u8* dir, u8* name);
 extern int ARM7i_IsDot_02FB802C(u8* name, u8* ext);
 extern int ARM7i_IsDotDot_02FB8070(u8* name, u8* ext);
-int ARM7i_02FB33AC(u8* path)
+
+int ARM7I_02FB33AC(u8* path)
 {
     u8 sub[0x20c];
     u8* ent;
-    u8* dir;
     u8* h;
+    u8* filename;
+    u8* dir;
     if (data_02fd610c.depth > 16) {
         if (data_02fd410c.verbose)
             ARM7i_Print_02FB5200(0xf4, path, 1);
@@ -3156,7 +3157,7 @@ int ARM7i_02FB33AC(u8* path)
                 ARM7i_Print_02FB5200(0xf5, path, 1);
             return 0;
         }
-        data_02fd610c.total += func_02fb8124(h, data_02fd410c.unit);
+        data_02fd610c.total += ARM7i_02FB8124(h, data_02fd410c.repair);
         ARM7i_Free_02FB95E0(h);
     }
     dir = ARM7I_02FB8558(path);
@@ -3168,30 +3169,31 @@ int ARM7i_02FB33AC(u8* path)
     if (data_02fd410c.verbose && data_02fd610c.recount)
         ARM7i_Print_02FB5200(100, path, 1);
     if (ARM7i_GetWord14_02FB96C4(dir) == 0)
-        data_02fd410c.empty++;
-    if (func_02fb3730(dir, path) == 0) {
+        data_02fd410c.directories++;
+    if (ARM7I_02FB3730(dir, path) == 0) {
         ARM7i_Free_02FB95E0(dir);
         if (data_02fd410c.verbose)
             ARM7i_Print_02FB5200(0xf7, path, 1);
         return 0;
     }
-    ent = (u8*)ARM7i_02FB8780(0, dir, 0, 0, 2);
+    ent = ARM7i_02FB8780(0, dir, 0, 0, 2);
     if (ent != 0) {
         do {
             if (!(FPTR(ent, 4)[11] & 0x18)) {
                 ARM7i_02FBAFD8(data_02fd63a4, FPTR(ent, 4), FPTR(ent, 4) + 8);
-                ARM7i_02FB551C(data_02fd63be, path, data_02fd63a4);
+                filename = data_02fd63be;
+                ARM7i_02FB551C(filename, path, data_02fd63a4);
                 if (data_02fd410c.verbose && data_02fd610c.recount)
-                    ARM7i_Print_02FB5200(0xf8, data_02fd63be, 1);
+                    ARM7i_Print_02FB5200(0xf8, filename, 1);
                 if (FPTR(ent, 4)[11] & 2)
                     data_02fd410c.hidden++;
                 else
                     data_02fd410c.files++;
-                if (func_02fb3730(ent, data_02fd63be) == 0) {
+                if (ARM7I_02FB3730(ent, filename) == 0) {
                     ARM7i_Free_02FB95E0(ent);
                     ARM7i_Free_02FB95E0(dir);
                     if (data_02fd410c.verbose)
-                        ARM7i_Print_02FB5200(0xf9, data_02fd63be, 1);
+                        ARM7i_Print_02FB5200(0xf9, filename, 1);
                     return 0;
                 }
             }
@@ -3205,13 +3207,13 @@ int ARM7i_02FB33AC(u8* path)
             ARM7i_Print_02FB5200(0xfa, path, 1);
         return 0;
     }
-    ent = (u8*)ARM7i_02FB8780(0, dir, 0, 0, 2);
+    ent = ARM7i_02FB8780(0, dir, 0, 0, 2);
     if (ent != 0) {
         do {
             if ((FPTR(ent, 4)[11] & 0x10) && !ARM7i_IsDot_02FB802C(FPTR(ent, 4), FPTR(ent, 4) + 8) && !ARM7i_IsDotDot_02FB8070(FPTR(ent, 4), FPTR(ent, 4) + 8)) {
                 ARM7i_02FBAFD8(data_02fd63a4, FPTR(ent, 4), FPTR(ent, 4) + 8);
                 ARM7i_02FB551C(sub, path, data_02fd63a4);
-                if (ARM7i_02FB33AC(sub) == 0) {
+                if (ARM7I_02FB33AC(sub) == 0) {
                     ARM7i_Free_02FB95E0(dir);
                     ARM7i_Free_02FB95E0(ent);
                     return 0;

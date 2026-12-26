@@ -2578,6 +2578,45 @@ int ARM7i_02FBEDE4(int idx, u8* src, const void* name) {
 }
 #endif
 
+#if ARM7I_FUNCTION == 0x02fb031c
+struct Packet031C {
+    void *next, *prev, *owner, *buffer;
+    u16* data;
+    u32 capacity, length, flags;
+    int result;
+    u16 type, reserved;
+    void* callback;
+};
+extern struct Packet031C* func_02fb03ac(u8* context);
+extern void func_037c75d4(void* dst, int value, u32 size);
+extern int ARM7i_0304003C(u8* context, struct Packet031C* packet, u8 type);
+extern void ARM7i_030428F4(u8* context, struct Packet031C* packet, void* head);
+int ARM7I_02FB031C(u8* context)
+{
+    struct Packet031C* packet;
+    int status;
+    u16* data;
+    packet = func_02fb03ac(context);
+    if (!packet) {
+        status = 2;
+        goto done;
+    }
+    data = packet->data;
+    func_037c75d4(data, 0, sizeof(*data));
+    *data = 4;
+    packet->owner = 0;
+    packet->data = data;
+    packet->length = sizeof(*data);
+    packet->flags = 0;
+    packet->type = 1;
+    packet->callback = 0;
+    status = ARM7i_0304003C(context, packet, 0);
+done:
+    if (packet)
+        ARM7i_030428F4(context, packet, context + 0xdd4);
+    return status;
+}
+#endif
 #if ARM7I_FUNCTION == 0x02fb03d4
 struct Cfg3D4 { u32 w[6]; };
 extern u8* func_02fb03ac(u8* ctx);

@@ -250,24 +250,149 @@ void ARM7i_02F9A474(void)
 }
 #endif
 
+#if (ARM7I_FUNCTION == 0x03040cf4) || (ARM7I_FUNCTION == 0x03040d7c)
+struct Dev03040FE0;
+struct Request03040CF4 {
+    u8 link[16];
+    void* data;
+    u8 pad14[20];
+    void (*done)(u8*, u8*);
+    u8* owner;
+};
+struct Queue03040CF4 {
+    u8 pad0[0x18];
+    struct {
+        u8 irq, cpu, error, counter;
+        u8 pad1c, valid;
+        u16 pad1e;
+        u32 lookahead;
+        u32 pad24;
+    } status;
+    u8 mask, cpuMask, errorMask, counterMask;
+    struct Dev03040FE0** dev;
+    u8 pad30[12];
+    int (*submit)(struct Dev03040FE0**, void*, struct Request03040CF4*);
+    void* owner;
+    u8 pad44[0x2f0 - 0x44];
+    int (*notify)(void*, u32, u32*);
+    u32 active;
+};
+extern int ARM7i_03040FE0(struct Dev03040FE0** dev, u32 addr, void* data, u32 size, u32 flags, void* user);
+#endif
+
 #if ARM7I_FUNCTION == 0x03040cf4
-typedef int (*Fn03040CF4)(u32 a, u32 b);
-extern u8* ARM7i_03040BB8(u8* obj, u32 v);
-extern void ARM7i_03040C3C(void);
-extern int func_03040fe0(u32 a, u32 b, u32 c, u32 d, u32 e, u8* f);
-int ARM7i_03040CF4(u8* obj)
+extern void* ARM7i_03040BB8(u8* obj);
+extern void ARM7i_03040C3C(u8* owner, u8* request);
+int ARM7I_03040CF4(u8* obj)
 {
-    u8* r;
-    if (F32(obj, 0x2f4) == 0)
-        return 0;
-    r = ARM7i_03040BB8(obj, F32(obj, 0x2f4));
-    if (r == 0)
-        return 2;
-    *(void (**)(void))(r + 0x28) = ARM7i_03040C3C;
-    FPTR(r, 0x2c) = obj;
-    if (F32(obj, 0x3c) != 0)
-        return ((Fn03040CF4)F32(obj, 0x3c))(F32(obj, 0x2c), F32(r, 0x10));
-    return func_03040fe0(F32(obj, 0x2c), 0x400, F32(r, 0x10), 16, 0x269, r);
+    struct Queue03040CF4* q = (struct Queue03040CF4*)obj;
+    int result = 0;
+    struct Request03040CF4* r;
+    if (q->active) {
+        r = ARM7i_03040BB8(obj);
+        if (!r) {
+            result = 2;
+        } else {
+            r->done = ARM7i_03040C3C;
+            r->owner = obj;
+            if (q->submit)
+                result = q->submit(q->dev, r->data, r);
+            else
+                result = ARM7i_03040FE0(q->dev, 0x400, r->data, 16, 0x269, r);
+        }
+    }
+    return result;
+}
+#endif
+
+#if ARM7I_FUNCTION == 0x03040d7c
+extern int ARM7i_Close_02FB0F30(u8* obj);
+extern void ARM7i_Call_03041288(u32* dev);
+int ARM7I_03040D7C(struct Queue03040CF4* q)
+{
+    int status = 0;
+    int done = 0;
+    u32 defer = 0;
+    u8 ackError[4];
+    u8 ackCpu[4];
+    u32 pending[2];
+
+    while (!done) {
+        u8 irq = 0;
+        u32 lookahead = 0;
+        if (q->submit) {
+            status = q->submit(q->dev, pending, 0);
+            if (status)
+                goto checked;
+            if (pending[0] & 2)
+                lookahead = pending[1];
+            if (!(pending[0] & 1) || !(q->mask & 0xd0))
+                goto checked;
+        }
+        status = ARM7i_03040FE0(q->dev, 0x400, &q->status, sizeof(q->status), 0x259, 0);
+        if (!status) {
+            irq = q->status.irq & q->mask;
+            if (!q->submit) {
+                if (irq & 1) {
+                    irq &= 0xfe;
+                    if (q->status.valid & 1)
+                        lookahead = q->status.lookahead;
+                }
+            } else {
+                irq &= 0xfe;
+            }
+        }
+    checked:
+        if (status)
+            goto next;
+        if (!irq && !lookahead) {
+            done = 1;
+            goto next;
+        }
+        if (lookahead) {
+            status = q->notify(q->owner, lookahead, &defer);
+            if (status)
+                goto next;
+        }
+        if ((irq & 0x40) >> 6) {
+            u8 bits = q->status.cpu & q->cpuMask;
+            q->status.cpu &= (u8)~bits;
+            ackCpu[0] = bits;
+            ackCpu[1] = 0;
+            ackCpu[2] = 0;
+            ackCpu[3] = 0;
+            status = ARM7i_03040FE0(q->dev, 0x401, ackCpu, sizeof(ackCpu), 0x15a, 0);
+            if (status)
+                goto next;
+        }
+        if ((irq & 0x80) >> 7) {
+            u8 bits = q->status.error & 15;
+            q->status.error &= (u8)~bits;
+            ackError[0] = bits;
+            ackError[1] = 0;
+            ackError[2] = 0;
+            ackError[3] = 0;
+            status = ARM7i_03040FE0(q->dev, 0x402, ackError, sizeof(ackError), 0x15a, 0);
+            if (status)
+                goto next;
+        }
+        if ((irq & 0x10) >> 4) {
+            if (q->status.counter & q->counterMask & 1)
+                status = ARM7i_Close_02FB0F30((u8*)q);
+            else
+                status = 0;
+        }
+    next:
+        if (status)
+            break;
+        if (!q->active)
+            defer = 0;
+        if (defer)
+            break;
+    }
+    if (!status && !defer)
+        ARM7i_Call_03041288((u32*)q->dev);
+    return 0;
 }
 #endif
 
@@ -468,17 +593,16 @@ int ARM7i_03042A1C(u32 dev, void* buf, u32 len)
 #endif
 
 #if ARM7I_FUNCTION == 0x02fc2288
-/* NEAR: 4 bytes short; ROM lays out the (f34 || v == 0x500 || v == 0x600) argument as cmp/cmpne/bne L0/b L1. */
 struct Pm02FC2288 { u8* a; u8* b; u8* ctx; };
 extern struct Pm02FC2288 data_02fcc1c4;
 extern void ARM7i_Call67BC_02FC2258(void);
 extern void ARM7i_02FC21E0(u32 us);
-extern int func_02fc4bc8(u16 value, u32 mask);
+extern int ARM7i_ContainsMask(u32 value, u32 mask);
 extern void ARM7i_Setup4804_02FC43FC(void);
 extern u16 ARM7i_02FC49BC(u32 setMask, u32 clrMask, int force);
-extern void ARM7i_02FC2F5C(u16* out, volatile u16* reg);
+extern void ARM7i_02FC2F5C(u16* out, u16* reg);
 extern void ARM7i_02FC3208(int restart);
-u16 ARM7i_02FC2288(void)
+u16 ARM7I_02FC2288(void)
 {
     u16 v;
     u32 saved38;
@@ -488,20 +612,75 @@ u16 ARM7i_02FC2288(void)
     saved34 = F32(data_02fcc1c4.ctx, 0x34);
     F32(data_02fcc1c4.ctx, 0x34) = 0;
     ARM7i_02FC21E0(2000);
-    if (func_02fc4bc8(REG16(0x0400481e), 0x4000) != 0) {
+    if (ARM7i_ContainsMask(REG16(0x0400481e), 0x4000) != 0) {
         v = 0x700;
     } else {
         ARM7i_Setup4804_02FC43FC();
         ARM7i_02FC49BC(0xf93f0008, 0, 0);
-        ARM7i_02FC2F5C(&v, (volatile u16*)0x0400480c);
+        ARM7i_02FC2F5C(&v, (u16*)0x0400480c);
         v = (v & 0x1e00) >> 1;
     }
-    ARM7i_02FC3208(F32(data_02fcc1c4.ctx, 0x34) != 0 || v == 0x500 || v == 0x600);
+    if (!F32(data_02fcc1c4.ctx, 0x34)) {
+        if (v == 0x500 || v == 0x600)
+            ARM7i_02FC3208(1);
+        else
+            ARM7i_02FC3208(0);
+    } else {
+        ARM7i_02FC3208(1);
+    }
     ARM7i_Call67BC_02FC2258();
     F32(data_02fcc1c4.ctx, 0x34) |= saved34;
     F32(data_02fcc1c4.ctx, 0x38) = saved38;
     return F32(data_02fcc1c4.ctx, 0x34);
 }
+#endif
+
+#if ARM7I_FUNCTION == 0x02fc452c
+extern void ARM7i_03043BB4(u16* reg, u16 value);
+extern u8* data_02fcc1cc;
+#define SET_CLOCK(value) ARM7i_03043BB4((u16*)0x04004824, value)
+u16 ARM7I_02FC452C(u16 speed)
+{
+    u16 rate = (speed >> 11) & 15;
+    speed = (u16)(speed & 0x700) >> 8;
+    switch (speed) {
+    case 0:
+        if (rate > 12)
+            SET_CLOCK(0x110);
+        else if (rate > 6)
+            SET_CLOCK(0x120);
+        else if (rate == 1)
+            SET_CLOCK(0x180);
+        else
+            SET_CLOCK(0x140);
+        break;
+    case 1:
+        if (rate == 1)
+            SET_CLOCK(0x110);
+        else if (rate <= 5)
+            SET_CLOCK(0x108);
+        else if (rate <= 9)
+            SET_CLOCK(0x104);
+        else
+            SET_CLOCK(0x102);
+        break;
+    case 2:
+        if (rate > 4)
+            SET_CLOCK(0x100);
+        else
+            SET_CLOCK(0x101);
+        break;
+    case 3:
+        SET_CLOCK(0x100);
+        break;
+    default:
+        if (speed != 7)
+            SET_CLOCK(0x100);
+        break;
+    }
+    return F32(data_02fcc1cc, 0x34);
+}
+#undef SET_CLOCK
 #endif
 
 #if ARM7I_FUNCTION == 0x02fafe2c
@@ -1033,91 +1212,6 @@ u32* ARM7i_02FB8848(u32* arg)
         func_02fbe754(d);
     }
     return 0;
-}
-#endif
-
-#if ARM7I_FUNCTION == 0x02f93cf8
-/* NEAR: 10 words; register choice when building cfg (ROM keeps r4 and loads the data_02fffdfc pointer into r3 first). */
-struct Arg02F93CF8 { u32 a, b, c, d, e; };
-struct Cfg02F93CF8 { void* cb1; void* cb2; u32 w; u32 x, y, z; };
-extern u8 data_02fd0d30[];
-extern u8 data_02fced30[];
-extern u8* data_02fffdfc;
-extern int func_02face2c(u32 h);
-extern void func_02faae5c(void);
-extern int func_02fab1a0(u32 h);
-extern int func_037d8f8c(void);
-extern void func_037d82c4(void);
-extern int func_037d82d0(struct Arg02F93CF8 x, u32 v);
-extern int func_037d8e94(u32 a, u32 b);
-extern void func_02f94368(void);
-extern void func_02f941a8(void);
-extern void func_02f9443c(void);
-extern void func_02faad3c(struct Cfg02F93CF8* c);
-extern void func_02fad168(int a, void* cb);
-extern void func_037c5794(void* mutex);
-extern void func_037c57e8(void* mutex);
-extern void func_02f90a38(u16 v);
-extern u16* func_02f90940(void);
-extern void func_02f909a4(u16* m);
-void ARM7i_02F93CF8(void)
-{
-    u8* w = data_02fced30;
-    u32 h = F32(FPTR(data_02fd0d30, 724), 40);
-    u16 err;
-    u16* m;
-    struct Arg02F93CF8 x;
-    struct Cfg02F93CF8 cfg;
-    if (func_02face2c(h) != 0) {
-        err = 9;
-        goto fail;
-    }
-    func_02faae5c();
-    if (func_02fab1a0(h) != 0) {
-        err = 9;
-        goto fail;
-    }
-    if (func_037d8f8c() != 1) {
-        err = 10;
-        goto fail;
-    }
-    func_037d82c4();
-    err = 3;
-    x.a = F32(w, 0);
-    x.b = F32(w, 4);
-    x.e = F32(w, 8);
-    x.d = F32(w, 8);
-    x.c = F32(w, 8);
-    if (func_037d82d0(x, err) != 1) {
-        err = 10;
-        goto fail;
-    }
-    if (func_037d8e94(err, F32(w + 0x2000, 0x2c8)) != 1) {
-        err = 10;
-        goto fail;
-    }
-    {
-        u8* q = data_02fffdfc;
-        cfg.w = F32(w, 8);
-        cfg.cb1 = func_02f94368;
-        cfg.cb2 = func_02f941a8;
-        cfg.x = F32(q, 484);
-        cfg.y = F32(q, 488);
-        cfg.z = F32(q, 492);
-    }
-    func_02faad3c(&cfg);
-    func_02fad168(0, func_02f9443c);
-    return;
-fail:
-    func_037c5794(w + 0x2298);
-    func_02f90a38(1);
-    m = func_02f90940();
-    if (m != 0) {
-        m[0] = 1;
-        m[1] = err;
-        func_02f909a4(m);
-    }
-    func_037c57e8(w + 0x2298);
 }
 #endif
 

@@ -13,7 +13,7 @@ struct HistogramCursor { int encoding; const unsigned short* data; int byteLengt
 #include "prompt_window.h"
 
 
-extern "C" void func_020c6008(...);
+extern "C" void func_020c6008(u16* dst, s32 w, s32 h, s32 x, s32 y, s32 scrW, s32 chr, u32 pal);
 extern "C" void func_020a11fc(ObjV80* p);
 extern "C" void func_020a1614(u8* self, int count, const u16* src);
 extern "C" void* Cls_0211edd8__ct(u8* self);
@@ -165,59 +165,29 @@ struct PathMessage {
 typedef char path_config_message_offset[((unsigned int)&(((PathSurfaceConfig*)0)->messages)==0x34)?1:-1];
 typedef char path_message_size[(sizeof(PathMessage)==0x50)?1:-1];
 // rom: 0x20a0f24 func_020a0f24
-extern "C"
-asm void func_020a0f24(ObjV80*, const void*)
+extern "C" void func_020a0f24(ObjV80* self, const void* configuration)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    sub sp, sp, #0x10
-    mov r8, r1
-    ldrb r1, [r8, #0x1b]
-    ldrb r6, [r8, #0x1c]
-    mov sb, r0
-    mov r4, #0
-    mov r7, r1, lsr #3
-    ldrb ip, [r8, #0x18]
-    ldrb r0, [r8, #0x19]
-    ldr r5, [r8]
-    mov lr, #0x10
-    str r5, [sb, #0x2c]
-    strb r0, [sb, #0x82]
-    ldr r1, [r8, #4]
-    mov r2, r7
-    mov r3, r6
-    strb lr, [sb, #0x76]
-    strb r4, [sb, #0x77]
-    strb ip, [sb, #0x78]
-    strb r4, [sb, #0x79]
-    mov r5, #4
-    str r5, [sp]
-    add r0, sb, #4
-    ldrh r5, [r8, #0x10]
-    bl a5_20c5f1c
-    bl GetGlobalContext
-    bl _ZN11GameContext7getFontEv
-    add r3, sb, #4
-    str r3, [sb, #0x1c]
-    mov r3, #1
-    str r0, [sb, #0x20]
-    str r3, [sb, #0x24]
-    str r3, [sb, #0x28]
-    rsb r3, r3, #0x400
-    mov r2, r6
-    and r6, r5, r3
-    str r4, [sp]
-    mov r3, r4
-    mov r4, #0x20
-    ldr r0, [r8]
-    stmib sp, {r4, r6}
-    mov r5, r5, asr #0xc
-    mov r1, r7
-    str r5, [sp, #0xc]
-    bl func_020c6008
-    mov r0, sb
-    bl func_020a11fc
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+    const PathSurfaceConfig* config = (const PathSurfaceConfig*)configuration;
+    int attributes;
+    unsigned int height;
+    unsigned int width;
+    width = (unsigned int)config->width >> 3;
+    height = config->height;
+    self->f76 = 16;
+    self->f77 = 0;
+    self->f78 = config->colour;
+    self->screen = config->screen;
+    self->log[8] = config->centered;
+    self->f79 = 0;
+    attributes = config->tileAttributes;
+    a5_20c5f1c(&self->canvas, config->characters, width, height, 4);
+    NNSG2dFont* font = _ZN11GameContext7getFontEv(GetGlobalContext());
+    self->text.canvas = &self->canvas;
+    self->text.font = font;
+    self->text.hSpace = 1;
+    self->text.vSpace = 1;
+    func_020c6008(config->screen, width, height, 0, 0, 32, attributes & 0x3ff, attributes >> 12);
+    func_020a11fc(self);
 }
 // rom: 0x020a0fec func_020a0fec
 extern "C" void func_020a0fec(ObjV80* self, const void* configuration, u32 id)
@@ -244,7 +214,7 @@ extern "C" void func_020a0fec(ObjV80* self, const void* configuration, u32 id)
     self->text.font = font;
     self->text.hSpace = 1;
     self->text.vSpace = 1;
-    ((void (*)(unsigned short*, int, int, int, int, int, int, unsigned int))func_020c6008)(config->screen, width, height, 0, 0, 32, tile, palette);
+    func_020c6008(config->screen, width, height, 0, 0, 32, tile, palette);
     func_020a11fc(self);
 }
 // rom: 0x020a1100 func_020a1100

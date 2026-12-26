@@ -324,6 +324,47 @@ void ARM7i_FillInfo_02F8834C(struct ARM7iBssInfo* info, struct ARM7iBssSource* s
 }
 #endif
 
+#if ARM7I_FUNCTION == 0x02f8d2bc
+struct ARM7iBssInfo;
+struct ARM7iBssSource;
+extern void ARM7i_FillInfo_02F8834C(struct ARM7iBssInfo* info, struct ARM7iBssSource* src);
+extern u16* ARM7i_Request245_02F8A730(struct ARM7iRequest* req, u16 size, const void* src);
+extern u16* func_037dd618(void);
+extern void func_037dd5cc(u16* message);
+void ARM7I_02F8D2BC(u32* req)
+{
+    u32 buf[0x80];
+    u32 info[0x20];
+    u8* c = W.config;
+    enum Reply { SUCCESS, FAILURE } status;
+    u8 flags;
+    u16* result;
+    u16* msg;
+
+    F32(c, 0xe8) = req[1];
+    F16(c, 0xec) = req[2];
+    F32(c, 0xf0) = req[3];
+    F16(c, 0xf4) = req[4];
+    flags = req[5];
+    F16(c, 0xf6) = (flags & 1) != 0;
+    F16(c, 0xfa) = (flags & 2) != 0;
+    F16(c, 0xfc) = (flags & 4) != 0;
+    F16(c, 0xfe) = (flags & 8) != 0;
+    ARM7i_FillInfo_02F8834C((struct ARM7iBssInfo*)info, (struct ARM7iBssSource*)(c + 0xe8));
+    result = ARM7i_Request245_02F8A730((struct ARM7iRequest*)buf, F16(c, 0xec) + 16, info);
+
+    msg = func_037dd618();
+    msg[0] = 0x18;
+    status = result[2] == 0 ? SUCCESS : FAILURE;
+    msg[1] = status;
+    if (result[2]) {
+        msg[2] = 0x245;
+        msg[3] = result[2];
+    }
+    func_037dd5cc(msg);
+}
+#endif
+
 #if ARM7I_FUNCTION == 0x02f88410
 extern void func_037c7668(const void* src, void* dst, u32 size);
 extern void func_037c7448(u32 value, void* dst, u32 size);
