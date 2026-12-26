@@ -16,7 +16,7 @@ A matching decompilation of **The Legend of Zelda: Four Swords Anniversary Editi
 | North America (USA) | 5,083 / 5,384 | 94.41% | 92.54% |
 | Japan (JPN) | 5,083 / 5,385 | 94.39% | 92.51% |
 
-A **23-unit source swap** reproduced all three ARM9 images byte-for-byte. Five additional functions now match all 1,324 of their linked bytes across the three releases, covering ARM9i loading, actor direction, movement and card reads. These functions were already written in C++, so the coverage percentages did not change. The full source build still has mismatches.
+A **23-unit source swap** reproduced all three ARM9 images byte-for-byte. Separate checks verified six more C++ functions (3,952 linked bytes per release), including the 2,628-byte `Actor_Sweep`. These functions were already written in C++, so the coverage percentages did not change. The full source build still has mismatches.
 
 Run `python3 tools/audit_public.py --summary-only` after `make assets` to reproduce the inventory. Byte coverage includes literal pools. See [status and measurement notes](docs/STATUS.md) for the other processors, what was tested and what remains.
 

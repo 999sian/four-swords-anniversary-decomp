@@ -25,6 +25,8 @@ A separate comparison of four source units verified five more C++ functions on a
 
 The first, second and fourth units reproduce their original bytes in full. In `s10_g5.cpp`, the two remaining differences are confined to `func_0206bd70` (65 bytes) and `func_0206c8b0` (50 bytes). Both are marked `NEAR`, not `MATCH`.
 
+`make proof SWAP=src/regions/a22_guard.cpp` also reproduces all three ARM9 images. In `Actor_Sweep` (`func_02094044`), keeping the returned point's coordinates in signed 32-bit locals across a distance calculation matches MWCC's register allocation.
+
 The USA and Japan placement error at `m2d_AlphaStateInit` was caused by several earlier units changing size. Correct placement does not imply identical instructions. `Name5_Update` now matches all 2,052 linked bytes on each release. Its neighboring `Name5_PhaseMachine` still differs by 74 bytes, so the file as a whole is not an exact match. Stage transitions, `Cls_0211b0cc_Resolve`, `Field_ObjTick` and the narrow formatter also remain open for matching C/C++. The earlier audit records below describe their own snapshots.
 
 ## Current requirement: byte-matching C/C++ decompilation

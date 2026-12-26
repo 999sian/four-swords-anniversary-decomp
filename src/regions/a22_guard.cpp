@@ -401,15 +401,16 @@ extern "C" void GuardSweep::func_02094044(Rule* r, Link* l)
             }
             Point p=((TrailPoint)func_0209a330)(r->f34);
             s32 xoff=0;
+            s32 px=p.x, py=p.y;
             Vec a={0,0,0};
-            a.x=p.x<<12; a.y=p.y<<12;
+            a.x=px<<12; a.y=py<<12;
             Vec b={0,0,0};
             b.x=l->pb->x<<12; b.y=l->pb->y<<12;
             s32 distance=((s32(*)(Vec*,Vec*))func_02012bc0)(&a,&b);
             s32 budget=((SweepState*)r->f34)->budget;
             s32 yoff=0;
             if (distance + budget >= 0x12000) {
-                s16 dx=p.x-l->pb->x, dy=p.y-l->pb->y;
+                s16 dx=px-l->pb->x, dy=py-l->pb->y;
                 s16 limit=((const s16*)(const void*)data_0211b298_ro)[0x17];
                 if(dx>limit) l->s1e|=16;
                 else if(dx < -limit) l->s1e|=32;
