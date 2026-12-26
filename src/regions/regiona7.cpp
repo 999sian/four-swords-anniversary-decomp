@@ -1303,9 +1303,10 @@ extern "C" void Wireless_Update(void)
                         Cls_0211b0cc__vptr_user1(session);
                     } while (Game_MgrCheck(session) != 2);
                 }
-                ((void (*)(u16*, const void*))wcscpy)(advert.name, ((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].pad8);
+                Sel* selection = (Sel*)g_02171df8;
+                ((void (*)(u16*, const void*))wcscpy)(advert.name, ((SrcB*)g_021350b0)[selection->idx].pad8);
                 advert.kind = 0;
-                advert.flag2 = (((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].flags & 2) != 0;
+                advert.flag2 = (((SrcB*)g_021350b0)[selection->idx].flags & 2) != 0;
                 advert.flag1 = (((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].flags & 1) != 0;
                 advert.flag200 = (((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].flags & 0x200) != 0;
                 advert.flag400 = (((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].flags & 0x400) != 0;
@@ -1341,9 +1342,9 @@ extern "C" void Wireless_Update(void)
         v->flags |= 128;
         Wireless_UpdateFlags();
         if (*(u16*)g_0212c58c & 9) {
-            G_VID->state = 0;
+            v->state = 0;
             ((Cam*)g_0212c4dc)->state = ((Cam*)g_0212c4dc)->state + 1;
-            if (state == 8) wifi_SetEntry(session);
+            if (state == 8) wifi_SetEntry(session, 0);
             g_0212c7c8 = ((u32 (*)(u32))Rand_Spread)(func_020280e0() & 15);
             func_0202809c();
             G_CAM->objptr = -1;

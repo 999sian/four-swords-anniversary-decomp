@@ -860,11 +860,11 @@ extern "C" SpritePair Sprite_SyncFrame(unsigned char* obj)
     SpritePair pair = Sprite_Of(obj);
     unsigned char* spr = (unsigned char*)(unsigned)(pair >> 32);
     unsigned v = spr[0xd];
-    unsigned char* frame = (unsigned char*)(unsigned)pair + 0x2a;
     if (v >= 0x80) {
-        v = ((unsigned)frame[0] >> 1) << 3;
+        unsigned char* frame = (unsigned char*)(unsigned)(pair + 0x2a);
+        v = ((unsigned)*frame >> 1) << 3;
     }
-    frame[1] = v;
+    ((unsigned char*)(unsigned)pair)[0x2b] = v;
     return pair;
 }
 
