@@ -235,7 +235,7 @@ extern s8*    g_dirS8;   // 0x020cf91c
 extern s8*    g_off32;   // 0x020da10c
 extern s16*   g_dirS16;  // 0x020d9f98
 extern s16*   g_lim;     // 0x020d9f50
-extern u16*   g_pair;    // 0x020da0dc
+extern const u16 g_pair[]; // 0x020da0dc
 extern ActFn const g_disp21[4];  // 0x020da0e0
 extern ActFn const g_disp2a[3];  // 0x020da1f0
 extern ActFn const g_disp2b[5];  // 0x020da1fc
@@ -330,7 +330,6 @@ void  Func_0204fd40(Actor* a);                           // 0x0204fd40
 u32   Func_0208455c(void);                              // 0x0208455c
 int   Func_0208583c(void);                              // 0x0208583c
 u32   Func_02027ec4(u32 a);                             // 0x02027ec4
-void  Func_02021a94(u32 a, u16 b, u16 c);               // 0x02021a94
 void  Func_02021df4(u16 a, u16 b);                      // 0x02021df4
 // 0x0205fa50 is already implemented by the trivial sweep as Calls_fn_02021a94, so call that
 // rather than declaring a second name for the same address.

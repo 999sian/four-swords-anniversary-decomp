@@ -6,13 +6,6 @@
 #include "surface.h"
 #include "../region.h"
 
-extern "C" void _ZN4ntmv3m2d16m2d_GetFlipEntryEi(...);
-extern "C" void _ZN4ntmv3m2d13m2d_FlipStartEPKNS0_5PointEPKNS0_9FlipEntryE(
-    ntmv::m2d::Point*, const ntmv::m2d::Point*, const ntmv::m2d::FlipEntry*);
-extern "C" void blitTransformed(
-    ntmv::m2d::Surface*, const ntmv::m2d::Point*, const ntmv::m2d::Point*,
-    ntmv::m2d::detail::Texture* const* const*, const ntmv::m2d::Point*,
-    const ntmv::m2d::FlipEntry*);
 extern "C" void _ZN4ntmv3m2d4Pane13resetChildrenEv(...);
 extern "C" ntmv::m2d::Pane* _ZN4ntmv3m2d4PaneC2EPKNS0_8PaneDescE(ntmv::m2d::Pane*, const ntmv::m2d::PaneDesc*);
 extern "C" void _ZN4ntmv3m2d11destroyPaneEPNS0_9AllocatorEPNS0_4PaneE(...);
@@ -32,8 +25,9 @@ struct PaneDesc {
 struct PictureTextureTable { unsigned count; void* entries; };
 struct PictureResourceContext { unsigned char header[12]; PictureTextureTable* textures; };
 static inline void Pane_clear(Pane* p) {
+    new (&p->absPosition) Point;
     *(void***)p = data_02126a88;
-    p->x = 0; p->y = 0; p->ax = 0; p->ay = 0; p->w = 0; p->h = 0;
+    p->x = 0; p->y = 0; p->absPosition.x = 0; p->absPosition.y = 0; p->w = 0; p->h = 0;
 }
 }}
 
@@ -113,7 +107,7 @@ void Pane::updatePositions(void* ctx, const Point* origin) {
     calcAbsPos(ctx, &initial);
     for (int i = 0; i < nkids; ++i) {
         Point childOrigin;
-        childOrigin.x = ax; childOrigin.y = ay;
+        childOrigin.x = absPosition.x; childOrigin.y = absPosition.y;
         kids[i]->updatePositions(ctx, &childOrigin);
     }
 }
@@ -121,8 +115,8 @@ void Pane::updatePositions(void* ctx, const Point* origin) {
 // 10. rom: 0x020b57c8 ntmv_m2d_Pane_vf02
 extern "C" void ntmv_m2d_Pane_vf02(Pane* self, void* ctx, const Point* origin) {
     int x = self->x, y = self->y;
-    volatile short& ax = self->ax;
-    volatile short& ay = self->ay;
+    volatile short& ax = self->absPosition.x;
+    volatile short& ay = self->absPosition.y;
     ax = (short)x; ay = (short)y;
     const volatile Point* p = origin;
     int oy = p->y, ox = p->x;
@@ -154,28 +148,14 @@ extern "C" Picture* _ZN4ntmv3m2d7PictureC2EPKNS0_8PaneDescEPKv(Picture* self, co
 
 // 15. rom: 0x020b589c ntmv_m2d_Picture_vf03
 extern "C" void ntmv_m2d_Picture_vf03(Picture* self, void* ctx) {
-    Point size;
+    BlitCoordinates size;
     detail::Texture* texture = *(detail::Texture**)self->tex;
     short h = texture->h, w = texture->w;
-    size.x = w; size.y = h;
+    size.v[0] = w; size.v[1] = h;
     const FlipEntry* entry = m2d_GetFlipEntry(self->pal);
-    Point start;
-    start.x = 0; start.y = 0;
+    BlitCoordinates start; start.v[0] = 0; start.v[1] = 0;
     _ZN4ntmv3m2d13m2d_FlipStartEPKNS0_5PointEPKNS0_9FlipEntryE(&start, &size, entry);
-
-    // Point values are passed as caller-owned copies in this C++ ABI.
-    Point pos, copiedSize, copiedStart;
-    Point* dstart = &copiedStart;
-    const Point* sstart = &start;
-    int sx = sstart->x, sy = sstart->y;
-    dstart->x = sx; dstart->y = sy;
-    Point* dsize = &copiedSize;
-    const Point* ssize = &size;
-    int sw = ssize->x, sh = ssize->y;
-    dsize->x = sw; dsize->y = sh;
-    pos.x = self->ax; pos.y = self->ay;
-    ::blitTransformed((Surface*)ctx, &pos, &copiedSize,
-                      (detail::Texture* const* const*)&self->tex, &copiedStart, entry);
+    blitTransformed(&((AlphaState*)ctx)->surface, self->absPosition, BlitPoint(size.v[0], size.v[1]), (detail::Texture* const* const*)&self->tex, start, entry);
 }
 
 // 16. rom: 0x020b5944 _ZN4ntmv3m2d7Picture11getTypeNameEv
@@ -191,9 +171,9 @@ extern "C" void _ZN4ntmv3m2d11m2d_rgn5950EPNS0_5PointES2_PKS1_S4_PKNS0_7Insets4E
 }
 
 // 18. rom: 0x020b5984 _ZN4ntmv3m2d11m2d_rgn5984EPKNS0_5PointES3_PKNS0_9FlipEntryE
-Point m2d_rgn5984(const Point* b, const Point* size, const FlipEntry* e) {
+extern "C" void _ZN4ntmv3m2d11m2d_rgn5984EPKNS0_5PointES3_PKNS0_9FlipEntryE(BlitCoordinates* out, const Point* b, const BlitCoordinates& size, const FlipEntry* e) {
     (void)b;
-    return m2d_FlipStart(size, e);
+    _ZN4ntmv3m2d13m2d_FlipStartEPKNS0_5PointEPKNS0_9FlipEntryE(out, &size, e);
 }
 
 // 19. rom: 0x020b5998 m2d_rgn5998
@@ -205,15 +185,13 @@ extern "C" void m2d_rgn5998(Point* d1, Point* d2, const Point* p, const Point* s
 }
 
 // 20. rom: 0x020b59dc m2d_rgn59dc
-extern "C" Point m2d_rgn59dc(const Point* b, const Point* size, const FlipEntry* e) {
-    Point out;
-    short* o = &out.x;
-    const short* s = &size->x;
+extern "C" void m2d_rgn59dc(BlitCoordinates* out, const Point* b, const BlitCoordinates& size, const FlipEntry* e) {
+    short* o = out->v;
+    const short* s = size.v;
     int k = e->swap ? 1 : 0;
     int j = (k + 1) % 2;
     o[k] = (short)(e->start[k] * (s[k] - 1));
     o[j] = (short)(e->start[j] * (s[j] - 1));
-    return out;
 }
 
 // 21. rom: 0x020b5a34 m2d_rgn5a34
@@ -224,17 +202,15 @@ extern "C" void m2d_rgn5a34(Point* d1, Point* d2, const Point* p, const Point* s
 }
 
 // 22. rom: 0x020b5a70 m2d_rgn5a70
-extern "C" Point m2d_rgn5a70(const Point* b, const Point* size, const FlipEntry* e) {
-    Point out;
-    short* o = &out.x;
+extern "C" void m2d_rgn5a70(BlitCoordinates* out, const Point* b, const BlitCoordinates& size, const FlipEntry* e) {
+    short* o = out->v;
     int originStep;
-    const short* s = &size->x;
+    const short* s = size.v;
     int k = e->swap ? 1 : 0;
     int j = (k + 1) % 2;
     o[k] = (short)(e->start[k] * (s[k] - 1));
     originStep = e->start[j] + e->step[j];
     o[j] = originStep * (s[j] - 1) - (b->y - 1) * e->step[j];
-    return out;
 }
 
 // 23. rom: 0x020b5ae4 m2d_rgn5ae4
@@ -248,15 +224,13 @@ extern "C" void m2d_rgn5ae4(Point* d1, Point* d2, const Point* p, const Point* s
 }
 
 // 24. rom: 0x020b5b30 m2d_rgn5b30
-extern "C" Point m2d_rgn5b30(const Point* b, const Point* size, const FlipEntry* e) {
-    Point out;
-    short* o = &out.x;
-    const short* s = &size->x;
+extern "C" void m2d_rgn5b30(BlitCoordinates* out, const Point* b, const BlitCoordinates& size, const FlipEntry* e) {
+    short* o = out->v;
+    const short* s = size.v;
     int k = e->swap ? 1 : 0, j = (k + 1) % 2;
     int step = e->step[k], start = e->start[k];
     o[k] = (short)((start + step) * (s[k] - 1) - (b->x - 1) * step);
     o[j] = (short)(e->start[j] * (s[j] - 1));
-    return out;
 }
 
 }}

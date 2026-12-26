@@ -8,6 +8,7 @@
 #define EXTERN_C_DECL extern "C"
 #include "mm5.h"
 #include "../region.h"
+#include "f_leaf_projectile.h"
 
 // 32-bit OAM / render attribute bitfield at LeafActor+0x1C
 struct LeafFlags {
@@ -1024,61 +1025,64 @@ extern "C" void Cls_020dc918_vf14(LeafActor* e)
 }
 
 // rom: 0x0207d1f4 Cls_020dc918_vf15
-extern "C" void Cls_020dc918_vf15(LeafActor* e)
+// Updates a boss's projectile: runs its current state, then reacts to what hit it. Touching one shocks the player;
+// homing shots and blast waves turn into an item when they're hit, and barrier nodes lose health.
+extern "C" void Cls_020dc918_vf15(LeafActor* self)
 {
-    u8 b;
-    data_020dcb48[e->state](e);
-    b = e->param;
-    if (b == 0)
+    u8 type;
+    gProjectileStateFns[self->state](self);
+    type = self->param;
+    if (type == PROJECTILE_ENERGY_BALL)
         return;
-    if (!(e->hitStatus & 0x80))
+    if (!(self->hitStatus & PROJECTILE_HIT))
         return;
-    switch (e->hitStatus & 0x7f) {
-    case 0:
-        if (!(En_flags[e->attacker->variant].flags & 0x400)) {
-            LeafActor* o = F_02076858(0x55, 1, 0);
-            if (o != 0) {
-                o->target = e->attacker;
-                En_flags[e->attacker->variant].flags |= 0x400;
+    switch (self->hitStatus & PROJECTILE_HIT_TYPE) {
+    case HIT_TYPE_TOUCH:
+        if (!(En_flags[self->attacker->variant].flags & PLAYER_SHOCKED)) {
+            LeafActor* shock = Actor_SpawnObject(ENTITY_SHOCK_EFFECT, SHOCK_LIGHT, 0);
+            if (shock != 0) {
+                shock->target = self->attacker;
+                En_flags[self->attacker->variant].flags |= PLAYER_SHOCKED;
             }
         }
-        if (e->param == 1)
-            Ent_Free(e);
+        if (self->param == PROJECTILE_HOMING_SHOT)
+            Ent_Free(self);
         return;
-    case 1:
-        switch (b) {
-        case 1:
-            Leaf_SpawnSubItem(e, 3);
-            Ent_Free(e);
+    case HIT_TYPE_1:
+        switch (type) {
+        case PROJECTILE_HOMING_SHOT:
+            Leaf_SpawnSubItem(self, ITEM_RUPEE_20);
+            Ent_Free(self);
             return;
-        case 2:
-            Leaf_SpawnSubItem(e, 2);
-            Ent_Free(e);
+        case PROJECTILE_BLAST_WAVE:
+            Leaf_SpawnSubItem(self, ITEM_RUPEE_5);
+            Ent_Free(self);
             return;
         }
         return;
-    case 4:
-    case 8:
-    case 0xc:
-        switch (b) {
-        case 3:
-            if (e->parent->state == 5) {
-                e->flashTimer = 0x10;
-                if (e->bounceCount == 0 || e->health == 0) {
-                    e->health = 0;
+    case HIT_TYPE_4:
+    case HIT_TYPE_8:
+    case HIT_TYPE_12:
+        switch (type) {
+        case PROJECTILE_BARRIER_NODE:
+            if (self->parent->state == BARRIER_PARENT_VULNERABLE) {
+                self->flashTimer = BARRIER_HIT_FLASH;
+                if (self->bounceCount == 0 || self->health == 0) {
+                    self->health = 0;
                     return;
                 }
-                a5_sound(0x2d);
-                e->health -= 4;
+                a5_sound(SFX_BARRIER_HIT);
+                self->health -= BARRIER_HIT_DAMAGE;
             }
             return;
-        case 1:
-            Leaf_SpawnSubItem(e, 1);
-            Ent_Free(e);
+        case PROJECTILE_HOMING_SHOT:
+            Leaf_SpawnSubItem(self, ITEM_RUPEE_1);
+            Ent_Free(self);
             return;
-        case 2:
-            if (Rand32() & 0xf) func_020769d4(e, 0); else func_020769d4(e, 7);
-            Ent_Free(e);
+        case PROJECTILE_BLAST_WAVE:
+            // One time in 16 it's seven hearts instead of one
+            if (Rand32() & 0xf) Item_SpawnAt(self, ITEM_HEART); else Item_SpawnAt(self, ITEM_SEVEN_HEARTS);
+            Ent_Free(self);
             return;
         }
         return;

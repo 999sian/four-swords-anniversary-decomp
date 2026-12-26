@@ -17,14 +17,16 @@
 
 #include "state.h"
 #include "../region.h"
+#include "s16_c_sync.h"
+#include "c4_lobby.h"
+#include "../carve/wireless_defs.h"
 
 extern "C" void data_020dedb4(...);
 
 extern "C" void data_020dedc4(...);
 
 // --- globals -------------------------------------------------------------------------------
-extern "C" u8 g_sceneMgr[];    // 0x02181860  one-entry table holding the scene pointer
-#define SCENE (*(Scene**)(g_sceneMgr + 4))
+#define SCENE ((Scene*)g_sceneMgr.scene)
 EXTERN_C_DECL void* func_020909c8(void);
 EXTERN_C_DECL s32  func_02090ea4(void);
 EXTERN_C_DECL u16  func_020922d0(void* mgr);
@@ -112,61 +114,65 @@ struct ShiftTab { u32 v[4]; };
 // what the ROM does at each of the four stores.
 #define SLOT(off) ((SlotRec*)((u8*)SCENE->pool + (off)))
 
-// 0x020B2190: the "leave the field" check.  Two independent reasons to tear the field down set
-// two independent flags, and each flag runs its own teardown block -- the two blocks are not
-// shared in the ROM.  `one` is the constant 1 the ROM keeps in a callee-saved register across
-// both blocks; `n` is the 3 whose "-4" tail the ROM stores at +0xd2.
+extern "C" void* GetWirelessSession(void);
+extern "C" s32 Game_MgrCheck(void);
+extern "C" void wifi_EndSharingAndMP(void* session);
+extern "C" void Vram_LoadScr(s32 bank, const void* src, u32 offset, u32 size);
+extern "C" void a5_sound(s32 id);
+extern "C" u8 g_0212c7c8;
+// Closes the lobby when the wireless connection is gone. The host leaves when its session ended, or when
+// a player dropped out (or nobody else is left) after the colors were chosen; the others leave when they
+// lost the host. Both go back to the wireless menu, which opens its error box.
 // rom: 0x020b2190 Field_CheckLeave
 void Field_CheckLeave(void) {
-    void* mgr = func_020909c8();
-    s32 busy = func_02090ea4();
-    s32 leave = 0;
-    s32 other = 0;
+    void* session = GetWirelessSession();
+    s32 wirelessState = Game_MgrCheck();
+    s32 hostLeaves = 0;
+    s32 hostLost = 0;
     s32 one = 1;
-    s32 n = 3;
+    s32 from = MENU_RETURN_FROM_LOBBY;
 
-    if ((u8)(s8)(SCENE->flag28 - 4) <= 2 && SCENE->f_a4 != 0 &&
-        (SCENE->f3b == 1 || (s32)g_f3c8 > func_020922d0(mgr))) {
-        leave = 1;
-        func_02091738(mgr);
+    // g_0212c7c8: the number of players the game was set up for
+    if ((u8)(s8)(LOBBY->phase - LOBBY_WAIT_FOR_PLAYERS) <= 2 && LOBBY->isHost != 0 &&
+        (LOBBY->playerCount == 1 || (s32)g_0212c7c8 > wifi_GetPlayerCount(session))) {
+        hostLeaves = 1;
+        wifi_EndSharingAndMP(session);
     }
-    // The f_a4 != 0 arm has to be the fall-through: the ROM reaches it by branching over the
-    // f_a4 == 0 arm, and mwcc lays the arms out in source order.
-    if (SCENE->flag28 != 8) {
-        if (SCENE->f_a4 != 0) {
-            if (busy != 8) leave = 1;
-        } else if (busy != 11) {
-            other = 1;
+    if (LOBBY->phase != LOBBY_LEAVE) {
+        if (LOBBY->isHost != 0) {
+            if (wirelessState != WIRELESS_HOSTING) hostLeaves = 1;
+        } else if (wirelessState != WIRELESS_JOINED) {
+            hostLost = 1;
         }
     }
-    if (leave) {
-        func_0202811c();
-        SCENE->w2a = 2;
-        SCENE->flag28 = 8;
-        g_subTail[0xd0] = one;
-        g_subTail[0xd1] = n;
-        g_subTail[0xd2] = g_subTail[0xd1] - 4;
-        func_020ac308();
-        if (func_020a1d08(g_subMsg)) {
-            func_020a20e0(g_subMsg);
-            func_0209da7c(0, g_poolScratch, 0, 0x400);
+    if (hostLeaves) {
+        Link_Stop();
+        LOBBY->countdown = LOBBY_LEAVE_FRAMES;
+        LOBBY->phase = LOBBY_LEAVE;
+        gMenuReturn->reason = one;      // MENU_RETURN_HOST_LEFT
+        gMenuReturn->from = from;
+        gMenuReturn->error = gMenuReturn->from - 4;
+        MessageBox_Close();
+        if (Prompt_IsOpen(gLobbyPrompt)) {
+            Prompt_CloseNow(gLobbyPrompt);
+            Vram_LoadScr(0, gMessageTilemap, 0, MESSAGE_TILEMAP_BYTES);
         }
-        func_02076FE0(0x40);
+        a5_sound(LOBBY_SFX_LINK_LOST);
     }
-    if (other == 0) return;
-    func_0202811c();
-    SCENE->w2a = 2;
-    SCENE->flag28 = 8;
-    SCENE->f_a8 = one;
-    g_subTail[0xd0] = 2;
-    g_subTail[0xd1] = n;
-    g_subTail[0xd2] = g_subTail[0xd1] - 4;
-    func_020ac308();
-    if (func_020a1d08(g_subMsg)) {
-        func_020a20e0(g_subMsg);
-        func_0209da7c(0, g_poolScratch, 0, 0x400);
+    if (hostLost == 0) return;
+    Link_Stop();
+    LOBBY->countdown = LOBBY_LEAVE_FRAMES;
+    LOBBY->phase = LOBBY_LEAVE;
+    LOBBY->hostLost = one;
+    gMenuReturn->reason = MENU_RETURN_HOST_LOST;
+    gMenuReturn->from = from;
+    gMenuReturn->error = gMenuReturn->from - 4;
+    MessageBox_Close();
+    if (Prompt_IsOpen(gLobbyPrompt)) {
+        Prompt_CloseNow(gLobbyPrompt);
+        Vram_LoadScr(0, gMessageTilemap, 0, MESSAGE_TILEMAP_BYTES);
     }
-    func_02076FE0(0x40);
+    a5_sound(LOBBY_SFX_LINK_LOST);
 }
 
 // rom: 0x020b235c Field_SetPackedBits
@@ -187,95 +193,34 @@ u32 Field_GetPackedField(s32 a) {
 // The `Cp`/`Dp` pointer locals are what give the ROM's `add sp,#16 / ldr [base,idx lsl #2]`
 // addressing in loops two and three; without them mwcc indexes the aggregate directly.
 // rom: 0x020b23fc Field_SyncInputBits
-asm void Field_SyncInputBits(void)
+int Field_SyncInputBits(void)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    sub sp, sp, #0x20
-    ldr r0, =data_020dedb4
-    add r4, sp, #0x10
-    ldmia r0, {r0, r1, r2, r3}
-    ldr lr, =REGW(0x2181860, 0x2181840, 0x2181920)
-    stmia r4, {r0, r1, r2, r3}
-    ldr ip, =data_020dedc4
-    ldr r5, [lr, #4]
-    add r4, sp, #0
-    ldmia ip, {r0, r1, r2, r3}
-    stmia r4, {r0, r1, r2, r3}
-    ldrsb r2, [r5, #0x3b]
-    mov r1, #1
-    cmp r2, #1
-    bls _L20b2480
-    ldr r2, =REGW(0x217d348, 0x217d328, 0x217d408)
-    mov r3, #0x14
-_L20b2444:
-    ldr ip, [r2]
-    add r4, r5, r1
-    mla ip, r1, r3, ip
-    ldr ip, [ip, #0x474]
-    add r1, r1, #1
-    mov ip, ip, lsr #0x10
-    mov ip, ip, lsl #0x10
-    mov ip, ip, lsr #0x10
-    mov ip, ip, asr #0xb
-    and ip, ip, #3
-    strb ip, [r4, #0xac]
-    ldr r5, [lr, #4]
-    ldrsb r4, [r5, #0x3b]
-    cmp r1, r4
-    blo _L20b2444
-_L20b2480:
-    ldr r2, =REGW(0x217d348, 0x217d328, 0x217d408)
-    ldr r3, =REGW(0x2181860, 0x2181840, 0x2181920)
-    mov r5, #1
-    add lr, sp, #0x10
-_L20b2490:
-    ldr r1, [r2]
-    ldr ip, [lr, r5, lsl #2]
-    ldr r1, [r1, #0x474]
-    ldr r4, [r3, #4]
-    mov r1, r1, lsr #0x10
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    mov r1, r1, asr ip
-    and r1, r1, #3
-    strb r1, [r4, r5]
-    add r5, r5, #1
-    cmp r5, #4
-    blo _L20b2490
-    ldr ip, =REGW(0x2181860, 0x2181840, 0x2181920)
-    mov r1, #0
-    add r4, sp, #0
-_L20b24d0:
-    ldr r3, [r2]
-    ldr lr, [r4, r1, lsl #2]
-    ldr r3, [r3, #0x474]
-    mov r3, r3, lsr #0x10
-    mov r3, r3, lsl #0x10
-    mov r3, r3, lsr #0x10
-    mov r3, r3, asr lr
-    and r3, r3, #1
-    mov r3, r3, lsl #0x18
-    movs lr, r3, asr #0x18
-    ldrne r3, [ip, #4]
-    addne r3, r3, r1
-    add r1, r1, #1
-    strneb lr, [r3, #4]
-    cmp r1, #4
-    blo _L20b24d0
-    ldr r1, [r2]
-    ldr r2, =REGW(0x2181860, 0x2181840, 0x2181920)
-    ldr r1, [r1, #0x474]
-    ldr r3, [r2, #4]
-    mov r1, r1, lsr #0x10
-    mov r1, r1, lsl #0x10
-    mov ip, r1, lsr #0x10
-    mov r1, ip, asr #0xa
-    and r1, r1, #1
-    strb r1, [r3, #0xa5]
-    mov r3, ip, asr #0xd
-    ldr r1, [r2, #4]
-    and r2, r3, #1
-    strb r2, [r1, #0xa6]
-    add sp, sp, #0x20
-    ldmia sp!, {r3, r4, r5, pc}
+    SyncShiftTab teamShifts = syncbits::data_020dedb4;
+    SyncShiftTab flagShifts = syncbits::data_020dedc4;
+    Scene* scene = (Scene*)((SceneManager*)syncbits::g_sceneMgr)->scene;
+    u32 i;
+    u32 slot;
+    WorkEnts** work;
+    u16 bits;
+
+    i = 1;
+    if (i < (u32)scene->f3b) {
+        work = (WorkEnts**)&g_work;
+        do {
+            scene->state[i] = ((u16)((*work)->e[i].w >> 16) >> 11) & 3;
+            i++;
+            scene = (Scene*)((SceneManager*)syncbits::g_sceneMgr)->scene;
+        } while (i < (u32)scene->f3b);
+    }
+    work = (WorkEnts**)&g_work;
+    for (slot = 1; slot < 4; slot++) {
+        ((Scene*)((SceneManager*)syncbits::g_sceneMgr)->scene)->slotTeam[slot] = ((u16)((*work)->e[0].w >> 16) >> teamShifts.v[slot]) & 3;
+    }
+    for (i = 0; i < 4; i++) {
+        s8 flag = ((u16)((*work)->e[0].w >> 16) >> flagShifts.v[i]) & 1;
+        if (flag) ((Scene*)((SceneManager*)syncbits::g_sceneMgr)->scene)->teamFlag[i] = flag;
+    }
+    bits = (*work)->e[0].w >> 16;
+    ((Scene*)((SceneManager*)syncbits::g_sceneMgr)->scene)->f_a5 = (bits >> 10) & 1;
+    ((Scene*)((SceneManager*)syncbits::g_sceneMgr)->scene)->f_a6 = (bits >> 13) & 1;
 }

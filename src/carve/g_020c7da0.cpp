@@ -1,6 +1,8 @@
 #define EXTERN_C_DECL extern "C"
 
 #include "region.h"
+#include "manual_asset.h"
+#include "save_error_mode.h"
 
 extern "C" void _Z11Sound_Resetv(...);
 
@@ -31,74 +33,81 @@ extern "C" int func_0201c154(void*);
 extern "C" void Msg_ClearCounters(...);
 
 extern "C" void func_02019dd4(...);
-extern "C" void func_02015b10(...);
+extern "C" void func_02015b10(unsigned int value, void* dst, unsigned int size);
 
 extern "C" void func_0201c1e8(...);
-extern "C" void func_02029b38(...);
+extern "C" void func_02029b38(int n);
 
 extern "C" void func_0209a674(...);
-extern "C" void _Z17Subtask_InitBgSubi(...);
-extern "C" void func_02029fe8(...);
+extern "C" void _Z17Subtask_InitBgSubi(int n);
+extern "C" void func_02029fe8(int n);
 
 extern "C" void func_02049a28(...);
-extern "C" void func_0209b90c(...);
-extern "C" void func_02029d0c(...);
+extern "C" void func_0209b90c(int n);
+extern "C" void func_02029d0c(int a, int b);
 
 extern "C" void func_0202a60c(...);
 extern "C" void _Z12Sound_Reset2v(...);
-extern "C" void data_020ce4d0(...);
+extern "C" const unsigned short data_020ce4d0[];
 
 extern "C" void func_0204bb9c(...);
 extern "C" int func_0201d550(void);
 extern "C" void Tiny_14_02026774(...);
-extern "C" void _ZN11GameContext7getDataEj(...);
+extern "C" unsigned char* _ZN11GameContext7getDataEj(void* ctx, unsigned int id);
 
 extern "C" void func_0204bbb8(...);
 extern "C" int func_02012e58(void);
-extern "C" void func_02056ee0(...);
-extern "C" void a5_2029c60(...);
+extern "C" unsigned int func_02056ee0(void);
+extern "C" void a5_2029c60(void* data, int a, int b);
 extern "C" unsigned char* GetGlobalContext(void);
 extern "C" void func_0209ecbc(...);
 
 extern "C" void Heap_Commit(...);
 extern "C" int func_0201d514(int enabled);
-extern "C" void MIi_CpuClear16(...);
+extern "C" void MIi_CpuClear16(unsigned short value, void* dst, int size);
 extern "C" void _ZN12Cls_0211c6e05setupEi(...);
 
 extern "C" void func_0204a0b4(...);
 extern "C" void* GetWirelessSession(void);
-extern "C" void data_021271d4(...);
+struct MessageBox;
+extern "C" MessageBox data_021271d4;
 extern "C" void Save_InitDefaultImage(...);
-extern "C" void data_02127214(...);
-extern "C" void a5_sound(...);
+extern "C" unsigned char data_02127214[];
+extern "C" void a5_sound(int id);
 
 extern "C" struct ManualAssetName data_020df1e8;
 extern "C" void Msg_ResetAll(...);
 extern "C" int Game_MgrCheck(void* session);
-extern "C" void func_0204c4bc(...);
-extern "C" void func_0209b880(...);
-extern "C" void func_0209eb70(...);
+extern "C" unsigned int func_0204c4bc(void* id, MessageBox* p);
+extern "C" void func_0209b880(int n);
+extern "C" void func_0209eb70(void* p);
 extern "C" void func_0209b9cc(...);
 
-extern "C" void data_021271ac(...);
+extern "C" const char data_021271ac[];
 extern "C" void _Z19Screen3_SetVariant2v(...);
 extern "C" void func_0200eec8(...);
 extern "C" void func_0201d038(...);
-extern "C" void Pad_SetBlend(...);
-extern "C" void func_02082ee0(...);
+extern "C" void Pad_SetBlend(unsigned char a, unsigned char b);
+extern "C" void func_02082ee0(int n);
 
-extern "C" void func_020befd0(...);
-extern "C" void func_020bf05c(...);
-extern "C" void func_020bf06c(...);
-extern "C" void func_020827a8(...);
-extern "C" void* NNS_FndAllocFromAllocator(void* allocator, int size);
-extern "C" void NNS_FndFreeToAllocator(void* allocator, void* p);
+extern "C" void func_020827a8(int mode);
+extern "C" void* NNS_FndAllocFromAllocator(SDKAllocator* allocator, unsigned int size);
+extern "C" void NNS_FndFreeToAllocator(SDKAllocator* allocator, void* p);
 extern "C" void func_0200ef08(...);
 extern "C" void func_0200c574(...);
 extern "C" void func_02012ea8(...);
 extern "C" void data_021271c4(...);
 extern "C" void _ZdaPv(void* p);
-extern "C" void (* const data_021271cc[2])();
+// The assembly data unit groups the two dispatch pointers and a 56-byte message
+// descriptor; data_021271d4 labels the descriptor at data_021271cc + 8.
+struct MessageBox {
+    unsigned short* tilemap;
+    unsigned char* glyphBuffer;
+    unsigned char reserved[0x2c];
+    void* interpreter;
+};
+struct Mode11Data { void (* const handlers[2])(); MessageBox box; };
+extern "C" Mode11Data data_021271cc;
 extern "C" const unsigned int data_020df200[];
 extern "C" unsigned char g_mode500[0x5c];
 extern "C" void (* const data_0212720c[2])();
@@ -139,12 +148,7 @@ extern "C" void Cls_02127204_vf00(void);
 extern "C" void Cls_02127204_vf01(void);
 
 
-struct ManualAssetState { unsigned char pad[20]; void* common; void* pages[3]; unsigned char reserved[28]; };
-struct ManualAssetEntry { unsigned int a, b; };
-struct ManualAssetName { unsigned char bytes[21]; };
-extern "C" ManualAssetState g_manualAssetState;
-extern "C" unsigned char g_manualAssetAllocator[];
-extern "C" ManualAssetEntry g_manualAssetEntries[];
+struct ManualAssetName { char bytes[21]; };
 
 struct ManualDestructorChain { ManualDestructorChain* next; void (*destructor)(void*, int); void* object; };
 extern "C" unsigned int g_manualLocalGuard[1];
@@ -162,26 +166,35 @@ extern "C" void* (*g_0212c564)(void);
 extern "C" void func_020830ec(void*);
 struct GState49c0 { unsigned char pad[4]; unsigned short t; };
 extern "C" GState49c0 g_021349c0;
+extern "C" unsigned short g_021355a0;
+extern "C" unsigned char g_subModeReq;    // 0x0212C508
+// The startup display block at 0x0212C75C: control word plus the two BG offset triples.
+struct MainStartup {
+    unsigned short ctrl, pad2[3];
+    unsigned short f8, fa, fc, padE[3];
+    unsigned short f14, f16, f18;
+};
+extern "C" MainStartup g_0212c75c;
 
 // rom: 0x020c7da0 ManpagesNarc_Load
 extern "C" void ManpagesNarc_Load(void)
 {
-    void* list[3];
+    NNSG2dFont* list[3];
     ManualAssetName name = data_020df1e8;
-    for (int i = 0; i < 3; ++i) list[i] = &g_manualAssetEntries[i];
-    func_020befd0(&g_manualAssetState, g_manualAssetAllocator, &name, (void*)data_021271ac, list);
+    for (int i = 0; i < 3; ++i) list[i] = &g_manualAssetState.fonts[i];
+    func_020befd0(&g_manualAssetState.viewer, &g_manualAssetState.allocator, name.bytes, data_021271ac, list);
 }
 
 // rom: 0x020c7e28 func_020c7e28
 extern "C" void func_020c7e28(void)
 {
-    func_020bf05c((void*)(REGW_DATA(0x0218704c)));
+    func_020bf05c(&g_manualAssetState.viewer);
 }
 
 // rom: 0x020c7e3c func_020c7e3c
 extern "C" void func_020c7e3c(void)
 {
-    func_020bf06c(&g_manualAssetState, g_manualAssetAllocator);
+    func_020bf06c(&g_manualAssetState.viewer, &g_manualAssetState.allocator);
 }
 
 // rom: 0x020c7e58 func_020c7e58
@@ -210,12 +223,12 @@ extern "C" void func_020c7ed4(void)
     func_02012e68();
     *(volatile unsigned int*)0x04001000 &= ~0x10000u;
     func_0201500c(0x1ff);
-    func_02015b10(0, 0x06800000, 0xa4000);
+    func_02015b10(0, (void*)0x06800000, 0xa4000);
     func_02015448();
-    func_02015b10(0xc0, 0x07000000, 0x400);
-    func_02015b10(0, 0x05000000, 0x400);
-    func_02015b10(0xc0, 0x07000400, 0x400);
-    func_02015b10(0, 0x05000400, 0x400);
+    func_02015b10(0xc0, (void*)0x07000000, 0x400);
+    func_02015b10(0, (void*)0x05000000, 0x400);
+    func_02015b10(0xc0, (void*)0x07000400, 0x400);
+    func_02015b10(0, (void*)0x05000400, 0x400);
     func_020148f0(1);
     func_02014af4(2);
     func_02012eec(1, 0, 0);
@@ -250,7 +263,7 @@ extern "C" void func_020c7ed4(void)
 extern "C" void* func_020c806c(int size)
 {
     if (size <= 0) size = 1;
-    void* result = NNS_FndAllocFromAllocator((void*)(REGW_DATA(0x02187050)), size);
+    void* result = NNS_FndAllocFromAllocator(&g_manualAssetState.allocator, size);
     if (!result) return 0;
     return result;
 }
@@ -258,7 +271,7 @@ extern "C" void* func_020c806c(int size)
 // rom: 0x020c8094 func_020c8094
 extern "C" void func_020c8094(void* p)
 {
-    if (p) NNS_FndFreeToAllocator((void*)(REGW_DATA(0x02187050)), p);
+    if (p) NNS_FndFreeToAllocator(&g_manualAssetState.allocator, p);
 }
 
 // rom: 0x020c80b0 func_020c80b0
@@ -398,7 +411,7 @@ extern "C" void* Cls_021271bc_vf01(void* self)
 }
 
 // rom: 0x020c83b8 _Z10MainMode11v
-extern "C" void _Z10MainMode11v(void) { data_021271cc[g_mode500[0]](); }
+extern "C" void _Z10MainMode11v(void) { data_021271cc.handlers[g_mode500[0]](); }
 
 // rom: 0x020c83dc func_020c83dc
 extern "C" void func_020c83dc(int x, int y)
@@ -416,161 +429,105 @@ extern "C" void func_020c83dc(int x, int y)
 }
 
 // rom: 0x020c84ac Cls_021271bc_vf02
-extern "C" asm void Cls_021271bc_vf02(void)
+#pragma push
+#pragma opt_propagation off
+// Sets up main mode 11, the screen shown when the save file can't be used: clears both screens, then shows the
+// message for what is wrong with the file and picks the phase Cls_021271bc_vf03 goes on from.
+extern "C" void Cls_021271bc_vf02(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    bl GetWirelessSession
-    ldr r0, =REGW_DATA(0x21870b0)
-    mov r7, #0
-    str r7, [r0]
-    bl func_0202a60c
-    bl func_0204bb9c
-    bl func_0204bbb8
-    bl func_02080e58
-    bl Msg_ClearCounters
-    bl Heap_Commit
-    bl func_0204a0b4
-    ldr r4, =0x6014000
-    mov r0, r7
-    mov r2, #0x4000
-    mov r1, r4
-    bl func_02015b10
-    mov r6, #0x800
-    sub r1, r4, #0x13000
-    mov r0, r7
-    mov r2, r6
-    bl func_02015b10
-    mov r0, #0x15
-    bl func_02029b38
-    mov r0, #0x1b
-    bl func_02029fe8
-    bl GetGlobalContext
-    mov r1, #0x36
-    bl _ZN11GameContext7getDataEj
-    mov r5, #1
-    mov r1, #0x10
-    mov r2, r5
-    bl a5_2029c60
-    mov r0, r7
-    mov r1, r7
-    bl func_02029d0c
-    mov r4, #0x5000000
-    ldr r8, =REGW_DATA(0x21355a0)
-    strh r7, [r4]
-    mov r0, r5
-    strh r7, [r8]
-    bl _Z17Subtask_InitBgSubi
-    add r1, r4, #0x400
-    ldr r4, =0x4001000
-    add r0, r6, #0x88
-    ldr r2, [r4]
-    bic r2, r2, #0x1f00
-    str r2, [r4]
-    strh r7, [r1]
-    strh r7, [r8]
-    bl func_0209b90c
-    ldr r1, =data_020ce4d0
-    ldr r0, =REGW_DATA(0x212c75c)
-    ldrh r2, [r1, #0x24]
-    ldrh r1, [r1, #0x2a]
-    strh r2, [r0, #8]
-    strh r7, [r0, #0xc]
-    strh r7, [r0, #0xa]
-    mov r2, #0x1340
-    strh r2, [r0]
-    strh r1, [r0, #0x14]
-    strh r7, [r0, #0x18]
-    strh r7, [r0, #0x16]
-    ldrh r1, [r0]
-    orr r1, r1, #0x1b40
-    strh r1, [r0]
-    bl Tiny_14_02026774
-    bl func_02012ea8
-    ldr r0, [r4]
-    orr r0, r0, #0x10000
-    str r0, [r4]
-    bl GetGlobalContext
-    ldr r8, =data_021271cc
-    add r0, r0, #0x1bc
-    str r0, [r8, #0x3c]
-    bl func_02056ee0
-    cmp r0, #4
-    addls pc, pc, r0, lsl #2
-    b _L20c86d4
-    b _L20c85fc
-    b _L20c86a4
-    b _L20c86d4
-    b _L20c8628
-    b _L20c8660
-_L20c85fc:
-    ldr r1, [r8, #8]
-    mov r0, #5
-    mov r2, #0x600
-    bl MIi_CpuClear16
-    ldr r1, =REGW_DATA(0x212c4dc)
-    mov r3, #0x14
-    ldr r0, =REGW_DATA(0x21349c0)
-    mov r2, #8
-    strb r3, [r1]
-    strh r2, [r0, #4]
-    b _L20c86d4
-_L20c8628:
-    ldr r1, [r8, #8]
-    mov r0, #5
-    mov r2, #0x600
-    bl MIi_CpuClear16
-    ldr r1, =data_021271d4
-    sub r0, r6, #0xd
-    bl func_0204c4bc
-    ldr r1, =REGW_DATA(0x21349c0)
-    mov r3, #0xb4
-    ldr r0, =REGW_DATA(0x212c4dc)
-    mov r2, #0xa
-    strh r3, [r1, #4]
-_L20c8658:
-    strb r2, [r0]
-    b _L20c86d4
-_L20c8660:
-    ldr r1, [r8, #8]
-    mov r0, #5
-    mov r2, #0x600
-    bl MIi_CpuClear16
-    ldr r1, =data_021271d4
-    add r0, r5, #0x7f0
-    bl func_0204c4bc
-    ldr r1, [r4]
-    mov r0, r7
-    bic r1, r1, #0x10000
-    str r1, [r4]
-    bl func_020827a8
-    ldr r1, =REGW_DATA(0x212c508)
-    ldr r0, =REGW_DATA(0x212c4dc)
-    mov r2, #0xff
-    strb r7, [r1]
-    b _L20c8658
-_L20c86a4:
-    ldr r1, [r8, #8]
-    mov r0, #5
-    mov r2, #0x600
-    bl MIi_CpuClear16
-    ldr r1, =data_021271d4
-    sub r0, r6, #0xd
-    bl func_0204c4bc
-    ldr r0, =REGW_DATA(0x212c4dc)
-    ldr r1, =REGW_DATA(0x21349c0)
-    mov r2, #0xb4
-    strh r2, [r1, #4]
-    strb r7, [r0]
-_L20c86d4:
-    mov r0, #0
-    mov r1, #8
-    bl Pad_SetBlend
-    ldr r0, =g_mode500
-    ldrb r1, [r0]
-    add r1, r1, #1
-    strb r1, [r0]
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
+    // Clear what the previous mode left
+    GetWirelessSession();
+    data_021870b0 = 0;    // the A button prompt's animation
+    func_0202a60c();
+    func_0204bb9c();
+    func_0204bbb8();
+    func_02080e58();
+    Msg_ClearCounters();
+    Heap_Commit();
+    func_0204a0b4();
+
+    func_02015b10(0, (void*)0x6014000, 0x4000);
+    func_02015b10(0, (void*)0x6001000, 0x800);
+    func_02029b38(0x15);
+    func_02029fe8(0x1b);
+    a5_2029c60(_ZN11GameContext7getDataEj(GetGlobalContext(), 0x36), 0x10, 1);
+    func_02029d0c(0, 0);
+
+    // Black backdrops, and nothing shown on the lower screen yet
+    *(volatile unsigned short*)0x05000000 = 0;
+    g_021355a0 = 0;
+    _Z17Subtask_InitBgSubi(1);
+    *(volatile unsigned int*)0x04001000 &= ~0x1f00;
+    *(volatile unsigned short*)0x05000400 = 0;
+    g_021355a0 = 0;
+    func_0209b90c(0x888);
+
+    // The message's background
+    int zero = 0;
+    g_0212c75c.f8 = data_020ce4d0[0x24 / 2];
+    g_0212c75c.fc = zero;
+    int control = 0x1340;
+    g_0212c75c.fa = zero;
+    g_0212c75c.ctrl = control;
+    g_0212c75c.f14 = data_020ce4d0[0x2a / 2];
+    g_0212c75c.f18 = zero;
+    g_0212c75c.f16 = zero;
+    g_0212c75c.ctrl |= 0x1b40;
+    Tiny_14_02026774();
+
+    // Turn both screens on
+    func_02012ea8();
+    *(volatile unsigned int*)0x04001000 |= 0x10000;
+
+    data_021271cc.box.interpreter = GetGlobalContext() + 0x1bc;
+    unsigned char phase;
+    switch (func_02056ee0()) {
+    case SAVE_STATUS_OK:
+        MIi_CpuClear16(MESSAGE_TILEMAP_BLANK, data_021271cc.box.tilemap, MESSAGE_TILEMAP_SIZE);
+        {
+            phase = SAVE_ERROR_PHASE_LEAVE;
+            unsigned short frames = 8;
+            unsigned char* phaseState = &g_0212c4dc;
+            GState49c0* timer = &g_021349c0;
+            *phaseState = phase;
+            timer->t = frames;
+        }
+        break;
+    case SAVE_STATUS_FATAL_3:
+        MIi_CpuClear16(MESSAGE_TILEMAP_BLANK, data_021271cc.box.tilemap, MESSAGE_TILEMAP_SIZE);
+        func_0204c4bc((void*)SAVE_ERROR_MSG_RENEW, &data_021271d4);
+        {
+            unsigned short frames = SAVE_ERROR_WAIT_FRAMES;
+            phase = SAVE_ERROR_PHASE_FATAL_3;
+            GState49c0* timer = &g_021349c0;
+            timer->t = frames;
+            g_0212c4dc = phase;
+        }
+        break;
+    case SAVE_STATUS_FATAL_4:
+        MIi_CpuClear16(MESSAGE_TILEMAP_BLANK, data_021271cc.box.tilemap, MESSAGE_TILEMAP_SIZE);
+        func_0204c4bc((void*)SAVE_ERROR_MSG_STOPPED, &data_021271d4);
+        *(volatile unsigned int*)0x04001000 &= ~0x10000;    // the lower screen stays off
+        func_020827a8(0);
+        phase = SAVE_ERROR_PHASE_STOPPED;
+        g_subModeReq = 0;
+        g_0212c4dc = phase;
+        break;
+    case SAVE_STATUS_UNREADABLE:
+        MIi_CpuClear16(MESSAGE_TILEMAP_BLANK, data_021271cc.box.tilemap, MESSAGE_TILEMAP_SIZE);
+        func_0204c4bc((void*)SAVE_ERROR_MSG_RENEW, &data_021271d4);
+        {
+            unsigned short frames = SAVE_ERROR_WAIT_FRAMES;
+            GState49c0* timer = &g_021349c0;
+            timer->t = frames;
+            g_0212c4dc = SAVE_ERROR_PHASE_UNREADABLE;
+        }
+        break;
+    }
+    Pad_SetBlend(0, 8);    // fade in
+    g_mode500[0]++;
 }
+#pragma pop
 
 // rom: 0x020c8724 Cls_021271bc_vf03
 #pragma thumb on
@@ -580,59 +537,62 @@ extern "C" void arm9i_021870e0(int);
 extern "C" void Arm9i_021870e0(int);
 #pragma push
 #pragma opt_lifetimes off
+// Runs main mode 11, the save error screen Cls_021271bc_vf02 set up, by its phase (g_0212c4dc): waits for A, makes a
+// new save file while a message says so, fades out and goes to main mode 0. Some errors just stay on the screen.
 extern "C" void Cls_021271bc_vf03(void)
 {
     GState49c0* timer = &g_021349c0;
-    typedef void* (*GetData)(void*, unsigned int);
-    a5_2029c60(((GetData)_ZN11GameContext7getDataEj)(GetGlobalContext(), 0x5f), 0x15, 1);
+    a5_2029c60(_ZN11GameContext7getDataEj(GetGlobalContext(), 0x5f), 0x15, 1);
+    // g_0212c5ac is set while the screen fades
     switch (*(volatile unsigned char*)&g_0212c4dc) {
-case 0:
-if (*(volatile unsigned char*)&g_0212c5ac) return;
+    case SAVE_ERROR_PHASE_UNREADABLE:
+        if (*(volatile unsigned char*)&g_0212c5ac) return;
         if (!timer->t) {
-            func_020c83dc(0xe0, 0x94);
-            if (data_0212c510 & 1) {
+            func_020c83dc(A_PROMPT_X, A_PROMPT_Y);
+            if (data_0212c510 & 1) {    // A
                 a5_sound(0x3e);
-                func_020c83dc(0x140, 0x94);
-                MIi_CpuClear16(5, ((void* const*)data_021271cc)[2], 0x600);
-                func_0204c4bc(0x7f7, data_021271d4);
-                unsigned int value = g_0212c4dc;
-                timer->t = 0x78;
-                g_0212c4dc = value + 1;
+                func_020c83dc(A_PROMPT_X_HIDDEN, A_PROMPT_Y);
+                MIi_CpuClear16(MESSAGE_TILEMAP_BLANK, data_021271cc.box.tilemap, MESSAGE_TILEMAP_SIZE);
+                func_0204c4bc((void*)SAVE_ERROR_MSG_WORKING, &data_021271d4);
+                unsigned int phase = g_0212c4dc;
+                timer->t = SAVE_ERROR_RENEW_FRAMES;
+                g_0212c4dc = phase + 1;
             }
         } else { --timer->t; }
         break;
-case 1:
-        func_020c83dc(0x140, 0x94);
-        if (timer->t == 60) Save_InitDefaultImage();
+    case SAVE_ERROR_PHASE_RENEW:
+        func_020c83dc(A_PROMPT_X_HIDDEN, A_PROMPT_Y);
+        if (timer->t == SAVE_ERROR_RENEW_AT) Save_InitDefaultImage();
         --timer->t;
         if (!timer->t) {
-            Pad_SetBlend(1, 8);
+            Pad_SetBlend(1, 8);    // fade out
             func_0209b880(0x888);
             ++g_0212c4dc;
         }
         break;
-case 2:
+    case SAVE_ERROR_PHASE_FADE_OUT:
         if (*(volatile unsigned char*)&g_0212c5ac) return;
         func_02082ee0(0); func_020827a8(2); break;
-case 10:
-if (*(volatile unsigned char*)&g_0212c5ac) return;
+
+    case SAVE_ERROR_PHASE_FATAL_3:
+        if (*(volatile unsigned char*)&g_0212c5ac) return;
         if (!timer->t) {
-            func_020c83dc(0xe0, 0x94);
-            if (data_0212c510 & 1) {
+            func_020c83dc(A_PROMPT_X, A_PROMPT_Y);
+            if (data_0212c510 & 1) {    // A
                 a5_sound(0x3e);
-                func_020c83dc(0x140, 0x94);
-                MIi_CpuClear16(5, ((void* const*)data_021271cc)[2], 0x600);
-                func_0204c4bc(0x7f7, data_021271d4);
-                unsigned int value = g_0212c4dc;
-                timer->t = 0x78;
-                g_0212c4dc = value + 1;
+                func_020c83dc(A_PROMPT_X_HIDDEN, A_PROMPT_Y);
+                MIi_CpuClear16(MESSAGE_TILEMAP_BLANK, data_021271cc.box.tilemap, MESSAGE_TILEMAP_SIZE);
+                func_0204c4bc((void*)SAVE_ERROR_MSG_WORKING, &data_021271d4);
+                unsigned int phase = g_0212c4dc;
+                timer->t = SAVE_ERROR_RENEW_FRAMES;
+                g_0212c4dc = phase + 1;
             }
         } else { --timer->t; }
         break;
-case 11:
-        func_020c83dc(0x140, 0x94);
-        if (timer->t == 60) {
-            Arm9i_021870e0(0);
+    case SAVE_ERROR_PHASE_FATAL_3_RENEW:
+        func_020c83dc(A_PROMPT_X_HIDDEN, A_PROMPT_Y);
+        if (timer->t == SAVE_ERROR_RENEW_AT) {
+            Arm9i_021870e0(0);    // 0: the dataPub archive, where the save file is
             Save_InitDefaultImage();
         }
         --timer->t;
@@ -642,16 +602,17 @@ case 11:
             ++g_0212c4dc;
         }
         break;
-case 12:
+    case SAVE_ERROR_PHASE_FATAL_3_FADE_OUT:
         if (*(volatile unsigned char*)&g_0212c5ac) return;
         func_02082ee0(0); func_020827a8(2); break;
-case 20:
+
+    case SAVE_ERROR_PHASE_LEAVE:
         func_02082ee0(0); func_020827a8(2); break;
-case 255:
+    case SAVE_ERROR_PHASE_STOPPED:
         if (*(volatile unsigned char*)&g_0212c5ac) return;
         break;
-default: break;
-}
+    default: break;
+    }
     void* current = g_0212c564();
     func_020830ec(current);
 }
@@ -660,92 +621,54 @@ default: break;
 extern "C" void _Z10MainMode12v(void) { data_0212720c[g_mode500[0]](); }
 
 // rom: 0x020c89bc Cls_02127204_vf00
-extern "C" asm void Cls_02127204_vf00(void)
+#pragma push
+#pragma opt_propagation off
+extern "C" void Cls_02127204_vf00(void)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    bl GetWirelessSession
-    bl func_0202a60c
-    bl func_0204bb9c
-    bl func_0204bbb8
-    bl func_02080e58
-    bl Msg_ClearCounters
-    bl Heap_Commit
-    bl func_0204a0b4
-    ldr r4, =0x6014000
-    mov r6, #0
-    mov r0, r6
-    mov r2, #0x4000
-    mov r1, r4
-    bl func_02015b10
-    sub r1, r4, #0x13000
-    mov r0, r6
-    mov r2, #0x800
-    bl func_02015b10
-    mov r0, #0x15
-    bl func_02029b38
-    mov r0, #0x1b
-    bl func_02029fe8
-    mov r0, r6
-    mov r1, r6
-    bl func_02029d0c
-    mov r0, #0x5000000
-    strh r6, [r0]
-    ldr r0, =REGW_DATA(0x21355a0)
-    ldr r5, =0x4001000
-    strh r6, [r0]
-    ldr r0, [r5]
-    mov r4, #8
-    bic r0, r0, #0x1f00
-    str r0, [r5]
-    mov r0, r4
-    bl func_020827a8
-    ldr r1, =data_020ce4d0
-    ldr r0, =REGW_DATA(0x212c75c)
-    ldrh r2, [r1, #0x24]
-    ldrh r1, [r1, #0x2a]
-    strh r2, [r0, #8]
-    strh r6, [r0, #0xc]
-    strh r6, [r0, #0xa]
-    mov r2, #0x1340
-    strh r2, [r0]
-    strh r1, [r0, #0x14]
-    strh r6, [r0, #0x18]
-    strh r6, [r0, #0x16]
-    bl Tiny_14_02026774
-    bl func_02012ea8
-    ldr r0, [r5]
-    orr r0, r0, #0x10000
-    str r0, [r5]
-    bl GetGlobalContext
-    add r2, r0, #0x1bc
-    ldr r1, =data_0212720c
-    mov r5, #0x600
-    str r2, [r1, #0x3c]
-    ldr r1, [r1, #8]
-    mov r0, #5
-    mov r2, r5
-    bl MIi_CpuClear16
-    ldr r1, =data_02127214
-    add r0, r5, #0x1f4
-    bl func_0204c4bc
-    bl GetGlobalContext
-    add r0, r0, #0x1f8
-    bl func_0209eb70
-    ldr r2, =REGW_DATA(0x21349c0)
-    mov r3, #0xb4
-    mov r1, r4
-    mov r0, r6
-    strh r3, [r2, #4]
-    bl Pad_SetBlend
-    ldr r1, =g_mode500
-    ldr r0, =REGW_DATA(0x212c4dc)
-    ldrb r2, [r1]
-    strb r6, [r0]
-    add r0, r2, #1
-    strb r0, [r1]
-    ldmia sp!, {r4, r5, r6, pc}
-}
+    GetWirelessSession();
+    func_0202a60c();
+    func_0204bb9c();
+    func_0204bbb8();
+    func_02080e58();
+    Msg_ClearCounters();
+    Heap_Commit();
+    func_0204a0b4();
 
+    func_02015b10(0, (void*)0x6014000, 0x4000);
+    func_02015b10(0, (void*)0x6001000, 0x800);
+    func_02029b38(0x15);
+    func_02029fe8(0x1b);
+    func_02029d0c(0, 0);
+
+    *(volatile unsigned short*)0x05000000 = 0;
+    g_021355a0 = 0;
+    *(volatile unsigned int*)0x04001000 &= ~0x1f00;
+    func_020827a8(8);
+
+    int zero = 0;
+    g_0212c75c.f8 = data_020ce4d0[0x24 / 2];
+    g_0212c75c.fc = zero;
+    int control = 0x1340;
+    g_0212c75c.fa = zero;
+    g_0212c75c.ctrl = control;
+    g_0212c75c.f14 = data_020ce4d0[0x2a / 2];
+    g_0212c75c.f18 = zero;
+    g_0212c75c.f16 = zero;
+    Tiny_14_02026774();
+    func_02012ea8();
+    *(volatile unsigned int*)0x04001000 |= 0x10000;
+
+    ((Mode11Data*)data_0212720c)->box.interpreter = GetGlobalContext() + 0x1bc;
+    MIi_CpuClear16(5, ((Mode11Data*)data_0212720c)->box.tilemap, 0x600);
+    func_0204c4bc((void*)0x7f4, (MessageBox*)data_02127214);
+    func_0209eb70(GetGlobalContext() + 0x1f8);
+    g_021349c0.t = 0xb4;
+    Pad_SetBlend(0, 8);
+    unsigned char mode = *(volatile unsigned char*)g_mode500;
+    g_0212c4dc = 0;
+    g_mode500[0] = mode + 1;
+}
+#pragma pop
 // rom: 0x020c8b2c Cls_02127204_vf01
 extern "C" void Cls_02127204_vf01(void)
 {

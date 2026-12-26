@@ -39,12 +39,12 @@
 0x020b70e4	_ZN4ntmv3m2d16ResourceAccessorD1Ev	4	arm	MATCH	src/m2d/resource.cpp	4 bytes, 0 relocs masked; identical body also in loader.cpp, uielement.cpp
 0x020b70e8	_ZN4ntmv3m2d16ResourceAccessorD0Ev	20	arm	MATCH	src/m2d/resource.cpp	20 bytes, 1 relocs masked
 0x020b70fc	_ZN4ntmv3m2d16ResourceAccessorD2Ev	4	arm	MATCH	src/m2d/resource.cpp	4 bytes, 0 relocs masked; identical body also in loader.cpp, uielement.cpp
-0x020b7100	_ZN4ntmv3m2d16ResourceAccessorC2Ev	16	arm	MATCH	src/m2d/resource.cpp	16 bytes, 1 relocs masked
+0x020b7100	_ZN4ntmv3m2d16ResourceAccessorC2Ev	16	arm	MATCH	src/carve/g_020be244.cpp	Native constructor emitted by ManualViewer factory; routed whole .manual_resource_ctor section to resource address
 0x020b7110	ntmv::m2d::m2d_FourCCToString	44	arm	MATCH	src/m2d/resource.cpp	44 bytes, 0 relocs masked
 0x020b713c	ntmv::m2d::m2d_ShortToString	24	arm	MATCH	src/m2d/resource.cpp	24 bytes, 0 relocs masked
 0x020b7154	ntmv::m2d::Path_Join3	88	arm	MATCH	src/m2d/resource.cpp	88 bytes, 4 relocs masked
 0x020b71ac	ntmv::m2d::Path_Join4	108	arm	MATCH	src/m2d/resource.cpp	108 bytes, 5 relocs masked
-0x020b7218	_ZN4ntmv3m2d19ArcResourceAccessorC2Ev	48	arm	MATCH	src/m2d/resource.cpp	48 bytes, 2 relocs masked
+0x020b7218	_ZN4ntmv3m2d19ArcResourceAccessorC1Ev	48	arm	MATCH	src/carve/g_020be244.cpp	Native constructor emitted by ManualViewer factory; routed whole .manual_arc_ctor section to resource address
 0x020b7248	ntmv::m2d::ArcResourceAccessor::registerArchive	32	arm	MATCH	src/m2d/resource.cpp	32 bytes, 1 relocs masked
 0x020b7268	ntmv::m2d::ArcResourceAccessor::find	36	arm	MATCH	src/m2d/resource.cpp	36 bytes, 1 relocs masked
 0x020b728c	ntmv::m2d::ArcResourceAccessor::findSub	84	arm	MATCH	src/m2d/resource.cpp	84 bytes, 2 relocs masked
@@ -138,7 +138,7 @@
 0x020b9844	ntmv::m2d::detail::ItemsPanel::fillNumbered	180	arm	MATCH	src/m2d/itemspanel.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020b9d30	ntmv::m2d::detail::ItemsPanel::setExtraChild	40	arm	MATCH	src/m2d/itemspanel.cpp	40 bytes, 0 relocs masked
 0x020b9fac	ntmv::m2d::m2d_TocItemGetter	88	arm	MATCH	src/m2d/itemspanel.cpp	88 bytes, 1 relocs masked
-0x020ba0d0	func_020ba0d0	1612	arm	MATCH	src/m2d/manualtoc.cpp	asm transcription of ROM; my_diff words_differ=0
+0x020ba0d0	func_020ba0d0	1612	arm	MATCH	src/m2d/manualtoc.cpp	semantic C++; 2026-10-29 make proof SWAP=src/m2d/manualtoc.cpp: byte-identical PAL, USA and JPN source-swap images
 0x020ba71c	ntmv::m2d::m2d_newScrollButton	44	arm	MATCH	src/m2d/manualtoc.cpp	44 bytes, 2 relocs masked; identical body also in loader.cpp
 0x020ba748	ntmv::m2d::m2d_newPanel	44	arm	MATCH	src/m2d/manualtoc.cpp	44 bytes, 2 relocs masked
 0x020ba774	ntmv::m2d::m2d_newElement	108	arm	MATCH	src/m2d/manualtoc.cpp	108 bytes, 2 relocs masked

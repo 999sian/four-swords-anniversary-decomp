@@ -17,7 +17,12 @@ class ResourceAccessor {
 public:
     ResourceAccessor();                 // 0x020b7100
     virtual ~ResourceAccessor();        // vf00 0x020b70e4, vf01 (deleting) 0x020b70e8
+    virtual const void* find(unsigned int fourcc, const char* name) = 0;
+    virtual const void* findSub(unsigned int fourcc, const char* name) = 0;
+    virtual void setSub(unsigned short sub) = 0;
+    virtual bool exists(unsigned int fourcc, unsigned short sub, const char* name) = 0;
 };
+struct Page;
 
 class ArcResourceAccessor : public ResourceAccessor {
 public:
@@ -33,6 +38,19 @@ public:
     unsigned short sub;     // +0x102
     bool registered;        // +0x104
 };
+
+#pragma define_section manual_resource_ctor ".manual_resource_ctor" pcrel32 RX
+#pragma section manual_resource_ctor begin
+inline __declspec(noinline) ResourceAccessor::ResourceAccessor() {}
+#pragma section manual_resource_ctor end
+
+#pragma define_section manual_arc_ctor ".manual_arc_ctor" pcrel32 RX
+#pragma section manual_arc_ctor begin
+inline __declspec(noinline) ArcResourceAccessor::ArcResourceAccessor()
+    : sub(0), registered(false)
+{
+}
+#pragma section manual_arc_ctor end
 
 namespace detail {
 
@@ -71,7 +89,17 @@ struct Texture {
     // +16: palette[ncolors] (fmt 4) then w*h u8 indices, or w*h u16 (fmt 7)
 };
 
-TexelPicker* CreateTexelPicker(TexelPicker* mem, Texture* const* const* tex);   // 0x020b7528
+// storage is null or holds a live base picker; selected formats replace it in-place.
+TexelPicker* CreateTexelPicker(void* storage, Texture* const* const* tex);   // 0x020b7528
 
 } // namespace detail
 }}
+
+extern "C" bool Page_load(ntmv::m2d::Page*, ntmv::m2d::Allocator*, const void*,
+                           ntmv::m2d::ResourceAccessor*);
+
+struct ManualLanguageList {
+    unsigned short count;
+    const unsigned short* langs;
+};
+extern "C" int func_020bf09c(ManualLanguageList*, const char*, ntmv::m2d::ResourceAccessor*);

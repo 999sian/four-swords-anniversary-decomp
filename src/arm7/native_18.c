@@ -155,12 +155,12 @@ extern void OS_SleepThread(void* queue);
 extern u32 FUN_037c5aec(int id);
 extern u32 FUN_037c5b68(int id);
 extern void OSi_SetTimerReserved(int timer);
-extern void OS_SetIrqFunction(u32 mask, void (*func)(void));
-extern void FUN_037c429c(int timer, void (*func)(void), int arg);
+extern void OS_SetIrqFunction(u32 mask, void (*func)(void*));
+extern void FUN_037c429c(int timer, void (*func)(void*), void* arg);
 extern void OS_Terminate(void);
 extern void FUN_037c6c14(void* alarm);
-extern void FUN_037c63a4(void);
-extern void FUN_037c6840(void);
+extern void FUN_037c63a4(void* arg);
+extern void FUN_037c6840(void* arg);
 extern int FUN_037c8e68(int volume, int pan);
 extern void ExChannelStart(void* ch, int length);
 extern void* PlayerGetTrack(void* player, int track);
@@ -411,8 +411,9 @@ void FUN_037c916c(void)
 
 #if ARM7_FUNCTION == 7
 // rom: 0x037cac9c ChannelCallback
-void ChannelCallback(SndChannel* ch, int status, SndTrack* track)
+void ChannelCallback(SndChannel* ch, int status, void* data)
 {
+    SndTrack* track = data;
     SndChannel* p;
     if (status == 1) {
         ch->state = 0;

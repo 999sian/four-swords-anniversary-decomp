@@ -1,5 +1,4 @@
 unit	name	pal_address	pal_size	usa_address	usa_size	jpn_address	jpn_size	mode	format	labels
-carve/g_02018fac	R1i_RoundDown4	0x2019774	0xc	0x2019774	0xc	0x2019774	0xc	arm	mwcc	[]
 asm/Asm2	func_020840c4	0x20840c4	4	0x20840a4	4	0x2084060	4	thumb	ads	"[{""name"":""func_020840c4"",""mode"":""thumb"",""export"":true,""pal"":0,""usa"":0,""jpn"":0}]"
 asm/Asm2	A6_DeltaX	0x20840c8	28	0x20840a8	28	0x2084064	28	thumb	ads	"[{""name"":""A6_DeltaX"",""mode"":""thumb"",""export"":true,""pal"":0,""usa"":0,""jpn"":0}]"
 asm/Asm2	A6_DeltaAdd	0x20840e4	28	0x20840c4	28	0x2084080	28	thumb	ads	"[{""name"":""A6_DeltaAdd"",""mode"":""thumb"",""export"":true,""pal"":0,""usa"":0,""jpn"":0}]"
@@ -20,17 +19,3 @@ asm/Asm2	.L_020845b0	0x20845b0	80	0x2084590	80	0x208454c	80	thumb	ads	"[{""name"
 asm/Asm2	Rand_Spread	0x2084600	52	0x20845e0	52	0x208459c	52	thumb	ads	"[{""name"":""Rand_Spread"",""mode"":""thumb"",""export"":true,""pal"":0,""usa"":0,""jpn"":0},{""name"":""asm2_pool_or_pad_02084632"",""mode"":""data"",""export"":false,""pal"":50,""usa"":50,""jpn"":50}]"
 asm/Asm2	Rand_Log2	0x2084634	60	0x2084614	60	0x20845d0	60	thumb	ads	"[{""name"":""Rand_Log2"",""mode"":""thumb"",""export"":true,""pal"":0,""usa"":0,""jpn"":0},{""name"":""ones_8"",""mode"":""thumb"",""export"":false,""pal"":20,""usa"":20,""jpn"":20},{""name"":""ones_4"",""mode"":""thumb"",""export"":false,""pal"":30,""usa"":30,""jpn"":30},{""name"":""ones_2"",""mode"":""thumb"",""export"":false,""pal"":40,""usa"":40,""jpn"":40},{""name"":""ones_1"",""mode"":""thumb"",""export"":false,""pal"":50,""usa"":50,""jpn"":50},{""name"":""ones_done"",""mode"":""thumb"",""export"":false,""pal"":56,""usa"":56,""jpn"":56}]"
 asm/Asm2	.L_02084670	0x2084670	64	0x2084650	64	0x208460c	64	thumb	ads	"[{""name"":"".L_02084670"",""mode"":""thumb"",""export"":true,""pal"":0,""usa"":0,""jpn"":0},{""name"":""asm2_pool_or_pad_02084684"",""mode"":""data"",""export"":false,""pal"":20,""usa"":20,""jpn"":20}]"
-carve/g_02016440	func_02016900	0x2016900	0x184	0x2016900	0x184	0x2016900	0x184	arm	mwcc	[]
-carve/g_0201005c	FSi_FindPathCommand	0x2011320	0x214	0x2011320	0x214	0x2011320	0x214	arm	mwcc	[]
-carve/g_0201005c	R1e_Transfer	0x2011534	0x37c	0x2011534	0x37c	0x2011534	0x37c	arm	mwcc	[]
-carve/g_0201d804	func_0201dcbc	0x201dcbc	0x7dc	0x201dcbc	0x7dc	0x201dcbc	0x7dc	arm	mwcc	[]
-carve/g_0201202c	func_020121d4	0x20121d4	0x50	0x20121d4	0x50	0x20121d4	0x50	arm	mwcc	[]
-carve/g_0201202c	G2x_SetBGyAffine_	0x2013030	0xa0	0x2013030	0xa0	0x2013030	0xa0	arm	mwcc	[]
-carve/g_0200ee64	func_0200eec8	0x0200eec8	0x40	0x0200eec8	0x40	0x0200eec8	0x40	arm	mwcc	[]
-carve/g_0200ee64	func_0200ef08	0x0200ef08	0x3c	0x0200ef08	0x3c	0x0200ef08	0x3c	arm	mwcc	[]
-carve/g_0201c480	R1e_BlitSetup	0x201c490	0x1ec	0x201c490	0x1ec	0x201c490	0x1ec	arm	mwcc	[]
-carve/g_0201a948	func_0201b7ec	0x201b7ec	0x17c	0x201b7ec	0x17c	0x201b7ec	0x17c	arm	mwcc	[]
-carve/g_02016440	func_02017160	0x02017160	0x8c	0x02017160	0x8c	0x02017160	0x8c	arm	mwcc	[]
-carve/g_0201e4c4	func_0201e974	0x0201e974	0x264	0x0201e974	0x264	0x0201e974	0x264	arm	mwcc	[]
-carve/g_020be244	func_020c30e8	0x020c30e8	0x110	0x020c30c8	0x110	0x020c3104	0x110	arm	mwcc	[]
-state/c6_Screen10	Screen10_TextTail	0x020c8cfc	228	0x020c8cdc	228	0x020c8d18	228	arm	mwcc	[]

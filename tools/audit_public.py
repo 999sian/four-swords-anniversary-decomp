@@ -3,8 +3,8 @@
 
 Counts physical C/C++ definitions, not declarations or commented code. ADS
 function counts use the PAL model; PROC/shared-tail labels are recorded separately. ARM9 coverage uses
-DSD function extents (including pools), clipped to unit .text ranges; overlapping
-bytes count once. Inline assembly makes its containing function nonsemantic.
+DSD function extents (including pools), clipped to physical .text and explicitly
+routed executable spans; overlapping bytes count once. Inline assembly makes its containing function nonsemantic.
 Assembly macro definitions and function invocations are counted separately;
 tracked headers contribute a conservative direct/transitive macro dependency graph.
 Long hex tables means numeric-only initializers with >=16 hexadecimal literals.
@@ -180,20 +180,39 @@ def union_bytes(ranges):
 
 
 def read_model(contents, model):
-    units, current = {}, None
+    units, physical, current = {}, {}, None
     for line in contents[f'dsd/{model}/delinks.txt'].splitlines():
         if line and not line[0].isspace() and line.endswith(':'):
             current = line[:-1]
             units[current] = []
+            physical[current] = []
         match = SECTION.match(line)
         if match and current:
             units[current].append(tuple(int(n, 16) for n in match.groups()))
+        span = re.match(r'^\s+(\.\w+)\s+start:(0x[\da-fA-F]+)\s+end:(0x[\da-fA-F]+)', line)
+        if span and current:
+            physical[current].append((span[1], int(span[2], 16), int(span[3], 16)))
     functions = []
     for line in contents[f'dsd/{model}/symbols.txt'].splitlines():
         match = FUNCTION.match(line)
         if match and int(match[3], 16):
             functions.append({'name': match[1], 'mode': match[2],
                               'size': int(match[3], 16), 'address': int(match[4], 16)})
+    registry = json.loads(contents.get('dsd/arm9/source_layout.json', '{"routes":[]}'))['routes']
+    if registry:
+        from region_port import Sym
+        from source_layout import project, source_spans, symbols_by_name
+        symbols = [Sym(name, kind, args, int(address, 16)) for name, kind, args, address in re.findall(
+            r'(?m)^(\S+) kind:(\w+)\(([^)]*)\) addr:0x([\da-fA-F]+)$',
+            contents[f'dsd/{model}/symbols.txt'])]
+        by_name = symbols_by_name(symbols)
+        for route in project(registry, physical, by_name):
+            span = route['lo'], route['hi']
+            if route['section'] == '.text':
+                units[route['owner']].remove(span)
+            if route.get('kind', 'code' if route['section'] == '.text' else 'data') == 'code':
+                for source, lo, hi in source_spans(route, by_name):
+                    units.setdefault(source, []).append((lo, hi))
     return units, functions
 
 
@@ -339,7 +358,9 @@ def arm7_coverage(contents, scans, registry):
     excluded=[r for kind,extents in ranges.items() if kind!='semantic' for r in extents]
     semantic=union_bytes(excluded+ranges['semantic'])-union_bytes(excluded)
     counts=collections.Counter(r['kind'] for r in rows)
-    return dict(functions=len(rows),inventory_functions=len(rows),function_inventory_complete=len(rows)==945,
+    # Entry candidates and startup boundaries remain unresolved; a row count cannot certify completeness.
+    return dict(functions=len(rows),inventory_functions=len(rows),function_inventory_complete=False,
+                inventory_completeness_reason='Function-entry candidates and startup coverage are not fully classified.',
                 registered_functions=len(native),native_functions=counts['semantic'],native_function_bytes=semantic,
                 function_extent_bytes=denominator,image_bytes=0x25860,counts_by_kind=dict(counts),
                 bytes_by_kind=dict(semantic=semantic,remaining=denominator-semantic),
@@ -473,7 +494,7 @@ def main():
         contents = json.loads(args.snapshot.read_text())
     else:
         paths = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
-        contents = {p: (ROOT / p).read_text() for p in paths if p and
+        contents = {p: (ROOT / p).read_text() for p in paths if p and (ROOT / p).is_file() and
                     (Path(p).suffix.lower() in SOURCE_SUFFIXES or
                      ((p.startswith('dsd/') or p.startswith('docs/decomp/')) and Path(p).suffix.lower() in ('.txt', '.tsv')))}
     for model in MODELS.values():
@@ -481,6 +502,9 @@ def main():
             path = f'dsd/{model}/{filename}'
             if path not in contents:
                 contents[path] = (ROOT / path).read_text()
+    registry = ROOT / 'dsd/arm9/source_layout.json'
+    if not args.snapshot and registry.exists():
+        contents['dsd/arm9/source_layout.json'] = registry.read_text()
     report = audit(contents)
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
@@ -510,7 +534,7 @@ def main():
         for path, scan in sorted(report['files'].items()):
             for finding in scan['semantic_data_tables']:
                 print(f"Semantic data evidence: {path}:{finding['line']} {finding['name']}: {finding['evidence']}")
-        print('\nByte denominator: union of nonzero ARM9 modeled function extents, clipped to owned .text; pools included. '
+        print('\nByte denominator: union of nonzero ARM9 modeled function extents, clipped to physical .text and registered executable spans; pools included. '
               'Unknown and ignored/generated functions remain in the denominator. No match claim is inferred.')
     return int(args.check and bool(any(report['totals'][k] for k in ('tracked_instruction_bodies', 'asm_macro_definitions', 'raw_asm_words', 'hex_tables')) or report['arm7']['bytes_by_kind']['remaining'] or report['arm7i']['remaining_image_bytes'] or report['arm9i']['remaining_image_bytes']))
 

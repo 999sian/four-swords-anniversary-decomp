@@ -9,6 +9,8 @@ extern "C" StartupFadeOutput g_mainStartupWork;
 #include "g_02045b74_scroll.h"
 #include "g_02045b74_stage.h"
 #include "g_02045b74_typed.h"
+#include "g_02045b74_players.h"
+#include "g_02045b74_stage_tiles.h"
 
 extern "C" void data_020d4408(...);
 extern "C" void func_02029650(...);
@@ -45,7 +47,7 @@ extern "C" void data_020d43f6(...);
 extern "C" void data_020d4435(...);
 extern "C" void func_0202a5f4(...);
 extern "C" void func_020247b8(...);
-extern "C" void _Z14MapScreen_Initv(...);
+void MapScreen_Init();
 extern "C" void Mode2_PickPalette(...);
 extern "C" void func_02043728(...);
 
@@ -82,7 +84,7 @@ extern "C" const unsigned short data_020fe2f8[];
 extern "C" void func_0202a60c(...);
 extern "C" void g_tiles(...);
 extern "C" void Msg_ClearCounters(...);
-extern "C" void _Z13SelectPalettev(...);
+void SelectPalette();
 extern "C" void func_0204370c(...);
 extern "C" void func_0204a0b4(...);
 extern "C" void Ctx_SweepActors(...);
@@ -155,8 +157,8 @@ extern "C" void data_020ff7c9(...);
 extern "C" void data_020ffb76(...);
 extern "C" void MM06_BlitVram(...);
 extern "C" void _Z14ClearLiveTilesv(...);
-extern "C" void func_0202a754(...);
-extern "C" void _Z9LoadStagev(...);
+extern "C" unsigned int func_0202a754(unsigned int, unsigned int);
+void LoadStage();
 extern "C" void Func_02076898(...);
 extern "C" void Msg_Update(...);
 extern "C" void func_02049a00(...);
@@ -222,7 +224,7 @@ extern "C" void data_020f932e(...);
 extern "C" void data_020f9c7f(...);
 extern "C" void data_020d4447(...);
 extern "C" void data_020fb694(...);
-extern "C" void func_02021a94(...);
+extern "C" void func_02021a94(unsigned int, unsigned int, int);
 extern "C" const unsigned short data_020fc116[];
 extern "C" void data_020d4467(...);
 extern "C" const unsigned short data_020fe30c[];
@@ -260,7 +262,7 @@ extern "C" unsigned int func_020280e0(...);
 extern "C" void func_02049f38(...);
 extern "C" const unsigned short data_02103758[];
 
-// ROM transcription for contiguous dsd range 0x02045b74-0x020483f8.
+// Contiguous dsd range 0x02045b74-0x020483f8.
 extern "C" void func_02045b74(unsigned char* src, unsigned char* dst);
 extern "C" unsigned char* func_02045bd4(void* owner, unsigned char a, unsigned char b);
 extern "C" void Pad_Feedback_Move(unsigned char* src, unsigned char* a, unsigned char* b);
@@ -1143,6 +1145,8 @@ extern "C" void Mode2_Stage0Arm(void)
 }
 // rom: 0x02047564 Mode2_StageRecordLoad
 #pragma inline_depth(10)
+extern "C" unsigned char data_0212c4f8;
+extern "C" unsigned short data_0212c584[STAGE_PLAYERS], data_0212c58c[STAGE_PLAYERS];
 extern "C" void Mode2_StageRecordLoad(void) {
  unsigned int i=0;
  {
@@ -1177,10 +1181,10 @@ extern "C" void Mode2_StageRecordLoad(void) {
   ((volatile SavedStage*)data_0212c5ec)->stage=((volatile StageState*)g_0212c7c8)->stage;
   ((volatile SavedStage*)data_0212c5ec)->count=((volatile StageState*)g_0212c7c8)->count;
  }
- *(volatile unsigned short*)&data_0212c540=0; *(volatile unsigned int*)&data_0212c558=0; data_0212c54c=0;
+ data_0212c558 = *(unsigned short*)&data_0212c540 = 0;
+ data_0212c54c = 0;
  func_0202a60c();_Z10ClearCachev();func_0202a5f4();func_02053924();Heap_Commit();func_0204a0b4();
- void (&clearTiles)(void*, unsigned int) = Stage_CpuClear32;
- clearTiles((void*)g_tiles,0x1000);
+ Stage_ClearTiles();
  func_0207c334();_Z14ClearLiveTilesv();MM06_ResetAll();
  g_mode500[0]=g_mode500[0]+1;func_020827a8(6);
 }
@@ -1237,7 +1241,8 @@ extern "C" void Mode2_Screen2Init(void)
     func_02029d0c(0, 0);
     func_02029d0c(0xe, 0xffff);
     *(unsigned short*)g_0212c75c = 0;
-    *(volatile unsigned int*)0x04000000 = ((unsigned int (*)(int, unsigned int))func_0202a754)(0, *(volatile unsigned int*)0x04000000);
+    volatile unsigned int* display = (volatile unsigned int*)0x04000000;
+    *display = func_0202a754(0, *display);
     WmManager_instance();
     Actor_Actor();
 }
@@ -1268,79 +1273,43 @@ extern "C" void func_020479d4(void)
 { }
 
 // rom: 0x020479d8 Mode2_StageClear
-extern "C" asm void Mode2_StageClear(void)
+extern "C" unsigned char data_0212c4b8;
+extern "C" unsigned short data_0212c510, data_0212c514;
+extern "C" unsigned short data_0212c520;
+extern "C" void Mode2_StageClear(void)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    mov r4, #0x4000000
-    mov r5, #0
-    ldr r1, [r4]
-    mov r0, r5
-    bl func_0202a754
-    ldr r1, =REGW(0x212c554, 0x212c534, 0x212c614)
-    str r0, [r4]
-    ldr r2, =REGW(0x212c75c, 0x212c73c, 0x212c81c)
-    ldr r1, [r1]
-    ldr r0, =REGW(0x212c550, 0x212c530, 0x212c610)
-    strh r5, [r2]
-    str r1, [r0]
-    bl _Z14MapScreen_Initv
-    ldr r0, =g_0212c7c8
-    ldrb r0, [r0, #1]
-    cmp r0, #5
-    bne _L2047a24
-    bl func_020499c8
-_L2047a24:
-    bl Layout_EmitFrames
-    bl _Z13SelectPalettev
-    bl Msg_Init
-    bl func_02024880
-    bl _Z9LoadStagev
-    ldr r0, =REGW(0x212c514, 0x212c4f4, 0x212c5d4)
-    mov r4, #0
-    ldr r1, =REGW(0x212c510, 0x212c4f0, 0x212c5d0)
-    strh r4, [r0]
-    strh r4, [r1]
-    ldr r0, =REGW(0x212c584, 0x212c564, 0x212c644)
-    ldr r1, =g_entTick
-    strh r4, [r0, #6]
-    strh r4, [r0, #4]
-    strh r4, [r0, #2]
-    strh r4, [r0]
-    ldr r0, =REGW(0x212c58c, 0x212c56c, 0x212c64c)
-    mov r2, #0x1e
-    strh r4, [r0, #6]
-    strh r4, [r0, #4]
-    strh r4, [r0, #2]
-    strh r2, [r1, #2]
-    strh r4, [r0]
-    ldr r0, =REGW(0x212c4f8, 0x212c4d8, 0x212c5b8)
-    ldr r1, =REGW(0x212c4b8, 0x212c498, 0x212c578)
-    mov r2, #1
-    strb r2, [r1]
-    ldr r1, =REGW(0x212c520, 0x212c500, 0x212c5e0)
-    strb r4, [r0]
-    strh r2, [r1]
-    mov r0, r4
-    mov r1, r4
-    bl func_02029d0c
-    ldr r2, =REGW(0x212c75c, 0x212c73c, 0x212c81c)
-    ldr r1, =g_mode500
-    ldrh ip, [r2]
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r3, [r1]
-    strh ip, [r2, #4]
-    strh r4, [r2]
-    strb r4, [r0]
-    add r2, r3, #1
-    ldr r0, =g_0212c7c8
-    strb r2, [r1]
-    strb r4, [r0, #0x8c]
-    ldmia sp!, {r3, r4, r5, pc}
+    volatile unsigned int* display = (volatile unsigned int*)0x04000000;
+    *display = func_0202a754(0, *display);
+    *(unsigned short*)g_0212c75c = 0;
+    data_0212c550 = data_0212c554;
+    MapScreen_Init();
+    if (gStageState->kind == 5)
+        func_020499c8();
+    Layout_EmitFrames();
+    SelectPalette();
+    Msg_Init();
+    func_02024880();
+    LoadStage();
+
+    data_0212c510 = 0;
+    data_0212c514 = 0;
+    data_0212c584[0] = data_0212c584[1] = data_0212c584[2] = data_0212c584[3] = 0;
+    data_0212c58c[0] = data_0212c58c[1] = data_0212c58c[2] = data_0212c58c[3] = 0;
+    g_entTick[1] = 30;
+    data_0212c4b8 = 1;
+    data_0212c4f8 = 0;
+    data_0212c520 = 1;
+    func_02029d0c(0, 0);
+
+    // Save the previous control state before advancing the mode.
+    *(volatile unsigned short*)(g_0212c75c + 4) = *(volatile unsigned short*)g_0212c75c;
+    *(volatile unsigned short*)g_0212c75c = 0;
+    *(volatile unsigned char*)&data_0212c4dc = 0;
+    *(volatile unsigned char*)g_mode500 = g_mode500[0] + 1;
+    ((volatile StageState*)gStageState)->restarting = 0;
 }
 
 // rom: 0x02047b14 Mode2_StageLoad
-extern "C" unsigned char data_0212c4b8;
-extern "C" unsigned short data_0212c520;
 extern "C" unsigned char data_0212c9ec[];
 extern "C" void Mode2_StageLoad(void)
 {
@@ -1387,8 +1356,6 @@ extern "C" void Mode2_StageLoad(void)
 // rom: 0x02047c9c Mode2_TileScrollAdvance
 extern "C" void func_0208309c(void);
 extern "C" void func_020830ec(void);
-extern "C" unsigned short data_0212c58c[], data_0212c584[];
-extern "C" unsigned short data_0212c510, data_0212c514;
 extern "C" unsigned char data_0212c504;
 extern "C" unsigned int data_0212c538;
 extern "C" unsigned short data_02134cb0[][16];
@@ -1401,7 +1368,7 @@ extern "C" void Mode2_TileScrollAdvance(void) {
  typedef unsigned short u16;
  typedef unsigned int u32;
  extern u16 g_0212c58c[4];
- extern u16 g_0212c584[2];
+ extern u16 g_0212c584[4];
  u8 i;
  if (!((int(*)())func_02028fe8)()) return;
  for (i = 0; i < 4; i++) {
@@ -1421,11 +1388,10 @@ extern "C" void Mode2_TileScrollAdvance(void) {
   ((ModeState*)g_0212c7c8)->active=0;
   Mode2_PickPalette();
   func_0202b598();
-  u32 newMode=g_mode500[0]+1;
-  u32 newFlags=((ModeState*)g_0212c7c8)->flags&0x7f;
+  g_mode500[0]++;
   data_0212c4dc=0;
+  u32 newFlags=((ModeState*)g_0212c7c8)->flags&0x7f;
   u8 cleared = ((ScreenState*)g_0212c9a8)->unk_44=0;
-  g_mode500[0]=newMode;
   g_entTick[0]=0;
   ((ModeState*)g_0212c7c8)->flags=newFlags;
   ((ScreenState*)g_0212c9a8)->unk_10=cleared;
@@ -1451,18 +1417,15 @@ extern "C" void (*g_0212c564)(void);
 #pragma peephole off
 extern "C" Mode2Fx g_0212ced8[];
 #pragma push
-#pragma scheduling on
-#pragma peephole on
+#pragma opt_lifetimes off
 extern "C" void Mode2_ActorUpdate(void)
 {
     typedef unsigned char u8;
     typedef unsigned short u16;
     typedef unsigned int u32;
-    u8 player;
-    const Mode2Camera* camera;
-    if (((int(*)())func_02028fe8)()) {
+    if (m2f::func_02028fe8()) {
         func_02029650();
-        if (((Mode2Tick*)g_entTick)->paused || ((int(*)(int))func_020296e8)(8)) {
+        if (mode2::g_entTick.paused || m2f::func_020296e8(8)) {
             func_02053980();
             Msg_Update();
             func_0202903c();
@@ -1470,54 +1433,52 @@ extern "C" void Mode2_ActorUpdate(void)
         }
         if (data_0212c584[0] & 0x1000) {
             MM06_SlotInit(0);
-            if (((Mode2Record*)En_table)[0].bits.state == 0) ((Mode2Record*)En_table)[0].anim = 0x2d;
+            if (mode2::En_table[0].bits.state == 0) mode2::En_table[0].anim = 0x2d;
         }
         if (data_0212c584[1] & 0x1000) {
             MM06_SlotInit(1);
-            if (((Mode2Record*)En_table)[1].bits.state == 0) ((Mode2Record*)En_table)[1].anim = 0x2d;
+            if (mode2::En_table[1].bits.state == 0) mode2::En_table[1].anim = 0x2d;
         }
         if (data_0212c584[2] & 0x1000) {
             MM06_SlotInit(2);
-            if (((Mode2Record*)En_table)[2].bits.state == 0) ((Mode2Record*)En_table)[2].anim = 0x2d;
+            if (mode2::En_table[2].bits.state == 0) mode2::En_table[2].anim = 0x2d;
         }
         if (data_0212c584[3] & 0x1000) {
             MM06_SlotInit(3);
-            if (((Mode2Record*)En_table)[3].bits.state == 0) ((Mode2Record*)En_table)[3].anim = 0x2d;
+            if (mode2::En_table[3].bits.state == 0) mode2::En_table[3].anim = 0x2d;
         }
         GetGlobalContext();
-        if (!_Z11Game_IsBusyv() && !((Mode2Tick*)g_entTick)->flag14 && !((Mode2Tick*)g_entTick)->flag13) {
-            ((volatile Mode2Record*)((Mode2Record*)En_table))[0].bits.remote = 0;
-            ((volatile Mode2Record*)((Mode2Record*)En_table))[1].bits.remote = 0;
-            player = ((u8*(*)())WmManager_instance)()[0];
-            int offset = (short)player * (short)sizeof(Mode2Fx);
-            camera = (const Mode2Camera*)REGW(0x212c648,0x212c628,0x212c708);
-            if (camera->actor == ((Mode2Fx*)(offset + (unsigned int)mode2::En_fxTable))->actor) {
-                short dx = (short)((int(*)(int))func_02029a44)(((Mode2Fx*)(offset + (unsigned int)mode2::En_fxTable))->actor->x - camera->x - 0x80);
+        if (!_Z11Game_IsBusyv() && !mode2::g_entTick.flag14 && !mode2::g_entTick.flag13) {
+            mode2::En_table[0].bits.remote = 0;
+            mode2::En_table[1].bits.remote = 0;
+            u8 player = m2f::WmManager_instance()[0];
+            if (((Mode2Camera*)data_0212c648)->actor == (Mode2Actor*)mode2::En_table[player].actor) {
+                short dx = (short)m2f::func_02029a44(((Mode2Actor*)mode2::En_table[player].actor)->x - ((Mode2Camera*)data_0212c648)->x - 0x80);
                 dx = (short)(dx * 2);
-                short dy = (short)((int(*)(int))func_02029a44)(((Mode2Fx*)(offset + (unsigned int)mode2::En_fxTable))->actor->y - camera->y - 0x60);
+                short dy = (short)m2f::func_02029a44(((Mode2Actor*)mode2::En_table[player].actor)->y - ((Mode2Camera*)data_0212c648)->y - 0x60);
                 dy = (short)(dy * 2);
                 if (dx >= 0x120 || dy >= 0xe0) {
                     data_0212c584[player] |= 0x1000;
                     MM06_SlotInit(player);
-                    ((Mode2Record*)(offset + (unsigned int)En_table))->bits.state |= 1;
+                    mode2::En_table[player].bits.state |= 1;
                 }
             }
-            if (((u8*(*)())WmManager_instance)()[1]) {
-                u8 other = ((u8*(*)())WmManager_instance)()[0] ^ 1;
+            if (m2f::WmManager_instance()[1]) {
+                u8 other = m2f::WmManager_instance()[0] ^ 1;
                 data_0212c584[other] |= 0x1000;
-                mode2::En_fxTable[other].actor->flag3d = 0xfe;
-                ((Mode2Record*)En_table)[other].bits.remote = 1;
+                ((Mode2Actor*)mode2::En_table[other].actor)->flag3d = 0xfe;
+                mode2::En_table[other].bits.remote = 1;
             }
-            if (((Mode2Record*)En_table)[0].bits.state && (data_0212c584[0] & 0x1000)) data_0212c584[0] &= 0x170c;
+            if (mode2::En_table[0].bits.state && (data_0212c584[0] & 0x1000)) data_0212c584[0] &= 0x170c;
         }
-        if (((Mode2Screen*)g_0212c618)->flagc != 0xff && !((Mode2Tick*)g_entTick)->flag14 && !((Mode2Tick*)g_entTick)->paused) {
-            StageState* stage = (StageState*)REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888);
-            if (stage->timer < 0x57e04) ++stage->timer;
+        if (((Mode2Screen*)g_0212c618)->flagc != 0xff && !mode2::g_entTick.flag14 && !mode2::g_entTick.paused) {
+            u32 t = ((StageState*)g_0212c7c8)->timer;
+            if (t < 0x57e04) ((StageState*)g_0212c7c8)->timer = t + 1;
         }
-        if (!(((Mode2Tick*)g_entTick)->count & 0xff)) func_0207c26c();
-        StageState* stage = (StageState*)REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888);
-        stage->seen6f = 0;
-        ++((Mode2Tick*)g_entTick)->count;
+        if (!(mode2::g_entTick.count & 0xff)) func_0207c26c();
+        StageState& stage = *(StageState*)g_0212c7c8;
+        ((volatile StageState&)stage).seen6f = 0;
+        ++*(volatile u16*)&mode2::g_entTick.count;
         func_02043728();
         g_0212c564();
         func_02021fb0();
@@ -1531,16 +1492,15 @@ extern "C" void Mode2_ActorUpdate(void)
         Ctx_SweepActors();
         func_020830ec();
         func_02080ed4();
-        if (((Mode2Tick*)g_entTick)->finished) {
+        if (mode2::g_entTick.finished) {
             func_0202809c();
             a5_sound(0x80040000);
             func_02076f40();
-            u8 kind = stage->kind;
             g_mode500[0] += 2;
             data_0212c4dc = 0;
             data_0212c4b8 = 1;
-            ((Mode2Tick*)g_entTick)->timer = 0xb4;
-            if (kind == 5) func_02049a00();
+            mode2::g_entTick.timer = 0xb4;
+            if (stage.kind == 5) func_02049a00();
             return;
         }
         if (Mode2_AllReady()) {
@@ -1550,21 +1510,19 @@ extern "C" void Mode2_ActorUpdate(void)
             a5_sound(0x80040000);
             func_02076f40();
             ((Mode2Screen*)g_0212c618)->mode = 2;
-            stage->ready6e = 2;
-            u8 mode = g_mode500[0] + 1;
+            ((volatile StageState&)stage).ready6e = 2;
             data_0212c520 = 1;
-            g_mode500[0] = mode;
-            data_0212c4dc = 0;
+            g_mode500[0] = *(volatile u8*)g_mode500 + 1;
+            *(volatile u8*)&data_0212c4dc = 0;
         }
         Rand32();
         data_0212c554 = data_0212c550;
         func_0202903c();
     } else {
-        u16* clear = (u16*)REGW(0x212c58c,0x212c56c,0x212c64c);
-        clear[3] = 0;
-        clear[2] = 0;
-        clear[1] = 0;
-        clear[0] = 0;
+        data_0212c58c[3] = 0;
+        data_0212c58c[2] = 0;
+        data_0212c58c[1] = 0;
+        data_0212c58c[0] = 0;
     }
 }
 #pragma pop
@@ -1615,4 +1573,3 @@ extern "C" unsigned short Mode2_TimerDigits(void)
     }
     return tbl[g_0212c7c8[0]][i];
 }
-

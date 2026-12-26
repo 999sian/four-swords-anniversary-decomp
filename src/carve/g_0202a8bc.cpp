@@ -72,71 +72,53 @@ void _Z10MainMode03v(void)
 // rom: 0x202a9a0 func_0202a9a0
 #pragma push
 #pragma opt_common_subs off
+extern unsigned char g_021349c0[];
+extern unsigned char g_0212c75c[];
 void func_0202a9a0(void)
 {
-    unsigned int control;
     int i;
-    func_0202a60c();
-    func_0204bb9c();
-    func_0204bbb8();
-    func_0202a92c();
-    MIi_CpuClear16(0, &data_021349c0, 0x28);
+    func_0202a60c(); func_0204bb9c(); func_0204bbb8(); func_0202a92c();
+    MIi_CpuClear16(0, g_021349c0, 0x28);
     ((struct ModeConfig_0202a9a0*)&data_0212c7c8)->flag8e = 0;
-    for (i = 0; i < 4; i++) {
-        g_players[i].team = (unsigned char)SubModeValueTable[i].team;
-    }
+    for (i = 0; i < 4; i++) g_players[i].team = (unsigned char)SubModeValueTable[i].team;
     func_02029b38(2);
     switch (((struct ModeConfig_0202a9a0*)&data_0212c7c8)->submode) {
-    case 2:
-        func_02029b38(0x23);
-        func_02029fe8(0x0c);
-        break;
-    case 6:
-        func_02029b38(0x34);
-        func_02029fe8(0x28);
-        break;
-    case 5:
-        func_02029b38(0x35);
-        func_02029fe8(0x29);
-        break;
+    case 2: func_02029b38(0x23); func_02029fe8(0x0c); break;
+    case 6: func_02029b38(0x34); func_02029fe8(0x28); break;
+    case 5: func_02029b38(0x35); func_02029fe8(0x29); break;
     }
-    ((volatile struct BgLayers_0202a9a0*)g_0212C75C)->bg0control = 0x1e40;
-    ((volatile struct BgLayers_0202a9a0*)g_0212C75C)->bg1control = 0x1d41;
-    ((volatile struct BgLayers_0202a9a0*)g_0212C75C)->bg2control = 0x1c42;
-    ((volatile struct BgLayers_0202a9a0*)g_0212C75C)->bg2y = 0;
-    ((volatile struct BgLayers_0202a9a0*)g_0212C75C)->bg2x = 0;
-    ((volatile struct BgLayers_0202a9a0*)g_0212C75C)->bg1y = 0;
-    ((volatile struct BgLayers_0202a9a0*)g_0212C75C)->bg1x = 0;
-    ((volatile struct BgLayers_0202a9a0*)g_0212C75C)->bg0y = 0;
-    ((volatile struct BgLayers_0202a9a0*)g_0212C75C)->bg0x = 0;
+    ((volatile struct BgLayers_0202a9a0*)g_0212c75c)->bg0control = 0x1e40;
+    ((volatile struct BgLayers_0202a9a0*)g_0212c75c)->bg1control = 0x1d41;
+    ((volatile struct BgLayers_0202a9a0*)g_0212c75c)->bg2control = 0x1c42;
+    ((volatile struct BgLayers_0202a9a0*)g_0212c75c)->bg2y = 0;
+    ((volatile struct BgLayers_0202a9a0*)g_0212c75c)->bg2x = 0;
+    ((volatile struct BgLayers_0202a9a0*)g_0212c75c)->bg1y = 0;
+    ((volatile struct BgLayers_0202a9a0*)g_0212c75c)->bg1x = 0;
+    ((volatile struct BgLayers_0202a9a0*)g_0212c75c)->bg0y = 0;
+    ((volatile struct BgLayers_0202a9a0*)g_0212c75c)->bg0x = 0;
     ((volatile struct BgLayers_0202a9a0*)data_0212c648)->bg2x = 0;
     ((volatile struct BgLayers_0202a9a0*)data_0212c648)->bg2control = 0;
     f2076804(data_020cfc3c);
-    data_021349c0.b2 = 0;
+    g_021349c0[2] = 0;
     switch (((struct ModeConfig_0202a9a0*)&data_0212c7c8)->submode) {
-    case 2:
-        data_021349c0.b3 = Mode2_FaceCount();
-        break;
+    case 2: g_021349c0[3] = Mode2_FaceCount(); break;
     case 5: {
         int count = ((struct ModeConfig_0202a9a0*)&data_0212c7c8)->options & 3;
         if (count == 3) count = 3;
         else count++;
-        data_021349c0.b3 = count;
+        g_021349c0[3] = count;
         break;
     }
     case 6: {
         int count = (((struct ModeConfig_0202a9a0*)&data_0212c7c8)->options >> 2) & 3;
         if (count == 0) count = 1;
-        data_021349c0.b3 = count;
+        g_021349c0[3] = count;
         break;
     }
     }
-    {
-        control = ((struct BgLayers_0202a9a0*)g_0212C75C)->control;
-        data_021349c0.b8 = 0;
-        data_021349c0.ba = 2;
-        ((struct BgLayers_0202a9a0*)g_0212C75C)->control = control | 0x1700;
-    }
+    g_021349c0[8] = 0;
+    g_021349c0[0xa] = 2;
+    ((struct BgLayers_0202a9a0*)g_0212c75c)->control = ((struct BgLayers_0202a9a0*)g_0212c75c)->control | 0x1700;
     _Z11Actor_EnterP3Acti(0, 1);
     g_0212c500++;
     data_0212c4dc = 0;

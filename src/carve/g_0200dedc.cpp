@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 #include "../region.h"
 
 typedef unsigned char u8;
@@ -52,10 +53,7 @@ void func_0200e214(...);
 void func_0200e32c(...);
 void func_0200e4b4(...);
 void func_02017a5c(...);
-void func_02018480(...);
-u32 func_02019704(void);
 u32 func_0200e060(void);
-void func_02019718(u32);
 void OS_LockMutex(...);
 void OS_InitMutex(...);
 void func_0201a064(...);
@@ -65,8 +63,6 @@ void func_0200e038(...);
 void func_0201a16c(...);
 void* func_0201a468(void);
 void _Z14Timer_SnapshotP7R1dSnap(...);
-u32 OS_DisableInterrupts(void);
-void OS_RestoreInterrupts(u32);
 void OS_SleepThread(void*);
 void OS_WakeupThread(void*);
 extern FSiGlobal g_021277e0;
@@ -104,10 +100,7 @@ void r13_SendCommand(FatCmd*);
 void r13_WaitCommandDone(FatCmd*);
 void r13_SendInitCommand(FatCmd*);
 void r13_PxiInit_0200df7c(void);
-u32 r13_DisableInterrupts(void);
-void r13_RestoreInterrupts(u32);
 void r13_Panic_02019dd4(void);
-void r13_DCFlushRange_02018480(void*, s32);
 extern void* r13_Obj_020dfb40;
 extern u32 r13_FsiReady_02128920;
 }
@@ -269,13 +262,13 @@ extern "C" int Calls_fn_02019768()
 // rom: 0x0200e080 FATFSi_RegisterThreadBuffer
 void FATFSi_RegisterThreadBuffer(FSiThread* p, void* a, void* b)
 {
-    u32 im = OS_DisableInterrupts();
+    u32 im = func_02019704();
     p->bufOwner = r13_GetOwner();
     p->arg = a;
     p->user = b;
     p->lnext = g_021277e0.list20;
     g_021277e0.list20 = p;
-    OS_RestoreInterrupts(im);
+    R1h_EnableIrq(im);
 }
 
 // rom: 0x0200e0c8 FATFSi_AllocCommandBuffer
@@ -285,7 +278,7 @@ void FATFSi_RegisterThreadBuffer(FSiThread* p, void* a, void* b)
 FSiThread* FATFSi_AllocCommandBuffer(FSiThread* p)
 {
     FSiThread* buf = 0;
-    u32 im = OS_DisableInterrupts();
+    u32 im = func_02019704();
     u32 owner = func_0200e060();
     FSiThread* t;
     for (t = g_021277e0.list20; t != 0; t = t->lnext) {
@@ -296,13 +289,13 @@ FSiThread* FATFSi_AllocCommandBuffer(FSiThread* p)
             break;
         }
     }
-    OS_RestoreInterrupts(im);
+    R1h_EnableIrq(im);
     if (buf == 0) {
         OS_LockMutex(&g_0212782c);
         buf = g_021277e0.irq;
         ((FatCmd*)buf)->flags = 0;
     }
-    u32 im2 = OS_DisableInterrupts();
+    u32 im2 = func_02019704();
     owner = func_0200e060();
     for (t = g_021277e0.list; t != 0; t = t->next) {
         if ((u32)t->owner == owner) {
@@ -310,7 +303,7 @@ FSiThread* FATFSi_AllocCommandBuffer(FSiThread* p)
             break;
         }
     }
-    OS_RestoreInterrupts(im2);
+    R1h_EnableIrq(im2);
     ((FatCmd*)buf)->id = (u32)p;
     ((FatCmd*)buf)->status = 2;
     ((FatCmd*)buf)->next = 0;
@@ -358,12 +351,12 @@ extern "C" int Tail_fn_0200e000()
 #pragma optimization_level 2
 void FATFSi_ResponseHandler(FSiThread* p)
 {
-    u32 im = OS_DisableInterrupts();
+    u32 im = func_02019704();
     s32 done;
     FSiThread* t;
     FSiThread* volatile* pp;
     FSiThread* volatile* tail;
-    func_02018480(p, 0x800);
+    R1g_CacheRange(p, 0x800);
     g_021277e0.cur = p->owner;
     done = 0;
     for (t = g_021277e0.list; t != 0; t = t->next) {
@@ -393,7 +386,7 @@ void FATFSi_ResponseHandler(FSiThread* p)
             OS_WakeupThread(&g_02127820);
         }
     }
-    OS_RestoreInterrupts(im);
+    R1h_EnableIrq(im);
 }
 
 // rom: 0x0200e32c FATFSi_WaitCommandDone
@@ -401,7 +394,7 @@ void FATFSi_WaitCommandDone(FSiThread* p)
 {
     s32 waiting = 1;
     while (waiting) {
-        u32 im = OS_DisableInterrupts();
+        u32 im = func_02019704();
         FSiThread* volatile* pp;
         for (pp = (FSiThread* volatile*)&g_02127828; *pp != 0; pp = (FSiThread* volatile*)&(*pp)->wnext) {
             if (*pp == p) {
@@ -419,7 +412,7 @@ void FATFSi_WaitCommandDone(FSiThread* p)
                 func_02017a5c(&g_02127820);
             }
         }
-        OS_RestoreInterrupts(im);
+        R1h_EnableIrq(im);
     }
 }
 #pragma optimization_level reset
@@ -450,7 +443,7 @@ extern "C" int Calls_fn_0200df70(int r0)
 // rom: 0x0200e42c FATFSi_SetThreadCommandBuffer
 void FATFSi_SetThreadCommandBuffer(FSiThread* p, s32 on)
 {
-    u32 im = OS_DisableInterrupts();
+    u32 im = func_02019704();
     if (on) {
         p->next = g_021277e0.list;
         p->owner = OSi_ThreadInfo[1];
@@ -468,7 +461,7 @@ void FATFSi_SetThreadCommandBuffer(FSiThread* p, s32 on)
             pp = &t->next;
         }
     }
-    OS_RestoreInterrupts(im);
+    R1h_EnableIrq(im);
 }
 
 extern "C" int Calls_fn_0201d804(int r0, int r1, int r2)
@@ -541,15 +534,15 @@ void FATFS_Init(void)
     }
     saved = *(volatile u16*)0x04000208;
     *(volatile u16*)0x04000208 = 0;
-    irq = r13_DisableInterrupts();
-    r13_RestoreInterrupts(irq);
+    irq = func_02019704();
+    R1h_EnableIrq(irq);
     cur = *(volatile u16*)0x04000208;
     *(volatile u16*)0x04000208 = saved;
     if (saved == 0 || irq == 128) {
         r13_Panic_02019dd4();
     }
     r13_PxiInit_0200df7c();
-    r13_DCFlushRange_02018480(r13_Obj_020dfb40, 4);
+    R1g_CacheRange(r13_Obj_020dfb40, 4);
     r13_SendInitCommand((FatCmd*)r13_Obj_020dfb40);
     r13_FsiReady_02128920 = 1;
 }

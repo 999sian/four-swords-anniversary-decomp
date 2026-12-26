@@ -48,7 +48,7 @@ extern "C" void a5_alloc(...);
 extern "C" void func_0200c7b8(void*,unsigned int,unsigned int,VoiceCtor,VoiceDtor);
 extern "C" void func_0200c868(void*,unsigned int,unsigned int,VoiceDtor);
 extern "C" void* NNS_Snd_unknown_020c09d8(void*, unsigned int);
-extern "C" void L_0208bcd4(void*);
+extern "C" void _ZN7ResBaseC2Ev(void*);
 extern "C" void _ZN7ResBaseD2Ev(void*);
 extern "C" void func_020c050c(void*, const void*);
 extern "C" void _ZN8FadeBase5resetEv(void* object);
@@ -255,7 +255,7 @@ bool create(void* self, void* memory, unsigned int size)
 // rom: 0x0208c3d8 _ZN8ResBlockC2Ev
 void* _ZN8ResBlockC2Ev(void* self)
 {
-    L_0208bcd4(self);
+    _ZN7ResBaseC2Ev(self);
     *(void***)self = data_0211ab88;
     return self;
 }

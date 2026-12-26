@@ -16,6 +16,7 @@ extern "C" u8 data_021348f4[];       // per-screen busy flags (g_screenBusy)
 extern "C" void SDK_0203694(u32 a, u32 b, u32 c);   // 0x02083694 (Thumb)
 extern "C" u16 g_021355a0[];         // BG palette shadow (g_blkOut)
 extern "C" u16 data_021387a0[];      // RotateRing's scratch ring (g_ring)
+extern "C" u8 g_0212c5ac;
 
 // rom: 0x02103cdc (.data) the unit's only .data object, read by MapScreen_Init through r6
 // MapScreen_Init selects a 64-byte tile block for each nonzero screen type.
@@ -30,7 +31,6 @@ extern "C" void L_020845b0(...);
 
 extern "C" void MIi_CpuCopyFast(...);
 
-extern "C" void data_020d7d6c(...);
 
 extern "C" u32 Rand32(void);         // 0x0208455C (Thumb)
 extern "C" u16 data_02103d48[];      // per-layer entry count
@@ -38,20 +38,20 @@ extern "C" Ent8* g_tbl19[];          // 0x02103DA4 (g_layerTab)
 
 extern "C" void MapTile_UpdateLiveTiles(...);
 extern "C" Ent8* data_02103d88[];    // per-layer entry table (g_optTab2)
-extern "C" void data_02103d68(...);
+extern "C" Ent8* data_02103d68[];    // per-layer alternate entry table
 extern "C" u32 Pad_BitMask(u32 b);
 
 extern "C" void func_0204cc40(...);
 extern "C" void func_0204d888(...);
-extern "C" void data_02103d78(...);
+extern "C" u16 data_02103d78[];      // per-layer entry count
 extern "C" void func_02021df4(u16 tile, u16 flip);
 
-extern "C" void data_020d7d74(...);
+extern "C" u16 data_020d7d74[];
 extern "C" void _ZN11GameContext7getDataEj(...);
-extern "C" u32 _Z11Game_IsBusyv(void* ctx);
+extern "C" u32 _Z11Game_IsBusyv(void);
 extern "C" void func_0204d950(...);
 extern "C" void Mode2_PaletteByType(...);
-extern "C" u32 MapTileAt2(u32 tile, u32 flip);   // 0x02083CA8 (Thumb)
+extern "C" u16 MapTileAt2(u16 tile, u16 flip);   // 0x02083CA8 (Thumb)
 
 extern "C" void L_02083d00(...);
 extern "C" void func_0204d90c(...);
@@ -60,13 +60,11 @@ extern "C" void func_0204d8c8(...);
 extern "C" TileRec Slot50_table[];               // 0x021350B0, end of g_live2 (g_live3)
 
 extern "C" void func_0204cd30(...);
-extern "C" void En_table(...);
+extern "C" PlayerRec En_table[];
 extern "C" void func_0204d834(...);
 extern "C" void Pad_ScanList(...);
 extern "C" void func_0204db38(...);
 extern "C" void* F_02076858(s32 kind, u8 a, u8 b);
-// func_02021a94 called with its first three arguments only (r3 left as is).
-#define TileSet3 ((void (*)(s32, u16, u16))func_02021a94)
 extern "C" u32 lbl_0208af18(u32 attr);          // 0x0208AF18 (Thumb)
 
 // rom: 0x0204cb74 DrawTileAttr_Pass1
@@ -149,99 +147,112 @@ extern "C" u8 data_02134934[];
 extern "C" u8 data_0212c504;
 void Ent5_ClearKeys(void);
 extern "C" u16 data_0216f82c[];
+extern "C" void data_020d7d6c(...);
+// Sets up the map screen: clears its state, applies the selected map entry, uploads the tile graphics
+// that depend on the map and on the local player's colour, then walks the map twice. The first walk
+// resolves the randomised tiles; the second assigns the player-colour tiles, records every player's
+// start tile for FlushPendingTiles and hides the start tiles of the other players.
 void MapScreen_Init(void)
 {
+    struct PendingTile { u16 tile; u16 pos; };
     struct Position {
+        // Packed map position: x in bits 0-5, y in bits 6-11.
         static u16 pack(s32 x, s32 y) {
             return ((x << 4) >> 4) | (((y << 4) >> 4) << 6);
         }
     };
-    struct Palettes { u16 values[4]; } paletteCopy;
-    u8 i;
+    struct ColorTiles { u16 values[4]; } unusedColorTiles;
+    s32 i;  // loop counter, then the tile being looked at
     u8 count;
-    u16 first;
-    u16 second;
+    u16 randomStartTile;
+    s32 randomColorTile;
     g_sel.skip = 0;
     g_blkMask[0] = g_blkMask[1] = g_blkMask[2] = g_blkMask[3] = g_blkMask[4] = 0;
     g_blkClear = 0;
-    for (i = 0; i < 8; i++) data_02134934[i] = 0;
-    for (i = 0; i < 4; i++) data_021348f8[i] = 0;
-    SelEnt* sel = &g_sel;
-    for (i = 0; i < 5; i++) g_entryPtr[i] = 0;
-    sel->pal[3] = 0;
-    sel->pal[0] = sel->pal[1] = sel->pal[2] = sel->pal[3];
+    for (i = 0; (u8)i < 8; i = (u8)(i + 1)) data_02134934[i] = 0;
+    for (i = 0; (u8)i < 4; i = (u8)(i + 1)) data_021348f8[i] = 0;
+    for (i = 0; (u8)i < 5; i = (u8)(i + 1)) g_entryPtr[i] = 0;
+    g_sel.pal[3] = 0;
+    g_sel.pal[0] = g_sel.pal[1] = g_sel.pal[2] = g_sel.pal[3];
     Ent5_ClearKeys();
     if (((MapState*)g_0212c7c8)->resident == 0) ShuffleSlots();
     ApplyEntry();
     func_020572b4();
     ((MapState*)g_0212c7c8)->aux7 = ((MapState*)g_0212c7c8)->mode ? 4 : ((MapState*)g_0212c7c8)->layer;
-    if (sel->skip) {
+    if (g_sel.skip) {
         data_021348f4[data_0212c4c8] = 1;
         func_0208309c();
         return;
     }
-    for (i = 0; i < 4; i++) {
+    // Upload one 64-byte tile block for each of the four typed slots in use.
+    for (i = 0; (u8)i < 4; i = (u8)(i + 1)) {
         if (data_021348f8[i]) {
-            u8* data = (u8*)((void* (*)(void*, u32))_ZN11GameContext7getDataEj)(GetGlobalContext(), 0xa3);
-            L_020845b0((void*)(0x0600c240 + (i << 6)), data + (gMapScreenTileBlockByType[data_021348f8[i]] << 6), 0x40);
+            u8* tileBlocks = (u8*)((void* (*)(void*, u32))_ZN11GameContext7getDataEj)(GetGlobalContext(), 0xa3);
+            L_020845b0((void*)(0x0600c240 + (i << 6)), tileBlocks + (gMapScreenTileBlockByType[data_021348f8[i]] << 6), 0x40);
         }
     }
+    // Upload the two rows of the local player's coloured tile.
     if (((MapState*)g_0212c7c8)->layer != 1) {
-        u8* data = (u8*)((void* (*)(void*, u32))_ZN11GameContext7getDataEj)(GetGlobalContext(), 0xa4);
-        MIi_CpuCopyFast(data + (((PlayerRec*)En_table)[data_0212c504].half << 7), (void*)0x0600cc00, 0x40);
-        MIi_CpuCopyFast(data + (((PlayerRec*)En_table)[data_0212c504].half << 7) + 0x40, (void*)0x0600d000, 0x40);
+        u8* colorBlocks = (u8*)((void* (*)(void*, u32))_ZN11GameContext7getDataEj)(GetGlobalContext(), 0xa4);
+        MIi_CpuCopyFast(colorBlocks + (En_table[data_0212c504].half << 7), (void*)0x0600cc00, 0x40);
+        MIi_CpuCopyFast(colorBlocks + (En_table[data_0212c504].half << 7) + 0x40, (void*)0x0600d000, 0x40);
     }
-    sel->f4 = sel->pend = 0;
-    paletteCopy = *(Palettes*)data_020d7d6c;
+    g_sel.f4 = g_sel.pend = 0;
+    // Colour tiles go to the players in order, then the unused colours fill the remaining entries.
+    unusedColorTiles = *(struct ColorTiles*)data_020d7d6c;
     count = ((MapState*)g_0212c7c8)->f00;
-    for (i = 0; i < count; i++) {
-        u32 half = ((PlayerRec*)En_table)[i].half;
-        data_0216f82c[i] = paletteCopy.values[half];
-        paletteCopy.values[half] = 0;
+    for (i = 0; (u8)i < count; i = (u8)(i + 1)) {
+        u32 color = En_table[i].half;
+        data_0216f82c[i] = unusedColorTiles.values[color];
+        unusedColorTiles.values[color] = 0;
     }
     for (; count < 4; count++) {
         for (int j = 0; j < 4; j++) {
-            if (paletteCopy.values[j]) {
-                data_0216f82c[count] = paletteCopy.values[j];
-                paletteCopy.values[j] = 0;
+            if (unusedColorTiles.values[j]) {
+                data_0216f82c[count] = unusedColorTiles.values[j];
+                unusedColorTiles.values[j] = 0;
                 break;
             }
         }
     }
-    first = Rand32() % ((MapState*)g_0212c7c8)->f00 + 0xf;
-    second = Rand32() % ((MapState*)g_0212c7c8)->f00 + 0x176;
-    for (s32 y = 1; y < 64; y = (u8)(y + 1)) {
-        for (s32 x = 0; x < 64; x = (u8)(x + 1)) {
+    randomStartTile = Rand32() % ((MapState*)g_0212c7c8)->f00 + TILE_PLAYER_START;
+    randomColorTile = (u16)(Rand32() % ((MapState*)g_0212c7c8)->f00 + TILE_COLOR_FIRST);
+    for (u32 y = 1; y < MAP_SIZE_TILES; y = (u8)(y + 1)) {
+        for (u32 x = 0; x < MAP_SIZE_TILES; x = (u8)(x + 1)) {
             u16 pos = Position::pack(x, y);
-            u32 tile = MapTileAt2(pos, 0x4000);
-            if (tile == 0x15) TileSet3(first, pos, 0x4000);
-            if (tile == 0x17a) TileSet3(second, pos, 0x4000);
-            func_0204cb20(tile, pos);
-            DrawTileAttr_Pass1(tile, pos);
-            DrawTileAttr_Pass2(tile, pos);
-            DrawTileAttr_Pass1(MapTileAt2(pos, 0x8000), pos);
+            i = MapTileAt2(pos, MAP_LAYER_1);
+            if (i == TILE_RANDOM_PLAYER_START) func_02021a94(randomStartTile, pos, MAP_LAYER_1);
+            if (i == TILE_RANDOM_COLOR) func_02021a94(randomColorTile, pos, MAP_LAYER_1);
+            func_0204cb20(i, pos);
+            DrawTileAttr_Pass1(i, pos);
+            DrawTileAttr_Pass2(i, pos);
+            DrawTileAttr_Pass1(MapTileAt2(pos, MAP_LAYER_2), pos);
         }
     }
-    for (s32 y = 1; y < 64; y = (u8)(y + 1)) {
-        for (s32 x = 0; x < 64; x = (u8)(x + 1)) {
-            u16 pos = Position::pack(x, y);
-            u32 tile = MapTileAt2(pos, 0x4000);
-            if (tile >= 0x176 && tile <= 0x179) {
-                for (int j = 0; j < 4; j++)
-                    if (tile == ((u16*)data_020d7d74)[j]) TileSet3(data_0216f82c[j], pos, 0x4000);
+    for (u32 y = 1; y < MAP_SIZE_TILES; y = (u8)(y + 1)) {
+        int j; u32 tile; u16 pos; u32 x;
+        for (x = 0; x < MAP_SIZE_TILES; x = (u8)(x + 1)) {
+            pos = Position::pack(x, y);
+            tile = MapTileAt2(pos, MAP_LAYER_1);
+            if (tile >= TILE_COLOR_FIRST && tile <= TILE_COLOR_LAST) {
+                for (j = 0; j < 4; j++)
+                    if (tile == ((u16*)data_020d7d74)[j]) func_02021a94(data_0216f82c[j], pos, MAP_LAYER_1);
             }
-            s32 player = tile - 0xf;
+            s32 player = tile - TILE_PLAYER_START;
             if ((u16)player < 4) {
-                s32 n = ((SelEnt*)REGW(0x0216f820, 0x0216f800, 0x0216f8e0))->pend;
-                g_pend[n][0] = tile;
-                g_pend[n][1] = pos;
-                ((SelEnt*)REGW(0x0216f820, 0x0216f800, 0x0216f8e0))->pend = n + 1;
+                s32 pendingCount = ((SelEnt*)&g_sel)->pend;
+                u8* pendingTiles = (u8*)REGW(0x0216f934, 0x0216f914, 0x0216f9f4);
+                u32 byteOffset = (u32)pendingCount * sizeof(PendingTile);
+                PendingTile* pending = (PendingTile*)((u32)pendingTiles + byteOffset);
+                pending->tile = tile;
+                pending->pos = pos;
+                ((SelEnt*)&g_sel)->pend = pendingCount + 1;
                 if (player != data_0212c504) {
-                    u32 above = ((u32 (*)(u16, u32))L_02083d00)((u16)(pos - 0x40), 0x4000);
-                    u16 replacement;
-                    if (above == 0x43 || above == 6) replacement = 0x13;
-                    else replacement = 0x14;
-                    TileSet3(replacement, pos, 0x4000);
+                    u32 above = ((u32 (*)(u16, u32))L_02083d00)((u16)(pos - MAP_ROW), MAP_LAYER_1);
+                    if (above == TILE_ABOVE_START_B || above == TILE_ABOVE_START_A)
+                        func_02021a94(TILE_START_HIDDEN_TOP, pos, MAP_LAYER_1);
+                    else
+                        func_02021a94(TILE_START_HIDDEN, pos, MAP_LAYER_1);
                 }
             }
         }
@@ -269,19 +280,19 @@ void SetTileCursor(s32 a, s32 b, s32 c)
 void FlushPendingTiles(void)
 {
     if (g_sel.f4 == 0) return;
-    if (g_cam != 0) return;
+    if (g_0212c5ac != 0) return;
     u32 base = ((u32 (*)(void*, u32))_ZN11GameContext7getDataEj)(GetGlobalContext(), 0xa4);
     u32 i;
-    unsigned long idx = g_sel.f4;
+    u32 idx = g_sel.f4;
     idx = (u8)(idx - 1);
     i = 0;
     if (i < g_sel.pend) do {
         u16 a0 = g_pend[i][0];
         if (idx != (u32)(a0 - 0xf)) {
-            unsigned long r = ((unsigned long (*)(int, int))L_02083d00)((u16)(g_pend[i][1] - 0x40), 0x4000);
-            if (r == 6 || r == 0x43) TileSet3(0x13, g_pend[i][1], 0x4000);
-            else TileSet3(0x14, g_pend[i][1], 0x4000);
-        } else TileSet3(a0, g_pend[i][1], 0x4000);
+            u32 r = ((u32 (*)(int, int))L_02083d00)((u16)(g_pend[i][1] - 0x40), 0x4000);
+            if (r == 0x43 || r == 6) func_02021a94(0x13, g_pend[i][1], 0x4000);
+            else func_02021a94(0x14, g_pend[i][1], 0x4000);
+        } else func_02021a94(a0, g_pend[i][1], 0x4000);
         i++;
     } while (i < g_sel.pend);
     PlayerRec* e = (PlayerRec*)En_table + idx;
@@ -474,49 +485,52 @@ s32 InPairTable1(s32 a, s32 b)
     return 1;
 }
 
-// rom: 0x0204d950 FindEntry
-u16* FindEntry(u16* p, u32 bits)
+// Picks the block of tiles for a gap of a map (`mapFlags`: the map's MapEntryFlags): of the random difficulty, made
+// for this many players, allowed in that map and not used before. When the level is started again (`resident`), it
+// looks from the block the cursor was left on, with the difficulty of that time, to give the same block back.
+u16* FindEntry(u16* map, u32 mapFlags)
 {
-    u8 mode = PickByte();
-    u8 v;
-    Ent8* e;
-    u8* q;
+    u8 difficulty = Map_PickDifficulty();
+    u8 index;
+    Ent8* entry;
+    MapBlock* block;
     if (g_map.resident != 0 && g_map.flag8F == 0) {
-        u32 sm = g_map.scanMode;
+        u32 lastDifficulty = g_map.scanMode;
         for (;;) {
-            u32 c = g_map.cursor2;
-            while (g_shuffleA[c] >= data_02103d48[g_map.layer]) {
-                c = (c + 1) & 0x3f;
-                g_map.cursor2 = c;
+            u32 cursor = g_map.cursor2;
+            while (gBlockOrder[cursor] >= gStageBlockCounts[g_map.stage]) {
+                cursor = (cursor + 1) & MAP_ORDER_MASK;
+                g_map.cursor2 = cursor;
             }
-            v = g_shuffleA[c];
-            e = data_02103d88[g_map.layer] + v;
-            if (sm != e->flags >> 30) continue;
-            if (e->flags & (1 << (bits & 0x1f))) continue;
-            q = (u8*)e->p;
-            if (q[2] != g_map.f00) continue;
-            if (!IsPinned((u32)e)) continue;
-            return (u16*)q;
+            index = gBlockOrder[cursor];
+            entry = gStageBlocks[g_map.stage] + index;
+            if (lastDifficulty != entry->flags >> MAP_ENTRY_DIFFICULTY_SHIFT) continue;
+            if (entry->flags & (1 << (mapFlags & MAP_ENTRY_NUMBER))) continue;
+            block = (MapBlock*)entry->p;
+            if (block->playerCount != g_map.playerCount) continue;
+            if (!Map_WasUnusedAtStart((u32)entry)) continue;
+            return (u16*)block;
         }
     }
     for (;;) {
         do {
-            g_map.cursor2 = (g_map.cursor2 + 1) & 0x3f;
-        } while (g_shuffleA[g_map.cursor2] >= data_02103d48[g_map.layer]);
-        v = g_shuffleA[g_map.cursor2];
-        e = data_02103d88[g_map.layer] + v;
-        if (mode != e->flags >> 30) continue;
-        g_map.scanMode = mode;
-        if (e->flags & (1 << (bits & 0x1f))) continue;
-        q = (u8*)e->p;
-        if (q[2] != g_map.f00) continue;
-        if (_Z11Game_IsBusyv(GetGlobalContext()) == 0) {
-            if (!InPairTable1(g_map.layer, *(u16*)q)) continue;
-            if (!RegisterResident((u32)e)) continue;
-            return (u16*)q;
+            g_map.cursor2 = (g_map.cursor2 + 1) & MAP_ORDER_MASK;
+        } while (gBlockOrder[g_map.cursor2] >= gStageBlockCounts[g_map.stage]);
+        index = gBlockOrder[g_map.cursor2];
+        entry = gStageBlocks[g_map.stage] + index;
+        if (difficulty != entry->flags >> MAP_ENTRY_DIFFICULTY_SHIFT) continue;
+        g_map.scanMode = difficulty;
+        if (entry->flags & (1 << (mapFlags & MAP_ENTRY_NUMBER))) continue;
+        block = (MapBlock*)entry->p;
+        if (block->playerCount != g_map.playerCount) continue;
+        GetGlobalContext();
+        if (Game_IsWireless() == 0) {
+            if (!Map_IsBlockAllowed(g_map.stage, block->tiles)) continue;
+            if (!Map_MarkUsed((u32)entry)) continue;
+            return (u16*)block;
         }
-        if (!RegisterResident((u32)e)) continue;
-        return (u16*)q;
+        if (!Map_MarkUsed((u32)entry)) continue;
+        return (u16*)block;
     }
 }
 
@@ -766,136 +780,139 @@ void ApplyEntry(void)
 }
 
 // rom: 0x0204e0f8 RotateRing
+// Shuffles an array of n u16s in place, like a deck of cards: one riffle through the scratch ring, then the
+// four quarters are dealt back one entry at a time, in one of four random orders.
 void RotateRing(u16 *dst, u32 n)
 {
-    // Declaration order and the reuse of `hi` as the second-half read pointer are both
+    // Declaration order and the reuse of `quarter2` as the second-half read pointer are both
     // load-bearing for the register assignment.
     u16 *ring;
-    u16 q;
-    u16 b;
-    u16 half;
-    u16 *s;
+    u16 left1; // entries left in the first half, then in quarter 1
+    u16 left3;
+    u16 leftHigh;
+    u16 *low;
     u16 odd;
     u16 rest;
-    u16 a;
-    u16 *hi;
-    u16 c;
-    u16 *s1;
-    u16 *s3;
-    u16 *s4;
+    u16 left4;
+    u16 *quarter2;
+    u16 left2;
+    u16 *quarter1;
+    u16 *quarter3;
+    u16 *quarter4;
 
     if (n == 0) {
         return;
     }
-    // Interleave the two halves into g_ring (0x021387A0)...
-    half = n / 2;
+    // Interleave the two halves into the ring; the first half gets the odd entry.
+    leftHigh = n / 2;
     odd = n % 2;
-    q = half;
+    left1 = leftHigh;
     if (odd != 0) {
-        q = half + 1;
+        left1 = leftHigh + 1;
     }
     ring = data_021387a0;
-    s = dst;
-    hi = dst + q;
+    low = dst;
+    quarter2 = dst + left1;
     do {
-        q--;
-        *ring++ = *s++;
-        if (half != 0) {
-            half--;
-            *ring++ = *hi++;
+        left1--;
+        *ring++ = *low++;
+        if (leftHigh != 0) {
+            leftHigh--;
+            *ring++ = *quarter2++;
         }
-    } while (q != 0);
-    // ...then deal the four quarters back out in one of four random orders.
-    a = n / 4;
+    } while (left1 != 0);
+    // Cut the ring into quarters; the remainder goes to quarters 1, 2 and 3, in that order.
+    left4 = n / 4;
     rest = n % 4;
-    b = a;
-    c = a;
-    q = a;
+    left3 = left4;
+    left2 = left4;
+    left1 = left4;
     if (rest != 0) {
-        q = a + 1;
+        left1 = left4 + 1;
         if (rest > 1) {
-            c = q;
+            left2 = left1;
             if (rest > 2) {
-                b = q;
+                left3 = left1;
             }
         }
     }
-    s1 = data_021387a0;
-    hi = data_021387a0 + q + c - 1;
-    s3 = hi + 1;
-    s4 = data_021387a0 + n - 1;
+    // Quarters 1 and 3 are read forwards, 2 and 4 backwards from their last entry.
+    quarter1 = data_021387a0;
+    quarter2 = data_021387a0 + left1 + left2 - 1;
+    quarter3 = quarter2 + 1;
+    quarter4 = data_021387a0 + n - 1;
     switch (Rand32() & 3) {
-    case 0:
+    case 0: // 1, 2, 3, 4
         do {
-            *dst++ = *s1++;
-            q--;
-            if (c != 0) {
-                *dst++ = *hi--;
-                c--;
+            *dst++ = *quarter1++;
+            left1--;
+            if (left2 != 0) {
+                *dst++ = *quarter2--;
+                left2--;
             }
-            if (b != 0) {
-                *dst++ = *s3++;
-                b--;
+            if (left3 != 0) {
+                *dst++ = *quarter3++;
+                left3--;
             }
-            if (a != 0) {
-                *dst++ = *s4--;
-                a--;
+            if (left4 != 0) {
+                *dst++ = *quarter4--;
+                left4--;
             }
-        } while (q != 0);
+        } while (left1 != 0);
         break;
-    case 1:
+    case 1: // 4, 3, 2, 1
         do {
-            if (a != 0) {
-                *dst++ = *s4--;
-                a--;
+            if (left4 != 0) {
+                *dst++ = *quarter4--;
+                left4--;
             }
-            if (b != 0) {
-                *dst++ = *s3++;
-                b--;
+            if (left3 != 0) {
+                *dst++ = *quarter3++;
+                left3--;
             }
-            if (c != 0) {
-                *dst++ = *hi--;
-                c--;
+            if (left2 != 0) {
+                *dst++ = *quarter2--;
+                left2--;
             }
-            *dst++ = *s1++;
-            q--;
-        } while (q != 0);
+            *dst++ = *quarter1++;
+            left1--;
+        } while (left1 != 0);
         break;
-    case 2:
+    case 2: // 3, 1, 4, 2
         do {
-            if (b != 0) {
-                *dst++ = *s3++;
-                b--;
+            if (left3 != 0) {
+                *dst++ = *quarter3++;
+                left3--;
             }
-            *dst++ = *s1++;
-            q--;
-            if (a != 0) {
-                *dst++ = *s4--;
-                a--;
+            *dst++ = *quarter1++;
+            left1--;
+            if (left4 != 0) {
+                *dst++ = *quarter4--;
+                left4--;
             }
-            if (c != 0) {
-                *dst++ = *hi--;
-                c--;
+            if (left2 != 0) {
+                *dst++ = *quarter2--;
+                left2--;
             }
-        } while (q != 0);
+        } while (left1 != 0);
         break;
-    case 3:
+    case 3: // 2, 4, 1, 3
         do {
-            if (c != 0) {
-                *dst++ = *hi--;
-                c--;
+            if (left2 != 0) {
+                *dst++ = *quarter2--;
+                left2--;
             }
-            if (a != 0) {
-                *dst++ = *s4--;
-                a--;
+            if (left4 != 0) {
+                *dst++ = *quarter4--;
+                left4--;
             }
-            *dst++ = *s1++;
-            q--;
-            if (b != 0) {
-                *dst++ = *s3++;
-                b--;
+            *dst++ = *quarter1++;
+            left1--;
+            if (left3 != 0) {
+                *dst++ = *quarter3++;
+                left3--;
             }
-        } while (q != 0);
+        } while (left1 != 0);
         break;
     }
 }
@@ -997,7 +1014,7 @@ void BlitTile(u16 x, u16 y, u32 pal, u32 layer)
 
     // The X/Y tables interleave per layer (stride 4); the tile index shifts promote u16 to int (asr).
     a = x + g_mapRectX[layer * 2];
-    func_02021a94(0x136, (u16)((((u16)(y + g_mapRectY[layer * 2]) >> 4) << 6) | (a >> 4)), pal, a);
+    func_02021a94(0x136, (u16)((((u16)(y + g_mapRectY[layer * 2]) >> 4) << 6) | (a >> 4)), pal);
 }
 
 // rom: 0x0204e690 BlitTileList
@@ -1085,58 +1102,64 @@ void FlushLiveTiles(void)
     TileRec* p;
     for (p = g_live; p < g_live2; p++) {
         if (p->pal == 0xff) {
-            TileSet3(0x136, p->attr & 0xfff, p->attr & 0xc000);
+            func_02021a94(0x136, (u16)(p->attr & 0xfff), (u16)(p->attr & 0xc000));
             p->attr |= 0x2000;
         }
     }
 }
 
 // rom: 0x0204e958 UpdateLiveTiles
+// Per-frame check of the map tiles that wait for signals. Tiles in g_live are hidden when their first signal is
+// set and put back when their second one is; for tiles in g_live2 an object appears. Records that are done
+// are freed, and the lists compacted.
 void UpdateLiveTiles(void)
 {
-    TileRec* p;
-    s32 dirty = 0;
-    u32 m;
-    u32 r;
-    for (p = g_live; p < g_live + 48; p++) {
-        if (p->attr == 0) break;
-        if (!(p->attr & 0x2000)) {
-            m = Pad_BitMask(p->pal);
-            if (p->pal == 0xff || m == (m & g_blkMask[(p->attr & 0x1000) >> 12])) {
-                p->pal = 0xff;
-                TileSet3(0x136, p->attr & 0xfff, p->attr & 0xc000);
-                func_0204ebdc(p);
-                p->attr |= 0x2000;
+    TileRec* tile;
+    s32 checkedRestore = 0;
+    u32 signal;
+    u32 mapTile;
+    for (tile = g_live; tile < g_live + LIVE_TILE_COUNT; tile++) {
+        if (tile->attr == 0) break;
+        if (!(tile->attr & LIVE_TILE_HIDDEN)) {
+            signal = Pad_BitMask(tile->hideSignal);
+            if (tile->hideSignal == LIVE_TILE_NO_SIGNAL
+                || signal == (signal & g_blkMask[(tile->attr & LIVE_TILE_MAP) >> LIVE_TILE_MAP_SHIFT])) {
+                tile->hideSignal = LIVE_TILE_NO_SIGNAL;
+                Map_SetTile(TILE_LIVE_HIDDEN, (u16)(tile->attr & LIVE_TILE_POS), (u16)(tile->attr & LIVE_TILE_LAYER));
+                LiveTile_SpawnPuff(tile);
+                tile->attr |= LIVE_TILE_HIDDEN;
             }
         }
-        if (p->aux != 0xff) {
-            m = Pad_BitMask(p->aux);
-            if (m == (m & g_blkMask[(p->attr & 0x1000) >> 12])) {
-                p->aux = 0xff;
-                func_02021df4(p->attr & 0xfff, p->attr & 0xc000);
-                r = MapTileAt2((u16)(p->attr & 0xfff), (u16)(p->attr & 0xc000));
-                if (r >= 0x176 && r <= 0x179) func_0204eca4(p->attr & 0xfff, r);
-                func_0204ebdc(p);
+        if (tile->restoreSignal != LIVE_TILE_NO_SIGNAL) {
+            signal = Pad_BitMask(tile->restoreSignal);
+            if (signal == (signal & g_blkMask[(tile->attr & LIVE_TILE_MAP) >> LIVE_TILE_MAP_SHIFT])) {
+                tile->restoreSignal = LIVE_TILE_NO_SIGNAL;
+                Map_RestoreTile(tile->attr & LIVE_TILE_POS, tile->attr & LIVE_TILE_LAYER);
+                mapTile = MapTileAt2((u16)(tile->attr & LIVE_TILE_POS), (u16)(tile->attr & LIVE_TILE_LAYER));
+                if (mapTile >= TILE_COLOR_FIRST && mapTile <= TILE_COLOR_LAST)
+                    Map_SetPlayerColorTile(tile->attr & LIVE_TILE_POS, mapTile);
+                LiveTile_SpawnPuff(tile);
             }
-            dirty = 1;
-            if (p->pal == 0xff && p->aux == 0xff) p->attr = 0;
-        }
-    }
-    if (dirty) func_0204ec38(g_live, g_live + 48);
-    s32 any = 0;
-    for (p = g_live2; p < Slot50_table; p++) {
-        if (p->attr == 0) break;
-        m = Pad_BitMask(p->pal);
-        if (m == (m & g_blkMask[(p->attr & 0x1000) >> 12])) {
-            u8* e = (u8*)F_02076858(8, p->pal, p->aux | 0x80);
-            if (e) {
-                *(u16*)(e + 0x32) = ((p->attr & 0x3f) << 4) | 8;
-                *(u16*)(e + 0x36) = ((p->attr & 0xfc0) >> 2) | 8;
-                e[0x52] = (p->attr & 0x1000) >> 12;
-            }
-            p->attr = 0;
-            any = 1;
+            checkedRestore = 1;
+            if (tile->hideSignal == LIVE_TILE_NO_SIGNAL && tile->restoreSignal == LIVE_TILE_NO_SIGNAL) tile->attr = 0;
         }
     }
-    if (any) func_0204ec38(g_live2, Slot50_table);
+    if (checkedRestore) LiveTiles_Compact(g_live, g_live + LIVE_TILE_COUNT);
+
+    s32 spawned = 0;
+    for (tile = g_live2; tile < g_live2End; tile++) {
+        if (tile->attr == 0) break;
+        signal = Pad_BitMask(tile->spawnSignal);
+        if (signal == (signal & g_blkMask[(tile->attr & LIVE_TILE_MAP) >> LIVE_TILE_MAP_SHIFT])) {
+            u8* object = (u8*)F_02076858(8, tile->spawnSignal, tile->spawnParam | 0x80);
+            if (object) {
+                *(u16*)(object + 0x32) = ((tile->attr & LIVE_TILE_X) << 4) | 8;  // x: centre of the tile
+                *(u16*)(object + 0x36) = ((tile->attr & LIVE_TILE_Y) >> 2) | 8;  // y
+                object[0x52] = (tile->attr & LIVE_TILE_MAP) >> LIVE_TILE_MAP_SHIFT;
+            }
+            tile->attr = 0;
+            spawned = 1;
+        }
+    }
+    if (spawned) LiveTiles_Compact(g_live2, g_live2End);
 }

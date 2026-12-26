@@ -5,6 +5,8 @@
 
 #include "a13_actor.h"
 #include "../region.h"
+#include "a13_pull_handle.h"
+#include "a13_boss_parts.h"
 
 extern "C" void func_0203464c(...);
 
@@ -77,48 +79,54 @@ struct L1Ctl { u32 sel : 2; u32 rest : 30; };
 
 
 // rom: 0x0203386c Actor_EnterLane8
+// HANDLE_STATE_GRABBED of a boss's pull handle. While a player holds it, they are placed next to it and pull it
+// out by facing the boss and pulling. Once they let go, it moves back in; but if a finished pull is still
+// waiting for the other side (never in a wireless game), it counts, and the handle can come out without them.
 void Actor_EnterLane8(Actor* self)
 {
-    Sprite_ResetAnimState(self);
-    if (self->f15 == 5) {
-        Actor* o = *(Actor**)(En_fxTable + self->flag0b * 0x94);
-        if (self->f74.s.b74 == 0) {
-            o->f30.s.x = self->f30.s.x + data_020d0f0a[o->f28.s.f2a];
-            o->f34.s.y = self->f34.s.y + data_020d0f0a[o->f28.s.f2a + 1];
-            self->f74.s.b74 = 1;
-            self->f18 = 2;
+    PullHandle* handle = (PullHandle*)self;
+    Handle_CheckHolder(self);
+    if (handle->f15 == HANDLE_HELD) {
+        Actor* player = *(Actor**)(En_fxTable + handle->player * PLAYER_STRIDE);
+        if (handle->grabbed == GRAB_NONE) {
+            player->f30.s.x = handle->x.s.x + sGrabOffsets[player->f28.s.f2a];
+            player->f34.s.y = handle->y.s.y + sGrabOffsets[player->f28.s.f2a + 1];
+            handle->grabbed = GRAB_HELD;
+            handle->sfxTimer = 2;
         }
-        if (self->f74.s.b75 * 2 + 1 == o->f28.s.f2a >> 1 && o->f28.s.flag29 != 0) {
+        // The left handle is pulled facing right, the right one facing left
+        if (handle->side * 2 + 1 == player->f28.s.f2a >> 1 && player->f28.s.flag29 != 0) {
             Actor_AdvanceLane(self);
-            if (self->f74.s.b74 == 1) {
-                self->f74.s.b74 = 2;
-                Obj_SetTile(self->parent, 0x1c);
-                Ent_PlaySfx(0xa4);
+            if (handle->grabbed == GRAB_HELD) {
+                handle->grabbed = GRAB_PULLED;
+                Obj_SetTile(handle->boss, BOSS_TILE_PULLED);
+                Ent_PlaySfx(SFX_BOSS_PULLED);
             }
         }
     } else {
-        if (_Z11Game_IsBusyv(GetGlobalContext()) || g_021348b8[self->f74.s.b75] == 0) {
-            self->f14 = 3;
-            self->f74.s.b74 = 0;
+        if (_Z11Game_IsBusyv(GetGlobalContext()) || gHandleWaitFrames[handle->side] == 0) {
+            handle->state = HANDLE_STATE_BACK;
+            handle->grabbed = GRAB_NONE;
         } else {
-            g_021348b8[self->f74.s.b75]--;
-            ((Actor*)self->f7c.p)->f6e |= self->f74.s.b76;
-            if (self->parent->f14 != 6 || (((Actor*)self->f7c.p)->f6e & 0xc0) == 0xc0) {
-                self->f14 = 4;
-                self->f17 = 0x3c;
-                self->f30.s.x += data_020d0f0a[self->f74.s.b75];
-                Ent_PlaySfx(0x12);
-                Actor* a = (Actor*)F_02076858(0xf, 3, 0x20);
-                if (a) ((void (*)(Actor*, Actor*, s32, s32))func_02050390)(self, a, data_020d0ec0[self->f74.s.b75] << 16, 0);
-                Actor* b = (Actor*)F_02076858(0, data_020d0f02[Rand32() & 7], 1);
-                if (b) {
-                    b->f28.s.dir = ((self->f74.s.b75 ^ 1) << 4) + 8 | 0x80;
-                    ((void (*)(Actor*, Actor*, s32, s32))func_02050390)(self, b, data_020d0ec0[self->f74.s.b75] << 16, 0);
+            gHandleWaitFrames[handle->side]--;
+            handle->chain->f6e |= handle->sideBit;
+            if (handle->boss->f14 != BOSS_STATE_BOTH_HANDLES || (handle->chain->f6e & HANDLE_BOTH_SIDES) == HANDLE_BOTH_SIDES) {
+                handle->state = HANDLE_STATE_OUT;
+                handle->timer = HANDLE_OUT_FRAMES;
+                // Not sHandleOutOffsetX, as in Actor_AdvanceLane: this adds 0 on the left and 12 on the right
+                handle->x.s.x += sGrabOffsets[handle->side];
+                Ent_PlaySfx(SFX_HANDLE_OUT);
+                Actor* effect = (Actor*)Actor_Spawn(0xf, 3, 0x20);
+                if (effect) Actor_PlaceAtOffset(self, effect, sHandleDropOffsetX[handle->side] << 16, 0);
+                Actor* drop = (Actor*)Actor_Spawn(0, sHandleDropKinds[Rand32() & 7], 1);
+                if (drop) {
+                    drop->f28.s.dir = ((handle->side ^ 1) << 4) + 8 | 0x80;
+                    Actor_PlaceAtOffset(self, drop, sHandleDropOffsetX[handle->side] << 16, 0);
                 }
-                if (g_021348b8[self->f74.s.b75] != 0) g_021348b8[self->f74.s.b75] = 0;
+                if (gHandleWaitFrames[handle->side] != 0) gHandleWaitFrames[handle->side] = 0;
             }
         }
-        self->f74.s.b74 = 0;
+        handle->grabbed = GRAB_NONE;
     }
     L_02085d78(self);
 }
@@ -235,96 +243,83 @@ void Actor_TickRow(Actor* self)
     }
 }
 
+// A player pulls the handle away from the boss. It follows the player for HANDLE_PULL_LENGTH pixels; then the
+// player has to keep pushing the D-pad for a moment to get it out, which leaves a drop on the boss's side.
+// In the boss's last stage a handle only comes out while the other side is pulled too.
 // rom: 0x02033e10 Actor_AdvanceLane
 void Actor_AdvanceLane(Actor* self)
 {
-    Actor* o = *(Actor**)(En_fxTable + self->flag0b * 0x94);
-    u8 step = data_020d0eb8[self->f74.s.b75];
-    if (self->f70.s.b72 < 0x30) {
-        s16 ox = o->f30.s.x;
-        s16 oy = o->f34.s.y;
-        Func_020852f8(o, 0x40, step);
-        if (ox == o->f30.s.x && oy == o->f34.s.y) return;
+    PullHandle* handle = (PullHandle*)self;
+    Actor* player = *(Actor**)(En_fxTable + handle->player * PLAYER_STRIDE);
+    u8 pullAngle = sHandlePullAngles[handle->side];
+    if (handle->pulled < HANDLE_PULL_LENGTH) {
+        s16 oldX = player->f30.s.x;
+        s16 oldY = player->f34.s.y;
+        Actor_MoveByAngle(player, PLAYER_PULL_SPEED, pullAngle);
+        if (oldX == player->f30.s.x && oldY == player->f34.s.y) return;
         // A separately assigned s16 keeps the ROM's lsl/asr #16 then lsl #8 (no asr #8 fold).
-        s16 d;
-        if (self->f74.s.b75) d = o->f30.s.x - ox; else d = ox - o->f30.s.x;
-        Func_020852f8(self, d << 8, step);
-        F_020340a8(self);
-        if (self->f70.s.b72 >= 0x30) {
-            self->f74.s.b77 = 0;
-            if (g_021348b8[self->f74.s.b75] != 0) g_021348b8[self->f74.s.b75] = 0;
-            *(u32*)&g_021348b4 = 1;   // a13_actor.h types it u32*; the ROM stores the word
+        s16 moved;
+        if (handle->side) moved = player->f30.s.x - oldX; else moved = oldX - player->f30.s.x;
+        Actor_MoveByAngle(self, moved << 8, pullAngle);
+        Handle_UpdatePulled(self);
+        if (handle->pulled >= HANDLE_PULL_LENGTH) {
+            handle->tugFrames = 0;
+            if (gHandleWaitFrames[handle->side] != 0) gHandleWaitFrames[handle->side] = 0;
+            gHandlePulledOnce = 1;
             return;
         }
-        if (--self->f18 == 0) {
-            self->f18 = 8;
-            Ent_PlaySfx(0x8b);
+        if (--handle->sfxTimer == 0) {
+            handle->sfxTimer = HANDLE_SFX_FRAMES;
+            Ent_PlaySfx(SFX_HANDLE_DRAG);
         }
         return;
     }
-    if (data_020d0ebe[self->f74.s.b75] & g_0212c584[self->flag0b]) {
-        if (self->f74.s.b77 < 0xf) {
-            self->f74.s.b77++;
-            if (g_021348b8[self->f74.s.b75] != 0) g_021348b8[self->f74.s.b75] = 0;
+    if (sHandlePullKeys[handle->side] & Player_status[handle->player]) {
+        if (handle->tugFrames < HANDLE_TUG_FRAMES) {
+            handle->tugFrames++;
+            if (gHandleWaitFrames[handle->side] != 0) gHandleWaitFrames[handle->side] = 0;
             return;
         }
-        ((Actor*)self->f7c.p)->f6e |= self->f74.s.b76;
-        if (self->parent->f14 == 6 && (((Actor*)self->f7c.p)->f6e & 0xc0) != 0xc0) {
-            g_021348b8[self->f74.s.b75] = 0x4b0;
+        handle->chain->f6e |= handle->sideBit;
+        if (handle->boss->f14 == BOSS_STATE_BOTH_HANDLES && (handle->chain->f6e & HANDLE_BOTH_SIDES) != HANDLE_BOTH_SIDES) {
+            gHandleWaitFrames[handle->side] = HANDLE_WAIT_FRAMES;
             return;
         }
-        self->f14 = 4;
-        self->f17 = 0x3c;
-        self->f30.s.x += data_020d0ebc[self->f74.s.b75];
-        Ent_PlaySfx(0x12);
-        Actor* a = (Actor*)F_02076858(0xf, 3, 0x20);
-        if (a) ((void (*)(Actor*, Actor*, s32, s32))func_02050390)(self, a, data_020d0ec0[self->f74.s.b75] << 16, 0);
-        Actor* b = (Actor*)F_02076858(0, data_020d0f02[Rand32() & 7], 1);
-        if (!b) return;
-        b->f28.s.dir = ((self->f74.s.b75 ^ 1) << 4) + 8 | 0x80;
-        ((void (*)(Actor*, Actor*, s32, s32))func_02050390)(self, b, data_020d0ec0[self->f74.s.b75] << 16, 0);
+        handle->state = HANDLE_STATE_OUT;
+        handle->timer = HANDLE_OUT_FRAMES;
+        handle->x.s.x += sHandleOutOffsetX[handle->side];
+        Ent_PlaySfx(SFX_HANDLE_OUT);
+        Actor* effect = (Actor*)Actor_Spawn(0xf, 3, 0x20);
+        if (effect) Actor_PlaceAtOffset(self, effect, sHandleDropOffsetX[handle->side] << 16, 0);
+        Actor* drop = (Actor*)Actor_Spawn(0, sHandleDropKinds[Rand32() & 7], 1);
+        if (!drop) return;
+        drop->f28.s.dir = ((handle->side ^ 1) << 4) + 8 | 0x80;
+        Actor_PlaceAtOffset(self, drop, sHandleDropOffsetX[handle->side] << 16, 0);
         return;
     }
+    // Not pushing any more: the pull counts for the other side until the wait is over
     if (!_Z11Game_IsBusyv(GetGlobalContext())) {
-        self->f74.s.b77 = 0;
+        handle->tugFrames = 0;
         return;
     }
-    if (g_021348b8[self->f74.s.b75] != 0) g_021348b8[self->f74.s.b75]--;
-    else self->f74.s.b77 = 0;
+    if (gHandleWaitFrames[handle->side] != 0) gHandleWaitFrames[handle->side]--;
+    else handle->tugFrames = 0;
 }
 
 // rom: 0x020340a8 Actor_DriftRow
-asm void F_020340a8(Actor* self)
+void F_020340a8(Actor* self)
 {
-    stmfd sp!, {r3, lr}
-    ldrb r1, [r0, #0x75]
-    ldr lr, [r0, #0x7c]
-    cmp r1, #0
-    ldrnesh r2, [r0, #0x32]
-    ldrneh r1, [r0, #0x70]
-    ldreqh r2, [r0, #0x70]
-    ldreqsh r1, [r0, #0x32]
-    sub r1, r2, r1
-    strb r1, [r0, #0x72]
-    ldr r1, [r0, #0x54]
-    ldrb r3, [r0, #0x72]
-    ldrb r1, [r1, #0x14]
-    cmp r1, #4
-    ldrb r1, [r0, #0x73]
-    ldreqh ip, [lr, #0x7c]
-    ldreq r2, =0xfffc
-    subeq r1, r3, r1
-    moveq r1, r1, lsl #0xe
-    subne r1, r3, r1
-    ldrneh ip, [lr, #0x7c]
-    ldrne r2, =0xfff8
-    movne r1, r1, lsl #0xd
-    sub r1, ip, r1, lsr #16
-    strh r1, [lr, #0x7c]
-    ldrb r1, [r0, #0x72]
-    and r1, r1, r2
-    strb r1, [r0, #0x73]
-    ldmia sp!, {r3, pc}
+    if (self->f74.s.b75 != 0)
+        self->f70.s.b72 = self->f30.s.x - self->f70.h;
+    else
+        self->f70.s.b72 = self->f70.h - self->f30.s.x;
+    if (self->parent->f14 == 4) {
+        ((Actor*)self->f7c.p)->f7c.h -= (u16)((u32)(self->f70.s.b72 - self->f70.s.b73) >> 2);
+        self->f70.s.b73 = self->f70.s.b72 & (u16)~3;
+    } else {
+        ((Actor*)self->f7c.p)->f7c.h -= (u16)((u32)(self->f70.s.b72 - self->f70.s.b73) >> 3);
+        self->f70.s.b73 = self->f70.s.b72 & (u16)~7;
+    }
 }
 
 // The waypoint-to-screen conversion.  `(v * 16) / 256` is v/16, but the ROM
@@ -336,58 +331,60 @@ asm void F_020340a8(Actor* self)
 // rom: 0x02034124 Actor_SpawnFollowers
 // Three followers plus a tail at 0, 0x55 and 0xab around the leader's ring.
 #define A13_SIN(i) (g_020d7e58[i])
+// Spawns the boss's three heads, a third of a turn apart on a 16-pixel circle around it, and the base their necks
+// start from. Returns 0, with nothing spawned, if there aren't four free records.
 extern "C" s32 F_02034124(Actor* self)
 {
-    Actor* a;
-    Actor* b;
-    Actor* c;
-    Actor* d;
-    if ((a = ((OneArg)Func_0204bcc8)(self)) == 0 || (b = ((OneArg)func_0204bd00)(a)) == 0
-        || (c = ((OneArg)func_0204bd00)(b)) == 0 || (d = ((OneArg)func_0204bd00)(c)) == 0)
+    BossPart* head0;
+    BossPart* head1;
+    BossPart* head2;
+    BossPart* base;
+    if ((head0 = EntPool_AllocPrimary(self)) == 0 || (head1 = EntPool_FindNextFree(head0)) == 0
+        || (head2 = EntPool_FindNextFree(head1)) == 0 || (base = EntPool_FindNextFree(head2)) == 0)
         goto fail;
-    a->f08 = 3;
-    b->f08 = 3;
-    c->f08 = 3;
-    d->f08 = 3;
-    a->f09 = 0x2d;
-    b->f09 = 0x2d;
-    c->f09 = 0x2d;
-    d->f09 = 0x2c;
-    d->phase = 3;
-    a->parent = self;
-    b->parent = self;
-    c->parent = self;
-    d->parent = self;
-    a->prev = d;
-    b->prev = d;
-    c->prev = d;
-    a->f28.s.dir = 0;
-    b->f28.s.dir = 0x55;
-    c->f28.s.dir = 0xab;
-    b->f7c.s.b7e = 1;
-    c->f7c.s.b7e = 2;
+    head0->category = ENT_CATEGORY_ENEMY;
+    head1->category = ENT_CATEGORY_ENEMY;
+    head2->category = ENT_CATEGORY_ENEMY;
+    base->category = ENT_CATEGORY_ENEMY;
+    head0->type = BOSS_PART_HEAD;
+    head1->type = BOSS_PART_HEAD;
+    head2->type = BOSS_PART_HEAD;
+    base->type = BOSS_PART_BODY;
+    base->variant = BODY_NECK_BASE;
+    head0->boss = self;
+    head1->boss = self;
+    head2->boss = self;
+    base->boss = self;
+    head0->neckBase = base;
+    head1->neckBase = base;
+    head2->neckBase = base;
+    head0->angle = 0;
+    head1->angle = 0x55;
+    head2->angle = 0xab;
+    head1->headIndex = 1;
+    head2->headIndex = 2;
     {
-        s16 x = (A13_SIN(0) * 16) / 256;
-        s16 y = (-A13_SIN(0x40) * 16) / 256 - 4;
-        ((void (*)(Actor*, Actor*, s32, s32))func_02050390)(self, a, x << 16, y << 16);
+        s16 x = (SIN_256(0) * 16) / 256;
+        s16 y = (-SIN_256(0 + ANGLE_QUARTER) * 16) / 256 - 4;
+        Part_PlaceAtOffset(self, head0, x << 16, y << 16);
     }
     {
-        s16 x = (A13_SIN(0x55) * 16) / 256;
-        s16 y = (-A13_SIN(0x95) * 16) / 256 - 4;
-        ((void (*)(Actor*, Actor*, s32, s32))func_02050390)(self, b, x << 16, y << 16);
+        s16 x = (SIN_256(0x55) * 16) / 256;
+        s16 y = (-SIN_256(0x55 + ANGLE_QUARTER) * 16) / 256 - 4;
+        Part_PlaceAtOffset(self, head1, x << 16, y << 16);
     }
     {
-        s16 x = (A13_SIN(0xab) * 16) / 256;
-        s16 y = (-A13_SIN(0xeb) * 16) / 256 - 4;
-        ((void (*)(Actor*, Actor*, s32, s32))func_02050390)(self, c, x << 16, y << 16);
+        s16 x = (SIN_256(0xab) * 16) / 256;
+        s16 y = (-SIN_256(0xab + ANGLE_QUARTER) * 16) / 256 - 4;
+        Part_PlaceAtOffset(self, head2, x << 16, y << 16);
     }
-    ((void (*)(Actor*, Actor*))Ent_RecalcBox)(self, d);
-    ((void (*)(int, Actor*))func_0204c178)(4, a);
-    ((void (*)(int, Actor*))func_0204c178)(4, b);
-    ((void (*)(int, Actor*))func_0204c178)(4, c);
-    ((void (*)(int, Actor*))func_0204c178)(5, d);
-    self->f7c.s.b7c = 3;
-    self->f7c.s.b7d = 0;
+    Part_CopyPosition(self, base);
+    EntList_LinkTail(ENT_LIST_PARTS, head0);
+    EntList_LinkTail(ENT_LIST_PARTS, head1);
+    EntList_LinkTail(ENT_LIST_PARTS, head2);
+    EntList_LinkTail(ENT_LIST_BASES, base);
+    self->bossHeadsLeft = 3;
+    self->bossHeadsReady = 0;
     return 1;
 fail:
     return 0;

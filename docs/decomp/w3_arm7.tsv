@@ -1,4 +1,5 @@
 # addr	size	mode	class	name	evidence
+# Historical inventory extended with explicitly unresolved entry candidates; the former 945-entry completeness assumption is no longer valid.
 02380000	268	arm	sdk-named	_start	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 02380150	204	arm	sdk-named	_start_CopyScfgInfo	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 0238023c	180	arm	sdk-named	_start_Autoload	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
@@ -23,10 +24,12 @@
 037c02ec	340	arm	sdk-named	ReadUserInfo	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c0444	8	arm	sdk-cluster	FUN_037c0444	inside 'main / user info / heap init' range (docs/ARM7.md s2)
 037c0450	16	arm	sdk-cluster	FUN_037c0450	inside 'main / user info / heap init' range (docs/ARM7.md s2)
+037c0464	24	arm	new-entry-candidate	FUN_037c0464	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c047c	60	arm	sdk-cluster	FUN_037c047c	inside 'main / user info / heap init' range (docs/ARM7.md s2)
 037c04b8	36	arm	sdk-cluster	FUN_037c04b8	inside 'main / user info / heap init' range (docs/ARM7.md s2)
 037c04e0	352	arm	sdk-cluster	FUN_037c04e0	inside 'main / user info / heap init' range (docs/ARM7.md s2)
 037c0644	8	arm	sdk-cluster	FUN_037c0644	inside 'main / user info / heap init' range (docs/ARM7.md s2)
+037c0650	36	arm	new-entry-candidate	FUN_037c0650	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c0674	172	arm	sdk-cluster	FUN_037c0674	inside 'main / user info / heap init' range (docs/ARM7.md s2)
 037c072c	176	arm	sdk-cluster	FUN_037c072c	inside 'main / user info / heap init' range (docs/ARM7.md s2)
 037c07e4	108	arm	sdk-cluster	FUN_037c07e4	inside 'main / user info / heap init' range (docs/ARM7.md s2)
@@ -38,6 +41,7 @@
 037c0a98	120	arm	sdk-cluster	FUN_037c0a98	inside 'main / user info / heap init' range (docs/ARM7.md s2)
 037c0b18	104	arm	sdk-cluster	FUN_037c0b18	inside 'main / user info / heap init' range (docs/ARM7.md s2)
 037c0b84	136	arm	sdk-cluster	FUN_037c0b84	inside 'main / user info / heap init' range (docs/ARM7.md s2)
+037c0c10	8	arm	new-entry-candidate	FUN_037c0c10	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c0c18	672	arm	sdk-cluster	FUN_037c0c18	inside 'WL/WM DS-mode wireless MAC driver' range (docs/ARM7.md s2)
 037c0ed8	128	arm	sdk-cluster	FUN_037c0ed8	inside 'WL/WM DS-mode wireless MAC driver' range (docs/ARM7.md s2)
 037c0f5c	760	arm	sdk-cluster	FUN_037c0f5c	inside 'WL/WM DS-mode wireless MAC driver' range (docs/ARM7.md s2)
@@ -69,6 +73,9 @@
 037c323c	236	arm	sdk-cluster	FUN_037c323c	inside 'WL/WM DS-mode wireless MAC driver' range (docs/ARM7.md s2)
 037c3350	40	arm	sdk-cluster	FUN_037c3350	inside 'WL/WM DS-mode wireless MAC driver' range (docs/ARM7.md s2)
 037c337c	108	arm	sdk-cluster	FUN_037c337c	inside 'WL/WM DS-mode wireless MAC driver' range (docs/ARM7.md s2)
+037c33f0	212	arm	new-entry-candidate	FUN_037c33f0	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037c345c	52	arm	new-entry-candidate	FUN_037c345c	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
+037c3490	52	arm	new-entry-candidate	FUN_037c3490	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
 037c34c4	4	thumb	sdk-named	SVC_SoftReset	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c34c8	4	thumb	sdk-named	SVC_WaitByLoop	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c34cc	10	thumb	sdk-named	SVC_IntrWait	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
@@ -114,15 +121,29 @@
 037c3670	2	thumb	sdk-cluster	FUN_037c3670	inside 'LTD thunks' range (docs/ARM7.md s2)
 037c3674	4	arm	sdk-cluster	FUN_037c3674	inside 'LTD thunks' range (docs/ARM7.md s2)
 037c367c	224	arm	sdk-cluster	FUN_037c367c	inside '64-bit divide helpers' range (docs/ARM7.md s2)
+037c37b4	16	arm	new-entry-candidate	FUN_037c37b4	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c37c4	424	arm	sdk-cluster	FUN_037c37c4	inside '64-bit divide helpers' range (docs/ARM7.md s2)
 037c3974	64	arm	sdk-cluster	FUN_037c3974	inside '64-bit divide helpers' range (docs/ARM7.md s2)
 037c39bc	132	arm	sdk-cluster	FUN_037c39bc	inside '64-bit divide helpers' range (docs/ARM7.md s2)
 037c3bc8	8	arm	sdk-cluster	FUN_037c3bc8	inside '64-bit divide helpers' range (docs/ARM7.md s2)
 037c3bd0	80	arm	sdk-cluster	FUN_037c3bd0	inside '64-bit divide helpers' range (docs/ARM7.md s2)
+037c3dac	36	arm	new-entry-candidate	FUN_037c3dac	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c3dd0	136	arm	sdk-named	OS_IrqHandler	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c3e68	32	arm	sdk-named	OS_IrqHandler_ThreadSwitch	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037c3fb8	120	arm	sdk-cluster	FUN_037c3fb8	inside 'OS: IRQ' range (docs/ARM7.md s2)
+037c4044	128	arm	new-entry-candidate	FUN_037c4044	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037c4054	16	arm	new-entry-candidate	FUN_037c4054	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
+037c4064	16	arm	new-entry-candidate	FUN_037c4064	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
+037c4074	16	arm	new-entry-candidate	FUN_037c4074	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
+037c4084	16	arm	new-entry-candidate	FUN_037c4084	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
+037c4094	16	arm	new-entry-candidate	FUN_037c4094	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
+037c40a4	16	arm	new-entry-candidate	FUN_037c40a4	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
+037c40b4	16	arm	new-entry-candidate	FUN_037c40b4	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
 037c40c4	68	arm	sdk-cluster	FUN_037c40c4	inside 'OS: IRQ' range (docs/ARM7.md s2)
+037c4114	64	arm	new-entry-candidate	FUN_037c4114	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037c4124	16	arm	new-entry-candidate	FUN_037c4124	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
+037c4134	16	arm	new-entry-candidate	FUN_037c4134	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
+037c4144	16	arm	new-entry-candidate	FUN_037c4144	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
 037c4154	28	arm	sdk-cluster	FUN_037c4154	inside 'OS: IRQ' range (docs/ARM7.md s2)
 037c4178	164	arm	sdk-named	OS_SetIrqFunction	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c4228	36	arm	sdk-cluster	FUN_037c4228	inside 'OS: IRQ' range (docs/ARM7.md s2)
@@ -145,6 +166,7 @@
 037c4564	212	arm	sdk-cluster	FUN_037c4564	inside 'OS: IRQ' range (docs/ARM7.md s2)
 037c4638	8	arm	sdk-cluster	FUN_037c4638	inside 'OS: IRQ' range (docs/ARM7.md s2)
 037c4644	80	arm	sdk-cluster	FUN_037c4644	inside 'OS: threads' range (docs/ARM7.md s2)
+037c469c	72	arm	new-entry-candidate	FUN_037c469c	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c46e4	120	arm	sdk-proven	OSi_DoUnlockByWord	byte-identical to arm7/OS_spinLock.c:OSi_DoUnlockByWord (masked relocs); compilers dsi/1.1[pret],dsi/1.2[pret],dsi/1.2p1[pret],dsi/1.3p1[pret]
 037c475c	116	arm	sdk-proven	OSi_DoTryLockByWord	byte-identical to arm7/OS_spinLock.c:OSi_DoTryLockByWord (masked relocs); compilers 2.0/base[pret],2.0/base[pret_p],2.0/sp2[pret],2.0/sp2[pret_p],dsi/1.1[pret],dsi/1.1[pret_p],dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
 037c47d0	20	arm	sdk-cluster	FUN_037c47d0	inside 'OS: threads' range (docs/ARM7.md s2)
@@ -156,6 +178,8 @@
 037c4854	4	arm	sdk-cluster	FUN_037c4854	inside 'OS: threads' range (docs/ARM7.md s2)
 037c4858	144	arm	sdk-cluster	FUN_037c4858	inside 'OS: threads' range (docs/ARM7.md s2)
 037c48f0	44	arm	sdk-cluster	FUN_037c48f0	inside 'OS: threads' range (docs/ARM7.md s2)
+037c4920	84	arm	new-entry-candidate	FUN_037c4920	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037c494c	40	arm	new-entry-candidate	FUN_037c494c	Explicit split of a coalesced source span; original language unknown; CArm7ExactIntegration/result.json records C/ref-only ownership and unmasked regional proofs.
 037c4974	120	arm	sdk-proven	OSi_InsertLinkToQueue	byte-identical to arm7/OS_thread.c:OSi_InsertLinkToQueue (masked relocs); compilers dsi/1.1[pret],dsi/1.1[pret_p],dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
 037c49ec	88	arm	sdk-proven	OSi_RemoveSpecifiedLinkFromQueue	byte-identical to arm7/OS_thread.c:OSi_RemoveSpecifiedLinkFromQueue (masked relocs); compilers 2.0/base[pret],2.0/sp2[pret],dsi/1.1[pret],dsi/1.2[pret],dsi/1.2p1[pret],dsi/1.3p1[pret]
 037c4a44	48	arm	sdk-proven	OSi_RemoveMutexLinkFromQueue	byte-identical to arm7/OS_thread.c:OSi_RemoveMutexLinkFromQueue (masked relocs); compilers 1.2/sp2p3[pret],1.2/sp2p3[pret_p],1.2/sp4[pret],1.2/sp4[pret_p],2.0/base[pret],2.0/base[pret_p],2.0/sp2[pret],2.0/sp2[pret_p],dsi/1.1[pret],dsi/1.1[pret_p],dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
@@ -164,6 +188,7 @@
 037c4b1c	192	arm	sdk-named	OS_RescheduleThread	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c4be4	260	arm	sdk-named	OS_InitThread	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037c4d20	236	arm	sdk-named	OS_CreateThread	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
+037c4e1c	36	arm	new-entry-candidate	FUN_037c4e1c	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c4e40	84	arm	sdk-cluster	FUN_037c4e40	inside 'OS: threads' range (docs/ARM7.md s2)
 037c4e9c	60	arm	sdk-cluster	FUN_037c4e9c	inside 'OS: threads' range (docs/ARM7.md s2)
 037c4edc	108	arm	sdk-cluster	FUN_037c4edc	inside 'OS: threads' range (docs/ARM7.md s2)
@@ -175,7 +200,9 @@
 037c5088	164	arm	sdk-named	OS_SetThreadPriority	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c5134	8	arm	sdk-named	OS_GetThreadPriority	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c513c	144	arm	sdk-named	OS_Sleep	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
+037c51d8	32	arm	new-entry-candidate	FUN_037c51d8	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c51f8	40	arm	sdk-cluster	FUN_037c51f8	inside 'OS: threads' range (docs/ARM7.md s2)
+037c5224	16	arm	new-entry-candidate	FUN_037c5224	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c5234	8	arm	sdk-cluster	FUN_037c5234	inside 'OS: threads' range (docs/ARM7.md s2)
 037c5240	48	arm	sdk-named	OS_DisableScheduler	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c5274	52	arm	sdk-named	OS_EnableScheduler	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
@@ -206,6 +233,8 @@
 037c5a10	60	arm	sdk-named	OS_Init	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c5a4c	56	arm	sdk-named	OS_InitArena	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c5a88	60	arm	sdk-named	OSi_InitArena	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
+037c5ac4	20	arm	new-entry-candidate	FUN_037c5ac4	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037c5ad8	20	arm	new-entry-candidate	FUN_037c5ad8	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c5aec	104	arm	sdk-cluster	FUN_037c5aec	inside 'OS: message/mutex/arena' range (docs/ARM7.md s2)
 037c5b68	80	arm	sdk-cluster	FUN_037c5b68	inside 'OS: message/mutex/arena' range (docs/ARM7.md s2)
 037c5bc0	20	arm	sdk-cluster	FUN_037c5bc0	inside 'OS: heap' range (docs/ARM7.md s2)
@@ -218,12 +247,14 @@
 037c5f00	156	arm	sdk-proven	OS_CreateHeap	byte-identical to arm7/OS_alloc.c:OS_CreateHeap (masked relocs); compilers 2.0/base[pret],2.0/sp2[pret],dsi/1.1[pret],dsi/1.2[pret],dsi/1.2p1[pret],dsi/1.3p1[pret]
 037c5fa0	380	arm	sdk-cluster	FUN_037c5fa0	inside 'OS: heap' range (docs/ARM7.md s2)
 037c6120	76	arm	sdk-cluster	FUN_037c6120	inside 'OS: heap' range (docs/ARM7.md s2)
+037c617c	116	arm	new-entry-candidate	FUN_037c617c	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c61f0	20	arm	sdk-cluster	FUN_037c61f0	inside 'OS: heap' range (docs/ARM7.md s2)
 037c6204	124	arm	sdk-cluster	FUN_037c6204	inside 'OS: heap' range (docs/ARM7.md s2)
 037c6284	96	arm	sdk-cluster	FUN_037c6284	inside 'OS: tick/alarm/VAlarm' range (docs/ARM7.md s2)
 037c62fc	32	arm	sdk-proven	OSi_SetTimerReserved	byte-identical to arm7/OS_timer.c:OSi_SetTimerReserved (masked relocs); compilers dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
 037c6320	104	arm	sdk-named	OS_InitTick	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c6394	12	arm	sdk-named	OS_IsTickAvailable	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
+037c63a4	100	arm	new-entry-candidate	FUN_037c63a4	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c6408	168	arm	sdk-named	OS_GetTick	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c64bc	12	arm	sdk-named	OS_GetTickLo	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c64cc	124	arm	sdk-cluster	FUN_037c64cc	inside 'OS: tick/alarm/VAlarm' range (docs/ARM7.md s2)
@@ -234,6 +265,7 @@
 037c66d8	112	arm	sdk-proven	OS_SetAlarm	byte-identical to arm9/OS_alarm.c:OS_SetAlarm (masked relocs); compilers dsi/1.1[pret],dsi/1.1[pret_p],dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
 037c6748	116	arm	sdk-named	OS_SetPeriodicAlarm	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c67bc	128	arm	sdk-named	OS_CancelAlarm	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
+037c6840	16	arm	new-entry-candidate	FUN_037c6840	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c6850	220	arm	sdk-named	OSi_AlarmHandler	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c6938	64	arm	sdk-named	OS_InitVAlarm	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c697c	12	arm	sdk-named	OS_IsVAlarmAvailable	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
@@ -270,15 +302,19 @@
 037c7358	88	arm	sdk-named	MI_WaitDma	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037c73b4	100	arm	sdk-named	MI_StopDma	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c741c	44	arm	sdk-named	MI_StopAllDma	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
+037c7448	108	arm	new-entry-candidate	FUN_037c7448	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c74b4	20	arm	sdk-named	MIi_CpuFill32	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037c74c8	24	arm	sdk-named	MIi_CpuCopy32	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
+037c74e0	244	arm	new-entry-candidate	FUN_037c74e0	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c75d4	148	arm	sdk-proven	MI_CpuFill8	byte-identical to arm7/MI_memory.c:MI_CpuFill8 (masked relocs); compilers 1.2/sp2p3[pret],1.2/sp2p3[pret_p],1.2/sp4[pret],1.2/sp4[pret_p],2.0/sp2[pret],2.0/sp2[pret_p],dsi/1.1[pret],dsi/1.1[pret_p],dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
 037c7668	304	arm	sdk-proven	MI_CpuCopy8	byte-identical to arm7/MI_memory.c:MI_CpuCopy8 (masked relocs); compilers 1.2/sp2p3[pret],1.2/sp2p3[pret_p],1.2/sp4[pret],1.2/sp4[pret_p],2.0/sp2[pret],2.0/sp2[pret_p],dsi/1.1[pret],dsi/1.1[pret_p],dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
+037c7798	44	arm	new-entry-candidate	FUN_037c7798	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c77c4	8	arm	sdk-cluster	FUN_037c77c4	inside 'OS misc, MI, PXI, STD' range (docs/ARM7.md s2)
 037c77cc	24	arm	sdk-cluster	FUN_037c77cc	inside 'OS misc, MI, PXI, STD' range (docs/ARM7.md s2)
 037c77e4	136	arm	sdk-cluster	FUN_037c77e4	inside 'OS misc, MI, PXI, STD' range (docs/ARM7.md s2)
 037c787c	60	arm	sdk-named	ReadKeyXY	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c78c0	8	arm	sdk-named	PXI_Init_Veneer	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
+037c78cc	220	arm	new-entry-candidate	FUN_037c78cc	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c79a8	68	arm	sdk-named	PXI_SetFifoRecvCallback	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c79f4	32	arm	sdk-named	PXI_IsCallbackReady	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c7a18	52	arm	sdk-proven	PXI_SendWordByFifo	byte-identical to arm9/PXI_fifo.c:PXI_SendWordByFifo (masked relocs); compilers dsi/1.1[pret],dsi/1.1[pret_p],dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
@@ -289,14 +325,19 @@
 037c7bfc	32	arm	sdk-named	STD_SearchChar	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037c7c20	96	arm	sdk-named	STD_SearchString	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c7c80	32	arm	sdk-named	STD_GetStringLength	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
+037c7ca0	44	arm	new-entry-candidate	FUN_037c7ca0	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c7ccc	76	arm	sdk-named	STD_CompareNString	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
+037c7d18	40	arm	new-entry-candidate	FUN_037c7d18	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c7d40	2660	arm	sdk-named	STD_TVSNPrintf	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
+037c87a8	20	arm	new-entry-candidate	FUN_037c87a8	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c87bc	28	arm	sdk-cluster	FUN_037c87bc	inside 'GPIO/RCNT' range (docs/ARM7.md s2)
 037c87dc	20	arm	sdk-cluster	FUN_037c87dc	inside 'GPIO/RCNT' range (docs/ARM7.md s2)
 037c87f4	28	arm	sdk-cluster	FUN_037c87f4	inside 'GPIO/RCNT' range (docs/ARM7.md s2)
 037c8814	52	arm	sdk-cluster	FUN_037c8814	inside 'GPIO/RCNT' range (docs/ARM7.md s2)
 037c884c	12	arm	sdk-cluster	FUN_037c884c	inside 'GPIO/RCNT' range (docs/ARM7.md s2)
 037c885c	12	arm	sdk-cluster	FUN_037c885c	inside 'GPIO/RCNT' range (docs/ARM7.md s2)
+037c886c	80	arm	new-entry-candidate	FUN_037c886c	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037c8898	36	arm	new-entry-candidate	FUN_037c8898	Explicit entry split from existing reference span; original language unknown; private whole-image proof in CNativePromotionIntegration/result.json
 037c88bc	20	arm	sdk-named	SND_Enable	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c88d4	76	arm	sdk-named	SND_Shutdown	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c8928	72	arm	sdk-cluster	FUN_037c8928	inside 'SND hardware' range (docs/ARM7.md s2)
@@ -329,6 +370,7 @@
 037c91c8	20	arm	sdk-cluster	FUN_037c91c8	inside 'SND hardware' range (docs/ARM7.md s2)
 037c91e4	4	arm	sdk-cluster	FUN_037c91e4	inside 'SND hardware' range (docs/ARM7.md s2)
 037c91e8	4	arm	sdk-cluster	FUN_037c91e8	inside 'SND hardware' range (docs/ARM7.md s2)
+037c91ec	28	arm	new-entry-candidate	FUN_037c91ec	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037c9208	232	arm	sdk-named	SNDi_ThreadMain	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037c9304	80	arm	sdk-proven	SND_SetupCapture	byte-identical to arm7/SND_capture.c:SND_SetupCapture (masked relocs); compilers 2.0/base[pret],2.0/base[pret_p],2.0/sp2[pret],2.0/sp2[pret_p],dsi/1.1[pret],dsi/1.1[pret_p],dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
 037c9354	24	arm	sdk-cluster	FUN_037c9354	inside 'SND engine (player/seq/bank/wave/alarm/command)' range (docs/ARM7.md s2)
@@ -413,6 +455,7 @@
 037cc968	192	arm	sdk-named	SPIi_SendCommandMessage	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037cca38	28	arm	sdk-cluster	FUN_037cca38	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
 037cca58	92	arm	sdk-cluster	FUN_037cca58	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
+037ccac0	100	arm	new-entry-candidate	FUN_037ccac0	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037ccb24	56	arm	sdk-cluster	FUN_037ccb24	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
 037ccb68	272	arm	sdk-cluster	FUN_037ccb68	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
 037ccc88	344	arm	sdk-cluster	FUN_037ccc88	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
@@ -436,6 +479,7 @@
 037cd8a0	24	arm	sdk-cluster	FUN_037cd8a0	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
 037cd8bc	12	arm	sdk-cluster	FUN_037cd8bc	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
 037cd8cc	56	arm	sdk-cluster	FUN_037cd8cc	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
+037cd904	68	arm	new-entry-candidate	FUN_037cd904	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037cd948	1056	arm	sdk-cluster	FUN_037cd948	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
 037cdd70	68	arm	sdk-cluster	FUN_037cdd70	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
 037cddb4	68	arm	sdk-cluster	FUN_037cddb4	inside 'SPI / TP / MIC / PM' range (docs/ARM7.md s2)
@@ -491,6 +535,9 @@
 037cfd14	60	arm	sdk-cluster	FUN_037cfd14	inside 'CARD / FS' range (docs/ARM7.md s2)
 037cfd54	248	arm	sdk-named	CARDi_TransferBackup	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037cfe60	84	arm	sdk-cluster	FUN_037cfe60	inside 'CARD / FS' range (docs/ARM7.md s2)
+037cfeb8	64	arm	new-entry-candidate	FUN_037cfeb8	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037cfef8	72	arm	new-entry-candidate	FUN_037cfef8	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037cff40	100	arm	new-entry-candidate	FUN_037cff40	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037cffa4	40	arm	sdk-cluster	FUN_037cffa4	inside 'CARD / FS' range (docs/ARM7.md s2)
 037cffd8	140	arm	sdk-cluster	FUN_037cffd8	inside 'CARD / FS' range (docs/ARM7.md s2)
 037d006c	80	arm	sdk-cluster	FUN_037d006c	inside 'CARD / FS' range (docs/ARM7.md s2)
@@ -537,7 +584,9 @@
 037d14dc	576	arm	sdk-cluster	FUN_037d14dc	inside 'TSC (DSi mode) / SNDEX' range (docs/ARM7.md s2)
 037d1728	564	arm	sdk-cluster	FUN_037d1728	inside 'TSC (DSi mode) / SNDEX' range (docs/ARM7.md s2)
 037d196c	8	arm	sdk-cluster	FUN_037d196c	inside 'TSC (DSi mode) / SNDEX' range (docs/ARM7.md s2)
+037d1978	592	arm	new-entry-candidate	FUN_037d1978	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037d1bc8	8	arm	sdk-cluster	FUN_037d1bc8	inside 'TSC (DSi mode) / SNDEX' range (docs/ARM7.md s2)
+037d1bd4	460	arm	new-entry-candidate	FUN_037d1bd4	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037d1da0	48	arm	sdk-cluster	FUN_037d1da0	inside 'TSC (DSi mode) / SNDEX' range (docs/ARM7.md s2)
 037d1dd0	636	arm	sdk-cluster	FUN_037d1dd0	inside 'TSC (DSi mode) / SNDEX' range (docs/ARM7.md s2)
 037d2058	208	arm	sdk-cluster	FUN_037d2058	inside 'TSC (DSi mode) / SNDEX' range (docs/ARM7.md s2)
@@ -596,6 +645,7 @@
 037d4048	112	arm	sdk-cluster	FUN_037d4048	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d40cc	48	arm	sdk-cluster	FUN_037d40cc	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d4108	8	arm	sdk-cluster	FUN_037d4108	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
+037d43f4	732	arm	new-entry-candidate	FUN_037d43f4	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037d46d0	96	arm	sdk-cluster	FUN_037d46d0	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d4734	236	arm	sdk-cluster	FUN_037d4734	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d4824	68	arm	sdk-cluster	FUN_037d4824	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
@@ -617,9 +667,13 @@
 037d4ee0	216	arm	sdk-cluster	FUN_037d4ee0	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d4fbc	108	arm	sdk-cluster	FUN_037d4fbc	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d502c	168	arm	sdk-cluster	FUN_037d502c	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
+037d50dc	12	arm	new-entry-candidate	FUN_037d50dc	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037d50e8	16	arm	new-entry-candidate	FUN_037d50e8	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037d50f8	24	arm	new-entry-candidate	FUN_037d50f8	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037d5110	52	arm	sdk-cluster	FUN_037d5110	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d5144	44	arm	sdk-cluster	FUN_037d5144	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d5174	452	arm	sdk-cluster	FUN_037d5174	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
+037d535c	20	arm	new-entry-candidate	FUN_037d535c	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037d5370	652	arm	sdk-cluster	FUN_037d5370	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d5604	160	arm	sdk-cluster	FUN_037d5604	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d56a8	40	arm	sdk-cluster	FUN_037d56a8	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
@@ -674,8 +728,10 @@
 037d8114	36	arm	sdk-cluster	FUN_037d8114	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d813c	8	arm	sdk-cluster	FUN_037d813c	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d8148	72	arm	sdk-cluster	FUN_037d8148	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
+037d8198	12	arm	new-entry-candidate	FUN_037d8198	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037d81a4	8	arm	sdk-cluster	FUN_037d81a4	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d81b0	104	arm	sdk-cluster	FUN_037d81b0	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
+037d821c	8	arm	new-entry-candidate	FUN_037d821c	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037d8224	8	arm	sdk-cluster	FUN_037d8224	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d822c	8	arm	sdk-cluster	FUN_037d822c	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d8238	8	arm	sdk-cluster	FUN_037d8238	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
@@ -685,6 +741,9 @@
 037d8254	8	arm	sdk-cluster	FUN_037d8254	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d825c	52	arm	sdk-cluster	FUN_037d825c	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d8294	32	arm	sdk-cluster	FUN_037d8294	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
+037d82b8	144	arm	new-entry-candidate	FUN_037d82b8	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037d82c4	12	arm	new-entry-candidate	FUN_037d82c4	Explicit split of a coalesced source span; original language unknown; CArm7ExactIntegration/result.json records C/ref-only ownership and unmasked regional proofs.
+037d82d0	120	arm	new-entry-candidate	FUN_037d82d0	Explicit split of a coalesced source span; original language unknown; CArm7ExactIntegration/result.json records C/ref-only ownership and unmasked regional proofs.
 037d8348	52	arm	sdk-cluster	FUN_037d8348	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d8380	56	arm	sdk-cluster	FUN_037d8380	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d83bc	196	arm	sdk-cluster	FUN_037d83bc	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
@@ -719,6 +778,7 @@
 037d9a78	124	arm	sdk-cluster	FUN_037d9a78	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d9af4	140	arm	sdk-cluster	FUN_037d9af4	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d9b80	148	arm	sdk-cluster	FUN_037d9b80	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
+037d9c1c	24	arm	new-entry-candidate	FUN_037d9c1c	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037d9c34	80	arm	sdk-cluster	FUN_037d9c34	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d9c84	36	arm	sdk-cluster	FUN_037d9c84	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
 037d9cac	388	arm	sdk-cluster	FUN_037d9cac	inside 'SDIO stack (Atheros-style)' range (docs/ARM7.md s2)
@@ -783,6 +843,8 @@
 037dbf84	40	data	data	DATA_037dbf84	I2C device table; only referenced as a literal by I2Ci_SelectDevice 037de3a8 and 037de66c
 037dd534	32	arm	sdk-named	OSi_BootPrepare	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037dd558	104	arm	sdk-named	OSi_BootStub	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
+037dd5cc	160	arm	new-entry-candidate	FUN_037dd5cc	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037dd618	84	arm	new-entry-candidate	FUN_037dd618	Explicit split of a coalesced source span; original language unknown; CArm7ExactIntegration/result.json records C/ref-only ownership and unmasked regional proofs.
 037dd66c	232	arm	sdk-cluster	FUN_037dd66c	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
 037dd758	20	arm	sdk-cluster	FUN_037dd758	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
 037dd770	88	arm	sdk-cluster	FUN_037dd770	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
@@ -800,13 +862,18 @@
 037ddcec	44	arm	sdk-cluster	FUN_037ddcec	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
 037ddd18	60	arm	sdk-cluster	FUN_037ddd18	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
 037ddd54	20	arm	sdk-cluster	FUN_037ddd54	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
+037ddd70	16	arm	new-entry-candidate	FUN_037ddd70	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037ddd80	12	arm	sdk-cluster	FUN_037ddd80	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
+037ddd90	72	arm	new-entry-candidate	FUN_037ddd90	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037dddd8	84	arm	sdk-cluster	FUN_037dddd8	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
 037dde30	84	arm	sdk-cluster	FUN_037dde30	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
 037dde88	4	arm	sdk-cluster	FUN_037dde88	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
 037dde8c	172	arm	sdk-cluster	FUN_037dde8c	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
 037ddf50	108	arm	sdk-cluster	FUN_037ddf50	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
+037ddfd0	12	arm	new-entry-candidate	FUN_037ddfd0	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037ddfdc	12	arm	new-entry-candidate	FUN_037ddfdc	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037ddfe8	40	arm	sdk-cluster	FUN_037ddfe8	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
+037de014	40	arm	new-entry-candidate	FUN_037de014	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037de03c	216	arm	sdk-cluster	FUN_037de03c	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
 037de124	80	arm	sdk-cluster	FUN_037de124	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
 037de174	72	arm	sdk-cluster	FUN_037de174	inside 'reboot stub + TWL glue' range (docs/ARM7.md s2)
@@ -893,6 +960,7 @@
 037e2550	48	arm	unidentified	FUN_037e2550	inside 'I2C-attached TWL devices' range, no library identified
 037e2590	196	arm	unidentified	FUN_037e2590	inside 'I2C-attached TWL devices' range, no library identified
 037e2670	100	arm	unidentified	FUN_037e2670	inside 'I2C-attached TWL devices' range, no library identified
+037e26d4	40	arm	new-entry-candidate	FUN_037e26d4	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037e26fc	152	arm	unidentified	FUN_037e26fc	inside 'I2C-attached TWL devices' range, no library identified
 037e27a0	36	arm	unidentified	FUN_037e27a0	inside 'I2C-attached TWL devices' range, no library identified
 037e27c8	56	arm	unidentified	FUN_037e27c8	inside 'I2C-attached TWL devices' range, no library identified
@@ -901,7 +969,9 @@
 037e2cf8	56	arm	unidentified	FUN_037e2cf8	inside 'I2C-attached TWL devices' range, no library identified
 037e2d30	104	arm	unidentified	FUN_037e2d30	inside 'I2C-attached TWL devices' range, no library identified
 037e2da8	76	arm	unidentified	FUN_037e2da8	inside 'I2C-attached TWL devices' range, no library identified
+037e2e00	40	arm	new-entry-candidate	FUN_037e2e00	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037e2e28	132	arm	unidentified	FUN_037e2e28	inside 'I2C-attached TWL devices' range, no library identified
+037e2ec0	36	arm	new-entry-candidate	FUN_037e2ec0	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037e2ee4	1216	arm	unidentified	FUN_037e2ee4	inside 'I2C-attached TWL devices' range, no library identified
 037e33b8	28	arm	unidentified	FUN_037e33b8	inside 'I2C-attached TWL devices' range, no library identified
 037e33d4	792	arm	unidentified	FUN_037e33d4	inside 'I2C-attached TWL devices' range, no library identified
@@ -936,6 +1006,7 @@
 037e4b00	44	arm	unidentified	FUN_037e4b00	inside 'I2C-attached TWL devices' range, no library identified
 037e4b34	56	arm	unidentified	FUN_037e4b34	inside 'I2C-attached TWL devices' range, no library identified
 037e4b6c	252	arm	unidentified	FUN_037e4b6c	inside 'I2C-attached TWL devices' range, no library identified
+037e4c78	28	arm	new-entry-candidate	FUN_037e4c78	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
 037e4c94	16	arm	unidentified	FUN_037e4c94	inside 'I2C-attached TWL devices' range, no library identified
 037e4ca8	96	arm	unidentified	FUN_037e4ca8	inside 'I2C-attached TWL devices' range, no library identified
 037e4d10	44	arm	unidentified	FUN_037e4d10	inside 'I2C-attached TWL devices' range, no library identified
@@ -945,3 +1016,5 @@
 037e4e10	56	arm	unidentified	FUN_037e4e10	inside 'I2C-attached TWL devices' range, no library identified
 037e4e48	44	arm	unidentified	FUN_037e4e48	inside 'I2C-attached TWL devices' range, no library identified
 037e4e74	56	arm	unidentified	FUN_037e4e74	inside 'I2C-attached TWL devices' range, no library identified
+037e4eac	64	arm	new-entry-candidate	FUN_037e4eac	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037e4eec	64	arm	new-entry-candidate	FUN_037e4eec	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion

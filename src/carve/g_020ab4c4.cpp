@@ -1,3 +1,4 @@
+#include "scene_node.h"
 struct CharacterAssetData { unsigned char prefix[0x10]; unsigned int size; void* payload; };
 struct ScreenAssetData { unsigned char prefix[8]; unsigned int size; unsigned char payload[1]; };
 struct NodeAssetStorage {
@@ -85,7 +86,6 @@ extern "C" void* _Z15Main_AllocAlignji(unsigned int, int);
 extern "C" void func_02015d0c(...);
 
 extern "C" void DC_FlushRange(const void*, unsigned int);
-extern "C" void Node_Reset(...);
 extern "C" void Node_Attach(...);
 extern "C" void wifi_MeasureChannel(...);
 extern "C" unsigned int Var_Offset(int);
@@ -100,7 +100,6 @@ extern "C" void Node_ClearChild(...);
 extern "C" void func_02053258(...);
 extern "C" void Vram_Blit(void* dst, int x, int y, unsigned int tex, int mode);
 extern "C" void a5_sound(...);
-extern "C" void _ZN12Cls_02124b804vf07EP7Vf07Outi(...);
 extern "C" unsigned int Pack_Offset(int);
 extern "C" unsigned int Pack_Size(int);
 extern "C" void Vram_LoadChr(int, const void*, unsigned int, unsigned int);
@@ -121,11 +120,6 @@ extern "C" void func_020aba60(void* self);
 extern "C" void Cls_02124b14_vf01(struct NodeV3* self);
 extern "C" int func_020abf5c(void* self);
 extern "C" void Cls_02124b14_vf02(void);
-extern "C" void Cls_02124b38_vf04(void);
-extern "C" void Cls_02124b38_vf03(void);
-extern "C" void Cls_02124b38_vf02(void);
-extern "C" void Cls_02124b38_vf01(void);
-extern "C" void Cls_02124ba8_vf00(void);
 extern "C" void Node_Scroll(int id, int arg, void* chr, void* scr);
 extern "C" void func_020ac308(void);
 extern "C" unsigned char* func_020ac3d0(int id, int variant);
@@ -166,7 +160,7 @@ struct CellObj {
 };
 extern "C" int func_020ac8b4(OamAttr* oams, int max, CellObj* obj);
 // The ROM keeps the buffer address and the zero in callee-saved registers: no propagation.
-#pragma opt_propagation on
+#pragma opt_propagation off
 // rom: 0x020ab4c4 func_020ab4c4
 extern "C" void func_020ab4c4(void)
 {
@@ -202,33 +196,24 @@ struct NodeV3 {
     void push(int v) { stack[depth++] = v; }
 };
 // rom: 0x020ab524 Cls_02124b14_vf00
-#pragma push
-#pragma opt_propagation off
 extern "C" void NodeInit::Cls_02124b14_vf00(NodeV3* self)
 {
-    unsigned long setup;
-    void* primary;
-    void* secondary;
-    void* shared;
     unsigned int flags = g_0217e2d4[7];
     if (!(flags & 1)) {
-        setup = (unsigned long)REGW(0x0217e4fc, 0x0217e4dc, 0x0217e5bc);
-        primary = REGW(data_02126414, data_021263f4, data_021264d4);
-        secondary = REGW(data_0212643c, data_0212641c, data_021264fc);
-        ((NodeV3Setup*)setup)->primaryVptr = primary;
-        shared = REGW(data_02124b40, data_02124b20, data_02124c00);
-        ((NodeV3Setup*)setup)->secondaryVptr = secondary;
-        ((NodeV3Setup*)setup)->sharedVptr = shared;
+#pragma push
+#pragma use_simple_stdpnew on
+        new ((void*)&data_0217e4fc) NodeV3Setup;
+#pragma pop
         g_0217e2d4[7] = flags | 1;
     }
     flags = g_0217e2d4[0];
     if (!(flags & 1)) {
-        g_0217e2d4[8] = (unsigned int)REGW(data_02124b40, data_02124b20, data_02124c00);
+        g_0217e2d4[8] = (unsigned int)(_ZTV9LayerNode + 8);
         g_0217e2d4[0] = flags | 1;
     }
-    Node_Reset(self);
+    ((LayerNode*)self)->LayerNode::vf00();
     self->sub = (void*)(g_0217e2d4 + 8);
-    self->child = (void*)REGW(0x0217e4fc, 0x0217e4dc, 0x0217e5bc);
+    self->child = &data_0217e4fc;
     ((void (*)(void*))(*(void**)*(void**)self->sub))(self->sub);
     ((void (*)(void*))(*(void**)*(void**)self->child))(self->child);
     void* sub = self->sub;
@@ -240,7 +225,6 @@ extern "C" void NodeInit::Cls_02124b14_vf00(NodeV3* self)
     self->f5f = 0;
     self->depth = 0;
 }
-#pragma pop
 extern "C" unsigned char data_0217d30c;
 extern "C" signed char data_0217d30e;
 extern "C" unsigned char g_subTail[];
@@ -527,29 +511,20 @@ extern "C" void Cls_02124b14_vf02(void)
 { }
 
 // rom: 0x020ac018 Cls_02124b38_vf04
-extern "C" void Cls_02124b38_vf04(void)
+void LayerNode::vf04()
 { }
 
 // rom: 0x020ac01c Cls_02124b38_vf03
-extern "C" void Cls_02124b38_vf03(void)
+void LayerNode::vf03()
 { }
 
 // rom: 0x020ac020 Cls_02124b38_vf02
-extern "C" void Cls_02124b38_vf02(void)
+void LayerNode::vf02()
 { }
 
 // rom: 0x020ac024 Cls_02124b38_vf01
-extern "C" void Cls_02124b38_vf01(void)
+void LayerNode::vf01()
 { }
-
-// rom: 0x020ac028 Cls_02124ba8_vf00
-extern "C" asm void Cls_02124ba8_vf00(void)
-{
-    ldr ip, [pc, #0x4]
-    add r0, r0, ip
-    b _ZN12Cls_02124b804vf07EP7Vf07Outi
-    dcd 0xffffffd0
-}
 
 // Per-scroll setup: palette mode (high bits of `mode`), the cell animation id and a sound.
 struct ScrEntry { unsigned short mode; unsigned short anim; unsigned short sound; };

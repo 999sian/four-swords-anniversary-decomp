@@ -78,7 +78,7 @@ extern "C" s8*  g_020DC712;        // 0x020DC712
 extern "C" u8*  g_020DC71C;        // 0x020DC71C
 extern "C" s8*  g_020DC728;        // 0x020DC728  per-facing offset pair table
 extern "C" s8*  g_020DC73C;        // 0x020DC73C
-extern "C" s8*  g_020DC77C;        // 0x020DC77C  4 x s8 name layout tables
+extern "C" s8*  g_020DC77C;        // 0x020DC77C  hit box of each weapon frame: s8 x, y, half width, half height
 
 // per-file records (0x0212C7C8 + 8*i) and per-file flag words (0x0212C7F0 + 8*i)
 extern "C" u8*  g_fileRecords;     // 0x0212C7C8
@@ -99,6 +99,131 @@ extern "C" u8*  g_0212CEE8;        // 0x0212CEE8
 #define ENT_TAB(i)  (g_0212CEB0 + (i) * 0x94)
 #define ENT_INST(i) (g_0212CEDC[(i)])
 #define ENT_TMPL(i) (g_0212CED8[(i)])
+
+// The weapon a player holds, and its player, as Ent5_StateTransfer and Ent5_AiStep use them
+// (e_entity.cpp's Ent5).
+struct Ent5HitBox { s8 x, y; s8 pad02[4]; s8 halfW, halfH; };   // centre from the actor's position
+struct Ent5Actor {
+    u8  pad00[8];
+    u8  kind;                 // +0x08
+    u8  subKind;              // +0x09
+    u8  id;                   // +0x0A  the player's number, or the variant of an effect
+    u8  f0b;                  // +0x0B  weapon only: 2 for a slam
+    u8  pad0c[8];
+    u8  state;                // +0x14  weapon only: WEAPON_*
+    u8  pad15[6];
+    u8  spriteBank;           // +0x1B
+    u32 visible : 2;
+    u32 mirrored : 1;         // +0x1C  facing left
+    u32 f1c_3 : 3;
+    u32 f1c_6 : 2;            // a weapon copies its player's
+    u32 f1c_8 : 8;
+    u32 palette : 4;
+    u32 f1c_20 : 12;
+    u8  f20;                  // +0x20  a weapon copies its player's
+    u8  frame;                // +0x21  animation frame shown
+    u8  pad22[7];
+    u8  f29;                  // +0x29  player only: low nibble = swing position shown, 0 = none
+    u8  direction;            // +0x2A  0, 2, 4, 6: indexes {x, y} tables
+    u8  pad2b[7];
+    s16 x;                    // +0x32
+    u8  pad34[2];
+    s16 y;                    // +0x36
+    u32 height;               // +0x38  0 = on the ground
+    u8  collision;            // +0x3C  0x80: takes part in hit tests
+    u8  hitCooldown;          // +0x3D  signed frames until it can be hit again, counting towards 0
+    u8  knockbackDir;         // +0x3E
+    u8  f3f;
+    u8  attackType;           // +0x40  weapon only: ATTACK_*
+    u8  hit;                  // +0x41  ENT5_HIT_PENDING | what kind of thing was hit
+    u8  knockbackFrames;      // +0x42
+    u8  pad43;
+    u8  damage;               // +0x44  weapon only: grows with the sword's level
+    u8  pad45;
+    u8  pushForce;            // +0x46
+    u8  pad47;
+    Ent5HitBox* hitBox;       // +0x48
+    Ent5Actor*  hitActor;     // +0x4C  the actor that was hit
+    u16 layer;                // +0x50  map layer, 0x4000 or 0x8000
+    u8  pad52[0xa];
+    u16 f5c;                  // +0x5C  a weapon copies its player's
+    u8  pad5e[0x1e];
+    union {
+        u32 owner;            // +0x7C  effect only: the player's number | 0x80
+        struct { u16 f7c; u16 amount; } item;   // +0x7E  pickup only: rupees or health it gives
+    };
+};
+#define ENT5(e) ((Ent5Actor*)(e))
+#define ENT5_HIT_PENDING 0x80
+// The players' records at 0x0212CEB0, with the fields Ent5_StateTransfer and Ent5_AiStep use.
+struct Ent5Player {
+    u8         pad00[2];
+    u8         action;        // +0x02  PLAYER_SLAMMING
+    u8         pad03;
+    u8         weaponState;   // +0x04  0 = the weapon is put away
+    u8         pad05[0xa];
+    u8         f0f;           // +0x0F
+    u8         pad10[2];
+    u8         f12;           // +0x12
+    u8         pad13[8];
+    u8         weaponHeld;    // +0x1B  not 0 while the weapon is held out; WEAPON_HELD_*
+    u8         pad1c[0xc];
+    Ent5Actor* actor;         // +0x28
+    Ent5Actor* weapon;        // +0x2C
+    u8         pad30[0xe];
+    u8         swordLevel : 2; // +0x3E  0 = the plain sword
+    u8         f3e_2 : 6;
+    u8         pad3f[0x55];
+};
+namespace ent5 { extern "C" Ent5Player En_table[]; }
+#define gEnt5Players ent5::En_table
+#define WEAPON_HELD_1 0x01
+#define WEAPON_HELD_BOUNCED 0x08 // it hit something solid
+#define WEAPON_HELD_FLASHING 0x20
+#define WEAPON_HELD_SPIN 0x40    // never drawn mirrored
+#define WEAPON_HELD_NO_TAP 0xc0  // either bit: doesn't tap walls
+#define WEAPON_STATE_SOUND 0x80  // Ent5Player::weaponState: play SFX_WEAPON_STATE
+
+// Ent5Actor::attackType
+#define ATTACK_SWING 4
+#define ATTACK_SPIN 8
+#define ATTACK_HELD 0xc          // the weapon is held out
+#define ATTACK_SLAM 0x18         // hits the 3x3 tiles around it when it lands (Ent5_TickAlt)
+
+// Ent5Player::action
+#define PLAYER_SLAMMING 0x20
+
+// Ent5Actor::state of a weapon, which indexes data_020dc71c
+#define WEAPON_START 0
+#define WEAPON_SWING 1
+#define WEAPON_SLAM 2
+
+#define WEAPON_SPRITE_BANK 0x60
+#define WEAPON_PALETTE 3
+#define WEAPON_PUSH_FORCE 0xc
+
+#define Weapon_Start            func_0207af94
+#define Weapon_TickSwing        func_0207b190
+#define Weapon_TickSlam         func_0207b400
+#define gSwingVoices            data_020dc704   // sounds of the player, one per swing
+#define gSwingVoiceChances      data_020dc707   // out of 256, for Rand_PickWeighted: a third each
+#define Rand_PickWeighted       L_02085620      // (chances): index into the table
+#define Ent_PlaySfxAt           L_02085f98
+#define Mem_AllocScratch        func_0202a39c   // (size)
+
+// The player's f29, bits set by the animation frame shown.
+#define SWING_SOUND 0x20         // play SFX_WEAPON_HELD while the weapon is held out
+#define SWING_TIP_EFFECT 0x40    // a better sword leaves an effect at its tip
+
+#define SFX_WEAPON_STATE 0x14
+#define SFX_WEAPON_HELD 0x1c
+
+// Map collision types that sound hollow when tapped.
+#define TILE_HOLLOW_WALL 0x3c
+#define TILE_HOLLOW_WALL2 0x52
+#define SFX_TAP_WALL 0x1d
+#define SFX_TAP_HOLLOW 0x1f
+#define MAP_CELL(x, y) ((u16)(((x) >> 4) | (((y) >> 4) << 6)))
 
 // --- callees (ROM address in the trailing comment) -----------------------------------------
 EXTERN_C_DECL void Mem_Set(void* p, int c, u32 n);        // 0x02015AE4

@@ -2,17 +2,28 @@
 
 Generated from the decomp server status (`asm`), `dsd/arm9/symbols.txt`, and capstone ARM disassembly of `extract/arm9/arm9.bin`.
 
+**Historical heuristic triage, not an approved exception list.** Thumb mode,
+prologue shape, block transfers and veneer shapes do not establish the original
+source language. Every compiler-generated function still needs decompiled C/C++;
+only positively evidenced original handwritten assembly may remain ASM. Unknown
+origins remain open. The historical counts below are not completion credit.
+
+A byte-identical assembly implementation in another **decompilation** (including
+pret/pokediamond's decompiled NitroSDK) proves a matching reference, not that
+Nintendo's original function was handwritten assembly. SDK signature matches and
+historical `proven-byte` tags must not be promoted into language-origin evidence.
+
 Heuristic categories:
 
 - **compiler-style ARM**: standard `push/stmfd` with `lr` and `pop/ldmia ... pc` epilogue — plausible C transcription.
 
 - **leaf ARM**: no stack prologue, ends `bx lr` — may be C leaves.
 
-- **tail veneer**: `ldr ip,[pc]; b target` — hand-written tail-call thunks.
+- **tail veneer**: `ldr ip,[pc]; b target` — inspect provenance; it may be compiler/linker-generated or handwritten.
 
-- **handwritten (block copy)**: `stmia/ldmia` outside the stack frame — original asm, not a C shape.
+- **block copy candidate**: `stmia/ldmia` outside the stack frame — not proof of original assembly; C aggregates and optimized loops can emit block transfers.
 
-- **system/sdk**: `mrs/msr/svc/mcr/mrc` — system/SDK asm.
+- **system/sdk candidate**: `mrs/msr/svc/mcr/mrc` — inspect the original source/ABI; privileged instructions alone do not classify an entire function.
 
 - **other ARM**: no standard prologue; inspect individually. Includes varargs printf engines.
 
@@ -27,10 +38,10 @@ Heuristic categories:
 | compiler-style ARM | 43 | Plausible C targets |
 | leaf ARM | 7 | Small C candidates |
 | other ARM | 14 | Triage manually |
-| tail veneer | 19 | Original hand-written thunks |
-| system/sdk | 3 | Original system/SDK asm |
-| handwritten (block copy) | 1 | Original hand-written asm |
-| Thumb (not in ARM tables) | 27 | Raw Thumb functions; not ARM C |
+| tail veneer | 19 | Provenance required; not automatically handwritten |
+| system/sdk | 3 | Original-source/ABI evidence required |
+| handwritten (block copy) | 1 | Historical label; block transfers alone are insufficient evidence |
+| Thumb (not in ARM tables) | 27 | Thumb state alone does not rule out C/C++ |
 
 ## Compiler-style ARM (the real C queue)
 
@@ -113,7 +124,7 @@ Heuristic categories:
 
 ## Tail veneers
 
-Hand-written `ldr ip,[pc]; b target` thunks; do not chase as C.
+These `ldr ip,[pc]; b target` entries require provenance review. Recover compiler-generated entries through their originating C++ constructs; do not exclude them merely because they look like veneers.
 
 `Cls_02124a04_vf00`, `Cls_02124a04_vf01`, `Cls_02124a04_vf02`, `Cls_02124a04_vf03`, `Cls_02124a04_vf04`, `Cls_02124a04_vf05`, `Cls_02124a04_vf06`, `Cls_02124a04_vf07`, `Cls_02124a04_vf08`, `Cls_02124a04_vf09`, `Cls_02124a04_vf10`, `Cls_02124a04_vf11`, `Cls_02124a04_vf12`, `Cls_02124a04_vf13`, `Cls_02124a04_vf14`, `Cls_02124a04_vf15`, `Cls_02124a04_vf16`, `Cls_02124a04_vf17`, `Cls_02124ba8_vf00`
 
@@ -127,9 +138,7 @@ Hand-written `ldr ip,[pc]; b target` thunks; do not chase as C.
 
 ## Practical conclusion
 
-- 27 Thumb + 19 tail veneers + 3 system/SDK + 1 block-copy = **50 functions are original assembly**, not pending C.
-
-- 43 compiler-style ARM + 7 leaf ARM are plausible C; the 14 “other ARM” need individual triage.
-
-- Prioritise the compiler-style list by size and existing near drafts; leave the Thumb/veneer/SDK set as asm.
+- The 50 entries previously excluded as Thumb/veneer/SDK/block-copy are **not proven original assembly by these heuristics** and require evidence-backed review.
+- Compiler-style and leaf entries are C/C++ candidates; the “other ARM” entries remain open for individual investigation.
+- Preserve a decompiled C/C++ version for every compiler-generated function and match that version. Assembly references never close the C/C++ queue.
 

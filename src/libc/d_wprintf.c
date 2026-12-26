@@ -31,9 +31,15 @@ struct {
     L"", L"",
 };
 
-// rom: 0x02008478 parse_format_wchar
+// Parses one wide printf conversion ("%-08.3ld") starting at its '%', reading '*' widths and precisions
+// from `arg`. Fills in `format` and returns what follows the conversion. A conversion that isn't valid
+// (or a field wider than 509) gets the conversion character 0xFFFF, which the caller prints as is.
 const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, print_format* format)
 {
+    enum {
+        BAD_CONVERSION = 0xFFFF,
+        MAX_FIELD_WIDTH = 509
+    };
     print_format f;
     const wchar_t* s = format_string;
     wchar_t c;
@@ -46,12 +52,14 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
     f.field_width = 0;
     f.precision = 0;
 
+    // "%%"
     if ((c = *++s) == L'%') {
         f.conversion_char = c;
         *format = f;
         return s + 1;
     }
 
+    // Flags, in any order
     for (;;) {
         flag_found = 1;
 
@@ -87,6 +95,7 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
         }
     }
 
+    // Field width
     if (c == L'*') {
         if ((f.field_width = va_arg(*arg, int)) < 0) {
             f.justification_options = left_justification;
@@ -101,12 +110,13 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
         }
     }
 
-    if (f.field_width > 509) {
-        f.conversion_char = 0xFFFF;
+    if (f.field_width > MAX_FIELD_WIDTH) {
+        f.conversion_char = BAD_CONVERSION;
         *format = f;
         return s + 1;
     }
 
+    // Precision
     if (c == L'.') {
         f.precision_specified = 1;
 
@@ -124,6 +134,7 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
         }
     }
 
+    // Argument size
     flag_found = 1;
 
     switch (c) {
@@ -168,6 +179,7 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
         c = *++s;
     }
 
+    // Conversion: fill in its default precision and reject sizes it doesn't take
     f.conversion_char = c;
 
     switch (c) {
@@ -196,7 +208,7 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
             f.argument_options == ptrdiff_t_argument ||
             f.argument_options == long_long_argument)
         {
-            f.conversion_char = 0xFFFF;
+            f.conversion_char = BAD_CONVERSION;
             break;
         }
 
@@ -215,7 +227,7 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
         if (f.argument_options != char_argument)
             break;
     hex_error:
-        f.conversion_char = 0xFFFF;
+        f.conversion_char = BAD_CONVERSION;
         break;
 
     case L'g':
@@ -223,6 +235,7 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
         if (!f.precision) {
             f.precision = 1;
         }
+        // fall through
 
     case L'e':
     case L'E':
@@ -233,7 +246,7 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
             f.argument_options == ptrdiff_t_argument ||
             f.argument_options == long_long_argument)
         {
-            f.conversion_char = 0xFFFF;
+            f.conversion_char = BAD_CONVERSION;
             break;
         }
 
@@ -254,7 +267,7 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
             f.argument_options = wchar_argument;
         } else {
             if (f.precision_specified || f.argument_options != normal_argument) {
-                f.conversion_char = 0xFFFF;
+                f.conversion_char = BAD_CONVERSION;
             }
         }
 
@@ -265,7 +278,7 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
             f.argument_options = wchar_argument;
         } else {
             if (f.argument_options != normal_argument) {
-                f.conversion_char = 0xFFFF;
+                f.conversion_char = BAD_CONVERSION;
             }
         }
 
@@ -279,7 +292,7 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
         break;
 
     default:
-        f.conversion_char = 0xFFFF;
+        f.conversion_char = BAD_CONVERSION;
         break;
     }
 
@@ -287,18 +300,23 @@ const wchar_t* parse_format_wchar(const wchar_t* format_string, va_list* arg, pr
     return s + 1;
 }
 
-wchar_t* long2str_wchar(long num, wchar_t* buff, print_format format)
+// Writes `num` as wide text for the d, i, o, u, x and X conversions, with its sign, "0x" prefix and zero padding.
+// The text is built backwards and ends just before `buff_end`. Returns its first character, or 0 when it would
+// be longer than the engine's 509 characters. The caller pads with spaces to the field width.
+wchar_t* long2str_wchar(long num, wchar_t* buff_end, print_format format)
 {
+    enum { MAX_CONVERSION_LENGTH = 509 };
     unsigned long unsigned_num, base;
     wchar_t* p;
-    int n, digits;
-    int minus = 0;
+    int digit, digit_count;
+    int is_negative = 0;
 
     unsigned_num = num;
-    p = buff;
+    p = buff_end;
     *--p = 0;
-    digits = 0;
+    digit_count = 0;
 
+    // Zero with a precision of 0 prints nothing, except for "%#o"
     if (!num && !format.precision && !(format.alternate_form && format.conversion_char == 'o'))
         return p;
 
@@ -307,8 +325,9 @@ wchar_t* long2str_wchar(long num, wchar_t* buff, print_format format)
     case 'i':
         base = 10;
         if (num < 0) {
+            // The lowest long has no positive counterpart; its bits are already right as unsigned
             if (num != 0x80000000) unsigned_num = -num;
-            minus = 1;
+            is_negative = 1;
         }
         break;
     case 'o':
@@ -326,46 +345,50 @@ wchar_t* long2str_wchar(long num, wchar_t* buff, print_format format)
         break;
     }
 
+    // Digits, last one first
     do {
-        n = unsigned_num % base;
+        digit = unsigned_num % base;
         unsigned_num /= base;
-        if (n < 10)
-            n += '0';
+        if (digit < 10)
+            digit += '0';
         else if (format.conversion_char == 'x')
-            n += 'a' - 10;
+            digit += 'a' - 10;
         else
-            n += 'A' - 10;
-        *--p = n;
-        ++digits;
+            digit += 'A' - 10;
+        *--p = digit;
+        ++digit_count;
     } while (unsigned_num != 0);
 
+    // "%#o" always starts with a 0
     if (base == 8 && format.alternate_form && *p != '0') {
         *--p = '0';
-        ++digits;
+        ++digit_count;
     }
 
+    // Zero fill: pad with zeros to the field width, less the room for the sign and "0x"
     if (format.justification_options == zero_fill) {
         format.precision = format.field_width;
-        if (minus || format.sign_options != only_minus)
+        if (is_negative || format.sign_options != only_minus)
             --format.precision;
         if (base == 16 && format.alternate_form)
             format.precision -= 2;
     }
 
-    if (buff - p + format.precision > 509)
+    if (buff_end - p + format.precision > MAX_CONVERSION_LENGTH)
         return 0;
 
-    while (digits < format.precision) {
+    while (digit_count < format.precision) {
         *--p = '0';
-        ++digits;
+        ++digit_count;
     }
 
+    // "0x" or "0X"
     if (base == 16 && format.alternate_form) {
         *--p = format.conversion_char;
         *--p = '0';
     }
 
-    if (minus)
+    if (is_negative)
         *--p = '-';
     else if (format.sign_options == sign_always)
         *--p = '+';
@@ -375,96 +398,116 @@ wchar_t* long2str_wchar(long num, wchar_t* buff, print_format format)
     return p;
 }
 
-wchar_t* longlong2str_wchar(long long num, wchar_t* buff, print_format format)
+// Writes `num` as wide text for the d, i, o, u, x and X conversions, with its sign, "0x" prefix and zero padding.
+// The text is built backwards and ends just before `buff_end`. Returns its first character, or NULL when it would
+// be longer than the engine's 509 characters. The caller pads with spaces to the field width.
+wchar_t* longlong2str_wchar(long long num, wchar_t* buff_end, print_format format)
 {
+    enum { MAX_CONVERSION_LENGTH = 509 };
     unsigned long long unsigned_num, base;
     wchar_t* p;
-    int n, digits;
-    int minus = 0;
+    int digit, digit_count;
+    int is_negative = 0;
 
     unsigned_num = num;
-    p = buff;
-    *--p = 0;
-    digits = 0;
+    p = buff_end;
+    *--p = L'\0';
+    digit_count = 0;
 
-    if (!num && !format.precision && !(format.alternate_form && format.conversion_char == 'o'))
+    // Zero with a precision of 0 prints nothing, except for "%#o"
+    if (!num && !format.precision && !(format.alternate_form && format.conversion_char == L'o'))
         return p;
 
     switch (format.conversion_char) {
-    case 'd':
-    case 'i':
+    case L'd':
+    case L'i':
         base = 10;
         if (num < 0) {
+            // The lowest long long has no positive counterpart; its bits are already right as unsigned
             if (num != 0x8000000000000000LL) unsigned_num = -num;
-            minus = 1;
+            is_negative = 1;
         }
         break;
-    case 'o':
+    case L'o':
         base = 8;
         format.sign_options = only_minus;
         break;
-    case 'u':
+    case L'u':
         base = 10;
         format.sign_options = only_minus;
         break;
-    case 'x':
-    case 'X':
+    case L'x':
+    case L'X':
         base = 16;
         format.sign_options = only_minus;
         break;
     }
 
+    // Digits, last one first
     do {
-        n = unsigned_num % base;
+        digit = unsigned_num % base;
         unsigned_num /= base;
-        if (n < 10)
-            n += '0';
-        else if (format.conversion_char == 'x')
-            n += 'a' - 10;
+        if (digit < 10)
+            digit += L'0';
+        else if (format.conversion_char == L'x')
+            digit += L'a' - 10;
         else
-            n += 'A' - 10;
-        *--p = n;
-        ++digits;
+            digit += L'A' - 10;
+        *--p = digit;
+        ++digit_count;
     } while (unsigned_num != 0);
 
-    if (base == 8 && format.alternate_form && *p != '0') {
-        *--p = '0';
-        ++digits;
+    // "%#o" always starts with a 0
+    if (base == 8 && format.alternate_form && *p != L'0') {
+        *--p = L'0';
+        ++digit_count;
     }
 
+    // Zero fill: pad to the field width, less the room for the sign and "0x"
     if (format.justification_options == zero_fill) {
         format.precision = format.field_width;
-        if (minus || format.sign_options != only_minus)
+        if (is_negative || format.sign_options != only_minus)
             --format.precision;
         if (base == 16 && format.alternate_form)
             format.precision -= 2;
     }
 
-    if (buff - p + format.precision > 509)
-        return 0;
+    if (buff_end - p + format.precision > MAX_CONVERSION_LENGTH)
+        return NULL;
 
-    while (digits < format.precision) {
-        *--p = '0';
-        ++digits;
+    while (digit_count < format.precision) {
+        *--p = L'0';
+        ++digit_count;
     }
 
+    // "0x" or "0X"
     if (base == 16 && format.alternate_form) {
         *--p = format.conversion_char;
-        *--p = '0';
+        *--p = L'0';
     }
 
-    if (minus)
-        *--p = '-';
+    if (is_negative)
+        *--p = L'-';
     else if (format.sign_options == sign_always)
-        *--p = '+';
+        *--p = L'+';
     else if (format.sign_options == space_holder)
-        *--p = ' ';
+        *--p = L' ';
 
     return p;
 }
 
+// MSL's wide-character %a / %A conversion: writes `num` as [sign]0xH.HHHp+D backwards from the end of the
+// buffer, `buff`, and returns where the text starts (0 if the precision is too large). Zero, infinity and
+// NaN are copied from __wprintf_strings instead.
 wchar_t* double2hex_wchar(double num, wchar_t* buff, print_format format)
 {
+    enum {
+        MAX_PRECISION = 509,
+        EXPONENT_MASK = 0x7ff,
+        EXPONENT_BIAS = 0x3ff,
+        DOUBLE_BITS = 64,
+        MANTISSA_START = 11         // bit position, from the top, of the digit before the first one printed
+    };
     double original = num;
     decform form;
     print_format exponentFormat;
@@ -472,10 +515,11 @@ wchar_t* double2hex_wchar(double num, wchar_t* buff, print_format format)
     wchar_t* p;
     unsigned char ch;
     int exponent, bit, i;
+    // long2str_wchar takes its print_format by value; its first two words go in as a struct of their own.
     typedef struct { unsigned int words[2]; } FormatHead;
     typedef wchar_t* (*Convert)(long, wchar_t*, FormatHead, int, int);
 
-    if (format.precision > 509) return 0;
+    if (format.precision > MAX_PRECISION) return 0;
     i = 0;
     form.style = i;
     form.digits = 32;
@@ -516,6 +560,8 @@ wchar_t* double2hex_wchar(double num, wchar_t* buff, print_format format)
         }
         return p;
     }
+
+    // The exponent is printed as "%+d".
     exponentFormat.justification_options = right_justification;
     exponentFormat.sign_options = sign_always;
     exponentFormat.precision_specified = 0;
@@ -525,6 +571,7 @@ wchar_t* double2hex_wchar(double num, wchar_t* buff, print_format format)
     exponentFormat.precision = 1;
     exponentFormat.conversion_char = 'd';
     {
+        // Make num big-endian, so that its bits can be read from the sign down.
         unsigned char* bytes = (unsigned char*)&num;
         for (; i < 4; ++i) {
             unsigned char temp = bytes[i];
@@ -533,19 +580,20 @@ wchar_t* double2hex_wchar(double num, wchar_t* buff, print_format format)
         }
     }
     exponent = (((unsigned int)((unsigned char*)&num)[0] << 25 |
-                 (unsigned int)((unsigned char*)&num)[1] << 17) >> 21) & 0x7ff;
-    exponent = exponent ? exponent + (0x400 - 0x7ff) : 0;
+                 (unsigned int)((unsigned char*)&num)[1] << 17) >> 21) & EXPONENT_MASK;
+    exponent = exponent ? exponent - EXPONENT_BIAS : 0;
     p = ((Convert)long2str_wchar)(exponent, buff, *(FormatHead*)&exponentFormat,
                                 exponentFormat.field_width, exponentFormat.precision) - 1;
     if (format.conversion_char == 'a') *p = 'p';
     else *p = 'P';
     {
+    // The mantissa's hex digits, last one first. A digit can straddle two bytes.
     unsigned char* bytes = (unsigned char*)&num;
     unsigned char digit;
     int remaining = format.precision;
-    int position = format.precision * 4 + 11;
+    int position = format.precision * 4 + MANTISSA_START;   // of the digit's lowest bit
     for (; remaining >= 1; remaining--, position -= 4) {
-        if (position < 64) {
+        if (position < DOUBLE_BITS) {
             unsigned char* current = bytes + (position >> 3);
             int shift = 7 - (position & 7);
             digit = *current >> shift;
@@ -553,8 +601,8 @@ wchar_t* double2hex_wchar(double num, wchar_t* buff, print_format format)
                 digit |= (unsigned char)((current[-1] << 8) >> shift);
             digit &= 15u;
             if (digit < 10u) digit += '0';
-            else if (format.conversion_char == 'a') digit += 87;
-            else digit += 55;
+            else if (format.conversion_char == 'a') digit += 'a' - 10;
+            else digit += 'A' - 10;
         } else digit = '0';
         *--p = digit;
     }
@@ -630,6 +678,10 @@ zero:
 }
 
 // rom: 0x02009388 float2str_wchar
+// Render `num` into a freshly allocated wide string ending just before `buff`, honouring the
+// requested %e/%E/%f/%F/%g/%G style. The digits come from the runtime's decimal converter
+// (__num2dec); rounding is done on that decimal form, then the text is assembled backwards in
+// `buf` and converted to wide characters. Returns 0 when the result would not fit.
 wchar_t* float2str_wchar(double num, wchar_t* buff, print_format format)
 {
     decimal dec;
@@ -823,7 +875,9 @@ typedef char* va_list_t;
 
 extern wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, size_t n);
 
-asm int __wpformatter(void* put, void* ref, const wchar_t* format, va_list_t arg)
+typedef wchar_t* (*wide_writer)(void*, const wchar_t*, size_t);
+
+asm int __wpformatter(wide_writer put, void* ref, const wchar_t* fmt, va_list_t arg, int secure)
 {
     stmfd sp!, {r0, r1, r2, r3}
     stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
@@ -1499,15 +1553,6 @@ static wchar_t* __wide_put(void* ref, const wchar_t* buf, size_t n) {
     return p;
 }
 
-/* Output state handed to the engine as `ref`; the leading `mode` word is what
-   the ROM's `str r4,[sp]` zeroes.  &st.buf is what actually gets passed. */
-typedef struct {
-    size_t mode;
-    wchar_t* buf;
-    size_t cap;
-    size_t len;
-} __wout_state;
-
 int vswprintf(wchar_t* s, size_t n, const wchar_t* format, va_list_t arg);
 
 int swprintf(wchar_t* s, size_t n, const wchar_t* format, ...) {
@@ -1517,15 +1562,15 @@ int swprintf(wchar_t* s, size_t n, const wchar_t* format, ...) {
     return vswprintf(s, n, format, arg);
 }
 
+extern void* memchr(const void* s, int c, size_t n);
 int vswprintf(wchar_t* s, size_t n, const wchar_t* format, va_list_t arg) {
-    __wout_state st;
+    __mem_state st;
     int result;
 
     st.buf = s;
     st.cap = n;
     st.len = 0;
-    st.mode = 0;
-    result = __wpformatter((void*)__wide_put, &st.buf, format, arg);
+    result = __wpformatter(__wide_put, &st, format, arg, 0);
     if (result < 0)
         return result;
     if (result < n) {

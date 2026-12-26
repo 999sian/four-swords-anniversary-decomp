@@ -4,7 +4,7 @@
 0x0206dd84	func_0206dd84	68	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x1c (obj=000000eb rom=ed5900fa); compiled 72 bytes vs ROM 68. Restored ROM call target/arity func_02085980(p) (was func_020859e0(p, 0)); reproduced ROM extraction (Rand32 << 28) >> 25.
 0x0206ddc8	func_0206ddc8	28	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
 0x0206dde4	func_0206dde4	124	arm	MATCH	src/carve/g_0206dc1c.cpp	Previous NEAR: first differing word at +0x30 (obj=0010a0e3 rom=d95e00fa); compiled 136 bytes vs ROM 124. Recovered ROM timer flow: decrement first, reset/call func_020859e0 only on zero, then check owner on either path.
-0x0206de60	func_0206de60	188	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact: top-level asm transcription ROM (asm_void_rewrite)
+0x0206de60	func_0206de60	188	arm	MATCH	src/carve/g_0206dc1c.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
 0x0206df1c	func_0206df1c	200	arm	MATCH	src/carve/g_0206dc1c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x0206dfe4	func_0206dfe4	28	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only
 0x0206e000	func_0206e000	84	arm	MATCH	src/carve/g_0206dc1c.cpp	verified byte-exact by tools/verify_matches.py from this source only

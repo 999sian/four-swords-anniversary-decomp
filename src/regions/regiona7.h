@@ -1,12 +1,14 @@
 // Shared declarations for src/regions/regiona7.cpp (cluster 0x0205069c-0x020531c8).
 #pragma once
 #include "../slot50.h"
+#include "regiona7_intro.h"
 
 struct WirelessAdvert {
     unsigned short name[8];
     union {
         struct {
-            unsigned int kind:2, flag2:1, flag1:1, flag200:1, flag400:1;
+            unsigned int kind:2;
+            unsigned int flag2:1, flag1:1, flag200:1, flag400:1;
             unsigned int flag1000:1;
             unsigned int attr2:2, attr0:2, attr4:2, value:10, mode:7, reserved:2;
         };
@@ -58,13 +60,16 @@ struct Cam {
     u8  ready;        // +0x0B
     union {
         u32 objptr;
+        u32 speed;        // of an object
         struct { u8 phaseCount, event, phaseFlag, unk0f; };
     };       // +0x0C  also read as the single counter byte (see CTR); the state
                       //        machines store 0xFF in its +0x0F byte
     u8  pad10[4];     // +0x10
     u8  pad14;        // +0x14
     u8  f15;          // +0x15  the field ResetIfNoAnim clears to 6
-    u8  pad16[0x0c];  // +0x16
+    u8  pad16[6];     // +0x16
+    u32 drawFlags;    // +0x1C  of an object: bits 0-1 and bits 30-31 (its layer) are two small fields
+    u8  pad20[2];     // +0x20
     s16 scrollY;      // +0x22
     u16 scrollCopy;   // +0x24
     u16 pad26;
@@ -97,6 +102,42 @@ struct Cam {
 #define CTR(o) (*(vu8*)((u8*)(o) + 0x0c))
 
 
+
+// The sprites of the intro cutscenes (0x02134D30): the first slots of the script actor table.
+// func_0204f994(kind, a, b) spawns an object into the first free slot, func_0204fa70 gives a slot
+// its script and func_0204fa78 runs it, returning 1 once the script has ended.
+struct CutsceneSprite {
+    u8  pad00[2];
+    u8  moving;       // +0x02  0 once the move below is done
+    u8  pad03;
+    u8  moveKind;     // +0x04
+    u8  moveLength;   // +0x05
+    u8  moveDir;      // +0x06
+    u8  pad07;
+    u16 wait;         // +0x08  frames until the script goes on
+    u8  pad0a[2];
+    u32 object;       // +0x0C  the object that draws it
+    u32 script;       // +0x10  the next opcode (u16*)
+};
+#define CUTSCENE_SPRITES ((CutsceneSprite*)g_02134d30)
+// Cam::state of the video record and the phase after it.  Counted up as plain bytes: through the
+// struct, mwccarm picks other registers.
+#define CUTSCENE_STEP      g_021349c0[0]
+#define CUTSCENE_COUNTDOWN g_021349c0[0xc]
+#define CUTSCENE_PHASE     g_0212c4dc[0]    // which StateMachine_* runs
+#define CUTSCENE_NO_SPEAKER 0xff    // Cam::unk0f of the video record, else the sprite that speaks
+
+// The message box (0x0217D384).  func_02049f0c(id) opens one, func_02049eb8() closes it.
+struct MessageBox {
+    u8 state;         // +0x00  low 7 bits: 0 when closed, or BOX_WAITING
+    u8 pad01[2];
+    u8 x;             // +0x03  low 5 bits
+    u8 y;             // +0x04  low 5 bits
+};
+#define MESSAGE_BOX    ((MessageBox*)data_0217d384)
+#define BOX_POS_MASK   0x1f
+#define BOX_STATE_MASK 0x7f
+#define BOX_WAITING    6            // all the text was shown
 
 // Layout guard.  mwccarm dsi/1.2p1 has no __builtin_offsetof and no <stddef.h>, but it does
 // accept a negative-array-size typedef as a compile-time assertion, and `sizeof` works.  This

@@ -61,8 +61,10 @@ else
 fi
 
 run_step "mixed BSS ownership" python3 tools/test_mixed_bss.py
+run_step "source layout ownership" python3 tools/test_source_layout.py
 run_step "ARM7/ARM7i/ARM9i native ownership" python3 tools/test_arm7_native.py
 run_step "source audit regression" python3 tools/test_audit_public.py
+run_step "secure-area source ownership" python3 tools/test_secure_area_source.py
 
 for region in pal usa jpn; do
   run_step "verify REGION=$region" "$MAKE_CMD" "${ROM_ARGS[@]}" "REGION=$region" verify

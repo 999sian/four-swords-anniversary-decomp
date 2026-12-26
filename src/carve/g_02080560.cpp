@@ -5,6 +5,10 @@
 // three ROMs; func_02082838 (the per-mode slot-count switch) has different code per region and
 // is written three times under REGION_USA / REGION_JPN / PAL.
 #include "../region.h"
+#include "g_02080560_chomp.h"
+#include "g_02080560_fairy.h"
+#include "g_02080560_sprite_load.h"
+#include "g_02080560_display.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -232,6 +236,11 @@ struct Lo2_0208139c { u8 lo : 2; u8 rest : 6; };
 // queries, hand-off of position/bits to t, and the free/respawn outcomes of L_02083d18's tile kind.
 struct B8b_02080560 { u8 lo : 2; u8 kind : 2; u8 rest : 4; };
 #define CELL_02080560(y, x) ((u16)(((x) >> 4) | (((y) >> 4) << 6)))
+// rom: 0x02080560 func_02080560
+// Per-frame update of one enemy entity `e`. Runs the entity's behaviour while it is alive,
+// handles death (freeing the entity and its effect), the "bump" reaction against the player
+// and the child/owner bookkeeping when the entity is spawned or replaced. `t` is the effect
+// record attached at e+0x58; `owner` is the entity table entry for e's type.
 extern "C" void func_02080560(u8* e)
 {
     u8* owner;
@@ -476,36 +485,37 @@ extern "C" void func_02080e58(void)
     }
 }
 
-// rom: 0x02080ed4 func_02080ed4
-// Mode byte read through the block's scalar alias: mwcc then orders it after the `sz = 0`
-// store (as an array access it is hoisted above it).
+// Loads the next queued sprite graphics into VRAM, at most one file per call, and queues the file
+// that follows it, if any, for the slots after it. Some files are replaced for the graphics variant.
+// gGraphicsVariant goes through the block's scalar alias: mwcc then orders the read after the
+// `size = 0` store (as an array access it is hoisted above it).
 extern "C" void func_02080ed4(void)
 {
-    u8 i;
-    for (i = 8; i < 0x2b; i++) {
-        if (((u32*)data_020f2a1c)[i] == 0) continue;
-        if (!func_02080d70()) continue;
-        u32* e = ((u32**)data_020f2a1c)[i];
-        u16 id = (s16)(e[0] & 0xffffff);
-        u32 sz = 0;
-        if (((u8*)&g_count_0212c7c8)[0x8e] >= 6) {
-            switch (id) {
-            case 0xd9: case 0xe0: case 0xe7: case 0xed: id = 0x114; break;
-            case 0xda: case 0xe1: case 0xe8: case 0xee: id = 0x115; break;
-            case 0xdb: case 0xe2: case 0xe9: case 0xef: id = 0x116; break;
+    u8 slot;
+    for (slot = SPRITE_SLOT_FIRST; slot < SPRITE_SLOT_END; slot++) {
+        if (gSpriteLoadQueue[slot] == 0) continue;
+        if (!VramCommands_HasRoom()) continue;
+        SpriteGraphicsLoad* load = gSpriteLoadQueue[slot];
+        u16 file = (s16)(load->file & GRAPHICS_LOAD_FILE);
+        u32 size = 0;
+        if (gGraphicsVariant >= GRAPHICS_VARIANT_6) {
+            switch (file) {
+            case 0xd9: case 0xe0: case 0xe7: case 0xed: file = 0x114; break;
+            case 0xda: case 0xe1: case 0xe8: case 0xee: file = 0x115; break;
+            case 0xdb: case 0xe2: case 0xe9: case 0xef: file = 0x116; break;
             }
         } else {
-            id = func_02029ab8(id, data_020dd1f0, 0x3b);
+            file = Graphics_GetVariantFile(file, gGraphicsVariantFiles, GRAPHICS_VARIANTS);
         }
-        void* d = getDataSize(GetGlobalContext(), &sz, id);
-        L_020845b0(0x6400000 + (i << 9), d, sz);
-        ((u32*)data_020f2a1c)[i] = 0;
-        if (!(e[0] & 0x80000000)) {
-            u8* b = data_021351a0;
-            b[(b[i * 4] & 0x3f) * 4] &= 0xbf;
+        void* graphics = getDataSize(GetGlobalContext(), &size, file);
+        Vram_Copy(SPRITE_VRAM + (slot << SPRITE_SLOT_SHIFT), graphics, size);
+        gSpriteLoadQueue[slot] = 0;
+        if (!(load->file & GRAPHICS_LOAD_MORE)) {
+            FairySceneTileSlot* slots = gSpriteTileSlots;
+            slots[slots[slot].slot & TILE_SLOT_INDEX].slot &= (u8)~TILE_SLOT_LOADING;
             return;
         }
-        ((u32**)data_020f2a1c)[(u8)(i + (u8)((e[1] + 0x1ff) >> 9))] = e + 2;
+        gSpriteLoadQueue[(u8)(slot + (u8)((load->size + 0x1ff) >> SPRITE_SLOT_SHIFT))] = load + 1;
         return;
     }
 }
@@ -644,69 +654,71 @@ extern "C" void Obj_SetTile(void*, u8);
 extern "C" void Ent_PlaySfx(int);
 extern "C" u8 data_020dd988[];
 extern "C" u8 data_0212ceed[];   // g_players + 0x3d, 0x94-byte records
-// 0x0208139c: start the follower segment chain of the player record's actor: copy its position,
-// pick the head/body look from bit 7 of +0xb, and spawn the next segment while +0xb < 5.
+// Sets up one part of a player's Chain Chomp, on top of the player. Every link spawns the next part, up to
+// the head; the head also loads its graphics, can be touched, and barks.
 // rom: 0x0208139c func_0208139c
-extern "C" void func_0208139c(u8* e)
+extern "C" void func_0208139c(u8* self)
 {
-    u8* parent = *(u8**)(En_fxTable + e[0xa] * 0x94);
-    e[0x14]++;
-    F39C_B(e)->mode = 1;
-    F39C_B(e)->b16 = 4;
-    e[0x1b] = 9;
-    *(u32*)(e + 0xc) = 0x180;
-    *(u32*)(e + 0x30) = *(u32*)(parent + 0x30);
-    *(u32*)(e + 0x34) = *(u32*)(parent + 0x34) - 1;
-    *(u32*)(e + 0x38) = *(u32*)(parent + 0x38);
-    *(u16*)(e + 0x50) = *(u16*)(parent + 0x50) | 0xc000;
-    F39C_B(e)->b6 = F39C_B(parent)->b6;
-    e[0x20] = parent[0x20] + 0x10;
-    F39C_B(e)->b20 = 1;
-    F39C_B(e)->b16 = F39C_B(e)->b20;
-    *(u16*)(e + 0x6a) = 0xa00;
-    if (e[0xb] & 0x80) {
-        u32 sz;
-        e[0x17] = 0x78;
-        if (*(u8**)(e + 0x58)) *(u8**)(*(u8**)(e + 0x58) + 0x54) = e;
-        F39C_B(e)->b14 = F39C_B(parent)->b14 - 1;
-        F39C_B(e)->b30 = 1;
-        e[0x44] = 0xa;
-        e[0x46] = 0xf;
-        e[0x40] = 0x13;
-        e[0x3f] = 0x1d;
-        e[0x3c] = (parent[0x3c] + 1) & 0x7f;
-        *(u16*)(e + 0x5c) = *(u16*)(parent + 0x5c);
-        *(u8**)(e + 0x48) = data_020dd988;
-        List_Insert(e);
-        e[0x2e] = 4;
-        Obj_SetTile(e, 0xb);
+    ChompPart* part = (ChompPart*)self;
+    ChompPart* owner = *(ChompPart**)(En_fxTable + part->player * PLAYER_STRIDE);
+    part->state++;
+    part->sprite.visible = 1;
+    part->sprite.palette = 4;
+    part->spriteBank = CHOMP_SPRITE_BANK;
+    part->speed = CHOMP_SPEED_WANDER;
+    part->x = owner->x;
+    part->y = owner->y - 1;
+    part->z = owner->z;
+    part->layer = owner->layer | 0xc000;
+    part->sprite.tileHigh = owner->sprite.tileHigh;
+    part->tileLow = owner->tileLow + 0x10;
+    part->sprite.b20 = 1;
+    part->sprite.palette = part->sprite.b20;
+    part->linkLength = CHOMP_LINK_LENGTH;
+    if (part->index & CHOMP_HEAD) {
+        u32 size;
+        part->searchTimer = CHOMP_SEARCH_FRAMES;
+        if (part->towardHead) part->towardHead->towardPlayer = part;
+        part->sprite.b14 = owner->sprite.b14 - 1;
+        part->sprite.b30 = 1;
+        part->damage = 10;
+        part->pushForce = 0xf;
+        part->unk40 = 0x13;
+        part->unk3F = 0x1d;
+        part->hitFlags = (owner->hitFlags + 1) & 0x7f;
+        part->unk5C = owner->unk5C;
+        part->hitbox = chomp_hitbox;
+        List_Insert(part);
+        part->unk2E = 4;
+        Obj_SetTile(part, CHOMP_TILE_HEAD);
         {
-            void* d = getDataSize(GetGlobalContext(), &sz, 0x98);
-            L_020845b0(0x6400000 + 0x200 + (e[0xa] << 10), d, sz);
+            // each player's chomp has its own 0x400 bytes of sprite tiles
+            void* graphics = getDataSize(GetGlobalContext(), &size, CHOMP_GFX);
+            L_020845b0(0x6400000 + 0x200 + (part->player << 10), graphics, size);
         }
-        Ent_PlaySfx(0x51);
+        Ent_PlaySfx(SFX_CHOMP_BARK);
     } else {
-        F39C_B(e)->b14 = F39C_B(parent)->b14;
-        ((Lo2_0208139c*)(e + 0x5e))->lo = 0;
-        F39C_B(e)->b30 = F39C_B(parent)->b30;
-        Obj_SetTile(e, 0xd);
+        part->sprite.b14 = owner->sprite.b14;
+        part->unk5E.lo = 0;
+        part->sprite.b30 = owner->sprite.b30;
+        Obj_SetTile(part, CHOMP_TILE_LINK);
     }
-    if (e[0xb] < 5) {
-        *(u8**)(e + 0x58) = Func_0204bcc8();
-        if (*(u8**)(e + 0x58)) {
-            *(u8**)(*(u8**)(e + 0x58) + 0x54) = e;
-            (*(u8**)(e + 0x58))[9] = 0x10;
-            (*(u8**)(e + 0x58))[8] = 8;
-            (*(u8**)(e + 0x58))[0xa] = e[0xa];
-            (*(u8**)(e + 0x58))[0xb] = e[0xb] + 1;
-            if (e[0xb] == 4) {
-                (*(u8**)(e + 0x58))[0xb] |= 0x80;
-                data_0212ceed[e[0xa] * 0x94] = 1;
+    if (part->index < CHOMP_LINKS) {
+        part->towardHead = (ChompPart*)EntPool_AllocPrimary();
+        if (part->towardHead) {
+            part->towardHead->towardPlayer = part;
+            part->towardHead->objKind = CHOMP_OBJ_KIND;
+            part->towardHead->objClass = CHOMP_OBJ_CLASS;
+            part->towardHead->player = part->player;
+            part->towardHead->index = part->index + 1;
+            if (part->index == CHOMP_LINKS - 1) {
+                part->towardHead->index |= CHOMP_HEAD;
+                player_chomp_state[part->player * PLAYER_STRIDE] = CHOMP_OUT;
             }
-            func_0204c178(6, *(u8**)(e + 0x58));
+            EntList_LinkTail(CHOMP_OBJ_LIST, part->towardHead);
         }
     }
-    if (e[0xb] == 0) *(u8**)(e + 0x54) = parent;
+    if (part->index == 0) part->towardPlayer = owner;
 }
 
 extern "C" void Obj_Commit(u8*);
@@ -715,100 +727,140 @@ extern "C" u32 Rand32(void);
 extern "C" void lbl_0208ae30(u8*);
 extern "C" u8 g_players[];
 extern "C" u8 data_0212c6d0[];   // circular actor list sentinel, next at +4
-// 0x02081640: per-frame tick of a follower segment.  The head (bit 7 of +0xb) looks for a target
-// every 0x78 frames (list actors first, then the other players) and steers toward it; every
-// segment then pulls the chain along with func_02081a8c.
+// Per-frame update of one part of a player's Chain Chomp. The head hops about, looks for something to
+// bite every two seconds (an object, or another player) and lunges at it for a few hops; it pulls the
+// links along, and the link next to the player holds the chain back. Once recalled, the chain gets
+// shorter until the head reaches the player, and every part is freed.
 // rom: 0x02081640 func_02081640
-extern "C" void func_02081640(u8* e)
+extern "C" void func_02081640(u8* self)
 {
-    u8 alive = data_0212ceed[e[0xa] * 0x94];
-    u8* owner = *(u8**)(En_fxTable + e[0xa] * 0x94);
-    u8* q;
-    if (alive == 0) {
-        ((void (*)(void*))Ent_Free)(e);
-        SDK_020841b0(e);
+    enum { CHOMP_HEAD = 0x80 };                 // in ChompPart::index
+    enum { CHOMP_NONE = 0, CHOMP_RECALLED = 2 };  // the player's data_0212ceed
+    enum { SEARCH_FRAMES = 120, SEARCH_RANGE = 48, LUNGE_HOPS = 3 };
+    enum { SPEED_WANDER = 0x180, SPEED_LUNGE = 0x300 };
+    enum { CAN_HIT = 0x80, TOUCHED = 0x80 };
+    enum { PLAYER_STRIDE = 0x94, SFX_BARK = 0x51 };
+    struct ChompPart {
+        u8 pad00[0xa];
+        u8 player;                  // whose it is
+        u8 index;                   // 0 is the link next to the player; the head has CHOMP_HEAD set
+        u32 speed;
+        u32 zSpeed;
+        u8 pad14;
+        u8 lunging;                 // 1 while the head goes for its target
+        u8 pad16;
+        u8 searchTimer;
+        u8 pad18[0x12];
+        u8 facing;
+        u8 angle;                   // the direction it moves in
+        u8 pad2C[0x10];
+        u8 hitFlags;                // CAN_HIT
+        u8 unk3D;
+        u8 pad3E[3];
+        u8 contact;                 // TOUCHED, and what kind of thing it was
+        u8 pad42[0xa];
+        u8* contactObject;
+        u8 pad50[4];
+        ChompPart* towardPlayer;    // the player's own object for the first link
+        ChompPart* towardHead;
+        u8 pad5C[2];
+        Lo2_0208139c unk5E;
+        u8 pad5F[5];
+        u8* target;
+        u16 lungeHops;              // hops left before it gives up on the target
+        s16 linkLength;             // how far apart two parts can be, 8.8 fixed point
+    };
+
+    ChompPart* chomp = (ChompPart*)self;
+    u8 state = data_0212ceed[chomp->player * PLAYER_STRIDE];
+    u8* owner = *(u8**)(En_fxTable + chomp->player * PLAYER_STRIDE);
+    ChompPart* part;
+    if (state == CHOMP_NONE) {
+        ((void (*)(void*))Ent_Free)(chomp);
+        SDK_020841b0((u8*)chomp);
         return;
     }
-    if ((e[0x41] & 0x80) && !(e[0x41] & 0x7f))
-        func_02050504((*(u8**)(e + 0x4c))[0xa], 0xb);
-    if (e[0xb] & 0x80) {
-        e[0x3d] = 0;
-        Obj_Commit(e);
-        if (e[0x17]-- == 0) {
+    if ((chomp->contact & TOUCHED) && !(chomp->contact & 0x7f))
+        func_02050504(chomp->contactObject[0xa], 0xb);
+    if (chomp->index & CHOMP_HEAD) {
+        chomp->unk3D = 0;
+        Obj_Commit((u8*)chomp);
+        if (chomp->searchTimer-- == 0) {
             // the list head is held in a local: that gives the ROM's register for the sentinel
             u8* head = data_0212c6d0;
-            u8* p;
-            e[0x17] = 0x78;
-            for (p = *(u8**)(head + 4); p != head; p = *(u8**)(p + 4)) {
-                if (p == *(u8**)(e + 0x64)) continue;
-                if (!L_02085a88(e, p, 0x30, 0x30)) continue;
-                if (!(p[0x3c] & 0x80)) continue;
-                e[0x2b] = Ent_InheritDir(e, p);
-                func_02050280(e);
-                Obj_SetTile(e, (e[0x2a] >> 1) + 9);
-                *(u32*)(e + 0xc) = 0x300;
-                e[0x15] = 1;
-                *(u8**)(e + 0x64) = p;
-                *(u16*)(e + 0x68) = 3;
-                e[0x3c] |= 0x80;
-                Ent_PlaySfx(0x51);
+            u8* object;
+            chomp->searchTimer = SEARCH_FRAMES;
+            for (object = *(u8**)(head + 4); object != head; object = *(u8**)(object + 4)) {
+                if (object == chomp->target) continue;
+                if (!L_02085a88((u8*)chomp, object, SEARCH_RANGE, SEARCH_RANGE)) continue;
+                if (!(object[0x3c] & CAN_HIT)) continue;
+                chomp->angle = Ent_InheritDir((u8*)chomp, object);
+                func_02050280((u8*)chomp);
+                Obj_SetTile(chomp, (chomp->facing >> 1) + 9);
+                chomp->speed = SPEED_LUNGE;
+                chomp->lunging = 1;
+                chomp->target = object;
+                chomp->lungeHops = LUNGE_HOPS;
+                chomp->hitFlags |= CAN_HIT;
+                Ent_PlaySfx(SFX_BARK);
                 break;
             }
-            if (e[0x15] != 1) {
+            if (chomp->lunging != 1) {
                 GetGlobalContext();
                 if (_Z11Game_IsBusyv() != 0) {
                     u8 i;
                     for (i = 0; i < g_0212c7c8[0]; i++) {
-                        if (i == e[0xa] || *(u8**)(g_players + i * 0x94 + 0x28) == *(u8**)(e + 0x64)) continue;
-                        if (L_02085a88(e, *(u8**)(g_players + i * 0x94 + 0x28), 0x30, 0x30)) {
-                            e[0x2b] = Ent_InheritDir(e, *(u8**)(En_fxTable + i * 0x94));
-                            func_02050280(e);
-                            Obj_SetTile(e, (e[0x2a] >> 1) + 9);
-                            *(u32*)(e + 0xc) = 0x300;
-                            e[0x15] = 1;
-                            *(u8**)(e + 0x64) = *(u8**)(En_fxTable + i * 0x94);
-                            *(u16*)(e + 0x68) = 3;
-                            e[0x3c] |= 0x80;
+                        if (i == chomp->player || *(u8**)(g_players + i * PLAYER_STRIDE + 0x28) == chomp->target) continue;
+                        if (L_02085a88((u8*)chomp, *(u8**)(g_players + i * PLAYER_STRIDE + 0x28), SEARCH_RANGE, SEARCH_RANGE)) {
+                            chomp->angle = Ent_InheritDir((u8*)chomp, *(u8**)(En_fxTable + i * PLAYER_STRIDE));
+                            func_02050280((u8*)chomp);
+                            Obj_SetTile(chomp, (chomp->facing >> 1) + 9);
+                            chomp->speed = SPEED_LUNGE;
+                            chomp->lunging = 1;
+                            chomp->target = *(u8**)(En_fxTable + i * PLAYER_STRIDE);
+                            chomp->lungeHops = LUNGE_HOPS;
+                            chomp->hitFlags |= CAN_HIT;
                             break;
                         }
                     }
                 }
             }
-            if (e[0x15] != 1) *(u32*)(e + 0x64) = 0;
+            if (chomp->lunging != 1) chomp->target = 0;
         }
-        if (e[0x15] == 1 && (e[0x41] & 0x80) && *(u8**)(e + 0x4c) == *(u8**)(e + 0x64))
-            *(u32*)(e + 0x64) = 0;
-        func_0204fd40(e);
-        for (q = e; q[0xb] != 0; q = *(u8**)(q + 0x54))
-            func_02081a8c(*(u8**)(q + 0x54), q, *(s16*)(e + 0x6a));
-        if ((data_0212ceed[e[0xa] * 0x94] & 2) && L_02085a88(e, owner, 2, 2))
-            data_0212ceed[e[0xa] * 0x94] = 0;
-        if (L_020856cc(e, 0x2000) != 0) return;
-        *(u32*)(e + 0x10) = 0x10000;
-        if (e[0x15] != 1) {
-            *(u32*)(e + 0xc) = 0x180;
-            e[0x2b] = Rand32() & 0x9f;
-            func_02050280(e);
-            Obj_SetTile(e, (e[0x2a] >> 1) + 9);
+        if (chomp->lunging == 1 && (chomp->contact & TOUCHED) && chomp->contactObject == chomp->target)
+            chomp->target = 0;
+        func_0204fd40((u8*)chomp);
+        for (part = chomp; part->index != 0; part = part->towardPlayer)
+            func_02081a8c((u8*)part->towardPlayer, (u8*)part, chomp->linkLength);
+        if ((data_0212ceed[chomp->player * PLAYER_STRIDE] & CHOMP_RECALLED) && L_02085a88((u8*)chomp, owner, 2, 2))
+            data_0212ceed[chomp->player * PLAYER_STRIDE] = CHOMP_NONE;
+        // In the air until the hop ends
+        if (L_020856cc((u8*)chomp, 0x2000) != 0) return;
+        chomp->zSpeed = 0x10000;
+        if (chomp->lunging != 1) {
+            chomp->speed = SPEED_WANDER;
+            chomp->angle = Rand32() & 0x9f;
+            func_02050280((u8*)chomp);
+            Obj_SetTile(chomp, (chomp->facing >> 1) + 9);
             return;
         }
-        if ((*(u16*)(e + 0x68))-- == 0) {
-            e[0x15] = 0;
-            e[0x3c] &= 0x7f;
+        if (chomp->lungeHops-- == 0) {
+            chomp->lunging = 0;
+            chomp->hitFlags &= ~CAN_HIT;
             return;
         }
-        if (*(u8**)(e + 0x64)) e[0x2b] = Ent_InheritDir(e, *(u8**)(e + 0x64));
-        func_02050280(e);
-        Obj_SetTile(e, (e[0x2a] >> 1) + 9);
+        if (chomp->target) chomp->angle = Ent_InheritDir((u8*)chomp, chomp->target);
+        func_02050280((u8*)chomp);
+        Obj_SetTile(chomp, (chomp->facing >> 1) + 9);
         return;
     }
-    lbl_0208ae30(e);
-    ((Lo2_0208139c*)(e + 0x5e))->lo = 1;
-    if ((data_0212ceed[e[0xa] * 0x94] & 2) && *(s16*)(e + 0x6a) != 0) *(s16*)(e + 0x6a) -= 0x80;
-    if (e[0xb] != 0) return;
-    func_02081a8c(e, *(u8**)(e + 0x54), *(s16*)(e + 0x6a));
-    for (q = e; !(q[0xb] & 0x80); q = *(u8**)(q + 0x58))
-        func_02081a8c(*(u8**)(q + 0x58), q, *(s16*)(e + 0x6a));
+    lbl_0208ae30((u8*)chomp);
+    chomp->unk5E.lo = 1;
+    if ((data_0212ceed[chomp->player * PLAYER_STRIDE] & CHOMP_RECALLED) && chomp->linkLength != 0) chomp->linkLength -= 0x80;
+    if (chomp->index != 0) return;
+    func_02081a8c((u8*)chomp, (u8*)chomp->towardPlayer, chomp->linkLength);
+    for (part = chomp; !(part->index & CHOMP_HEAD); part = part->towardHead)
+        func_02081a8c((u8*)part->towardHead, (u8*)part, chomp->linkLength);
 }
 
 // rom: 0x02081a8c func_02081a8c
@@ -894,51 +946,53 @@ extern "C" void func_02081c50(void)
 
 // rom: 0x02081d3c func_02081d3c
 struct E351 { u8 a, b, c, d; };   // 4-byte rows at 0x021351a0
+// The first step of the Great Fairy scene: once the fade is over, stops the sound, clears what the stage left behind,
+// loads the scene's palettes, graphics and map, and creates its actors. Then starts the scene's music.
 extern "C" void func_02081d3c(void)
 {
-    if (g_0212c5ac[0] != 0) return;
-    data_0212c4f8[0] = 0;
-    a5_sound(0x80010000);
-    func_0202a60c();
-    *(vu16*)0x05000000 = 0;
-    *(u16*)g_021355a0 = 0;
-    Msg_ClearBank(5);
-    func_0204bb9c();
-    func_0204bbb8();
-    Msg_ClearCounters();
-    func_02080e58();
-    for (u8 i = 8; i < 0x22; i++) {
-        ((E351*)data_021351a0)[i].a = 0xff;
-        ((E351*)data_021351a0)[i].b = 0xff;
+    if (gFadeRunning != 0) return;
+    gSoundDisabled = 0;
+    a5_sound(SOUND_STOP_ALL);
+    Display_Reset();
+    REG_BACKDROP_COLOR = 0;
+    gBackdropColor = 0;
+    Link_StartMode(LINK_MODE_KEYS);
+    EntPool_ClearMemory();
+    EntPool_InitLists();
+    SpritePalettes_FreeAll();
+    SpriteGraphics_FreeAll();
+    for (u8 i = FAIRY_FIRST_RESERVED_SLOT; i < FAIRY_END_RESERVED_SLOT; i++) {
+        gSpriteTileSlots[i].slot = TILE_SLOT_RESERVED;
+        gSpriteTileSlots[i].users = TILE_SLOT_RESERVED;
     }
-    func_02021a10();
-    func_0204a0b4();
-    Heap_Commit();
-    func_02029b38(2);
-    func_02029fe8(0x10);
-    func_02029fe8(func_02081b64() ? 0x2a : data_02117e0c[g_0212c7c8[1]]);
-    func_02029fe8(1);
-    MIi_CpuClear16(0, g_tiles, 0x1000);
-    func_02015b10(0, (void*)0x06000000, 0x800);
-    func_02081c50();
-    _Z15ResetLayerTablev();
-    *(u16*)(data_0212c648 + 0x24) = *(u16*)(data_0212c648 + 0x20) = 0x20;
+    MapLayers_Reset();
+    StageBlocks_ResetPrimary();
+    StageBlocks_ResetSecondary();
+    Palettes_LoadSet(FAIRY_PALETTES);
+    Graphics_LoadSet(FAIRY_GRAPHICS_10);
+    Graphics_LoadSet(Players_AllHaveFlag200() ? FAIRY_GRAPHICS_ALL_FLAG_200 : gFairyGraphicsByStage[gStageIndex]);
+    Graphics_LoadSet(FAIRY_GRAPHICS_COMMON);
+    MIi_CpuClear16(0, g_tiles, BG_MAP_BUFFERS_SIZE);
+    MIi_CpuClearFast(0, BG_VRAM, BG0_MAP_SIZE);
+    FairyScene_SpawnActors();
+    Map_LoadStageLayers();
+    gFairyCamera->unk24 = gFairyCamera->x = FAIRY_CAMERA_X;
     g_0212c618[0] = 0;
     g_0212c618[3] = 0;
-    *(u16*)(g_0212c75c + 0xc) = 0xffe0;
-    *(u8**)(g_0212c75c + 0x10) = g_tiles;
-    *(u16*)(g_0212c75c + 8) = *(u16*)(data_020ce4d0 + 0x24);
-    *(u16*)g_0212c75c = 0x40;
-    *(vu16*)(g_0212c75c + 0x66) = 0;
+    gFairyDisplay->bg0ScrollY = FAIRY_BG0_SCROLL_Y;
+    gFairyDisplay->bg0Map = g_tiles;
+    gFairyDisplay->bg0Control = gBgControlValues[BG_CONTROL_TILES_14000];
+    gFairyDisplay->control = FAIRY_DISPCNT;
+    gFairyDisplay->blendControl = 0;
     *(vu32*)data_0212c558 = 0;
-    func_02029d0c(0, 0);
-    g_mode500[0]++;
-    data_0212c4dc[0] = 0;
-    *(u32*)g_02134954 = 0;
-    *(u16*)(data_021349c0 + 4) = 0x1e;
-    a5_sound(0x800b0193);
+    BgPalette_SetColor(0, 0);
+    gModeStep++;
+    gSceneStep = 0;
+    gSceneFlags = 0;
+    gFairyWork->timer = FAIRY_START_FRAMES;
+    a5_sound(SOUND_BGM_START | BGM_GREAT_FAIRY);
     WmManager_instance();
-    Actor_Actor();
+    Actor_Actor();      // resets the object WmManager_instance returned
 }
 
 // rom: 0x02081f14 func_02081f14
@@ -1009,164 +1063,192 @@ extern "C" void func_02082094(u16 id)
     func_02082598();
 }
 
-// rom: 0x020820cc func_020820cc
-// State machine of the mode end sequence (state byte 0x0212C4DC, countdown at 0x021349C0+4).
-// Statement order and the `m` locals in cases 5/6 fix mwcc's register choice.
+// The Great Fairy scene at the end of a stage (main mode 4): she appears, counts the players'
+// rupees, and gives them a key if they have enough for one they still need. Then she leaves.
+// Each step waits for an actor, a message box or the timer before going on to the next.
 extern "C" void func_020820cc(void)
 {
+    enum { STEP_ARRIVE, STEP_GREET, STEP_GREET_WAIT, STEP_JUDGE, STEP_KEY_WAIT, STEP_GIVE_KEY, STEP_KEY_TAKEN, STEP_FAREWELL };
+    // Bits of g_02134954, through which this function and the scene's actors signal each other.
+    enum { SCENE_PLAYERS_READY = 0x10, SCENE_FAIRY_READY = 0x20, SCENE_GIVE_KEY = 0x40, SCENE_KEY_GIVEN = 0x80, SCENE_KEY_TAKEN = 0x100 };
+    enum { KEY_NONE, KEY_SILVER, KEY_GOLDEN, KEY_HERO };
+    enum { PLAYER_FLAG_200 = 0x200, PLAYER_FLAG_800000 = 0x800000 };
+    enum {
+        BOX_STATE_MASK = 0x7f,
+        BOX_WAITING = 6,
+        MSG_NO_KEY = 0x131,             // + the key's number: "you get this key"
+        MSG_ALL_FLAG_200 = 0x32         // added when every player has PLAYER_FLAG_200
+    };
+    struct Stage {
+        u8 playerCount;
+        u8 stage;
+        u8 pad02[4];
+        u8 keyGoal;                     // the key the players are after
+        u8 pad07;
+        u32 rupees;
+        u8 pad0C[0x1c];
+        struct { u32 flags; u8 pad04[4]; } players[4];
+    };
+    struct Player { u8 pad00[0xc]; u8 state; u8 pad0D[0x1b]; u8* actor; u8 pad2C[0xc]; u8 timer; u8 pad39[0x5b]; };
+    struct Scene { u8 pad00[4]; u16 timer; u8 pad06[2]; u8 keysBefore; };
+    struct MessageBox { u8 state; u8 pad01[2]; u8 x; u8 y; u8 pad05; u16 message; u32 number; };
+
     switch (data_0212c4dc[0]) {
-    case 0:
-        if ((*(u8**)(En_table + 0x28))[0x14] != 2)
+    case STEP_ARRIVE:
+        if (((Player*)En_table)->actor[0x14] != 2)
             return;
         data_0212c4dc[0]++;
-        *(u16*)(data_021349c0 + 4) = 0x5a;
-        *(u32*)g_02134954 |= 0x10;
+        ((Scene*)data_021349c0)->timer = 90;
+        *(u32*)g_02134954 |= SCENE_PLAYERS_READY;
         return;
-    case 1: {
-        u16 id;
-        if ((*(u32*)g_02134954 & 0x20) == 0)
+    case STEP_GREET: {
+        u16 message;
+        if ((*(u32*)g_02134954 & SCENE_FAIRY_READY) == 0)
             return;
-        *(u16*)(data_021349c0 + 4) = *(u16*)(data_021349c0 + 4) - 1;
-        if (*(u16*)(data_021349c0 + 4) != 0)
+        ((Scene*)data_021349c0)->timer = ((Scene*)data_021349c0)->timer - 1;
+        if (((Scene*)data_021349c0)->timer != 0)
             return;
-        id = data_02117e10[g_0212c7c8[1]];
+        message = data_02117e10[((Stage*)g_0212c7c8)->stage];
         if (func_02081b64() != 0)
-            id += 0x32;
-        Calls_fn_02015af8(id);
-        g_0217D384[3] = (u8)((g_0217D384[3] & ~0x1f) | 1);
-        g_0217D384[4] = (u8)((g_0217D384[4] & ~0x1f) | 0xe);
-        *(u32*)(g_0217D384 + 8) = *(u32*)(g_0212c7c8 + 8);
+            message += MSG_ALL_FLAG_200;
+        Calls_fn_02015af8(message);
+        ((MessageBox*)g_0217D384)->x = (u8)((((MessageBox*)g_0217D384)->x & ~0x1f) | 1);
+        ((MessageBox*)g_0217D384)->y = (u8)((((MessageBox*)g_0217D384)->y & ~0x1f) | 14);
+        ((MessageBox*)g_0217D384)->number = ((Stage*)g_0212c7c8)->rupees;
         data_0212c4dc[0]++;
         return;
     }
-    case 2:
-        if ((g_0217D384[0] & 0x7f) != 6)
+    case STEP_GREET_WAIT:
+        if ((((MessageBox*)g_0217D384)->state & BOX_STATE_MASK) != BOX_WAITING)
             return;
         func_02049eb8();
         data_0212c4dc[0]++;
         return;
-    case 3: {
-        u16 id;
+    case STEP_JUDGE: {
+        u16 message;
         if (func_02082008() != 0)
             return;
-        if (func_02082054() == 0) {
-            id = 0x131;
+        // Too few rupees for any key.
+        if (func_02082054() == KEY_NONE) {
+            message = MSG_NO_KEY;
             if (func_02081b64() != 0)
-                id += 0x32;
-            func_02082094(id);
+                message += MSG_ALL_FLAG_200;
+            func_02082094(message);
             return;
         }
-        switch (g_0212c7c8[6]) {
-        case 0:
-        case 1:
-            if (Mode2_FaceCount() >= 1) {
+        // Mode2_FaceCount: the best key every player already holds for all three stages.
+        switch (((Stage*)g_0212c7c8)->keyGoal) {
+        case KEY_NONE:
+        case KEY_SILVER:
+            if (Mode2_FaceCount() >= KEY_SILVER) {
                 u8 i;
-                for (i = 0; i < g_0212c7c8[0]; i++) {
-                    if ((*(u32*)(g_0212c7c8 + i * 8 + 0x28) & 0x200) == 0) {
+                for (i = 0; i < ((Stage*)g_0212c7c8)->playerCount; i++) {
+                    if ((((Stage*)g_0212c7c8)->players[i].flags & PLAYER_FLAG_200) == 0) {
                         func_02082094(0x137);
                         return;
                     }
                 }
             }
             break;
-        case 2:
-            if (Mode2_FaceCount() >= 2) {
+        case KEY_GOLDEN:
+            if (Mode2_FaceCount() >= KEY_GOLDEN) {
                 u8 i;
-                for (i = 0; i < g_0212c7c8[0]; i++) {
-                    if ((*(u32*)(g_0212c7c8 + i * 8 + 0x28) & 0x800000) == 0) {
+                for (i = 0; i < ((Stage*)g_0212c7c8)->playerCount; i++) {
+                    if ((((Stage*)g_0212c7c8)->players[i].flags & PLAYER_FLAG_800000) == 0) {
                         func_02082094(0x137);
                         return;
                     }
                 }
             }
-            if (func_02082054() < 2) {
+            if (func_02082054() < KEY_GOLDEN) {
                 func_02082094(0x13c);
                 return;
             }
             break;
-        case 3:
-            if (Mode2_FaceCount() == 3) {
-                id = 0x13d;
+        case KEY_HERO:
+            if (Mode2_FaceCount() == KEY_HERO) {
+                message = 0x13d;
                 if (func_02081b64() != 0)
-                    id += 0x32;
-                func_02082094(id);
+                    message += MSG_ALL_FLAG_200;
+                func_02082094(message);
                 return;
             }
-            if (func_02082054() < 3) {
+            if (func_02082054() < KEY_HERO) {
                 func_02082094(0x13c);
                 return;
             }
             break;
         }
-        data_021349c0[8] = Mode2_FaceCount();
-        Mode2_ApplyFaceDir(g_0212c7c8[6]);
-        Calls_fn_02015af8(Mode2_TimeGate() + 0x131);
-        g_0217D384[3] = (u8)((g_0217D384[3] & ~0x1f) | 1);
-        g_0217D384[4] = (u8)((g_0217D384[4] & ~0x1f) | 0xe);
+        ((Scene*)data_021349c0)->keysBefore = Mode2_FaceCount();
+        Mode2_ApplyFaceDir(((Stage*)g_0212c7c8)->keyGoal);
+        Calls_fn_02015af8(Mode2_TimeGate() + MSG_NO_KEY);
+        ((MessageBox*)g_0217D384)->x = (u8)((((MessageBox*)g_0217D384)->x & ~0x1f) | 1);
+        ((MessageBox*)g_0217D384)->y = (u8)((((MessageBox*)g_0217D384)->y & ~0x1f) | 14);
         data_0212c4dc[0]++;
         return;
     }
-    case 4:
-        if ((g_0217D384[0] & 0x7f) != 6)
+    case STEP_KEY_WAIT:
+        if ((((MessageBox*)g_0217D384)->state & BOX_STATE_MASK) != BOX_WAITING)
             return;
         func_02049eb8();
         data_0212c4dc[0]++;
         return;
-    case 5: {
+    case STEP_GIVE_KEY: {
         u8 i;
         if (func_02082008() != 0)
             return;
         {
-            u32 m = *(u32*)g_02134954 | 0x40;
-            *(u32*)g_02134954 = m;
-            if ((m & 0x80) == 0)
+            u32 flags = *(u32*)g_02134954 | SCENE_GIVE_KEY;
+            *(u32*)g_02134954 = flags;
+            if ((flags & SCENE_KEY_GIVEN) == 0)
                 return;
         }
         a5_sound(0x216);
         a5_sound(0xf);
-        for (i = 0; i < g_0212c7c8[0]; i++) {
-            (En_table + i * 0x94)[0xc] = 4;
-            (En_table + i * 0x94)[0x38] = 0x78;
+        for (i = 0; i < ((Stage*)g_0212c7c8)->playerCount; i++) {
+            ((Player*)En_table)[i].state = 4;
+            ((Player*)En_table)[i].timer = 120;
         }
         data_0212c4dc[0]++;
         return;
     }
-    case 6:
-        if ((*(u8**)(En_table + 0x28))[0x14] != 2)
+    case STEP_KEY_TAKEN:
+        if (((Player*)En_table)->actor[0x14] != 2)
             return;
         {
-            u32 m;
-            m = *(u32*)g_02134954 | 0x100;
+            u32 flags;
+            flags = *(u32*)g_02134954 | SCENE_KEY_TAKEN;
             data_0212c4dc[0]++;
-            *(u32*)g_02134954 = m;
-            *(u16*)(data_021349c0 + 4) = 0x3c;
+            *(u32*)g_02134954 = flags;
+            ((Scene*)data_021349c0)->timer = 60;
         }
         return;
-    case 7: {
-        u16 id;
-        *(u16*)(data_021349c0 + 4) = *(u16*)(data_021349c0 + 4) - 1;
-        if (*(u16*)(data_021349c0 + 4) != 0)
+    case STEP_FAREWELL: {
+        u16 message;
+        ((Scene*)data_021349c0)->timer = ((Scene*)data_021349c0)->timer - 1;
+        if (((Scene*)data_021349c0)->timer != 0)
             return;
-        switch (g_0212c7c8[6]) {
-        case 1:
-            id = Mode2_FaceCount() < 1 ? 0x135 : 0x136;
+        // Has this key completed its set (all three stages, every player)?
+        switch (((Stage*)g_0212c7c8)->keyGoal) {
+        case KEY_SILVER:
+            message = Mode2_FaceCount() < KEY_SILVER ? 0x135 : 0x136;
             break;
-        case 2:
-            id = Mode2_FaceCount() < 2 ? 0x138 : 0x139;
+        case KEY_GOLDEN:
+            message = Mode2_FaceCount() < KEY_GOLDEN ? 0x138 : 0x139;
             break;
-        case 3:
-            if (data_021349c0[8] == 3) {
-                id = 0x13d;
+        case KEY_HERO:
+            if (((Scene*)data_021349c0)->keysBefore == KEY_HERO) {
+                message = 0x13d;
                 if (func_02081b64() != 0)
-                    id += 0x32;
+                    message += MSG_ALL_FLAG_200;
             } else {
-                id = Mode2_FaceCount() < 3 ? 0x13a : 0x13b;
+                message = Mode2_FaceCount() < KEY_HERO ? 0x13a : 0x13b;
             }
             break;
         }
-        Calls_fn_02015af8(id);
-        g_0217D384[3] = (u8)((g_0217D384[3] & ~0x1f) | 1);
-        g_0217D384[4] = (u8)((g_0217D384[4] & ~0x1f) | 0xe);
+        Calls_fn_02015af8(message);
+        ((MessageBox*)g_0217D384)->x = (u8)((((MessageBox*)g_0217D384)->x & ~0x1f) | 1);
+        ((MessageBox*)g_0217D384)->y = (u8)((((MessageBox*)g_0217D384)->y & ~0x1f) | 14);
         func_02082598();
         return;
     }
@@ -1352,42 +1434,45 @@ extern "C" void func_020829d8(void)
 // rom: 0x02082aa8 func_02082aa8
 #define R16_02082aa8(o) (*(vu16*)(0x04000000 + (o)))
 #define R32_02082aa8(o) (*(vu32*)(0x04000000 + (o)))
+// Commits the 0x6C-byte GBA-layout shadow display buffer (g_0212c6f0) and master brightness
+// to the main 2D engine hardware registers (0x04000000..0x0400006C) during VBlank.
+// rom: 0x02082aa8 func_02082aa8
 extern "C" void func_02082aa8(void)
 {
-    u16* s = (u16*)g_0212c6f0;
-    DC_FlushRange(s, 0x6c);
-    R32_02082aa8(0) = func_0202a754(s[0], R32_02082aa8(0));
-    R16_02082aa8(0x8) = s[4];
-    R16_02082aa8(0xa) = s[0xa];
-    R16_02082aa8(0xc) = s[0x10];
-    R16_02082aa8(0xe) = s[0x16];
-    R32_02082aa8(0x10) = (s[5] & 0x1ff) | ((s[6] << 16) & (0x1ff << 16));
-    R32_02082aa8(0x14) = (s[0xb] & 0x1ff) | ((s[0xc] << 16) & (0x1ff << 16));
-    R32_02082aa8(0x18) = (s[0x11] & 0x1ff) | ((s[0x12] << 16) & (0x1ff << 16));
-    R32_02082aa8(0x1c) = (s[0x17] & 0x1ff) | ((s[0x18] << 16) & (0x1ff << 16));
-    R16_02082aa8(0x20) = ((s16*)s)[0x1c];
-    R16_02082aa8(0x22) = ((s16*)s)[0x1d];
-    R16_02082aa8(0x24) = ((s16*)s)[0x1e];
-    R16_02082aa8(0x26) = ((s16*)s)[0x1f];
-    R32_02082aa8(0x28) = (s[0x21] << 16) | s[0x20];
-    R32_02082aa8(0x2c) = (s[0x23] << 16) | s[0x22];
-    R16_02082aa8(0x30) = ((s16*)s)[0x24];
-    R16_02082aa8(0x32) = ((s16*)s)[0x25];
-    R16_02082aa8(0x34) = ((s16*)s)[0x26];
-    R16_02082aa8(0x36) = ((s16*)s)[0x27];
-    R32_02082aa8(0x38) = (s[0x29] << 16) | s[0x28];
-    R32_02082aa8(0x3c) = (s[0x2b] << 16) | s[0x2a];
-    R16_02082aa8(0x40) = s[0x2c];
-    R16_02082aa8(0x42) = s[0x2d];
-    R16_02082aa8(0x44) = s[0x2e];
-    R16_02082aa8(0x46) = s[0x2f];
-    R16_02082aa8(0x48) = s[0x30];
-    R16_02082aa8(0x4a) = s[0x31];
-    R16_02082aa8(0x4c) = s[0x32];
-    R16_02082aa8(0x50) = s[0x33];
-    R16_02082aa8(0x52) = s[0x34];
-    R16_02082aa8(0x54) = s[0x35];
-    GXx_SetMasterBrightness_((vu16*)0x0400006c, *(s32*)g_mainInitState);
+    DisplayShadow* shadow = gDisplayShadow;
+    DC_FlushRange(shadow, sizeof(*shadow));
+    REG_DISPCNT = Display_ConvertDispCnt(shadow->dispCnt, REG_DISPCNT);
+    REG_BG0CNT = shadow->bg[0].control;
+    REG_BG1CNT = shadow->bg[1].control;
+    REG_BG2CNT = shadow->bg[2].control;
+    REG_BG3CNT = shadow->bg[3].control;
+    REG_BG0OFS = PACK_BG_OFS(shadow->bg[0].scrollX, shadow->bg[0].scrollY);
+    REG_BG1OFS = PACK_BG_OFS(shadow->bg[1].scrollX, shadow->bg[1].scrollY);
+    REG_BG2OFS = PACK_BG_OFS(shadow->bg[2].scrollX, shadow->bg[2].scrollY);
+    REG_BG3OFS = PACK_BG_OFS(shadow->bg[3].scrollX, shadow->bg[3].scrollY);
+    REG_BG2PA = shadow->bg2Affine.pa;
+    REG_BG2PB = shadow->bg2Affine.pb;
+    REG_BG2PC = shadow->bg2Affine.pc;
+    REG_BG2PD = shadow->bg2Affine.pd;
+    REG_BG2X = PACK_U32_HL(shadow->bg2Affine.xHi, shadow->bg2Affine.xLo);
+    REG_BG2Y = PACK_U32_HL(shadow->bg2Affine.yHi, shadow->bg2Affine.yLo);
+    REG_BG3PA = shadow->bg3Affine.pa;
+    REG_BG3PB = shadow->bg3Affine.pb;
+    REG_BG3PC = shadow->bg3Affine.pc;
+    REG_BG3PD = shadow->bg3Affine.pd;
+    REG_BG3X = PACK_U32_HL(shadow->bg3Affine.xHi, shadow->bg3Affine.xLo);
+    REG_BG3Y = PACK_U32_HL(shadow->bg3Affine.yHi, shadow->bg3Affine.yLo);
+    REG_WIN0H = shadow->win0H;
+    REG_WIN1H = shadow->win1H;
+    REG_WIN0V = shadow->win0V;
+    REG_WIN1V = shadow->win1V;
+    REG_WININ = shadow->winIn;
+    REG_WINOUT = shadow->winOut;
+    REG_MOSAIC = shadow->mosaic;
+    REG_BLDCNT = shadow->bldCnt;
+    REG_BLDALPHA = shadow->bldAlpha;
+    REG_BLDY = shadow->bldY;
+    GXx_SetMasterBrightness_(&REG_MASTER_BRIGHT, gMasterBrightness);
 }
 
 // rom: 0x02082c54 func_02082c54
@@ -1425,84 +1510,31 @@ extern "C" void func_02082d68(u8* q)
 }
 
 // rom: 0x02082dbc func_02082dbc
-extern "C" asm void func_02082dbc(void)
+#pragma push
+#pragma opt_propagation off
+extern "C" void func_02082dbc(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    ldr r0, [pc, #0xdc]
-_L2082dc4:
-    ldrb r1, [r0]
-    cmp r1, #0
-    bne _L2082dc4
-    ldr r7, [pc, #0xd0]
-    ldr r2, [pc, #0xd0]
-    ldrb r0, [r7]
-    ldr lr, [pc, #0xcc]
-    ldr ip, [pc, #0xcc]
-    eor r6, r0, #1
-    ldr r0, [pc, #0xc8]
-    and r8, r6, #0xff
-    ldr r4, [pc, #0xc4]
-    add r1, r0, r8, lsl #10
-    add sb, r4, r8, lsl #8
-    ldr r10, [r2]
-    ldr r0, [pc, #0xb8]
-    str sb, [r2]
-    strb r6, [r7]
-    ldr r3, [pc, #0xb0]
-    str r10, [r0]
-    ldr r5, [pc, #0xac]
-    ldr r8, [lr]
-    ldr r11, [pc, #0xa8]
-    mov r4, #0
-    ldr r7, [ip]
-    ldr r10, [pc, #0xa0]
-    ldr r6, [r3]
-    str r8, [r11]
-    add r8, r1, #0xc0
-    ldr sb, [pc, #0x94]
-    str r7, [r10]
-    ldr r7, [pc, #0x90]
-    ldr r0, [r5]
-    ldr r1, [pc, #0x8c]
-    mov r2, #0x6c
-    str r8, [sb]
-    str r4, [ip]
-    str r4, [lr]
-    str r6, [r7]
-    str r4, [r3]
-    bl func_02015af8
-    ldr r1, [r5]
-    ldr r0, [pc, #0x30]
-    strh r4, [r1, #0x32]
-    ldr r3, [r5]
-    mov r1, #1
-    ldrh r2, [r3, #0x32]
-    strh r2, [r3, #0x26]
-    ldr r3, [r5]
-    ldrh r2, [r3, #0x26]
-    strh r2, [r3, #0x1a]
-    ldr r3, [r5]
-    ldrh r2, [r3, #0x1a]
-    strh r2, [r3, #0xe]
-    strb r1, [r0]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    dcd REGW(0x0212c4e0, 0x0212c4c0, 0x0212c5a0)  // dcd 0x212c4e0
-    dcd REGW(0x0212c4c8, 0x0212c4a8, 0x0212c588)  // dcd 0x212c4c8
-    dcd REGW(0x0212c56c, 0x0212c54c, 0x0212c62c)  // dcd 0x212c56c
-    dcd REGW(0x02134914, 0x021348f4, 0x021349d4)  // dcd 0x2134914
-    dcd REGW(0x02134910, 0x021348f0, 0x021349d0)  // dcd 0x2134910
-    dcd REGW(0x0212dd90, 0x0212dd70, 0x0212de50)  // dcd 0x212dd90
-    dcd REGW(0x0212ccb0, 0x0212cc90, 0x0212cd70)  // dcd 0x212ccb0
-    dcd REGW(0x0212c570, 0x0212c550, 0x0212c630)  // dcd 0x212c570
-    dcd REGW(0x02134908, 0x021348e8, 0x021349c8)  // dcd 0x2134908
-    dcd REGW(0x0212c568, 0x0212c548, 0x0212c628)  // dcd 0x212c568
-    dcd REGW(0x02134918, 0x021348f8, 0x021349d8)  // dcd 0x2134918
-    dcd REGW(0x02134904, 0x021348e4, 0x021349c4)  // dcd 0x2134904
-    dcd REGW(0x0212c528, 0x0212c508, 0x0212c5e8)  // dcd 0x212c528
-    dcd REGW(0x02134928, 0x02134908, 0x021349e8)  // dcd 0x2134928
-    dcd REGW(0x0212c6f0, 0x0212c6d0, 0x0212c7b0)  // dcd 0x212c6f0
+    while (*(volatile u8*)a26_c4e0 != 0) {}
+    u8* flip = data_0212c4c8;
+    u32* maskA = (u32*)data_02134914;
+    u32* maskB = (u32*)data_02134910;
+    u8 index = (*flip ^= 1);
+    u8* oam = g_0212dd90 + (index << 10);
+    *(u8**)a26_c570 = *(u8**)data_0212c56c;
+    *(u8**)data_0212c56c = a26_ccb0 + (index << 8);
+    u32* maskC = (u32*)data_02134908;
+    u8** work = (u8**)g_mainWorkBuffer;
+    *(u32*)data_02134918 = *maskA;
+    *(u32*)data_02134904 = *maskB;
+    *(u8**)a26_c528 = oam + 0xc0;
+    *maskA = *maskB = 0;
+    *(u32*)data_02134928 = *maskC;
+    *maskC = 0;
+    func_02015af8(*work, g_0212c6f0, 0x6c);
+    ((u16*)*work)[7] = ((u16*)*work)[13] = ((u16*)*work)[19] = ((u16*)*work)[25] = 0;
+    a26_c4e0[0] = 1;
 }
-
+#pragma pop
 // rom: 0x02082ee0 func_02082ee0
 extern "C" void func_02082ee0(int mode)
 {

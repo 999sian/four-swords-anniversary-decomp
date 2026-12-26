@@ -202,6 +202,28 @@ int barrier() { __asm__ __volatile__("nop"); return 0; }
             result['arm9i']['remaining_image_bytes'] = 0
             with patch('audit_public.audit', return_value=result), contextlib.redirect_stdout(io.StringIO()):assert audit_main() == 1
         finally:sys.argv=saved
+    # A tracked path deleted from the working tree must not crash or retain stale definitions.
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        working = dict(contents, **{'src/alive.c': 'int alive() { return 1; }'})
+        for path, text in working.items():
+            target = root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text)
+        tracked = ('\0'.join([*working, 'src/deleted.h']) + '\0').encode()
+        output = io.StringIO()
+        saved = sys.argv
+        try:
+            sys.argv = ['audit_public.py', '--json']
+            with patch('audit_public.ROOT', root), \
+                    patch('audit_public.subprocess.check_output', return_value=tracked), \
+                    contextlib.redirect_stdout(output):
+                assert audit_main() == 0
+        finally:
+            sys.argv = saved
+        current = json.loads(output.getvalue())
+        assert 'src/deleted.h' not in current['files']
+        assert current['files']['src/alive.c']['semantic_definitions'] == 1
     print('audit_public regression: PASS')
 
 

@@ -7,14 +7,14 @@
 #include "../region.h"
 #include "w3_b20c0_font.h"
 #include "a5_display.h"
+#include "a5_obj.h"
+#include "a5_item_tables.h"
 
 extern "C" void data_020ddd5c(...);
 
 extern "C" void data_020ddd74(...);
 extern "C" const u16 data_020ddd8c[][16];   // per-language entity ids, 0-terminated
 extern "C" const s8 data_020ddcd8[];   // per-window {y, x} OAM offsets, paired with data_020ddcd9
-extern "C" void Cls_0211c6e0_rowPos(...);
-extern "C" void data_020de04c(...);
 extern "C" s32 _ZN11GameContext11getLanguageEv(...);
 extern "C" void _ZN6Cursor4peekEPi(...);
 struct A5Codes31 { u16 v[31]; };
@@ -30,10 +30,9 @@ extern "C" const s32 data_020ddecc[][16][3]; // row table: {id, ., .}, 0-termina
 extern "C" void Cls_0211c6e0_drawSub1(...);
 extern "C" const u8 data_020ddca4[];   // per-window palette
 extern "C" const s8 data_020ddcd9[];
-extern "C" void data_020ddc94(...);
-extern "C" void data_020ddcb8(...);
-extern "C" void data_020ddc8c(...);
-extern "C" void* _ZN11GameContext7getFontEv(...);
+extern "C" u32 data_020ddc94[4];
+extern "C" const s32 data_020ddc8c[];
+extern "C" NNSG2dFont* _ZN11GameContext7getFontEv(...);
 extern "C" void* GetGlobalContext(...);
 
 struct Vec3Pair { Vec3 a, b; };
@@ -44,15 +43,16 @@ extern "C" const Vec3 data_020ddd08;
 extern "C" const Vec3 data_020ddd20;
 extern "C" const s32 data_020de1dc[][16];   // per-language scroll offsets
 // 0x94-byte entity slot table at 0x0212ceb0; +0x28 points at the slot's actor.
-struct EnSlot { u8 pad00[0x28]; u8* actor; u8 pad2c[0x94 - 0x2c]; };
+struct EnSlot { u8 pad00[8]; u16 kind; u8 pad0a[5]; u8 flags0f; u8 pad10[0x18]; u8* actor; u8 pad2c[0x94 - 0x2c]; };
 extern "C" EnSlot En_table[];
 extern "C" void Cls_0211c6e0_drawSub0(...);
-extern "C" void data_020ddc84(...);
-extern "C" void g_entTick(...);
+extern "C" s8 data_020ddc84[5];
+extern "C" u8 g_entTick[];
 extern "C" u8* _ZN11GameContext7getDataEj(...);
 extern "C" void data_0211ed0c(...);
-extern "C" void Cls_0211ed28_blit4(...);
-extern "C" void func_020c6008(...);
+struct A5BlitP;
+extern "C" void _ZN12Cls_0211ed285blit4Ev(A5BlitP* state);
+extern "C" void func_020c6008(u16*, s32, s32, s32, s32, s32, s32, u32);
 extern "C" u8 g_0217D350[];
 extern "C" void data_020de480(...);
 
@@ -69,9 +69,9 @@ Vec3 lerpVecRev(const Vec3* a, const Vec3* b, s32 t);
 Vec3 lerpScrollY(const Vec3* ref, const Vec3* from, s32 t);
 // The lerp callbacks return Vec3 by value; Sub::fn spells out the hidden result pointer.
 typedef void (*LerpFn)(Vec3* out, const Vec3* a, const Vec3* b, s32 t);
-u32  repByte(s32 g, s32 v);
+extern "C" u32 _Z7repByteii(const SDKCharCanvas* g, s32 v);
 u32  a5_bits(void* st, s32 want);
-void* a5_addr(s32* ox, s32* oy, Gfx* g, s32 x, s32 y, s32 w, s32 h);
+extern "C" void* _Z7a5_addrPiS_P3Gfxiiii(s32* ox, s32* oy, const SDKCharCanvas* g, s32 x, s32 y, s32 w, s32 h);
 void  a5_expand(u32 skip, s32 skipY, const u8* src, u8* dst, s32 pitch);
 
 extern "C" void _ZdaPv(void* p);   // operator delete[] 0x0200c748
@@ -125,29 +125,31 @@ static inline void Sub_advance(Sub* s, s32 dt)
 // ============================================================================
 
 // rom: 0x0209e0c4 12Cls_0211c6e05reset
+// Puts everything back to its start: both item windows empty, unselected and at rest, no upgrade popups and no
+// scrolling entries. setup() draws nothing until flag04 is set again.
 void Cls_0211c6e0::reset()
 {
-    Vec3Pair start = data_020ddd44;
-    m08 = 0xff;
-    sub[0].a.x = start.a.x; sub[0].a.y = start.a.y; sub[0].a.z = start.a.z;
-    sub[0].b.x = start.a.x; sub[0].b.y = start.a.y; sub[0].b.z = start.a.z;
-    sub[0].t = 0x1000;
+    Vec3Pair rest = data_020ddd44;
+    m08 = WINDOW_UNSET;
+    sub[0].a.x = rest.a.x; sub[0].a.y = rest.a.y; sub[0].a.z = rest.a.z;
+    sub[0].b.x = rest.a.x; sub[0].b.y = rest.a.y; sub[0].b.z = rest.a.z;
+    sub[0].t = LERP_DONE;
     Sub_eval(&sub[0]);
-    sub[1].a.x = start.b.x; sub[1].a.y = start.b.y; sub[1].a.z = start.b.z;
-    sub[1].b.x = start.b.x; sub[1].b.y = start.b.y; sub[1].b.z = start.b.z;
-    sub[1].t = 0x1000;
+    sub[1].a.x = rest.b.x; sub[1].a.y = rest.b.y; sub[1].a.z = rest.b.z;
+    sub[1].b.x = rest.b.x; sub[1].b.y = rest.b.y; sub[1].b.z = rest.b.z;
+    sub[1].t = LERP_DONE;
     Sub_eval(&sub[1]);
 
-    m6c = 0x199;
-    for (s32 i = 0; i < 4; i++) {
-        m70[i] = 0xff;
-        item[i].state = 0;
-        item[i].frame = 0;
-        m160[i] = -1;
+    m6c = WINDOW_STEP_SELECT;
+    for (s32 player = 0; player < 4; player++) {
+        m70[player] = WINDOW_ITEM_NONE;
+        item[player].state = ITEM_POPUP_NONE;
+        item[player].frame = 0;
+        m160[player] = FRAME_NOT_TAKEN;
     }
-    m170 = 0;
+    m170 = HUD_MODE_WINDOWS;
     for (s32 i = 0; i < 16; i++) {
-        ent[i].row = -1;
+        ent[i].row = ENT_ROW_NONE;
         ent[i].offset = 0;
         ent[i].accum = 0;
         ent[i].period = 0;
@@ -219,46 +221,49 @@ static inline void Sub_hold2(Sub* s, LerpFn fn, const Vec3* v)
     Sub_eval(s);
 }
 
-void Cls_0211c6e0::config(s32 layer)
+// Selects one of the two windows (any negative value: neither) and starts the matching movement.
+// The windows sit apart while one is selected and slide together when none is; changing from one to
+// the other bobs the newly selected window for 0, the second one otherwise.
+void Cls_0211c6e0::config(s32 window)
 {
-    s32 old = m08;
-    if (layer < 0)
-        layer = -1;
-    if (old == layer)
+    s32 previous = m08;
+    if (window < 0)
+        window = WINDOW_NONE;
+    if (previous == window)
         return;
-    Vec3Pair shown = *(const Vec3Pair*)data_020ddd5c;
-    Vec3Pair hidden = *(const Vec3Pair*)data_020ddd74;
-    m08 = layer;
+    Vec3Pair apart = *(const Vec3Pair*)data_020ddd5c;
+    Vec3Pair together = *(const Vec3Pair*)data_020ddd74;
+    m08 = window;
     if (_Z11Game_IsBusyv(GetGlobalContext())) {
         setMode(0);
         return;
     }
     if (m08 < 0) {
-        Sub_start(&sub[0], (LerpFn)lerpVec, &shown.a, &hidden.a);
-        Sub_start(&sub[1], (LerpFn)lerpVec, &shown.b, &hidden.b);
-        m6c = 0x400;
+        Sub_start(&sub[0], (LerpFn)lerpVec, &apart.a, &together.a);
+        Sub_start(&sub[1], (LerpFn)lerpVec, &apart.b, &together.b);
+        m6c = WINDOW_STEP_SLIDE;
         setMode(1);
         return;
     }
-    if (old < 0 && m08 >= 0) {
-        Sub_start(&sub[0], (LerpFn)lerpVec, &hidden.a, &shown.a);
-        Sub_start(&sub[1], (LerpFn)lerpVec, &hidden.b, &shown.b);
-        m6c = 0x400;
+    if (previous < 0 && m08 >= 0) {
+        Sub_start(&sub[0], (LerpFn)lerpVec, &together.a, &apart.a);
+        Sub_start(&sub[1], (LerpFn)lerpVec, &together.b, &apart.b);
+        m6c = WINDOW_STEP_SLIDE;
         if (m08 < 2)
             setMode(1 - m08);
         return;
     }
-    LerpFn f0, f1;
+    LerpFn move0, move1;
     if (m08 == 0) {
-        f0 = (LerpFn)lerpScrollY;
-        f1 = (LerpFn)pickVec;
+        move0 = (LerpFn)lerpScrollY;
+        move1 = (LerpFn)pickVec;
     } else {
-        f0 = (LerpFn)pickVec;
-        f1 = (LerpFn)lerpScrollY;
+        move0 = (LerpFn)pickVec;
+        move1 = (LerpFn)lerpScrollY;
     }
-    Sub_hold(&sub[0], f0, &shown.a);
-    Sub_hold2(&sub[1], f1, &shown.b);
-    m6c = 0x199;
+    Sub_hold(&sub[0], move0, &apart.a);
+    Sub_hold2(&sub[1], move1, &apart.b);
+    m6c = WINDOW_STEP_SELECT;
     if (m08 < 2)
         setMode(1 - m08);
 }
@@ -431,48 +436,57 @@ void Cls_0211c6e0::updateSubs(s32 layer)
 
 // rom: 0x0209eef4 12Cls_0211c6e08drawSub0
 #pragma opt_propagation reset
+// Draws the two item windows into the OBJs of `layer`: each one's item icon and frame, and a mark above the
+// selected window (the first one when neither is selected). A window without an item isn't drawn.
 void Cls_0211c6e0::drawSub0(s32 layer)
 {
     if (m08 >= 2) return;
-    GXOamAttr* oam = (GXOamAttr*)((u8*)a5_0212dd90 + layer * 0x400);
-    GXOamAttr* p0[2] = {oam,oam+4};
-    GXOamAttr* p1[2] = {oam+2,oam+5};
-    GXOamAttr* p2[2] = {oam+3,oam+6};
-    for (s32 sb = 0; sb < 2; sb++) {
-        s32 pattern = m70[sb];
-        if (pattern >= 0xff) continue;
-        s32 flag = m08 == sb || (m08 < 0 && sb == 0);
-        Vec3 pos = sub[sb].out;
-        s32 cx = pos.x / 0x1000;
-        s32 cy = pos.y / 0x1000 + 4;
-        s32 alt = 1;
+    GXOamAttr* oam = (GXOamAttr*)((u8*)a5_0212dd90 + layer * OAM_LAYER_SIZE);
+    GXOamAttr* iconObjs[2] = {oam,oam+4};
+    GXOamAttr* frameLeftObjs[2] = {oam+2,oam+5};
+    GXOamAttr* frameRightObjs[2] = {oam+3,oam+6};
+    for (s32 window = 0; window < 2; window++) {
+        s32 itemId = m70[window];
+        if (itemId >= WINDOW_ITEM_NONE) continue;
+        s32 selected = m08 == window || (m08 < 0 && window == 0);
+        Vec3 pos = sub[window].out;
+        s32 centerX = pos.x / 0x1000;
+        s32 centerY = pos.y / 0x1000 + 4;
+
+        // Copy the item's icon to the window's tiles
+        s32 useAltIcons = 1;
         u8 mode = ((const A5DisplayState*)REGW(0x212c7c8,0x212c7a8,0x212c888))->getMode();
-        if (mode != 1 && mode != 4) alt = 0;
-        u8* data;
-        if (alt) data = _ZN11GameContext7getDataEj(GetGlobalContext(), 0x287);
-        else data = _ZN11GameContext7getDataEj(GetGlobalContext(), 0xa1);
-        L_020845b0((void*)((sb << 7) + 0x6405d00), data + *(s32*)data_0211c700[pattern], 0x80);
-        s32 ox = data_020ddcd8[pattern * 2];
-        s32 oy = data_020ddcd8[pattern * 2 + 1];
-        u32 v = 4;
-        if (flag) v = func_0209ed6c((u32)this, sb);
-        u32 pal = data_020ddca4[pattern];
-        if (pattern == 7 && (En_table[sb].pad00[0xf] & 2)) pal = 1;
-        u32 attr2 = 0x711 | (v << 12);
-        GXOamAttr* o = p0[sb];
-        s32 x = cx - 8;
-        o->attr01 = (((u32)(x + ox) << 23) >> 7) | (((cy - 9 + oy + flag) & 0xff) | 0x40000000);
-        o->attr2 = ((sb * 4 + 0x2e8) | 0x400) | (pal << 12);
-        o = p1[sb];
-        u32 a0 = ((cy - 0x10) & 0xff) | 0x80008000;
-        o->attr01 = (((u32)(cx - 0x10) << 23) >> 7) | a0;
-        o->attr2 = attr2;
-        o = p2[sb];
-        o->attr01 = ((((u32)cx << 23) >> 7) | a0) | 0x10000000;
-        o->attr2 = attr2;
-        if (flag) {
-            oam[1].attr01 = (((u32)x << 23) >> 7) | (((cy - 0x14) & 0xff) | 0x40000000);
-            oam[1].attr2 = 0x47f6;
+        if (mode != 1 && mode != 4) useAltIcons = 0;
+        u8* icons;
+        if (useAltIcons) icons = _ZN11GameContext7getDataEj(GetGlobalContext(), DATA_ITEM_ICONS_ALT);
+        else icons = _ZN11GameContext7getDataEj(GetGlobalContext(), DATA_ITEM_ICONS);
+        L_020845b0((void*)((window << 7) + WINDOW_ICON_VRAM), icons + *(s32*)data_0211c700[itemId], WINDOW_ICON_SIZE);
+
+        s32 iconOffsetX = data_020ddcd8[itemId * 2];
+        s32 iconOffsetY = data_020ddcd8[itemId * 2 + 1];
+        u32 framePalette = WINDOW_FRAME_PALETTE_UNSELECTED;
+        if (selected) framePalette = func_0209ed6c((u32)this, window);
+        u32 iconPalette = data_020ddca4[itemId];
+        // Item 7 has other colors while the player's item flag is set
+        if (itemId == 7 && (En_table[window].flags0f & 2)) iconPalette = 1;
+        u32 frameAttr2 = WINDOW_FRAME_ATTR2 | OBJ_PALETTE(framePalette);
+
+        GXOamAttr* obj = iconObjs[window];
+        s32 iconX = centerX - 8;
+        obj->attr01 = (((u32)(iconX + iconOffsetX) << 23) >> 7) | (((centerY - 9 + iconOffsetY + selected) & 0xff) | OBJ_16x16);
+        obj->attr2 = ((window * 4 + WINDOW_ICON_TILE) | OBJ_PRIORITY_1) | OBJ_PALETTE(iconPalette);
+
+        obj = frameLeftObjs[window];
+        u32 frameAttr0 = ((centerY - 0x10) & 0xff) | OBJ_16x32;
+        obj->attr01 = (((u32)(centerX - 0x10) << 23) >> 7) | frameAttr0;
+        obj->attr2 = frameAttr2;
+        obj = frameRightObjs[window];
+        obj->attr01 = ((((u32)centerX << 23) >> 7) | frameAttr0) | OBJ_FLIP_H;
+        obj->attr2 = frameAttr2;
+
+        if (selected) {
+            oam[1].attr01 = (((u32)iconX << 23) >> 7) | (((centerY - 0x14) & 0xff) | OBJ_16x16);
+            oam[1].attr2 = WINDOW_MARK_ATTR2;
         }
     }
 }
@@ -521,499 +535,198 @@ void Cls_0211c6e0::drawSub1(s32 layer)
     m08 = 0;
 }
 
-// rom: 0x0209f2e8 12Cls_0211c6e011updateItems
-asm void Cls_0211c6e0::updateItems(s32 layer)
+static inline void drawItemSprite(Item* it, s32 i, GXOamAttr* o0, GXOamAttr* o1, s32 tile, const Vec3* pos)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x3c
-    ldr r2, =REGW(0x212dd90, 0x212dd70, 0x212de50)
-    str r0, [sp, #8]
-    add r0, r0, #0x80
-    add r4, r2, r1, lsl #10
-    mov r5, #0
-    str r0, [sp]
-    mvn r11, #0xf
-_L209f30c:
-    mov r0, #0x38
-    mul r1, r5, r0
-    ldr r0, [sp]
-    add r6, r0, r1
-    ldr r0, [r0, r1]
-    cmp r0, #0
-    beq _L209f588
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    mov r1, r5, lsl #1
-    cmp r0, #0
-    addne r0, r1, #4
-    addne r7, r4, r0, lsl #3
-    addne r0, r1, #5
-    addeq r0, r1, #7
-    addeq r7, r4, r0, lsl #3
-    addeq r0, r1, #8
-    ldr r1, [r6]
-    add r8, r4, r0, lsl #3
-    add sb, r1, #0x3d8
-    ldr r0, [sp, #8]
-    mov r1, r5
-    add r2, sp, #0x30
-    bl Cls_0211c6e0_rowPos
-    add r0, r6, #0x24
-    add r3, sp, #0x18
-    ldmia r0, {r0, r1, r2}
-    stmia r3, {r0, r1, r2}
-    add r0, sp, #0x30
-    mov r1, r3
-    add r2, sp, #0x24
-    bl a5_memcpy_
-    ldr r2, [sp, #0x24]
-    ldr r1, [sp, #0x28]
-    mov r0, r2, asr #0xb
-    add r0, r2, r0, lsr #20
-    cmp r11, r0, asr #12
-    mov r3, r0, asr #0xc
-    mov r0, r1, asr #0xb
-    add r0, r1, r0, lsr #20
-    mov r0, r0, asr #0xc
-    mov r1, #0
-    cmple r3, #0x100
-    bge _L209f3cc
-    cmp r0, r11
-    blt _L209f3cc
-    cmp r0, #0xf0
-    blt _L209f3d0
-_L209f3cc:
-    mov r1, #0x200
-_L209f3d0:
-    ldr r2, =En_table
-    mov r10, #0x94
-    mla r2, r5, r10, r2
-    ldrh r2, [r2, #8]
-    cmp r3, #0
-    movlt r3, #0
-    cmp r3, #0xf0
-    movge r3, #0xf0
-    cmp r0, #0
-    movlt r0, #0
-    cmp r0, #0xe8
-    movge r0, #0xe8
-    cmp r2, #0xa9
-    beq _L209f424
-    ldr r2, =g_entTick
-    ldrb r2, [r2, #0x14]
-    cmp r2, #0
-    ldreq r2, =g_entTick
-    ldreqb r2, [r2, #0x11]
-    cmpeq r2, #0
-    beq _L209f428
-_L209f424:
-    mov r1, #0x200
-_L209f428:
-    orr r10, sb, #0x400
-    mov r2, r3, lsl #0x17
-    ldr ip, [r6]
-    ldr sb, =data_020ddc94
-    add r3, r3, #8
-    ldr sb, [sb, ip, lsl #2]
-    mov ip, r3, lsl #0x17
-    and r3, r0, #0xff
-    orr r2, r3, r2, lsr #7
-    orr r2, r1, r2
-    orr sb, r10, sb, lsl #12
-    str r2, [r7]
-    strh sb, [r7, #4]
-    ldr r3, [r6, #4]
-    mov r2, r3, asr #1
-    add r7, r3, r2, lsr #30
-    add sb, r3, #1
-    ldr r3, =0x66666667
-    mov lr, r7, asr #2
-    smull r2, r10, r3, lr
-    str r2, [sp, #4]
-    mov r2, lr, lsr #0x1f
-    add r10, r2, r10, asr #1
-    mov r2, #5
-    smull r3, r10, r2, r10
-    ldr r2, =data_020ddc84
-    rsb r10, r3, r7, asr #2
-    ldrsb r2, [r2, r10]
-    cmp sb, #0xb4
-    add r0, r0, r2
-    and r0, r0, #0xff
-    orr r0, r0, ip, lsr #7
-    orr r0, r1, r0
-    str r0, [r8]
-    ldr r0, =0x77d8
-    strh r0, [r8, #4]
-    str sb, [r6, #4]
-    movgt r0, #0
-    strgt r0, [r6]
-    strgt r0, [r6, #4]
-    ldr r0, [r6, #4]
-    mov r2, r0, lsl #0xc
-    ldr r0, =0x66666667
-    smull r1, r3, r0, r2
-    mov r0, r2, lsr #0x1f
-    adds r3, r0, r3, asr #2
-    movmi r3, #0
-    bmi _L209f4f0
-    cmp r3, #0x1000
-    movgt r3, #0x1000
-_L209f4f0:
-    str r3, [r6, #0x30]
-    ldr r7, [r6, #0x34]
-    cmp r7, #0
-    beq _L209f52c
-    ldr r3, [r6, #0x30]
-    add r0, sp, #0xc
-    add r1, r6, #0xc
-    add r2, r6, #0x18
-    blx r7
-    ldr r0, [sp, #0xc]
-    str r0, [r6, #0x24]
-    ldr r0, [sp, #0x10]
-    str r0, [r6, #0x28]
-    ldr r0, [sp, #0x14]
-    b _L209f564
-_L209f52c:
-    ldr r0, [r6, #0x30]
-    cmp r0, #0x1000
-    blt _L209f550
-    ldr r0, [r6, #0x18]
-    str r0, [r6, #0x24]
-    ldr r0, [r6, #0x1c]
-    str r0, [r6, #0x28]
-    ldr r0, [r6, #0x20]
-    b _L209f564
-_L209f550:
-    ldr r0, [r6, #0xc]
-    str r0, [r6, #0x24]
-    ldr r0, [r6, #0x10]
-    str r0, [r6, #0x28]
-    ldr r0, [r6, #0x14]
-_L209f564:
-    str r0, [r6, #0x2c]
-    ldr r0, =REGW(0x212c504, 0x212c4e4, 0x212c5c4)
-    ldrb r0, [r0]
-    cmp r0, r5
-    ldreq r0, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    ldreqb r0, [r0, #0x6d]
-    orreq r1, r0, #4
-    ldreq r0, =REGW(0x212c7c8, 0x212c7a8, 0x212c888)
-    streqb r1, [r0, #0x6d]
-_L209f588:
-    add r5, r5, #1
-    cmp r5, #4
-    blt _L209f30c
-    add sp, sp, #0x3c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    u32 hide;
+    s32 x = pos->x / 0x1000;
+    s32 y = pos->y / 0x1000;
+    hide = 0;
+    if (x < -0x10 || x >= 0x100 || y < -0x10 || y >= 0xf0)
+        hide = 0x200;
+    u16 id = En_table[i].kind;
+    if (x < 0)
+        x = 0;
+    if (x >= 0xf0)
+        x = 0xf0;
+    if (y < 0)
+        y = 0;
+    if (y >= 0xe8)
+        y = 0xe8;
+    if (id == 0xa9 || g_entTick[0x14] != 0 || g_entTick[0x11] != 0)
+        hide = 0x200;
+    u32 pal = data_020ddc94[it->state];
+    setObj(o0, hide, y, x, (tile | 0x400) | (pal << 12));
+    s32 f = it->frame;
+    setObj(o1, hide, y + data_020ddc84[(f / 4) % 5], x + 8, 0x77d8);
+    if (++it->frame > 0xb4) {
+        it->state = 0;
+        it->frame = 0;
+    }
+}
+#pragma push
+#pragma opt_dead_assignments off
+#pragma opt_common_subs off
+// rom: 0x0209f2e8 12Cls_0211c6e011updateItems
+// Draws the upgrade popup over each player who has one showing (two OBJs of `layer`: the upgrade's picture and
+// a mark bobbing beside it), then moves it on by a frame.
+void Cls_0211c6e0::updateItems(s32 layer)
+{
+    for (s32 player = 0; player < 4; player++) {
+        Item* popup = &item[player];
+        if (popup->state == ITEM_POPUP_NONE)
+            continue;
+
+        // The windows' OBJs come first: 4 while Game_IsBusy (drawSub1), 7 otherwise (drawSub0)
+        GXOamAttr* oam = (GXOamAttr*)((u8*)a5_0212dd90 + layer * OAM_LAYER_SIZE);
+        GXOamAttr* pictureObj;
+        GXOamAttr* markObj;
+        s32 busy = _Z11Game_IsBusyv(GetGlobalContext());
+        s32 firstObj = player * 2;
+        if (busy) {
+            pictureObj = oam + (firstObj + 4); markObj = oam + (firstObj + 5);
+        } else {
+            pictureObj = oam + (firstObj + 7); markObj = oam + (firstObj + 8);
+        }
+
+        s32 tile = popup->state + ITEM_POPUP_TILE;
+        Vec3 playerPos;
+        Vec3 pos;
+        rowPos(player, &playerPos);
+        Vec3 offset = popup->tail.out;
+        a5_memcpy_((const s32*)&playerPos, (const s32*)&offset, (s32*)&pos);   // not a copy: pos = playerPos + offset
+        drawItemSprite(popup, player, pictureObj, markObj, tile, &pos);
+
+        // Next position
+        s32 progress = (popup->frame << 12) / ITEM_POPUP_RISE_FRAMES;
+        if (progress < 0)
+            progress = 0;
+        else if (progress > LERP_DONE)
+            progress = LERP_DONE;
+        popup->tail.t = progress;
+        Sub_eval(&popup->tail);
+
+        // This console's own player has had a popup
+        if (*(u8*)REGW(0x212c504, 0x212c4e4, 0x212c5c4) == player)
+            a5_0212c7c8[0x6d] |= 4;
+    }
+}
+
+#define OBJ_X_BITS(x) (((u32)(x) & 0x1ff) << 16)
+
+static inline void setItemObj(GXOamAttr* obj, s32 y, u32 xBits, u32 flags, u32 tile, u32 shape)
+{
+    obj->attr01 = flags | (shape | (u8)y | xBits);
+    obj->attr2 = tile | OBJ_PRIORITY_1 | OBJ_PALETTE(7);
 }
 
 // rom: 0x0209f5c0 12Cls_0211c6e09drawItems
-asm void Cls_0211c6e0::drawItems(s32 layer)
+// Draw a 24-frame indicator for each player who called takeFrame(). At a screen edge,
+// point outwards instead of following the player's facing and hide the fixed piece.
+void Cls_0211c6e0::drawItems(s32 layer)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x10
-    ldr r2, =REGW(0x212dd90, 0x212dd70, 0x212de50)
-    mov r10, r0
-    mvn r0, #0
-    add r8, r2, r1, lsl #10
-    mov sb, #0
-    str r0, [sp]
-_L209f5e0:
-    add r0, r10, sb, lsl #2
-    ldr r0, [r0, #0x160]
-    cmp r0, #0
-    blt _L209f80c
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    addeq r11, r8, #0x58
-    addeq r4, r8, #0x60
-    addeq r5, r8, #0x68
-    beq _L209f628
-    add r1, sb, sb, lsl #1
-    add r0, r1, #0xc
-    add r11, r8, r0, lsl #3
-    add r0, r1, #0xd
-    add r4, r8, r0, lsl #3
-    add r0, r1, #0xe
-    add r5, r8, r0, lsl #3
-_L209f628:
-    mov r0, r10
-    mov r1, sb
-    add r2, sp, #4
-    bl Cls_0211c6e0_rowPos
-    ldr r2, [sp, #4]
-    ldr r1, [sp, #8]
-    mov r0, r2, asr #0xb
-    add r0, r2, r0, lsr #20
-    mov r6, r0, asr #0xc
-    mov r0, r1, asr #0xb
-    add r0, r1, r0, lsr #20
-    mov r7, r0, asr #0xc
-    mov r0, r10
-    mov r1, sb
-    bl a5_ed4c
-    cmp r6, #4
-    mov r1, #0
-    movlt r0, #1
-    movlt r1, r0
-    movlt r6, #4
-    cmp r7, #4
-    movlt r1, #1
-    movlt r7, #4
-    movlt r0, #2
-    cmp r6, #0xfc
-    movge r1, #1
-    movge r6, #0xfc
-    movge r0, #3
-    cmp r7, #0xbc
-    movge r1, #1
-    movge r7, #0xbc
-    movge r0, #0
-    cmp r1, #0
-    add r1, r10, sb, lsl #2
-    ldr ip, [r1, #0x160]
-    ldr r2, =0x2aaaaaab
-    subne r6, r6, #4
-    smull r3, r1, r2, ip
-    add r1, r1, ip, lsr #31
-    mov r2, r1, lsr #0x1f
-    rsb r1, r2, r1, lsl #31
-    add r3, r2, r1, ror #31
-    movne r1, #0x200
-    subne r7, r7, #4
-    bne _L209f708
-    ldr r1, =data_020de04c
-    mov r2, #0x64
-    mla r1, r0, r2, r1
-    ldr r2, =data_020ddcb8
-    ldr ip, =data_020ddcb8
-    ldr r2, [r2, r0, lsl #3]
-    add ip, ip, r0, lsl #3
-    add r6, r6, r2
-    ldr r2, [ip, #4]
-    ldr r1, [r1, #0x10]
-    add r7, r7, r2
-_L209f708:
-    ldr r2, =g_entTick
-    ldrb r2, [r2, #0x14]
-    cmp r2, #0
-    ldreq r2, =g_entTick
-    ldreqb r2, [r2, #0x11]
-    cmpeq r2, #0
-    bne _L209f7f0
-    mov r2, #0x64
-    mul r2, r0, r2
-    mov r0, r3, lsl #1
-    ldr r3, =data_020de04c
-    add ip, r3, r2
-    ldr r3, [r3, r2]
-    mov r2, #0x14
-    mla r2, r0, r2, ip
-    add r0, r6, r3
-    mov lr, r0, lsl #0x17
-    ldr r3, [ip, #8]
-    ldr r0, [ip, #0xc]
-    ldr ip, [ip, #4]
-    orr r3, r3, #0x7400
-    add ip, r7, ip
-    and ip, ip, #0xff
-    orr r0, r0, ip
-    orr r0, r0, lr, lsr #7
-    orr r0, r1, r0
-    str r0, [r11]
-    ldr ip, [r2, #0x18]
-    strh r3, [r11, #4]
-    ldr r0, [r2, #0x1c]
-    add ip, r7, ip
-    orr r11, r0, #0x7400
-    ldr r0, [r2, #0x14]
-    ldr r3, [r2, #0x20]
-    add r0, r6, r0
-    and ip, ip, #0xff
-    ldr r1, [r2, #0x24]
-    mov r0, r0, lsl #0x17
-    orr r3, r3, ip
-    orr r0, r3, r0, lsr #7
-    orr r0, r1, r0
-    str r0, [r4]
-    ldr r0, [r2, #0x30]
-    strh r11, [r4, #4]
-    orr r3, r0, #0x7400
-    ldr r4, [r2, #0x28]
-    ldr r1, [r2, #0x34]
-    ldr r0, [r2, #0x38]
-    ldr r2, [r2, #0x2c]
-    add r4, r6, r4
-    add r2, r7, r2
-    and r2, r2, #0xff
-    mov r4, r4, lsl #0x17
-    orr r1, r1, r2
-    orr r1, r1, r4, lsr #7
-    orr r0, r0, r1
-    str r0, [r5]
-    strh r3, [r5, #4]
-_L209f7f0:
-    add r1, r10, sb, lsl #2
-    ldr r0, [r1, #0x160]
-    add r0, r0, #1
-    str r0, [r1, #0x160]
-    cmp r0, #0x18
-    ldrge r0, [sp]
-    strge r0, [r1, #0x160]
-_L209f80c:
-    add sb, sb, #1
-    cmp sb, #4
-    blt _L209f5e0
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    GXOamAttr *fixed, *first, *second;
+    s32 x, y;
+    GXOamAttr* oam = (GXOamAttr*)((u8*)a5_0212dd90 + layer * OAM_LAYER_SIZE);
+    for (s32 player = 0; player < 4; ++player) {
+        if (m160[player] < 0) continue;
+        if (!_Z11Game_IsBusyv(GetGlobalContext())) {
+            fixed = oam + 11;
+            first = oam + 12;
+            second = oam + 13;
+        } else {
+            fixed = oam + (player * 3 + 12);
+            first = oam + (player * 3 + 13);
+            second = oam + (player * 3 + 14);
+        }
+        Vec3 pos;
+        rowPos(player, &pos);
+        x = pos.x / 0x1000;
+        y = pos.y / 0x1000;
+        s32 direction = a5_ed4c(this, player);
+        s32 clamped = 0;
+        if (x < 4) { direction = 1; clamped = 1; x = 4; }
+        if (y < 4) { clamped = 1; y = 4; direction = 2; }
+        if (x >= 252) { clamped = 1; x = 252; direction = 3; }
+        if (y >= 188) { clamped = 1; y = 188; direction = 0; }
+        s32 frame = (m160[player] / 6) % 2;
+        u32 flags;
+        if (clamped) {
+            x -= 4;
+            flags = 0x200;
+            y -= 4;
+        } else {
+            flags = a5tbl::data_020de04c[direction].piece[0].flags;
+            x += a5tbl::data_020ddcb8[direction].x;
+            y += a5tbl::data_020ddcb8[direction].y;
+        }
+        if (!g_entTick[0x14] && !g_entTick[0x11]) {
+            const A5ItemPiece* p = a5tbl::data_020de04c[direction].piece;
+            setItemObj(fixed, y + p[0].y, OBJ_X_BITS(x + p[0].x), flags, p[0].tile, p[0].attr);
+            p += frame * 2;
+            setItemObj(first, y + p[1].y, OBJ_X_BITS(x + p[1].x), p[1].flags, p[1].tile, p[1].attr);
+            u32 tile = p[2].tile;
+            setItemObj(second, y + p[2].y, OBJ_X_BITS(x + p[2].x), p[2].flags, tile, p[2].attr);
+        }
+        if (++m160[player] >= 24) m160[player] = FRAME_NOT_TAKEN;
+    }
 }
 
+#pragma pop
+
 // rom: 0x0209f834 12Cls_0211c6e07runEnts
-asm void Cls_0211c6e0::runEnts(s32 layer)
+// Bounce the localized GAME OVER glyphs into place, or animate the three-piece banner.
+#pragma push
+#pragma opt_dead_assignments off
+void Cls_0211c6e0::runEnts(s32 layer)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    mov r4, r0
-    ldr r0, [r4, #0x170]
-    mov r5, r1
-    cmp r0, #2
-    bne _L209f988
-    bl GetGlobalContext
-    bl _ZN11GameContext11getLanguageEv
-    mov r1, r0
-    mov r0, r4
-    bl sizeValid
-    ldr r1, [r4, #0x178]
-    mov r7, #0
-    cmp r1, #0
-    blt _L209fa18
-    ldr r2, =data_020ddecc
-    mov r1, #0xc0
-    mla sb, r0, r1, r2
-    ldr r0, =REGW(0x212dd90, 0x212dd70, 0x212de50)
-    mov r11, r7
-    add r8, r0, r5, lsl #10
-    ldr r0, =0xfffff59a
-    mvn r1, #0
-_L209f890:
-    mov r2, #0x14
-    mla r10, r7, r2, r4
-    ldr r3, [r10, #0x178]
-    mov r2, #0xc
-    mla r2, r3, r2, sb
-    ldr ip, [r10, #0x180]
-    ldr r5, [r2, #8]
-    mov r3, ip, asr #0xb
-    add r3, ip, r3, lsr #20
-    mov r3, r3, asr #0xc
-    add r3, r3, #0x20
-    and r3, r3, #0xff
-    ldr r2, [r2, #4]
-    orr lr, r5, r3
-    add r2, r2, #0x180
-    ldr r5, [r10, #0x17c]
-    orr r3, r2, #0x400
-    mov r2, r5, asr #0xb
-    add r2, r5, r2, lsr #20
-    mov r2, r2, asr #0xc
-    mov r2, r2, lsl #0x17
-    orr r2, lr, r2, lsr #7
-    add r6, r8, r7, lsl #3
-    str r2, [r8, r7, lsl #3]
-    strh r3, [r6, #4]
-    ldr r2, [r10, #0x188]
-    cmp r2, #0
-    subgt r2, r2, #1
-    strgt r2, [r10, #0x188]
-    bgt _L209f96c
-    ldr r2, [r10, #0x184]
-    add r3, ip, r2
-    str r3, [r10, #0x180]
-    ldr r2, [r10, #0x184]
-    cmp r3, #0
-    add r2, r2, #0x9a
-    add r2, r2, #0x100
-    str r2, [r10, #0x184]
-    ble _L209f96c
-    rsb r2, r3, #0
-    str r2, [r10, #0x180]
-    ldr r3, [r10, #0x184]
-    umull r2, r5, r3, r0
-    adds r2, r2, #0x800
-    mov r6, r2, lsr #0xc
-    mla r5, r3, r1, r5
-    mov r2, r3, asr #0x1f
-    mla r5, r2, r0, r5
-    adc r2, r5, #0
-    orrs r6, r6, r2, lsl #20
-    str r6, [r10, #0x184]
-    rsbmi r6, r6, #0
-    cmp r6, #0x1000
-    strlt r11, [r10, #0x180]
-    strlt r11, [r10, #0x184]
-_L209f96c:
-    add r7, r7, #1
-    mov r2, #0x14
-    mla r2, r7, r2, r4
-    ldr r2, [r2, #0x178]
-    cmp r2, #0
-    bge _L209f890
-    b _L209fa18
-_L209f988:
-    cmp r0, #3
-    bne _L209fa18
-    ldr r7, [r4, #0x174]
-    ldr r3, =0x88888889
-    add r0, r7, #1
-    smull r1, r8, r3, r7
-    mov r1, #0x5600
-    smull r2, r6, r3, r0
-    ldr r2, =REGW(0x212dd90, 0x212dd70, 0x212de50)
-    add r8, r7, r8
-    mov r3, r7, lsr #0x1f
-    ldr r7, =data_020ddc8c
-    add r8, r3, r8, asr #3
-    ldr r7, [r7, r8, lsl #2]
-    add r6, r0, r6
-    mov r3, r0, lsr #0x1f
-    add r8, r7, #0x94
-    add r6, r3, r6, asr #4
-    mov r7, #0x1e
-    smull r3, r6, r7, r6
-    ldr r6, =0x40e00094
-    add r7, r2, r5, lsl #10
-    str r6, [r7, #0x80]
-    ldr r2, =0x80df4000
-    and r5, r8, #0xff
-    strh r1, [r7, #0x84]
-    orr r2, r5, r2
-    str r2, [r7, #0x88]
-    add r5, r1, #4
-    ldr r2, =0x40df40b3
-    strh r5, [r7, #0x8c]
-    str r2, [r7, #0x90]
-    add r1, r1, #0xc
-    strh r1, [r7, #0x94]
-    sub r6, r0, r3
-    str r6, [r4, #0x174]
-_L209fa18:
-    bl GetGlobalContext
-    mov r1, #0x36
-    bl _ZN11GameContext7getDataEj
-    mov r4, #1
-    mov r2, r4
-    mov r1, #0x10
-    bl a5_2029c60
-    bl GetGlobalContext
-    mov r1, #0x5f
-    bl _ZN11GameContext7getDataEj
-    mov r2, r4
-    mov r1, #0x15
-    bl a5_2029c60
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    if (m170 == 2) {
+        bool bank = sizeValid(_ZN11GameContext11getLanguageEv(GetGlobalContext()));
+        s32 i = 0;
+        if (ent[0].row >= 0) {
+            GXOamAttr* oam = (GXOamAttr*)((u8*)a5_0212dd90 + layer * OAM_LAYER_SIZE);
+            do {
+                GXOamAttr* slot = oam + i;
+                const s32* row = data_020ddecc[bank][ent[i].row];
+                u32 flags = row[2];
+                s32 offset = ent[i].offset;
+                slot->attr01 = (flags | (u8)(ent[i].accum / 0x1000 + 32)) | OBJ_X_BITS(offset / 0x1000);
+                slot->attr2 = (row[1] + 0x180) | OBJ_PRIORITY_1;
+
+                if (ent[i].timer > 0) {
+                    --ent[i].timer;
+                } else {
+                    ent[i].accum += ent[i].period;
+                    ent[i].period += 0x19a;
+                    if (ent[i].accum > 0) {
+                        ent[i].accum = -ent[i].accum;
+                        s32 velocity = (s32)(((s64)ent[i].period * -0xa66 + 0x800) >> 12);
+                        ent[i].period = velocity;
+                        if ((velocity < 0 ? -velocity : velocity) < 0x1000) {
+                            ent[i].accum = 0;
+                            ent[i].period = 0;
+                        }
+                    }
+                }
+                ++i;
+            } while (ent[i].row >= 0);
+        }
+    } else if (m170 == 3) {
+        s32 frame = m174;
+        GXOamAttr* oam = (GXOamAttr*)((u8*)a5_0212dd90 + layer * OAM_LAYER_SIZE);
+        u32 y = (u8)(data_020ddc8c[frame / 15] + 0x94);
+        oam[16].attr01 = 0x40e00094;
+        oam[16].attr2 = 0x5600;
+        oam[17].attr01 = y | 0x80df4000;
+        oam[17].attr2 = 0x5604;
+        oam[18].attr01 = 0x40df40b3;
+        oam[18].attr2 = 0x560c;
+        m174 = (frame + 1) % 30;
+    }
+    a5_2029c60(a5_getData(a5_getGlobal(), 0x36), 0x10, 1);
+    a5_2029c60(a5_getData(a5_getGlobal(), 0x5f), 0x15, 1);
 }
+#pragma pop
+#undef OBJ_X_BITS
 
 // ============================================================================
 // lerp callbacks and pixel helpers
@@ -1081,58 +794,63 @@ Vec3 lerpVecRev(const Vec3* a, const Vec3* b, s32 t)
 }
 
 // rom: 0x0209fcc4 func_0209fcc4
-extern "C" int func_0209fcc4(const void* self)
+// CharCanvas_TileSize: the bytes one 8x8 tile of the canvas takes.
+extern "C" int func_0209fcc4(const SDKCharCanvas* canvas)
 {
-    int width = *(const unsigned char*)((const char*)self + 12) << 6;
-    return width / 8;
+    int bits = canvas->format << 6;
+    return bits / 8;
 }
 
 // rom: 0x0209fcdc _Z7repByteii
-// Replicate a pixel value across a word: 4bpp surfaces spread the nibble first.
-u32 repByte(s32 g, s32 v)
+// CharCanvas_RepeatPixel: a word with every pixel set to `color`, 8 pixels on a 4-bit canvas and 4 on
+// an 8-bit one.
+extern "C" u32 _Z7repByteii(const SDKCharCanvas* canvas, s32 color)
 {
-    if (*(u8*)(g + 12) == 4) {
-        v = v | (v << 4);
-        v = v | (v << 8);
-        v = v | (v << 16);
+    if (canvas->format == 4) {
+        color = color | (color << 4);
+        color = color | (color << 8);
+        color = color | (color << 16);
     } else {
-        v = v | (v << 8);
-        v = v | (v << 16);
+        color = color | (color << 8);
+        color = color | (color << 16);
     }
-    return v;
+    return color;
 }
 
-// Stencil `val` into `count` pixels at `dst`, starting at pixel `n` of an 8-pixel group.
-extern "C" void _Z10blitPixelsPviiji(void* dst, s32 x, s32 y, s32 w, s32 h, u32 val, s32 bpp)
+// Tile_FillRect: fills a rectangle inside one 8x8 tile. `fill` is a word of repeated pixels
+// (CharCanvas_RepeatPixel). A row is one word at 4 bits per pixel and two at 8, so the same masks
+// pick the rectangle's columns in every row.
+extern "C" void _Z10blitPixelsPviiji(void* tile, s32 x, s32 y, s32 w, s32 h, u32 fill, s32 bpp)
 {
     if (w == 8 && h == 8) {
-        func_02015b10(val, dst, bpp << 3);
+        func_02015b10(fill, tile, bpp << 3);
         return;
     }
     if (bpp == 4) {
-        u32 l = x * 4;
-        u32 r = 32 - (l + w * 4);
-        u32 m = ~0u >> l << (r + x * 4) >> r;
-        u32 v = val & m;
-        m = ~m;
-        u32* p = (u32*)dst + y;
-        u32* end = p + h;
-        while (p < end) { *p = (*p & m) | v; p++; }
+        u32 left = x * 4;
+        u32 right = 32 - (left + w * 4);
+        u32 mask = ~0u >> left << (right + x * 4) >> right;
+        u32 pixels = fill & mask;
+        mask = ~mask;
+        u32* row = (u32*)tile + y;
+        u32* end = row + h;
+        while (row < end) { *row = (*row & mask) | pixels; row++; }
     } else {
-        u32 m0, m1;
+        u32 mask0, mask1;
+        // From here on x and w are the bits to the left and right of the rectangle
         x *= 8;
         w = 64 - (x + w * 8);
-        u32 l = x, r = w;
-        m0 = ~0u >> l;
-        if (r >= 32) { u32 t = r - 32; m0 = m0 << (l + t) >> t; } else m0 <<= l;
-        m1 = ~0u << r;
-        if (l >= 32) { u32 t = l - 32; m1 = m1 >> (t + r) << t; } else m1 >>= r;
-        u32 v0 = val & m0;
-        u32 v1 = val & m1;
-        u32* p = (u32*)((u8*)dst + y * 8);
-        u32* end = (u32*)((u8*)p + h * 8);
-        m0 = ~m0; m1 = ~m1;
-        for (; p < end; p += 2) { p[0] = (p[0] & m0) | v0; p[1] = (p[1] & m1) | v1; }
+        u32 left = x, right = w;
+        mask0 = ~0u >> left;
+        if (right >= 32) { u32 over = right - 32; mask0 = mask0 << (left + over) >> over; } else mask0 <<= left;
+        mask1 = ~0u << right;
+        if (left >= 32) { u32 over = left - 32; mask1 = mask1 >> (over + right) << over; } else mask1 >>= right;
+        u32 pixels0 = fill & mask0;
+        u32 pixels1 = fill & mask1;
+        u32* row = (u32*)((u8*)tile + y * 8);
+        u32* end = (u32*)((u8*)row + h * 8);
+        mask0 = ~mask0; mask1 = ~mask1;
+        for (; row < end; row += 2) { row[0] = (row[0] & mask0) | pixels0; row[1] = (row[1] & mask1) | pixels1; }
     }
 }
 
@@ -1141,65 +859,63 @@ extern "C" void _Z10blitPixelsPviiji(void* dst, s32 x, s32 y, s32 w, s32 h, u32 
 // ============================================================================
 
 // rom: 0x0209fe2c 12Cls_0211ed288blitRect
-// Stencil the rect (x0,y0)-(x1,y1) of tile row `src` into the surface, 8 pixels at a time.
-// The first argument is the tile surface (`Gfx`), so this is spelled as a free function under the
-// member's mangled name (the class declaration in the header carries a different arity).
-extern "C" void _ZN12Cls_0211ed288blitRectEPiP4Vec3iiii(Gfx* g, s32 v, s32 x, s32 y, s32 w, s32 h)
+// The canvas's clearArea callback (SDKCharCanvasFunctions): fills a rectangle, given in pixels, with one
+// color, tile by tile. Tiles on its edges are filled in part.
+extern "C" void _ZN12Cls_0211ed288blitRectEPiP4Vec3iiii(const SDKCharCanvas* canvas, u32 color, s32 x, s32 y, s32 w, s32 h)
 {
-    s32 tx;
-    s32 y1;
-    s32 hh;
-    u32 val;
-    s32 ty;
-    s32 tx1;
-    s32 ty1;
-    s32 pitch;
+    s32 tileX;
+    s32 bottom;
+    s32 fillH;
+    u32 fill;
+    s32 tileY;
+    s32 endX;
+    s32 endY;
+    s32 tileSize;
     u8 bpp;
     u8* row;
-    s32 rowStep;
-    s32 oy;
-    s32 e;
-    s32 x1;
-    u8* p;
-    s32 tx0;
-    s32 ox;
-    s32 ww;
-    x1 = x + w;
-    y1 = y + h;
-    val = repByte((s32)g, v);
-    ty = y & ~7;
-    tx0 = x & ~7;
-    tx1 = (x1 + 7) & ~7;
-    ty1 = (y1 + 7) & ~7;
-    pitch = func_0209fcc4(g);
-    rowStep = g->stride * pitch;
-    bpp = *(u8*)&g->pad;
-    row = (u8*)g->base + pitch * ((ty / 8) * g->stride + tx0 / 8);
-    for (; ty < ty1; ty += 8) {
-        oy = ty < y ? y - ty : 0;
-        e = y1 - ty;
-        if (e > 8)
-            e = 8;
-        hh = e - oy;
-        p = row;
-        for (tx = tx0; tx < tx1; tx += 8) {
-            ox = tx < x ? x - tx : 0;
-            ww = x1 - tx;
-            if (ww > 8)
-                ww = 8;
-            _Z10blitPixelsPviiji(p, ox, oy, ww - ox, hh, val, bpp);
-            p += pitch;
+    s32 rowSize;
+    s32 fillY;
+    s32 fillBottom;
+    s32 right;
+    u8* tile;
+    s32 startX;
+    s32 fillX;
+    s32 fillRight;
+    right = x + w;
+    bottom = y + h;
+    fill = CharCanvas_RepeatPixel(canvas, color);
+    tileY = y & ~7;
+    startX = x & ~7;
+    endX = (right + 7) & ~7;
+    endY = (bottom + 7) & ~7;
+    tileSize = CharCanvas_TileSize(canvas);
+    rowSize = canvas->size * tileSize;
+    bpp = canvas->format;
+    row = canvas->vram + tileSize * ((tileY / 8) * canvas->size + startX / 8);
+    for (; tileY < endY; tileY += 8) {
+        fillY = tileY < y ? y - tileY : 0;
+        fillBottom = bottom - tileY;
+        if (fillBottom > 8)
+            fillBottom = 8;
+        fillH = fillBottom - fillY;
+        tile = row;
+        for (tileX = startX; tileX < endX; tileX += 8) {
+            fillX = tileX < x ? x - tileX : 0;
+            fillRight = right - tileX;
+            if (fillRight > 8)
+                fillRight = 8;
+            Tile_FillRect(tile, fillX, fillY, fillRight - fillX, fillH, fill, bpp);
+            tile += tileSize;
         }
-        row += rowStep;
+        row += rowSize;
     }
 }
 
-// Clears the whole surface to the replicated pixel value `v`.  The symbol is the member name dsd
-// carved, but the routine works on the Gfx it is handed with the value in the second argument.
-extern "C" void _ZN12Cls_0211ed287fillSrcEv(Gfx* g, s32 v)
+// The canvas's clear callback (SDKCharCanvasFunctions): fills the whole canvas with one color.
+extern "C" void _ZN12Cls_0211ed287fillSrcEv(const SDKCharCanvas* canvas, u32 color)
 {
-    u32 val = repByte((s32)g, v);
-    func_02015b10(val, g->base, g->rows * g->lines * func_0209fcc4(g));
+    u32 fill = CharCanvas_RepeatPixel(canvas, color);
+    func_02015b10(fill, canvas->vram, canvas->width * canvas->height * CharCanvas_TileSize(canvas));
 }
 
 // The bit reader 0x0209ffec works on is a three-field state the callers keep on their own
@@ -1207,25 +923,27 @@ extern "C" void _ZN12Cls_0211ed287fillSrcEv(Gfx* g, s32 v)
 // rom: 0x0209ffec a5_bits
 struct A5Bits { u8* p; s8 left; u8 cur; };
 
-u32 a5_bits(void* sp, s32 want)
+// Reads the next `count` bits (at most 8) of a packed bitmap, highest bit first. When the current
+// byte runs out, takes what is left of it and reads the rest from the next one.
+u32 a5_bits(void* state, s32 count)
 {
-    A5Bits* st = (A5Bits*)sp;
-    s32 left = st->left;
-    u32 cur = st->cur;
-    u32 v;
-    if (left < want) {
-        s32 rest = want - left;
-        st->cur = *st->p++;
-        st->left = 8;
-        v = a5_bits(st, rest) | (cur << rest);
+    BitReader* reader = (BitReader*)state;
+    s32 left = reader->bits;
+    u32 cur = reader->cur;
+    u32 value;
+    if (left < count) {
+        s32 rest = count - left;
+        reader->cur = *reader->src++;
+        reader->bits = 8;
+        value = a5_bits(reader, rest) | (cur << rest);
     } else {
-        st->left = left - want;
-        v = cur >> (left - want);
+        reader->bits = left - count;
+        value = cur >> (left - count);
     }
-    return v & (0xff >> (8 - want));
+    return value & (0xff >> (8 - count));
 }
 
-asm void Cls_0211ed28::blit4()
+extern "C" asm void _ZN12Cls_0211ed285blit4Ev(A5BlitP*)
 {
     stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
     sub sp, sp, #0x28
@@ -1386,149 +1104,121 @@ _L20a0274:
 }
 
 // rom: 0x020a02a0 a5_addr
-// Translate a pixel rect into a pointer into the tile surface, or 0 when it does not fit.
-void* a5_addr(s32* outX, s32* outY, Gfx* g, s32 x, s32 y, s32 w, s32 h)
+// Finds the canvas tile where a w x h picture at pixel (x, y) starts, or 0 when the picture is empty or
+// off the canvas. *outX and *outY get the picture's position inside that tile, still negative when it
+// starts left of or above the canvas.
+extern "C" void* _Z7a5_addrPiS_P3Gfxiiii(s32* outX, s32* outY, const SDKCharCanvas* canvas, s32 x, s32 y, s32 w, s32 h)
 {
-    s32 pitch = func_0209fcc4(g);
-    u8 cw = w;
-    u8 ch = h;
-    s32 rows = g->rows;
-    s32 lines = g->lines;
-    s32 base = g->base;
-    s32 tx0, ty0, nx, ny;
-    u32 tx1, ty1;
-    if (cw == 0) return 0;
-    if (x + cw < 0 || y + ch < 0) return 0;
-    tx0 = x <= 0 ? 0 : (u32)x >> 3;
-    ty0 = y <= 0 ? 0 : (u32)y >> 3;
-    tx1 = (u32)(x + cw + 7) >> 3;
-    if (rows <= tx1) tx1 = rows;
-    ty1 = (u32)(y + ch + 7) >> 3;
-    if (lines <= ty1) ty1 = lines;
-    ny = ty1 - ty0;
-    nx = tx1 - tx0;
-    if (nx < 0 || ny < 0) return 0;
-    s32 off = pitch * (g->stride * ty0 + tx0);
+    s32 tileSize = CharCanvas_TileSize(canvas);
+    u8 width = w;
+    u8 height = h;
+    s32 canvasW = canvas->width;
+    s32 canvasH = canvas->height;
+    u8* vram = canvas->vram;
+    s32 left, top, tilesX, tilesY;
+    u32 right, bottom;
+    if (width == 0) return 0;
+    if (x + width < 0 || y + height < 0) return 0;
+    left = x <= 0 ? 0 : (u32)x >> 3;
+    top = y <= 0 ? 0 : (u32)y >> 3;
+    right = (u32)(x + width + 7) >> 3;
+    if (canvasW <= right) right = canvasW;
+    bottom = (u32)(y + height + 7) >> 3;
+    if (canvasH <= bottom) bottom = canvasH;
+    tilesY = bottom - top;
+    tilesX = right - left;
+    if (tilesX < 0 || tilesY < 0) return 0;
+    s32 offset = tileSize * (canvas->size * top + left);
     if (x >= 0) x &= 7;
     *outX = x;
     if (y >= 0) y &= 7;
     *outY = y;
-    return (void*)(base + off);
+    return vram + offset;
 }
 
-asm void Cls_0211ed28::blit(s32* a, s32 b, s32 c, s32* d, s32 e, s32 f, s32 g)
+struct A5BlitP {
+    u8* dst; const u8* src; s32 x; s32 y; s32 w; s32 h; s32 rowBits; s32 srcBpp; s32 dstBpp; s32 pal;
+};
+
+// rom: 0x020a0378 Cls_0211ed28::blit
+// The canvas's drawGlyph callback (SDKCharCanvasFunctions): draws a glyph with its top left corner at
+// pixel (x, y), one canvas tile at a time. `color` is the color of the glyph's pixels of value 1.
+extern "C" void _ZN12Cls_0211ed284blitEPiiiS0_iii(const SDKCharCanvas* canvas, const NNSG2dFont* font, s32 x, s32 y, s32 color, const SDKGlyphImage* glyph)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x30
-    ldr r4, [sp, #0x5c]
-    str r1, [sp]
-    mov r5, r0
-    mov r10, r2
-    mov sb, r3
-    bl func_0209fcc4
-    ldr r1, [sp]
-    ldr r3, [r4]
-    ldr r2, [r1]
-    ldrb r1, [r3, #1]
-    ldr r2, [r2, #8]
-    mov r8, r0
-    cmp r1, #0
-    addeq sp, sp, #0x30
-    ldmib r5, {r11, ip}
-    ldr lr, [r5]
-    ldrb r0, [r2, #1]
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    adds r7, r10, r1
-    addmi sp, sp, #0x30
-    ldmmifd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    adds r2, sb, r0
-    addmi sp, sp, #0x30
-    ldmmifd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r3, #0
-    cmp r10, #0
-    movgt r3, r10, lsr #3
-    mov r6, #0
-    cmp sb, #0
-    add r7, r7, #7
-    movgt r6, sb, lsr #3
-    cmp r11, r7, lsr #3
-    mov r7, r7, lsr #3
-    add r2, r2, #7
-    movls r7, r11
-    mov r11, r2, lsr #3
-    cmp ip, r2, lsr #3
-    movls r11, ip
-    subs r2, r7, r3
-    addmi sp, sp, #0x30
-    sub ip, r11, r6
-    ldmmifd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    cmp ip, #0
-    addlt sp, sp, #0x30
-    ldmltfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r7, [r5, #0x10]
-    cmp r10, #0
-    mla r6, r7, r6, r3
-    sub r3, r7, r2
-    mul r11, r8, r3
-    mla r7, r8, r6, lr
-    ldr r6, [r4, #4]
-    ldr r3, [sp, #0x58]
-    andge r10, r10, #7
-    sub r4, r3, #1
-    ldr r3, [sp]
-    str r6, [sp, #0xc]
-    str r4, [sp, #0x2c]
-    cmp sb, #0
-    ldr r3, [r3]
-    str r1, [sp, #0x18]
-    str r0, [sp, #0x1c]
-    ldr r0, [r3, #8]
-    andge sb, sb, #7
-    sub r1, sb, ip, lsl #3
-    ldrb r0, [r0, #6]
-    ldrb r4, [r5, #0xc]
-    str r1, [sp, #4]
-    str r0, [sp, #0x24]
-    str r4, [sp, #0x28]
-    cmp sb, r1
-    ldr r1, [r3, #8]
-    sub r6, r10, r2, lsl #3
-    ldrb r1, [r1]
-    smulbb r0, r0, r1
-    str r0, [sp, #0x20]
-    addle sp, sp, #0x30
-    ldmlefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    add r4, sp, #8
-_L20a04bc:
-    mov r5, r10
-    str sb, [sp, #0x14]
-    cmp r10, r6
-    ble _L20a04ec
-_L20a04cc:
-    mov r0, r4
-    str r7, [sp, #8]
-    str r5, [sp, #0x10]
-    bl Cls_0211ed28_blit4
-    sub r5, r5, #8
-    cmp r5, r6
-    add r7, r7, r8
-    bgt _L20a04cc
-_L20a04ec:
-    ldr r0, [sp, #4]
-    sub sb, sb, #8
-    cmp sb, r0
-    add r7, r7, r11
-    bgt _L20a04bc
-    add sp, sp, #0x30
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    A5BlitP part;
+    s32 tilesX;
+    s32 partX;
+    s32 endX;
+    u8* tile;
+    s32 tileSize = CharCanvas_TileSize(canvas);
+    u32 canvasW = canvas->width;
+    u32 glyphW = glyph->widths->glyphWidth;
+    u32 canvasH = canvas->height;
+    u8* vram = canvas->vram;
+    u32 glyphH = font->info->glyph->cellHeight;
+    if (glyphW == 0)
+        return;
+    s32 glyphRight = x + glyphW;
+    if (glyphRight < 0)
+        return;
+    s32 glyphBottom = y + glyphH;
+    if (glyphBottom < 0)
+        return;
+    // The tiles it covers, clipped to the canvas
+    u32 left = 0;
+    if (x > 0)
+        left = (u32)x >> 3;
+    u32 top = 0;
+    if (y > 0)
+        top = (u32)y >> 3;
+    u32 right = (u32)(glyphRight + 7) >> 3;
+    if (canvasW <= right)
+        right = canvasW;
+    u32 bottom = (u32)(glyphBottom + 7) >> 3;
+    if (canvasH <= bottom)
+        bottom = canvasH;
+    tilesX = right - left;
+    s32 tilesY = bottom - top;
+    if (tilesX < 0)
+        return;
+    if (tilesY < 0)
+        return;
+    s32 rowTiles = canvas->size;
+    tile = vram + tileSize * (rowTiles * top + left);
+    s32 nextRow = tileSize * (rowTiles - tilesX);
+    // From here on x and y are the glyph's position in the tile being drawn
+    if (x >= 0)
+        x &= 7;
+    if (y >= 0) y &= 7;
+    s32 endY = y - tilesY * 8;
+    part.src = glyph->image;
+    part.pal = color - 1;
+    NNSG2dFontInformation* info = font->info;
+    part.w = glyphW;
+    part.h = glyphH;
+    u8 bpp = info->glyph->bpp;
+    part.srcBpp = bpp;
+    part.dstBpp = canvas->format;
+    endX = x - tilesX * 8;
+    part.rowBits = (s16)bpp * (s16)info->glyph->cellWidth;
+    for (; y > endY; y -= 8) {
+        part.y = y;
+        for (partX = x; partX > endX; partX -= 8) {
+            part.dst = tile;
+            part.x = partX;
+            _ZN12Cls_0211ed285blit4Ev(&part);
+            tile += tileSize;
+        }
+        tile += nextRow;
+    }
 }
 
 // rom: 0x020a0508 fill
-void Cls_0211ed28::fill(s32 row, s32 n, s32 color, s32)
+extern "C" void _ZN12Cls_0211ed284fillEiiii(ObjV108* self, s32 row, s32 n, s32 color, s32)
 {
-    u32 val = repByte((s32)&gfx, color);
-    s32 dst = gfx.base + row * gfx.rows * func_0209fcc4(&gfx);
-    s32 size = gfx.rows * n * func_0209fcc4(&gfx);
+    u32 val = _Z7repByteii(&self->gfx, color);
+    u8* dst = self->gfx.vram + row * self->gfx.width * func_0209fcc4(&self->gfx);
+    s32 size = self->gfx.width * n * func_0209fcc4(&self->gfx);
     func_02015b10(val, dst, size);
 }
 
@@ -1540,17 +1230,17 @@ extern "C" void func_020a0564(void* self, unsigned int value)
 extern "C" void func_020a056c(void* self, unsigned int value)
 { *(unsigned char*)((char*)self + 52) = value; }
 
-void Cls_0211ed28::alloc(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h)
+extern "C" void _ZN12Cls_0211ed285allocEiiiiiiii(ObjV108* self, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g)
 {
-    a5_20c5f1c((s32)&gfx, a, (u32)f >> 3, (u32)g >> 3, 4);
-    m28 = _ZN11GameContext7getFontEv(GetGlobalContext());
-    m24 = &gfx;
-    m2c = 1;
-    m30 = 1;
-    func_020c6008(b, (u32)f >> 3, (u32)g >> 3, (u32)d >> 3, (u32)e >> 3, 0x20, c & 0x3ff, 0);
-    m08 = b;
-    x04 = 0;
-    x06 = 0;
+    a5_20c5f1c(&self->gfx, a, (u32)f >> 3, (u32)g >> 3, 4);
+    self->text.font = _ZN11GameContext7getFontEv(GetGlobalContext());
+    self->text.canvas = &self->gfx;
+    self->text.hSpace = 1;
+    self->text.vSpace = 1;
+    func_020c6008(static_cast<u16*>(b), (u32)f >> 3, (u32)g >> 3, (u32)d >> 3, (u32)e >> 3, 0x20, c & 0x3ff, 0);
+    self->m08 = b;
+    self->x04 = 0;
+    self->x06 = 0;
 }
 
 // rom: 0x020a0624 func_020a0624
@@ -1566,7 +1256,7 @@ extern "C" void func_020a0638(void* self, unsigned int value)
 { *(unsigned int*)((char*)self + 56) = value; }
 
 // rom: 0x020a0640 Cls_0211ed28::vf00
-void Cls_0211ed28::vf00(Vec3* v, s32 flags)
+extern "C" void _ZN12Cls_0211ed284vf00EP4Vec3i(ObjV108* self, Vec3* v, s32 flags)
 {
  s32 x = *(volatile s32*)&v->x;
  s32 y = *(volatile s32*)&v->y;
@@ -1575,37 +1265,37 @@ void Cls_0211ed28::vf00(Vec3* v, s32 flags)
  *(volatile s32*)&pos.x = x;
  *(volatile s32*)&pos.y = y;
  *(volatile s32*)&pos.z = z;
- if ((*(u8**)((u8*)this + 0x38))[0xd8] & 0x80) {
-  a5_palSet(*(u8**)((u8*)this + 0x38), (*(u8**)((u8*)this + 0x38))[0xd8] & 0x3f);
-  (*(u8**)((u8*)this + 0x38))[0xd8] = 0;
+ if (self->H()[0xd8] & 0x80) {
+  a5_palSet(self->H(), self->H()[0xd8] & 0x3f);
+  self->H()[0xd8] = 0;
  }
  s32 n = ((s32 (*)(void*, s32))_ZN6Cursor4peekEPi)(&pos, 0);
- void* font = _ZN11GameContext7getFontEv(GetGlobalContext());
- m20 = (void*)&a5_020de464;
-((u32*)g_0217D350)[1] = (*(u8**)((u8*)this + 0x38))[0x2b];
- s32 w = a5_20c5e00((s32)&gfx, (s32)font, x04, x06 + *(s8*)((u8*)this + 0x35), 1, (u16)n);
- *(u8*)((u8*)this + 0x36) = 1;
- x04 = x04 + (s16)w;
- u8* host = *(u8**)((u8*)this + 0x38);
+ NNSG2dFont* font = _ZN11GameContext7getFontEv(GetGlobalContext());
+ self->gfx.funcs = &a5_020de464;
+((u32*)g_0217D350)[1] = self->H()[0x2b];
+ s32 w = a5_20c5e00(&self->gfx, font, self->x04, self->x06 + self->x35, 1, (u16)n);
+ self->x36 = 1;
+ self->x04 = self->x04 + (s16)w;
+ u8* host = self->H();
  if (host[0x25] == 2) {
   host[0xdc] = 0x78;
-  (*(u8**)((u8*)this + 0x38))[0xac] = 0x5e;
-  (*(u8**)((u8*)this + 0x38))[0xad] = 0x73;
+  self->H()[0xac] = 0x5e;
+  self->H()[0xad] = 0x73;
  } else if (n != 0x120 && host[0xd] != 0 && ((s8*)host)[0xde] == 0) {
   host[0xde] = 4;
-a5_sound(((u32*)(void*)data_020de480)[(*(u8**)((u8*)this + 0x38))[0xd]]);
+a5_sound(((u32*)(void*)data_020de480)[self->H()[0xd]]);
  }
- (*(u8**)((u8*)this + 0x38))[0xd9] = 1;
+ self->H()[0xd9] = 1;
 }
 
-void Cls_0211ed28::vf01()
+extern "C" void _ZN12Cls_0211ed284vf01Ev(ObjV108* self)
 {
-    u8* host = *(u8**)((u8*)this + 0x38);
+    u8* host = self->H();
     if (host[0x25] != 2)
         host[0xd2] = 2;
     else
         host[0xdf] = 3;
-    host = *(u8**)((u8*)this + 0x38);
+    host = self->H();
     switch (host[0xdf]) {
     case 0:
         host[0xe0] = 1;
@@ -1617,21 +1307,21 @@ void Cls_0211ed28::vf01()
         host[0xd1] = 4;
         break;
     }
-    host = *(u8**)((u8*)this + 0x38);
+    host = self->H();
     host[0xdf] = (host[0xdf] ^ 1) | 2;
-    (*(u8**)((u8*)this + 0x38))[0xd9] = 0;
-    host = *(u8**)((u8*)this + 0x38);
+    self->H()[0xd9] = 0;
+    host = self->H();
     if (host[0xe7] != 0)
         host[0xd2] = 1;
 }
 
 // rom: 0x020a0814 Cls_0211ed28_vf02
-extern "C" void Cls_0211ed28_vf02(void* self, u32 v)
+extern "C" void Cls_0211ed28_vf02(ObjV108* self, u32 v)
 {
     if (v == 0xff)
-        (*(u8**)((u8*)self + 0x38))[0xd6] = 1;
+        self->H()[0xd6] = 1;
     else
-        (*(u8**)((u8*)self + 0x38))[0xdd] = v;
+        self->H()[0xdd] = v;
 }
 
 // rom: 0x020a082c func_020a082c
@@ -1639,19 +1329,19 @@ extern "C" void func_020a082c(void* self, unsigned int first, unsigned int secon
 { *(unsigned short*)((char*)self + 4) = first; *(unsigned short*)((char*)self + 6) = second; }
 
 // rom: 0x020a0838 Cls_0211ed28_vf03
-extern "C" void Cls_0211ed28_vf03(void* self, unsigned value)
+extern "C" void Cls_0211ed28_vf03(ObjV108* self, unsigned value)
 {
-    (*(u8**)((u8*)self + 0x38))[0xdc] = (u8)value;
+    self->H()[0xdc] = (u8)value;
 }
 
 extern "C" u8 g_0217D350[];      // font host state: [0] mode, [8] dirty
 extern "C" u32 data_0217d350[];  // the same words, cleared as a block
 extern "C" u32 g_0217D358[];
 
-void Cls_0211ed28::vf04()
+extern "C" void _ZN12Cls_0211ed284vf04Ev(ObjV108* self)
 {
-    (*(u8**)((u8*)this + 0x38))[0xd6] = 1;
-    u8* host = *(u8**)((u8*)this + 0x38);
+    self->H()[0xd6] = 1;
+    u8* host = self->H();
     if (host[0x25] != 2 && g_0217D350[0] == 1) {
         host[0xd1] = 6;
         g_0217D350[8] = g_0217D350[0] = 2;
@@ -1664,7 +1354,7 @@ void Cls_0211ed28::vf04()
 extern "C" void Cls_0211ed28_vf05(void)
 { }
 
-void Cls_0211ed28::vf06()
+extern "C" void _ZN12Cls_0211ed284vf06Ev(ObjV108* self)
 {
     if (g_0217D350[0] == 1)
         return;
@@ -1674,124 +1364,84 @@ void Cls_0211ed28::vf06()
 }
 
 // rom: 0x020a08f0 Cls_0211ed28::vf07
-void Cls_0211ed28::vf07(s32 v)
+extern "C" void _ZN12Cls_0211ed284vf07Ei(ObjV108* self, s32 v)
 {
     switch (v) {
     case 0: case 1: case 2: case 3:
         // The ROM host pointer is at +0x38; use its measured byte layout.
-        (*(u8**)((u8*)this + 0x38))[13] = (u8)v;
+        self->H()[13] = (u8)v;
     }
 }
 
 // rom: 0x020a0918 a5_expand
-// Splice the (8 - skip) leading 4-bit nibbles of each source 32-bit row into the low half of
-// the 32-byte destination block, then the same again offset by 32 bytes when `skip` is non-zero.
-asm void a5_expand(u32 skip, s32 skipY, const u8* src, u8* dst, s32 pitch)
+// Copy nonzero 4-bit pixels into the destination tile, spilling into the next tile at +0x20.
+// The original ignores skipY and pitch; each 8-pixel row occupies four bytes.
+void a5_expand(u32 skip, s32 /* skipY */, const u8* src, u8* dst, s32 /* pitch */)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, lr}
-    rsb r7, r0, #8
-    and r6, r7, #0xff
-    mov lr, #0
-_L20a0928:
-    cmp r6, #0
-    mov r5, r0
-    mov r4, #0
-    cmphi r6, #0
-    bls _L20a0988
-    add ip, r2, lr, lsl #2
-    add r1, r3, lr, lsl #2
-_L20a0944:
-    ldrb r8, [ip, r4, lsr #1]
-    tst r4, #1
-    ldrb sb, [r1, r5, lsr #1]
-    movne r8, r8, asr #4
-    ands r10, r8, #0xf
-    beq _L20a0978
-    tst r5, #1
-    andne r8, sb, #0xf
-    orrne r8, r8, r10, lsl #4
-    andeq r8, sb, #0xf0
-    orreq r8, r8, r10
-    and r8, r8, #0xff
-    strb r8, [r1, r5, lsr #1]
-_L20a0978:
-    add r4, r4, #1
-    cmp r4, r6
-    add r5, r5, #1
-    blo _L20a0944
-_L20a0988:
-    add lr, lr, #1
-    cmp lr, #8
-    blo _L20a0928
-    cmp r0, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-    add r5, r3, #0x20
-    and r0, r7, #0xff
-    mov r6, #0
-_L20a09a8:
-    cmp r0, #8
-    mov r7, r0
-    mov r8, #0
-    cmplo r0, #8
-    bhs _L20a0a08
-    add r4, r2, r6, lsl #2
-    add r3, r5, r6, lsl #2
-_L20a09c4:
-    ldrb r1, [r4, r7, lsr #1]
-    tst r7, #1
-    ldrb sb, [r3, r8, lsr #1]
-    movne r1, r1, asr #4
-    ands r10, r1, #0xf
-    beq _L20a09f8
-    tst r8, #1
-    andne r1, sb, #0xf
-    orrne r1, r1, r10, lsl #4
-    andeq r1, sb, #0xf0
-    orreq r1, r1, r10
-    and r1, r1, #0xff
-    strb r1, [r3, r8, lsr #1]
-_L20a09f8:
-    add r7, r7, #1
-    cmp r7, #8
-    add r8, r8, #1
-    blo _L20a09c4
-_L20a0a08:
-    add r6, r6, #1
-    cmp r6, #8
-    blo _L20a09a8
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
+    u32 split = 8 - skip;
+    u8* nextTile;
+    struct { u32 srcX; u32 dstX; } position;
+    u8 leadingWidth = 8 - skip;
+    u32 row, nextRow, srcX, dstX;
+    for (row = 0; row < 8; row++) {
+        for (position.srcX = 0, position.dstX = skip; position.srcX < leadingWidth;
+             position.srcX++, position.dstX++) {
+            s32 packed = src[row * sizeof(u32) + (position.srcX >> 1)];
+            u8 previous = dst[row * sizeof(u32) + (position.dstX >> 1)];
+            u32 color = (position.srcX & 1) ? (packed >> 4) & 15 : packed & 15;
+            if (color) {
+                if (position.dstX & 1) previous = (previous & 15) | (color << 4);
+                else previous = (previous & 0xf0) | color;
+                dst[row * sizeof(u32) + (position.dstX >> 1)] = previous;
+            }
+        }
+    }
+    if (!skip) return;
+    nextTile = dst + 32;
+    for (nextRow = 0; nextRow < 8; nextRow++) {
+        for (srcX = (u8)split, dstX = 0; srcX < 8; srcX++, dstX++) {
+            s32 packed = src[nextRow * sizeof(u32) + (srcX >> 1)];
+            u8 previous = nextTile[nextRow * sizeof(u32) + (dstX >> 1)];
+            u32 color = (srcX & 1) ? (packed >> 4) & 15 : packed & 15;
+            if (color) {
+                if (dstX & 1) previous = (previous & 15) | (color << 4);
+                else previous = (previous & 0xf0) | color;
+                nextTile[nextRow * sizeof(u32) + (dstX >> 1)] = previous;
+            }
+        }
+    }
 }
 
 // rom: 0x020a0a18 blitPattern
 // Four 8x8 quadrants: (dx,dy),(dx,dy+8) -> +0x00/+0x40, then the same pair -> +0x20/+0x60.
-extern "C" void blitPattern(s32 dst, Gfx* g, s32 x, s32 y)
+extern "C" void blitPattern(const u8* dst, const SDKCharCanvas* g, s32 x, s32 y)
 {
     s32 ox, oy;
     u8* a;
-    a = (u8*)a5_addr(&ox, &oy, g, x, y, 8, 16);
-    if (a) a5_expand(ox, oy, (const u8*)dst, a, 0x20);
-    a = (u8*)a5_addr(&ox, &oy, g, x + 8, y, 8, 16);
-    if (a) a5_expand(ox, oy, (const u8*)(dst + 0x40), a, 0x20);
-    a = (u8*)a5_addr(&ox, &oy, g, x, y + 8, 8, 16);
-    if (a) a5_expand(ox, oy, (const u8*)(dst + 0x20), a, 0x20);
-    a = (u8*)a5_addr(&ox, &oy, g, x + 8, y + 8, 8, 16);
-    if (a) a5_expand(ox, oy, (const u8*)(dst + 0x60), a, 0x20);
+    a = (u8*)_Z7a5_addrPiS_P3Gfxiiii(&ox, &oy, g, x, y, 8, 16);
+    if (a) a5_expand(ox, oy, dst, a, 0x20);
+    a = (u8*)_Z7a5_addrPiS_P3Gfxiiii(&ox, &oy, g, x + 8, y, 8, 16);
+    if (a) a5_expand(ox, oy, dst + 0x40, a, 0x20);
+    a = (u8*)_Z7a5_addrPiS_P3Gfxiiii(&ox, &oy, g, x, y + 8, 8, 16);
+    if (a) a5_expand(ox, oy, dst + 0x20, a, 0x20);
+    a = (u8*)_Z7a5_addrPiS_P3Gfxiiii(&ox, &oy, g, x + 8, y + 8, 8, 16);
+    if (a) a5_expand(ox, oy, dst + 0x60, a, 0x20);
 }
 
 // rom: 0x020a0b64 Cls_0211ed28::vf08
-void Cls_0211ed28::vf08(s32 idx)
+extern "C" void _ZN12Cls_0211ed284vf08Ei(ObjV108* self, s32 idx)
 {
     A5Codes31 codes = data_020de58c;
     u16 c = codes.v[idx];
     if (idx == 0x1c) {
-        a5_winHide(*(u8**)((u8*)this + 0x38), 0);
+        a5_winHide(self->host, 0);
         return;
     }
     u16 code = ((c & 0xc0) << 6) | 0x400 | (c & 0x3f);
-    u8* host = *(u8**)((u8*)this + 0x38);
+    u8* host = self->H();
     host[0xd8] = host[0xd7] | 0x80;
-    a5_palSet(*(u8**)((u8*)this + 0x38), (u8)(((code & 0xf000) >> 8) | 0x81));
-    (*(u8**)((u8*)this + 0x38))[0xd9] = 0;
+    a5_palSet(self->host, (u8)(((code & 0xf000) >> 8) | 0x81));
+    self->H()[0xd9] = 0;
     u8 setting = a5_0212c7c8[0x8e];
     s32 alt = 1;
     if (setting != 1 && setting != 4) alt = 0;
@@ -1800,20 +1450,20 @@ void Cls_0211ed28::vf08(s32 idx)
         data = _ZN11GameContext7getDataEj(GetGlobalContext(), 0x286);
     else
         data = _ZN11GameContext7getDataEj(GetGlobalContext(), 0x1be);
-    blitPattern((s32)(data + ((u32)(code << 24) >> 17)), &gfx, x04, x06 + *(s8*)((u8*)this + 0x35));
-    x04 += 0x10;
+    blitPattern(data + ((u32)(code << 24) >> 17), &self->gfx, self->x04, self->x06 + self->x35);
+    self->x04 += 0x10;
 }
 
 // rom: 0x020a0c90 Cls_0211ed28::vf09
-void Cls_0211ed28::vf09(s32 idx)
+extern "C" void _ZN12Cls_0211ed284vf09Ei(ObjV108* self, s32 idx)
 {
     A5Codes14 codes = data_020de570;
     u16 c = codes.v[idx];
     u16 code = ((c & 0xc0) << 6) | 0x400 | (c & 0x3f);
-    u8* host = *(u8**)((u8*)this + 0x38);
+    u8* host = self->H();
     host[0xd8] = host[0xd7] | 0x80;
-    a5_palSet(*(u8**)((u8*)this + 0x38), (u8)(((code & 0xf000) >> 8) | 0x81));
-    (*(u8**)((u8*)this + 0x38))[0xd9] = 0;
+    a5_palSet(self->host, (u8)(((code & 0xf000) >> 8) | 0x81));
+    self->H()[0xd9] = 0;
     u8 setting = a5_0212c7c8[0x8e];
     s32 alt = 1;
     if (setting != 1 && setting != 4) alt = 0;
@@ -1824,6 +1474,6 @@ void Cls_0211ed28::vf09(s32 idx)
         data = _ZN11GameContext7getDataEj(GetGlobalContext(), 0x1be);
     if (idx == 3) code = 0x21;
     if (idx == 4) code = 0x22;
-    blitPattern((s32)(data + ((u32)(code << 24) >> 17)), &gfx, x04, x06 + *(s8*)((u8*)this + 0x35));
-    x04 += 0x10;
+    blitPattern(data + ((u32)(code << 24) >> 17), &self->gfx, self->x04, self->x06 + self->x35);
+    self->x04 += 0x10;
 }

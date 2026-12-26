@@ -9,6 +9,8 @@
 
 #include "../region.h"
 #include "a14_ent.h"
+#include "s05_b3_shots.h"
+#include "s05_b3_whirlwind.h"
 
 extern "C" const u8 data_020d34d2[];
 extern "C" const u8 data_020d34ca[];
@@ -209,37 +211,46 @@ s32 Ent_tryAttach(Ent* a, Ent* b, u16 c)
     return 0;
 }
 
-// rom: 0x02042044 Ent_Attach
-void Ent_Attach(Ent* a)
+// Pulls active players and player tools/items toward this whirlwind (Ent::facing is
+// the suction speed in 8.8 px/frame): players and free bombs within 6 px are caught
+// by a whirlwind-orbit helper (kind 4, subtype 2), while flying arrows, thrown objects,
+// and subtype-2 tools are pulled toward the center at pullSpeed + 0.5 px/frame.
+void Ent_Attach(Ent* whirlwind)
 {
-    switch (g_0212c7c8[0]) {
+    switch (gPlayerCount) {
     case 4:
-        if (Ent_isTarget(En_table.p3)) Ent_tryAttach(a, En_table.p3, a->facing);
+        if (Whirlwind_CanPullPlayer(gPlayers.p3))
+            Whirlwind_PullOrCatch(whirlwind, gPlayers.p3, whirlwind->facing);
     case 3:
-        if (Ent_isTarget(En_table.p2)) Ent_tryAttach(a, En_table.p2, a->facing);
+        if (Whirlwind_CanPullPlayer(gPlayers.p2))
+            Whirlwind_PullOrCatch(whirlwind, gPlayers.p2, whirlwind->facing);
     case 2:
-        if (Ent_isTarget(En_table.p1)) Ent_tryAttach(a, En_table.p1, a->facing);
+        if (Whirlwind_CanPullPlayer(gPlayers.p1))
+            Whirlwind_PullOrCatch(whirlwind, gPlayers.p1, whirlwind->facing);
     }
-    if (Ent_isTarget(En_table.p0)) Ent_tryAttach(a, En_table.p0, a->facing);
-    Ent* end = (Ent*)(g_0212c6b0 + 0x10);
-    Ent* p = *(Ent**)(g_0212c6b0 + 0x14);
-    if (p == 0 || end == p) return;
+    if (Whirlwind_CanPullPlayer(gPlayers.p0))
+        Whirlwind_PullOrCatch(whirlwind, gPlayers.p0, whirlwind->facing);
+
+    Ent* sentinel = ENT_LIST_SENTINEL(ENT_LIST_TOOLS);
+    Ent* tool = ENT_LIST_HEAD(ENT_LIST_TOOLS);
+    if (tool == 0 || sentinel == tool) return;
     do {
-        switch (p->pad00[9]) {
-        case 3:
-        case 5:
-            if (p->facing == 0) break;
-        case 2:
-            Func_020852f8(p, a->facing + 0x80, Ent_InheritDir(p, a));
+        switch (AS_TOOL(tool)->subKind) {
+        case TOOL_BOW_ARROW:
+        case TOOL_THROWN_OBJ:
+            if (AS_TOOL(tool)->speed == 0) break;
+        case TOOL_SUBTYPE_2:
+            Actor_MoveByAngle(tool, whirlwind->facing + WHIRLWIND_TOOL_PULL_BONUS, Actor_AngleTo(tool, whirlwind));
             break;
-        case 4:
-            if (*(u16*)((u8*)p + 0x64) != 0) break;
-            if (p->state == 2 && p->sub < 2) break;
-            if (Ent_tryAttach(a, p, a->facing + 0x80)) p->sub = 3;
+        case TOOL_BOMB:
+            if (AS_TOOL(tool)->isChildEffect != 0) break;
+            if (AS_TOOL(tool)->state == BOMB_STATE_HELD && AS_TOOL(tool)->subState < BOMB_SUBSTATE_RELEASED) break;
+            if (Whirlwind_PullOrCatch(whirlwind, tool, whirlwind->facing + WHIRLWIND_TOOL_PULL_BONUS))
+                AS_TOOL(tool)->subState = BOMB_SUBSTATE_DROP_CARRY;
             break;
         }
-        p = *(Ent**)((u8*)p + 4);
-    } while (end != p);
+        tool = AS_TOOL(tool)->nextNode;
+    } while (sentinel != tool);
 }
 
 // rom: 0x020421f8 Ent_ClearCells
@@ -650,74 +661,77 @@ void Ent_landTest(Ent* e)
     FX80_1(0x2d);
 }
 
+// Ent_SpawnCrowd: the boss's hand attack, one of three picked at random: three bolts side by side going
+// down, three bolts fanning out downwards, or four sparks fanning out downwards. Shots there is no room
+// for are left out. (Ent::tileAlt is a shot's direction, Ent::room the actor that shot it.)
 // rom: 0x02042f30 Ent_SpawnCrowd
-void Ent_SpawnCrowd(Ent* e) {
-    u32 m = func_0208455c() % 3;
-    switch (m) {
+void Ent_SpawnCrowd(Ent* boss) {
+    u32 attack = RandomU32() % 3;
+    switch (attack) {
     case 0: {
-        Ent* a = func_0204bdb8(5);
-        if (a) {
-            a->type = 2;
-            a->follow = 1;
-            a->tileAlt = 0x10;
-            a->room = e;
-            func_0205031c(e, a);
+        Ent* bolt = Ent_SpawnShot(SHOT_KIND_BOLT);
+        if (bolt) {
+            bolt->type = BOLT_VARIANT_2;
+            bolt->follow = BOLT_LAUNCHED;
+            bolt->tileAlt = SHOT_DIR_DOWN;
+            bolt->room = boss;
+            Ent_PlaceAt(boss, bolt);
         }
-        a = func_0204bdb8(5);
-        if (a) {
-            a->type = 2;
-            a->follow = 1;
-            a->tileAlt = 0x10;
-            a->room = e;
-            func_02050390(e, a, 0xfff40000, 0);
+        bolt = Ent_SpawnShot(SHOT_KIND_BOLT);
+        if (bolt) {
+            bolt->type = BOLT_VARIANT_2;
+            bolt->follow = BOLT_LAUNCHED;
+            bolt->tileAlt = SHOT_DIR_DOWN;
+            bolt->room = boss;
+            Ent_PlaceAtOffset(boss, bolt, PIXELS(-12), 0);
         }
-        a = func_0204bdb8(5);
-        if (!a) return;
-        a->type = 2;
-        a->follow = 1;
-        a->tileAlt = 0x10;
-        a->room = e;
-        func_02050390(e, a, 0xc0000, 0);
+        bolt = Ent_SpawnShot(SHOT_KIND_BOLT);
+        if (!bolt) return;
+        bolt->type = BOLT_VARIANT_2;
+        bolt->follow = BOLT_LAUNCHED;
+        bolt->tileAlt = SHOT_DIR_DOWN;
+        bolt->room = boss;
+        Ent_PlaceAtOffset(boss, bolt, PIXELS(12), 0);
         return;
     }
     case 1: {
-        Ent* a = func_0204bdb8(5);
-        if (a) {
-            a->type = 3;
-            a->follow = 1;
-            a->tileAlt = 0x10;
-            a->room = e;
-            func_0205031c(e, a);
+        Ent* bolt = Ent_SpawnShot(SHOT_KIND_BOLT);
+        if (bolt) {
+            bolt->type = BOLT_VARIANT_3;
+            bolt->follow = BOLT_LAUNCHED;
+            bolt->tileAlt = SHOT_DIR_DOWN;
+            bolt->room = boss;
+            Ent_PlaceAt(boss, bolt);
         }
-        a = func_0204bdb8(5);
-        if (a) {
-            a->type = 3;
-            a->follow = 1;
-            a->tileAlt = 0xd;
-            a->room = e;
-            func_0205031c(e, a);
+        bolt = Ent_SpawnShot(SHOT_KIND_BOLT);
+        if (bolt) {
+            bolt->type = BOLT_VARIANT_3;
+            bolt->follow = BOLT_LAUNCHED;
+            bolt->tileAlt = SHOT_DIR_DOWN - 3;
+            bolt->room = boss;
+            Ent_PlaceAt(boss, bolt);
         }
-        a = func_0204bdb8(5);
-        if (!a) return;
-        a->type = 3;
-        a->follow = 1;
-        a->tileAlt = 0x13;
-        a->room = e;
-        func_0205031c(e, a);
+        bolt = Ent_SpawnShot(SHOT_KIND_BOLT);
+        if (!bolt) return;
+        bolt->type = BOLT_VARIANT_3;
+        bolt->follow = BOLT_LAUNCHED;
+        bolt->tileAlt = SHOT_DIR_DOWN + 3;
+        bolt->room = boss;
+        Ent_PlaceAt(boss, bolt);
         return;
     }
     case 2: break;
     default: return;
     }
-    Ent* a = func_0204bdb8(0xb);
-    if (a) { a->type = 1; a->tileAlt = 0x14; func_0205031c(e, a); }
-    a = func_0204bdb8(0xb);
-    if (a) { a->type = 1; a->tileAlt = 0x12; func_0205031c(e, a); }
-    a = func_0204bdb8(0xb);
-    if (a) { a->type = 1; a->tileAlt = 0xe; func_0205031c(e, a); }
-    a = func_0204bdb8(0xb);
-    if (a) { a->type = 1; a->tileAlt = 0xc; func_0205031c(e, a); }
-    FX80_1(0x9f);
+    Ent* spark = Ent_SpawnShot(SHOT_KIND_SPARK);
+    if (spark) { spark->type = SPARK_VARIANT_SPARK; spark->tileAlt = SHOT_DIR_DOWN + 4; Ent_PlaceAt(boss, spark); }
+    spark = Ent_SpawnShot(SHOT_KIND_SPARK);
+    if (spark) { spark->type = SPARK_VARIANT_SPARK; spark->tileAlt = SHOT_DIR_DOWN + 2; Ent_PlaceAt(boss, spark); }
+    spark = Ent_SpawnShot(SHOT_KIND_SPARK);
+    if (spark) { spark->type = SPARK_VARIANT_SPARK; spark->tileAlt = SHOT_DIR_DOWN - 2; Ent_PlaceAt(boss, spark); }
+    spark = Ent_SpawnShot(SHOT_KIND_SPARK);
+    if (spark) { spark->type = SPARK_VARIANT_SPARK; spark->tileAlt = SHOT_DIR_DOWN - 4; Ent_PlaceAt(boss, spark); }
+    PlaySfx(SFX_BOSS_SPARKS);
 }
 
 // rom: 0x02043148 Ent_canRetry

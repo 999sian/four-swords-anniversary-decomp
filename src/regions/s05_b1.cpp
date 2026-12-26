@@ -9,6 +9,7 @@
 
 #include "s05_obj.h"
 #include "../region.h"
+#include "s05_mask_pull.h"
 
 extern "C" Obj* Func_0204bcc8(void);
 
@@ -204,89 +205,92 @@ extern "C" u32 Rand32(void);
 #define AT50(o) (*(u16 *)((u8*)(o) + 0x50))
 #define AT71(o) (*(u8  *)((u8*)(o) + 0x71))
 #define AT72(o) (*(u8  *)((u8*)(o) + 0x72))
-// rom: 0x0203ef24 Obj_chooseDir
+// Lets players pull the mask off this enemy. Collects the directions of the players who are
+// pulling while lined up with it and facing it; two opposite pulls cancel out. Pulled the same way
+// for more than 30 frames the mask flies off that way, until then the enemy shakes.
+// Returns nonzero while it is being pulled, which keeps its normal state from running.
 u8 Obj_chooseDir(Obj* o)
 {
     u8 dirs[4];
     EnRec* rec;
-    u8 n;
-    u8 k;
+    u8 dirCount;
+    u8 player;
     u8 i;
     u8 j;
-    u8 m;
-    if (o->state == 0 || o->kind == 6)
+    u8 k;
+    if (o->state == 0 || o->kind == MASKED_KIND_UNMASKED)
         return 0;
-    k = Rand32() % g_count_0212c7c8;
+    player = Rand32() % gPlayerCount;
     i = 0;
-    n = 0;
-    dirs[3] = 0xff;
-    dirs[2] = 0xff;
-    dirs[1] = 0xff;
-    dirs[0] = 0xff;
+    dirCount = 0;
+    dirs[3] = PULL_NONE;
+    dirs[2] = PULL_NONE;
+    dirs[1] = PULL_NONE;
+    dirs[0] = PULL_NONE;
     do {
-        rec = (EnRec*)(En_table + k * 0x94);
-        if (rec->flags & ~0xd2) {
-            Obj* t = rec->obj;
-            if ((u16)(t->x - o->x + 0xc) <= 0x18 || (u16)(t->y - o->y + 0xc) <= 0x18) {
-                if ((AT50(o) & AT50(t)) >> 14) {
-                    s32 d = (func_0204fdf0_2(o, t) + 4) & 0x18;
-                    if ((rec->obj->row ^ 4) == d >> 2) {
-                        dirs[n] = d;
-                        n++;
+        rec = (EnRec*)(En_table + player * PLAYER_RECORD_SIZE);
+        if (rec->flags & ~PULL_IGNORED_FLAGS) {
+            Obj* puller = rec->obj;
+            if ((u16)(puller->x - o->x + PULL_REACH) <= 2 * PULL_REACH || (u16)(puller->y - o->y + PULL_REACH) <= 2 * PULL_REACH) {
+                if ((OBJ_LAYER(o) & OBJ_LAYER(puller)) >> 14) {
+                    s32 dir = (Ent_DirectionTo(o, puller) + 4) & 0x18;
+                    if ((rec->obj->row ^ 4) == dir >> 2) {
+                        dirs[dirCount] = dir;
+                        dirCount++;
                     }
                 }
             }
         }
-        k++;
+        player++;
         i++;
-        if (k >= g_count_0212c7c8)
-            k = 0;
-    } while (i < g_count_0212c7c8);
-    if (n != 0) {
-        for (j = 0; j < n - 1; j++) {
-            for (m = j + 1; m < n; m++) {
-                if ((dirs[j] ^ 0x10) == dirs[m]) {
-                    n -= 2;
-                    dirs[j] = 0xff;
-                    dirs[m] = 0xff;
+        if (player >= gPlayerCount)
+            player = 0;
+    } while (i < gPlayerCount);
+    if (dirCount != 0) {
+        for (j = 0; j < dirCount - 1; j++) {
+            for (k = j + 1; k < dirCount; k++) {
+                if ((dirs[j] ^ 0x10) == dirs[k]) {
+                    dirCount -= 2;
+                    dirs[j] = PULL_NONE;
+                    dirs[k] = PULL_NONE;
                 }
             }
         }
-        if (n != 0) {
-            if (AT72(o) != 0xff) {
-                for (m = 0; m < 4; m++) {
-                    if (AT72(o) == dirs[m]) {
-                        u8 c = ++AT71(o);
-                        if (c > 0x1e) {
-                            Obj* s;
-                            o->state = 7;
-                            o->timer = 0x5a;
+        if (dirCount != 0) {
+            if (PULL_DIR(o) != PULL_NONE) {
+                for (k = 0; k < 4; k++) {
+                    if (PULL_DIR(o) == dirs[k]) {
+                        u8 frames = ++PULL_FRAMES(o);
+                        if (frames > PULL_FRAMES_NEEDED) {
+                            Obj* mask;
+                            o->state = MASKED_STATE_UNMASKED;
+                            o->timer = 90;
                             o->attr10 = 0x18000;
-                            o->kind = 6;
-                            ((void (*)(Obj*, u8))Obj_SetTile)(o, o->row + 4);
-                            s = func_0204bd80(0x20);
-                            if (s != 0) {
-                                s->type = 1;
-                                s->tile = dirs[m];
-                                Ent_RecalcBox(o, s);
+                            o->kind = MASKED_KIND_UNMASKED;
+                            ((void (*)(Obj*, u8))Obj_SetTile)(o, o->row + UNMASKED_ROWS);
+                            mask = Actor_Spawn(ACTOR_MASKED);
+                            if (mask != 0) {
+                                mask->type = MASKED_TYPE_MASK;
+                                mask->tile = dirs[k];
+                                Ent_RecalcBox(o, mask);
                             }
-                        } else if (c & 1) {
-                            o->x += data_020d2a80[(c & 6) >> 1];
+                        } else if (frames & 1) {
+                            o->x += sPullShakeX[(frames & 6) >> 1];
                         }
                         return 1;
                     }
                 }
             }
-            AT71(o) = 0;
+            PULL_FRAMES(o) = 0;
             i = 0;
-            while (dirs[i] == 0xff)
+            while (dirs[i] == PULL_NONE)
                 i++;
-            AT72(o) = dirs[i];
+            PULL_DIR(o) = dirs[i];
         }
     } else {
-        AT72(o) = 0xff;
+        PULL_DIR(o) = PULL_NONE;
     }
-    return n;
+    return dirCount;
 }
 
 // rom: 0x0203f1d0 Tail_fn_02084a30

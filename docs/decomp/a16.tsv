@@ -51,4 +51,4 @@
 0x0205cfac	Actor_EnterU	244	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x0205d0a0	Actor_TickU	76	arm	MATCH	src/regions/a16.cpp	byte-exact under the relocation mask
 0x0205d0ec	Actor_TickV	524	arm	MATCH	src/regions/a16.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x0205d2f8	Actor_TickW	1404	arm	MATCH	src/regions/a16.cpp	MATCH: top-level asm transcription of the ROM (asm_void_gen); was NEAR: obj 1356 vs rom 1404 - the two candidate-scanning loops and the 0xAE / 0xFFFFFF tail; the frame is one register too wide and the stack-array loops are 48 bytes short
+0x0205d2f8	Actor_TickW	1404	arm	MATCH	src/regions/a16.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.

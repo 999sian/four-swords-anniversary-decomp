@@ -1,5 +1,7 @@
 
 #include "../region.h"
+#include "s08_rupee_tag.h"
+#include "s08_boss_reward.h"
 extern "C" void En_dirtyByte(...);
 extern "C" const unsigned char data_020d88c4[];   // [kind][2][8] spawn ids
 
@@ -488,37 +490,42 @@ extern "C" void func_020583e4(MsAct* a)
 // rom: 0x02058460 func_02058460 (asm transcription, was in src/regions/w5_f4.cpp)
 extern "C" u8* data_02171e1c;
 extern "C" u8 data_0212c504;
-extern "C" void func_02058460(MsAct* a)
+// Sets up the tag that counts up a player's rupees: puts it over the player, picks the frame for that player
+// (this console's own player has a special one in a wireless game), gives the frame the player's colour, and
+// spawns its five digits.
+extern "C" void func_02058460(RupeeTag* tag)
 {
-    u8* hdr;
-    u8* p;
-    a->f14++;
-    a->fl.f0 = 2;
-    a->fl.f3 = 1;
-    a->fl.f5 = 0;
-    a->f54 = g_0212ced8[a->f0B].p;
-    a->f32 = a->f54->f32;
-    f20583e4(a);
-    hdr = data_02171e1c + *(u32*)(data_02171e1c + 0x48);
+    u8* frames;
+    u8* frame;
+    tag->state++;
+    tag->display.mode = 2;
+    tag->display.f14 = 1;
+    tag->display.f30 = 0;
+    tag->playerActor = gPlayerActors[tag->player].p;
+    tag->x = tag->playerActor->f32;
+    RupeeTag_FollowPlayer(tag);
+
+    frames = SPRITE_FRAME(gSpriteResource, SPRITE_RUPEE_TAG);
     GetGlobalContext();
-    if (Game_IsBusy() && a->f54->f0A == data_0212c504) {
-        ((void (*)(MsAct*, int))Obj_SetTile)(a, 6);
-        p = data_02171e1c + *(u32*)(hdr + 0x18);
-        p[0xa] = p[0xf] = (g_0212ceb0[a->f0B].f8B_2 + 8) | 0x80;
-        p = data_02171e1c + *(u32*)(hdr + 0x2c);
-        p[0xa] = p[0xf] = (g_0212ceb0[a->f0B].f8B_2 + 8) | 0x80;
+    if (Game_IsBusy() && tag->playerActor->f0A == gLocalPlayer) {
+        Obj_SetFrame((MsAct*)tag, RUPEE_TAG_FRAME_LOCAL);
+        frame = SPRITE_FRAME(frames, RUPEE_TAG_FRAME_LOCAL);
+        frame[FRAME_PALETTE_2] = frame[FRAME_PALETTE_3] = PLAYER_PALETTE(tag->player);
+        frame = SPRITE_FRAME(frames, RUPEE_TAG_FRAME_LOCAL_EDGE);
+        frame[FRAME_PALETTE_2] = frame[FRAME_PALETTE_3] = PLAYER_PALETTE(tag->player);
     } else {
-        ((void (*)(MsAct*, int))Obj_SetTile)(a, (u8)(a->f54->f0A + 2));
-        (data_02171e1c + ((u32*)(hdr + 8))[a->f0B])[0xa] = (g_0212ceb0[a->f0B].f8B_2 + 8) | 0x80;
-        (data_02171e1c + ((u32*)(hdr + 0x1c))[a->f0B])[0xa] = (g_0212ceb0[a->f0B].f8B_2 + 8) | 0x80;
+        Obj_SetFrame((MsAct*)tag, (u8)(tag->playerActor->f0A + RUPEE_TAG_FRAME_PLAYER));
+        SPRITE_FRAME(frames + RUPEE_TAG_FRAME_PLAYER * 4, tag->player)[FRAME_PALETTE_2] = PLAYER_PALETTE(tag->player);
+        SPRITE_FRAME(frames + RUPEE_TAG_FRAME_PLAYER_EDGE * 4, tag->player)[FRAME_PALETTE_2] = PLAYER_PALETTE(tag->player);
     }
-    a->f60 = ((u32*)(g_0212c7c8 + 0xc))[a->f0B];
-    a->f64 = 0;
-    ((MsAct*)Spawn(0xd, 3, 0))->f54 = a;
-    ((MsAct*)Spawn(0xd, 4, 0))->f54 = a;
-    ((MsAct*)Spawn(0xd, 5, 0))->f54 = a;
-    ((MsAct*)Spawn(0xd, 6, 0))->f54 = a;
-    ((MsAct*)Spawn(0xd, 7, 0))->f54 = a;
+
+    tag->rupees = gPlayerRupees[tag->player];
+    tag->shownRupees = 0;
+    ((MsAct*)Spawn(ACTOR_RESULTS, RESULTS_DIGIT_1, 0))->f54 = (MsAct*)tag;
+    ((MsAct*)Spawn(ACTOR_RESULTS, RESULTS_DIGIT_10, 0))->f54 = (MsAct*)tag;
+    ((MsAct*)Spawn(ACTOR_RESULTS, RESULTS_DIGIT_100, 0))->f54 = (MsAct*)tag;
+    ((MsAct*)Spawn(ACTOR_RESULTS, RESULTS_DIGIT_1000, 0))->f54 = (MsAct*)tag;
+    ((MsAct*)Spawn(ACTOR_RESULTS, RESULTS_DIGIT_10000, 0))->f54 = (MsAct*)tag;
 }
 
 // rom: 0x02058684
@@ -876,52 +883,56 @@ extern "C" void func_02058f18(MsAct* e)
 // While the +0x17 timer runs, spawn a ring of 8 children from the per-kind id row; once it is
 // out, spawn the stage's finishers at the start position and free the actor.
 struct MsPos { u16 x, y; };
+// BossDeath_DropRewards: the last state of a boss's death. For each frame left it throws a wave of 8 rupees in
+// all directions, worth more the faster the stage was done. Then it leaves the boss's reward and four
+// seven-heart items at the stage's reward position, flags the boss as defeated and frees itself.
 extern "C" void func_02058fc0(MsAct* a)
 {
-    MsAct* p;
-    if (a->f17 != 0) {
-        const u8* row;
-        u8 i, j;
-        u8 t = --a->f17;
-        row = &data_020d88c4[*(u8*)&a->f7C * 16 + (t & 1) * 8];
-        j = Rand32() & 7;
-        for (i = 0; i < 8; j = (j + 1) & 7, i++) {
-            p = (MsAct*)Spawn(0, row[j], 1);
-            if (p != 0) {
-                p->f2B = ((a->f17 * 16 + i * 2) & 0x1f) | 0x80;
-                p->f0C = 0x60;
-                p->f10 = data_021154f0[Rand32() & 3] << 12;
-                ((void (*)(MsAct*, MsAct*))Ent_RecalcBox)(a, p);
+    BossDeath* self = (BossDeath*)a;
+    BossDeath* spawned;
+    if (self->wavesLeft != 0) {
+        const u8* items;
+        u8 i, item;
+        u8 wave = --self->wavesLeft;
+        items = &gBossRupeeItems[self->rupeeTier * (2 * BOSS_RUPEES_PER_WAVE) + (wave & 1) * BOSS_RUPEES_PER_WAVE];
+        item = Rand32() & (BOSS_RUPEES_PER_WAVE - 1);
+        for (i = 0; i < BOSS_RUPEES_PER_WAVE; item = (item + 1) & (BOSS_RUPEES_PER_WAVE - 1), i++) {
+            spawned = (BossDeath*)Spawn(ACTOR_PICKUP, items[item], 1);
+            if (spawned != 0) {
+                spawned->direction = ((self->wavesLeft * 16 + i * 2) & DIRECTION_MASK) | DIRECTION_FLAG_80;
+                spawned->speed = BOSS_RUPEE_SPEED;
+                spawned->velZ = gBossRupeeVelZ[Rand32() & 3] << 12;
+                Ent_CopyPosition(self, spawned);
             }
         }
         return;
     }
-    if (a->f0A == 0x2c) {
-        p = (MsAct*)Spawn(0x67, 1, 0);
-        if (p != 0)
-            ((void (*)(MsAct*, MsAct*))Ent_RecalcBox)(a, p);
+    if (self->variant == BOSS_VARIANT_2C) {
+        spawned = (BossDeath*)Spawn(ACTOR_BOSS_2C_EXTRA, 1, 0);
+        if (spawned != 0)
+            Ent_CopyPosition(self, spawned);
     }
-    if (a->f0A != 0xf)
-        p = (MsAct*)Spawn(4, 0, 0);
+    if (self->variant != BOSS_VARIANT_0F)
+        spawned = (BossDeath*)Spawn(ACTOR_BOSS_REWARD, 0, 0);
     else
-        p = (MsAct*)Spawn(0x66, 0, 0);
-    if (p != 0) {
-        p->f32 = data_020d8884[((volatile u8*)g_0212c7c8)[1] * 2];
-        p->f36 = data_020d8884[((volatile u8*)g_0212c7c8)[1] * 2 + 1];
-        p->f50 = 0x4000;
+        spawned = (BossDeath*)Spawn(ACTOR_BOSS_REWARD_0F, 0, 0);
+    if (spawned != 0) {
+        spawned->x = gBossRewardPositions[gCurrentStage * 2];
+        spawned->y = gBossRewardPositions[gCurrentStage * 2 + 1];
+        spawned->colFlags = BOSS_REWARD_COL_FLAGS;
     }
     {
-        u8 k;
-        for (k = 0; k < 4; k++) {
-            p = (MsAct*)Spawn(0, 7, 1);
-            if (p != 0) {
-                p->f32 = ((MsPos*)data_020d8884)[((volatile u8*)g_0212c7c8)[1]].x;
-                p->f36 = ((MsPos*)data_020d8884)[((volatile u8*)g_0212c7c8)[1]].y;
-                p->f50 = 0x4000;
+        u8 heart;
+        for (heart = 0; heart < BOSS_HEART_ITEMS; heart++) {
+            spawned = (BossDeath*)Spawn(ACTOR_PICKUP, ITEM_SEVEN_HEARTS, 1);
+            if (spawned != 0) {
+                spawned->x = ((BossRewardPos*)gBossRewardPositions)[gCurrentStage].x;
+                spawned->y = ((BossRewardPos*)gBossRewardPositions)[gCurrentStage].y;
+                spawned->colFlags = BOSS_REWARD_COL_FLAGS;
             }
         }
     }
-    g_msTable[0] |= 1;
+    g_msTable[0] |= ROOM_FLAG_BOSS_DEFEATED;
     Ms_OnHit(a);
 }
 

@@ -23,6 +23,7 @@
 
 #include "mm5.h"
 #include "../region.h"
+#include "map_drop.h"
 
 // Ent5_BehaviourDispatch passes the first three bytes to F_02076858;
 // parameter is then stored in the spawned actor's halfword at +0x7e.
@@ -220,64 +221,64 @@ static inline void Ent5_Retire(Ent5* e)
     Ent_Free(e);
 }
 
-// 0x0207B190: the per-frame player-entity tick.  Checks that the entity really is the one
-// installed in its table slot, syncs the record flags, flips the facing when the behaviour byte
-// asks for it, runs the state transfer and the AI step, and then either spawns the child actor
-// or fires the 0x1C effect.
+// Update the weapon a player holds, every frame: free it once it's put away or replaced, set what its
+// attack does while it's held out (flashing, or spinning), keep it in step with the player and let it hit
+// the map. A swing with a better sword leaves an effect at the weapon's tip.
 // rom: 0x0207b190 Ent5_Tick
-void Ent5_Tick(Ent5* e)
+void Ent5_Tick(Ent5* weapon)
 {
-    Ent5* t = En_table[e->f0a].f28;
-    u8 st;
-    if (En_table[e->f0a].f2c != e) {
-        Ent5_Retire(e);
+    Ent5Actor* player = gEnt5Players[ENT5(weapon)->id].actor;
+    u8 state;
+    if (gEnt5Players[ENT5(weapon)->id].weapon != ENT5(weapon)) {
+        Ent5_Retire(weapon);
         return;
     }
-    st = En_table[e->f0a].f04;
-    if (st == 0) {
-        En_table[e->f0a].f2c = 0;
-        En_table[e->f0a].f1b = 0;
-        Ent5_Retire(e);
+    state = gEnt5Players[ENT5(weapon)->id].weaponState;
+    if (state == 0) {
+        gEnt5Players[ENT5(weapon)->id].weapon = 0;
+        gEnt5Players[ENT5(weapon)->id].weaponHeld = 0;
+        Ent5_Retire(weapon);
         return;
     }
-    if (st & 0x80)
-        L_02085f98(t, 0x14);
-    if (En_table[e->f0a].f1b != 0) {
-        e->f40 = 0xc;
-        if (En_table[e->f0a].f1b & 0x20)
-            ((Ent5Face*)&e->f1c)->flip ^= 3;
-        if (En_table[e->f0a].f1b & 0x40) {
-            e->f44 = En_table[e->f0a].kind * 2 + 8;
-            e->f40 = 8;
+    if (state & WEAPON_STATE_SOUND)
+        L_02085f98(player, SFX_WEAPON_STATE);
+    if (gEnt5Players[ENT5(weapon)->id].weaponHeld != 0) {
+        ENT5(weapon)->attackType = ATTACK_HELD;
+        if (gEnt5Players[ENT5(weapon)->id].weaponHeld & WEAPON_HELD_FLASHING)
+            ENT5(weapon)->palette ^= 3;
+        if (gEnt5Players[ENT5(weapon)->id].weaponHeld & WEAPON_HELD_SPIN) {
+            ENT5(weapon)->damage = gEnt5Players[ENT5(weapon)->id].swordLevel * 2 + 8;
+            ENT5(weapon)->attackType = ATTACK_SPIN;
         }
     }
-    Ent5_StateTransfer(e, t);
-    MM06_SpawnFx(e);
-    Ent5_AiStep(e);
-    if (En_table[e->f0a].f1b == 0) {
-        Ent5* c;
-        if (En_table[e->f0a].kind == 0)
+    Ent5_StateTransfer(weapon, (Ent5*)player);
+    MM06_SpawnFx(weapon);
+    Ent5_AiStep(weapon);
+    if (gEnt5Players[ENT5(weapon)->id].weaponHeld == 0) {
+        Ent5Actor* effect;
+        if (gEnt5Players[ENT5(weapon)->id].swordLevel == 0)
             return;
-        if (!(t->f29 & 0x40))
+        if (!(player->f29 & SWING_TIP_EFFECT))
             return;
-        c = ((Ent5* (*)(void))Func_0204bcc8)();
-        if (c == 0)
+        effect = ((Ent5Actor* (*)(void))Func_0204bcc8)();
+        if (effect == 0)
             return;
-        c->f08 = 6;
-        c->f09 = 0xf;
-        c->f0a = (En_table[e->f0a].kind == 1) ? 0x14 : 0x12;
-        if (((Ent5Face*)&e->f1c)->mirror)
-            c->f32 = e->f32 - data_020dc73c[e->f21 * 2];
+        effect->kind = 6;
+        effect->subKind = 0xf;
+        effect->id = (gEnt5Players[ENT5(weapon)->id].swordLevel == 1) ? 0x14 : 0x12;
+        // data_020dc73c: for each weapon frame, the {x, y} of its tip.
+        if (ENT5(weapon)->mirrored)
+            effect->x = ENT5(weapon)->x - data_020dc73c[ENT5(weapon)->frame * 2];
         else
-            c->f32 = e->f32 + data_020dc73c[e->f21 * 2];
-        c->f36 = e->f36 + data_020dc73c[e->f21 * 2 + 1];
-        c->f38 = e->f38;
-        c->f50 = e->f50;
-        func_0204c178(6, c);
+            effect->x = ENT5(weapon)->x + data_020dc73c[ENT5(weapon)->frame * 2];
+        effect->y = ENT5(weapon)->y + data_020dc73c[ENT5(weapon)->frame * 2 + 1];
+        effect->height = ENT5(weapon)->height;
+        effect->layer = ENT5(weapon)->layer;
+        func_0204c178(6, effect);
         return;
     }
-    if (t->f29 & 0x20)
-        L_02085f98(En_table[e->f0a].f28, 0x1c);
+    if (player->f29 & SWING_SOUND)
+        L_02085f98(gEnt5Players[ENT5(weapon)->id].actor, SFX_WEAPON_HELD);
 }
 
 extern "C" u8 data_0212cedc[], data_0212ceb4[], data_0212ceb2[];
@@ -323,81 +324,88 @@ void Ent5_TickAlt(Ent5* e)
     }
 }
 
-// 0x0207B560: move the template's state onto the live entity.  Recomputes the facing pair from
-// the direction byte, copies the pending 0x3D/0x3E/0x42 triple into the template, spawns the
-// child actor for the "has children" behaviours, retires the entity once it is out of them, and
-// finally blits the four name glyphs out of 0x020DC77C.
-// rom: 0x0207b560 Ent5_StateTransfer
-void Ent5_StateTransfer(Ent5* e, Ent5* t)
+// Keep a weapon and the player holding it in step: the weapon shows the frame that goes with the
+// player's, facing the same way, and takes its hit box from that frame. When it hit something, the
+// player gets its recoil. Hitting with a weapon that is held out makes it bounce off with a spark, or
+// puts it away.
+void Ent5_StateTransfer(Ent5* weapon, Ent5* player)
 {
-    Ent5* c;
-    u16 k;
-    e->f21 = t->f21 - 0x25;
-    if (En_table[e->f0a].f1b & 0x40)
-        ((Ent5Face*)&e->f1c)->mirror = 0;
-    else if (t->f2a & 2) ((Ent5Face*)&e->f1c)->mirror = ((Ent5Face*)&t->f1c)->mirror ^ 1; else ((Ent5Face*)&e->f1c)->mirror = ((Ent5Face*)&t->f1c)->mirror;
-    if (e->f41 & 0x80) {
-        if (t->f3d == 0 || t->f3d == 0x81) {
-            if (e->f42 != 0 || e->f4c == 0 || ((Ent5*)e->f4c)->f08 != 3 || ((Ent5*)e->f4c)->f09 != 0x2d) {
-                t->f3d = e->f3d;
-                t->f3e = e->f3e;
-                t->f42 = e->f42;
+    enum { FIRST_WEAPON_FRAME = 0x25 };     // the player's frames before it show no weapon
+    enum { RECOIL_FRAMES = 2, COOLDOWN_LAST = 0x81 };
+    Ent5Actor* spark;
+    u16 box;
+    ENT5(weapon)->frame = ENT5(player)->frame - FIRST_WEAPON_FRAME;
+    if (gEnt5Players[ENT5(weapon)->id].weaponHeld & WEAPON_HELD_SPIN)
+        ENT5(weapon)->mirrored = 0;
+    else if (ENT5(player)->direction & 2)   // sideways, the two are drawn facing opposite ways
+        ENT5(weapon)->mirrored = ENT5(player)->mirrored ^ 1;
+    else
+        ENT5(weapon)->mirrored = ENT5(player)->mirrored;
+    if (ENT5(weapon)->hit & ENT5_HIT_PENDING) {
+        if (ENT5(player)->hitCooldown == 0 || ENT5(player)->hitCooldown == COOLDOWN_LAST) {
+            // Actor 3/0x2d doesn't push the player back unless it asks for it.
+            if (ENT5(weapon)->knockbackFrames != 0 || ENT5(weapon)->hitActor == 0
+                || ENT5(weapon)->hitActor->kind != 3 || ENT5(weapon)->hitActor->subKind != 0x2d) {
+                ENT5(player)->hitCooldown = ENT5(weapon)->hitCooldown;
+                ENT5(player)->knockbackDir = ENT5(weapon)->knockbackDir;
+                ENT5(player)->knockbackFrames = ENT5(weapon)->knockbackFrames;
             }
-            e->f42 = 0;
-            e->f3e = 0;
-            e->f3d = 0;
+            ENT5(weapon)->knockbackFrames = 0;
+            ENT5(weapon)->knockbackDir = 0;
+            ENT5(weapon)->hitCooldown = 0;
         }
-        if (En_table[e->f0a].f1b != 0) {
-            switch (e->f41 & 0x7f) {
-            case 0xc:
+        if (gEnt5Players[ENT5(weapon)->id].weaponHeld != 0) {
+            switch (ENT5(weapon)->hit & 0x7f) {
+            case 0xc:       // it bounces off
             case 0x26:
-                En_table[e->f0a].f1b |= 8;
-                t->f42 = 2;
-                c = ((Ent5* (*)(void))Func_0204bcc8)();
-                if (c != 0) {
-                    c->f08 = 6;
-                    c->f09 = 0xf;
-                    c->f0a = 0x10;
-                    c->f32 = e->f32 + data_020dc70a[e->f2a];
-                    c->f36 = e->f36 + data_020dc70a[e->f2a + 1];
-                    c->f38 = e->f38;
-                    func_0204c178(6, c);
+                gEnt5Players[ENT5(weapon)->id].weaponHeld |= WEAPON_HELD_BOUNCED;
+                ENT5(player)->knockbackFrames = RECOIL_FRAMES;
+                spark = ((Ent5Actor* (*)(void))Func_0204bcc8)();
+                if (spark != 0) {
+                    spark->kind = 6;
+                    spark->subKind = 0xf;
+                    spark->id = 0x10;
+                    spark->x = ENT5(weapon)->x + data_020dc70a[ENT5(weapon)->direction];
+                    spark->y = ENT5(weapon)->y + data_020dc70a[ENT5(weapon)->direction + 1];
+                    spark->height = ENT5(weapon)->height;
+                    func_0204c178(6, spark);
                 }
-                if (!(En_table[e->f0a].f1b & 0x20))
-                    En_table[e->f0a].f1b &= ~1;
+                if (!(gEnt5Players[ENT5(weapon)->id].weaponHeld & WEAPON_HELD_FLASHING))
+                    gEnt5Players[ENT5(weapon)->id].weaponHeld &= ~WEAPON_HELD_1;
                 break;
-            case 0x34:
+            case 0x34:      // nothing happens
             case 0x3f:
                 break;
             default:
-                if ((e->f41 & 0x7f) == 4) {
+                if ((ENT5(weapon)->hit & 0x7f) == 4) {
                     GetGlobalContext();
                     if (!((int (*)(void))_Z11Game_IsBusyv)() && ((u8* (*)(void))WmManager_instance)()[1] != 0)
                         break;
                 }
-                if (!(En_table[e->f0a].f1b & 0xc0)) {
-                    En_table[e->f0a].f1b = 0;
-                    En_table[e->f0a].f04 = 0;
-                    En_table[e->f0a].f2c = 0;
-                    Ent5_Retire(e);
+                if (!(gEnt5Players[ENT5(weapon)->id].weaponHeld & WEAPON_HELD_NO_TAP)) {
+                    gEnt5Players[ENT5(weapon)->id].weaponHeld = 0;
+                    gEnt5Players[ENT5(weapon)->id].weaponState = 0;
+                    gEnt5Players[ENT5(weapon)->id].weapon = 0;
+                    Ent5_Retire(weapon);
                 }
                 break;
             }
         }
     }
-    if (e->f3d != 0) {
-        if ((s8)e->f3d > 0)
-            e->f3d--;
+    if (ENT5(weapon)->hitCooldown != 0) {
+        if ((s8)ENT5(weapon)->hitCooldown > 0)
+            ENT5(weapon)->hitCooldown--;
         else
-            e->f3d++;
+            ENT5(weapon)->hitCooldown++;
     }
-    k = (t->f21 - 0x25) * 4;
-    e->f48[0] = data_020dc77c[k];
-    e->f48[1] = data_020dc77c[k + 1];
-    e->f48[6] = data_020dc77c[k + 2];
-    e->f48[7] = data_020dc77c[k + 3];
-    if (((Ent5Face*)&e->f1c)->mirror)
-        e->f48[0] = -e->f48[0];
+    // data_020dc77c: for each weapon frame, the hit box's x, y, half width and half height.
+    box = (ENT5(player)->frame - FIRST_WEAPON_FRAME) * 4;
+    ENT5(weapon)->hitBox->x = data_020dc77c[box];
+    ENT5(weapon)->hitBox->y = data_020dc77c[box + 1];
+    ENT5(weapon)->hitBox->halfW = data_020dc77c[box + 2];
+    ENT5(weapon)->hitBox->halfH = data_020dc77c[box + 3];
+    if (ENT5(weapon)->mirrored)
+        ENT5(weapon)->hitBox->x = -ENT5(weapon)->hitBox->x;
 }
 
 // Bit-set membership tests over a u16 id window (mwcc keeps the 16-bit wrap as an add of the
@@ -419,92 +427,97 @@ int Ent5_HasFollower(int n)
            Ent5_Bit32(n + (u16)-0x485, 0xb, 0x801);
 }
 
-// 0x0207B908: the AI step.  Reads the facing pair out of the template, nudges the position by the
-// 0x020DC728 offset pair (mirrored when the entity's facing bit is set), asks func_02089E34
-// whether the tile is free, then spawns the follower or the child actor.
-// rom: 0x0207b908 Ent5_AiStep
+// The weapon's effect on the map this frame: finds where its tip is from the player's swing frame and
+// hits the map tile there. If that does nothing and the weapon is being held out, it taps the wall
+// instead, with a spark and a sound that tells hollow walls apart; some of those also get an effect
+// over the player.
 void Ent5_AiStep(Ent5* e)
 {
     s8 dx = 0;
     s8 dy = 0;
-    Ent5* t = En_table[e->f0a].f28;
+    Ent5Actor* player = gEnt5Players[ENT5(e)->id].actor;
     int hit;
     u8 tile;
-    Ent5* o;
-    Ent5* c;
-    u16 a, b;
-    u8 d;
-    int v = t->f29 & 0xf;
-    if (v == 0)
+    Ent5Actor* tapper;
+    Ent5Actor* effect;
+    u16 innerCell, tipCell;
+    u8 position;
+    int frame = ((Ent5*)player)->f29 & 0xf;
+    if (frame == 0)
         return;
-    d = v - 1;
-    a = 0;
-    b = 0;
-    if (d >= 11) {
-        d = (d - 11) & 1;
-        dx = TABS8(data_020dc728)[d * 4];
-        dy = TABS8(data_020dc728)[d * 4 + 1];
-        d = 1;
+    position = frame - 1;
+    innerCell = 0;
+    tipCell = 0;
+    if (position >= 11) {
+        // Past the table: the side position, moved down or up.
+        position = (position - 11) & 1;
+        dx = TABS8(data_020dc728)[position * 4];
+        dy = TABS8(data_020dc728)[position * 4 + 1];
+        position = 1;
     }
-    dx += TABS8(data_020dc728)[d * 2];
-    dy += TABS8(data_020dc728)[d * 2 + 1];
-    if (d < 3 && ((Ent5Face*)&t->f1c)->mirror)
+    dx += TABS8(data_020dc728)[position * 2];
+    dy += TABS8(data_020dc728)[position * 2 + 1];
+    if (position < 3 && player->mirrored)
         dx = -dx;
-    if (En_table[e->f0a].f1b == 0) {
-        if (d >= 3) {
-            b = (e->f36 + dy) >> 4;
-            if (d < 5)
+    if (gEnt5Players[ENT5(e)->id].weaponHeld == 0) {
+        // Swinging: pull the tip back a little (data_021167fc is 4 pixels). It must stay in the same
+        // map cell to hit it.
+        if (position >= 3) {
+            tipCell = (ENT5(e)->y + dy) >> 4;
+            if (position < 5)
                 dy -= data_021167fc;
             else
                 dy += data_021167fc;
-            a = (e->f36 + dy) >> 4;
-        } else if (v >= 12) {
-            b = (e->f32 + dx) >> 4;
-            if (((Ent5Face*)&t->f1c)->mirror)
+            innerCell = (ENT5(e)->y + dy) >> 4;
+        } else if (frame >= 12) {
+            tipCell = (ENT5(e)->x + dx) >> 4;
+            if (player->mirrored)
                 dx += data_021167fc;
             else
                 dx -= data_021167fc;
-            a = (e->f32 + dx) >> 4;
+            innerCell = (ENT5(e)->x + dx) >> 4;
         }
     }
-    if (e->f38 != 0 || a != b)
+    if (ENT5(e)->height != 0 || innerCell != tipCell)
         return;
-    if (En_table[e->f0a].f12 == 0xac)
+    if (gEnt5Players[ENT5(e)->id].f12 == 0xac)
         return;
     hit = 0;
-    if (((int (*)(Ent5*, int, int, int))Obj_HitTest)(e, 0, (u16)(e->f32 + dx), (u16)(e->f36 + dy)))
+    if (((int (*)(Ent5*, int, int, int))Obj_HitTest)(e, 0, (u16)(ENT5(e)->x + dx), (u16)(ENT5(e)->y + dy)))
         hit = 1;
     if (hit)
         return;
-    if (En_table[e->f0a].f1b == 0)
+    if (gEnt5Players[ENT5(e)->id].weaponHeld == 0)
         return;
-    if (En_table[e->f0a].f1b & 0xc0)
+    if (gEnt5Players[ENT5(e)->id].weaponHeld & WEAPON_HELD_NO_TAP)
         return;
     tile = ((int (*)(Ent5*, int, int))SDK_02083ccc)(e, dx, dy);
-    if (tile == 0x3c || tile == 0x52) {
-        L_02085f98(En_table[e->f0a].f28, 0x1f);
-        o = En_table[e->f0a].f28;
-        if (Ent5_HasFollower(((int (*)(int, int))MapTileAt2)((u16)(((e->f32 + dx) >> 4) | (((e->f36 + dy) >> 4) << 6)), 0x4000))
-            && tile == 0x3c && o != 0) {
-            c = ((Ent5* (*)(int, int, int))F_02076858)(0xf, 0x18, 0x60);
-            if (c != 0) {
-                ((void (*)(Ent5*, Ent5*, int, int))func_02050390)(o, c, 0, -0xc0000);
-                *(u32*)&c->f7c = o->f0a | 0x80;
+    if (tile == TILE_HOLLOW_WALL || tile == TILE_HOLLOW_WALL2) {
+        L_02085f98(gEnt5Players[ENT5(e)->id].actor, SFX_TAP_HOLLOW);
+        tapper = gEnt5Players[ENT5(e)->id].actor;
+        // Ent5_HasFollower: is it one of the map tiles that get the effect?
+        if (Ent5_HasFollower(((int (*)(int, int))MapTileAt2)(MAP_CELL(ENT5(e)->x + dx, ENT5(e)->y + dy), 0x4000))
+            && tile == TILE_HOLLOW_WALL && tapper != 0) {
+            effect = ((Ent5Actor* (*)(int, int, int))F_02076858)(0xf, 0x18, 0x60);
+            if (effect != 0) {
+                ((void (*)(Ent5Actor*, Ent5Actor*, int, int))func_02050390)(tapper, effect, 0, -0xc0000); // 12 pixels above
+                effect->owner = tapper->id | 0x80;
             }
         }
     } else {
-        L_02085f98(En_table[e->f0a].f28, 0x1d);
+        L_02085f98(gEnt5Players[ENT5(e)->id].actor, SFX_TAP_WALL);
     }
-    c = ((Ent5* (*)(void))Func_0204bcc8)();
-    if (c == 0)
+    // The spark at the weapon's tip.
+    effect = ((Ent5Actor* (*)(void))Func_0204bcc8)();
+    if (effect == 0)
         return;
-    c->f08 = 6;
-    c->f09 = 0xf;
-    c->f0a = 0x1a;
-    c->f32 = e->f32 + data_020dc712[e->f2a];
-    c->f36 = e->f36 + data_020dc712[e->f2a + 1];
-    c->f38 = e->f38;
-    func_0204c178(6, c);
+    effect->kind = 6;
+    effect->subKind = 0xf;
+    effect->id = 0x1a;
+    effect->x = ENT5(e)->x + data_020dc712[ENT5(e)->direction];
+    effect->y = ENT5(e)->y + data_020dc712[ENT5(e)->direction + 1];
+    effect->height = ENT5(e)->height;
+    func_0204c178(6, effect);
 }
 
 extern "C" void L_0208a240(...);
@@ -555,60 +568,64 @@ void Ent5_KeyDispatch(Ent5* e, int key, int id)
 extern "C" Ent5* data_0212c54c;
 extern "C" u8 data_0212c7c8[];
 #define Ent5_New() (((Ent5* (*)(void))Func_0204bcc8)())
+// Spawn what a map cell drops when a player changes its tile: `drop` is a MapDrop, `cell` the map cell
+// and `player` who did it. Most drops come straight from gEnt5BehaviourSpawns; two build their actor
+// here, and one picks between a rupee shard and 200 rupees by the game mode's chances.
 // rom: 0x0207bde0 Ent5_BehaviourDispatch
-void Ent5_BehaviourDispatch(int beh, int slot, Ent5* src)
+void Ent5_BehaviourDispatch(int drop, int cell, Ent5* player)
 {
-    Ent5BehaviourSpawn* d = &gEnt5BehaviourSpawns[beh];
-    Ent5* a;
-    switch (beh) {
-    case 14:
-        a = Ent5_New();
-        if (a == 0)
+    Ent5BehaviourSpawn* spawn = &gEnt5BehaviourSpawns[drop];
+    Ent5Actor* actor;
+    switch (drop) {
+    case DROP_ACTOR_8_4:
+        actor = Actor_New();
+        if (actor == 0)
             return;
-        a->f08 = 8;
-        a->f09 = 4;
-        a->f0a = 0xfe;
-        a->f32 = ((slot & 0x3f) << 4) | 8;
-        a->f36 = ((slot & 0xfc0) >> 2) | 8;
-        func_0204c178(2, a);
-        L_0208ae30(a);
-        if ((src->f50 & 0x4000) && (a->f50 & 0x8000)
-            && ((int (*)(int, int))MapTileAt2)((u16)((src->f32 >> 4) | ((src->f36 >> 4) << 6)), 0x8000)) {
-            a->f50 &= ~0x8000;
-            a->f50 |= 0x4000;
+        actor->kind = 8;
+        actor->subKind = 4;
+        actor->id = 0xfe;
+        actor->x = CELL_CENTER_X(cell);
+        actor->y = CELL_CENTER_Y(cell);
+        Actor_Link(2, actor);
+        L_0208ae30(actor);
+        // Keep it on the player's layer if the other one has a tile where the player stands.
+        if ((ENT5(player)->layer & LAYER_4000) && (actor->layer & LAYER_8000)
+            && Map_GetTile(MAP_CELL(ENT5(player)->x, ENT5(player)->y), LAYER_8000)) {
+            actor->layer &= ~LAYER_8000;
+            actor->layer |= LAYER_4000;
         }
-        func_0207c5d8(a);
+        Actor_SpawnFollower(actor);
         return;
-    case 15:
-        if (data_0212c54c != 0)
+    case DROP_MARKED_ACTOR:
+        if (gMarkedActor != 0)
             return;
-        a = Ent5_New();
-        if (a == 0)
+        actor = Actor_New();
+        if (actor == 0)
             return;
-        a->f08 = 6;
-        a->f09 = 0x3d;
-        a->f32 = ((slot & 0x3f) << 4) | 8;
-        a->f36 = ((slot & 0xfc0) >> 2) | 8;
-        func_0204c178(2, a);
-        data_0212c54c = a;
+        actor->kind = 6;
+        actor->subKind = 0x3d;
+        actor->x = CELL_CENTER_X(cell);
+        actor->y = CELL_CENTER_Y(cell);
+        Actor_Link(2, actor);
+        gMarkedActor = (Ent5*)actor;
         return;
-    case 17:
-        if (data_0211682c[data_0212c7c8[1]] >= (Rand32() & 0x1f))
-            d = data_02117abc;
+    case DROP_SHARD_OR_RUPEE_200:
+        if (gShardChances[gStageRecord[1]] >= (Rand32() & 0x1f))
+            spawn = gDropRupeeShard;
         else
-            d = data_02117aa0;
+            spawn = gDropRupee200;
         break;
     }
-    a = ((Ent5* (*)(int, int, int))F_02076858)(d->actorKind, d->actorSubkind, d->actorVariant);
-    if (a == 0)
+    actor = Actor_SpawnKind(spawn->actorKind, spawn->actorSubkind, spawn->actorVariant);
+    if (actor == 0)
         return;
-    a->f4c = (u8*)src;
-    a->f32 = ((slot & 0x3f) << 4) | 8;
-    a->f36 = ((slot & 0xfc0) >> 2) | 8;
-    a->f7e = d->parameter;
-    if (d->actorKind == 11) {
-        En_table[src->f0a].f0c = 8;
-        En_table[src->f0a].f38 = 0;
+    actor->hitActor = ENT5(player);
+    actor->x = CELL_CENTER_X(cell);
+    actor->y = CELL_CENTER_Y(cell);
+    actor->item.amount = spawn->parameter;
+    if (spawn->actorKind == DROP_KIND_PICKUP) {
+        En_table[ENT5(player)->id].f0c = 8;
+        En_table[ENT5(player)->id].f38 = 0;
     }
-    L_0208ae30(a);
+    L_0208ae30(actor);
 }

@@ -1,3 +1,4 @@
+#include "native_recovered_network.h"
 /* ARM7i wave 53: FAT-layer functions in autoload 1 (0x02fac000..0x02fbe000), written from the ROM disassembly. */
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -53,7 +54,6 @@ extern void func_02fb6b28(int drv);
 extern int func_02fb6b70(int drv);
 extern u8* func_02fb28c0(int drv);
 extern int func_02fb7bf0(u8* a, u8* b, u8* out, u8* path);
-extern u8* func_02fb8558(u8* a);
 extern int func_02fb9698(void);
 extern int func_02fb9680(void* p);
 extern struct File5770* func_02fb8780(u32 z, u8* dir, u8* name, u8* tmp, u32 z2);
@@ -102,7 +102,7 @@ int ARM7i_02FB5770(u8* path, u32 flags, int mode, u32 unused)
         err = 10;
         goto done;
     }
-    dir = func_02fb8558(vol + 0x98);
+    dir = ARM7I_02FB8558(vol + 0x98);
     if (dir == 0)
         goto done;
     if (func_02fb9698() == 0 || func_02fb9680(dir) != 0) {
@@ -191,7 +191,7 @@ done:
 struct Ent02FB79BC { u8 raw[32]; };
 struct Hist02FB79BC { int count; int index; u32 sector[3]; };
 extern u8* func_030435f0(u8* vol, u32 sector);
-extern u8* func_03042c00(u8* out, int* state, u8* entry, int count);
+extern u8* ARM7i_Gap_03042C00(u8* out, int* state, const u8* entry, int count);
 extern void func_02fbd30c(u8* buf);
 u8* ARM7i_02FB79BC(u8* vol, struct Hist02FB79BC* h, u8* out)
 {
@@ -213,7 +213,7 @@ u8* ARM7i_02FB79BC(u8* vol, struct Hist02FB79BC* h, u8* out)
             if (h->count <= first)
                 first = h->count;
             state = 0;
-            q = func_03042c00(out, &state, p, first);
+            q = ARM7i_Gap_03042C00(out, &state, p, first);
             func_02fbd30c(buf);
             if (q == 0)
                 return 0;
@@ -224,7 +224,7 @@ u8* ARM7i_02FB79BC(u8* vol, struct Hist02FB79BC* h, u8* out)
                     if (second > 16)
                         second = 16;
                     if (second != 0)
-                        q = func_03042c00(q, &state, buf + 28 + 15 * 32, second);
+                        q = ARM7i_Gap_03042C00(q, &state, buf + 28 + 15 * 32, second);
                     func_02fbd30c(buf);
                     if (q == 0)
                         return 0;
@@ -235,7 +235,7 @@ u8* ARM7i_02FB79BC(u8* vol, struct Hist02FB79BC* h, u8* out)
                             if (third > 16)
                                 third = 16;
                             if (third != 0)
-                                q = func_03042c00(q, &state, buf + 28 + 15 * 32, third);
+                                q = ARM7i_Gap_03042C00(q, &state, buf + 28 + 15 * 32, third);
                             func_02fbd30c(buf);
                             if (q == 0)
                                 return 0;

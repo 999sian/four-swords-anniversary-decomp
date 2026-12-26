@@ -15,19 +15,7 @@ struct Utf32Encoding : Encoding {
     int bytesToChars(const void* p, int bytes);
 };
 
-// Read cursor over an encoded string: {encoding, ptr, remaining bytes}.
-struct Cursor {
-    Encoding* enc;
-    const char* ptr;
-    int len;
-    Cursor();
-    Cursor(const unsigned short* s);   // UTF-16, NUL terminated
-    void set(Encoding* e, const char* p, int n);
-    int peek(int* consumed);
-    int next(int* consumed);
-    int count();
-    int encodeTo(char* dst, int n, Encoding* out);
-};
+#include "s5_Cursor.h"
 
 // Cursor-valued node (ROM vtable header 0x0211af34, slots at 0x0211af3c).
 struct Cls_0211af34 : Value {
@@ -62,7 +50,7 @@ Encoding* getEncoding(int lang);
 Encoding* getUtf16Encoding();
 Encoding* getUtf32Encoding();
 int toFullwidth(int c);
-int encodeFullwidth(char* dst, int n, Encoding* enc, Cursor* c);
+int encodeFullwidth(char* dst, int n, Encoding* enc, const Cursor* c);
 int formatInt(char* dst, int n, Encoding* enc, int lang, int value);
 int isPlural(int lang, int n);
 int thousandsSeparator(int lang, int n);

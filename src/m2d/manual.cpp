@@ -24,6 +24,7 @@
 #define EXTERN_C_DECL extern "C"
 
 #include "manual.h"
+#include "manual_video.h"
 namespace ntmv { namespace m2d { struct MtxFx22; } }
 extern "C" void MTX_Identity22_(ntmv::m2d::MtxFx22*);
 
@@ -36,7 +37,6 @@ extern "C" void applyScroll(void*, short);
 
 extern "C" void showCurrentPage(void* self);
 extern "C" void showGuide(void* self);
-extern "C" void Page_load(...);
 extern "C" void resetDragHistory(...);
 
 extern "C" const unsigned short* func_020be9e4(...);
@@ -106,7 +106,7 @@ extern "C" void _ZN4ntmv3m2d12ScrollButton16setArrowsPressedEbb(...);
 extern "C" void _ZN4ntmv3m2d14ManualTocPanel12toggleArrowsEv(...);
 extern "C" void GXx_SetMasterBrightness_(...);
 extern "C" void _ZN4ntmv3m2d15m2d_SetBackdropEt(...);
-extern "C" void data_02127180(...);
+extern "C" const char data_02127180[];
 extern "C" void _ZN4ntmv3m2d14ManualTocPanel6setTocEPKNS0_7TocDataE(...);
 extern "C" void _ZNK4ntmv3m2d14ManualTocPanel12selectedRowBEv(...);
 
@@ -117,7 +117,6 @@ extern "C" void func_020beda0(...);
 extern "C" int contentHeight(...);
 extern "C" void _ZN4ntmv3m2d12ManualViewer11requestExitEv(...);
 extern "C" void _ZN4ntmv3m2d18m2d_SetBlendWindowEv(...);
-extern "C" void func_020bf09c(...);
 extern "C" void _ZNK4ntmv3m2d14ManualTocPanel12selectedRowAEv(...);
 extern "C" void _ZN4ntmv3m2d18m2d_HeaderSetTitleEPNS0_15PageHeaderPanelEPKtt(...);
 
@@ -157,11 +156,11 @@ void ManualViewer::updateScroll()
     Point o1;
     o1.x = 0;
     o1.y = 0;
-    panelUp->vf01(&ctxUp, o1);
+    panels[0]->vf01(&ctxUp, o1);
     Point o2;
     o2.x = 0;
     o2.y = 0;
-    panelLow->vf01(&ctxLow, o2);
+    panels[1]->vf01(&ctxLow, o2);
 }
 
 
@@ -275,113 +274,117 @@ extern "C" int handleScrollButton(void* self, const ntmv::m2d::TouchInput* in)
 }
 
 // rom: 0x20bd474 handleDrag (ntmv::m2d::ManualViewer::handleDrag)
+// Scrolls the page with the stylus: it follows the drag, then keeps gliding and slows down after release.
+// Does nothing when the whole page fits on screen (func_020be8c0 is PageScroller::canScroll).
+// Returns 1 while the drag or the glide owns the input.
 extern "C" int handleDrag(void* self, const ntmv::m2d::TouchInput* in)
 {
-    M2::ManualViewer* v = (M2::ManualViewer*)self;
-    if (v->scroller.page == 0 || !func_020be8c0(&v->scroller))
+    M2::ManualViewer* viewer = (M2::ManualViewer*)self;
+    if (viewer->scroller.page == 0 || !func_020be8c0(&viewer->scroller))
         return 0;
 
     if (in->first) {
-        v->dragArea = in->y < M2::m2d_TocBgOffset(v->toc);
-        if (v->dragArea) {
-            v->dragStartY = in->y;
-            v->dragStartTop = v->scroller.top;
-            v->dragLastY = v->dragStartY;
-            v->dragDir = 0;
-            v->dragAnchorY = v->dragStartY;
-            resetDragHistory(v);
-            v->inputState = 3;
-            v->scroller.dirty = 1;
+        viewer->dragArea = in->y < M2::m2d_TocBgOffset(viewer->toc);
+        if (viewer->dragArea) {
+            viewer->dragStartY = in->y;
+            viewer->dragStartTop = viewer->scroller.top;
+            viewer->dragLastY = viewer->dragStartY;
+            viewer->dragDir = 0;
+            viewer->dragAnchorY = viewer->dragStartY;
+            resetDragHistory(viewer);
+            viewer->inputState = M2::MANUAL_INPUT_DRAG;
+            viewer->scroller.dirty = 1;
             return 1;
         }
     }
 
-    if (v->inputState != 3)
+    if (viewer->inputState != M2::MANUAL_INPUT_DRAG)
         return 0;
 
-    if (v->dragArea) {
+    if (viewer->dragArea) {
         if (in->touching) {
-            int cur;
-            v->dragDelta[2] = v->dragDelta[1];
-            v->dragDelta[1] = v->dragDelta[0];
-            cur = in->y;
-            v->dragDelta[0] = cur - v->dragLastY;
-            if (v->dragDelta[0] != 0) {
-                short dir = v->dragDelta[0] < 0 ? -1 : 1;
-                if (v->dragDir == 0) {
-                    v->dragDir = dir;
-                    v->dragAnchorY = cur;
-                } else if (v->dragDir != dir) {
-                    int d = cur - v->dragAnchorY;
-                    if (d < 0)
-                        d = -d;
-                    if (d <= 3) {
-                        cur = v->dragLastY;
+            int touchY;
+            viewer->dragDelta[2] = viewer->dragDelta[1];
+            viewer->dragDelta[1] = viewer->dragDelta[0];
+            touchY = in->y;
+            viewer->dragDelta[0] = touchY - viewer->dragLastY;
+            if (viewer->dragDelta[0] != 0) {
+                short dir = viewer->dragDelta[0] < 0 ? -1 : 1;
+                if (viewer->dragDir == 0) {
+                    viewer->dragDir = dir;
+                    viewer->dragAnchorY = touchY;
+                } else if (viewer->dragDir != dir) {
+                    int distance = touchY - viewer->dragAnchorY;
+                    if (distance < 0)
+                        distance = -distance;
+                    if (distance <= M2::MANUAL_DRAG_SLOP) {
+                        touchY = viewer->dragLastY;
                     } else {
-                        v->dragDir = dir;
-                        v->dragStartY = v->dragAnchorY + (v->dragDelta[0] < 0 ? -3 : 3);
-                        v->dragStartTop = v->scroller.top;
-                        v->dragAnchorY = cur;
-                        v->scroller.dirty = 1;
+                        viewer->dragDir = dir;
+                        viewer->dragStartY = viewer->dragAnchorY
+                            + (viewer->dragDelta[0] < 0 ? -M2::MANUAL_DRAG_SLOP : M2::MANUAL_DRAG_SLOP);
+                        viewer->dragStartTop = viewer->scroller.top;
+                        viewer->dragAnchorY = touchY;
+                        viewer->scroller.dirty = 1;
                     }
                 } else {
-                    v->dragAnchorY = cur;
+                    viewer->dragAnchorY = touchY;
                 }
             }
             {
-                int target = v->dragStartTop + v->dragStartY - cur;
-                int max = contentHeight(&v->scroller) - 322;
+                int target = viewer->dragStartTop + viewer->dragStartY - touchY;
+                int maxTop = contentHeight(&viewer->scroller) - M2::MANUAL_VIEW_HEIGHT;
                 if (target < 0)
                     target = 0;
-                v->scroller.target = target > max ? max : target;
+                viewer->scroller.target = target > maxTop ? maxTop : target;
             }
-            v->dragLastY = in->y;
+            viewer->dragLastY = in->y;
             return 1;
         }
         if (in->released) {
-            if (v->dragDelta[0] != 0) {
+            if (viewer->dragDelta[0] != 0) {
                 int i;
                 int sum;
-                int neg;
-                int q;
+                int negative;
+                int speed;
                 sum = 0;
                 for (i = 0; i < 3; i++)
-                    sum += v->dragDelta[i];
-                neg = sum < 0;
+                    sum += viewer->dragDelta[i];
+                negative = sum < 0;
                 if (sum < 0)
                     sum = -sum;
-                q = sum / 3;
-                if (q > 10)
-                    q = 10;
-                v->flingVel = (neg ? -q : q) << 4;
+                speed = sum / 3;
+                if (speed > M2::MANUAL_FLING_MAX_SPEED)
+                    speed = M2::MANUAL_FLING_MAX_SPEED;
+                viewer->flingVel = (negative ? -speed : speed) << 4;
             } else {
-                v->flingVel = 0;
+                viewer->flingVel = 0;
             }
         }
     }
 
-    if (v->flingVel != 0) {
-        int max = contentHeight(&v->scroller) - 322;
-        int target = v->scroller.top - v->flingVel / 16;
+    if (viewer->flingVel != 0) {
+        int maxTop = contentHeight(&viewer->scroller) - M2::MANUAL_VIEW_HEIGHT;
+        int target = viewer->scroller.top - viewer->flingVel / 16;
         short speed;
-        int m;
-        int neg;
+        int slowed;
+        int negative;
         if (target < 0)
             target = 0;
-        v->scroller.target = target > max ? max : target;
-        speed = v->flingVel;
-        neg = speed < 0;
+        viewer->scroller.target = target > maxTop ? maxTop : target;
+        speed = viewer->flingVel;
+        negative = speed < 0;
         if (speed < 0)
             speed = -speed;
-        m = speed - 7;
-        if (m <= 0)
-            m = 0;
-        v->flingVel = neg ? -m : m;
-        if (v->scroller.top == v->scroller.target)
-            v->flingVel = 0;
+        slowed = speed - M2::MANUAL_FLING_FRICTION;
+        if (slowed <= 0)
+            slowed = 0;
+        viewer->flingVel = negative ? -slowed : slowed;
+        if (viewer->scroller.top == viewer->scroller.target)
+            viewer->flingVel = 0;
     }
-    if (v->flingVel == 0)
-        v->inputState = 0;
+    if (viewer->flingVel == 0)
+        viewer->inputState = M2::MANUAL_INPUT_IDLE;
     return 1;
 }
 
@@ -479,11 +482,13 @@ void ManualViewer::requestExit() {
     exitRequested = true;
 }
 
-// 0x020bda90: publish three palette pointers and hand their address to the page scroller.
+// 0x020bda90: copy the three font pointers and share the array with the scroller.
+// The C-linkage name is the existing analyst-assigned label.
 // rom: 0x020bda90 _ZN4ntmv3m2d12ManualViewer11setPalettesEPKPKv
-void ManualViewer::setPalettes(const void* const src[3]) {
-    for (int i = 0; i < 3; i++) palettes[i] = src[i];
-    *(const void**)((char*)this + 0x40378) = (const void*)palettes;
+extern "C" void _ZN4ntmv3m2d12ManualViewer11setPalettesEPKPKv(
+    ManualViewer* self, NNSG2dFont* const* fonts) {
+    for (int i = 0; i < 3; i++) self->textEnv.fonts[i] = fonts[i];
+    self->scroller.fonts = self->textEnv.fonts;
 }
 }}
 // rom: 0x020bdabc clearVideoMemory
@@ -526,107 +531,125 @@ extern "C" int clearVideoMemory(void)
 
 // rom: 0x20bdb34 initVideo (ntmv::m2d::ManualViewer::initVideo)
 #define REG16(a) (*(volatile unsigned short*)(a))
+// Sets both screens up for the manual: the main engine on the bottom screen, BG3 as a direct-colour bitmap
+// for the page plus sprites for the UI, VRAM banks to match, and window 0 showing BG3 where the area outside
+// it shows the other layers. The screens start out white.
 extern "C" void initVideo(void* self)
 {
-    int blend;
-    REG16(0x04000304) = (unsigned short)(REG16(0x04000304) & ~0x8000);
-    func_02012eec(1, 3, 0);
-    func_02012f54(3);
-    func_020148f0(3);
-    REG32(0x04000000) = (REG32(0x04000000) & ~0x38000000) | 0x10000000;
-    REG32(0x04000000) = (REG32(0x04000000) & ~0x07000000) | 0x03000000;
-    REG16(0x04000008) = REG16(0x04000008) & ~3;
-    REG16(0x04000008) = REG16(0x04000008) & 0xffbf;
-    REG16(0x04000008) = (REG16(0x04000008) & 0x43) | 0xc000;
-    REG16(0x0400000a) = (REG16(0x0400000a) & ~3) | 1;
-    REG16(0x0400000a) = REG16(0x0400000a) & 0xffbf;
-    REG16(0x0400000a) = (REG16(0x0400000a) & 0x43) | 0xc400;
-    REG16(0x0400000c) = (REG16(0x0400000c) & ~3) | 2;
-    REG16(0x0400000c) = REG16(0x0400000c) & 0xffbf;
-    REG16(0x0400000c) = (REG16(0x0400000c) & 0x43) | 0x8800;
-    REG16(0x0400000e) = (REG16(0x0400000e) & ~3) | 3;
-    REG16(0x0400000e) = REG16(0x0400000e) & 0xffbf;
-    REG16(0x0400000e) = (REG16(0x0400000e) & 0x43) | 0x6084;
-    GX_SetBankForSubBG(4);
-    REG16(0x0400100e) = REG16(0x0400100e) & ~3;
-    REG16(0x0400100e) = REG16(0x0400100e) & 0xffbf;
-    REG16(0x0400100e) = (REG16(0x0400100e) & 0x43) | 0x6084;
-    func_02014af4(0x10);
-    blend = ((int (*)(void))_ZN4ntmv3m2d16m2d_GetBlendSizeEv)();
-    REG32(0x04000000) = (REG32(0x04000000) & 0xffcfffef) | blend;
-    func_02014d1c(0x20);
-    func_02015120(8);
-    blend = ((int (*)(void))_ZN4ntmv3m2d16m2d_GetBlendSizeEv)();
-    REG32(0x04001000) = (REG32(0x04001000) & 0xffcfffef) | blend;
-    func_02015210(0x100);
-    REG32(0x04000000) = (REG32(0x04000000) & ~0x1f00) | 0x1800;
-    REG32(0x04001000) = (REG32(0x04001000) & ~0x1f00) | 0x1800;
-    GXx_SetMasterBrightness_((void*)0x0400006c, 0x10);
-    GXx_SetMasterBrightness_((void*)0x0400106c, 0x10);
+    int objMapping;
+    REG_POWCNT1 = (unsigned short)(REG_POWCNT1 & ~POWCNT_MAIN_ON_TOP_SCREEN);
+    GX_SetGraphicsMode(DISPLAY_MODE_GRAPHICS, BG_MODE_BG3_EXTENDED, BG0_AS_2D);
+    GXS_SetGraphicsMode(BG_MODE_BG3_EXTENDED);
+
+    GX_SetBankForBG(VRAM_BANKS_AB);
+    REG_DISPCNT = (REG_DISPCNT & ~DISPCNT_MAP_BASE_MASK) | DISPCNT_MAP_BASE_128K;
+    REG_DISPCNT = (REG_DISPCNT & ~DISPCNT_TILE_BASE_MASK) | DISPCNT_TILE_BASE_192K;
+    REG_BG0CNT = REG_BG0CNT & ~BGCNT_PRIORITY_MASK;
+    REG_BG0CNT = REG_BG0CNT & BGCNT_NO_MOSAIC;
+    REG_BG0CNT = (REG_BG0CNT & BGCNT_KEEP_MASK) | BGCNT_TEXT_512x512;
+    REG_BG1CNT = (REG_BG1CNT & ~BGCNT_PRIORITY_MASK) | 1;
+    REG_BG1CNT = REG_BG1CNT & BGCNT_NO_MOSAIC;
+    REG_BG1CNT = (REG_BG1CNT & BGCNT_KEEP_MASK) | (BGCNT_TEXT_512x512 | BGCNT_MAP_8K);
+    REG_BG2CNT = (REG_BG2CNT & ~BGCNT_PRIORITY_MASK) | 2;
+    REG_BG2CNT = REG_BG2CNT & BGCNT_NO_MOSAIC;
+    REG_BG2CNT = (REG_BG2CNT & BGCNT_KEEP_MASK) | (BGCNT_TEXT_256x512 | BGCNT_MAP_16K);
+    REG_BG3CNT = (REG_BG3CNT & ~BGCNT_PRIORITY_MASK) | 3;
+    REG_BG3CNT = REG_BG3CNT & BGCNT_NO_MOSAIC;
+    REG_BG3CNT = (REG_BG3CNT & BGCNT_KEEP_MASK) | BGCNT_DIRECT_BITMAP_256x256;
+
+    GX_SetBankForSubBG(VRAM_BANK_C);
+    REG_BG3CNT_SUB = REG_BG3CNT_SUB & ~BGCNT_PRIORITY_MASK;
+    REG_BG3CNT_SUB = REG_BG3CNT_SUB & BGCNT_NO_MOSAIC;
+    REG_BG3CNT_SUB = (REG_BG3CNT_SUB & BGCNT_KEEP_MASK) | BGCNT_DIRECT_BITMAP_256x256;
+
+    GX_SetBankForOBJ(VRAM_BANK_E);
+    objMapping = m2d_GetObjMapping();
+    REG_DISPCNT = (REG_DISPCNT & DISPCNT_CLEAR_OBJ_MAPPING) | objMapping;
+    GX_SetBankForOBJExtPltt(VRAM_BANK_F);
+    GX_SetBankForSubOBJ(VRAM_BANK_D);
+    objMapping = m2d_GetObjMapping();
+    REG_DISPCNT_SUB = (REG_DISPCNT_SUB & DISPCNT_CLEAR_OBJ_MAPPING) | objMapping;
+    GX_SetBankForSubOBJExtPltt(VRAM_BANK_I);
+
+    REG_DISPCNT = (REG_DISPCNT & ~DISPCNT_LAYERS_MASK) | DISPCNT_LAYERS_BG3_OBJ;
+    REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~DISPCNT_LAYERS_MASK) | DISPCNT_LAYERS_BG3_OBJ;
+    GXx_SetMasterBrightness_(MASTER_BRIGHT, MASTER_BRIGHTNESS_WHITE);
+    GXx_SetMasterBrightness_(MASTER_BRIGHT_SUB, MASTER_BRIGHTNESS_WHITE);
     _ZN4ntmv3m2d18m2d_SetBlendWindowEv();
-    REG16(0x04000048) = (REG16(0x04000048) & ~0x3f) | 0x28;
-    REG16(0x0400004a) = (REG16(0x0400004a) & ~0x3f) | 0x37;
-    REG16(0x04001048) = (REG16(0x04001048) & ~0x3f) | 0x28;
-    REG16(0x0400104a) = (REG16(0x0400104a) & ~0x3f) | 0x37;
+    REG_WININ = (REG_WININ & ~WINDOW_LAYERS_MASK) | WINDOW_BG3_BLEND;
+    REG_WINOUT = (REG_WINOUT & ~WINDOW_LAYERS_MASK) | WINDOW_BG0_BG1_BG2_OBJ_BLEND;
+    REG_WININ_SUB = (REG_WININ_SUB & ~WINDOW_LAYERS_MASK) | WINDOW_BG3_BLEND;
+    REG_WINOUT_SUB = (REG_WINOUT_SUB & ~WINDOW_LAYERS_MASK) | WINDOW_BG0_BG1_BG2_OBJ_BLEND;
 }
 #undef REG16
 
 // rom: 0x20bdd60 showPage (ntmv::m2d::ManualViewer::showPage)
-extern "C" void showPage(void* self, const char* name, ntmv::m2d::ArcResourceAccessor* acc, int backward)
+// Goes to the page `name` of an archive: fades out the current page while it slides off, loads the new
+// one, resets the scroll widgets to it and fades it in. `backward` slides the other way.
+extern "C" void showPage(void* self, const char* name, ntmv::m2d::ArcResourceAccessor* resources, int backward)
 {
-    M2::ManualViewer* v = (M2::ManualViewer*)self;
-    int i, fade, x;
-    const void* res;
-    for (i = 0; i < 13; i++) {
-        fade = (i * 16) / 12;
-        _ZN4ntmv3m2d12ManualViewer12updateScrollEv(v);
+    M2::ManualViewer* viewer = (M2::ManualViewer*)self;
+    int i, fade, slideX;
+    const void* pageFile;
+
+    for (i = 0; i < M2::PAGE_FADE_STEPS + 1; i++) {
+        fade = (i * M2::PAGE_FADE_MAX) / M2::PAGE_FADE_STEPS;
+        viewer->updateScroll();
         OS_WaitVBlankIntr();
-        setFade(v, fade);
-        x = 0;
-        if (fade > 6) x = ((fade - 6) << 6) / 10;
-        if (backward) x = -x;
-        applyScroll(v, x);
+        setFade(viewer, fade);
+        slideX = 0;
+        if (fade > M2::PAGE_SLIDE_START)
+            slideX = ((fade - M2::PAGE_SLIDE_START) << M2::PAGE_SLIDE_DISTANCE_SHIFT) / (M2::PAGE_FADE_MAX - M2::PAGE_SLIDE_START);
+        if (backward) slideX = -slideX;
+        applyScroll(viewer, slideX);
     }
-    resetDragHistory(v);
-    v->scrollBtn->total = 0;
-    _ZN4ntmv3m2d12ScrollButton9setOffsetEi(v->scrollBtn, 0);
-    { int j;
-    for (j = 0; j < 2; j++) {
-        v->indicator[j]->total = 0;
-        _ZN4ntmv3m2d15ScrollIndicator9setOffsetEi(v->indicator[j], 0);
-    } }
-    unloadPage(v);
-    res = acc->findSub(0x6e747067, name);
-    if (res) {
-        M2::Allocator a;
-        a.heap = (M2::Heap*)v;
-        v->curPage = ((M2::Page* (*)(M2::Allocator*))_ZN4ntmv3m2d11m2d_NewPageEPNS0_9AllocatorE)(&a);
-        ::Page_load(v->curPage, &a, res, acc);
-        v->curPage->y = 0xae;
-        func_020be4c4(&v->scroller, v->curPage);
-        v->scrollBtn->total = v->scroller.page->height;
-        _ZN4ntmv3m2d12ScrollButton9setOffsetEi(v->scrollBtn, v->scroller.top);
-        for (i = 0; i < 2; i++) {
-            v->indicator[i]->total = v->scroller.page->height;
-            _ZN4ntmv3m2d15ScrollIndicator9setOffsetEi(v->indicator[i], v->scroller.top);
+
+    resetDragHistory(viewer);
+    viewer->scrollBtn->total = 0;
+    viewer->scrollBtn->setOffset(0);
+    {
+        int screen;
+        for (screen = 0; screen < 2; screen++) {
+            viewer->indicator[screen]->total = 0;
+            viewer->indicator[screen]->setOffset(0);
         }
     }
+    unloadPage(viewer);
+
+    pageFile = resources->findSub(M2::MANUAL_RESOURCE_PAGE, name);
+    if (pageFile) {
+        M2::Allocator allocator;
+        allocator.heap = (M2::Heap*)viewer;
+        viewer->curPage = M2::m2d_NewPage(&allocator);
+        ::Page_load(viewer->curPage, &allocator, pageFile, resources);
+        viewer->curPage->y = M2::MANUAL_LOWER_VIEW_HEIGHT;
+        PageScroller_SetPage(&viewer->scroller, viewer->curPage);
+        viewer->scrollBtn->total = viewer->scroller.page->height;
+        viewer->scrollBtn->setOffset(viewer->scroller.top);
+        for (i = 0; i < 2; i++) {
+            viewer->indicator[i]->total = viewer->scroller.page->height;
+            viewer->indicator[i]->setOffset(viewer->scroller.top);
+        }
+    }
+
     OS_WaitVBlankIntr();
-    _ZN4ntmv3m2d15m2d_SetBackdropEt(v->curPage->bgColor);
-    i = 13;
+    M2::m2d_SetBackdrop(viewer->curPage->bgColor);
+    i = M2::PAGE_FADE_STEPS + 1;
     while (i > 0) {
         i--;
-        fade = (i * 16) / 12;
-        _ZN4ntmv3m2d12ManualViewer12updateScrollEv(v);
+        fade = (i * M2::PAGE_FADE_MAX) / M2::PAGE_FADE_STEPS;
+        viewer->updateScroll();
         OS_WaitVBlankIntr();
-        setFade(v, fade);
-        x = 0;
-        if (fade > 6) x = -((fade - 6) << 6) / 10;
-        if (backward) x = -x;
-        applyScroll(v, x);
+        setFade(viewer, fade);
+        slideX = 0;
+        if (fade > M2::PAGE_SLIDE_START)
+            slideX = -((fade - M2::PAGE_SLIDE_START) << M2::PAGE_SLIDE_DISTANCE_SHIFT) / (M2::PAGE_FADE_MAX - M2::PAGE_SLIDE_START);
+        if (backward) slideX = -slideX;
+        applyScroll(viewer, slideX);
     }
-    if (((unsigned char*)v->toc)[0xad] != 0) return;
-    _ZN4ntmv3m2d18m2d_SetBlendWindowEv();
+
+    if (viewer->toc->arrowsOff != 0) return;
+    M2::m2d_SetBlendWindow();
 }
 
 // rom: 0x20bdfc0 unloadPage (ntmv::m2d::ManualViewer::unloadPage)
@@ -652,9 +675,9 @@ extern "C" void loadManualForLanguage(void* self, unsigned short lang)
     }
     M2::ArcResourceAccessor* arc = &v->arc;
     if (!arc->exists(0x6e746d63, lang, (const char*)data_02127178)) {
-        struct { int a; unsigned short* b; } r;
+        ManualLanguageList r;
         func_020bf09c(&r, data_02127180, &v->arc);
-        lang = *r.b;
+        lang = *r.langs;
     }
     M2::ArcResourceAccessor* a1 = &v->arc;
     a1->setSub(lang);

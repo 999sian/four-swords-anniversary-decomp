@@ -51,7 +51,7 @@ bool _ZN10KmsgInterp3runEjiP6MsgCtx(KmsgInterp*,unsigned,int,MsgCtx*);
 void func_0200c574(GameContext*,GameContext*(*)(GameContext*),void*);                 // __register_global_object
 void* DataManager_loadFileToHeap(unsigned*,const char*,int);    // File_LoadAll(unsigned* outSize, const char* path, int align)
 void _ZN9SoundData4initEv(...);          // SoundData::init
-void func_020c4ec0(FontHolder*,void*);                 // FontHolder::load
+void func_020c4ec0(NNSG2dFont*, const void*);         // NNSG2dFont initialization
 WirelessBusyView* GetWirelessSession();            // Game_GetMgr
 int Game_MgrCheck(WirelessBusyView*);
 extern char data_0211ed30[];             // ObjV108 vtable address point
@@ -209,14 +209,14 @@ void GameContext::setKmsg(void* kmsg, unsigned size) {
 //   unsigned size;
 //   void* nftr = File_LoadAll(&size, g_fontPath, 32);
 //   if (!nftr) return;
-//   font.load(nftr);
+//   initialize the NFTR font object
 void GameContext::loadFont()
 {
 
     unsigned size;
     void* data=DataManager_loadFileToHeap(&size,data_0211abfc.fontPath,32);
     if(!data)return;
-    func_020c4ec0(&font,data);
+    func_020c4ec0(&font.font,data);
 
 }
 
@@ -312,4 +312,4 @@ extern "C" void showMessage(GameContext* self,unsigned key,KmsgInterp* interpret
 int GameContext::getLanguage() { return data_020dd9ac[gRegionLanguage]; }
 
 // rom: 0x0208dfc0 _ZN11GameContext7getFontEv
-FontHolder* GameContext::getFont() { return &font; }
+NNSG2dFont* GameContext::getFont() { return &font.font; }

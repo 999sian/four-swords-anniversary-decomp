@@ -41,7 +41,7 @@ extern "C" void _ZN4ntmv3m2d8UIStatic8setFrameEPNS0_10ObjManagerEi(...);
 extern "C" ntmv::m2d::ScrollButton* _ZN4ntmv3m2d19m2d_newScrollButtonEPNS0_9AllocatorE(ntmv::m2d::Allocator*);
 extern "C" void _ZN4ntmv3m2d7UIPanel4initEPNS0_9AllocatorEPPNS0_9UIElementEiPKNS0_5PointES9_(...);
 extern "C" ntmv::m2d::UIPanel* _ZN4ntmv3m2d12m2d_newPanelEPNS0_9AllocatorE(ntmv::m2d::Allocator*);
-extern "C" ntmv::m2d::UIElement* _ZN4ntmv3m2d14m2d_newElementEPNS0_9AllocatorENS0_5PointES3_(ntmv::m2d::Allocator*, ntmv::m2d::Point*, ntmv::m2d::Point*);
+namespace ntmv { namespace m2d { UIElement* m2d_newElement(Allocator*, Point, Point); }}
 extern "C" void _ZN4ntmv3m2d6detail10ItemsPanel13setExtraChildEiPNS0_9UIElementE(...);
 extern "C" void _ZN4ntmv3m2d8UIStatic4initEPNS0_5PointES3_i(...);
 extern "C" ntmv::m2d::UIStatic* _ZN4ntmv3m2d13ObjButton_NewEPNS0_9AllocatorE(ntmv::m2d::Allocator*);   // 0x020b88b0 builds a UIStatic
@@ -88,14 +88,12 @@ extern "C" bool contains(...);
 extern "C" void _ZN4ntmv3m2d9ObjButton4tickEv(...);
 inline void* operator new(unsigned long, void* p) { return p; }   // placement new (mwcc null-checks it)
 namespace ntmv { namespace m2d {
-extern "C" void ObjTextCanvas(...);
-extern "C" void func_020c6b50(const NNSG2dTextCanvas* tc, int x, int y, int width, int height, int color, unsigned int flags, const void* text, NNSG2dTextDir dir);
 
 extern "C" void rebuildChildList(ManualTocPanel*);
 extern "C" void updatePager(ManualTocPanel*);
 extern "C" int stepNext(ManualTocPanel*);
 extern "C" void showBanner(ManualTocPanel*, int);
-extern "C" void fillPlain(detail::ItemsPanel*, const ItemRec*, int, int);
+extern "C" void fillPlain(detail::ItemsPanel*, const ItemRec*, int, short);
 extern "C" int func_020b8e88(UIElement** elems, int n, Point* p);   // ROM's own hit-test copy
 
 #define REG_DISPCNT (*(volatile unsigned int*)0x04000000)
@@ -140,418 +138,164 @@ extern "C" ntmv::m2d::ManualTocPanel* ManualTocPanel(ntmv::m2d::ManualTocPanel* 
 }
 namespace ntmv { namespace m2d {
 // rom: 0x20ba0d0 func_020ba0d0
-extern "C" asm void func_020ba0d0(void)
+struct TocButtonDesc { short x, y, w, h; unsigned short id, extra, label; };
+struct TocLabelDesc { unsigned short id; short x, y, w, h; };
+extern "C" void func_020ba0d0(ManualTocPanel* self, Allocator* ctx, ObjManager* objMgr, const TextEnv* env,
+                              short variant, const unsigned short* const* labels, void* sound)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0xe4
-    add r4, sp, #0x108
-    ldrsh r5, [r4]
-    mov sb, r0
-    mov r7, r2
-    mov r0, #0xc0
-    mov r2, #0x100
-    strh r0, [sb, #0xa]
-    ldr r0, [sp, #0x10c]
-    mov r8, r1
-    strh r2, [sb, #8]
-    str r0, [sp, #0x10c]
-    ldr r4, [sp, #0x110]
-    mov r10, #0x80
-    str r4, [sb, #0x1c]
-    mov r6, #0x60
-    strh r10, [sb, #4]
-    mov r2, #0
-    cmp r5, #0x40
-    ldr r1, =data_020def5c
-    movgt r2, #1
-    mov r0, #0x46
-    mla r0, r2, r0, r1
-    mvn r4, #0
-    str r0, [sp, #0x20]
-    add r0, r4, #0x10000
-    str r3, [sp, #0x14]
-    str r7, [sb, #0x18]
-    strh r6, [sb, #6]
-    mov r10, #0
-    str r0, [sp, #0x28]
-    str r0, [sp, #0x24]
-_L20ba154:
-    mov r0, r8
-    bl _ZN4ntmv3m2d16ManualButton_NewEPNS0_9AllocatorE
-    mov r11, r0
-    ldr r0, [sp, #0x20]
-    mov r1, #0xe
-    mla r5, r10, r1, r0
-    ldrh r2, [r5, #0xc]
-    ldr r0, [sp, #0x24]
-    cmp r2, r0
-    ldrne r0, =data_020def18
-    moveq r6, #0
-    movne r1, #0xa
-    mlane r6, r2, r1, r0
-    cmp r6, #0
-    streq r4, [sp, #0x1c]
-    beq _L20ba1a4
-    ldrh r1, [r6]
-    mov r0, r7
-    bl _ZN4ntmv3m2d18ObjManager_AllocIdEPNS0_10ObjManagerEi
-    str r0, [sp, #0x1c]
-_L20ba1a4:
-    ldrh r1, [r5, #0xa]
-    ldr r0, [sp, #0x28]
-    cmp r1, r0
-    streq r4, [sp, #0x18]
-    beq _L20ba1c4
-    mov r0, r7
-    bl _ZN4ntmv3m2d18ObjManager_AllocIdEPNS0_10ObjManagerEi
-    str r0, [sp, #0x18]
-_L20ba1c4:
-    ldrsh r2, [r5, #6]
-    ldrsh r1, [r5, #4]
-    ldrsh r0, [r5, #2]
-    strh r2, [sp, #0x84]
-    strh r1, [sp, #0x82]
-    ldrsh r2, [r5]
-    strh r0, [sp, #0x88]
-    ldrh r1, [r5, #8]
-    mov r0, r7
-    strh r2, [sp, #0x86]
-    bl _ZN4ntmv3m2d18ObjManager_AllocIdEPNS0_10ObjManagerEi
-    ldr r1, [sp, #0x18]
-    mov r3, r0
-    str r1, [sp]
-    ldr r1, [sp, #0x1c]
-    mov r0, r11
-    str r1, [sp, #4]
-    add r1, sp, #0x86
-    add r2, sp, #0x82
-    bl func_020bba38
-    add r0, sb, r10, lsl #2
-    cmp r6, #0
-    str r11, [r0, #0x64]
-    beq _L20ba330
-    ldrsh r2, [r6, #8]
-    ldrsh r1, [r6, #6]
-    ldr r0, [sp, #0x14]
-    strh r1, [sp, #0x7a]
-    strh r2, [sp, #0x7c]
-    ldr ip, [r0, #4]
-    ldrsh r11, [r6, #4]
-    ldrsh r3, [r6, #2]
-    mov r1, #0
-    add r0, sp, #0xbc
-    strh r3, [sp, #0x7e]
-    strh r11, [sp, #0x80]
-    str ip, [sp]
-    mov r3, r1
-    str r3, [sp, #4]
-    add r2, sp, #0x7e
-    add r3, sp, #0x7a
-    bl ObjTextCanvas
-    ldrsh r3, [r6, #6]
-    ldrh r2, [r5, #0xc]
-    mov r1, #0
-    add r0, sp, #0x2c
-    strb r1, [r0]
-    strb r1, [r0, #1]
-    ldr r0, [sp, #0x10c]
-    mov r3, r3, lsl #3
-    ldr r1, [r0, r2, lsl #2]
-    ldr r2, [sp, #0xd8]
-    ldrsh r0, [r6, #8]
-    ldr r2, [r2]
-    ldr r2, [r2, #8]
-    mov r0, r0, lsl #3
-    ldrb r2, [r2, #7]
-    cmp r2, #7
-    addls pc, pc, r2, lsl #2
-    b _L20ba2f8
-    b _L20ba2d4
-    b _L20ba2e0
-    b _L20ba2e0
-    b _L20ba2ec
-    b _L20ba2ec
-    b _L20ba2f4
-    b _L20ba2f4
-    b _L20ba2d4
-_L20ba2d4:
-    mov r2, #1
-    strb r2, [sp, #0x2c]
-    b _L20ba2f8
-_L20ba2e0:
-    mov r2, #1
-    strb r2, [sp, #0x2d]
-    b _L20ba2f8
-_L20ba2ec:
-    strb r4, [sp, #0x2c]
-    b _L20ba2f8
-_L20ba2f4:
-    strb r4, [sp, #0x2d]
-_L20ba2f8:
-    str r0, [sp]
-    mov r0, #1
-    str r0, [sp, #4]
-    mov r0, #0x480
-    str r0, [sp, #8]
-    str r1, [sp, #0xc]
-    ldrb r2, [sp, #0x2c]
-    ldrb r1, [sp, #0x2d]
-    add r0, sp, #0xd4
-    strb r2, [sp, #0x10]
-    strb r1, [sp, #0x11]
-    mov r1, #0
-    mov r2, r1
-    bl func_020c6b50
-_L20ba330:
-    add r10, r10, #1
-    cmp r10, #5
-    blt _L20ba154
-    ldr r6, =data_020def36
-    mov r4, #0
-    mov r5, #0x12
-_L20ba348:
-    mov r0, r8
-    bl _ZN4ntmv3m2d17m2d_newItemsPanelEPNS0_9AllocatorE
-    mla r1, r4, r5, r6
-    add r2, sb, r4, lsl #2
-    str r0, [r2, #0x5c]
-    str r1, [sp]
-    ldr r0, [r2, #0x5c]
-    ldr r3, [sp, #0x14]
-    mov r1, r8
-    mov r2, r7
-    bl _ZN4ntmv3m2d6detail10ItemsPanel4initEPNS0_9AllocatorEPNS0_10ObjManagerEPKNS0_7TextEnvEPKNS0_14ItemsPanelDescE
-    add r4, r4, #1
-    cmp r4, #2
-    blt _L20ba348
-    mov r0, r8
-    bl _ZN4ntmv3m2d13ObjButton_NewEPNS0_9AllocatorE
-    mov r2, #0x1a
-    str r0, [sb, #0x88]
-    sub r1, r2, #0xc1
-    mov r5, #0xc0
-    mov r10, #0
-    strh r1, [sp, #0x76]
-    mov r0, r7
-    strh r5, [sp, #0x72]
-    strh r2, [sp, #0x74]
-    strh r10, [sp, #0x78]
-    mov r1, #0x26
-    bl _ZN4ntmv3m2d18ObjManager_AllocIdEPNS0_10ObjManagerEi
-    mov r3, r0
-    ldr r0, [sb, #0x88]
-    add r1, sp, #0x76
-    add r2, sp, #0x72
-    bl _ZN4ntmv3m2d8UIStatic4initEPNS0_5PointES3_i
-    ldr r0, [sb, #0x88]
-    mov r1, r7
-    mov r2, #1
-    bl _ZN4ntmv3m2d8UIStatic8setFrameEPNS0_10ObjManagerEi
-    ldr r0, [sb, #0x88]
-    mov r1, r10
-    ldr r2, [r0]
-    ldr r2, [r2, #0x10]
-    blx r2
-    ldr r0, [sb, #0x60]
-    ldr r2, [sb, #0x88]
-    mov r1, r10
-    bl _ZN4ntmv3m2d6detail10ItemsPanel13setExtraChildEiPNS0_9UIElementE
-    mov r4, #0xba
-    sub r0, r4, #0xd8
-    strh r0, [sp, #0x6e]
-    mov r0, #0x24
-    strh r0, [sp, #0x70]
-    strh r5, [sp, #0x6c]
-    strh r4, [sp, #0x6a]
-    mov r0, r8
-    add r1, sp, #0x6e
-    add r2, sp, #0x6a
-    bl _ZN4ntmv3m2d14m2d_newElementEPNS0_9AllocatorENS0_5PointES3_
-    mov r2, r0
-    ldr r0, [sb, #0x5c]
-    str r2, [sb, #0x8c]
-    mov r1, r10
-    bl _ZN4ntmv3m2d6detail10ItemsPanel13setExtraChildEiPNS0_9UIElementE
-    ldr r1, [sb, #0x8c]
-    mov r0, #0x1f
-    str r1, [sb, #0x80]
-    strh r0, [sp, #0x66]
-    mov r0, #0x3b
-    strh r0, [sp, #0x68]
-    strh r4, [sp, #0x62]
-    strh r5, [sp, #0x64]
-    mov r0, r8
-    add r1, sp, #0x66
-    add r2, sp, #0x62
-    bl _ZN4ntmv3m2d14m2d_newElementEPNS0_9AllocatorENS0_5PointES3_
-    mov r2, r0
-    ldr r0, [sb, #0x60]
-    str r2, [sb, #0x90]
-    mov r1, #1
-    bl _ZN4ntmv3m2d6detail10ItemsPanel13setExtraChildEiPNS0_9UIElementE
-    ldr r1, [sb, #0x90]
-    ldr r0, [sb, #0x5c]
-    str r1, [sb, #0x84]
-    str r0, [sp, #0x94]
-    ldr r1, [sb, #0x60]
-    mov r0, r8
-    str r1, [sp, #0x98]
-    bl _ZN4ntmv3m2d12m2d_newPanelEPNS0_9AllocatorE
-    str r0, [sb, #0x58]
-    mov r0, #0x3b
-    rsb r0, r0, #0x1c4
-    strh r0, [sp, #0x5a]
-    strh r5, [sp, #0x5c]
-    strh r10, [sp, #0x5e]
-    strh r10, [sp, #0x60]
-    add r1, sp, #0x5e
-    str r1, [sp]
-    add r0, sp, #0x5a
-    str r0, [sp, #4]
-    ldr r0, [sb, #0x58]
-    mov r1, r8
-    add r2, sp, #0x94
-    mov r3, #2
-    bl _ZN4ntmv3m2d7UIPanel4initEPNS0_9AllocatorEPPNS0_9UIElementEiPKNS0_5PointES9_
-    mov r0, r8
-    bl _ZN4ntmv3m2d12m2d_newPanelEPNS0_9AllocatorE
-    mov r6, r0
-    mov r0, r8
-    bl _ZN4ntmv3m2d19m2d_newScrollButtonEPNS0_9AllocatorE
-    str r0, [sb, #0x94]
-    mov r0, #0x4b
-    strh r0, [sp, #0x56]
-    strh r10, [sp, #0x58]
-    mov r0, #0xae
-    str r0, [sp]
-    ldr r0, [sb, #0x94]
-    mov r1, r8
-    mov r2, r7
-    add r3, sp, #0x56
-    bl _ZN4ntmv3m2d12ScrollButton4initEPNS0_9AllocatorEPNS0_10ObjManagerEPNS0_5PointEs
-    mov r0, r8
-    bl _ZN4ntmv3m2d13ObjButton_NewEPNS0_9AllocatorE
-    mov r5, r0
-    mov r0, #0x17
-    mov r11, #0x23
-    mov r4, #0x100
-    strh r0, [sp, #0x50]
-    mov r0, r7
-    mov r1, r11
-    strh r10, [sp, #0x52]
-    strh r10, [sp, #0x54]
-    strh r4, [sp, #0x4e]
-    bl _ZN4ntmv3m2d18ObjManager_AllocIdEPNS0_10ObjManagerEi
-    mov r3, r0
-    mov r0, r5
-    add r1, sp, #0x52
-    add r2, sp, #0x4e
-    bl _ZN4ntmv3m2d8UIStatic4initEPNS0_5PointES3_i
-    ldrb r0, [r5, #0x10]
-    sub r11, r11, #0x7a
-    add lr, sp, #0x4a
-    orr r0, r0, #2
-    strb r0, [r5, #0x10]
-    ldr r1, [sb, #0x64]
-    str r5, [sb, #0x78]
-    str r1, [sp, #0xa8]
-    ldr r2, [sb, #0x68]
-    mov r0, r6
-    str r2, [sp, #0xac]
-    ldr r3, [sb, #0x6c]
-    mov r1, r8
-    str r3, [sp, #0xb0]
-    ldr ip, [sb, #0x94]
-    add r2, sp, #0xa8
-    str r5, [sp, #0xb8]
-    mov r5, #0x17
-    strh r5, [sp, #0x48]
-    str ip, [sp, #0xb4]
-    strh r11, [sp, #0x4c]
-    strh r4, [sp, #0x46]
-    strh r10, [sp, #0x4a]
-    str lr, [sp]
-    add r5, sp, #0x46
-    mov r3, #5
-    str r5, [sp, #4]
-    bl _ZN4ntmv3m2d7UIPanel4initEPNS0_9AllocatorEPPNS0_9UIElementEiPKNS0_5PointES9_
-    str r6, [sp, #0x8c]
-    ldr r1, [sb, #0x58]
-    mov r0, #0xab
-    strh r0, [sp, #0x40]
-    mov r0, #0x96
-    str r1, [sp, #0x90]
-    strh r0, [sp, #0x44]
-    strh r4, [sp, #0x3e]
-    strh r10, [sp, #0x42]
-    add r1, sp, #0x42
-    str r1, [sp]
-    add r0, sp, #0x3e
-    str r0, [sp, #4]
-    add r0, sb, #0x20
-    mov r1, r8
-    add r2, sp, #0x8c
-    mov r3, #2
-    bl _ZN4ntmv3m2d7UIPanel4initEPNS0_9AllocatorEPPNS0_9UIElementEiPKNS0_5PointES9_
-    mov r0, r8
-    bl _ZN4ntmv3m2d13ObjButton_NewEPNS0_9AllocatorE
-    mov r6, r0
-    mov r5, #0x15
-    mov r1, #0x24
-    mov r0, r7
-    strh r4, [sp, #0x36]
-    strh r10, [sp, #0x3a]
-    strh r10, [sp, #0x3c]
-    strh r5, [sp, #0x38]
-    bl _ZN4ntmv3m2d18ObjManager_AllocIdEPNS0_10ObjManagerEi
-    mov r3, r0
-    mov r0, r6
-    add r1, sp, #0x3a
-    add r2, sp, #0x36
-    bl _ZN4ntmv3m2d8UIStatic4initEPNS0_5PointES3_i
-    ldrb r0, [r6, #0x10]
-    mov r1, r8
-    mov r7, #0x56
-    orr r0, r0, #2
-    strb r0, [r6, #0x10]
-    ldr r0, [sb, #0x70]
-    str r6, [sb, #0x7c]
-    str r0, [sp, #0x9c]
-    ldr r8, [sb, #0x74]
-    add r3, sp, #0x32
-    strh r4, [sp, #0x2e]
-    str r8, [sp, #0xa0]
-    str r6, [sp, #0xa4]
-    strh r5, [sp, #0x30]
-    strh r7, [sp, #0x34]
-    strh r10, [sp, #0x32]
-    add r2, sp, #0x2e
-    str r3, [sp]
-    mov r4, #3
-    str r2, [sp, #4]
-    add r0, sb, #0x3c
-    add r2, sp, #0x9c
-    mov r3, r4
-    bl _ZN4ntmv3m2d7UIPanel4initEPNS0_9AllocatorEPPNS0_9UIElementEiPKNS0_5PointES9_
-    mov r0, sb
-    mov r1, r10
-    mov r2, r10
-    bl _ZN4ntmv3m2d14ManualTocPanel16setPagerDisabledEii
-    mov r1, #2
-    mov r0, sb
-    bl _ZN4ntmv3m2d14ManualTocPanel7setModeEi
-    mov r2, #0x89
-    sub r3, r4, #0x33
-    strh r2, [sb, #0xa4]
-    mov r2, #0x3b
-    mov r0, sb
-    mov r1, #1
-    strh r3, [sb, #0xa0]
-    strh r10, [sb, #0xa2]
-    strh r2, [sb, #0xa6]
-    bl _ZN4ntmv3m2d14ManualTocPanel16setArrowsEnabledEb
-    add sp, sp, #0xe4
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    const TocButtonDesc* tab;
+    int i;
+    int half;
+    UIElement* kids[2];
+    UIElement* kids2[2];
+
+    self->sound = sound;
+    self->objMgr = objMgr;
+    self->x = 0x80;
+    self->y = 0x60;
+    self->w = 0x100;
+    self->h = 0xc0;
+    half = 0;
+    if (variant > 64)
+        half = 1;
+    tab = (const TocButtonDesc*)(data_020def5c + half * 70);
+    for (i = 0; i < 5; i++) {
+        ManualButton* b = ManualButton_New(ctx);
+        const TocButtonDesc* d = &tab[i];
+        const TocLabelDesc* l;
+        int labelId;
+        int extraId;
+        if (d->label == 0xffff)
+            l = 0;
+        else
+            l = (const TocLabelDesc*)data_020def18 + d->label;
+        if (l == 0)
+            labelId = -1;
+        else
+            labelId = ObjManager_AllocId(objMgr, l->id);
+        if (d->extra == 0xffff)
+            extraId = -1;
+        else
+            extraId = ObjManager_AllocId(objMgr, d->extra);
+        Point pos;
+        Point size;
+        size.y = d->h;
+        size.x = d->w;
+        pos.y = d->y;
+        pos.x = d->x;
+        func_020bba38(b, &pos, &size, ObjManager_AllocId(objMgr, d->id), extraId, labelId);
+        self->buttons[i] = b;
+        if (l != 0) {
+            struct ObjTextCanvas nc;
+            _ZN4ntmv3m2d13ObjTextCanvasC1EiPKNS0_5PointES4_P10NNSG2dFonts(
+                &nc, 0, BlitPoint(l->x, l->y), BlitPoint(l->w, l->h), env->fonts[1], 0);
+            {
+            int w = l->w * 8;
+            int h = l->h * 8;
+            const unsigned short* text = labels[d->label];
+            NNSG2dTextDir dir;
+            signed char* dp = (signed char*)&dir;
+            dp[0] = 0;
+            dp[1] = 0;
+            switch (nc.text.font->info->glyph->rotate) {
+            case 0: case 7: dir.x = 1; break;
+            case 1: case 2: dir.y = 1; break;
+            case 3: case 4: dir.x = -1; break;
+            case 5: case 6: dir.y = -1; break;
+            }
+            ::func_020c6b50(&nc.text, 0, 0, w, h, 1, 0x480, text, dir);
+            }
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        self->lists[i] = _ZN4ntmv3m2d17m2d_newItemsPanelEPNS0_9AllocatorE(ctx);
+        self->lists[i]->init(ctx, objMgr, env, (const ItemsPanelDesc*)data_020def36 + i);
+    }
+    {
+        self->banner = _ZN4ntmv3m2d13ObjButton_NewEPNS0_9AllocatorE(ctx);
+        // The returned Points are non-const temporaries, valid until each init call returns.
+        self->banner->init(
+            const_cast<Point*>(&static_cast<const Point&>(BlitPoint(-0xa7, 0))),
+            const_cast<Point*>(&static_cast<const Point&>(BlitPoint(0xc0, 0x1a))),
+            ObjManager_AllocId(objMgr, 0x26));
+        self->banner->setFrame(objMgr, 1);
+        self->banner->setVisible(0);
+        self->lists[1]->setExtraChild(0, self->banner);
+    }
+    {
+        self->elemA = m2d_newElement(ctx, BlitPoint(-0x1e, 0x24), BlitPoint(0xba, 0xc0));
+        self->lists[0]->setExtraChild(0, self->elemA);
+        self->frameA = self->elemA;
+    }
+    {
+        self->elemB = m2d_newElement(ctx, BlitPoint(0x1f, 0x3b), BlitPoint(0xba, 0xc0));
+        self->lists[1]->setExtraChild(1, self->elemB);
+        self->frameB = self->elemB;
+    }
+    UIPanel* pb;
+    {
+        kids[0] = self->lists[0];
+        kids[1] = self->lists[1];
+        self->panelLists = _ZN4ntmv3m2d12m2d_newPanelEPNS0_9AllocatorE(ctx);
+        self->panelLists->init(ctx, kids, 2,
+            &static_cast<const Point&>(BlitPoint(0, 0)),
+            &static_cast<const Point&>(BlitPoint(0x189, 0xc0)));
+    }
+    pb = _ZN4ntmv3m2d12m2d_newPanelEPNS0_9AllocatorE(ctx);
+    {
+        self->scrollBtn = _ZN4ntmv3m2d19m2d_newScrollButtonEPNS0_9AllocatorE(ctx);
+        self->scrollBtn->init(ctx, objMgr,
+            const_cast<Point*>(&static_cast<const Point&>(BlitPoint(0x4b, 0))), 0xae);
+    }
+    {
+        UIElement* barBase = _ZN4ntmv3m2d13ObjButton_NewEPNS0_9AllocatorE(ctx);
+        UIElement* kids5[5];
+        UIStatic* bar = static_cast<UIStatic*>(barBase);
+        bar->init(
+            const_cast<Point*>(&static_cast<const Point&>(BlitPoint(0, 0))),
+            const_cast<Point*>(&static_cast<const Point&>(BlitPoint(0x100, 0x17))),
+            ObjManager_AllocId(objMgr, 0x23));
+        bar->flags.b.disabled = 1;
+        self->barA = bar;
+        kids5[0] = self->buttons[0];
+        kids5[1] = self->buttons[1];
+        kids5[2] = self->buttons[2];
+        kids5[3] = self->scrollBtn;
+        kids5[4] = bar;
+        pb->init(ctx, kids5, 5,
+            &static_cast<const Point&>(BlitPoint(0, -0x57)),
+            &static_cast<const Point&>(BlitPoint(0x100, 0x17)));
+    }
+    {
+        kids2[0] = pb;
+        kids2[1] = self->panelLists;
+        self->panelA.init(ctx, kids2, 2,
+            &static_cast<const Point&>(BlitPoint(0, 0x96)),
+            &static_cast<const Point&>(BlitPoint(0x100, 0xab)));
+    }
+    {
+        UIStatic* bar = _ZN4ntmv3m2d13ObjButton_NewEPNS0_9AllocatorE(ctx);
+        UIElement* kids3[3];
+        bar->init(
+            const_cast<Point*>(&static_cast<const Point&>(BlitPoint(0, 0))),
+            const_cast<Point*>(&static_cast<const Point&>(BlitPoint(0x100, 0x15))),
+            ObjManager_AllocId(objMgr, 0x24));
+        bar->flags.b.disabled = 1;
+        self->barB = bar;
+        kids3[0] = self->buttons[3];
+        kids3[1] = self->buttons[4];
+        kids3[2] = bar;
+        self->panelB.init(ctx, kids3, 3,
+            &static_cast<const Point&>(BlitPoint(0, 0x56)),
+            &static_cast<const Point&>(BlitPoint(0x100, 0x15)));
+    }
+    self->setPagerDisabled(0, 0);
+    self->setMode(2);
+    self->bgScroll[0].x = -0x30;
+    self->bgScroll[0].y = 0;
+    self->bgScroll[1].x = 0x89;
+    self->bgScroll[1].y = 0x3b;
+    self->setArrowsEnabled(1);
 }
 // Object factories: allocate from ctx->heap (0x020c2c34), construct in place.
 // rom: 0x020ba71c _ZN4ntmv3m2d19m2d_newScrollButtonEPNS0_9AllocatorE
@@ -653,76 +397,80 @@ void ManualTocPanel::setToc(const TocData* t)
     ::ntmv::m2d::updatePager(this);
 }
 // rom: 0x020ba9a4 func_020ba9a4
-// Touch handling for the TOC screen: buttons first, then both lists; list results drive the
-// banner/pager and the UI sounds.  Returns 1 if the touch was consumed.
-extern "C" int func_020ba9a4(ManualTocPanel* self, Point* outPos, const TouchInput* in)
+// Touch handling for the table of contents (ManualTocPanel::handleInput): the buttons first, then the list of
+// sections and the list of the selected section's child pages. Updates the lists, the banner and the pager, plays
+// the sounds, and stores in `event` what the viewer has to do: x is a TocEventKind, y its argument.
+// Returns 1 if the touch was on the panel.
+extern "C" int func_020ba9a4(ManualTocPanel* self, Point* event, const TouchInput* in)
 {
-    outPos->x = 0;
-    outPos->y = 0;
+    event->x = TOC_EVENT_NONE;
+    event->y = 0;
     if (self->flags.b.hidden || self->isScrolling()) return 0;
-    InputResult res[2];
-    Point tp;
-    res[0].pageChanged = 0;
-    res[0].selChanged = 0;
-    res[0].selPressed = 0;
-    res[1].pageChanged = 0;
-    res[1].selChanged = 0;
-    res[1].selPressed = 0;
-    int used = self->handleTouch(&tp, in);
+    InputResult results[TOC_LISTS];
+    Point buttonEvent;
+    results[TOC_LIST_SECTIONS].pageChanged = 0;
+    results[TOC_LIST_SECTIONS].selChanged = 0;
+    results[TOC_LIST_SECTIONS].selPressed = 0;
+    results[TOC_LIST_CHILDREN].pageChanged = 0;
+    results[TOC_LIST_CHILDREN].selChanged = 0;
+    results[TOC_LIST_CHILDREN].selPressed = 0;
+    int used = self->handleTouch(&buttonEvent, in);
     if (used) {
         // raw halfword copy (ldrh/strh), not Point's sign-extending member copy
-        ((unsigned short*)outPos)[0] = ((unsigned short*)&tp)[0];
-        ((unsigned short*)outPos)[1] = ((unsigned short*)&tp)[1];
+        ((unsigned short*)event)[0] = ((unsigned short*)&buttonEvent)[0];
+        ((unsigned short*)event)[1] = ((unsigned short*)&buttonEvent)[1];
     } else {
-        for (int i = 0; i < 2; i++) {
-            InputResult* r = &res[i];
-            if (func_020b94ac(self->lists[i], r, in)) {
+        for (int i = 0; i < TOC_LISTS; i++) {
+            InputResult* result = &results[i];
+            if (func_020b94ac(self->lists[i], result, in)) {
                 used = 1;
-                if (r->touchUsed) func_020beda0(self->sound, r->buttonHit ? 0 : 5, 0x80);
+                if (result->touchUsed) func_020beda0(self->sound, result->buttonHit ? MANUAL_SOUND_PRESS : MANUAL_SOUND_DISABLED, MANUAL_SOUND_PAN);
             }
         }
         if (used) {
-            if (res[0].pageChanged) {
+            if (results[TOC_LIST_SECTIONS].pageChanged) {
                 showBanner(self, 1);
-                func_020beda0(self->sound, 3, 0x80);
-            } else if (res[1].pageChanged) {
+                func_020beda0(self->sound, MANUAL_SOUND_SLIDE, MANUAL_SOUND_PAN);
+            } else if (results[TOC_LIST_CHILDREN].pageChanged) {
                 self->refreshRowsB();
-                func_020beda0(self->sound, 3, 0x80);
-            } else if (res[0].selChanged) {
+                func_020beda0(self->sound, MANUAL_SOUND_SLIDE, MANUAL_SOUND_PAN);
+            } else if (results[TOC_LIST_SECTIONS].selChanged) {
                 self->setFlag172(0);
                 showBanner(self, 0);
                 rebuildChildList(self);
                 updatePager(self);
-                outPos->x = 4;
-                func_020beda0(self->sound, 2, 0x80);
-            } else if (res[1].selChanged) {
+                event->x = TOC_EVENT_SECTION_PAGE;
+                func_020beda0(self->sound, MANUAL_SOUND_SELECT, MANUAL_SOUND_PAN);
+            } else if (results[TOC_LIST_CHILDREN].selChanged) {
                 self->setFlag172(0);
                 updatePager(self);
-                outPos->x = 5;
-                func_020beda0(self->sound, 2, 0x80);
-            } else if (res[0].selPressed) {
+                event->x = TOC_EVENT_CHILD_PAGE;
+                func_020beda0(self->sound, MANUAL_SOUND_SELECT, MANUAL_SOUND_PAN);
+            } else if (results[TOC_LIST_SECTIONS].selPressed) {
+                // The section that was selected already: go back from its child page to where it starts
                 self->setFlag172(0);
-                const TocItem* item = &self->toc->items[self->lists[0]->selected];
-                if (item->childCount != 0) {
+                const TocItem* section = &self->toc->items[self->lists[TOC_LIST_SECTIONS]->selected];
+                if (section->childCount != 0) {
                     showBanner(self, 0);
-                    int child = m2d_TocItemDefaultChild(item);
-                    if (child != self->lists[1]->selected) {
+                    int firstChild = m2d_TocItemDefaultChild(section);
+                    if (firstChild != self->lists[TOC_LIST_CHILDREN]->selected) {
                         rebuildChildList(self);
                         updatePager(self);
-                        outPos->x = 4;
-                        func_020beda0(self->sound, 2, 0x80);
+                        event->x = TOC_EVENT_SECTION_PAGE;
+                        func_020beda0(self->sound, MANUAL_SOUND_SELECT, MANUAL_SOUND_PAN);
                     }
                 } else {
-                    func_020beda0(self->sound, 1, 0x80);
+                    func_020beda0(self->sound, MANUAL_SOUND_ALREADY_SELECTED, MANUAL_SOUND_PAN);
                 }
-            } else if (res[1].selPressed) {
-                func_020beda0(self->sound, 1, 0x80);
+            } else if (results[TOC_LIST_CHILDREN].selPressed) {
+                func_020beda0(self->sound, MANUAL_SOUND_ALREADY_SELECTED, MANUAL_SOUND_PAN);
             }
         } else if (in->first || in->released) {
-            Point p;
-            p.x = in->x;
-            p.y = in->y;
-            if (contains(&self->panelA, &p)) used = 1;
+            // Nothing there to press, but the page behind the panel mustn't get the touch
+            Point touch;
+            touch.x = in->x;
+            touch.y = in->y;
+            if (contains(&self->panelA, &touch)) used = 1;
         }
     }
     return used;
@@ -770,54 +518,61 @@ static inline short TocStep(short cur, short target)
     if (down) d = -d;
     return d;
 }
+// ManualTocPanel::update, once per frame: moves the panel, its lists and BG0 one step towards where they should
+// be, scrolls the list of sections and shows the banner and the child list once that has stopped.
 extern "C" void func_020bacb8(ManualTocPanel* self)
 {
-    short x = self->panelA.x;
-    short y = self->panelA.y;
+    // The panel opens (up) while the arrows are off and closes (down) while they're on
+    short panelX = self->panelA.x;
+    short panelY = self->panelA.y;
     if (self->arrowsOff) {
-        if (y > 0) {
-            y = y - 32 < 0 ? 0 : y - 32;
-            Point p;
-            p.x = x;
-            p.y = y;
-            ((UIElement*)&self->panelA)->setPos(p);
+        if (panelY > TOC_PANEL_OPEN_Y) {
+            panelY = panelY - TOC_SLIDE_STEP < TOC_PANEL_OPEN_Y ? TOC_PANEL_OPEN_Y : panelY - TOC_SLIDE_STEP;
+            Point pos;
+            pos.x = panelX;
+            pos.y = panelY;
+            ((UIElement*)&self->panelA)->setPos(pos);
         }
-    } else if (y < 150) {
-        y += 32;
-        if (y > 150) y = 150;
-        Point p;
-        p.x = x;
-        p.y = y;
-        ((UIElement*)&self->panelA)->setPos(p);
+    } else if (panelY < TOC_PANEL_CLOSED_Y) {
+        panelY += TOC_SLIDE_STEP;
+        if (panelY > TOC_PANEL_CLOSED_Y) panelY = TOC_PANEL_CLOSED_Y;
+        Point pos;
+        pos.x = panelX;
+        pos.y = panelY;
+        ((UIElement*)&self->panelA)->setPos(pos);
     }
     {
-        Point p;
-        p.x = self->panelB.x;
-        p.y = 236 - y;
-        ((UIElement*)&self->panelB)->setPos(p);
+        Point pos;
+        pos.x = self->panelB.x;
+        pos.y = TOC_PAGER_BAR_Y - panelY;
+        ((UIElement*)&self->panelB)->setPos(pos);
     }
-    short cur = self->lists[1]->x;
-    short cy = self->lists[1]->y;
-    if (cur != self->scrollX) {
-        cur += TocStep(cur, self->scrollX);
-        Point p;
-        p.x = cur;
-        p.y = cy;
-        self->lists[1]->setPos(p);
-        Point q;
-        q.y = self->lists[0]->y;
-        q.x = cur - 137 > 0 ? 0 : cur - 137;
-        self->lists[0]->setPos(q);
-        if (cur == self->scrollX) self->updateScrollTarget();
+
+    // The child list slides sideways and pushes the list of sections out to the left
+    short childX = self->lists[TOC_LIST_CHILDREN]->x;
+    short childY = self->lists[TOC_LIST_CHILDREN]->y;
+    if (childX != self->scrollX) {
+        childX += TocStep(childX, self->scrollX);
+        Point childPos;
+        childPos.x = childX;
+        childPos.y = childY;
+        self->lists[TOC_LIST_CHILDREN]->setPos(childPos);
+        Point sectionPos;
+        sectionPos.y = self->lists[TOC_LIST_SECTIONS]->y;
+        sectionPos.x = childX - TOC_CHILD_LIST_X > 0 ? 0 : childX - TOC_CHILD_LIST_X;
+        self->lists[TOC_LIST_SECTIONS]->setPos(sectionPos);
+        if (childX == self->scrollX) self->updateScrollTarget();
     }
     if (self->scrollTarget != self->bgScroll[0].x)
         self->bgScroll[0].x += TocStep(self->bgScroll[0].x, self->scrollTarget);
-    if (scrollStep(self->lists[0], _ZN4ntmv3m2d17m2d_TocItemGetterEPKNS0_8TocTableEs, self->toc) && self->bannerOn) {
-        int on = 1;
-        if (self->lists[0]->scrollPx != self->lists[0]->scrollTarget) on = 0;
-        self->banner->setVisible(on);
-        self->lists[1]->setVisible(on);
+
+    if (scrollStep(self->lists[TOC_LIST_SECTIONS], _ZN4ntmv3m2d17m2d_TocItemGetterEPKNS0_8TocTableEs, self->toc) && self->bannerOn) {
+        int stopped = 1;
+        if (self->lists[TOC_LIST_SECTIONS]->scrollPx != self->lists[TOC_LIST_SECTIONS]->scrollTarget) stopped = 0;
+        self->banner->setVisible(stopped);
+        self->lists[TOC_LIST_CHILDREN]->setVisible(stopped);
     }
+
     _ZN4ntmv3m2d9ObjButton4tickEv(self->buttons[1]);
     _ZN4ntmv3m2d9ObjButton4tickEv(self->buttons[2]);
     _ZN4ntmv3m2d9ObjButton4tickEv(self->buttons[3]);
@@ -867,7 +622,7 @@ void ManualTocPanel::refreshRowsB()
 {
     short sel = lists[0]->selected;
     int n = 0;
-    int base = 0;
+    short base = 0;
     const TocItem* item = 0;
     if (sel != -1) {
         item = &toc->items[sel];
@@ -925,64 +680,63 @@ extern "C" void updatePager(ManualTocPanel* self)
     self->setPagerDisabled(prev, next);
 }
 
-// 0x020bb290: dispatch a touch frame.  `out` receives (kind, arg): kind 1..4 = the pressed list
-// button, 0 = nothing; arg is the button's result where it has one.  Returns 1 if the touch was
-// consumed by this panel.
-// rom: 0x020bb290 _ZN4ntmv3m2d14ManualTocPanel11handleTouchEPNS0_5PointEPKNS0_10TouchInputE
-int ManualTocPanel::handleTouch(Point* out, const TouchInput* in) {
+// Touch handling for the panel's buttons and for the lists' frames, which bring the list under them into view.
+// A button acts when the stylus is lifted while still on it. Stores in `event` what the viewer has to do: x is a
+// TocEventKind, y its argument. Returns 1 if the touch was on one of them.
+int ManualTocPanel::handleTouch(Point* event, const TouchInput* in) {
     int used = 0;
-    out->x = 0;
-    out->y = 0;
+    event->x = TOC_EVENT_NONE;
+    event->y = 0;
     if (in->touching) {
         if (in->first) {
-            Point p;
-            p.x = in->x;
-            p.y = in->y;
-            int i = func_020b8e88((UIElement**)buttons, 9, &p);
-            if (i != -1) {
+            Point touch;
+            touch.x = in->x;
+            touch.y = in->y;
+            int target = UIElement_FindAt((UIElement**)buttons, TOC_TOUCH_TARGETS, &touch);
+            if (target != TOC_TOUCH_NONE) {
                 used = 1;
-                if (!buttons[i]->flags.b.disabled) {
-                    curIndex = i;
-                    ::func_020beda0(sound, 0, 0x80);
-                } else if (i < 5) {
-                    ::func_020beda0(sound, 5, 0x80);
+                if (!buttons[target]->flags.b.disabled) {
+                    curIndex = target;
+                    ::func_020beda0(sound, MANUAL_SOUND_PRESS, MANUAL_SOUND_PAN);
+                } else if (target < TOC_BUTTONS) {
+                    ::func_020beda0(sound, MANUAL_SOUND_DISABLED, MANUAL_SOUND_PAN);
                 }
             }
         }
-        if (curIndex != -1) {
+        if (curIndex != TOC_TOUCH_NONE) {
             used = 1;
             buttons[curIndex]->updatePressed(*(const Point*)&in->x);
         }
-    } else if (in->released && curIndex != -1) {
-        short pressed = curIndex;
-        curIndex = -1;
+    } else if (in->released && curIndex != TOC_TOUCH_NONE) {
+        short released = curIndex;
+        curIndex = TOC_TOUCH_NONE;
         used = 1;
-        if (buttons[pressed]->flags.b.pressed) {
-            ((volatile UIElement*)buttons[pressed])->flags.b.pressed = 0;
-            switch (pressed) {
-            case 0:
-                out->x = 3;
-                out->y = toggleFlag172() != 0;
+        if (buttons[released]->flags.b.pressed) {
+            ((volatile UIElement*)buttons[released])->flags.b.pressed = 0;
+            switch (released) {
+            case TOC_BUTTON_OPEN:
+                event->x = TOC_EVENT_OPEN;
+                event->y = toggleFlag172() != 0;
                 break;
-            case 1:
-                out->x = 1;
+            case TOC_BUTTON_EXIT:
+                event->x = TOC_EVENT_EXIT;
                 playPageSound();
                 break;
-            case 2:
-                out->x = 2;
-                out->y = toggleArrows() != 0;
+            case TOC_BUTTON_ARROWS:
+                event->x = TOC_EVENT_ARROWS;
+                event->y = toggleArrows() != 0;
                 break;
-            case 3:
-                out->x = stepPrev();
+            case TOC_BUTTON_PREV:
+                event->x = stepPrev();
                 break;
-            case 4:
-                out->x = ::ntmv::m2d::stepNext(this);
+            case TOC_BUTTON_NEXT:
+                event->x = ::ntmv::m2d::stepNext(this);
                 break;
-            case 7:
-                setMode(0);
+            case TOC_FRAME_SECTIONS:
+                setMode(TOC_MODE_SECTIONS);
                 break;
-            case 8:
-                setMode(1);
+            case TOC_FRAME_CHILDREN:
+                setMode(TOC_MODE_CHILDREN);
                 break;
             }
         }

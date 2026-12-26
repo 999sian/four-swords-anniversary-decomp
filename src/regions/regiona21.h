@@ -52,6 +52,59 @@ struct Sub {
     u32 f7c;         // +0x7C
 };
 
+// Ent::u74.h.f75 of an object two players can pull apart: who grips each handle, and how.
+// The left handle uses the low nibble, the right handle the high one.
+enum PullFlags {
+    PULL_LEFT_PLAYER  = 0x03,  // index of the player at the left handle
+    PULL_LEFT_GRIP    = 0x04,
+    PULL_LEFT_DRAG    = 0x08,  // that player is also walking away, to the left
+    PULL_RIGHT_PLAYER = 0x30,  // index of the player at the right handle
+    PULL_RIGHT_GRIP   = 0x40,
+    PULL_RIGHT_DRAG   = 0x80   // that player is also walking away, to the right
+};
+
+// Ent::f2a of that object: the hop it makes when it is hit.
+enum PullHop {
+    PULL_HOP_NONE = 0,
+    PULL_HOP_IN_AIR = 1,
+    PULL_HOP_LANDED = 2
+};
+
+enum { PULL_SHAKE_FRAMES = 60 };       // it shakes for this long before it recovers
+
+// What the pull object's code reads and writes, by purpose.
+#define g_spriteScale    g_0212c574    // u16[3]: x scale, y scale (0x100 = 1:1, less is larger), angle
+#define g_pullScales     data_020cff2c // x and y scale per pixel between the handles
+#define g_shakeOffsets   ((s8*)data_020cfe20)  // x offsets, by frame & 3
+
+// Movement directions, in 1/32 turns clockwise from up.
+enum MoveDir {
+    DIR_RIGHT = 0x08,
+    DIR_LEFT  = 0x18
+};
+
+// Shooter entity (data_020cfe10: Ent_Place -> Ent_CheckMask -> Ent_Wait -> Ent_Spawn).
+// Fires a straight-flying shot (class 4, kind 1) when a player enters its trigger box and
+// no player is standing too close to the muzzle.
+enum ShooterConstants {
+    SHOOTER_SHOT_KIND            = 1,    // class-4 projectile (Cls_020dc918_vf01)
+    SHOOTER_SHOT_SUBTYPE         = 0,
+    SHOOTER_AIM_AT_PLAYER        = 0x20, // Ent::dir bit: aim at triggering player instead of fixed angle
+    SHOOTER_COOLDOWN_JITTER_MASK = 3,    // random 0..3 frame jitter added when aiming
+    PLAYER_SLOT_MASK             = 3     // frame counter mask cycling across the 4 player slots
+};
+
+// What the shooter's code reads and calls, by purpose.
+#define g_playerActors       g_entslot     // EntSlot[4] at 0x0212CED8: each player's actor pointer
+#define g_frameCounter       g_tab_c5bc    // u16 at 0x0212C5BC: global frame tick
+#define Game_GetContext      func_0208da4c // 0x0208DA4C: GetGlobalContext
+#define Game_IsWireless      func_0208de54 // 0x0208DE54: nonzero in wireless multiplayer, 0 in single-player
+#define Session_ActivePlayer func_02093b5c // 0x02093B5C: WmManager_instance; byte 0 is the controlled player index
+#define Ent_SpawnShotAt         func_02045bd4 // 0x02045BD4: allocate class-4 projectile at owner's position
+#define Ent_AngleTo             func_0204fdf0 // 0x0204FDF0: 32-step direction from one entity to another
+#define Shooter_IsClearOfPlayers Ent_AnyOverlap // nonzero if no player is within +-24x+-18 of the shooter
+#define Shooter_IsClearOfActive  Ent_SlotFree   // nonzero if the active player is outside +-24x+-18 of the shooter
+
 struct Ent {
     u8  pad00[0x0a];
     u8  kind;        // +0x0A
@@ -61,8 +114,14 @@ struct Ent {
     u8  state;       // +0x14
     u8  f15;         // +0x15
     u8  f16;         // +0x16
-    u8  timer;       // +0x17
-    u8  timer2;      // +0x18
+    union {
+        u8 timer;        // +0x17
+        u8 shotInterval; // base frames between shots (shooter)
+    };
+    union {
+        u8 timer2;       // +0x18
+        u8 shotCooldown; // frames remaining before next shot (shooter)
+    };
     u8  f19;         // +0x19
     u8  f1a;         // +0x1A
     u8  f1b;         // +0x1B
@@ -75,7 +134,10 @@ struct Ent {
     u8  pad22[7];
     u8  f29;         // +0x29
     u8  f2a;         // +0x2A
-    u8  f2b;         // +0x2B
+    union {
+        u8 f2b;      // +0x2B
+        u8 dir;      // movement/aim direction (1/32 turns; SHOOTER_AIM_AT_PLAYER = aim at target)
+    };
     u16 f2c;         // +0x2C
     u8  f2e;         // +0x2E
     u8  f2f;         // +0x2F
@@ -115,19 +177,28 @@ struct Ent {
     // 0x70 is stored as a halfword by 0x0202C5FC and read as a byte by 0x0202CFC4/0x0202D5BC.
     union {
         u16 f70;                          // +0x70
+        u16 zoneX;                        // trigger-box left X (shooter)
         struct { u8 lo, hi; } b;
     } u70;
-    u16 f72;         // +0x72
+    union {
+        u16 f72;                          // +0x72
+        u16 zoneY;                        // trigger-box top Y (shooter)
+    };
     // 0x74 is read as a 32-bit mask while 0x75 and 0x76 are separate bytes/halfwords.
     union {
         u32 f74;                              // +0x74
         struct { u8 lo; u8 f75; u16 f76; } h; // f75 at +0x75, f76 at +0x76
     } u74;
-    u32 f78;         // +0x78
+    union {
+        u32 f78;                          // +0x78
+        Ent* leftHandle;                  // the pull object's left handle
+    };
     // 0x7C is a 32-bit entity pointer elsewhere and a pair of halfwords here.
     union {
         u32 f7c;                          // +0x7C
+        Ent* rightHandle;                 // the pull object's right handle
         struct { u16 lo, hi; } h;
+        struct { u16 w, h; } zone;        // trigger-box width and height (shooter)
     } u7c;
     u16 f80;         // +0x80
     u8  f82;         // +0x82

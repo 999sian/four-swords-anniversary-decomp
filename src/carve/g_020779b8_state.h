@@ -8,7 +8,7 @@ struct StageTimer { volatile u16 elapsed; volatile u16 remaining; };
 extern "C" u16 g_entTick[2];
 static inline volatile StageTickState* StageTick_Get(void) { return (volatile StageTickState*)g_entTick; }
 extern u16 g_0212c58c[4];
-extern u16 g_0212c584[2];
+extern u16 g_0212c584[4];
 static inline void StageKeys_Clear(void) { u8 i; for (i = 0; i < 4; i++) { g_0212c58c[i] = 0; g_0212c584[i] = g_0212c58c[i]; } }
 static inline void StageTick_Advance(volatile StageTickState* t) { t->elapsed++; t->remaining--; }
 struct StageCountState {

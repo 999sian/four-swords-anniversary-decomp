@@ -1,3 +1,4 @@
+#include "native_recovered_network.h"
 /* ARM7i functions of build/agents/A7I_16.tsv, written from the ROM disassembly. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 typedef signed char s8; typedef signed short s16; typedef signed int s32;
@@ -1886,7 +1887,6 @@ extern void func_037c75d4(void* p, int v, u32 n);
 extern void ARM7i_02FABB64(void);
 extern void func_02fab2d8(void);
 extern void ARM7i_02FAD7E4(void);
-extern void func_02faa95c(void);
 extern void ARM7i_02FB10C0(u32 a);
 extern void ARM7i_02FADE98(void);
 extern void ARM7i_02FB1280(void* t, void (*cb)(void), void* arg);
@@ -1907,7 +1907,7 @@ void ARM7i_02FAAD3C(u32* cfg)
     tbl.a = func_02fab2d8;
     tbl.b = ARM7i_02FABB64;
     tbl.c = ARM7i_02FAD7E4;
-    func_02faa95c();
+    ARM7I_02FAA95C();
     func_037c75d4(data_030442ac, 0, 0x53c);
     ARM7i_02FB10C0(cfg[2]);
     ARM7i_02FB1280(data_03044744, ARM7i_02FADE98, data_030442ac);
@@ -3128,7 +3128,6 @@ extern struct Stat02FB33AC data_02fd410c;
 extern u8 data_02fd63a4[];
 extern u8 data_02fd63be[];
 extern void ARM7i_Print_02FB5200(u32 msg, u8* path, int level);
-extern u8* func_02fb8558(u8* path);
 extern u32 func_02fb8124(u8* dir, u32 unit);
 extern void ARM7i_Free_02FB95E0(u8* p);
 extern u32 ARM7i_GetWord14_02FB96C4(u8* dir);
@@ -3151,7 +3150,7 @@ int ARM7i_02FB33AC(u8* path)
     }
     data_02fd610c.depth++;
     if (data_02fd610c.recount != 0) {
-        h = func_02fb8558(path);
+        h = ARM7I_02FB8558(path);
         if (h == 0) {
             if (data_02fd410c.verbose)
                 ARM7i_Print_02FB5200(0xf5, path, 1);
@@ -3160,7 +3159,7 @@ int ARM7i_02FB33AC(u8* path)
         data_02fd610c.total += func_02fb8124(h, data_02fd410c.unit);
         ARM7i_Free_02FB95E0(h);
     }
-    dir = func_02fb8558(path);
+    dir = ARM7I_02FB8558(path);
     if (dir == 0) {
         if (data_02fd410c.verbose)
             ARM7i_Print_02FB5200(0xf6, path, 1);
@@ -3200,7 +3199,7 @@ int ARM7i_02FB33AC(u8* path)
         ARM7i_Free_02FB95E0(ent);
     }
     ARM7i_Free_02FB95E0(dir);
-    dir = func_02fb8558(path);
+    dir = ARM7I_02FB8558(path);
     if (dir == 0) {
         if (data_02fd410c.verbose)
             ARM7i_Print_02FB5200(0xfa, path, 1);
@@ -3636,7 +3635,6 @@ extern u8* ARM7i_02FB28C0(int vol);
 extern int ARM7i_02FB7BF0(u8* dir, u8* base, u8* name, u8* path);
 extern int ARM7i_IsDot_02FB802C(u8* base, u8* name);
 extern int ARM7i_IsDotDot_02FB8070(u8* base, u8* name);
-extern u8* func_02fb8558(u8* path);
 extern int ARM7i_Test_02FB9698(u8* obj);
 extern u8* ARM7i_02FB8780(u8* ent, u8* dir, u8* base, u8* name, u32 mode);
 extern u32 ARM7i_02FBE40C(void);
@@ -3673,7 +3671,7 @@ int ARM7i_02FBC97C(u8* path)
         err = 1;
         goto out;
     }
-    dir = func_02fb8558(v + 0x98);
+    dir = ARM7I_02FB8558(v + 0x98);
     if (dir == 0)
         goto out;
     if (ARM7i_Test_02FB9698(dir) == 0) {

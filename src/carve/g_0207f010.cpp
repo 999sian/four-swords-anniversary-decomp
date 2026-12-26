@@ -47,6 +47,8 @@ extern "C" void* state_handlers_020dcf60[];
 // between PAL/USA/JPN and every ARM->Thumb blx are raw REGW(pal, usa, jpn) words read from the
 // three ROMs; calls to ARM code are relocated `bl` to dsd names.
 #include "../region.h"
+#include "boss_orbs.h"
+#include "capture_shot.h"
 
 extern "C" void Ent_Free(FollowActor*);
 extern "C" u8 Ent_InheritDir(FollowActor*, FollowActor*);
@@ -318,28 +320,32 @@ static inline void f670_release(FollowActor* self)
     *(unsigned short*)(En_animId + self->parent->variant * 0x94) = 0x14;
     func_0207f830(self);
 }
-extern "C" void func_0207f670(FollowActor* self)
+// State 2 of the capturing projectile (Cls_020dc918_vf07): keeps the caught player immobilized
+// underneath the projectile and cancels their actions each frame. Releases the player and frees
+// the projectile if it touches a hazard tile, the player mashes enough buttons, or the player
+// takes a hit (in which case their knockback angle is deflected +/-45 deg and duration halved).
+extern "C" void func_0207f670(FollowActor* shot)
 {
-    if (func_02085c28(self)) {
-        f670_release(self);
+    if (Actor_CheckHazardTile(shot)) {
+        CaptureShot_ReleasePlayer(shot);
         return;
     }
-    if (g_0212c58c[self->parent->variant] != 0) self->flags18++;
-    if (self->flags18 > 0x2d || self->parent->field3d != 0) {
-        if (self->parent->field3d != 0) {
-            self->parent->field3e += data_020dcec0[Rand32() & 1];
-            self->parent->field3e &= 0x1f;
-            FollowActor* q = self->parent;
-            if ((s8)q->field3d > 0) q->field42 = q->field3d / 2;
-            else q->field42 = -(s8)q->field3d / 2;
+    if (gKeysPressed[PLAYER_SLOT(CAPTURE_PLAYER(shot))] != 0) CAPTURE_STRUGGLE_COUNT(shot)++;
+    if (CAPTURE_STRUGGLE_COUNT(shot) > CAPTURE_ESCAPE_PRESSES || ACTOR_HURT_COOLDOWN(CAPTURE_PLAYER(shot)) != 0) {
+        if (ACTOR_HURT_COOLDOWN(CAPTURE_PLAYER(shot)) != 0) {
+            ACTOR_HIT_DIR(CAPTURE_PLAYER(shot)) += gCaptureHitAngleJitter[Rand32() & 1];
+            ACTOR_HIT_DIR(CAPTURE_PLAYER(shot)) &= ACTOR_DIR_MASK;
+            FollowActor* player = CAPTURE_PLAYER(shot);
+            if ((s8)ACTOR_HURT_COOLDOWN(player) > 0) ACTOR_KNOCKBACK_FRAMES(player) = ACTOR_HURT_COOLDOWN(player) / 2;
+            else ACTOR_KNOCKBACK_FRAMES(player) = -(s8)ACTOR_HURT_COOLDOWN(player) / 2;
         }
-        f670_release(self);
+        CaptureShot_ReleasePlayer(shot);
         return;
     }
-    Ent_RecalcBox(self->parent, self);
-    *(unsigned int*)((u8*)self + 0x34) += 1;
-    func_0208919c(self->parent);
-    data_0212ceca[self->parent->variant * 0x94] |= 0x80;
+    Ent_CopyPosition(CAPTURE_PLAYER(shot), shot);
+    ACTOR_FIXED_Y(shot) += 1;
+    Player_CancelActions(CAPTURE_PLAYER(shot));
+    PLAYER_STATUS_FLAGS(PLAYER_SLOT(CAPTURE_PLAYER(shot))) |= PLAYER_STATUS_IMMOBILIZED;
 }
 
 // rom: 0x0207f830 func_0207f830
@@ -485,52 +491,55 @@ extern "C" void func_0207fb38(FollowActor* self)
     func_0207fc20(self);
 }
 
+// An orb circling the boss. Hit by an attack, a plain one flies off as an energy ball and a player's one makes
+// the boss cut its attack short. On one console, only the current player's orb shows its color. Once the
+// boss releases the orbs, each flies outwards as an energy ball.
 // rom: 0x0207fc20 func_0207fc20
 extern "C" void func_0207fc20(FollowActor* self)
 {
-    if ((self->status41 & 0x80) && (u8)(self->status41 - 0x84) <= 0x9e) {
-        if (self->variant == 0) {
-            FollowActor* n = func_0204bdb8(0x11);
-            if (n) {
-                n->pad0b = 3;
-                n->direction = self->field3e;
-                n->follow = self->follow;
-                Ent_RecalcBox(self, n);
-                Ent_PlaySfx(0xb4);
+    if ((self->status41 & HIT_ANY) && (u8)(self->status41 - HIT_FIRST_ATTACK) <= ORB_HIT_RANGE) {
+        if (self->variant == ORB_PLAIN) {
+            FollowActor* ball = Ent_SpawnShot(ENTITY_ENERGY_BALL);
+            if (ball) {
+                BALL_FLAGS(ball) = BALL_LEAVES_TRAIL | BALL_HURTS_BOSS;
+                ball->direction = ACTOR_HIT_DIR(self);
+                ball->follow = self->follow;
+                Ent_CopyPosition(self, ball);
+                Ent_PlaySfx(SFX_ENERGY_BALL_HIT);
                 Ent_Free(self);
                 return;
             }
-        } else if (FA8(self->follow, 0x70) == 0) {
-            self->follow->flags18 = 1;
-            FA8(self->follow, 0x70) = 1;
+        } else if (BOSS_ORBS_STATE(self->follow) == ORBS_CIRCLING) {
+            BOSS_ATTACKS_LEFT(self->follow) = 1;
+            BOSS_ORBS_STATE(self->follow) = ORBS_PLAYER_ORB_HIT;
         }
     }
     Obj_Commit(self);
-    void* ctx = GetGlobalContext();
-    unsigned int pal = self->draw.bits.pal2;
-    if (!_Z11Game_IsBusyv(ctx) && self->variant != 0) {
-        u8* w = WmManager_instance();
-        if (self->variant - 1 == w[0]) {
-            pal = self->variant + 6;
-            if (FA8(self, 0x23) != 1) Obj_SetTile(self, 1);
+    void* context = GetGlobalContext();
+    unsigned int palette = self->draw.bits.pal2;
+    if (!Game_IsWireless(context) && self->variant != ORB_PLAIN) {
+        u8* currentPlayer = WmManager_instance();
+        if (self->variant - 1 == currentPlayer[0]) {
+            palette = self->variant - 1 + ORB_PALETTE_PLAYER;
+            if (ACTOR_ANIM(self) != ORB_ANIM_PLAYER) Obj_SetAnim(self, ORB_ANIM_PLAYER);
         } else {
-            pal = 6;
-            if (FA8(self, 0x23) != 0) Obj_SetTile(self, 0);
+            palette = ORB_PALETTE_PLAIN;
+            if (ACTOR_ANIM(self) != ORB_ANIM_PLAIN) Obj_SetAnim(self, ORB_ANIM_PLAIN);
         }
     }
-    if (!(self->frame & 1)) pal = 3;
-    self->draw.bits.pal = pal;
-    FollowActor* f = self->follow;
-    u8 idx = self->direction + FA8(f, 0x73);
-    self->pixelX = f->pixelX + ((FA8(f, 0x72) * data_020d7e58[idx]) >> 8);
-    self->pixelY = f->pixelY - ((FA8(f, 0x72) * data_020d7e58[idx + 0x40]) >> 8);
+    if (!(self->frame & 1)) palette = ORB_PALETTE_FLICKER;
+    self->draw.bits.pal = palette;
+    FollowActor* boss = self->follow;
+    u8 angle = self->direction + BOSS_ORBS_ANGLE(boss);
+    self->pixelX = boss->pixelX + ((BOSS_ORBS_RADIUS(boss) * gSineTable[angle]) >> 8);
+    self->pixelY = boss->pixelY - ((BOSS_ORBS_RADIUS(boss) * gSineTable[angle + SINE_QUARTER_TURN]) >> 8);
     self->timer--;
-    self->height = data_02117bb0[(self->timer >> 3) & 3];
-    if (FA8(f, 0x70) != 0xff) return;
-    FollowActor* n = func_0204bdb8(0x11);
-    if (!n) return;
-    n->direction = Ent_InheritDir(self->follow, self);
-    Ent_RecalcBox(self, n);
+    self->height = gOrbBobHeights[(self->timer >> 3) & 3];
+    if (BOSS_ORBS_STATE(boss) != ORBS_RELEASED) return;
+    FollowActor* ball = Ent_SpawnShot(ENTITY_ENERGY_BALL);
+    if (!ball) return;
+    ball->direction = Actor_AngleTo(self->follow, self);
+    Ent_CopyPosition(self, ball);
     Ent_Free(self);
 }
 

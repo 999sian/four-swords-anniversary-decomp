@@ -6,6 +6,49 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 AUTO_BASE,AUTO_OFFSET,AUTO_END=0x037c0000,0x5b4,0x25850
 FLAGS='-c -O4,s -proc arm7tdmi -interworking -enum int -char signed -Cpp_exceptions off -lang c99 -inline on,noauto -gccinc -fp soft -sym on'
+# Profiles are selected by source metadata, with the current native flags as default.
+NATIVE_PROFILES={
+    'dsi12-armv5-performance': dict(compiler='dsi/1.2p1',flags=FLAGS.replace('-O4,s','-O4,p').replace('-proc arm7tdmi','-proc arm946e')),
+}
+
+def native_source_profiles(root=ROOT,module='arm7'):
+    path=root/f'dsd/{module}/native_profiles.tsv'
+    if not path.exists():return {}
+    with path.open() as stream:
+        reader=csv.DictReader(stream,delimiter='\t')
+        if reader.fieldnames!=['source','profile']:raise ValueError('invalid native profile columns')
+        profiles={}
+        for row in reader:
+            if set(row)!=set(reader.fieldnames) or any(v is None for v in row.values()):raise ValueError('invalid native profile row')
+            source=Path(row['source'])
+            if source.is_absolute() or source.parts[:2]!=('src',module) or '..' in source.parts or source.suffix!='.c' or any(c.isspace() for c in row['source']):raise ValueError('invalid native profile source')
+            if row['source'] in profiles or row['profile'] not in NATIVE_PROFILES:raise ValueError('invalid or duplicate native source profile')
+            if not (root/source).is_file() or not (root/source).resolve().is_relative_to(root.resolve()):raise ValueError('native profile source is absent or outside root')
+            profiles[row['source']]=NATIVE_PROFILES[row['profile']]
+    return profiles
+
+def native_source_inputs(sources,root=ROOT,module='arm7'):
+    """Pin native sources, existing module headers and their quoted project includes."""
+    root=Path(root).resolve();pending=[root/Path(p) for p in sources]
+    pending+=list((root/f'src/{module}').glob('*.h'))
+    # Match link()'s explicit -i root; other native contexts use includer-relative lookup.
+    include_dirs=[root/'src/arm9i'] if module=='arm9i' else []
+    inputs=set()
+    lex=re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
+    while pending:
+        path=pending.pop().resolve()
+        if not path.is_relative_to(root):raise ValueError(f'native source input outside project: {path}')
+        if path in inputs:continue
+        inputs.add(path)
+        text=path.read_text().replace('\\\n','')
+        text=lex.sub(lambda m:re.sub(r'[^\n]',' ',m[0]) if m[0].startswith(('//','/*')) else m[0],text)
+        for name in re.findall(r'^[ \t]*#[ \t]*include[ \t]*"([^"\n]+)"',text,re.M):
+            for folder in [path.parent,*include_dirs]:
+                header=folder/name
+                if header.is_file():
+                    pending.append(header);break
+    return inputs
+
 ARM9I_FLAGS='-c -O4,p -proc arm946e -interworking -enum int -char signed -str noreuse -Cpp_exceptions off -RTTI on'
 ARM9I_BASES={'pal':0x021870c0,'usa':0x021870a0,'jpn':0x02187180}
 # (section/memory name, file start, file end, runtime origin, fixed raw section)
@@ -136,6 +179,8 @@ def link(raw,output,region,module='arm7'):
     from codegen_matrix import CCBIN,compile_obj,ensure_ccbin
     from elftools.elf.elffile import ELFFile
     config=layout(module,region);reference=reference_path(region,module);rows=native_functions(module=module,region=region)
+    profiles=native_source_profiles(ROOT,module)
+    if set(profiles)-{r['source'] for r in rows}:raise ValueError('native profile source is absent from registry')
     externals=module_externals(module,region) if module in ('arm7','arm7i','arm9i') else {}
     aliases_path=ROOT/f'dsd/{module}/lcf_aliases.txt';aliases=linker_aliases(aliases_path)
     native_names={r['name'] for r in rows}
@@ -143,9 +188,15 @@ def link(raw,output,region,module='arm7'):
     if not rows:raise ValueError(f'{module} native link requires nonempty registry')
     work=output.resolve().parent;work.mkdir(parents=True,exist_ok=True);ensure_ccbin()
     assembly=f'{module}_{region}.s' if module=='arm9i' else f'{module}.s'
-    sources={ROOT/x['source'] for x in rows}|set((ROOT/f'src/{module}').glob('*.h'))|{ROOT/f'dsd/{module}/native_functions.tsv',ROOT/f'src/{module}/{assembly}',Path(__file__).resolve(),ROOT/'tools'/config['generator'],raw,reference}
-    for path in (aliases_path,ROOT/f'dsd/{module}/externals.tsv'):
+    sources=native_source_inputs((x['source'] for x in rows),ROOT,module)|{ROOT/f'dsd/{module}/native_functions.tsv',ROOT/f'src/{module}/{assembly}',Path(__file__).resolve(),ROOT/'tools'/config['generator'],raw,reference}
+    sources|={ROOT/f'src/{module}/static_gaps.inc',ROOT/'tools/arm7_blob_to_asm.py',ROOT/'tools/codegen_matrix.py',ROOT/'tools/build_paths.py'}
+    for path in (aliases_path,ROOT/f'dsd/{module}/externals.tsv',ROOT/f'dsd/{module}/native_profiles.tsv'):
         if path.exists():sources.add(path)
+    # Pin every executable and helper used by the selected compiler contexts.
+    compilers={profiles.get(r['source'],{}).get('compiler',r.get('compiler','dsi/1.2p1')) for r in rows}
+    sources|={ROOT/'tools/bin/wibo',ROOT/'tools/bin/mwccarm/dsi/1.2p1/mwldarm.exe'}
+    sources|={ROOT/f'tools/bin/mwccarm/{version}/mwccarm.exe' for version in compilers}
+    if module=='arm9i':sources.add(ROOT/'tools/arm9_interworking.py')
     load_metadata=None
     if module=='arm9i':
         import struct
@@ -157,12 +208,14 @@ def link(raw,output,region,module='arm7'):
         if original[4:0x4784]!=autoload.read_bytes():raise ValueError('ARM9i original autoload slice differs from complete image')
         load_metadata=dict(header_reserved_offset=0x1c4,header_reserved_value=0,header_load_offset=0x1c8,load_address=0x02400000,header_size_offset=0x1cc,load_size=0x4794,prefix=0,descriptor=list(struct.unpack_from('<4I',original,0x4784)),descriptor_fields=['runtime_base','payload_size','sinit','bss_size'],no_cpu_execution_entry_contract=True)
     pins={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(sources)}
-    objects=[];thumb_natives=set()
+    objects=[];thumb_natives=set();alignment_changes=[]
     for row in rows:
-        compile_flags=config.get('flags',FLAGS)+f" -D{config['selector']}={row['index']}"
+        profile=profiles.get(row['source'],{})
+        compile_flags=profile.get('flags',config.get('flags',FLAGS))+f" -D{config['selector']}={row['index']}"
         if module=='arm9i':compile_flags+=f' -i {ROOT / "src/arm9i"}'
-        obj=work/(row['name']+'.o');ok,message=compile_obj(row.get('compiler','dsi/1.2p1'),ROOT/row['source'],compile_flags,obj,ROOT)
-        if not ok:raise ValueError(message)
+        # Wibo resolves existing filenames case-insensitively; symbol renames must not collide with old objects.
+        obj=work/f'{row["address"]:08x}.o';ok,message=compile_obj(profile.get('compiler',row.get('compiler','dsi/1.2p1')),ROOT/row['source'],compile_flags,obj,ROOT)
+        if not ok:raise ValueError(f'{module} compile {row["name"]} ({row["source"]} selector {row["index"]}): {message}')
         with obj.open('rb') as stream:
             elf=ELFFile(stream);symbols=elf.get_section_by_name('.symtab')
             defined=[s for s in symbols.iter_symbols() if s['st_info']['bind']=='STB_GLOBAL' and isinstance(s['st_shndx'],int) and s['st_shndx'] and elf.get_section(s['st_shndx'])['sh_flags']&2]
@@ -174,6 +227,17 @@ def link(raw,output,region,module='arm7'):
             if module in ('arm7','arm7i','arm9i'):
                 unresolved={s.name for s in symbols.iter_symbols() if s.name and s['st_info']['bind']=='STB_GLOBAL' and s['st_shndx']=='SHN_UNDEF'}-set(externals)-set(aliases)-native_names
                 if unresolved:raise ValueError(f'unresolved {module} native symbols: {sorted(unresolved)}')
+            if is_thumb and row['address']%4:
+                # MWCC overstates the alignment of halfword Thumb entries.
+                # Change ELF metadata only; linked bytes and extents are still verified below.
+                index=defined[0]['st_shndx'];alignment=elf.get_section(index)['sh_addralign']
+                if alignment>4:raise ValueError('unexpected Thumb input alignment')
+                if alignment==4:
+                    import struct
+                    data=bytearray(obj.read_bytes())
+                    struct.pack_into('<I',data,elf['e_shoff']+index*elf['e_shentsize']+32,2)
+                    obj.write_bytes(data)
+                    alignment_changes.append(dict(name=row['name'],before=4,after=2))
         objects.append(obj)
     if module in ('arm7','arm7i','arm9i'):
         alias_modes=arm_aliases(externals,aliases) if module in ('arm7','arm7i') else {}
@@ -237,7 +301,8 @@ def link(raw,output,region,module='arm7'):
     if module=='arm9i' and pieces[1]!=autoload.read_bytes():raise ValueError('linked ARM9i autoload slice differs from original')
     if any(hashlib.sha256((ROOT/p).read_bytes()).hexdigest()!=h for p,h in pins.items()):raise ValueError(f'{module} source inputs changed while linking')
     output.write_bytes(image)
-    proof=dict(region=region,native_functions=len(rows),native_bytes=sum(x['size']for x in rows),whole_image_bytes=len(image),whole_image_exact=True,source_sha256=pins,image_sha256=hashlib.sha256(image).hexdigest(),module=module,segments=segment_proof,elf_entry=entry,entry_policy='original ARM7 load entry' if config['entry'] is not None else f'linker metadata; no {module.upper()} ROM entry contract',native_symbols=[dict(name=r['name'],address=r['address'],size=r['size'],mode=r.get('mode','thumb' if r['name'] in thumb_natives else 'arm'),compiler=r.get('compiler','dsi/1.2p1')) for r in rows])
+    proof=dict(region=region,native_functions=len(rows),native_bytes=sum(x['size']for x in rows),whole_image_bytes=len(image),whole_image_exact=True,source_sha256=pins,image_sha256=hashlib.sha256(image).hexdigest(),module=module,segments=segment_proof,elf_entry=entry,entry_policy='original ARM7 load entry' if config['entry'] is not None else f'linker metadata; no {module.upper()} ROM entry contract',native_symbols=[dict(name=r['name'],address=r['address'],size=r['size'],mode=r.get('mode','thumb' if r['name'] in thumb_natives else 'arm'),compiler=profiles.get(r['source'],{}).get('compiler',r.get('compiler','dsi/1.2p1')),flags=profiles.get(r['source'],{}).get('flags',config.get('flags',FLAGS))) for r in rows])
+    proof['thumb_alignment_changes']=alignment_changes
     if module=='arm9i':proof.update(load_metadata=load_metadata,autoload_slice_exact=True,autoload_slice_sha256=hashlib.sha256(pieces[1]).hexdigest())
     (work/'native-proof.json').write_text(json.dumps(proof,indent=2)+'\n')
     print(f'{module.upper()} native linked bin byte-identical ({region}): {len(rows)} functions / {sum(x["size"]for x in rows)} native bytes')
@@ -245,9 +310,12 @@ def link(raw,output,region,module='arm7'):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--inputs',action='store_true');parser.add_argument('--raw-object',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--region',choices=['pal','usa','jpn'],default='pal');parser.add_argument('--module',choices=tuple(LAYOUTS),default='arm7');args=parser.parse_args()
     if args.inputs:
-        files={x['source']for x in native_functions(module=args.module,region=args.region)}|{str(p.relative_to(ROOT))for p in (ROOT/f'src/{args.module}').glob('*.h')}|{f'dsd/{args.module}/native_functions.tsv'}
+        files={str(p.relative_to(ROOT)) for p in native_source_inputs((x['source'] for x in native_functions(module=args.module,region=args.region)),ROOT,args.module)}|{f'dsd/{args.module}/native_functions.tsv',f'src/{args.module}/static_gaps.inc','tools/arm7_blob_to_asm.py','tools/codegen_matrix.py','tools/build_paths.py'}
         for extra in (f'dsd/{args.module}/lcf_aliases.txt',f'dsd/{args.module}/externals.tsv'):
             if (ROOT/extra).exists():files.add(extra)
+        profiles=native_source_profiles(ROOT,args.module)
+        if set(profiles)-{r['source'] for r in native_functions(module=args.module,region=args.region)}:raise ValueError('native profile source is absent from registry')
+        if (ROOT/f'dsd/{args.module}/native_profiles.tsv').exists():files.add(f'dsd/{args.module}/native_profiles.tsv')
         print(' '.join(sorted(files)));return
     if not args.raw_object or not args.output:parser.error('--raw-object and --output are required')
     link(args.raw_object.resolve(),args.output.resolve(),args.region,args.module)

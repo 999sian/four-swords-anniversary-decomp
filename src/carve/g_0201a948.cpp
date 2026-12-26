@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Carved unit 0x0201a948-0x0201c480: every function of the range in ROM order.
 // Bodies were moved here from their slice sources (each keeps its ledger history);
 // trivial lifts are link-ready asm transcriptions of the ROM.
@@ -13,9 +14,6 @@ extern "C" int _Z11R1g_TestBitii(u32 tag, u32 processor);
 // Historic exports keep their linker names while using the PXI SDK call ABI.
 typedef void (*SDKPxiReceiveCallback)(u32 tag, u32 data, int error);
 extern "C" void _Z12R1b_SetBlendjj(u32 tag, SDKPxiReceiveCallback callback);
-extern "C" u32 _Z13R1h_EnableIrqj(u32 enabled);
-extern "C" u32 _Z13func_02019704v(void);
-extern "C" void _Z14R1g_CacheRangejj(const void* data, u32 size);
 extern "C" s32 _Z16R1b_WriteDispCntjjjjj(u32 tag, u32 data, int error);
 extern "C" void _Z16R1h_DCFlushRangeii(const void* data, u32 size);
 extern "C" void func_02019780(u32 cycles);
@@ -109,7 +107,6 @@ extern "C" void func_0201a1dc(...);
 extern "C" void func_0201849c(...);
 extern "C" void func_0201cd30(...);
 
-extern "C" void func_02019718(...);
 extern "C" void a5_alloc(...);
 extern "C" void OS_EnableIrqMask(...);
 extern "C" void MI_CpuFill8(...);
@@ -134,15 +131,11 @@ void OS_LockMutex(void);
 void OS_TryLockMutex(void);
 void func_0201832c(void);
 void func_02018768(void);
-void func_02018c98(void);
-void func_02018cd8(void);
 void func_02018d78(void);
 void func_02018e80(void);
 void func_02019434(void);
 void func_020194c0(void);
 void func_02019500(void);
-void func_02019704(void);
-void func_02019744(void);
 void func_020199bc(void);
 void func_02019b5c(void);
 void func_02019fa0(void);
@@ -167,15 +160,11 @@ void OS_LockMutex(void);  // 0x020181f0: body moved to src/carve/g_02018090.cpp
 void OS_TryLockMutex(void);  // 0x02018298: body moved to src/carve/g_02018090.cpp
 void func_0201832c(void);  // 0x0201832c: body moved to src/carve/g_02018090.cpp
 void func_02018768(void);  // 0x02018768: body moved to src/carve/g_02018090.cpp
-void func_02018c98(void);  // 0x02018c98: body moved to src/carve/g_02018090.cpp
-void func_02018cd8(void);  // 0x02018cd8: body moved to src/carve/g_02018090.cpp
 void func_02018d78(void);  // 0x02018d78: body moved to src/carve/g_02018090.cpp
 void func_02018e80(void);  // 0x02018e80: body moved to src/carve/g_02018090.cpp
 void func_02019434(void);  // 0x02019434: body moved to src/carve/g_02018fac.cpp
 void func_020194c0(void);  // 0x020194c0: body moved to src/carve/g_02018fac.cpp
 void func_02019500(void);  // 0x02019500: body moved to src/carve/g_02018fac.cpp
-void func_02019704(void);  // 0x02019704: body moved to src/carve/g_02018fac.cpp
-void func_02019744(void);  // 0x02019744: body moved to src/carve/g_02018fac.cpp
 void func_020199bc(void);  // 0x020199bc: body moved to src/carve/g_02018fac.cpp
 void func_02019b5c(void);  // 0x02019b5c: body moved to src/carve/g_02018fac.cpp
 void func_02019fa0(void);  // 0x02019fa0: body moved to src/carve/g_02018fac.cpp
@@ -204,8 +193,6 @@ void func_0201c3e0(void);
 // CP15 cache maintenance, the vsnprintf shims, and the EWRAM flag records.
 //
 // Conventions fixed by measurement on this unit's own bytes (see docs/decomp/r1b.tsv):
-//   * `OS_RestoreInterrupts` is a varargs NO-ARG call.  A typed parameter makes mwcc
-//     materialise the argument and costs 4 bytes on every function in the band.
 //   * The `x = (w & m) != 0` predicate is written DIRECTLY into the consuming test.
 //     Bound to a helper or a named local, mwcc materialises a `movne/moveq` pair.
 //   * CP15 and CPSR moves are unreachable from C; `__asm { mcr/mrc }` emits them
@@ -232,10 +219,8 @@ extern "C" void MI_CpuFill8(...);
 
 extern "C" void func_0200f69c(...);
 
-EXTERN_C_DECL void func_02019704(...);
 EXTERN_C_DECL void func_0201aff8(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0201b00c(...);
 
 static inline s32 R1b_bit(u32 w, u32 m) { return (w & m) != 0; }
@@ -262,8 +247,6 @@ void* R1b_Resolve(register u8* tbl, register s32 id);
 #define F_021893f8 R1C_F_021893f8
 #define g_04000248 R1C_g_04000248
 #define g_04000249 R1C_g_04000249
-#define func_02019704 R1C_func_02019704
-#define func_02019718 R1C_func_02019718
 // Slice r1, unit C: 0x02010300-0x0201faac (48 functions / 6744 bytes) from chunk_c.txt.
 //
 // This chunk is the card / heap / event-queue half of the band, not the word-flagged status
@@ -276,8 +259,6 @@ void* R1b_Resolve(register u8* tbl, register s32 id);
 //   * a `switch`-shaped physical-address decoder (0x020131b8) and an event-key decoder
 //     (0x0201c958) - both plain C `switch`, both with the ROM's `add pc,pc,rX,lsl #2`.
 //
-// Every callee is declared varargs-no-arg where the ROM passes no argument setup, because a
-// typed parameter makes mwcc materialise the register and the function loses its exact size.
 #define EXTERN_C_DECL extern "C"
 
 #include "r1c.h"
@@ -292,8 +273,6 @@ extern "C" void func_0201849c(...);
 
 extern "C" void func_0201ecc0(...);
 
-EXTERN_C_DECL int func_02019704();
-EXTERN_C_DECL int func_02019718();
 EXTERN_C_DECL int func_0201af7c();
 
 #undef F_0200f69c
@@ -311,8 +290,6 @@ EXTERN_C_DECL int func_0201af7c();
 #undef F_021893f8
 #undef g_04000248
 #undef g_04000249
-#undef func_02019704
-#undef func_02019718
 // (forward declarations: ROM order differs from the old file order)
 void R1c_Shuffle4(void* a0, void* a1, void* a2, void* a3);
 void R1c_PackArgs(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9);
@@ -328,8 +305,6 @@ void R1c_ClearPair(struct R1cPair* p);
 #define F_0201af7c R1D_F_0201af7c
 #define F_02010208 R1D_F_02010208
 #define F_02019dd4 R1D_F_02019dd4
-#define F_02019704 R1D_F_02019704
-#define F_02019718 R1D_F_02019718
 // Slice r1, unit D: 0x020103E0 .. 0x0201FE50 (48 functions, 6744 bytes).
 // Every address in /tmp/r1/chunk_d.txt is claimed here.  Rows live in
 // docs/decomp/r1d.tsv; the `// rom:` line is what tools/cmp.py and
@@ -352,9 +327,7 @@ extern "C" void func_0201cc4c(...);
 
 extern "C" void func_0201c7c4(...);
 
-EXTERN_C_DECL void func_02019704(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void FSi_TranslateCommand(...);
 
 // ===================================================================== CP15
@@ -370,8 +343,6 @@ EXTERN_C_DECL void FSi_TranslateCommand(...);
 #undef F_0201af7c
 #undef F_02010208
 #undef F_02019dd4
-#undef F_02019704
-#undef F_02019718
 // (forward declarations: ROM order differs from the old file order)
 void Os_Dispatch19(s32 a, s32 b, s32 c, s32 d);
 
@@ -425,9 +396,7 @@ EXTERN_C_DECL void func_0201ee4c(...);
 
 EXTERN_C_DECL void func_0201ec48(...);
 
-EXTERN_C_DECL void func_02019704(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0200f69c(...);
 EXTERN_C_DECL void func_0201cc4c(...);
 EXTERN_C_DECL void func_0201ecc0(...);
@@ -492,7 +461,6 @@ void Ioctl_Shuffle(u32 a, u32 b, u32 c, u32 d, u32 e);
 #define F_020102d4 R1I_F_020102d4
 #define F_020119c4 R1I_F_020119c4
 #define F_0201276c R1I_F_0201276c
-#define F_02019704 R1I_F_02019704
 #define F_0201aff8 R1I_F_0201aff8
 #define F_0201849c R1I_F_0201849c
 #define F_0201b00c R1I_F_0201b00c
@@ -535,8 +503,6 @@ EXTERN_C_DECL void F_020102d4(void*);
 EXTERN_C_DECL void F_020119c4(void*, s32, s32);
 EXTERN_C_DECL s32  F_0201276c(R1Obj*);
 EXTERN_C_DECL s32  F_02017fb4(void);
-EXTERN_C_DECL void* F_02019704(void);
-EXTERN_C_DECL void F_02019718(void*);
 EXTERN_C_DECL void F_020184b8(void*, s32);
 EXTERN_C_DECL void F_0201aff8(void);
 EXTERN_C_DECL void F_0201849c(R1iLink*, s32);
@@ -550,7 +516,6 @@ EXTERN_C_DECL void F_0201b00c(void);
 #undef F_020102d4
 #undef F_020119c4
 #undef F_0201276c
-#undef F_02019704
 #undef F_0201aff8
 #undef F_0201849c
 #undef F_0201b00c
@@ -567,15 +532,14 @@ void R1i_DrainLink(R1iCtx* c);
 
 #include "r1h.h"
 #include "g_0201a948_channel.h"
+#include "r1e_latch_rects.h"
+#include "snd_command_bank.h"
+#include "sdk_tp.h"
 
-extern "C" void func_02019704(...);
 
-extern "C" void func_02019718(...);
 
 // (declarations found between functions in src/regions/r1h.cpp)
 extern u8 R1h_OsListHead[];
-EXTERN_C_DECL u32 R1h_EnterCs(void);        // 0x02019704 OS_DisableInterrupts
-EXTERN_C_DECL u32 R1h_ExitCs(u32 enabled);  // 0x02019718 OS_RestoreInterrupts
 #if defined(REGION_USA)
 #else
 #endif
@@ -931,72 +895,57 @@ extern "C" void func_0201b00c(void)
 
 #define func_0201b5ec W5_F1_func_0201b5ec
 // rom: 0x201b020 func_0201b020
-asm void func_0201b020(void)
+#pragma push
+#pragma optimization_level 2
+#pragma opt_foldconstants off
+#pragma opt_common_subs off
+void func_0201b020(void)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    bl func_0201b5ec
-    ldr r5, =REGW(0x0212a080, 0x0212a060, 0x0212a140)
-    ldr r0, =REGW(0x02129dac, 0x02129d8c, 0x02129e6c)
-    mov ip, #0
-    str r5, [r0]
-    mov r0, #0x18
-    mov r1, r0
-    b _L201b058
-_L201b044:
-    add r3, ip, #1
-    mul r2, ip, r1
-    mla r4, r3, r0, r5
-    mov ip, r3
-    str r4, [r5, r2]
-_L201b058:
-    cmp ip, #0xff
-    blt _L201b044
-    ldr r0, =REGW(0x0212b080, 0x0212b060, 0x0212b140)
-    mov r3, #0
-    str r3, [r0, #0x7e8]
-    ldr r2, =REGW(0x0212b868, 0x0212b848, 0x0212b928)
-    ldr r1, =REGW(0x02129dac, 0x02129d8c, 0x02129e6c)
-    mov r5, #1
-    str r2, [r1, #0x10]
-    str r3, [r1, #8]
-    str r3, [r1, #0xc]
-    str r3, [r1, #0x1c]
-    str r3, [r1, #0x14]
-    str r3, [r1, #0x18]
-    str r5, [r1, #0x20]
-    ldr r0, =REGW(0x02129e00, 0x02129de0, 0x02129ec0)
-    ldr r4, =REGW(0x0212b8e0, 0x0212b8c0, 0x0212b9a0)
-    str r3, [r1, #4]
-    str r0, [r4]
-    bl func_0201b98c
-    mov r0, r5
-    bl func_0201b1f0
-    cmp r0, #0
-    ldmeqfd sp!, {r3, r4, r5, pc}
-    mov r1, #0x1d
-    str r1, [r0, #4]
-    ldr r1, [r4]
-    str r1, [r0, #8]
-    bl func_0201b278
-    mov r0, r5
-    bl func_0201b2b0
-    ldmia sp!, {r3, r4, r5, pc}
+    SNDCommand* cmds;
+    int i;
+    func_0201b5ec();
+    cmds = data_02119080.cmds;
+    sQ.free = cmds;
+    for (i = 0; i < 255; i++) {
+        cmds[i].llNext = &cmds[i + 1];
+    }
+    data_02119080.cmds[255].llNext = 0;
+    sQ.freeTail = &data_02119080.cmds[255];
+    sQ.list = 0;
+    sQ.end = 0;
+    sQ.waitingListCount = 0;
+    sQ.completedListSlot = 0;
+    sQ.sentListSlot = 0;
+    sQ.nextTag = 1;
+    sQ.finishedTag = 0;
+    *(u32*)REGW(0x0212b8e0, 0x0212b8c0, 0x0212b9a0) = REGW(0x02129e00, 0x02129de0, 0x02129ec0);
+    R1i_TblClear((R1iTbl*)REGW(0x02129e00, 0x02129de0, 0x02129ec0));
+    {
+        SNDCommand* command = SND_AllocCommand(1);
+        if (command) {
+            command->id = 0x1d;
+            command->arg[0] = *(u32*)REGW(0x0212b8e0, 0x0212b8c0, 0x0212b9a0);
+            SND_PushCommand(command);
+            _Z13func_0201b2b0v(1);
+        }
+    }
 }
+#pragma pop
 #undef func_0201b5ec
 
 // rom: 0x201b0f0 func_0201b0f0
 extern "C" SNDCommand* _Z13func_0201b0f0v(u32 flags)
 {
-    u32 enabled = _Z13func_02019704v();
+    u32 enabled = func_02019704();
     if (flags & 1) {
         while (SNDi_GetFinishedCommandTag() == sQ.finishedTag) {
-            _Z13R1h_EnableIrqj(enabled);
+            R1h_EnableIrq(enabled);
             func_02019780(50);
-            enabled = _Z13func_02019704v();
+            enabled = func_02019704();
         }
     } else {
         if (SNDi_GetFinishedCommandTag() == sQ.finishedTag) {
-            _Z13R1h_EnableIrqj(enabled);
+            R1h_EnableIrq(enabled);
             return 0;
         }
     }
@@ -1015,7 +964,7 @@ extern "C" SNDCommand* _Z13func_0201b0f0v(u32 flags)
     sQ.freeTail = last;
     --sQ.waitingListCount;
     ++sQ.finishedTag;
-    _Z13R1h_EnableIrqj(enabled);
+    R1h_EnableIrq(enabled);
     return command;
 }
 
@@ -1050,7 +999,7 @@ extern "C" SNDCommand* SND_AllocCommand(u32 flags)
 // C body from src/regions/w3_b2010N2.cpp (it matched but carried no claim row); replaces the asm
 // transcription R1e_ListPush.  sQ was `static` there; its .bss is not part of this carve.
 void SND_PushCommand(SNDCommand* cmd) {
-    u32 oldirq = OS_DisableInterrupts();
+    u32 oldirq = func_02019704();
     SNDCommand* newend = cmd;
     if (sQ.end == 0) {
         sQ.list = cmd;
@@ -1060,59 +1009,64 @@ void SND_PushCommand(SNDCommand* cmd) {
         sQ.end = cmd;
     }
     cmd->llNext = 0;
-    (void)OS_RestoreInterrupts(oldirq);
+    (void)R1h_EnableIrq(oldirq);
 }
 
+// SND_FlushCommand: hands the reserved command list (sQ.list) to the ARM7 over the PXI FIFO and queues it
+// as waiting for a reply. Returns FALSE when the ARM7 can't take it now and SND_COMMAND_BLOCK isn't set;
+// an empty list counts as sent.
 // rom: 0x201b2b0 func_0201b2b0
 extern "C" BOOL _Z13func_0201b2b0v(u32 flags)
 {
-    u32 enabled = _Z13func_02019704v();
+    u32 enabled = OS_DisableInterrupts();
     if (!sQ.list) {
-        _Z13R1h_EnableIrqj(enabled);
+        OS_RestoreInterrupts(enabled);
         return TRUE;
     }
-    if (sQ.waitingListCount >= 8) {
-        if (!(flags & 1)) {
-            _Z13R1h_EnableIrqj(enabled);
+    if (sQ.waitingListCount >= SND_PXI_FIFO_MESSAGE_BUFSIZE) {
+        if (!(flags & SND_COMMAND_BLOCK)) {
+            OS_RestoreInterrupts(enabled);
             return FALSE;
         }
         do {
-            _Z13func_0201b0f0v(1);
-        } while (sQ.waitingListCount >= 8);
+            SND_RecvCommandReply(SND_COMMAND_BLOCK);
+        } while (sQ.waitingListCount >= SND_PXI_FIFO_MESSAGE_BUFSIZE);
+        // Interrupts may have run while waiting and flushed the list already.
         if (!sQ.list) {
-            _Z13R1h_EnableIrqj(enabled);
+            OS_RestoreInterrupts(enabled);
             return TRUE;
         }
     }
-    const void* buffer = (const void*)REGW(0x0212a080, 0x0212a060, 0x0212a140);
-    DC_FlushRange(buffer, 0x1800);
-    if (_Z16R1b_WriteDispCntjjjjj(SDK_SOUND_PXI_TAG, (u32)sQ.list, FALSE) < 0) {
-        if (!(flags & 1)) {
-            _Z13R1h_EnableIrqj(enabled);
+    const void* commandArray = SND_COMMAND_ARRAY;
+    DC_FlushRange(commandArray, SND_COMMAND_ARRAY_SIZE);
+    if (PXI_SendWordByFifo(SDK_SOUND_PXI_TAG, (u32)sQ.list, FALSE) < 0) {
+        if (!(flags & SND_COMMAND_BLOCK)) {
+            OS_RestoreInterrupts(enabled);
             return FALSE;
         }
-        while (sQ.waitingListCount >= 8 || _Z16R1b_WriteDispCntjjjjj(SDK_SOUND_PXI_TAG, (u32)sQ.list, FALSE) < 0) {
-            _Z13R1h_EnableIrqj(enabled);
-            _Z13func_0201b0f0v(0);
-            enabled = _Z13func_02019704v();
-            DC_FlushRange(buffer, 0x1800);
+        while (sQ.waitingListCount >= SND_PXI_FIFO_MESSAGE_BUFSIZE
+               || PXI_SendWordByFifo(SDK_SOUND_PXI_TAG, (u32)sQ.list, FALSE) < 0) {
+            OS_RestoreInterrupts(enabled);
+            SND_RecvCommandReply(SND_COMMAND_NOBLOCK);
+            enabled = OS_DisableInterrupts();
+            DC_FlushRange(commandArray, SND_COMMAND_ARRAY_SIZE);
             if (!sQ.list) {
-                _Z13R1h_EnableIrqj(enabled);
+                OS_RestoreInterrupts(enabled);
                 return TRUE;
             }
         }
     }
-    // The published list stays in the ring until ARM7 advances the finished tag.
+    // The published list stays in the ring until the ARM7 advances the finished tag.
     SDKSoundCommandLists[sQ.sentListSlot] = sQ.list;
     ++sQ.sentListSlot;
-    if (sQ.sentListSlot > 8)
+    if (sQ.sentListSlot > SND_PXI_FIFO_MESSAGE_BUFSIZE)
         sQ.sentListSlot = 0;
     sQ.list = 0;
     sQ.end = 0;
     ++sQ.waitingListCount;
     ++sQ.nextTag;
-    _Z13R1h_EnableIrqj(enabled);
-    if (flags & 2)
+    OS_RestoreInterrupts(enabled);
+    if (flags & SND_COMMAND_IMMEDIATE)
         RequestCommandProc();
     return TRUE;
 }
@@ -1135,16 +1089,16 @@ extern "C" void SND_WaitForCommandProc(u32 tag)
 
 // rom: 0x0201b4b8 R1h_SndPick
 void* R1h_SndPick(void) {
-    u32 irq = R1h_EnterCs();
+    u32 irq = func_02019704();
     void* r = R1h_SndQ.flag == 0 ? R1h_SndQ.f4 : R1h_SndQ.b;
-    R1h_ExitCs(irq);
+    R1h_EnableIrq(irq);
     return r;
 }
 
 // rom: 0x0201b4e4 SND_IsFinishedCommandTag
 extern "C" BOOL SND_IsFinishedCommandTag(u32 tag)
 {
-    u32 enabled = _Z13func_02019704v();
+    u32 enabled = func_02019704();
     u32 finished = sQ.finishedTag;
     BOOL complete;
     // Compare sequence numbers across unsigned wraparound.
@@ -1156,35 +1110,35 @@ extern "C" BOOL SND_IsFinishedCommandTag(u32 tag)
     }
     else
         complete = finished - tag < 0x80000000;
-    _Z13R1h_EnableIrqj(enabled);
+    R1h_EnableIrq(enabled);
     return complete;
 }
 
 // rom: 0x0201b534 SND_CountFreeCommand
 extern "C" s32 SND_CountFreeCommand(void)
 {
-    u32 enabled = _Z13func_02019704v();
+    u32 enabled = func_02019704();
     s32 count = 0;
     SNDCommand* command = sQ.free;
     while (command) {
         command = command->llNext;
         ++count;
     }
-    _Z13R1h_EnableIrqj(enabled);
+    R1h_EnableIrq(enabled);
     return count;
 }
 
 // rom: 0x0201b570 SND_CountReservedCommand
 extern "C" s32 SND_CountReservedCommand(void)
 {
-    u32 enabled = _Z13func_02019704v();
+    u32 enabled = func_02019704();
     s32 count = 0;
     SNDCommand* command = sQ.list;
     while (command) {
         command = command->llNext;
         ++count;
     }
-    _Z13R1h_EnableIrqj(enabled);
+    R1h_EnableIrq(enabled);
     return count;
 }
 
@@ -1198,9 +1152,9 @@ extern "C" s32 SND_CountWaitingCommand(void)
 // rom: 0x0201b5c8 PxiFifoCallback
 extern "C" void PxiFifoCallback(u32 tag, u32 data, BOOL error)
 {
-    u32 enabled = _Z13func_02019704v();
+    u32 enabled = func_02019704();
     SNDi_CallAlarmHandler((s32)data);
-    _Z13R1h_EnableIrqj(enabled);
+    R1h_EnableIrq(enabled);
 }
 
 // rom: 0x0201b5ec func_0201b5ec
@@ -1225,33 +1179,31 @@ extern "C" void RequestCommandProc(void)
 // rom: 0x0201b678 R1h_SndPop
 SNDCommand* R1h_SndPop(void)
 {
-    u32 enabled = _Z13func_02019704v();
+    u32 enabled = func_02019704();
     SNDCommand* command = sQ.free;
     if (!command) {
-        _Z13R1h_EnableIrqj(enabled);
+        R1h_EnableIrq(enabled);
         return 0;
     }
     sQ.free = command->llNext;
     if (!sQ.free)
         sQ.freeTail = 0;
-    _Z13R1h_EnableIrqj(enabled);
+    R1h_EnableIrq(enabled);
     return command;
 }
 
-#define F_02019704 R1I_F_02019704
-// Preserve the handle from the first helper for its matching restore call.
+// Preserve the interrupt mask for the matching restore call.
 // rom: 0x0201b6c0 R1i_ReArm
 s32 R1i_ReArm(void) {
     s32 v;
-    void* h;
+    unsigned int h;
     if (F_02017fb4() == 0) return 1;
-    h = F_02019704();
+    h = func_02019704();
     g_04fff200 = 0x10;
     v = g_04fff200;
-    F_02019718(h);
+    R1h_EnableIrq(h);
     return v != 0 ? 1 : 0;
 }
-#undef F_02019704
 
 // ---------------------------------------------------------------------------------------
 // 0x0201b700 - clear an 8-entry pool table.  `mov r0,#0xc; mul r2,ip,r0` is mwcc's
@@ -1287,7 +1239,7 @@ extern "C" void SNDi_CallAlarmHandler(s32 message)
 extern "C" u32 SND_GetPlayerStatus(void)
 {
     SDKSoundSharedStatus** shared = (SDKSoundSharedStatus**)REGW(0x0212b8e0, 0x0212b8c0, 0x0212b9a0);
-    _Z14R1g_CacheRangejj(&(*shared)->playerStatus, 4);
+    R1g_CacheRange(&(*shared)->playerStatus, 4);
     return (*shared)->playerStatus;
 }
 
@@ -1295,7 +1247,7 @@ extern "C" u32 SND_GetPlayerStatus(void)
 extern "C" u16 SND_GetChannelStatus(void)
 {
     SDKSoundSharedStatus** shared = (SDKSoundSharedStatus**)REGW(0x0212b8e0, 0x0212b8c0, 0x0212b9a0);
-    _Z14R1g_CacheRangejj(&(*shared)->channelStatus, 2);
+    R1g_CacheRange(&(*shared)->channelStatus, 2);
     return (*shared)->channelStatus;
 }
 
@@ -1360,7 +1312,7 @@ extern "C" BOOL _Z13func_0201b7ecv(const void* driverInfo_, int chNo, void* info
 extern "C" u32 SNDi_GetFinishedCommandTag(void)
 {
     SDKSoundSharedStatus** shared = (SDKSoundSharedStatus**)REGW(0x0212b8e0, 0x0212b8c0, 0x0212b9a0);
-    _Z14R1g_CacheRangejj(&(*shared)->finishedTag, 4);
+    R1g_CacheRange(&(*shared)->finishedTag, 4);
     return (*shared)->finishedTag;
 }
 
@@ -1520,13 +1472,17 @@ void R1c_ClearPair(struct R1cPair* p) {
     p->b = 0;
 }
 
+// NitroSDK's SND_GetNextInstData: walks through every instrument of a sound bank. Each call copies the next
+// one to `inst` and moves `pos` past it (start with a zeroed `pos`), and returns FALSE at the end of the
+// bank. The instruments inside drum sets and key splits come one by one; empty programs are skipped.
 // rom: 0x201bc48 func_0201bc48
 extern "C" BOOL _Z13func_0201bc48v(const SDKSoundBankData* bank, SDKSoundInstData* inst, SDKSoundInstPos* pos)
 {
     for (; pos->program < bank->instCount; ++pos->program, pos->index = 0) {
-        u32 entry = bank->instOffset[pos->program];
-        inst->record.type = (u8)(entry & 0xff);
-        entry >>= 8;
+        // The type is in the low byte, the data's offset in the bank above it
+        u32 offset = bank->instOffset[pos->program];
+        inst->record.type = (u8)(offset & 0xff);
+        offset >>= 8;
         switch (inst->record.type) {
         case SDK_SOUND_INST_PCM:
         case SDK_SOUND_INST_PSG:
@@ -1534,16 +1490,17 @@ extern "C" BOOL _Z13func_0201bc48v(const SDKSoundBankData* bank, SDKSoundInstDat
         case SDK_SOUND_INST_DIRECT_PCM:
         case SDK_SOUND_INST_NULL:
         {
-            const SDKSoundInstParam* param = (const SDKSoundInstParam*)((const u8*)bank + entry);
+            const SDKSoundInstParam* param = (const SDKSoundInstParam*)((const u8*)bank + offset);
             inst->record.param = *param;
             ++pos->program;
             return TRUE;
         }
         case SDK_SOUND_INST_DRUM_SET:
         {
-            const SDKSoundDrumSet* drum = (const SDKSoundDrumSet*)((const u8*)bank + entry);
-            for (; pos->index < drum->max - drum->min + 1; ++pos->index) {
-                *inst = drum->instruments[pos->index];
+            // One instrument for each key from min to max
+            const SDKSoundDrumSet* drumSet = (const SDKSoundDrumSet*)((const u8*)bank + offset);
+            for (; pos->index < drumSet->max - drumSet->min + 1; ++pos->index) {
+                *inst = drumSet->instruments[pos->index];
                 ++pos->index;
                 return TRUE;
             }
@@ -1551,11 +1508,12 @@ extern "C" BOOL _Z13func_0201bc48v(const SDKSoundBankData* bank, SDKSoundInstDat
         }
         case SDK_SOUND_INST_KEY_SPLIT:
         {
-            const SDKSoundKeySplit* split = (const SDKSoundKeySplit*)((const u8*)bank + entry);
-            for (; pos->index < 8; ++pos->index) {
-                if (!split->keys[pos->index])
+            // One instrument for each range of keys, up to the first unused range
+            const SDKSoundKeySplit* keySplit = (const SDKSoundKeySplit*)((const u8*)bank + offset);
+            for (; pos->index < sizeof(keySplit->keys); ++pos->index) {
+                if (!keySplit->keys[pos->index])
                     break;
-                *inst = split->instruments[pos->index];
+                *inst = keySplit->instruments[pos->index];
                 ++pos->index;
                 return TRUE;
             }
@@ -1606,90 +1564,70 @@ void* R1b_Resolve(register u8* tbl, register s32 id)
 #undef func_0201b00c
 
 // rom: 0x201be6c func_0201be6c
+// TPi_TpCallback (NitroSDK): handles the ARM7's messages about the touch panel. Stores the sample it took, updates
+// the library's state and tells the game's callback how the command went.
 extern "C" void _Z13func_0201be6cv(u32 tag, u32 data, int error)
 {
-    struct Sample {
-        u16 x, y, touch, validity;
-    };
-    struct State {
-        u32 initialized;
-        void (*callback)(u32, u8, u8);
-        Sample sample;
-        volatile u16 index;
-        u16 reserved12;
-        Sample* samples;
-        volatile u16 count;
-        u8 reserved1a[0x1c];
-        volatile u16 state, errors, busy;
-    };
-    struct Raw { u16 a, b; };
-    struct Packed {
-        u32 x:12;
-        u32 y:12;
-        u32 touch:1;
-        u32 validity:2;
-        u32 reserved:5;
-    };
     u16 result = data;
-    u32 command = ((result & 0x7f00u) << 8) >> 16;
-    State* state = (State*)REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4);
+    u32 command = ((result & SPI_PXI_RESULT_COMMAND_MASK) << 8) >> 16;
+    TPState* tp = (TPState*)REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4);
     if (error) {
-        state->errors |= (u16)(1 << command);
-        if (state->callback) state->callback(command, 4, 0);
+        tp->errors |= (u16)(1 << command);
+        if (tp->callback) tp->callback(command, TP_RESULT_PXI_BUSY, 0);
         return;
     }
-    if (command == 16) {
-        state->index++;
-        if (state->index >= state->count) state->index = 0;
-        Sample* sample = &state->samples[state->index];
-        Raw raw = *(Raw*)0x02ffffaa;
-        Packed* packed = (Packed*)&raw;
+    if (command == SPI_PXI_COMMAND_TP_AUTO_SAMPLING) {
+        tp->index++;
+        if (tp->index >= tp->count) tp->index = 0;
+        TPData* sample = &tp->samples[tp->index];
+        TPSampleHalves raw = *(TPSampleHalves*)TP_SHARED_SAMPLE;
+        TPPackedSample* packed = (TPPackedSample*)&raw;
         sample->x = packed->x;
         sample->y = packed->y;
         sample->touch = (u8)packed->touch;
         sample->validity = (u8)packed->validity;
-        if (state->callback) state->callback(command, 0, (u8)state->index);
+        if (tp->callback) tp->callback(command, TP_RESULT_SUCCESS, (u8)tp->index);
         return;
     }
-    if (!(data & 0x01000000)) return;
+    if (!(data & SPI_PXI_END_BIT)) return;
     switch ((u8)result) {
-    case 0:
+    case SPI_PXI_RESULT_SUCCESS:
         switch (command) {
-        case 0: {
-            Raw raw = *(Raw*)0x02ffffaa;
-            Packed* packed = (Packed*)&raw;
-            state->sample.x = packed->x;
-            state->sample.y = packed->y;
-            state->sample.touch = (u8)packed->touch;
-            state->sample.validity = (u8)packed->validity;
-            state->state = 0;
+        case SPI_PXI_COMMAND_TP_SAMPLING: {
+            TPSampleHalves raw = *(TPSampleHalves*)TP_SHARED_SAMPLE;
+            TPPackedSample* packed = (TPPackedSample*)&raw;
+            tp->sample.x = packed->x;
+            tp->sample.y = packed->y;
+            tp->sample.touch = (u8)packed->touch;
+            tp->sample.validity = (u8)packed->validity;
+            tp->state = TP_STATE_READY;
             break;
         }
-        case 1:
-            state->state = 2;
+        case SPI_PXI_COMMAND_TP_AUTO_ON:
+            tp->state = TP_STATE_AUTO_SAMPLING;
             break;
-        case 2:
-            state->state = 0;
+        case SPI_PXI_COMMAND_TP_AUTO_OFF:
+            tp->state = TP_STATE_READY;
             break;
         }
-        state->busy &= (u16)~(1 << command);
-        if (state->callback) state->callback(command, 0, 0);
+        tp->busy &= (u16)~(1 << command);
+        if (tp->callback) tp->callback(command, TP_RESULT_SUCCESS, 0);
         return;
-    case 4:
-        result = 3;
+    case SPI_PXI_RESULT_EXCLUSIVE:
+        result = TP_RESULT_EXCLUSIVE;
         goto notify;
-    case 2:
-        result = 1;
+    case SPI_PXI_RESULT_INVALID_PARAMETER:
+        result = TP_RESULT_INVALID_PARAMETER;
         goto notify;
-    case 3:
-        result = 2;
+    case SPI_PXI_RESULT_ILLEGAL_STATUS:
+        result = TP_RESULT_ILLEGAL_STATUS;
     notify:
-        state->errors |= (u16)(1 << command);
-        state->busy &= (u16)~(1 << command);
-        if (state->callback) state->callback(command, (u8)result, 0);
+        tp->errors |= (u16)(1 << command);
+        tp->busy &= (u16)~(1 << command);
+        if (tp->callback) tp->callback(command, (u8)result, 0);
         return;
     default:
-        func_02019dd4();
+        func_02019dd4();    // OS_Terminate
         return;
     }
 }
@@ -1749,71 +1687,36 @@ extern "C" int _Z13func_0201c154v(u16* calibration)
 // 0x0201c1e8: latch two rectangles into the display block.  A zero coordinate means
 // "unchanged" and takes the else arm's three zero stores.
 // rom: 0x0201c1e8 R1e_LatchRects
-asm void R1e_LatchRects(R1eRect* r)
+extern "C" void _Z14R1e_LatchRectsP7R1eRect(R1eRect* __restrict r)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    ldr r6, =REGW(0x0212b8e4, 0x0212b8c4, 0x0212b9a4)
-    movs r5, r0
-    mov r4, #0
-    streqh r4, [r6, #0x34]
-    ldmeqfd sp!, {r4, r5, r6, pc}
-    bl func_02019704
-    ldrsh ip, [r5, #4]
-    cmp ip, #0
-    beq _L201c254
-    ldr r3, =0x4000280
-    mov r1, #0x10000000
-    strh r4, [r3]
-    str r1, [r3, #0x10]
-    ldrsh r1, [r5]
-    str ip, [r3, #0x18]
-    mov r2, r4
-    str r2, [r3, #0x1c]
-    str r1, [r6, #0x1c]
-    str ip, [r6, #0x20]
-_L201c238:
-    ldrh r1, [r3]
-    tst r1, #0x8000
-    bne _L201c238
-    ldr r1, =0x40002a0
-    ldr r1, [r1]
-    str r1, [r6, #0x24]
-    b _L201c260
-_L201c254:
-    str r4, [r6, #0x1c]
-    str r4, [r6, #0x20]
-    str r4, [r6, #0x24]
-_L201c260:
-    ldrsh ip, [r5, #6]
-    cmp ip, #0
-    beq _L201c2b0
-    ldr r3, =0x4000280
-    mov r1, #0x10000000
-    strh r4, [r3]
-    str r1, [r3, #0x10]
-    ldrsh r1, [r5, #2]
-    str ip, [r3, #0x18]
-    mov r2, #0
-    str r2, [r3, #0x1c]
-    str r1, [r6, #0x28]
-    str ip, [r6, #0x2c]
-_L201c294:
-    ldrh r1, [r3]
-    tst r1, #0x8000
-    bne _L201c294
-    ldr r1, =0x40002a0
-    ldr r1, [r1]
-    str r1, [r6, #0x30]
-    b _L201c2bc
-_L201c2b0:
-    str r4, [r6, #0x28]
-    str r4, [r6, #0x2c]
-    str r4, [r6, #0x30]
-_L201c2bc:
-    bl func_02019718
-    mov r0, #1
-    strh r0, [r6, #0x34]
-    ldmia sp!, {r4, r5, r6, pc}
+    u32 irq;
+    if (r == 0) {
+        ((LatchedRects*)g_0212b8e4)->enabled = 0;
+        return;
+    }
+    irq = func_02019704();
+    if (r->f04 != 0) {
+        R1e_SetDiv32_32(0x10000000, (u32)r->f04);
+        ((LatchedRects*)g_0212b8e4)->x = r->f00;
+        ((LatchedRects*)g_0212b8e4)->width = r->f04;
+        ((LatchedRects*)g_0212b8e4)->dx = R1e_GetDivResult32();
+    } else {
+        ((LatchedRects*)g_0212b8e4)->x = 0;
+        ((LatchedRects*)g_0212b8e4)->width = 0;
+        ((LatchedRects*)g_0212b8e4)->dx = 0;
+    }
+    if (r->f06 != 0) {
+        R1e_SetDiv32_32(0x10000000, (u32)r->f06);
+        ((LatchedRects*)g_0212b8e4)->y = r->f02;
+        ((LatchedRects*)g_0212b8e4)->height = r->f06;
+        ((LatchedRects*)g_0212b8e4)->dy = R1e_GetDivResult32();
+    } else {
+        ((LatchedRects*)g_0212b8e4)->y = 0;
+        ((LatchedRects*)g_0212b8e4)->height = 0;
+        ((LatchedRects*)g_0212b8e4)->dy = 0;
+    }
+    R1h_EnableIrq(irq);
+    ((LatchedRects*)g_0212b8e4)->enabled = 1;
 }
 
 // 0x0201c2d8: set up a DMA descriptor table and issue two tagged transfers, taking
@@ -1831,13 +1734,13 @@ u32 R1e_SetupDma(u32 a0, u16 a1, void* a2, u32 count)
         ((u16 (*)[4])((void**)g_0212b8e4)[5])[i][2] = 0;
         i++;
     }
-    irq = _Z13func_02019704v();
+    irq = func_02019704();
     u32 ok = 0;
     if (_Z16R1b_WriteDispCntjjjjj(6, (a1 & 0xff) | 0x100 | 0x2000000, 0) >= 0)
             ok = _Z16R1b_WriteDispCntjjjjj(6, a0 | 0x10000 | 0x1000000, 0) >= 0 ? 1 : ok;
     if (!(ok & 0xff)) {
         u32 cb;
-        _Z13R1h_EnableIrqj(irq);
+        R1h_EnableIrq(irq);
         g_0212b8e4[0x1c] |= 2;
         cb = ((u32*)g_0212b8e4)[1];
         if (cb != 0)
@@ -1846,14 +1749,14 @@ u32 R1e_SetupDma(u32 a0, u16 a1, void* a2, u32 count)
     } else {
         g_0212b8e4[0x1d] |= 2;
         g_0212b8e4[0x1c] &= ~2u;
-        return _Z13R1h_EnableIrqj(irq);
+        return R1h_EnableIrq(irq);
     }
 }
 
 // rom: 0x201c3e0 func_0201c3e0
 void func_0201c3e0(void)
 {
-    u32 irq = _Z13func_02019704v();
+    u32 irq = func_02019704();
     u32 sent = 0;
 
     if (_Z16R1b_WriteDispCntjjjjj(6, 0x3000200, 0) >= 0)
@@ -1861,7 +1764,7 @@ void func_0201c3e0(void)
     if (sent == 0)
     {
         u32 cb;
-        _Z13R1h_EnableIrqj(irq);
+        R1h_EnableIrq(irq);
         g_0212b8e4[0x1c] |= 4;
         cb = ((u32*)g_0212b8e4)[1];
         if (cb != 0)
@@ -1870,5 +1773,5 @@ void func_0201c3e0(void)
     }
     g_0212b8e4[0x1d] |= 4;
     g_0212b8e4[0x1c] &= ~4u;
-    _Z13R1h_EnableIrqj(irq);
+    R1h_EnableIrq(irq);
 }

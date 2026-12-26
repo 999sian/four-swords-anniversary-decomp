@@ -1,3 +1,3 @@
-0x020b1378	SubMode26_v2_s04 (Screen4_Enter)	1448	arm	MATCH	src/state/c4_Screen4.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020b1378	_Z13Screen4_Enterv	1448	arm	MATCH	src/state/c4_Screen4.cpp	Real C/C++ implementation; PAL/USA/JPN compiled+linked function bytes exact, unmasked; parent source-swap receipts retained under build/byte-match-completion-2026-10-29/.
 0x020b1920	SubMode15_v1_s04 (Screen4_Exit)	184	arm	MATCH	src/state/c4_Screen4.cpp	screen 4 exit: func_02053340; Main_Free(pool/bufB0/bufB4/bufB8); Obj_Free(0..3); Obj_FreeGfx(g_sub+0x1c), Obj_FreeGfx(&SCENE->gfx3c); Subtask_ClearSlotUsed; func_020a2d30; if (flag28 != 8 && flag28 != 7) Dl_Op3(0x1000); GetGlobalContext(); if (Game_IsBusy()) g_gameCtx[14]=0. harness: MATCH dsi/1.2p1, 184 bytes, 16 relocs masked
 0x020b19d8	SubMode04_v0_s04 (Screen4_Update)	1976	arm	MATCH	src/state/c4_Screen4.cpp	asm transcription of the ROM; my_diff words_differ=0

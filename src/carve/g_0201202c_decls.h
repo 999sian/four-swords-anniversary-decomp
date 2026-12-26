@@ -1,7 +1,9 @@
+#include "fs_runtime_abi.h"
 typedef volatile u8 vu8;
 typedef volatile u16 vu16;
 typedef volatile u32 vu32;
 typedef volatile u64 vu64;
+extern "C" u32 func_020a3938(void);
 extern "C" void func_0201202c(unsigned int unused, unsigned int* out);
 extern "C" s32 func_02012038(void* archive, void* directory, const void* path, u32 length);
 extern "C" void func_02012090(unsigned int unused, unsigned int* file);
@@ -16,7 +18,6 @@ extern "C" int func_02012410(u32* p, u32 a1, u32 a2, u32 a3, u32 s0, u32 s1, u32
 extern "C" void func_0201247c(void);
 extern "C" int func_02012488(void* file, u32 arg);
 extern "C" int func_020124c8(void* file, u32 arg);
-extern "C" int func_02012508(u8* file, s32 offset, int whence, ...);
 extern "C" void func_0201256c(R1iPair* p, s32 a, s32 b);
 extern "C" s32 func_0201258c(u8* arc, void* buffer, u32 max);
 extern "C" int func_020126cc(u8* arc);

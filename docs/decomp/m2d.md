@@ -15,6 +15,19 @@ Status: **`src/m2d/*.cpp` reproduce 208 of the block's 294 functions byte-for-by
 `python3 tools/verify_matches.py docs/decomp/m2d.tsv` reports `VERIFIED 208/208` (`--- 208 unique
 addresses verified`). Per-class breakdown in §5.
 
+**2026-10-29 direct cutover:** `func_020ba0d0` at `0x020ba0d0` is now
+semantic C++ (1,612 function bytes). The complete source unit passes
+`make proof SWAP=src/m2d/manualtoc.cpp` with zero differing bytes in PAL, USA
+and JPN. The implementation follows the seven-argument caller and the
+signed-halfword variant load recovered from the original binary.
+
+`blitTransformed` at `0x020b786c` is now semantic
+C++ (660 function bytes), with its complete source unit proven byte-identical in
+PAL, USA and JPN by `make proof SWAP=src/m2d/texelpicker.cpp`. Explicit field-wise
+`CopyPoint(const Point&)` calls preserve the original by-value argument-copy
+schedule; implicit forwarding was not an equivalent code-generation spelling.
+Other historical near-miss notes below are not updated by this proof.
+
 ## 1. How a claim is verified
 
 ```sh

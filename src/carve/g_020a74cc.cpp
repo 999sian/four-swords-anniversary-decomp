@@ -1,3 +1,6 @@
+extern "C" unsigned char _ZTV9LayerNode[];
+#pragma RTTI off
+#include "scene_node.h"
 struct ScreenOffsetPair { int x, y; };
 struct ScreenPositionRecord { int mode; int pad04; int x, y; unsigned char tail[0x48]; };
 struct ScreenScenePositions { unsigned char prefix[0x464]; ScreenPositionRecord records[3]; };
@@ -37,7 +40,6 @@ struct ScreenNodeOwner {
 
 #include "region.h"
 #include "g_020a74cc_layers.h"
-#include "g_020a74cc_reset_proto.h"
 #include "g_020a74cc_init.h"
 #include "g_020a74cc_transition_tables.h"
 
@@ -49,7 +51,6 @@ extern "C" int func_020a7324(...);
 
 extern "C" int _ZN11GameContext11getLanguageEv(...);
 
-extern "C" void Node_Reset(...);
 extern "C" void func_020a2b14(...);
 
 extern "C" void a5_sound(...);
@@ -67,11 +68,8 @@ extern "C" int Vram_LayerFree(...);
 extern "C" void func_020a74cc(void);
 extern "C" void func_020a74d0(void);
 extern "C" void func_020a74d4(void);
-extern "C" void Cls_02124b38__vptr_user1(void);
-extern "C" void Cls_02124b80_vf03(ScreenNodeOwner*);
 extern "C" int func_020a76d0(void);
 extern "C" void func_020a777c(ScreenNodeOwner*);
-extern "C" void Cls_02124b80_vf04(ScreenNodeOwner* self);
 extern "C" void func_020a7918(void* self, int x, int y);
 extern "C" void func_020a79d8(ScreenNodeOwner*, int, int);
 extern "C" void func_020a7a60(void* self, int which);
@@ -98,54 +96,69 @@ extern "C" void func_020a74d4(void)
     func_020a74d0();
 }
 
-// rom: 0x020a74fc Cls_02124b38__vptr_user1
-extern "C" unsigned char data_021250e0[], data_02125108[], data_02124b40[], data_02124b64[];
+extern "C" unsigned char data_021250e0[], data_02125108[], data_02124b64[];
 extern "C" unsigned int g_0217e2d4[];
 extern "C" unsigned char g_02171df8[];
-extern "C" unsigned char g_0217e354[], g_0217e3d4[], g_02171df8[];
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
-extern "C" ScreenNode data_0217e384, data_0217e434, data_0217e324;
-#pragma opt_global_regalloc off
-extern "C" void Cls_02124b38__vptr_user1(void)
+
+inline void* operator new(unsigned long, void* p) { return p; }
+
+// Only the node prefixes initialized by the guarded constructors are modeled here.
+struct ScreenLayerSetup {
+    void* primaryVptr;
+    unsigned char nodeFields[0x2c];
+    ScreenLayerSetup() : primaryVptr(_ZTV9LayerNode + 8) {}
+};
+struct ScreenTertiarySetup : ScreenLayerSetup {
+    void* secondaryVptr;
+    ScreenTertiarySetup() { primaryVptr = data_021250e0; secondaryVptr = data_02125108; }
+};
+struct ScreenImmediateSetup : ScreenLayerSetup {
+    ScreenImmediateSetup() { primaryVptr = data_02124b64; }
+};
+
+extern "C" LayerNode data_0217e324;
+extern "C" ScreenTertiarySetup data_0217e384;
+extern "C" ScreenImmediateSetup data_0217e434;
+
+#pragma push
+#pragma use_simple_stdpnew on
+// rom: 0x020a74fc Cls_02124b80::vf00
+void Cls_02124b80::vf00()
 {
-    ScreenNodeOwner* node = self;
-    {
-        unsigned int guard = g_0217e2d4[6];
-        if (!(guard & 1)) {
-            *(void**)&data_0217e384 = data_021250e0;
-            ((void**)&data_0217e384)[12] = data_02125108;
-            g_0217e2d4[6] = guard | 1;
-        }
+    if (!(g_0217e2d4[6] & 1)) {
+        new ((void*)&data_0217e384) ScreenTertiarySetup;
+        g_0217e2d4[6] |= 1;
     }
     if (!(g_0217e2d4[5] & 1)) {
-        *(void**)((unsigned char*)g_0217e2d4 + 0x50) = data_02124b40;
+        // The guard table addresses the primary node (data_0217e324) at +0x50.
+        new ((unsigned char*)g_0217e2d4 + 0x50) ScreenLayerSetup;
         g_0217e2d4[5] |= 1;
     }
     if (!(g_0217e2d4[1] & 1)) {
+        new ((void*)&data_0217e434) ScreenImmediateSetup;
         g_0217e2d4[1] |= 1;
-        *(void**)&data_0217e434 = data_02124b64;
     }
-    Node_Reset(node);
-    node->primaryChild = &data_0217e324;
-    node->immediateChild = &data_0217e434;
-    *(int*)((unsigned char*)node + 4) = 0;
-    node->tertiaryChild = &data_0217e384;
-    node->primaryChild->vf00();
-    node->immediateChild->vf00();
-    node->tertiaryChild->vf00();
-    node->selection = g_02171df8[4];
-    node->queuedSelection = 0;
-    node->queuedCount = 0;
-    node->needsRefresh = 0;
+    LayerNode::vf00();
+    f34 = &data_0217e324;
+    f38 = (LayerNode*)&data_0217e434;
+    f3c = (LayerNode*)&data_0217e384;
+    kind = 0;
+    f34->vf00();
+    f38->vf00();
+    f3c->vf00();
+    f40 = g_02171df8[4];
+    f41 = 0;
+    history.count = 0;
+    f43 = 0;
     a5_sound(0x193);
     func_020a74d4();
-    Node_ClearChild(node, node->primaryChild);
+    Node_ClearChild(this, f34);
 }
-#pragma opt_global_regalloc reset
+#pragma pop
 // rom: 0x020a761c Cls_02124b80_vf03
-extern "C" void Cls_02124b80_vf03(ScreenNodeOwner* self)
+void Cls_02124b80::vf03()
 {
+    ScreenNodeOwner* self = (ScreenNodeOwner*)this;
     if (g_subTail.immediateMode) {
         self->immediateChild->vf03();
         return;
@@ -252,8 +265,9 @@ extern "C" void func_020a777c(ScreenNodeOwner* self)
 }
 
 // rom: 0x020a78f4 Cls_02124b80_vf04
-extern "C" void Cls_02124b80_vf04(ScreenNodeOwner* self)
+void Cls_02124b80::vf04()
 {
+    ScreenNodeOwner* self = (ScreenNodeOwner*)this;
     self->children[self->childCount]->vf04();
     func_020a2d30();
 }
@@ -318,29 +332,29 @@ extern "C" void func_020a7a60(void* self, int which)
     switch (which) {
     case 0: {
         int y, x, rawX, x2;
-        ScreenOffsetPair* origin = ScreenTransitionTables::data_020de85c;
         unsigned int k;
         unsigned int i;
         ScreenTransitionScene* a = (ScreenTransitionScene*)&g_scene;
         ScreenTransitionSubScene* b = (ScreenTransitionSubScene*)REGW(0x217f6f0,0x217f6d0,0x217f7b0);
         a->layers[4].visible = 1;
         a->layers[23].visible = 1;
+        const ScreenOffsetPair* layer23Origin = data_020de84c;
+        const int* layer23YOffset = data_020de840;
         b->layers[8].mode = 0;
-        rawX = origin[0].x;
+        rawX = ScreenTransitionTables::data_020de85c[0].x;
         x = rawX << 12;
         b->layers[8].x = x;
         x2 = (rawX - 256) << 12;
-        y = origin[0].y << 12;
+        y = ScreenTransitionTables::data_020de85c[0].y << 12;
         b->layers[8].y = y;
         b->layers[9].mode = 0; b->layers[9].x = x2; b->layers[9].y = y;
-        b->layers[10].mode = 0; b->layers[10].x = x2;
+        b->layers[10].mode = 0; b->layers[10].x = x2; b->layers[10].y = y;
         a->layers[4].mode = 0;
-        b->layers[10].y = y;
         a->layers[4].x = data_020de864[0].x << 12;
         a->layers[4].y = (data_020de864[0].y + data_020de834[0]) << 12;
         a->layers[23].mode = 0;
-        a->layers[23].x = data_020de84c[0].x << 12;
-        a->layers[23].y = (data_020de84c[0].y + data_020de840[0]) << 12;
+        a->layers[23].x = layer23Origin->x << 12;
+        a->layers[23].y = (layer23Origin->y + *layer23YOffset) << 12;
         k = data_020de838[0];
         Vram_Blit((ScreenTransitionLayer*)REGW(0x217fe14,0x217fdf4,0x217fed4), x,y,k,2);
         Vram_Blit((ScreenTransitionLayer*)g_0217fe6c, x,y,k,2);
@@ -356,37 +370,41 @@ extern "C" void func_020a7a60(void* self, int which)
             p->x=(px+256)<<12; p->y=py;
             q->mode=0;
             int qx = ScreenTransitionTables::data_020de92c[i].x;
+            int entryX = (qx + 256) << 12;
             int qy = ScreenTransitionTables::data_020de92c[i].y << 12;
-            q->x=(qx+256)<<12; q->y=qy;
-            r->mode=0; r->x=(qx+256)<<12; r->y=qy;
+            q->x = entryX; q->y = qy;
+            r->mode = 0; r->x = entryX; r->y = qy;
             Vram_Blit(p,px<<12,py,k,2);
-            Vram_Blit(q,qx<<12,qy,k,2);
-            Vram_Blit(r,qx<<12,qy,k,2);
+            qx <<= 12;
+            Vram_Blit(q,qx,qy,k,2);
+            Vram_Blit(r,qx,qy,k,2);
         } while (++i < 3);
         break;
     }
     case 1: {
         unsigned int i;
         ScreenTransitionLayer* r;
-        int x, y;
+        int y, x;
         int qx, qy;
         ScreenTransitionScene* a = (ScreenTransitionScene*)&g_scene;
-        unsigned long sceneAddress = REGW(0x217f6f0,0x217f6d0,0x217f7b0);
+        ScreenTransitionSubScene* b = (ScreenTransitionSubScene*)REGW(0x217f6f0,0x217f6d0,0x217f7b0);
+        const ScreenOffsetPair* layer23Origin = data_020de84c;
         int off = g_namebase[0x53d] * 48;
-        ((ScreenTransitionSubScene*)sceneAddress)->layers[8].mode=0;
+        b->layers[8].mode = 0;
         int rawX = ScreenTransitionTables::data_020de85c[0].x;
         x = rawX << 12;
-        ((ScreenTransitionSubScene*)sceneAddress)->layers[8].x=x;
+        b->layers[8].x = x;
         int rawY = ScreenTransitionTables::data_020de85c[0].y;
-        ((ScreenTransitionSubScene*)sceneAddress)->layers[8].y=rawY<<12;
+        b->layers[8].y = rawY << 12;
         y = (rawY + off) << 12;
         a->layers[4].mode=0; a->layers[4].x=data_020de864[0].x<<12;
         a->layers[4].y=(data_020de864[0].y+data_020de834[0])<<12;
-        a->layers[23].mode=0; a->layers[23].x=data_020de84c[0].x<<12;
-        a->layers[23].y=(data_020de84c[0].y+data_020de840[0])<<12;
-        unsigned int k=data_020de838[0];
-        ((ScreenTransitionSubScene*)sceneAddress)->layers[9].mode=0; ((ScreenTransitionSubScene*)sceneAddress)->layers[9].x=(rawX+256)<<12; ((ScreenTransitionSubScene*)sceneAddress)->layers[9].y=y;
-        ((ScreenTransitionSubScene*)sceneAddress)->layers[10].mode=0; ((ScreenTransitionSubScene*)sceneAddress)->layers[10].x=(rawX+256)<<12; ((ScreenTransitionSubScene*)sceneAddress)->layers[10].y=y;
+        a->layers[23].mode = 0;
+        a->layers[23].x = layer23Origin->x << 12;
+        a->layers[23].y = (layer23Origin->y + data_020de840[0]) << 12;
+        unsigned int k = data_020de838[0];
+        b->layers[9].mode = 0; b->layers[9].x = (rawX + 256) << 12; b->layers[9].y = y;
+        b->layers[10].mode = 0; b->layers[10].x = (rawX + 256) << 12; b->layers[10].y = y;
         Vram_Blit((ScreenTransitionLayer*)REGW(0x217fe14,0x217fdf4,0x217fed4),x,y,k,2);
         Vram_Blit((ScreenTransitionLayer*)g_0217fe6c,x,y,k,2);
         i=0;
@@ -413,9 +431,9 @@ extern "C" void func_020a7a60(void* self, int which)
     case 2: {
         unsigned int i;
         int qx;
+        unsigned int k = data_020de838[0];
+        int x = (ScreenTransitionTables::data_020de85c[0].x + 256) << 12;
         ScreenTransitionSubScene* b = (ScreenTransitionSubScene*)REGW(0x217f6f0,0x217f6d0,0x217f7b0);
-        int x=(ScreenTransitionTables::data_020de85c[0].x+256)<<12;
-        unsigned int k=data_020de838[0];
         Vram_Blit((ScreenTransitionLayer*)REGW(0x217fe14,0x217fdf4,0x217fed4),x,b->layers[9].y,k,1);
         Vram_Blit((ScreenTransitionLayer*)g_0217fe6c,x,b->layers[10].y,k,1);
         i=0;
@@ -433,9 +451,9 @@ extern "C" void func_020a7a60(void* self, int which)
     case 3: {
         unsigned int i;
         int qx;
+        unsigned int k = data_020de838[0];
+        int x = (ScreenTransitionTables::data_020de85c[0].x - 256) << 12;
         ScreenTransitionSubScene* b = (ScreenTransitionSubScene*)REGW(0x217f6f0,0x217f6d0,0x217f7b0);
-        int x=(ScreenTransitionTables::data_020de85c[0].x-256)<<12;
-        unsigned int k=data_020de838[0];
         Vram_Blit((ScreenTransitionLayer*)REGW(0x217fe14,0x217fdf4,0x217fed4),x,b->layers[9].y,k,1);
         Vram_Blit((ScreenTransitionLayer*)g_0217fe6c,x,b->layers[10].y,k,1);
         unsigned int k2=data_020de844[0];

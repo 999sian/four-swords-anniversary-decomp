@@ -180,61 +180,82 @@ static inline void E220_OrbitPos(ActorState* a)
     a->x = a->parent->x + (data_020d7e58[a->direction] << 8) * data_020dcba4[(-a->heightOffset >> 2) * 2];
     a->y = a->parent->y - (data_020d7e58[a->direction + 0x40] << 8) * data_020dcba4[(-a->heightOffset >> 2) * 2 + 1] - 6;
 }
-// rom: 0x0207e220 func_0207e220
-extern "C" void func_0207e220(ActorState* a)
+// An actor caught in a whirlwind: this object circles the whirlwind's centre and carries the actor in
+// `host` along. It either lifts it to the top, shaking rupees out of a player on the way, or (a
+// player, unless the whirlwind always lifts) holds it, hurting it every second until it breaks free;
+// pressing buttons makes that quicker. func_0207e560 throws the actor out.
+extern "C" void func_0207e220(ActorState* self)
 {
-    if (a->host->kind == 1) {
-        if (SDK_020860dc(a->host) == 0) {
-            a->retained = 0;
+    // parent is the centre circled around, follow the whirlwind (config: which height it reaches),
+    // heightOffset negative upwards, timer the wait until the next damage, timer72 the time left until
+    // a held player is free, timer74 the wait until the next rupee.
+    enum { KIND_PLAYER = 1, PLAYER_STRIDE = 0x94 };
+    enum { WHIRLWIND_ALWAYS_LIFTS = 1 };        // flags7d
+    enum {
+        TURN_SPEED = 8,                         // of 256 in a full turn
+        RISE_SPEED = 0x8000,                    // half a pixel a frame
+        TOP_HEIGHT = -0x58,                     // when it always lifts
+        HOST_HELD = 0xff,                       // host->timer; set to 1 on release
+        DAMAGE_WAIT = 60,
+        DAMAGE = 2,
+        HURT_FRAMES = 30,                       // host->pad3d: can't be hurt again so long
+        BUTTON_FRAMES = 8,                      // taken off timer72 for a frame with a new button
+        SFX_HURT = 0xc3
+    };
+    if (self->host->kind == KIND_PLAYER) {
+        if (SDK_020860dc(self->host) == 0) {
+            self->retained = 0;                 // let go
             return;
         }
-        data_0212ceca[a->host->variant * 0x94] = 1;
+        data_0212ceca[self->host->variant * PLAYER_STRIDE] = 1;
     }
-    if (a->parent->retained == 0) {
-        func_0207e560(a);
+    if (self->parent->retained == 0) {          // the whirlwind is gone
+        func_0207e560(self);
         return;
     }
-    a->direction -= 8;
-    if ((a->follow->flags7d & 1) || a->host->kind != 1) {
-        *(int*)&a->z -= 0x8000;
-        E220_OrbitPos(a);
-        if (a->follow->flags7d & 1) {
-            if (a->heightOffset < -0x58) func_0207e560(a);
-        } else if (data_020dcb94[a->follow->config] > a->heightOffset) {
-            func_0207e560(a);
+    self->direction -= TURN_SPEED;
+    if ((self->follow->flags7d & WHIRLWIND_ALWAYS_LIFTS) || self->host->kind != KIND_PLAYER) {
+        *(int*)&self->z -= RISE_SPEED;
+        E220_OrbitPos(self);
+        if (self->follow->flags7d & WHIRLWIND_ALWAYS_LIFTS) {
+            if (self->heightOffset < TOP_HEIGHT) func_0207e560(self);
+        } else if (data_020dcb94[self->follow->config] > self->heightOffset) {
+            func_0207e560(self);
         }
-        if (a->host->kind != 1) return;
-        a->host->timer = 0xff;
-        if (--E220_F74(a) != 0) return;
-        E220_F74(a) = (Rand32() & 0xf) + 0x18;
+        if (self->host->kind != KIND_PLAYER) return;
+        self->host->timer = HOST_HELD;
+        if (--E220_F74(self) != 0) return;
+        E220_F74(self) = (Rand32() & 0xf) + 24;
         {
-            unsigned int r = Rand32();
+            // Drop a random amount of the player's rupees the way they are facing on the circle.
+            unsigned int random = Rand32();
             // The u8 cast keeps the ROM's `and #0x1f` right after the shift.
-            func_020503d0(a->host->variant, data_02117ba0[r & 7], (unsigned char)(((a->direction + 4) >> 3) & 0x1f));
+            func_020503d0(self->host->variant, data_02117ba0[random & 7], (unsigned char)(((self->direction + 4) >> 3) & 0x1f));
         }
     } else {
-        a->host->timer = 0xff;
-        if (--a->timer == 0) {
-            a->timer = 0x3c;
-            func_02025d9c(a->host, -2);
-            a->host->pad3d = 0x1e;
-            func_02076f6c(a->host, 0xc3);
+        self->host->timer = HOST_HELD;
+        if (--self->timer == 0) {
+            self->timer = DAMAGE_WAIT;
+            func_02025d9c(self->host, -DAMAGE);
+            self->host->pad3d = HURT_FRAMES;
+            func_02076f6c(self->host, SFX_HURT);
         }
-        if (g_0212c58c[a->host->variant] != 0) {
-            if (E220_F72(a) < 8) E220_F72(a) = 0;
-            else E220_F72(a) -= 8;
+        // g_0212c58c: the buttons each player has just pressed.
+        if (g_0212c58c[self->host->variant] != 0) {
+            if (E220_F72(self) < BUTTON_FRAMES) E220_F72(self) = 0;
+            else E220_F72(self) -= BUTTON_FRAMES;
         } else {
-            E220_F72(a)--;
+            E220_F72(self)--;
         }
-        if (E220_F72(a) == 0) {
-            func_0207e560(a);
+        if (E220_F72(self) == 0) {
+            func_0207e560(self);
             return;
         }
-        if (a->host->heightOffset < -8) {
-            func_0207e560(a);
+        if (self->host->heightOffset < -8) {
+            func_0207e560(self);
             return;
         }
-        E220_OrbitPos(a);
+        E220_OrbitPos(self);
     }
 }
 

@@ -1,15 +1,17 @@
+#include "fs_runtime_abi.h"
+#include "../arm9i/arm9_runtime_abi.h"
 #define EXTERN_C_DECL extern "C"
 
 #include "../region.h"
 #include "../regions/r1i.h"
 
 #include "g_0201202c_decls.h"
+#include "g_0201202c_arena.h"
 
 extern "C" void FSi_InitCommandFile(...);
 extern "C" u8 data_020c90fc[];
 extern "C" void func_0200ff0c(...);
 
-extern "C" int FS_SeekFile(...);
 extern "C" int func_02010adc(...);
 
 extern "C" int func_020110cc(...);
@@ -98,7 +100,26 @@ int func_020120a8(u8* arc, const void* path, u32 length, u32* info)
 // rom: 0x20121d4 func_020121d4
 asm int func_020121d4(void* arc, void* resource)
 {
-#include "romasm/carve/g_0201202c/func_020121d4.inc"
+    stmfd sp!, {r4, lr}
+    mov r4, r1
+    bl func_020a3938
+    mov lr, #0
+    str lr, [r4, #0x20]
+    str lr, [r4, #0x24]
+    str lr, [r4, #0x28]
+    str lr, [r4, #0x2c]
+    ldr ip, [r0, #0x80]
+    mov r2, lr
+    str ip, [r4]
+    stmib r4, {r2, lr}
+    sub r1, lr, #0x80000001
+    mov r0, lr
+    str lr, [r4, #0xc]
+    str r1, [r4, #0x10]
+    str lr, [r4, #0x14]
+    str r1, [r4, #0x18]
+    str lr, [r4, #0x1c]
+    ldmia sp!, {r4, pc}
 }
 
 // rom: 0x2012224 func_02012224
@@ -110,99 +131,50 @@ int func_02012250(void* unused, int command)
 { if (command == 1) return 4; return 258; }
 
 // rom: 0x2012264 func_02012264
-asm int func_02012264(R1iPair* self, void* file, u32 arg)
+extern "C" int func_02011094(...);
+extern "C" unsigned long long data_021bfae0;
+void R1e_SetReg(u32 idx, u32 v);
+#pragma opt_propagation off
+int func_02012264(R1iPair* self, void* file, u32 arg)
 {
- stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
- sub sp, sp, #0x10
- movs r8, r1
- mov sb, r0
- mov r7, r2
- mov r6, #0
- beq _L2012398
- mov r0, r8
- mov r1, r6
- mov r2, r6
- bl FS_SeekFile
- cmp r0, #0
- beq _L2012398
- ldr r5, [pc, #0x104]
- mov r0, r8
- mov r1, r5
- mov r2, #0x378
- bl FS_ReadFile
- cmp r0, #0x378
- bne _L2012398
- ldrb r0, [r5, #0x1c]
- tst r0, #1
- beq _L2012398
- ldr r1, [pc, #0xe0]
- mov r0, sb
- mov r2, #2
- ldr r4, [pc, #0xd8]
- bl func_0201256c
- ldr r1, [r5, #0x40]
- mov r0, sb
- str r1, [sp]
- ldr r2, [r5, #0x44]
- mov r1, r7
- stmib sp, {r2, r4}
- str r6, [sp, #0xc]
- ldr r2, [r5, #0x48]
- ldr r3, [r5, #0x4c]
- bl func_02012410
- cmp r0, #0
- beq _L2012398
- mov r0, r5
- bl func_0218ac04
- ldr sb, [pc, #0x9c]
- mov r4, r0
- ldr r0, [sb]
- cmp r4, r0
- bls _L2012364
- mov r0, r6
- bl OS_GetArenaLo
- add r1, r0, #0x1f
- mov r0, r6
- bic r5, r1, #0x1f
- bl OS_GetArenaHi
- bic r0, r0, #0x1f
- add r1, r5, r4
- cmp r1, r0
- bls _L2012350
- bl func_02019dd4
- b _L2012364
-_L2012350:
- mov r0, r6
- bl func_020188f4
- ldr r0, [pc, #0x54]
- str r4, [sb]
- str r5, [r0]
-_L2012364:
- ldr r0, [pc, #0x4c]
- mov r6, #0
- stmia sp, {r0, r6, r8}
- ldr r5, [pc, #0x3c]
- ldr r4, [pc, #0x34]
- ldr r2, [r5]
- ldr r3, [r4]
- ldr r1, [pc, #0x1c]
- mov r0, r7
- bl func_0218b0e4
- str r6, [r5]
- str r6, [r4]
- mov r6, #1
-_L2012398:
- mov r0, r6
- add sp, sp, #0x10
- ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
- dcd REGW(0x02129440, 0x02129420, 0x02129500)
- dcd 0x2012250
- dcd 0x2012224
- dcd REGW(0x021bfb08, 0x021bfae8, 0x021bfbc8)
- dcd REGW(0x021bfb04, 0x021bfae4, 0x021bfbc4)
- dcd 0x2011094
-}
+    struct Header {
+        u8 unk_0x00[0x1c];
+        u8 flags;
+        u8 unk_0x1d[0x23];
+        u32 unk_0x40, unk_0x44, unk_0x48, unk_0x4c;
+    };
+    Header* buf;
+    int result = 0;
 
+    if (file && FS_SeekFile(file, 0, 0)) {
+        buf = (Header*)REGW(0x02129440, 0x02129420, 0x02129500);
+        if (FS_ReadFile(file, buf, 0x378) == 0x378 && (buf->flags & 1)) {
+            u32 readCallback = (u32)func_02012224;
+            func_0201256c(self, (s32)func_02012250, 2);
+            if (func_02012410((u32*)self, arg, buf->unk_0x48, buf->unk_0x4c,
+                              buf->unk_0x40, buf->unk_0x44, readCallback, 0)) {
+                u32 size = func_0218ac04(buf);
+                if (size > ((u32*)&data_021bfae0)[10]) {
+                    u32 lo = (OS_GetArenaLo(0) + 31) & ~31u;
+                    u32 hi = OS_GetArenaHi(0) & ~31u;
+                    if (lo + size > hi) {
+                        func_02019dd4();
+                    } else {
+                        R1e_SetReg(0, lo + size);
+                        ((u32*)&data_021bfae0)[10] = size;
+                        data_021bfb04 = lo;
+                    }
+                }
+                func_0218b0e4(arg, (Header*)REGW(0x02129440, 0x02129420, 0x02129500), data_021bfb04, ((u32*)&data_021bfae0)[10], (u32)func_02011094, 0, file);
+                data_021bfb04 = 0;
+                ((u32*)&data_021bfae0)[10] = 0;
+                result = 1;
+            }
+        }
+    }
+    return result;
+}
+#pragma opt_propagation reset
 // rom: 0x20123bc func_020123bc
 int func_020123bc(const void* self, void* buffer, unsigned int offset, unsigned int length)
 { unsigned int base = func_0201275c(self, offset); func_02015d0c((void*)base, buffer, length); return 0; }
@@ -256,7 +228,7 @@ int func_020124c8(void* file, u32 arg)
 }
 
 // rom: 0x2012508 func_02012508
-int func_02012508(u8* file, s32 offset, int whence, ...)
+int func_02012508(u8* file, s32 offset, int whence)
 {
     u8* arc = *(u8**)(file + 8);
     if (*(void**)(arc + 0x24) == data_020c90fc) {
@@ -344,7 +316,8 @@ unsigned int func_02012780(const void* self)
 // rom: 0x2012788 func_02012788
 int func_02012788(void* arc, u32 arg)
 {
-    func_0201d9f0(func_0200feb4(arc, arg), (void*)REGW(0x020dfb70, 0x020dfb50, 0x020dfc30));
+    extern const char data_020dfb70[];
+    func_0201d9f0(func_0200feb4(arc, arg), (void*)REGW(data_020dfb70, 0x020dfb50, 0x020dfc30));
     return 0;
 }
 
@@ -635,8 +608,6 @@ u16 func_02012e58(void)
 #define GX_DB_BG_VRAM   ((u8*)0x06200000)
 
 extern "C" void func_0201d7b4(void);
-extern "C" u32 func_02019704(void);
-extern "C" void func_02019718(u32 state);
 extern "C" void func_0218947c(u32 ndmaNo);
 // rom: 0x2012e68 func_02012e68
 void func_02012e68(void)
@@ -720,7 +691,7 @@ s32 func_02012fd8(u32 dmaNo)
     }
     e = func_02019704();
     data_020dfb7c.dmaNo = dmaNo;
-    func_02019718(e);
+    R1h_EnableIrq(e);
     if (old > 3) {
         old = (u32)-1;
     }
@@ -730,13 +701,20 @@ s32 func_02012fd8(u32 dmaNo)
 // rom: 0x2013030 G2x_SetBGyAffine_
 void G2x_SetBGyAffine_(u32 addr, const s32* mtx, int centerX, int centerY, int x1, int y1)
 {
-    s32 dx = x1 - centerX;
-    s32 dy = y1 - centerY;
-    s32* out = (s32*)addr;
-    out[0] = (u16)((s32)(mtx[0] << 12) >> 16) | ((u16)((s32)(mtx[1] << 12) >> 16) << 16);
-    out[1] = (u16)((s32)(mtx[2] << 12) >> 16) | ((u16)((s32)(mtx[3] << 12) >> 16) << 16);
-    out[2] = ((mtx[0] * dx + mtx[1] * dy) + (centerX << 12)) >> 4;
-    out[3] = ((mtx[2] * dx + mtx[3] * dy) + (centerY << 12)) >> 4;
+    s32 dx, dy;
+    s32 x0, y0;
+
+    *((u32*)addr + 0) = (u32)((u16)(s16)(mtx[0] >> 4) | (u16)(s16)(mtx[1] >> 4) << 16);
+    *((u32*)addr + 1) = (u32)((u16)(s16)(mtx[2] >> 4) | (u16)(s16)(mtx[3] >> 4) << 16);
+
+    dx = x1 - centerX;
+    dy = y1 - centerY;
+
+    x0 = mtx[0] * dx + mtx[1] * dy + (centerX << 12);
+    y0 = mtx[2] * dx + mtx[3] * dy + (centerY << 12);
+
+    *((u32*)addr + 2) = (u32)(x0 >> 4);
+    *((u32*)addr + 3) = (u32)(y0 >> 4);
 }
 
 // rom: 0x20130d0 G2x_SetBlendAlpha_
@@ -1967,7 +1945,7 @@ void func_02015854(u32 dmaNo)
         dma->dst = 0;
         dma->cnt = 0x81400001;
     }
-    func_02019718(e);
+    R1h_EnableIrq(e);
 }
 
 // rom: 0x20158b0 func_020158b0
@@ -1984,7 +1962,7 @@ void func_020158b0(u32 dmaNo)
         dma->dst = 0;
         dma->cnt = 0x81400001;
     }
-    func_02019718(e);
+    R1h_EnableIrq(e);
 }
 
 // rom: 0x2015918 func_02015918

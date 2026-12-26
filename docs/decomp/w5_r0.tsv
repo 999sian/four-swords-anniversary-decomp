@@ -6,7 +6,7 @@
 0x020133fc	G2_GetBG1CharPtr	52	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
 0x02016f1c	OS_SetIrqMask	44	arm	MATCH	src/carve/g_02016440.cpp	strict=0 managed=0 (calls=0 pool=0); bl targets and pool words resolved against ROM
 0x02016fa8	OS_ResetRequestIrqMask	44	arm	MATCH	src/carve/g_02016440.cpp	strict=0 managed=0 (calls=0 pool=0); bl targets and pool words resolved against ROM
-0x02017c34	OSi_NopStub_02017c34	4	arm	MATCH	src/carve/g_02016440.cpp	strict=0 managed=0 (calls=0 pool=0); bl targets and pool words resolved against ROM
+0x02017c34	OSi_NopStub_02017c34	4	arm	MATCH	src/carve/g_02016440.cpp	Real C implementation; PAL/USA/JPN live compiled+linked function bytes exact, unmasked; live-sdk-proof/result.json.
 0x02017f64	func_02017f64	56	arm	MATCH	src/carve/g_02016440.cpp	strict=2 managed=2 (calls=1 pool=1); bl targets and pool words resolved against ROM
 0x0201c884	func_0201c884	52	arm	MATCH	src/carve/g_0201c480.cpp	strict=0 managed=0 (calls=0 pool=0); bl targets and pool words resolved against ROM; moved into carved unit g_0201c480 (link-src byte-identical)
 0x0201dc68	STD_TSPrintf	44	arm	MATCH	src/carve/g_0201d804.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)

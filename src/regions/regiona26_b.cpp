@@ -10,6 +10,9 @@
 
 #include "regiona26.h"
 #include "../region.h"
+#include "regiona26_window.h"
+#include "regiona26_choose.h"
+#include "regiona26_arrive.h"
 
 // --- the 0x94-byte entity the 0x0202BB90-0x0202BD6C trio drive ---------------------------------
 struct Ent26B {
@@ -137,48 +140,50 @@ struct E86 {
 };
 
 // rom: 0x0202abfc func_0202abfc (Mode_Step)
+// Stage select, before a stage is picked: spawns the players at the bottom of the screen, has them walk up, and
+// goes on once they've had the time to. With a single stage to choose from, the choosing is skipped.
 extern "C" void func_0202abfc(void)
 {
-    switch (data_0212c4dc) {
-    case 0:
-        for (u8 i = 0; i < data_0212c7c8[0]; i++) {
-            s16* pos = (s16*)func_0202abb8((u8*)data_020f260c, i);
-            E86* e = (E86*)En_spawnKind86(i);
-            e->flags.sel = 2;
-            e->x = pos[0] + 8;
-            e->y = pos[1] + 0x10;
-            e->f2a = 0;
-            e->f2e = 3;
-            e->f5e.sel = 1;
-            e->f20 = i * 0x20 + 0x80;
-            e->flags.b14 = 0;
-            e->flags.b30 = 0;
-            e->flags.b6 = 2;
+    switch (gStageSelectStep) {
+    case STAGE_ARRIVE_SPAWN:
+        for (u8 player = 0; player < gPlayerCount; player++) {
+            s16* position = Arrive_PositionOf(gArrivePositions, player);
+            ArrivingPlayer* figure = PlayerFigure_Spawn(player);
+            figure->flags.display = 2;
+            figure->x = position[0] + 8;
+            figure->y = position[1] + 0x10;
+            figure->facing = ARRIVE_FACING_UP;
+            figure->unk2e = 3;
+            figure->flags5e.unk2 = 1;
+            figure->graphicsSlot = player * 0x20 + 0x80;
+            figure->flags.unk14 = 0;
+            figure->flags.unk30 = 0;
+            figure->flags.unk6 = 2;
         }
-        data_0212c4dc++;
-        data_021349c0.timer = 0x40;
+        gStageSelectStep++;
+        data_021349c0.timer = ARRIVE_FRAMES;
         break;
-    case 1:
-        for (u8 i = 0; i < data_0212c7c8[0]; i++)
-            En_setKindFlags(i, 0x40, 0);
-        data_0212c4dc++;
+    case STAGE_ARRIVE_WALK:
+        for (u8 player = 0; player < gPlayerCount; player++)
+            Player_Walk(player, ARRIVE_FRAMES, ARRIVE_DIR_UP);
+        gStageSelectStep++;
         break;
-    case 2:
+    case STAGE_ARRIVE_WAIT:
         if (--data_021349c0.timer != 0)
             break;
-        data_0212c4dc = 0;
-        switch (data_021349c0.state) {
+        gStageSelectStep = 0;
+        switch (gStageSelect.choiceCount) {
         case 1:
         default:
-            func_0202b54c();
-            g_mode500 = 5;
+            Keys_StartSync();
+            gStageSelectMode = STAGE_SELECT_MODE_CHOSEN;
             break;
         case 2:
-            func_0202b54c();
-            g_mode500 = 4;
+            Keys_StartSync();
+            gStageSelectMode = STAGE_SELECT_MODE_CHOOSE;
             break;
         case 3:
-            g_mode500 = 3;
+            gStageSelectMode = STAGE_SELECT_MODE_INTRO;
             break;
         }
         break;
@@ -237,83 +242,86 @@ extern "C" void func_0202aee4(void)
 }
 // rom: 0x0202af70 func_0202af70 (Mode_Update)
 extern "C" u8 data_0212c504;
+// Stage select, one call per frame while a stage is being picked: spawns the screen's sprites, then the first
+// player moves between the two or three stages with Left and Right (around the ends) until A or B is pressed.
+// After B the screen fades out and the game goes to another main mode.
 extern "C" void func_0202af70(void)
 {
-    Hub149C0* h = &data_021349c0;
-    switch (data_0212c4dc) {
-    case 0:
-        data_0212c4dc++;
-        if (h->state == 3)
-            g_0212c75c[0] &= 0xfdff;
-        F_02076858(0x31, 3, 0);
-        F_02076858(0x31, 3, 2);
-        F_02076858(0x31, 3, 1);
-        if (data_0212c504) {
-            F_02076858(0x31, 0xe, 0);
+    StageSelectWork* select = &gStageSelect;
+    switch (gStageSelectStep) {
+    case STAGE_CHOOSE_START:
+        gStageSelectStep++;
+        if (select->choiceCount == 3)
+            gDisplayControl &= DISPCNT_WITHOUT_BG1;
+        StageSelect_SpawnSprite(STAGE_SELECT_SPRITE_3, 0);
+        StageSelect_SpawnSprite(STAGE_SELECT_SPRITE_3, 2);
+        StageSelect_SpawnSprite(STAGE_SELECT_SPRITE_3, 1);
+        if (gLocalPlayer) {
+            StageSelect_SpawnSprite(STAGE_SELECT_SPRITE_E, 0);
         } else {
-            F_02076858(0x31, 0xc, 0);
-            F_02076858(0x31, 0xd, 0);
-            F_02076858(0x31, 0xf, 0);
-            F_02076858(0x31, 0x10, 0);
-            F_02076858(0x31, 0x10, 1);
-            F_02076858(0x31, 0x10, 2);
+            StageSelect_SpawnSprite(STAGE_SELECT_SPRITE_C, 0);
+            StageSelect_SpawnSprite(STAGE_SELECT_SPRITE_D, 0);
+            StageSelect_SpawnSprite(STAGE_SELECT_SPRITE_F, 0);
+            StageSelect_SpawnSprite(STAGE_SELECT_SPRITE_10, 0);
+            StageSelect_SpawnSprite(STAGE_SELECT_SPRITE_10, 1);
+            StageSelect_SpawnSprite(STAGE_SELECT_SPRITE_10, 2);
         }
-        func_0202b54c();
+        Keys_StartSync();
         break;
-    case 1:
-        if (func_02028fe8() == 0)
+    case STAGE_CHOOSE_INPUT:
+        if (Keys_FrameReady() == 0)
             break;
-        func_02029650();
+        Keys_Update();
         {
-            u8 st = h->state;
-            int v;
-            if (st >= 2) {
-                if (g_pflagB[0] & 0x20) {
-                    u8 f = h->f2;
-                    if (st == 2) {
-                        v = 2;
-                        if (f != 0)
-                            v = 0;
+            u8 choiceCount = select->choiceCount;
+            int newChoice;
+            if (choiceCount >= 2) {
+                if (gKeysPressed[0] & KEY_LEFT) {
+                    u8 choice = select->choice;
+                    if (choiceCount == 2) {
+                        newChoice = STAGE_CHOICE_LAST;
+                        if (choice != STAGE_CHOICE_FIRST)
+                            newChoice = STAGE_CHOICE_FIRST;
                     } else {
-                        v = f + 1;
-                        if (f >= 2)
-                            v = 0;
+                        newChoice = choice + 1;
+                        if (choice >= STAGE_CHOICE_LAST)
+                            newChoice = STAGE_CHOICE_FIRST;
                     }
-                    h->f2 = v;
-                    a5_sound(0x3d);
-                } else if (g_pflagB[0] & 0x10) {
-                    u8 f = h->f2;
-                    if (st == 2) {
-                        v = 2;
-                        if (f != 0)
-                            v = 0;
+                    select->choice = newChoice;
+                    a5_sound(SFX_MENU_MOVE);
+                } else if (gKeysPressed[0] & KEY_RIGHT) {
+                    u8 choice = select->choice;
+                    if (choiceCount == 2) {
+                        newChoice = STAGE_CHOICE_LAST;
+                        if (choice != STAGE_CHOICE_FIRST)
+                            newChoice = STAGE_CHOICE_FIRST;
                     } else {
-                        v = f - 1;
-                        if (f == 0)
-                            v = 2;
+                        newChoice = choice - 1;
+                        if (choice == STAGE_CHOICE_FIRST)
+                            newChoice = STAGE_CHOICE_LAST;
                     }
-                    h->f2 = v;
-                    a5_sound(0x3d);
+                    select->choice = newChoice;
+                    a5_sound(SFX_MENU_MOVE);
                 } else {
-                    func_0202aee4();
+                    StageSelect_HandleButtons();
                 }
             } else {
-                func_0202aee4();
+                StageSelect_HandleButtons();
             }
         }
-        func_0202903c();
+        Keys_Send();
         break;
-    case 2:
-        if (func_02028fe8() == 0)
+    case STAGE_CHOOSE_CANCELLED:
+        if (Keys_FrameReady() == 0)
             break;
-        func_02029650();
-        if (--h->timer == 0) {
-            func_0202a60c();
-            func_0202809c();
-            func_02082ee0(5);
+        Keys_Update();
+        if (--select->timer == 0) {
+            Display_Reset();
+            Link_Reset();
+            MainMode_Set(MAIN_MODE_5);
             break;
         }
-        func_0202903c();
+        Keys_Send();
         break;
     }
 }
@@ -323,89 +331,93 @@ extern "C" void func_0202af70(void)
 // through a local pointer: that keeps each constant's `mov` next to its store, as in the ROM.
 struct Hub26B { u8 f0, f1, f2, state; u16 timer; u8 f6, f7, f8, f9, fA; };  // view of Hub149C0
 #define A26B_HUB (*(Hub26B*)&data_021349c0)
+// Stage select, after a stage was chosen: three emblems circle the screen and close in, the stage's banner
+// is revealed, and the screen is left for the next mode step. A (bit 0 of the new keys) skips ahead to the
+// banner. When data_0212c7c8's type is 5 or 6 there are no emblems or banner.
 extern "C" void func_0202b18c(void)
 {
     if (func_02028fe8() == 0)
         return;
     func_02029650();
-    if ((g_pflagB[0] & 1) && data_0212c4dc >= 2 && data_0212c4dc <= 4) {
-        data_0212c4dc = 4;
-        A26B_HUB.timer = 1;
+    if ((g_pflagB[0] & 1) && data_0212c4dc >= STAGE_CHOSEN_CIRCLE && data_0212c4dc <= STAGE_CHOSEN_REVEAL) {
+        data_0212c4dc = STAGE_CHOSEN_REVEAL;
+        gStageSelect.timer = 1;
     }
     switch (data_0212c4dc) {
-    case 0:
+    case STAGE_CHOSEN_START:
         a5_sound(0x3e);
-        A26B_HUB.timer = 0x1e;
+        gStageSelect.timer = 30;
         if (data_0212c7c8[1] != 5 && data_0212c7c8[1] != 6) {
             data_0212c4dc++;
         } else {
-            A26B_HUB.f8 = 2;
-            A26B_HUB.timer = 0x28;
-            data_0212c4dc = 5;
+            gStageSelect.dismissPhase = STAGE_SELECT_HIDE_EMBLEMS;
+            gStageSelect.timer = 40;
+            data_0212c4dc = STAGE_CHOSEN_HOLD;
         }
         break;
-    case 1:
-        A26B_HUB.timer--;
-        if (A26B_HUB.timer == 0) {
+    case STAGE_CHOSEN_SPAWN_EMBLEMS:
+        gStageSelect.timer--;
+        if (gStageSelect.timer == 0) {
             data_0212c4dc++;
             a5_sound(0xf);
             for (u8 i = 0; i < data_0212c7c8[0]; i++) {
-                Ent26B* e = &((Ent26B*)En_table)[i];
-                e->f0c = 4;
-                e->f38 = 0xff;
+                Ent26B* player = &((Ent26B*)En_table)[i];
+                player->f0c = 4;
+                player->f38 = 0xff;
             }
-            A26B_HUB.f9 = 0x20;
-            F_02076858(0x31, 0xb, 0);
-            F_02076858(0x31, 0xb, 1);
-            F_02076858(0x31, 0xb, 2);
-            A26B_HUB.timer = 0xb4;
+            gStageSelect.orbitRadius = 0x20;
+            F_02076858(ENTITY_STAGE_SELECT_SPRITE, STAGE_SELECT_EMBLEM, 0);
+            F_02076858(ENTITY_STAGE_SELECT_SPRITE, STAGE_SELECT_EMBLEM, 1);
+            F_02076858(ENTITY_STAGE_SELECT_SPRITE, STAGE_SELECT_EMBLEM, 2);
+            gStageSelect.timer = 180;
         }
         break;
-    case 2:
-        A26B_HUB.timer--;
-        if (A26B_HUB.timer == 0) {
+    case STAGE_CHOSEN_CIRCLE:
+        gStageSelect.timer--;
+        if (gStageSelect.timer == 0) {
             data_0212c4dc++;
-            A26B_HUB.fA = 4;
+            gStageSelect.orbitSpeed = 4;
         }
         break;
-    case 3:
-        if (--A26B_HUB.f9 < 0x18)
-            A26B_HUB.fA = 8;
-        if (A26B_HUB.f9 < 8) {
-            A26B_HUB.fA = 0xc;
-            A26B_HUB.timer = 0x78;
+    case STAGE_CHOSEN_CLOSE_IN:
+        // The smaller the circle, the faster they go.
+        if (--gStageSelect.orbitRadius < 0x18)
+            gStageSelect.orbitSpeed = 8;
+        if (gStageSelect.orbitRadius < 8) {
+            gStageSelect.orbitSpeed = 12;
+            gStageSelect.timer = 120;
             data_0212c4dc++;
         }
         break;
-    case 4:
-        A26B_HUB.timer--;
-        if (A26B_HUB.timer == 0) {
+    case STAGE_CHOSEN_REVEAL:
+        gStageSelect.timer--;
+        if (gStageSelect.timer == 0) {
             data_0212c4dc++;
-            func_02029b38(0x23);
-            F_02076858(0x31, (u8)(A26B_HUB.f2 + 5), 0);
-            A26B_HUB.f8 = 2;
-            A26B_HUB.timer = 0x28;
+            func_02029b38(0x23); // loads palettes
+            F_02076858(ENTITY_STAGE_SELECT_SPRITE, (u8)(gStageSelect.choice + STAGE_SELECT_STAGE_BANNER), 0);
+            gStageSelect.dismissPhase = STAGE_SELECT_HIDE_EMBLEMS;
+            gStageSelect.timer = 40;
         }
         break;
-    case 5:
-        A26B_HUB.timer--;
-        if (A26B_HUB.timer == 0) {
+    case STAGE_CHOSEN_HOLD:
+        gStageSelect.timer--;
+        if (gStageSelect.timer == 0) {
             data_0212c4dc++;
-            A26B_HUB.f8 = 3;
+            gStageSelect.dismissPhase = STAGE_SELECT_LEAVE;
         }
         break;
-    case 6:
-        if (A26B_HUB.f8 == 4) {
+    case STAGE_CHOSEN_WAIT_LEFT:
+        if (gStageSelect.dismissPhase == STAGE_SELECT_LEFT) {
             data_0212c4dc++;
-            A26B_HUB.timer = 0x3c;
+            gStageSelect.timer = 60;
         }
         break;
-    case 7:
-        A26B_HUB.timer--;
-        if (A26B_HUB.timer == 0) {
+    case STAGE_CHOSEN_END:
+        gStageSelect.timer--;
+        if (gStageSelect.timer == 0) {
             g_mode500++;
             data_0212c4dc = 0;
-            A26B_HUB.f8 = 5;
+            gStageSelect.dismissPhase = STAGE_SELECT_DONE;
             func_0202b54c();
             return;
         }
@@ -546,50 +558,51 @@ extern "C" void func_0202b72c(s16 x, s16 j, s16 n)
     a26_cfg_c59c.src = data_021352a0 + data_0212c4c8 * 0x180 + 2;
 }
 
-// rom: 0x0202b828 func_0202b828 (Pal_QuadSpan)
-// Rasterise the triangle at (x, y) with radius `r` and angle `ang` into the 192-line span table,
-// then pack each line's [max, min] x into the back line buffer and publish it for HDMA. The span
-// loop reuses the vertex variables (x0..x2 sort the three edge x's, y0 is the swap temp): with
-// fresh locals mwcc colours the third value and the temp differently from the ROM.
-extern "C" void func_0202b828(s32 x, s32 y, s32 r, s32 ang)
+// Window_DrawTriangle: makes the window a triangle around (x, y), its corners `radius` pixels away and turned by
+// `angle` (256 = a full turn, clockwise).
+// The line loop has to reuse the corners' variables to match: x0-x2 are then the line's three edges, y0 a temporary.
+extern "C" void func_0202b828(s32 x, s32 y, s32 radius, s32 angle)
 {
-    MIi_CpuClear16(0xffff, data_021387a0, 0x480);
+    MIi_CpuClear16(0xffff, gWindowEdges, WINDOW_EDGES_SIZE);
     s32 x0, x1, x2, y0, y1, y2;
-    x0 = x + ((r * data_020d7ed8[(ang - 0x40) & 0xff]) >> 8);
-    y0 = y + ((r * data_020d7e58[(ang - 0x40) & 0xff]) >> 8);
-    x1 = x + ((r * data_020d7ed8[(ang + 0x68) & 0xff]) >> 8);
-    y1 = y + ((r * data_020d7e58[(ang + 0x68) & 0xff]) >> 8);
-    x2 = x + ((r * data_020d7ed8[(ang - 0xe8) & 0xff]) >> 8);
-    y2 = y + ((r * data_020d7e58[(ang - 0xe8) & 0xff]) >> 8);
-    func_0202ba58(x0, y0, x1, y1, 0);
-    func_0202ba58(x0, y0, x2, y2, 1);
-    func_0202ba58(x1, y1, x2, y2, 2);
-    func_02029a50(data_021352a0 + data_0212c4c8 * 0x180, 0x180);
-    u8* dst = data_021352a0 + data_0212c4c8 * 0x180;
-    s16* src = data_021387a0;
-    s32 n = 0xc0;
+    x0 = x + ((radius * gCosine[TRIANGLE_TOP(angle)]) >> 8);
+    y0 = y + ((radius * gSine[TRIANGLE_TOP(angle)]) >> 8);
+    x1 = x + ((radius * gCosine[TRIANGLE_LEFT(angle)]) >> 8);
+    y1 = y + ((radius * gSine[TRIANGLE_LEFT(angle)]) >> 8);
+    x2 = x + ((radius * gCosine[TRIANGLE_RIGHT(angle)]) >> 8);
+    y2 = y + ((radius * gSine[TRIANGLE_RIGHT(angle)]) >> 8);
+    Window_AddEdge(x0, y0, x1, y1, 0);
+    Window_AddEdge(x0, y0, x2, y2, 1);
+    Window_AddEdge(x1, y1, x2, y2, 2);
+
+    Mem_Clear(gWindowLines + gWindowLinesIndex * WINDOW_LINES_SIZE, WINDOW_LINES_SIZE);
+    u8* line = gWindowLines + gWindowLinesIndex * WINDOW_LINES_SIZE;
+    s16* edges = gWindowEdges;
+    s32 linesLeft = WINDOW_LINES;
     do {
-        x0 = *src++;
-        x1 = *src++;
-        x2 = *src++;
+        x0 = *edges++;
+        x1 = *edges++;
+        x2 = *edges++;
+        // Sort them: the window goes from the leftmost edge on this line to the rightmost
         if (x0 > x1) { y0 = x0; x0 = x1; x1 = y0; }
         if (x0 > x2) { y0 = x0; x0 = x2; x2 = y0; }
         if (x1 > x2) { y0 = x1; x1 = x2; x2 = y0; }
-        if (x0 != -1) {
-            dst[0] = x2;
-            dst[1] = x0;
-        } else if (x1 != -1) {
-            dst[0] = x2;
-            dst[1] = x1;
-        } else if (x2 != -1) {
-            dst[0] = dst[1] = x0;
+        if (x0 != WINDOW_NO_EDGE) {
+            line[0] = x2;
+            line[1] = x0;
+        } else if (x1 != WINDOW_NO_EDGE) {
+            line[0] = x2;
+            line[1] = x1;
+        } else if (x2 != WINDOW_NO_EDGE) {
+            line[0] = line[1] = x0;
         }
-        dst += 2;
-    } while (--n > 0);
-    A26LineBuf* line = &((A26LineBuf*)data_021352a0)[data_0212c4c8];
-    g_0212c75c[0x2c] = line->firstPair;
-    a26_cfg_c59c.src = line;
-    DC_FlushRange(line, 0x180);
+        line += 2;
+    } while (--linesLeft > 0);
+
+    A26LineBuf* lines = &((A26LineBuf*)gWindowLines)[gWindowLinesIndex];
+    g_0212c75c[DISP_WINDOW_H] = lines->firstPair;
+    gWindowDma.src = lines;
+    DC_FlushRange(lines, WINDOW_LINES_SIZE);
 }
 // rom: 0x0202ba58 func_0202ba58 (Pal_QuadEdge)
 // Walk one polygon edge (x0,y0)->(x1,y1) down the 192 lines, storing the clamped x into column

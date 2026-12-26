@@ -69,7 +69,13 @@ struct Ent {  // 20-byte record, word0 bit-fields
 };
 struct Big { u8 pad0[0x464]; Ent ents[4]; u8 pad1[0x78]; u32 f52c; u32 f530; };
 
+// Pack entries for the loaders below: -1 leaves that part of the graphics as it is
+enum { BG_PALETTE_SIZE = 0x200 };
+enum { BG3_EXT_PALETTE = 0x6000 };      // BG 3's slot of the extended palettes, 0x2000 bytes a slot
+
 struct Slot { u8 b[0x58]; };
+// The lower screen's graphics: A the sprites, B BG 2, C BG 3. Each pN is the heap copy of a file, and the
+// pointer after it is that file's parsed header (palette, characters, screen, ...).
 struct GfxA {
     u8* p0; PalData* pal; u8* p8; CharData* chr; u8* p10; CharData* chr2; u8* p18; void* cell;
     u8* p20; void* anim; u8 o28[0x24]; u8 o4c[0x24]; u8 pad[0x30];
@@ -91,6 +97,15 @@ struct SubState {              // bss @0x0217a23c, size 0x3110
     u32 win[4];                // 0x30fc
     Big* big;                  // 0x310c
 };
+
+// Sub engine display control, cleared: OBJ characters mapped in 2D (bits 4, 20-21)
+#ifndef REG_DISPCNT_SUB
+#define REG_DISPCNT_SUB (*(volatile u32*)0x04001000)
+#endif
+enum { DISPCNT_OBJ_MAPPING = 0x00300010 };
+
+#define MI_CpuCopy8 func_02015d0c   // (src, dst, size)
+
 extern SubState g_sub;
 extern u8* g_subtaskPack;      // 0x0212c55c
 extern u8* g_subtaskVariant;   // 0x0212c560

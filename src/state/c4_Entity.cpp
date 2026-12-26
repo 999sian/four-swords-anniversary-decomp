@@ -27,6 +27,7 @@
 
 #include "state.h"
 #include "../region.h"
+#include "c4_lobby.h"
 
 extern "C" void MIi_CpuCopyFast(...);
 
@@ -44,14 +45,14 @@ extern "C" const u32 data_020de838[];
 extern "C" void Dl_MakeCmd(...);
 
 extern "C" void Vram_Blit(void* dst, s32 x, s32 y, u32 tex, s32 mode);
-extern "C" const u32 data_020de834[];
+extern "C" const s32 data_020de834[];
 extern "C" void NNS_G2dEntryOamManagerOam(...);
 
 extern "C" u8 g_stageSlots[];
 extern "C" s32 Vram_LayerFree(void* layer);
 extern "C" void _Z19Subtask_LoadGfxSetCiii(...);
 extern "C" s32 Rand_Spread(s32 n);
-extern "C" const u32 data_020de840[];
+extern "C" const s32 data_020de840[];
 extern "C" void Dl_MakeCmdEx(...);
 
 extern "C" u32 wcslen(const u16* s);
@@ -175,8 +176,7 @@ EXTERN_C_DECL void Field_ObjTick(s32* cfg);                          // 0x020B41
 EXTERN_C_DECL void Field_CopyNetState(s32 code, s32 slot, s32 c);    // 0x020B4BF0
 
 // --- globals -------------------------------------------------------------------------------
-extern "C" u8 g_sceneMgr[];    // 0x02181860  one-entry table holding the scene pointer
-#define SCENE (*(Scene**)(g_sceneMgr + 4))
+#define SCENE ((Scene*)g_sceneMgr.scene)
 extern "C" u8 g_gameCtx[];     // 0x0212C9A8
 extern "C" u8 g_edge[];        // 0x0212C514
 extern "C" u8 g_edgePrev[];    // 0x0212C584
@@ -304,65 +304,66 @@ void Field_PackTeamBits(s32 a, void* p) {
     SCENE->w30 = 0;
 }
 
-// 0x020B26D0: pick the per-player action code for the current phase and flag the scene when
-// the code actually changed.  Every access goes through SCENE (the ROM re-reads the table after
-// each store through the scene pointer), and a dropped-out team in mode 4 gets 0x84c - the ROM
-// synthesises it as `rsb r1,r1,#0x860` from the 20 it already holds for the record stride.
+// Picks the hint message for the lobby's current step, called every frame, and shows it if it changed.
+// `localPlayer` is this console's player, 0 = the host.
+// Every access goes through LOBBY: the ROM reads the scene pointer again after each store.
 // rom: 0x020b26d0 Field_SetPhaseCode
-void Field_SetPhaseCode(s32 a, s32 b) {
-    u16 old = SCENE->w2c;
-    if (SCENE->flag28 == 7) return;
-    if (Game_IsBusy(GetGlobalContext())) {
-        if (b == 0) {
-            if (SCENE->flag28 == 0) {
-                if (a == 1) {
-                    SCENE->w2c = 0x83f;
-                } else if (a == 4) {
-                    SCENE->w2c = 0x850;
+void Field_SetPhaseCode(s32 playerCount, s32 localPlayer) {
+    u16 oldHint = LOBBY->hint;
+    if (LOBBY->phase == LOBBY_START) return;
+    if (Game_IsBusy(GetGlobalContext())) {      // a wireless game
+        if (localPlayer == 0) {
+            if (LOBBY->phase == LOBBY_OPEN) {
+                if (playerCount == 1) {
+                    LOBBY->hint = LOBBY_HINT_HOST_ALONE;
+                } else if (playerCount == LOBBY_MAX_PLAYERS) {
+                    LOBBY->hint = LOBBY_HINT_HOST_FULL;
                 } else {
-                    SCENE->w2c = 0x840;
+                    LOBBY->hint = LOBBY_HINT_HOST_OPEN;
                 }
-            } else if (SCENE->flag28 == 1 || SCENE->flag28 == 2 || SCENE->flag28 == 4) {
-                SCENE->w2c = 0x84b;
-            } else if (SCENE->flag28 == 5) {
-                if (SCENE->f39 == 1) {
-                    SCENE->w2c = 0x853;
+            } else if (LOBBY->phase == LOBBY_CHOOSE_COLOR || LOBBY->phase == LOBBY_COLOR_SENT || LOBBY->phase == LOBBY_WAIT_FOR_PLAYERS) {
+                LOBBY->hint = LOBBY_HINT_WAIT_FOR_COLORS;
+            } else if (LOBBY->phase == LOBBY_CONFIRM_START) {
+                if (LOBBY->step == CONFIRM_STEP_READY) {
+                    LOBBY->hint = LOBBY_HINT_START_CONFIRMED;
                 } else {
-                    SCENE->w2c = 0x852;
+                    LOBBY->hint = LOBBY_HINT_CONFIRM_START;
                 }
             }
         } else {
-            if (SCENE->flag28 == 0) {
-                if (a == 4) {
-                    SCENE->w2c = 0x851;
+            if (LOBBY->phase == LOBBY_OPEN) {
+                if (playerCount == LOBBY_MAX_PLAYERS) {
+                    LOBBY->hint = LOBBY_HINT_GUEST_FULL;
                 } else {
-                    SCENE->w2c = 0x841;
+                    LOBBY->hint = LOBBY_HINT_GUEST_OPEN;
                 }
-            } else if ((u8)(s8)(SCENE->flag28 - 1) <= 1) {
-                SCENE->w2c = 0x84c;
-                SCENE->f_a9 = 0;
-            } else if (SCENE->flag28 == 4) {
-                if (SCENE->slotTeam[((WorkView*)WORKPTR)->ents[b].f2] != 0) {
-                    if (SCENE->f_a9 > 4) {
-                        SCENE->w2c = 0x84b;
+            } else if ((u8)(s8)(LOBBY->phase - LOBBY_CHOOSE_COLOR) <= LOBBY_COLOR_SENT - LOBBY_CHOOSE_COLOR) {
+                LOBBY->hint = LOBBY_HINT_CHOOSE_COLOR;
+                LOBBY->hintDelay = 0;
+            } else if (LOBBY->phase == LOBBY_WAIT_FOR_PLAYERS) {
+                // f2 is the player's color
+                if (LOBBY->colorOwner[((WorkView*)WORKPTR)->ents[localPlayer].f2] != 0) {
+                    if (LOBBY->hintDelay > LOBBY_HINT_DELAY) {
+                        LOBBY->hint = LOBBY_HINT_WAIT_FOR_COLORS;
                     } else {
-                        SCENE->f_a9++;
+                        LOBBY->hintDelay++;
                     }
                 } else {
-                    SCENE->w2c = 0x84c;
+                    LOBBY->hint = LOBBY_HINT_CHOOSE_COLOR;
                 }
-            } else if (SCENE->flag28 == 5) {
-                if (SCENE->f39 == 1) {
-                    SCENE->w2c = 0x853;
+            } else if (LOBBY->phase == LOBBY_CONFIRM_START) {
+                if (LOBBY->step == CONFIRM_STEP_READY) {
+                    LOBBY->hint = LOBBY_HINT_START_CONFIRMED;
                 } else {
-                    SCENE->w2c = 0x852;
+                    LOBBY->hint = LOBBY_HINT_CONFIRM_START;
                 }
             }
         }
     } else {
-        SCENE->w2c = 0x84d;
+        LOBBY->hint = LOBBY_HINT_SINGLE_CONSOLE;
     }
-    if (old != SCENE->w2c) func_02053258();
+    // Takes the message id, but this file declares it without: the hint is already in r0 from the comparison
+    if (oldHint != LOBBY->hint) Hint_Show();
 }
 
 // 0x020B2898: accumulate rising edges of four 0x34-stride bit fields (g_gameCtx+0x7a) into
@@ -597,7 +598,7 @@ s32 Phase0_Update(void)
                     Vram_Blit(s2->pool, 0x100000, data_020de834[0] << 12, data_020de83c[0], 1);
                                         Vram_Blit((u8*)SCENE->pool + 0x160, 0x18000, (data_020de840[0] + 0xb4) << 12, data_020de83c[0], 1);
                     Vram_Blit((u8*)SCENE->pool + 0xb0, 0x100000, (data_020de840[0] + 0xc0) << 12, data_020de83c[0], 1);
-                    *(u32*)(g_dl + 0xf64) = 2;
+                    g_dl.f64 = 2;
                     SCENE->f39 = 20;
                     g_0212c7c8 = Rand_Spread(func_020280e0() & 0xf);
                     Field_LeaveField();
@@ -715,7 +716,7 @@ s32 Phase1_Update(void)
             SCENE->f39 = 0;
             g_subTailState.pad[0xd0] = 1;
             g_subTailState.pad[0xd1] = 2;
-            *(u32*)(g_dl + 0xf64) = 0;
+            g_dl.f64 = 0;
         }
         break;
     case 20:
@@ -840,28 +841,27 @@ s32 Phase3_Update(void)
 // The s16 view of Scene::w2a that the phase countdowns decrement.
 #define W2A(s) (*(s16*)&(s)->w2a)
 
-// 0x020B3B28: the "round in progress" phase.  f39 selects the sub-step: 0 starts the next
-// player's turn, 5 waits for the sub-task bank to drain, 10 and 20 do nothing.  When the
-// active team drops out, the countdown at w2a runs down to 0 and hands the field over.
-// rom: 0x020b3b28 Phase4_Update
+// LOBBY_WAIT_FOR_PLAYERS: this player has a color and waits until everyone does, then the message that asks
+// to start the game is opened. Meanwhile, everyone but the host can go back to choosing with B.
 s32 Phase4_Update(void)
 {
-    Scene* sc = SCENE;
-    s32 done = 0;
-    switch (sc->f39) {
-    case 0:
-        Vram_Blit((u8*)sc->pool + 0x108, 0x100000, 0xc0000, data_020de83c[0], 2);
-        SCENE->f39 = 5;
-        SCENE->w2a = 5;
+    LobbyScene* lobby = LOBBY;
+    s32 canCancel = 0;
+    switch (lobby->step) {
+    case WAIT_STEP_ENTER:
+        Layer_SlideTo(&lobby->layers[LOBBY_LAYER_BOTTOM_BAR], SCREEN_WIDTH << FX_BITS, SCREEN_HEIGHT << FX_BITS,
+                      gBarSlideFrames[0], SLIDE_IN);
+        LOBBY->step = WAIT_STEP_SLIDE;
+        LOBBY->countdown = LOBBY_READY_FRAMES;
         {
-            u8* pool = (u8*)SCENE->pool;
-            pool[0x1bc] = 1;
-            pool[0x1bd] = 0;
+            LobbyLayer* layers = LOBBY->layers;
+            layers[LOBBY_LAYER_WAITING].blink = 1;
+            layers[LOBBY_LAYER_WAITING].blinkTick = 0;
         }
         break;
-    case 5:
-        if (Vram_LayerFree((u8*)sc->pool + 0x58) == 0x1000)
-            done = 1;
+    case WAIT_STEP_SLIDE:
+        if (Layer_GetProgress(&lobby->layers[LOBBY_LAYER_TOP_BAR]) == FX_ONE)
+            canCancel = 1;
         break;
     case 10:
         break;
@@ -869,40 +869,42 @@ s32 Phase4_Update(void)
         break;
     }
     GetGlobalContext();
-    if (_Z11Game_IsBusyv() != 0 && Field_IsBusy() != 0)
-        func_0202809c();
-    if (done) {
-        s32 t = SCENE->f3a;
-        if ((*(u16*)(g_edgeNew + t * 2) & 2) != 0 && t != 0) {
-            u32 panel = _Z9Panel_Geti(t);
-            s32 team = SCENE->f3a & 0xff;
-            SCENE->w2e = (u16)((team << 8) | 0x2000 | (u8)panel);
-            SCENE->flag28 = 3;
-            SCENE->f39 = 0;
+    if (Game_IsWireless() != 0 && Field_IsBusy() != 0)
+        Lobby_Reset();
+    if (canCancel) {
+        s32 player = LOBBY->localPlayer;
+        if ((PLAYER_KEYS_PRESSED(player) & LOBBY_KEY_B) != 0 && player != 0) {
+            u32 color = Player_GetColor(player);
+            s32 sender = LOBBY->localPlayer & 0xff;
+            LOBBY->request = (u16)((sender << 8) | LOBBY_REQUEST_FREE_COLOR | (u8)color);
+            LOBBY->phase = LOBBY_CANCEL_SENT;
+            LOBBY->step = 0;
         }
     }
-    if (func_020b2580() != 0) {
-        W2A(SCENE)--;
-        if (W2A(SCENE) == 0) {
-            func_0202809c();
-            *(u32*)(*(u8**)((u8*)SCENE->pool + 0x15c) + 0x14) = 0;
-            NNS_G2dSetCellAnimationCurrentFrame(*(void**)((u8*)SCENE->pool + 0x15c), 0);
-            Node_Scroll(9, (u8)(SCENE->f3a + 1), SCENE->bufB8, g_poolScratch);
-            SCENE->flag28 = 5;
-            SCENE->f39 = 0;
-            SCENE->w2a = 0;
-            a5_sound(0x3e);
+    if (Lobby_IsEveryoneReady() != 0) {
+        LOBBY->countdown--;
+        if (LOBBY->countdown == 0) {
+            Lobby_Reset();
+            LOBBY->layers[LOBBY_LAYER_BOTTOM_BAR].cellAnim->f14 = 0;
+            NNS_G2dSetCellAnimationCurrentFrame(LOBBY->layers[LOBBY_LAYER_BOTTOM_BAR].cellAnim, 0);
+            MessageBox_Open(LOBBY_MESSAGE_CONFIRM_START, (u8)(LOBBY->localPlayer + 1), LOBBY->messageTiles,
+                            gMessageTilemap);
+            LOBBY->phase = LOBBY_CONFIRM_START;
+            LOBBY->step = 0;
+            LOBBY->countdown = 0;
+            a5_sound(LOBBY_SFX_CONFIRM);
             a5_sound(0xc5);
         }
     } else {
-        SCENE->w2a = 5;
+        LOBBY->countdown = LOBBY_READY_FRAMES;
     }
-    if (SCENE->f3a == 0) {
-        if (func_020b2580() == 0)
-            ((u8*)SCENE->pool)[0x10b] = 0;
-        func_020ac8b4(WORKPTR + 0x3e0, 16, (u8*)SCENE->pool + 0x108);
+    // The host sees the bottom bar, the others the blinking "waiting" sprite
+    if (LOBBY->localPlayer == 0) {
+        if (Lobby_IsEveryoneReady() == 0)
+            LOBBY->layers[LOBBY_LAYER_BOTTOM_BAR].visible = 0;
+        Layer_Draw(gLobbyOams, LOBBY_LAYER_OAMS, &LOBBY->layers[LOBBY_LAYER_BOTTOM_BAR]);
     } else {
-        func_020ac8b4(WORKPTR + 0x3e0, 16, (u8*)SCENE->pool + 0x1b8);
+        Layer_Draw(gLobbyOams, LOBBY_LAYER_OAMS, &LOBBY->layers[LOBBY_LAYER_WAITING]);
     }
     return 0;
 }
@@ -1751,89 +1753,43 @@ struct NetMsg {               // 0x38-byte packet template built on the stack
 // 0x020B4BF0: build the network "your team moved" packet for slot b and hand it to the sub-task
 // manager; the palette blit at 0x05000500 is the shared per-phase colour block.
 // rom: 0x020b4bf0 Field_CopyNetState
-asm void Field_CopyNetState(s32 code, s32 slot, s32 c)
+#pragma opt_propagation off
+void Field_CopyNetState(s32 code, s32 slot, s32 c)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, lr}
-    sub sp, sp, #0x3c
-    ldr r3, =REGW(0x216f020, 0x216f000, 0x216f0e0)
-    mov r5, r1
-    mov r6, r0
-    mov r4, r2
-    add r10, r3, r5, lsl #6
-    bl func_020133dc
-    ldr r1, =0x5000400
-    mov r7, r0
-    ldr r3, =0x4863
-    add r1, r1, #0x100
-    strh r3, [r1, #0xc2]
-    ldr r8, =0x6524
-    ldr r0, =0x7e44
-    strh r8, [r1, #0xc4]
-    strh r0, [r1, #0xc6]
-    add r0, r0, #0xe1
-    ldr r8, =0x7fb5
-    strh r0, [r1, #0xc8]
-    strh r8, [r1, #0xca]
-    add r8, r8, #0x4a
-    ldr r2, =0xe5f
-    strh r8, [r1, #0xdc]
-    sub r3, r3, #0x3c00
-    strh r3, [r1, #0xde]
-    add r0, r2, #0xa0
-    strh r2, [r1, #0x6c]
-    strh r0, [r1, #0x6e]
-    add r0, r2, #0x140
-    strh r0, [r1, #0x70]
-    add sb, sp, #4
-    mov r8, #0
-    strh r3, [r1, #0x7e]
-    mov r0, sb
-    mov r1, r8
-    mov r2, #0x38
-    bl func_02015c28
-    add r0, r7, #0x400
-    str r0, [sp, #8]
-    mov r0, #0xe7
-    strb r0, [sp, #0x16]
-    mov r0, #0x11
-    strb r0, [sp, #0x17]
-    mov r0, #2
-    strb r0, [sp, #0x1a]
-    mov r0, #0xf
-    ldr r1, =0xe020
-    strb r0, [sp, #0x1b]
-    mov r0, #6
-    mov r7, #1
-    strb r0, [sp, #0x1c]
-    mov r0, #0xf0
-    str r10, [sp, #4]
-    strh r1, [sp, #0x14]
-    strb r7, [sp, #0x19]
-    strb r0, [sp, #0x1f]
-    bl GetGlobalContext
-    mov r1, sb
-    add r0, r0, #0x1bc
-    ldr sb, =REGW(0x2171c84, 0x2171c64, 0x2171d44)
-    str r0, [sp, #0x38]
-    mov r0, sb
-    bl func_020a1a30
-    mov r0, #0xb
-    strb r0, [sb, #0x6a]
-    mov r0, sb
-    mov r1, r7
-    bl func_020a2138
-    mov r1, r6, lsl #0x10
-    mov r0, sb
-    mov r1, r1, lsr #0x10
-    mov r2, r5
-    mov r3, r4
-    str r7, [sp]
-    bl func_020a1a88
-    ldr r1, =data_02117e60
-    ldr r0, =REGW(0x2181860, 0x2181840, 0x2181920)
-    ldr r2, [r1]
-    str r2, [r0]
-    str r8, [r1]
-    add sp, sp, #0x3c
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
+    u8* row = g_poolScratch + slot * 0x40;
+    u8* bank = (u8*)((void* (*)(void))func_020133dc)();
+    volatile u16* pal = (volatile u16*)0x05000400;
+    NetMsg msg;
+
+    pal[0xe1] = 0x4863;
+    pal[0xe2] = 0x6524;
+    pal[0xe3] = 0x7e44;
+    pal[0xe4] = 0x7f25;
+    pal[0xe5] = 0x7fb5;
+    pal[0xee] = 0x7fff;
+    pal[0xef] = 0xc63;
+    pal[0xb6] = 0xe5f;
+    pal[0xb7] = 0xeff;
+    pal[0xb8] = 0xf9f;
+    pal[0xbf] = 0xc63;
+    func_02015c28(&msg, 0, 0x38);
+    msg.f00 = (u32)row;
+    msg.f04 = (u32)(bank + 0x400);
+    msg.f10 = 0xe020;
+    msg.f12 = 0xe7;
+    msg.f13 = 0x11;
+    msg.f15 = 1;
+    msg.f16 = 2;
+    msg.f17 = 0xf;
+    msg.f18 = 6;
+    msg.f1b = 0xf0;
+    msg.f34 = (u32)((u8*)GetGlobalContext() + 0x1bc);
+    func_020a1a30(g_subMsg, &msg);
+    g_subMsg[0x6a] = 0xb;
+    func_020a2138(g_subMsg, 1);
+    func_020a1a88(g_subMsg, code, slot, c, 1);
+    // data_02117e60 is declared above as a function symbol; it is the pending sub-mode word.
+    *(u32*)&g_sceneMgr = *(u32*)data_02117e60;
+    *(u32*)data_02117e60 = 0;
 }
+#pragma opt_propagation reset

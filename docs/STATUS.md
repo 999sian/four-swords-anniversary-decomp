@@ -2,6 +2,188 @@
 
 Detailed figures moved out of the top-level README. Regenerate with the tools named in each section.
 
+## Regional verification · 2026-12-26
+
+The [README](../README.md#progress) reports ARM9 **source coverage** from the tracked files and the regenerated regional models. Assembly, inline assembly and generated code remain outside the C/C++ count. ARM7 has 901 of 1,017 classified functions in C/C++; ARM7i has 1,453 of 1,558. ARM9i has 138 native functions accounting for 17,412 of 18,324 image bytes; its full function count is unknown.
+
+The regional baseline relinks passed. To repeat the separate source-swap check after `make assets`:
+
+```sh
+make proof SWAP='src/carve/g_0200b1c8.cpp src/carve/g_020be244.cpp src/carve/g_0208bc9c.cpp src/carve/g_020a4a80.cpp src/carve/g_020a74cc.cpp src/carve/g_020ab4c4.cpp src/data/s5_Text.cpp src/m2d/layout.cpp src/m2d/texelpicker.cpp src/m2d/window.cpp src/libc/b_printf.c src/libc/printf_pub.c src/carve/g_0208beac.cpp src/data/s1_DataMgr.cpp src/carve/g_0200ee64.cpp src/state/c6_Screen10.cpp src/data/sound_channel_amplitudes.c src/asm/Asm2.s src/asm/g_0208713c.s src/asm/g_02087868.s src/asm/g_02088138.s src/asm/g_020892d0.s src/asm/g_02089964.s'
+```
+
+All three links used the 23 listed units, verified 464 routed definitions and produced zero byte differences. This includes assembly and local data, not 23 new C/C++ matches.
+
+The USA and Japan placement error at `m2d_AlphaStateInit` was caused by several earlier units changing size. Correct placement does not imply identical instructions: stage transitions and the name-entry update and phase machine still differ from retail. `Cls_0211b0cc_Resolve`, `Field_ObjTick` and the narrow formatter also remain open for matching C/C++. The earlier audit records below describe their own snapshots.
+
+## Current requirement: byte-matching C/C++ decompilation
+
+Every compiler-generated function needs a real decompiled C/C++ version.
+Assembly references and source-built ROM identity do not by themselves complete
+that requirement. Only positively evidenced original handwritten assembly may
+remain ASM; uncertain origins remain open. The historical heuristic exception
+counts in `ASM_CLASSIFICATION.md` are not approved exclusions.
+
+An assembly-reference snapshot passed 21/21 CI gates and rebuilt PAL/USA/JPN ROMs
+byte-identically. That result is preserved under
+`build/byte-match-completion-2026-10-29/` as a reference baseline, **not C/C++
+completion**. The subsequent C recovery restored 45 prior C/C++ attempts across
+31 units, and the live PAL source compiled with `make REGION=pal objs`.
+The restored-C acceptance measurement verified 5,501/5,546 claims, with 45 still
+failing; the verified total also includes ASM and must not be reported as a
+matching-C count. Source, ABI and original-assembly classification work remains
+open under `build/cpp-matching-recovery-2026-10-29/`.
+
+The ARM7 inventory was also extended with 55 explicitly unclassified entry
+candidates discovered during source coverage work. Its former 945-entry
+completeness assumption is no longer valid. No source-language credit is granted
+by registering a machine-code extent.
+
+Subsequent installed C/C++ progress:
+
+- The cursor visitor correction, path/message setup and main-mode entry each
+  passed `make proof` against PAL/USA/JPN with zero differing image bytes.
+- ListWidget now derives from its actual primary/Visitor bases. All 18 secondary
+  adjustment thunks are emitted by C++, replacing their ASM-only source unit.
+  The cluster owns 75 functions (6,136 executable bytes) and its complete
+  176-byte vtable. Parent-run cluster and real-caller source-swap proofs both
+  produced zero differences in all three regional ARM9 images. Other original
+  delinked inputs in those proofs are not claimed as decompiled C/C++.
+- Its three lifetime entries retain real C implementations; native C++
+  constructor/destructor emission is not claimed.
+- Original-language provenance investigation approved **no ASM exceptions**.
+  The available reconstructed SDK declarations and synthesized analysis ELFs
+  do not authenticate original handwritten assembly. Original SDK/runtime
+  sources, libraries or language metadata with per-function ROM binding are
+  still missing.
+
+Receipts: `build/byte-match-completion-2026-10-29/list-cpp-*-proof.log` and
+`build/cpp-matching-recovery-2026-10-29/CListClassIntegration/`.
+
+## Fresh remeasurement — 2026-10-29, 19:08–19:32 UTC
+
+This run supersedes the historical aggregate percentages and green-build claims
+below for the working tree measured here. Raw commands, timestamps, exit codes,
+full audit reports and logs are under `build/remeasure-2026-10-29/`;
+`coverage-summary.json` records the final source fingerprint.
+
+The working tree changed during the run: `SelectEntry` changed from assembly to
+semantic source, raising ARM9's classified semantic count from 5,014 to 5,015.
+These are independent timestamped observations, not a frozen-snapshot proof.
+Semantic classification does not establish byte matching or lifetime correctness.
+
+| Processor / region | Semantic functions | Semantic bytes / denominator |
+|---|---:|---:|
+| ARM9 PAL | 5,015 / 5,392 (93.01%) | 710,804 / 802,994 function bytes (88.52%) |
+| ARM9 USA | 5,015 / 5,385 (93.13%) | 710,772 / 801,410 function bytes (88.69%) |
+| ARM9 JPN | 5,015 / 5,386 (93.11%) | 710,832 / 801,746 function bytes (88.66%) |
+| ARM7 | 839 / 945 (88.78%) | 115,836 / 138,344 function bytes (83.73%) |
+| ARM7i | 1,429 / 1,543 (92.61%) | 206,568 / 291,862 inventoried function bytes (70.78%) |
+| ARM9i | 138; complete function inventory unknown | 17,412 / 18,324 full-image bytes (95.02%) |
+
+ARM7i full-image coverage is separately 206,568 / 300,816 bytes (68.67%).
+The final tracked-source audit finds 539 instruction-bearing bodies, 1,881 raw
+assembly words, 21 fallback definitions and zero opaque long hex tables.
+The semantic-completion gate fails; full semantic completion remains false.
+
+Source ownership: PAL/USA each have 492 physical units and 471 source providers
+(377 C/C++, eight assembly transcription, 86 generated ADS); JPN has 495 physical
+units and 474 providers (380 C/C++, eight assembly transcription, 86 generated
+ADS). Every provider has source. These are ownership counts, not semantic credit.
+
+Fresh `bash tools/ci_check.sh` result: **9 passed, 10 failed, zero skipped**.
+All three original-object baseline `make verify` checks pass. Function claims
+verify 5,437 / 5,547 applicable rows in PAL and 5,291 / 5,401 in USA and JPN;
+146 ARM9i rows are not applicable in each latter region. Each region has 110
+unverified applicable claims, including compile failures, absent expected-sized
+functions and compared byte mismatches. One redundant address claim is reported.
+All 237 initialized-data claims pass.
+
+All-source links and their dependent full ROM rebuilds fail in every region:
+PAL fails the `m2d_AlphaStateInit` placement check; USA/JPN report undefined
+regional data symbols in `g_020ab4c4.o`. The generated-asset hash gate also fails
+for `src/arm7/arm7.s`. These failures were measured, not repaired.
+
+Rechecking the old 25-unit combined-source ROM checkpoint gives byte-identical
+USA and JPN complete ROMs with TWL 12/12 each, but PAL has 52 differing ARM9 bytes
+in 17 runs and stops before ROM reconstruction. Therefore the historical
+three-region checkpoint is not a current three-region pass.
+Separately forced ARM7, ARM7i and ARM9i native/raw image links pass byte-identically
+in all three regions (nine images). Remaining raw gaps receive no semantic credit.
+
+No per-provider isolated-link sweep, all-claim strict relocation audit or emulator
+gameplay run is claimed by this remeasurement.
+
+## Direct completion work — 2026-10-29
+
+The direct-work inventory starts with 33 saved open rows, including three already-C
+implementations that still need matching fixes. The separate 114-function assembly
+classification is not counted as this completion queue. Cached objdiff percentages
+and assembly transcriptions are not semantic C/C++ completion evidence.
+
+Verified cutovers:
+
+| Function | Function bytes | Source unit | Proof |
+|---|---:|---|---|
+| `Deck_Pick_02077650` | 52 | `src/regions/s11_c7.cpp` | `make proof SWAP=src/regions/s11_c7.cpp`: PAL, USA and JPN images each have zero differing bytes |
+| `blitTransformed` | 660 | `src/m2d/texelpicker.cpp` | `make proof SWAP=src/m2d/texelpicker.cpp`: PAL, USA and JPN images each have zero differing bytes |
+| `func_020ba0d0` | 1,612 | `src/m2d/manualtoc.cpp` | `make proof SWAP=src/m2d/manualtoc.cpp`: PAL, USA and JPN images each have zero differing bytes |
+| `Actor_Rotate` | 96 | `src/regions/regiona18.cpp` | `make proof SWAP=src/regions/regiona18.cpp`: PAL, USA and JPN images each have zero differing bytes |
+| `Ctl_BuildLayer` (`func_0204f1c0`) | 744 | `src/regions/a16b.cpp` | `make proof SWAP=src/regions/a16b.cpp`: PAL, USA and JPN images each have zero differing bytes |
+| `func_020c577c` | 520 | `src/carve/g_020be244.cpp` | `make proof SWAP=src/carve/g_020be244.cpp`: PAL, USA and JPN images each zero differing bytes; recovered late glyph-renderer cutover |
+| `fillPlain` | 472 | `src/m2d/itemspanel.cpp` | `make proof SWAP=src/m2d/itemspanel.cpp`: PAL, USA and JPN images each have zero differing bytes; signed-short caller ABI also proven in `manualtoc.cpp` |
+| `func_020b9d58` (`hitTest`) | 152 | `src/m2d/itemspanel.cpp` | Same complete three-region source-swap proof; original Point-pointer ABI and callee targets preserved |
+| Glyph callback (`Cls_0211ed28::blit`) | 400 | `src/regions/a5_class_0211c6e0.cpp` | `make proof SWAP=src/regions/a5_class_0211c6e0.cpp`: PAL, USA and JPN images each have zero differing bytes; recovered six-argument callback ABI |
+| `func_020c491c` | 552 | `src/carve/g_020be244.cpp` | `make proof SWAP=src/carve/g_020be244.cpp`: PAL, USA and JPN images each have zero differing bytes; tiled screen-copy algorithm |
+| `func_020c53b4` | 564 | `src/carve/g_020be244.cpp` | Same complete three-region source-swap proof; clipped 4/8-bpp glyph blit and bit-reader targets audited |
+| `func_0200c11c` (`__cweh_EnterCatchBlock`) | 96 | `src/carve/g_0200b1c8.cpp` | `make proof SWAP=src/carve/g_0200b1c8.cpp`: PAL, USA and JPN images each have zero differing bytes; recovered scoped exception-termination compiler mode |
+| `Screen6_Enter` | 560 | `src/state/c2_Screen6.cpp` | `make proof SWAP=src/state/c2_Screen6.cpp`: PAL, USA and JPN images each have zero differing bytes; recovered real work-area member and hardware-register value lifetime |
+| `Cls_021271bc_vf02` | 632 | `src/carve/g_020c7da0.cpp` | `make proof SWAP=src/carve/g_020c7da0.cpp`: PAL, USA and JPN images each have zero differing bytes; typed message descriptor and existing assembler interior alias |
+| `a5_expand` | 256 | `src/regions/a5_class_0211c6e0.cpp` | `make proof SWAP=src/regions/a5_class_0211c6e0.cpp`: PAL, USA and JPN images each have zero differing bytes; transparent nibble expansion has no relocations |
+| `Screen3_Update` | 1,644 | `src/state/c5_Screen3.cpp` | `make proof SWAP=src/state/c5_Screen3.cpp`: PAL, USA and JPN images each have zero differing bytes; coherent VBlank-shared state and all 44 targets audited |
+| `Screen9_Enter` | 648 | `src/state/c3_Screens789.cpp` | `make proof SWAP=src/state/c3_Screens789.cpp`: PAL, USA and JPN images each have zero differing bytes; recovered row-offset sharing and table argument lifetime |
+| `updateItems` | 728 | `src/regions/a5_class_0211c6e0.cpp` | `make proof SWAP=src/regions/a5_class_0211c6e0.cpp`: PAL, USA and JPN images each have zero differing bytes; all 10 targets and 59 siblings preserved |
+| `func_020779b8` | 412 | `src/carve/g_020779b8.cpp` | `make proof SWAP=src/carve/g_020779b8.cpp`: PAL, USA and JPN images each have zero differing bytes; real timer and display-shadow object views |
+| `func_02077b54` | 404 | `src/carve/g_020779b8.cpp` | Same complete regional source-swap proof; no invented timer volatility; actual BLX targets annotated and audited |
+| `drawFourPieces` | 728 | `src/m2d/window.cpp` | `make proof SWAP=src/m2d/window.cpp`: PAL, USA and JPN images each have zero differing bytes; coordinated `page_pane.cpp` and `texelpicker.cpp` helper proofs also pass |
+| `FlushPendingTiles` | 352 | `src/regions/regiona17.cpp` | `make proof SWAP=src/regions/regiona17.cpp`: PAL, USA and JPN images each have zero differing bytes; the 1,448-byte neighboring initializer is repaired |
+| `Cls_02124b38__vptr_user4` | 1,208 | `src/carve/g_020ad020.cpp` | `make proof SWAP=src/carve/g_020ad020.cpp`: byte-identical PAL/USA/JPN images; native inherited child construction in existing nonnull BSS |
+| `func_020ad528` | 320 | `src/carve/g_020ad020.cpp` | Same complete regional source-swap proof; neighboring display body |
+| `ObjTextCanvas` initializer | 120 | `src/m2d/manualbutton.cpp` | Complete regional source-swap proofs for the initializer and all affected caller units; real by-value Point ABI, not the historical analyst label's pointer spelling |
+| `TextBox::beginText` | 108 | `src/m2d/window.cpp` | Complete regional source-swap proofs for ten affected units; coherent actual const AlphaState draw context |
+| `func_020a5220` | 288 | `src/carve/g_020a4a80.cpp` | Complete regional source-swap proofs for renderer, upstream callers, Screen 9 and visitor units; actual read-only row descriptor and nine callee targets |
+| `Cursor::encodeTo` | 160 | `src/data/s5_Text.cpp` | `make proof SWAP=src/data/s5_Text.cpp`: byte-identical PAL/USA/JPN complete images; common three-field setter, no constructor ABI change |
+| `encodeFullwidth` | 168 | `src/data/s5_Text.cpp` | Same complete regional proof; typed readonly POD source and 340-byte formatter preserved |
+
+Twenty-nine of the original 33 targets now have recorded complete regional source-swap
+proofs; four remain open. New matching workers use GPT 6.1 Sol, while active Terra
+repair workers retain their assignments. There is no decompdecomp orchestration.
+Private candidates and detailed object audits are under `build/agents/direct-current/`;
+nonzero residuals are not promoted.
+
+Post-link semantic review found type/lifetime defects in the child receiver, SDK
+canvas contract, TOC label-array producer and texel-picker paths. Real coordinate
+arrays and a `Pane::absPosition` member now pass complete PAL/USA/JPN image proofs.
+The canonical SDK/label cutover passed 63 source-image checks across 21 units;
+two other consumers have independently diagnosed pre-existing source mismatches,
+and one is unmodeled. Native Picker/ManualViewer construction, nine RTTI/data
+objects and actual static font storage are now live: all 411 routed definitions
+occupy their modeled addresses and all three complete ARM9 images are byte-identical.
+Legacy scene/widget lifetime repairs remain separate and are not yet counted as
+semantic-review complete.
+
+The current snapshot of 25 combined proven units rebuilds complete PAL, USA and JPN
+ROMs byte-identical to the original dumps, with all 12 TWL verification checks passing per region.
+This check uses `make rom-rebuild REGION=<region> SWAP='<proven units>'`; unfinished
+units remain their original delinked objects. It is not an all-source or full
+semantic-decompilation claim. The exact unit list is recorded in
+`build/agents/direct-current/verification.json`.
+
+The `MapScreen_Init` four-byte extent blocker is repaired: its 1,448-byte C++
+implementation and `FlushPendingTiles` now pass the full regional source-swap
+proof together. The initializer is a necessary dependency repair, not an extra
+completion credit in the original 33-target queue.
+
 ## Measured regional status
 
 Measured on 2026-10-05. `python3 tools/coverage_report.py --summary-only` supplies source-unit and `.text`/`.data` DSD extents; `make link-src REGION=...` supplies the full-image byte lengths and exact-link results below. The model extents are not function-match percentages.

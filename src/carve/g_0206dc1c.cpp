@@ -1,4 +1,5 @@
 #include "region.h"
+#include "g_0206dc1c_bgfn.h"
 
 struct Chime_s32x8 { int v[8]; };
 struct Chime_s32x10 { int v[10]; };
@@ -387,34 +388,53 @@ extern "C" void Chime_AdvanceA(void* p)
 }
 
 // rom: 0x0206de60 func_0206de60
-extern "C" void func_0206de60(void* p)
+#pragma push
+#pragma optimization_level 3
+extern "C" void Chime_SpinA(void* p)
 {
-    if (F(u8, p, 0x18) < 0xc) {
-        F(u8, p, 0x18) = F(u8, p, 0x18) + 1;
-        return;
-    }
-    u8 s14 = F(u8, p, 0x14);
-    if (s14 == 0) {
-        F(u8, p, 0x17) = 0;
-        F(u8, p, 0x14) = 1;
-    }
-    u8 lr = F(u8, p, 0x17);
-    u16* hud = (u16*)REGW(0x0212c75c, 0x0212c73c, 0x0212c81c);
-    int i = (int)lr * 2;
-    hud[0x16 / 2] = hud[0x16 / 2] + (u16)(s8)data_0211618e[i];
-    i = i + 1;
-    u16 fc = g_frameCounter;
-    hud[0x18 / 2] = hud[0x18 / 2] + (u16)(s8)data_0211618e[i];
-    if (!(fc & 0xf)) {
-        u8 st = 0;
-        if (lr != 0x17) st = lr + 1;
-        F(u8, p, 0x17) = st;
-    }
-    if (F(u8, p, 0x0b) != F(u8, GetGlobalContext(), 0xcb0)) {
-        Ent_Free(p);
-    }
+    struct Shake {
+        // Moves the scroll by this step's {x, y} and goes on to the next step every 16 frames
+        static inline void run(void* p)
+        {
+            u16 tick;
+            int next;
+            ChimeBgControl* hud;
+            int entry;
+            s8* table;
+            int step;
+            u8 state;
+            if (F(u8, p, 0x18) < 0xc) {
+                F(u8, p, 0x18)++;
+                return;
+            }
+            state = F(u8, p, 0x14);
+            if (state == 0) {
+                state = 1;
+                F(u8, p, 0x17) = 0;
+                F(u8, p, 0x14) = state;
+            }
+            table = (s8*)chimeshake::data_0211618e;
+            step = F(u8, p, 0x17);
+            entry = step * 2;
+            hud = (ChimeBgControl*)REGW(0x0212c75c, 0x0212c73c, 0x0212c81c);
+            hud->scrollX += (u16)table[entry];
+            entry++;
+            s8 dy = table[entry];
+            tick = g_frameCounter;
+            hud->scrollY += (u16)dy;
+            if (!(tick & 0xf)) {
+                next = 0;
+                if (step != 0x17) next = step + 1;
+                F(u8, p, 0x17) = next;
+            }
+            if (F(u8, p, 0x0b) != F(u8, GetGlobalContext(), 0xcb0)) {
+                Ent_Free(p);
+            }
+        }
+    };
+    Shake::run(p);
 }
-
+#pragma pop
 // rom: 0x0206df1c func_0206df1c
 void func_0206df1c(void* p)
 {

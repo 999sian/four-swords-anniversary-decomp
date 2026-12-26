@@ -7572,23 +7572,16 @@
 0x0212498c	data_0212498c	8	data	DATA	src/data/w3_data_13.cpp	u32[2] width 4 from code access, written
 0x02124994	Cls_02124994__vtable	8	data	DATA	src/data/w3_data_13.cpp	u32[2] zero fill 8 B (const, or mwcc would put it in .bss)
 0x0212499c	data_0212499c	8	data	DATA	src/data/w3_data_13.cpp	fnptr[2] function pointer table, 2/2 entries via reloc
-0x021249a4	Cls_021249a4__vtable	8	data	DATA	src/data/w3_data_13.cpp	u32[2] zero fill 8 B (const, or mwcc would put it in .bss)
-0x021249ac	data_021249ac	88	data	DATA	src/data/w3_data_13.cpp	fnptr[22] function pointer table, 22/22 entries via reloc
-0x02124a04	Cls_02124a04__vtable	8	data	DATA	src/data/w3_data_13.cpp	u32[2] zero fill 8 B (const, or mwcc would put it in .bss)
-0x02124a0c	data_02124a0c	72	data	DATA	src/data/w3_data_13.cpp	fnptr[18] function pointer table, 18/18 entries via reloc
+0x021249a4	_ZTV10ListWidget	176	data	DATA	src/carve/g_020a4a80.cpp	Complete compiler-generated primary/secondary C++ vtable, including both headers and all dispatch slots; replaces four raw-data claims without changing covered bytes.
 0x02124ac8	data_02124ac8	14	data	DATA	src/data/w3_data_13.cpp	u16[7] width 2 from code access
 0x02124ad6	data_02124ad6	26	data	DATA	src/data/w3_data_13.cpp	u16[13] width 2 from code access
 0x02124af0	Cls_02124af0__vtable	8	data	DATA	src/data/w3_data_13.cpp	u32[2] zero fill 8 B (const, or mwcc would put it in .bss)
 0x02124af8	data_02124af8	28	data	DATA	src/data/w3_data_13.cpp	fnptr[7] function pointer table, 7/7 entries via reloc
 0x02124b14	Cls_02124b14__vtable	8	data	DATA	src/data/w3_data_13.cpp	u32[2] zero fill 8 B (const, or mwcc would put it in .bss)
-0x02124b38	Cls_02124b38__vtable	8	data	DATA	src/data/w3_data_13.cpp	u32[2] zero fill 8 B (const, or mwcc would put it in .bss)
-0x02124b40	data_02124b40	28	data	DATA	src/data/w3_data_13.cpp	fnptr[7] function pointer table, 7/7 entries via reloc
+0x02124b38	_ZTV9LayerNode	36	data	DATA	src/regions/s16_vram.cpp	Complete native C++ vtable allocation, headers and all dispatch slots; unmasked regional data bytes exact.
 0x02124b5c	Cls_02124b5c__vtable	8	data	DATA	src/data/w3_data_13.cpp	u32[2] zero fill 8 B (const, or mwcc would put it in .bss)
 0x02124b64	data_02124b64	28	data	DATA	src/data/w3_data_13.cpp	fnptr[7] function pointer table, 7/7 entries via reloc
-0x02124b80	Cls_02124b80__vtable	8	data	DATA	src/data/w3_data_13.cpp	u32[2] zero fill 8 B (const, or mwcc would put it in .bss)
-0x02124b88	data_02124b88	32	data	DATA	src/data/w3_data_13.cpp	fnptr[8] function pointer table, 8/8 entries via reloc
-0x02124ba8	Cls_02124ba8__vtable	8	data	DATA	src/data/w3_data_13.cpp	u32[2] zero fill 8 B (const, or mwcc would put it in .bss)
-0x02124bb0	data_02124bb0	4	data	DATA	src/data/w3_data_13.cpp	fnptr[1] function pointer table, 1/1 entries via reloc
+0x02124b80	_ZTV12Cls_02124b80	52	data	DATA	src/carve/g_020a74cc.cpp	Complete native C++ vtable allocation, headers and all dispatch slots; unmasked regional data bytes exact.
 0x02124bb4	data_02124bb4	156	data	DATA	src/data/w3_data_13.cpp	u32[39] width 4 from code access, written
 0x02124c50	data_02124c50	1116	data	DATA	src/data/w3_data_13.cpp	u32[279] u32 words with 1 pointer(s) of 279
 0x021250ac	data_021250ac	28	data	DATA	src/data/w3_data_13.cpp	fnptr[7] function pointer table, 7/7 entries via reloc

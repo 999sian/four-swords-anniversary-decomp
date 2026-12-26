@@ -1,4 +1,7 @@
 #include "region.h"
+#include "item_pickup.h"
+#include "regions/ent_pool.h"
+#include "room_map.h"
 
 
 extern "C" void MIi_CpuClear16(...);
@@ -284,54 +287,60 @@ extern "C" u8* Func_02056f30(u32 x)
 // rom: 0x2056f4c func_02056f4c
 extern "C" u32 data_020d7110[];
 extern "C" u32 data_020d714c[];
-extern "C" void func_02056f4c(int i)
+// Prepare a room for its tilemap: centre the camera on its target within the largest room size, load the
+// tileset's resources and animated tiles, build the metatile -> tile tables of both layers and set their scroll
+// positions. RoomMap_UnpackFull loads the map itself afterwards.
+extern "C" void func_02056f4c(int tileset)
 {
-    CarveEnt* p;
+    CarveEnt* target;
     s16 x, y;
-    u16* a;
-    u16* b;
-    s16 j;
-    ((ScrollCamState *)g_0212c648)->u1c = 0;
-    ((ScrollCamState *)g_0212c648)->u1e = 0;
-    p = ((ScrollCamState *)g_0212c648)->target;
-    x = p->posX;
-    y = p->posY;
-    ((ScrollCamState *)g_0212c648)->f14 = 0;
-    ((ScrollCamState *)g_0212c648)->f12 = 0xe;
-    p->f50 = 0xe;
-    ((ScrollCamState *)g_0212c648)->maxW = 0x3f0;
-    ((ScrollCamState *)g_0212c648)->maxH = 0x3f0;
-    ((ScrollCamState *)g_0212c648)->offX = 0;
-    ((ScrollCamState *)g_0212c648)->offY = 0;
-    ((ScrollCamState *)g_0212c648)->targetX = x;
-    ((ScrollCamState *)g_0212c648)->targetY = y;
-    if (x < 0x80) ((ScrollCamState *)g_0212c648)->scrollX = 0;
-    else if (((ScrollCamState *)g_0212c648)->maxW - 0x80 < x) ((ScrollCamState *)g_0212c648)->scrollX = ((ScrollCamState *)g_0212c648)->maxW - 0x100;
-    else ((ScrollCamState *)g_0212c648)->scrollX = x - 0x80;
-    if (y < 0x60) ((ScrollCamState *)g_0212c648)->scrollY = 0;
-    else if (((ScrollCamState *)g_0212c648)->maxH - 0x60 < y) ((ScrollCamState *)g_0212c648)->scrollY = ((ScrollCamState *)g_0212c648)->maxH - 0xc0;
-    else ((ScrollCamState *)g_0212c648)->scrollY = y - 0x60;
-    func_02029a50(data_021387a0, 0x800);
-    a = data_02158fa0.tileToIdx;
-    MIi_CpuClear16(0xffff, a, 0x1000);
-    b = data_02163fa4.tileToIdx;
-    a[0] = 0;
-    MIi_CpuClear16(0xffff, b, 0x1000);
-    b[0] = 0;
-    func_02021ec4(data_020d7110[i], 1);
-    func_02029fe8(0x1e);
-    func_02057494();
-    if (data_020d714c[i] != 0) func_02023cc0(data_020d714c[i]);
-    for (j = 0; j < 0x800; j++, a++) {
-        if (*a < 0x800) ((TilePlaneLayout *)&data_02158fa0)->idxToTile[*a] = j;
+    u16* lowerIds;
+    u16* upperIds;
+    s16 tile;
+    CAMERA->u1c = 0;
+    CAMERA->u1e = 0;
+    target = CAMERA->target;
+    x = target->posX;
+    y = target->posY;
+    CAMERA->f14 = 0;
+    CAMERA->f12 = ROOM_DEFAULT_LAYER;
+    target->f50 = ROOM_DEFAULT_LAYER;
+    CAMERA->maxW = ROOM_FULL_SIZE;
+    CAMERA->maxH = ROOM_FULL_SIZE;
+    CAMERA->offX = 0;
+    CAMERA->offY = 0;
+    CAMERA->targetX = x;
+    CAMERA->targetY = y;
+    if (x < ROOM_SCREEN_WIDTH / 2) CAMERA->scrollX = 0;
+    else if (CAMERA->maxW - ROOM_SCREEN_WIDTH / 2 < x) CAMERA->scrollX = CAMERA->maxW - ROOM_SCREEN_WIDTH;
+    else CAMERA->scrollX = x - ROOM_SCREEN_WIDTH / 2;
+    if (y < ROOM_SCREEN_HEIGHT / 2) CAMERA->scrollY = 0;
+    else if (CAMERA->maxH - ROOM_SCREEN_HEIGHT / 2 < y) CAMERA->scrollY = CAMERA->maxH - ROOM_SCREEN_HEIGHT;
+    else CAMERA->scrollY = y - ROOM_SCREEN_HEIGHT / 2;
+
+    Mem_Zero(g_mapUnpackBuffer, 0x800);
+    lowerIds = g_lowerMap.tileToIdx;
+    MIi_CpuClear16(ROOM_TILE_UNUSED, lowerIds, sizeof(g_lowerMap.tileToIdx));
+    upperIds = g_upperMap.tileToIdx;
+    lowerIds[0] = 0;
+    MIi_CpuClear16(ROOM_TILE_UNUSED, upperIds, sizeof(g_upperMap.tileToIdx));
+    upperIds[0] = 0;
+    Resources_Load(g_tilesetResources[tileset], 1);
+    Graphics_LoadSet(0x1e);
+    RoomWin_SetupMode();
+    if (g_tilesetAnimations[tileset] != 0) TileAnims_Start(g_tilesetAnimations[tileset]);
+
+    for (tile = 0; tile < ROOM_TILE_COUNT; tile++, lowerIds++) {
+        if (*lowerIds < ROOM_TILE_COUNT) ((TilePlaneLayout *)&g_lowerMap)->idxToTile[*lowerIds] = tile;
     }
-    for (j = 0; j < 0x800; j++, b++) {
-        if (*b < 0x800) ((TilePlaneLayout *)&data_02163fa4)->idxToTile[*b] = j;
+    for (tile = 0; tile < ROOM_TILE_COUNT; tile++, upperIds++) {
+        if (*upperIds < ROOM_TILE_COUNT) ((TilePlaneLayout *)&g_upperMap)->idxToTile[*upperIds] = tile;
     }
-    data_02163fa4.scrollRegs[1] = ((ScrollCamState *)g_0212c648)->s1c + ((ScrollCamState *)g_0212c648)->scrollX - ((ScrollCamState *)g_0212c648)->offX;
-    data_02158fa0.scrollRegs[1] = data_02163fa4.scrollRegs[1];
-    data_02163fa4.scrollRegs[2] = ((ScrollCamState *)g_0212c648)->s1e + ((ScrollCamState *)g_0212c648)->scrollY - ((ScrollCamState *)g_0212c648)->offY;
-    data_02158fa0.scrollRegs[2] = data_02163fa4.scrollRegs[2];
+
+    g_upperMap.scrollRegs[1] = CAMERA->s1c + CAMERA->scrollX - CAMERA->offX;
+    g_lowerMap.scrollRegs[1] = g_upperMap.scrollRegs[1];
+    g_upperMap.scrollRegs[2] = CAMERA->s1e + CAMERA->scrollY - CAMERA->offY;
+    g_lowerMap.scrollRegs[2] = g_upperMap.scrollRegs[2];
 }
 
 // rom: 0x205715c func_0205715c
@@ -482,188 +491,194 @@ extern "C" void func_02057568(CarveEnt* e)
 extern "C" const u16 data_020dc340[];
 extern "C" const u16* const data_020dc1d0[];
 extern "C" void L_0208ae78(CarveEnt*);
-extern "C" void func_02057614(CarveEnt* e)
+// Sets up an object's sprite from the record of its type (or subtype), once: its graphics, palette and animation.
+// Fields used here: w1c.b6 and f20 the first tile (bits 8-9 and 0-7), w1c.n16 and w1c.n20 the palette,
+// f1b the animation.
+extern "C" void func_02057614(CarveEnt* object)
 {
-    const u16* ent;
-    G7614W1c* w = &e->w1c;
-    if (e->flags19 & 1)
+    const u16* sprite;
+    G7614W1c* control = &object->w1c;
+    if (object->flags19 & OBJECT_SPRITE_SET)
         return;
-    ent = data_020dc340 + e->type * 3;
-    if (ent[0] == 0xfffe)
+    sprite = g_objectSprites + object->type * OBJECT_RECORD_SIZE;
+    if (sprite[0] == SPRITE_NONE)
         return;
-    if (ent[0] == 0xffff)
-        ent = data_020dc1d0[ent[1]] + e->subType * 3;
-    if (ent[0] != 0) {
-        if (ent[0] & 0x8000) {
-            e->f20 = ent[0];
-            w->b6 = (u8)((ent[0] & 0x300) >> 8);
+    if (sprite[0] == SPRITE_BY_SUBTYPE)
+        sprite = g_objectSubtypeSprites[sprite[1]] + object->subType * OBJECT_RECORD_SIZE;
+
+    if (sprite[0] != 0) {
+        if (sprite[0] & SPRITE_FIXED) {
+            object->f20 = sprite[0];
+            control->b6 = (u8)((sprite[0] & 0x300) >> 8);
         } else {
-            // F_02081088(CarveEnt* o, u32 id): passing ent[0] is what keeps it in r1
-            ((u32 (*)(CarveEnt*, u32))F_02081088)(e, ent[0]);
+            ((u32 (*)(CarveEnt*, u32))Sprite_LoadGraphics)(object, sprite[0]);
         }
     }
-    if (ent[1] & 0x8000) {
-        if (ent[1] != 0x80ff) {
-            w->n20 = ent[1];
-            w->n16 = w->n20;
+
+    if (sprite[1] & SPRITE_FIXED) {
+        if (sprite[1] != SPRITE_KEEP_PALETTE) {
+            control->n20 = sprite[1];
+            control->n16 = control->n20;
         }
-        if (((RoomConfigState *)data_0212c7c8)->stageSetting == 2) {
-            if (e->type == 0 || e->type == 0xb) {
-                // separate bodies per label: the jump table's 1/6, 2/8, 3/9 slots are
-                // one-instruction trampolines into the 12/11/10 bodies
-                switch (e->subType) {
-                case 1:
-                case 6:
-                    w->n20 = 4;
-                    w->n16 = w->n20;
+        if (((RoomConfigState *)data_0212c7c8)->stageSetting == STAGE_SETTING_2) {
+            if (object->type == OBJECT_PICKUP || object->type == OBJECT_PICKUP_B) {
+                // The cases with the same palette have to stay apart to match
+                switch (object->subType) {
+                case ITEM_RUPEE_1:
+                case ITEM_RUPEE_50:
+                    control->n20 = 4;
+                    control->n16 = control->n20;
                     break;
-                case 2:
-                case 8:
-                    w->n20 = 3;
-                    w->n16 = w->n20;
+                case ITEM_RUPEE_5:
+                case ITEM_RUPEE_100:
+                    control->n20 = 3;
+                    control->n16 = control->n20;
                     break;
-                case 3:
-                case 9:
-                    w->n20 = 2;
-                    w->n16 = w->n20;
+                case ITEM_RUPEE_20:
+                case ITEM_RUPEE_200:
+                    control->n20 = 2;
+                    control->n16 = control->n20;
                     break;
-                case 10:
-                    w->n20 = 2;
-                    w->n16 = w->n20;
+                case ITEM_UPGRADE_A:
+                    control->n20 = 2;
+                    control->n16 = control->n20;
                     break;
-                case 11:
-                    w->n20 = 3;
-                    w->n16 = w->n20;
+                case ITEM_UPGRADE_DEFENSE:
+                    control->n20 = 3;
+                    control->n16 = control->n20;
                     break;
-                case 12:
-                    w->n20 = 4;
-                    w->n16 = w->n20;
+                case ITEM_UPGRADE_C:
+                    control->n20 = 4;
+                    control->n16 = control->n20;
                     break;
                 }
             }
-        } else if (((RoomConfigState *)data_0212c7c8)->stageSetting == 3 && e->type == 1 && e->f20 != 0x60 && (e->subType == 3 || e->subType == 0x17)) {
-            w->n20 = 5;
-            w->n16 = w->n20;
+        } else if (((RoomConfigState *)data_0212c7c8)->stageSetting == STAGE_SETTING_3 && object->type == OBJECT_TYPE_1 && object->f20 != 0x60 && (object->subType == 3 || object->subType == 0x17)) {
+            control->n20 = 5;
+            control->n16 = control->n20;
         }
     } else {
-        w->n20 = ((u32 (*)(u32))Msg_Select)(ent[1] & 0xff);
-        w->n16 = w->n20;
+        control->n20 = ((u32 (*)(u32))Sprite_LoadPalette)(sprite[1] & SPRITE_ID_MASK);
+        control->n16 = control->n20;
     }
-    e->f1b = ent[2];
-    e->flags19 = 1;
-    e->f23 = 0;
-    e->f40 = 0x38;
-    L_0208ae78(e);
+
+    object->f1b = sprite[2];
+    object->flags19 = OBJECT_SPRITE_SET;
+    object->f23 = 0;
+    object->f40 = 0x38;
+    L_0208ae78(object);
 }
 
 // rom: 0x205784c func_0205784c
 extern "C" PlrSlot94 En_table[];
-extern "C" void func_0205784c(CarveEnt* a, CarveEnt* e)
+// Gives `taker` what the pickup `item` holds: health, rupees, a key, a rupee shard or an upgrade level.
+// Anything but health only works for players. When Game_IsBusy() is false, players 0 and 1 share their upgrades.
+extern "C" void func_0205784c(CarveEnt* item, CarveEnt* taker)
 {
     GlobalCtxView* ctx = ((GlobalCtxView* (*)(void))GetGlobalContext)();
-    CarveEnt* x0 = e;
-    CarveEnt* x1 = e;
-    PlrSlot94* p0 = 0;
-    PlrSlot94* p1 = 0;
-    if (e->kind == 1) {
+    CarveEnt* player = taker;
+    CarveEnt* partner = taker;
+    PlrSlot94* playerSlot = 0;
+    PlrSlot94* partnerSlot = 0;
+    if (taker->kind == ENT_KIND_PLAYER) {
         if (!((int (*)(void*))_Z11Game_IsBusyv)(ctx)) {
-            p1 = En_table + 1;
-            p0 = En_table;
-            x0 = En_table[0].ent;
-            x1 = En_table[1].ent;
+            partnerSlot = En_table + 1;
+            playerSlot = En_table;
+            player = En_table[0].ent;
+            partner = En_table[1].ent;
         } else {
-            p1 = En_table + e->subType;
-            p0 = p1;
+            partnerSlot = En_table + taker->subType;
+            playerSlot = partnerSlot;
         }
     }
-    switch (a->subType) {
-    case 0:
-        if (e->kind == 1) {
-            func_02025d9c(e, 8);
+    switch (item->subType) {
+    case ITEM_HEART:
+        if (taker->kind == ENT_KIND_PLAYER) {
+            Player_AddHealth(taker, HEALTH_PER_HEART);
         } else {
-            int v = e->hp + 8;
-            if (v < 0xff) e->hp = v;
-            else e->hp = 0xff;
+            int health = taker->hp + HEALTH_PER_HEART;
+            if (health < HEALTH_MAX) taker->hp = health;
+            else taker->hp = HEALTH_MAX;
         }
         break;
-    case 1:
-        if (e->kind != 1) return;
-        Msg_ShakeHp(e, 1);
+    case ITEM_RUPEE_1:
+        if (taker->kind != ENT_KIND_PLAYER) return;
+        Player_AddRupees(taker, 1);
         break;
-    case 2:
-        if (e->kind != 1) return;
-        Msg_ShakeHp(e, 5);
+    case ITEM_RUPEE_5:
+        if (taker->kind != ENT_KIND_PLAYER) return;
+        Player_AddRupees(taker, 5);
         break;
-    case 3:
-        if (e->kind != 1) return;
-        Msg_ShakeHp(e, 0x14);
+    case ITEM_RUPEE_20:
+        if (taker->kind != ENT_KIND_PLAYER) return;
+        Player_AddRupees(taker, 20);
         break;
-    case 4:
-        if (x0->kind != 1) return;
-        Msg_PlayerStep(x0);
+    case ITEM_RUPEE_SHARD:
+        if (player->kind != ENT_KIND_PLAYER) return;
+        Player_AddRupeeShard(player);
         break;
-    case 5:
-        if (e->kind != 1) return;
-        Msg_Attach(e);
+    case ITEM_KEY:
+        if (taker->kind != ENT_KIND_PLAYER) return;
+        Player_AddKey(taker);
         break;
-    case 6:
-        if (e->kind != 1) return;
-        Msg_ShakeHp(e, 0x32);
+    case ITEM_RUPEE_50:
+        if (taker->kind != ENT_KIND_PLAYER) return;
+        Player_AddRupees(taker, 50);
         break;
-    case 7:
-        if (e->kind == 1) {
-            func_02025d9c(e, 0x38);
+    case ITEM_SEVEN_HEARTS:
+        if (taker->kind == ENT_KIND_PLAYER) {
+            Player_AddHealth(taker, 7 * HEALTH_PER_HEART);
         } else {
-            int v = e->hp + 0x38;
-            if (v < 0xff) e->hp = v;
-            else e->hp = 0xff;
+            int health = taker->hp + 7 * HEALTH_PER_HEART;
+            if (health < HEALTH_MAX) taker->hp = health;
+            else taker->hp = HEALTH_MAX;
         }
-        L_02085f98(e, 0x4a);
+        L_02085f98(taker, 0x4a);
         break;
-    case 8:
-        if (e->kind != 1) return;
-        Msg_ShakeHp(e, 0x64);
+    case ITEM_RUPEE_100:
+        if (taker->kind != ENT_KIND_PLAYER) return;
+        Player_AddRupees(taker, 100);
         break;
-    case 9:
-        if (e->kind != 1) return;
-        Msg_ShakeHp(e, 0xc8);
+    case ITEM_RUPEE_200:
+        if (taker->kind != ENT_KIND_PLAYER) return;
+        Player_AddRupees(taker, 200);
         break;
-    case 10:
-        if (e->kind != 1) return;
-        L_02085f98(e, 0x7a);
-        if (p0->bits3e.a >= 2) return;
-        _ZN12Cls_0211c6e09itemInit1Ei(ctx->itemMgr, x0->subType);
-        if (x0 != x1) _ZN12Cls_0211c6e09itemInit1Ei(ctx->itemMgr, x1->subType);
-        p0->bits3e.a = p0->bits3e.a + 1;
-        p1->bits3e.a = p0->bits3e.a;
+    case ITEM_UPGRADE_A:
+        if (taker->kind != ENT_KIND_PLAYER) return;
+        L_02085f98(taker, 0x7a);
+        if (playerSlot->bits3e.a >= UPGRADE_LEVEL_MAX) return;
+        _ZN12Cls_0211c6e09itemInit1Ei(ctx->itemMgr, player->subType);
+        if (player != partner) _ZN12Cls_0211c6e09itemInit1Ei(ctx->itemMgr, partner->subType);
+        playerSlot->bits3e.a = playerSlot->bits3e.a + 1;
+        partnerSlot->bits3e.a = playerSlot->bits3e.a;
         break;
-    case 11:
-        if (e->kind != 1) return;
-        L_02085f98(e, 0x7a);
-        if (p0->bits3e.b >= 2) return;
-        _ZN12Cls_0211c6e09itemInit2Ei(ctx->itemMgr, x0->subType);
-        if (x0 != x1) _ZN12Cls_0211c6e09itemInit2Ei(ctx->itemMgr, x1->subType);
-        p0->bits3e.b = p0->bits3e.b + 1;
-        p1->bits3e.b = p0->bits3e.b;
+    case ITEM_UPGRADE_DEFENSE:
+        if (taker->kind != ENT_KIND_PLAYER) return;
+        L_02085f98(taker, 0x7a);
+        if (playerSlot->bits3e.b >= UPGRADE_LEVEL_MAX) return;
+        _ZN12Cls_0211c6e09itemInit2Ei(ctx->itemMgr, player->subType);
+        if (player != partner) _ZN12Cls_0211c6e09itemInit2Ei(ctx->itemMgr, partner->subType);
+        playerSlot->bits3e.b = playerSlot->bits3e.b + 1;
+        partnerSlot->bits3e.b = playerSlot->bits3e.b;
         break;
-    case 12:
-        if (e->kind != 1) return;
-        L_02085f98(e, 0x7a);
-        if (p0->bits3e.c >= 2) return;
-        _ZN12Cls_0211c6e09itemInit3Ei(ctx->itemMgr, x0->subType);
-        if (x0 != x1) _ZN12Cls_0211c6e09itemInit3Ei(ctx->itemMgr, x1->subType);
-        p0->bits3e.c = p0->bits3e.c + 1;
-        p1->bits3e.c = p0->bits3e.c;
+    case ITEM_UPGRADE_C:
+        if (taker->kind != ENT_KIND_PLAYER) return;
+        L_02085f98(taker, 0x7a);
+        if (playerSlot->bits3e.c >= UPGRADE_LEVEL_MAX) return;
+        _ZN12Cls_0211c6e09itemInit3Ei(ctx->itemMgr, player->subType);
+        if (player != partner) _ZN12Cls_0211c6e09itemInit3Ei(ctx->itemMgr, partner->subType);
+        playerSlot->bits3e.c = playerSlot->bits3e.c + 1;
+        partnerSlot->bits3e.c = playerSlot->bits3e.c;
         break;
-    case 13: {
-        CarveEnt* r;
-        if (e->kind != 1) return;
+    case ITEM_RUPEE_LOSS: {
+        CarveEnt* effect;
+        if (taker->kind != ENT_KIND_PLAYER) return;
         a5_sound(0x95);
-        func_02050504(e->subType, 0x50);
-        r = ((CarveEnt* (*)(int, int, int))F_02076858)(0xf, 0x18, 0x60);
-        if (r == 0) return;
-        func_02050390(e, r, 0, -0xc0000);
-        r->linkInfo = e->subType | 0x80;
+        Player_ScatterRupees(taker->subType, 80);
+        effect = ((CarveEnt* (*)(int, int, int))F_02076858)(0xf, 0x18, 0x60);
+        if (effect == 0) return;
+        Ent_PlaceAtOffset(taker, effect, 0, -0xc0000);
+        effect->linkInfo = taker->subType | 0x80;
         break;
     }
     }

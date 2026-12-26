@@ -728,10 +728,13 @@ void Ent_enter_state4b(S4Ent* e)
 }
 
 // rom: 0x0203b690 Ent_mode_tick
+#pragma push
+#pragma opt_propagation off
+#pragma opt_common_subs off
 void Ent_mode_tick(S4Ent* e)
 {
     u32 d;
-    u8 m;
+    s32 m;
 
     Obj_Commit(e);
     m = e->f29;
@@ -740,7 +743,8 @@ void Ent_mode_tick(S4Ent* e)
         e->f29 = 0;
         NW(e, 0x10) = 0x11800;
         Ent_pick_target(e);
-        if (e->f2a == (s32) ((e->f2b + 4) & 0x18) >> 3) {
+        m = (e->f2b + 4) & 0x18;
+        if (e->f2a == m >> 3) {
             e->f70 = 1;
         } else {
             d = (e->f2b - e->f2a * 8) & 0x1f;
@@ -784,7 +788,7 @@ void Ent_mode_tick(S4Ent* e)
         return;
     }
 }
-
+#pragma pop
 // rom: 0x0203b81c Ent_mode_tick_b
 void Ent_mode_tick_b(S4Ent* e)
 {
@@ -915,36 +919,40 @@ s32 Ent_in_range(S4Ent* e, S4Ent* p)
 }
 
 // rom: 0x0203bca4 Ent_pick_target
+#pragma push
+#pragma opt_propagation off
 void Ent_pick_target(S4Ent* e)
 {
     struct LayoutRecord { u8 pad[0x28]; S4Ent* p; u8 tail[0x68]; };
     struct TargetRecord { S4Ent* p; u8 tail[0x90]; };
+    u16 i;
+    s32 index;
     if (e->f71 == 0) {
         if (Ent_in_range(e, REC(e))) {
             e->f2b = Ent_InheritDir(e, (u32)REC(e));
             return;
         }
-        s32 first = *(u16*)g_entTick & 3;
-        u16 index = first;
+        index = *(u16*)g_entTick & 3;
+        i = index;
         do {
-            if ((s32)g_0212c7c8[0] > index) {
-                if (Ent_in_range(e, ((LayoutRecord*)En_table)[index].p)) {
+            if ((s32)g_0212c7c8[0] > i) {
+                if (Ent_in_range(e, ((LayoutRecord*)En_table)[i].p)) {
                     GetGlobalContext();
-                    if (Game_IsBusy()) NW(e, 0x58) = (u32)((TargetRecord*)En_fxTable)[index].p;
+                    if (Game_IsBusy()) NW(e, 0x58) = (u32)((TargetRecord*)En_fxTable)[i].p;
                     else NW(e, 0x58) = (u32)((TargetRecord*)En_fxTable)[*WmManager_instance()].p;
                     e->f2b = Ent_InheritDir(e, (u32)REC(e));
                     return;
                 }
             }
-            index = (index + 1) & 3;
-        } while (first != index);
+            i = (i + 1) & 3;
+        } while (index != i);
         e->f71 = 1;
         e->f72 = 0;
         e->f2b = F_02086080(NH(e, 0x32), NH(e, 0x36), NH(e, 0x74), NH(e, 0x76));
         return;
     }
-    u16 remaining = 4;
-    u16 index = *(u16*)g_entTick & 3;
+    index = *(u16*)g_entTick & 3;
+    i = 4;
     do {
         if (Ent_in_range(e, ((LayoutRecord*)En_table)[index].p)) {
             e->f71 = 0;
@@ -955,50 +963,52 @@ void Ent_pick_target(S4Ent* e)
             break;
         }
         index = (index + 1) & 3;
-        --remaining;
-    } while (remaining);
-    if (remaining) return;
+        --i;
+    } while (i);
+    if (i) return;
     if (e->f72) {
         if (e->f72 == 1) {
-            u8 direction = F_02086080(NH(e, 0x32), NH(e, 0x36), NH(e, 0x74), NH(e, 0x76));
-            u32 rounded = (direction + 4) & 0x18;
-            e->f2b = direction;
-            u32 side = rounded + 8;
-            if (rounded >= direction) side = rounded - 8;
-            e->f2b = side & 0x18;
-            e->f73 = rounded;
+            e->f2b = F_02086080(NH(e, 0x32), NH(e, 0x36), NH(e, 0x74), NH(e, 0x76));
+            e->f73 = (e->f2b + 4) & 0x18;
+            if ((u32)e->f73 < e->f2b)
+                e->f2b = (e->f73 + 8) & 0x18;
+            else
+                e->f2b = (e->f73 - 8) & 0x18;
             e->f72 |= 0x80;
         } else if (e->f72 & 2) {
             e->f2b ^= 0x10;
         }
         s32 timer = e->f72 & 0x70;
         if (timer) {
-            u8 flags = (e->f72 & 0x87) | (timer >> 1);
-            e->f72 = flags;
-            if (flags & 0x10) {
+            e->f72 = (e->f72 & 0x87) | (timer >> 1);
+            if (e->f72 & 0x10) {
                 e->f2b = e->f73;
                 return;
             }
-            if (flags & 8) e->f72 = 0;
+            if (e->f72 & 8) e->f72 = 0;
             return;
         }
+        u16* scan;
         u32 offset = (u32)(e->f73 << 15) >> 16;
         s32 blocked = 1;
-        u16* scan = (u16*)data_020d2144;
+        scan = (u16*)data_020d2144;
         s32 tile1 = ((s32(*)(s16,s16,u16))L_02083c8c)((s16)(NH(e,0x32) + ((s8*)data_020d2124)[offset]), (s16)(NH(e,0x36) + ((s8*)data_020d2124)[offset + 1]), NU(e,0x50));
         s32 tile2 = ((s32(*)(s16,s16,u16))L_02083c8c)((s16)(NH(e,0x32) + ((s8*)data_020d2124)[offset + 2]), (s16)(NH(e,0x36) + ((s8*)data_020d2124)[offset + 3]), NU(e,0x50));
         u8* tiles = *(u8**)REGW(0x2171e0c, 0x2171dec, 0x2171ecc);
         if (!tiles[tile1] && !tiles[tile2]) blocked = 0;
-        u16 count = 11;
+        i = 11;
         do {
             u16 tile = *scan;
             if (tile == tile1 || tile == tile2) { blocked = 1; break; }
-            --count;
+            --i;
             ++scan;
-        } while (count);
+        } while (i);
         if (blocked) {
-            if (e->f2a == e->f2b >> 3) e->f72 |= 0x20;
-            else e->f72 |= 0x40;
+            if ((e->f2b >> 3) == e->f2a) {
+                e->f72 |= 0x20;
+                return;
+            }
+            e->f72 |= 0x40;
             return;
         }
         e->f2b = F_02086080(NH(e, 0x32), NH(e, 0x36), NH(e, 0x74), NH(e, 0x76));
@@ -1006,7 +1016,7 @@ void Ent_pick_target(S4Ent* e)
     }
     e->f2b = F_02086080(NH(e, 0x32), NH(e, 0x36), NH(e, 0x74), NH(e, 0x76));
 }
-
+#pragma pop
 // rom: 0x0203c044 Ent_blit_tiles_a
 void Ent_blit_tiles_a(S4Ent* e)
 {

@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Carved unit 0x02018fac-0x0201a948: every function of the range in ROM order.
 // Bodies were moved here from their slice sources (each keeps its ledger history);
 // trivial lifts are link-ready asm transcriptions of the ROM.
@@ -71,8 +72,6 @@ struct OSDeliverArgState {
     OSDeliverArgHeader* info;
 };
 extern OSDeliverArgState OSi_DeliverArg; // 0x02129cac
-extern OSIntrMode OS_DisableInterrupts(void); // 0x02019704
-extern OSIntrMode OS_RestoreInterrupts(OSIntrMode); // 0x02019718
 
 // (declarations found between functions in src/regions/w6_sdk18.cpp)
 typedef int s32;
@@ -165,7 +164,6 @@ void OS_InitVAlarm(void);
 u64 OS_GetTitleIdAgent(void);
 
 // ===== declarations from src/regions/r1e.cpp =====
-#define func_02019704 R1E_func_02019704
 #define func_020197d8 R1E_func_020197d8
 #define func_020197f4 R1E_func_020197f4
 #define func_02019fa0 R1E_func_02019fa0
@@ -224,9 +222,7 @@ EXTERN_C_DECL void func_0201ee4c(...);
 
 EXTERN_C_DECL void func_0201ec48(...);
 
-EXTERN_C_DECL void func_02019704(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0200f69c(...);
 EXTERN_C_DECL void func_0201cc4c(...);
 EXTERN_C_DECL void func_0201ecc0(...);
@@ -236,7 +232,6 @@ EXTERN_C_DECL void OS_EnableIrqMask(...);
 
 // (declarations found between functions in src/regions/r1e.cpp)
 void R1e_ResetIndex(void);
-#undef func_02019704
 #undef func_020197d8
 #undef func_020197f4
 #undef func_02019fa0
@@ -282,15 +277,12 @@ struct R1fPairHdr { u16 a; u8 pad[6]; u32 b; };
 void func_020191f8(void);
 
 // ===== declarations from src/regions/r1h.cpp =====
-#define func_02019704 R1H_func_02019704
 // Slice r1, unit H: 0x020106D8..0x0201F730 (SDK block: FS / GX / MI / OS / PXI / SND / TP / WM).
 #define EXTERN_C_DECL extern "C"
 
 #include "r1h.h"
 
-extern "C" void func_02019704(...);
 
-extern "C" void func_02019718(...);
 
 extern "C" void func_0201a948(...);
 
@@ -309,11 +301,9 @@ extern u16 R1h_Patch[];
 struct R1hW2 { u32 f0, f4, f8, fc; };
 extern R1hW2 R1h_WmB960;
 extern u32 R1h_WmB968;
-#undef func_02019704
 // (forward declarations: ROM order differs from the old file order)
 void R1h_LlRemove(u8* n);
 u32 R1h_DisableIrq(void);
-u32 R1h_EnableIrq(u32 f);
 u32 R1h_GetMode(void);
 u32 R1h_PxiSend(u32 a, u32 b, u32 c);
 
@@ -359,7 +349,6 @@ extern "C" void func_0201a1dc(...);
 extern "C" void func_0201849c(...);
 extern "C" void func_0201cd30(...);
 
-extern "C" void func_02019718(...);
 extern "C" void a5_alloc(...);
 extern "C" void OS_EnableIrqMask(...);
 extern "C" void func_02019334(...);
@@ -385,15 +374,11 @@ void OS_LockMutex(void);
 void OS_TryLockMutex(void);
 void func_0201832c(void);
 void func_02018768(void);
-void func_02018c98(void);
-void func_02018cd8(void);
 void func_02018d78(void);
 void func_02018e80(void);
 void func_02019434(void);
 void func_020194c0(void);
 void func_02019500(void);
-void func_02019704(void);
-void func_02019744(void);
 
 s32 func_02019b5c(void);
 void func_02019fa0(void);
@@ -409,8 +394,6 @@ void OS_LockMutex(void);  // 0x020181f0: body moved to src/carve/g_02018090.cpp
 void OS_TryLockMutex(void);  // 0x02018298: body moved to src/carve/g_02018090.cpp
 void func_0201832c(void);  // 0x0201832c: body moved to src/carve/g_02018090.cpp
 void func_02018768(void);  // 0x02018768: body moved to src/carve/g_02018090.cpp
-void func_02018c98(void);  // 0x02018c98: body moved to src/carve/g_02018090.cpp
-void func_02018cd8(void);  // 0x02018cd8: body moved to src/carve/g_02018090.cpp
 void func_02018d78(void);  // 0x02018d78: body moved to src/carve/g_02018090.cpp
 void func_02018e80(void);  // 0x02018e80: body moved to src/carve/g_02018090.cpp
 #undef func_02019334
@@ -424,8 +407,6 @@ void func_02018e80(void);  // 0x02018e80: body moved to src/carve/g_02018090.cpp
 void func_02019434(void);
 void func_020194c0(void);
 void func_02019500(void);
-void func_02019704(void);
-void func_02019744(void);
 
 s32 func_02019b5c(void);
 void func_02019fa0(void);
@@ -435,15 +416,12 @@ void func_0201a474(void);
 
 // ===== declarations from src/regions/r1b.cpp =====
 #define g_04000208 R1B_g_04000208
-#define func_02019704 R1B_func_02019704
 #define func_0201a354 R1B_func_0201a354
 #define func_0201a430 R1B_func_0201a430
 // Slice r1, unit B.  Card/system side of the ARM9 image: IME, VCOUNT, DISPSTAT,
 // CP15 cache maintenance, the vsnprintf shims, and the EWRAM flag records.
 //
 // Conventions fixed by measurement on this unit's own bytes (see docs/decomp/r1b.tsv):
-//   * `OS_RestoreInterrupts` is a varargs NO-ARG call.  A typed parameter makes mwcc
-//     materialise the argument and costs 4 bytes on every function in the band.
 //   * The `x = (w & m) != 0` predicate is written DIRECTLY into the consuming test.
 //     Bound to a helper or a named local, mwcc materialises a `movne/moveq` pair.
 //   * CP15 and CPSR moves are unreachable from C; `__asm { mcr/mrc }` emits them
@@ -474,16 +452,13 @@ extern "C" void MI_CpuFill8(...);
 
 extern "C" void func_0200f69c(...);
 
-EXTERN_C_DECL void func_02019704(...);
 EXTERN_C_DECL void func_0201aff8(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0201b00c(...);
 
 static inline s32 R1b_bit(u32 w, u32 m) { return (w & m) != 0; }
 
 #undef g_04000208
-#undef func_02019704
 #undef func_0201a354
 #undef func_0201a430
 // (forward declarations: ROM order differs from the old file order)
@@ -518,7 +493,6 @@ EXTERN_C_DECL s32 func_0201cc4c(void);
 #undef FSi_TranslateCommand
 #undef func_0201cc4c
 // (forward declarations: ROM order differs from the old file order)
-u32 R1g_VFlag(void);
 s32 R1g_TestBit(s32 bit, s32 idx);
 
 // ===== declarations from src/regions/r1i.cpp =====
@@ -566,8 +540,6 @@ EXTERN_C_DECL s32  F_0200f69c(...);
 EXTERN_C_DECL void F_020102d4(void*);
 EXTERN_C_DECL void F_020119c4(void*, s32, s32);
 EXTERN_C_DECL s32  F_0201276c(R1Obj*);
-EXTERN_C_DECL void* F_02019704(void);
-EXTERN_C_DECL void F_02019718(void*);
 EXTERN_C_DECL void F_0201aff8(void);
 EXTERN_C_DECL void F_0201849c(R1iLink*, s32);
 EXTERN_C_DECL void F_0201b00c(void);
@@ -598,7 +570,6 @@ s32 R1i_NibbleHash(u32 v);
 #define F_02015af8 R1C_F_02015af8
 #define F_020175ac R1C_F_020175ac
 #define F_02017e4c R1C_F_02017e4c
-#define F_02019704 R1C_F_02019704
 #define F_0201849c R1C_F_0201849c
 #define F_0200f69c R1C_F_0200f69c
 #define F_020102d4 R1C_F_020102d4
@@ -606,8 +577,6 @@ s32 R1i_NibbleHash(u32 v);
 #define F_021893f8 R1C_F_021893f8
 #define g_04000248 R1C_g_04000248
 #define g_04000249 R1C_g_04000249
-#define func_02019718 R1C_func_02019718
-#define func_02019704 R1C_func_02019704
 // Slice r1, unit C: 0x02010300-0x0201faac (48 functions / 6744 bytes) from chunk_c.txt.
 //
 // This chunk is the card / heap / event-queue half of the band, not the word-flagged status
@@ -620,8 +589,6 @@ s32 R1i_NibbleHash(u32 v);
 //   * a `switch`-shaped physical-address decoder (0x020131b8) and an event-key decoder
 //     (0x0201c958) - both plain C `switch`, both with the ROM's `add pc,pc,rX,lsl #2`.
 //
-// Every callee is declared varargs-no-arg where the ROM passes no argument setup, because a
-// typed parameter makes mwcc materialise the register and the function loses its exact size.
 #define EXTERN_C_DECL extern "C"
 
 #include "r1c.h"
@@ -636,8 +603,6 @@ extern "C" void func_0201849c(...);
 
 extern "C" void func_0201ecc0(...);
 
-EXTERN_C_DECL int func_02019704();
-EXTERN_C_DECL int func_02019718();
 
 #undef F_0200db54
 #undef F_020110cc
@@ -650,7 +615,6 @@ EXTERN_C_DECL int func_02019718();
 #undef F_02015af8
 #undef F_020175ac
 #undef F_02017e4c
-#undef F_02019704
 #undef F_0201849c
 #undef F_0200f69c
 #undef F_020102d4
@@ -658,8 +622,6 @@ EXTERN_C_DECL int func_02019718();
 #undef F_021893f8
 #undef g_04000248
 #undef g_04000249
-#undef func_02019718
-#undef func_02019704
 // (forward declarations: ROM order differs from the old file order)
 void R1c_CallPtr(void* p);
 
@@ -672,9 +634,6 @@ void R1c_CallPtr(void* p);
 #define F_0201af7c R1D_F_0201af7c
 #define F_02010208 R1D_F_02010208
 #define F_02019dd4 R1D_F_02019dd4
-#define F_02019704 R1D_F_02019704
-#define F_02019718 R1D_F_02019718
-#define func_02019704 R1D_func_02019704
 #define func_02019dd4 R1D_func_02019dd4
 // Slice r1, unit D: 0x020103E0 .. 0x0201FE50 (48 functions, 6744 bytes).
 // Every address in /tmp/r1/chunk_d.txt is claimed here.  Rows live in
@@ -683,6 +642,7 @@ void R1c_CallPtr(void* p);
 #define EXTERN_C_DECL extern "C"
 
 #include "r1d.h"
+#include "rtc_raw.h"
 
 extern "C" void func_02018fac(...);
 
@@ -700,9 +660,7 @@ extern "C" void func_0201cc4c(...);
 
 extern "C" void func_0201c7c4(...);
 
-EXTERN_C_DECL void func_02019704(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void FSi_TranslateCommand(...);
 
 // ===================================================================== CP15
@@ -718,9 +676,6 @@ EXTERN_C_DECL void FSi_TranslateCommand(...);
 #undef F_0201af7c
 #undef F_02010208
 #undef F_02019dd4
-#undef F_02019704
-#undef F_02019718
-#undef func_02019704
 #undef func_02019dd4
 // (forward declarations: ROM order differs from the old file order)
 u32 CountLeadingZeros(u32 v);
@@ -831,14 +786,14 @@ void OS_SetAlarm(OSAlarm *alarm, OSTick tick, OSAlarmHandler handler, void *arg)
 {
     u32 lk;
     if (!alarm || ((u32*)alarm)[0]) func_02019dd4();
-    lk = L_02019704();
+    lk = func_02019704();
     ((u32*)alarm)[7] = 0;
     ((u32*)alarm)[8] = 0;
     ((OSAlarmHandler*)alarm)[0] = handler;
     ((void**)alarm)[1] = arg;
     tick += ((OSTick (*)(void))func_02018f0c)();
     ((void (*)(OSAlarm*, OSTick))_Z14R1e_SchedPlaceP7R1eTaskjj)(alarm, tick);
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
 }
 
 // rom: 0x20191f8 func_020191f8
@@ -961,7 +916,7 @@ extern "C" void func_02019420(OSVAlarm* alarm)
 // rom: 0x2019434 func_02019434
 extern "C" void _Z13func_02019434v(OSVAlarm* alarm, s16 fire, s16 delay, OSAlarmHandler handler, void* arg)
 {
-    u32 lk = L_02019704();
+    u32 lk = func_02019704();
     s32 vcount;
     u32 frame;
     if (!alarm || alarm->handler) func_02019dd4();
@@ -976,7 +931,7 @@ extern "C" void _Z13func_02019434v(OSVAlarm* alarm, s16 fire, s16 delay, OSAlarm
     alarm->argument = arg;
     alarm->canceled = 0;
     func_02019334(alarm);
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
 }
 
 // rom: 0x20194c0 func_020194c0
@@ -1065,14 +1020,14 @@ extern "C" s32 func_02019668(OSVAlarm* alarm, s32 frame, s32 vcount)
 u32 R1b_NextSeq(register s32 v)
 {
     s32 f;
-    OSIntrMode mode = OS_DisableInterrupts();
+    OSIntrMode mode = func_02019704();
     f = OSi_VAlarmQueue.prevVCount;
     if (v < f) {
         f = OSi_VAlarmQueue.frame + 1;
         OSi_VAlarmQueue.frame = f;
     }
     OSi_VAlarmQueue.prevVCount = v;
-    OS_RestoreInterrupts(mode);
+    R1h_EnableIrq(mode);
     return OSi_VAlarmQueue.frame;
 }
 
@@ -1085,23 +1040,27 @@ u32 R1h_DisableIrq(void) {
 }
 
 // rom: 0x2019704 func_02019704
-asm void func_02019704(void)
+extern "C" u32 func_02019704(void)
 {
-    mrs r0, cpsr
-    orr r1, r0, #0x80
-    msr cpsr_c, r1
-    and r0, r0, #0x80
-    bx lr
+
+    u32 psr;
+    __asm("mrs %0, cpsr" : "=r"(psr));
+    __asm("msr cpsr_c, %0" : : "r"(psr | 0x80u));
+    return psr & 0x80;
+
 }
 
 // rom: 0x02019718 R1h_EnableIrq
-u32 R1h_EnableIrq(u32 f) {
-    u32 psr, c;
-    __asm("mrs %0, cpsr\n"
-          "bic %1, %0, #0x80\n"
-          "orr %1, %1, %2\n"
-          "msr cpsr_c, %1" : "=&r"(psr), "=&r"(c) : "r"(f));
-    return psr & 0x80u;
+extern "C" u32 R1h_EnableIrq(u32 flags)
+{
+
+    u32 psr;
+    __asm("mrs %0, cpsr" : "=r"(psr));
+    u32 value = psr & ~0x80u;
+    value |= flags;
+    __asm("msr cpsr_c, %0" : : "r"(value));
+    return psr & 0x80;
+
 }
 
 // ---------------------------------------------------------------- 0x02019730
@@ -1116,39 +1075,38 @@ u32 R1b_IrqFlags(void) {
 }
 
 // rom: 0x2019744 func_02019744
-asm void func_02019744(void)
+extern "C" u32 func_02019744(u32 flags)
 {
-    mrs r1, cpsr
-    bic r2, r1, #0xc0
-    orr r2, r2, r0
-    msr cpsr_c, r2
-    and r0, r1, #0xc0
-    bx lr
+
+    u32 psr;
+    __asm("mrs %0, cpsr" : "=r"(psr));
+    u32 value = psr & ~0xc0u;
+    value |= flags;
+    __asm("msr cpsr_c, %0" : : "r"(value));
+    return psr & 0xc0;
+
 }
 
 // rom: 0x0201975c R1g_VFlag
-u32 R1g_VFlag(void) { __asm { mrs r0, CPSR; and r0, r0, #0x80 } }
+extern "C" u32 R1g_VFlag(void)
+{
+ u32 v; __asm("mrs %0, cpsr" : "=r"(v)); return v & 0x80; 
+}
 
 // rom: 0x02019768 R1h_GetMode
 u32 R1h_GetMode(void) { u32 psr; __asm("mrs %0, cpsr" : "=r"(psr)); return psr & 0x1fu; }
 
-// 0x02019774 - round a counter down to a multiple of four.  The ROM's loop tests
-// the BORROW flag of its own decrement, which is the same predicate as the entry
-// guard, so the pre-test only disappears when the loop is written rotated.
+// Busy-wait until the decrement borrows, including the final underflowing step.
 // rom: 0x02019774 R1i_RoundDown4
-/* Best-effort semantic C; 20/12 bytes: compiler uses a separate comparison instead of the subtraction borrow flag.
+extern "C" int RTCi_WriteRawStatus2Async(void);
+extern "C" int _Z16RTC_GetDayOfWeekP7RTCDate(void* date);
 s32 R1i_RoundDown4(u32 n)
 {
-    do { n -= 4; } while (n < (u32)-4);
-    return (s32)n;
-}
-*/
-s32 R1i_RoundDown4(u32 n)
-{
+    s32 left = (s32)n;
     do {
-        n -= 4;
-    } while (n >= 4);
-    return n;
+        left -= 4;
+    } while (left >= 0);
+    return left;
 }
 
 // rom: 0x02019780 func_02019780
@@ -1271,7 +1229,7 @@ void R1e_ResetIndex(void) {
 extern "C" BOOL func_020199bc(u16 bank, u16 lockId)
 {
     u32 mask;
-    u32 lk = L_02019704();
+    u32 lk = func_02019704();
     mask = bank & g_e_02129c94.f00;
     for (;;) {
         s32 bit = 31 - CountLeadingZeros(mask);
@@ -1279,7 +1237,7 @@ extern "C" BOOL func_020199bc(u16 bank, u16 lockId)
         if (bit < 0) break;
         m = ~(1 << bit);
         mask &= m;
-        if (lockId != g_e_02129c98[bit]) { L_02019718(lk); return 0; }
+        if (lockId != g_e_02129c98[bit]) { R1h_EnableIrq(lk); return 0; }
     }
     mask = bank & 0x1ff;
     for (;;) {
@@ -1291,7 +1249,7 @@ extern "C" BOOL func_020199bc(u16 bank, u16 lockId)
         g_e_02129c98[bit] = lockId;
         g_e_02129c94.f00 |= 1 << bit;
     }
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
     return 1;
 }
 
@@ -1299,7 +1257,7 @@ extern "C" BOOL func_020199bc(u16 bank, u16 lockId)
 void R1e_Alloc(u32 bank, u32 lockId)
 {
     u32 mask;
-    u32 lk = L_02019704();
+    u32 lk = func_02019704();
     mask = bank & g_e_02129c94.f00 & 0x1ff;
     for (;;) {
         s32 bit = 31 - CountLeadingZeros(mask);
@@ -1312,7 +1270,7 @@ void R1e_Alloc(u32 bank, u32 lockId)
             g_e_02129c94.f00 &= m;
         }
     }
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
 }
 
 #define MI_CpuFill8 R1I_MI_CpuFill8
@@ -1446,7 +1404,7 @@ extern "C" void func_02019dd4(void)
 // rom: 0x02019e54 func_02019e54
 extern "C" void func_02019e54(void)
 {
-    OS_DisableInterrupts();
+    func_02019704();
     for (;;)
         Cp15_PrefetchFlush();
 }
@@ -1478,7 +1436,7 @@ extern "C" void OS_WaitEvent(R1Obj* self, u32 bits, s32 mode)
 u32 Vblank_WaitOnFlag(R1Obj* self, u32 bits, s32 mode, u32 clearMask)
 {
     u32 result = 0;
-    u32 lk = L_02019704();
+    u32 lk = func_02019704();
     volatile u32* f = (volatile u32*)self;
     switch (mode) {
     case 0:
@@ -1491,27 +1449,27 @@ u32 Vblank_WaitOnFlag(R1Obj* self, u32 bits, s32 mode, u32 clearMask)
         break;
     }
     if (result) *f &= ~clearMask;
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
     return result;
 }
 
 // 0x02019f3c
 // rom: 0x02019f3c OS_SignalEvent
 extern "C" void OS_SignalEvent(volatile u32* p, u32 bits) {
-    u32 lk = L_02019704();
+    u32 lk = func_02019704();
     if (bits != 0) {
         *p |= bits;
         L_02017aac((void*)((u8*)p + 4));
     }
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
 }
 
 // rom: 0x02019f78 OS_ClearEvent
 extern "C" void OS_ClearEvent(R1Obj* self, u32 bits)
 {
-    u32 lk = L_02019704();
+    u32 lk = func_02019704();
     *(u32*)self &= ~bits;
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
 }
 
 #define func_02019c0c W5_F1_func_02019c0c
@@ -1550,7 +1508,7 @@ extern "C" u32 data_02129cd0[];
 // rom: 0x201a070 func_0201a070
 void func_0201a070(void)
 {
-    u32 lk = L_02019704();
+    u32 lk = func_02019704();
     if (data_02129ccc == 0) {
         u32* sys = (u32*)0x02fffc00;
         s32 i;
@@ -1579,7 +1537,7 @@ void func_0201a070(void)
             n++;
         }
     }
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
 }
 
 // ---------------------------------------------------------------- 0x0201a16c
@@ -1587,12 +1545,12 @@ void func_0201a070(void)
 extern "C" u32 data_02129cd0[];
 void R1b_SetBlend(u32 idx, u32 val)
 {
-    u32 lk = L_02019704();
+    u32 lk = func_02019704();
     u32* sys = (u32*)0x02fffc00;
     data_02129cd0[idx] = val;
     if (val) sys[0x388 / 4] |= 1 << idx;
     else sys[0x388 / 4] &= ~(1 << idx);
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
 }
 
 // rom: 0x0201a1b8 R1g_TestBit
@@ -1618,10 +1576,10 @@ s32 R1b_WriteDispCnt(u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)
         return -1;
     }
     {
-        u32 lk = L_02019704();
-        if (*cnt & 2) { L_02019718(lk); return -2; }
+        u32 lk = func_02019704();
+        if (*cnt & 2) { R1h_EnableIrq(lk); return -2; }
         *(volatile u32*)(cnt + 2) = m.raw;
-        L_02019718(lk);
+        R1h_EnableIrq(lk);
     }
     return 0;
 }
@@ -1636,13 +1594,13 @@ static inline s32 PxiRecv(u32* data)
         *cnt |= 0xc000;
         return -3;
     }
-    lk = L_02019704();
+    lk = func_02019704();
     if (*cnt & 0x100) {
-        L_02019718(lk);
+        R1h_EnableIrq(lk);
         return -4;
     }
     *data = *(volatile u32*)0x04100000;
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
     return 0;
 }
 static inline s32 PxiSend(u32 data)
@@ -1653,13 +1611,13 @@ static inline s32 PxiSend(u32 data)
         *cnt |= 0xc000;
         return -1;
     }
-    lk = L_02019704();
+    lk = func_02019704();
     if (*cnt & 2) {
-        L_02019718(lk);
+        R1h_EnableIrq(lk);
         return -2;
     }
     *(volatile u32*)(cnt + 2) = data;
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
     return 0;
 }
 
@@ -1705,10 +1663,10 @@ extern "C" void func_0201a354(void)
 // rom: 0x0201a3c0 R1h_PxiSend
 u32 R1h_PxiSend(u32 a, u32 b, u32 c)
 {
-    u32 lk = L_02019704();
-    if (g_02129d50[1] != 0) { L_02019718(lk); return 1; }
+    u32 lk = func_02019704();
+    if (g_02129d50[1] != 0) { R1h_EnableIrq(lk); return 1; }
     g_02129d50[1] = 1;
-    L_02019718(lk);
+    R1h_EnableIrq(lk);
     g_02129d50[6] = 1;
     g_02129d50[7] = 0;
     g_02129d50[3] = a;

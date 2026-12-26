@@ -1,3 +1,4 @@
+#include "native_recovered_network.h"
 /* ARM7i partition 18 functions, written from the ROM disassembly. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 typedef signed char s8; typedef signed short s16; typedef signed int s32;
@@ -1226,7 +1227,8 @@ extern void func_037c57e8(void* m);
 extern void func_02fb0e08(void* p, int a);
 
 struct Obj { u8 pad[0xe10]; u8 mutex[0x30]; u8 ev[0x2fc]; u32 flags; u32 state; };
-void ARM7i_02FAFF64(struct Obj* p) {
+void ARM7i_02FAFF64(void* arg) {
+    struct Obj* p = arg;
     int hit = 0;
     func_037c5794(p->mutex);
     if (p->flags & 1) {
@@ -1308,21 +1310,20 @@ int ARM7i_02FB1A10(u32 a, int mode, u32* out) {
 struct St20ac { u32 a; u32 b; u32 c; u32 d; u32 e; u32 f; u16 f24; u16 f26; u16 f28; u16 f30; u16 f32; u16 f34; u32 g; u32 h; u8 i; };
 extern u32 data_02fdcd00;
 extern void func_02fbe3f0(int a);
-extern int func_02fb6a34(u32 a);
-extern u8* func_02fb8558(u32 a);
+extern int func_02fb6a34(const u8 *path);
 extern void func_02fb21c0(void* v, struct St20ac* st);
 extern void func_02fb95e0(u8* e);
 extern void func_02fb6b28(int h);
-int ARM7i_02FB20AC(u32 a, struct St20ac* st) {
+int ARM7i_02FB20AC(const u8 *path, struct St20ac* st) {
     u8* e;
     int h;
     int ret;
     u32 x;
     if (data_02fdcd00 == 0) return -1;
     func_02fbe3f0(0);
-    h = func_02fb6a34(a);
+    h = func_02fb6a34(path);
     if (h < 0) return -1;
-    e = func_02fb8558(a);
+    e = ARM7I_02FB8558(path);
     if (e != 0) {
         if (F32(e, 20) != 0) {
             x = F32(FPTR(FPTR(e, 4), 52), 52);
@@ -1499,7 +1500,6 @@ extern int func_02fb6a34(u32 a);
 extern int func_02fb6b70(int h);
 extern u8* func_02fb28c0(void);
 extern int func_02fb7bf0(u8* a, u8* b, u8* name, u32 path);
-extern u8* func_02fb8558(u8* a);
 extern int func_02fb9698(u8* d);
 extern int func_02fb9680(u8* d);
 extern u8* func_02fb8780(int a, u8* d, u8* b, u8* name, int c);
@@ -1525,7 +1525,7 @@ int ARM7i_02FB833C(u32 path) {
     vol = func_02fb28c0();
     if (func_02fb7bf0(vol + 152, vol + 676, name, path) == 0) {
         err = 10;
-    } else if ((dir = func_02fb8558(vol + 152)) != 0) {
+    } else if ((dir = ARM7I_02FB8558(vol + 152)) != 0) {
         if (func_02fb9698(dir) == 0 || func_02fb9680(dir) != 0) {
             err = 1;
         } else if ((ent = func_02fb8780(0, dir, vol + 676, name, 0)) != 0) {
@@ -1793,7 +1793,6 @@ extern int func_02fb6a34(u32 a);
 extern int func_02fb6b70(int h);
 extern u8* func_02fb28c0(void);
 extern int func_02fb7bf0(u8* a, u8* b, u8* name, u32 path);
-extern u8* func_02fb8558(u8* a);
 extern int func_02fb9698(u8* d);
 extern int func_02fb9680(u8* d);
 extern u8* func_02fb8780(int a, u8* d, u8* b, u8* name, int c);
@@ -1818,7 +1817,7 @@ int ARM7i_02FBFE74(u32 path) {
     vol = func_02fb28c0();
     if (func_02fb7bf0(vol + 152, vol + 676, name, path) == 0) {
         err = 10;
-    } else if ((dir = func_02fb8558(vol + 152)) != 0) {
+    } else if ((dir = ARM7I_02FB8558(vol + 152)) != 0) {
         if (func_02fb9698(dir) == 0 || func_02fb9680(dir) != 0) {
             err = 6;
         } else if ((ent = func_02fb8780(0, dir, vol + 676, name, 0)) != 0) {

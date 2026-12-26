@@ -1,3 +1,4 @@
+#include "native_recovered_network.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
@@ -5,11 +6,10 @@ typedef unsigned int u32;
 #if ARM7I_FUNCTION == 0x02fbc5c0
 extern u8* data_02fdcd00;
 extern void func_02fbe3f0(u32 error);
-extern int func_02fb6a34(u32 drive);
-extern u8* func_02fb8558(u32 drive);
+extern int func_02fb6a34(const u8 *path);
 extern void func_02fb95e0(u8* entry);
 extern void func_02fb6b28(u32 handle);
-int ARM7i_02FBC5C0(u32 drive, u8* out)
+int ARM7i_02FBC5C0(const u8 *path, u8* out)
 {
     int result = 0;
     int handle;
@@ -17,10 +17,10 @@ int ARM7i_02FBC5C0(u32 drive, u8* out)
     if (data_02fdcd00 == 0)
         return 0;
     func_02fbe3f0(0);
-    handle = func_02fb6a34(drive);
+    handle = func_02fb6a34(path);
     if (handle < 0)
         return 0;
-    entry = func_02fb8558(drive);
+    entry = ARM7I_02FB8558(path);
     if (entry != 0) {
         if (*(u32*)(entry + 20) != 0)
             *out = 16;

@@ -1,4 +1,5 @@
 #include "../region.h"
+#include "stage_pick_next.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -146,74 +147,100 @@ extern "C" int Mode2_ActorHasFlag1(u8* st)
 {
     return (((M2Act8*)data_0212c7f0)[((M2ActorHeader*)st)->slotIndex].flags & 1) ? 1 : 0;
 }
-// rom: 0x020490d8 Mode2_UpdateHp
-extern "C" void Mode2_UpdateHp(u32 idx)
+// Record the end of a stage, despite the name: count the win, set every player's progress flags, hand
+// out the key they earned, then add the result to the selected save slot and save it. `playerIdx` is
+// the player on this console. The result of the save stays in r0, where the caller reads it.
+extern "C" void Mode2_UpdateHp(u32 playerIdx)
 {
-    M2St* st;
-    M2Slot* slot = (M2Slot*)(Slot50_table + data_02171df8[4] * 0x50);
-    M2Act8* rec = &((M2Act8*)data_0212c7f0)[idx];
-    u8* src = data_0212c858 + idx * 4;
+    // M2St: total the party's rupees, act[i].score player i's wins, act[i].face the keys held (two bits
+    // per stage), gate the key the party is after. data_0212c7d4: each player's own rupees.
+    // M2Slot: sum all rupees ever collected, best and best2 the party's and the player's own record,
+    // add the stage counter summed up, tail the player's four progress bytes (M2St::bits).
+    // Only the flags whose cause shows here have a name; the file select shows a mark for
+    // FLAG_MODE_2, FLAG_STAGE_2B and FLAG_WINS_5_OR_RICH.
+    enum {
+        FLAG_WINS_10 = 4,
+        FLAG_STAGE_2A = 8,
+        FLAG_MODE_2 = 0x200,
+        FLAG_STAGE_2B = 0x400,
+        FLAG_WINS_5_OR_RICH = 0x1000,
+        FLAG_HIGH_1 = 0x2000,            // from the high half of the first progress byte
+        FLAG_HIGH_3 = 0x4000,
+        FLAG_LOW_1 = 0x40000,            // from its two lowest bits
+        FLAG_LOW_2 = 0x80000,
+        FLAG_MODE_1 = 0x800000,
+        FLAG_MODE_2B = 0x1000000
+    };
+    enum { SLOT_SIZE = 0x50, MAX_WINS = 999, MAX_RUPEES = 9999999, RICH_RUPEES = 30000 };
+    M2St* stage;
+    M2Slot* slot = (M2Slot*)(Slot50_table + data_02171df8[4] * SLOT_SIZE);
+    M2Act8* player = &((M2Act8*)data_0212c7f0)[playerIdx];
+    u8* progress = data_0212c858 + playerIdx * 4;
     u8 i;
-    u32 gate;
-    MM06_SortInsert();
-    st = (M2St*)g_0212c7c8;
-    if (st->total != 0) {
+    u32 keyGoal;
+    MM06_SortInsert();      // rank the players by their rupees
+    stage = (M2St*)g_0212c7c8;
+    if (stage->total != 0) {
         GetGlobalContext();
         if (((int (*)(void))_Z11Game_IsBusyv)()) {
-            for (i = 0; i < st->count; i++) {
-                if (((int (*)(int))Mode6_ByteAt)(i) == 0 && rec->score < 999) {
-                    st->act[i].score++;
+            for (i = 0; i < stage->count; i++) {
+                // Mode6_ByteAt: the player's rank, 0 for the first. The limit is checked on this
+                // console's own player, not on player i.
+                if (((int (*)(int))Mode6_ByteAt)(i) == 0 && player->score < MAX_WINS) {
+                    stage->act[i].score++;
                 }
             }
         }
     }
-    for (i = 0; i < st->count; i++) {
-        if (st->type == 2) { st->act[i].flags |= 8; st->act[i].flags |= 0x400; }
-        if (st->act[i].score >= 5) st->act[i].flags |= 0x1000;
-        if (st->act[i].score >= 10) st->act[i].flags |= 4;
-        if (st->mode == 2) { st->act[i].flags |= 0x200; st->act[i].flags |= 0x1000000; }
-        if (st->mode == 1) st->act[i].flags |= 0x800000;
-        switch (st->bits[i][0] & 3) {
+    for (i = 0; i < stage->count; i++) {
+        if (stage->type == 2) { stage->act[i].flags |= FLAG_STAGE_2A; stage->act[i].flags |= FLAG_STAGE_2B; }
+        if (stage->act[i].score >= 5) stage->act[i].flags |= FLAG_WINS_5_OR_RICH;
+        if (stage->act[i].score >= 10) stage->act[i].flags |= FLAG_WINS_10;
+        if (stage->mode == 2) { stage->act[i].flags |= FLAG_MODE_2; stage->act[i].flags |= FLAG_MODE_2B; }
+        if (stage->mode == 1) stage->act[i].flags |= FLAG_MODE_1;
+        switch (stage->bits[i][0] & 3) {
         case 1:
-            st->act[i].flags |= 0x40000;
+            stage->act[i].flags |= FLAG_LOW_1;
             break;
         case 2:
-            st->act[i].flags |= 0x80000;
+            stage->act[i].flags |= FLAG_LOW_2;
             break;
         }
-        switch ((st->bits[i][0] & 0xf0) >> 4) {
+        // Bits 2-3 are set to 2 or 3 to go with the high half.
+        switch ((stage->bits[i][0] & 0xf0) >> 4) {
         case 1:
-            st->act[i].flags |= 0x2000;
-            st->bits[i][0] = (u8)(st->bits[i][0] & 0xf3) | 8;
+            stage->act[i].flags |= FLAG_HIGH_1;
+            stage->bits[i][0] = (u8)(stage->bits[i][0] & 0xf3) | 8;
             break;
         case 3:
-            st->act[i].flags |= 0x4000;
-            st->bits[i][0] = (u8)(st->bits[i][0] & 0xf3) | 0xc;
+            stage->act[i].flags |= FLAG_HIGH_3;
+            stage->bits[i][0] = (u8)(stage->bits[i][0] & 0xf3) | 0xc;
             break;
         }
     }
-    gate = st->gate;
-    if (Mode2_TimeGate() >= gate) Mode2_ApplyFaceDir(gate);
-    slot->flags = rec->flags;
-    slot->face = rec->face;
-    slot->score = rec->score;
+    // Mode2_TimeGate: the best key the party's rupees are enough for.
+    keyGoal = stage->gate;
+    if (Mode2_TimeGate() >= keyGoal) Mode2_ApplyFaceDir(keyGoal);
+    slot->flags = player->flags;
+    slot->face = player->face;
+    slot->score = player->score;
     GetGlobalContext();
     if (((int (*)(void))_Z11Game_IsBusyv)()) {
-        slot->sum += data_0212c7d4[idx];
+        slot->sum += data_0212c7d4[playerIdx];
     } else {
-        slot->sum += st->total;
+        slot->sum += stage->total;
     }
-    if (slot->sum > 9999999) slot->sum = 9999999;
-    slot->bonus += st->bonus;
-    slot->add += st->add;
-    if (slot->best < st->total) slot->best = st->total;
-    if (slot->best2 < data_0212c7d4[idx]) slot->best2 = data_0212c7d4[idx];
-    if (slot->sum >= 30000) {
-        ((M2Act8*)data_0212c7f0)[idx].flags |= 0x1000;
-        slot->flags |= 0x1000;
+    if (slot->sum > MAX_RUPEES) slot->sum = MAX_RUPEES;
+    slot->bonus += stage->bonus;
+    slot->add += stage->add;
+    if (slot->best < stage->total) slot->best = stage->total;
+    if (slot->best2 < data_0212c7d4[playerIdx]) slot->best2 = data_0212c7d4[playerIdx];
+    if (slot->sum >= RICH_RUPEES) {
+        ((M2Act8*)data_0212c7f0)[playerIdx].flags |= FLAG_WINS_5_OR_RICH;
+        slot->flags |= FLAG_WINS_5_OR_RICH;
     }
-    func_02015af8(src, slot->tail, 4);
-    func_020a7410(data_02171df8[4]);
+    func_02015af8(progress, slot->tail, 4);     // copy
+    func_020a7410(data_02171df8[4]);            // save the slot
 }
 
 // rom: 0x020493e0 Mode2_CycleDigit
@@ -235,65 +262,66 @@ extern "C" int func_0204942c(void)
     return r;
 }
 
-// rom: 0x02049454 Mode2_ActorState7
+// Stage_PickNext: when a level is done, sets the stage and level to play next. Returns 1 if there is none, because
+// the stage or the whole course is finished. In a sub area the exit the players took decides.
 extern "C" int Mode2_ActorState7(void)
 {
-    if (M2ST->b2 != 0) {
-        M2ST->pad5 = 0;
-        if (M2ST->stateFlags4f >= 0xf0)
+    if (gProgress->isSubArea != 0) {
+        gProgress->isLastLevel = 0;
+        if (gProgress->exitFlags >= EXIT_END)
             return 1;
-        if (M2ST->stateFlags4f & 0x10)
-            M2ST->add = 1;
-        if (M2ST->stateFlags4f & 0x20) {
+        if (gProgress->exitFlags & EXIT_TO_LEVEL_1)
+            gProgress->level = 1;
+        if (gProgress->exitFlags & EXIT_START_AFRESH) {
             for (u8 i = 0; i < 4; i++) {
-                M2ST->subTotals[i] = 0;
-                M2ST->arr68[i] = 0;
-                M2ST->arr58[i] = 9;
-                M2ST->arr60[i] = 0x28;
+                gProgress->rupees[i] = 0;
+                gProgress->rupeeShards[i] = 0;
+                gProgress->item[i] = STARTING_ITEM;
+                gProgress->health[i] = STARTING_HEALTH;
             }
-            M2ST->total = M2ST->add = M2ST->override24 = 0;
-            MM06_BlitVram();
+            gProgress->totalRupees = gProgress->level = gProgress->fullHealthLatch = 0;
+            Players_ClearKeepColors();
         }
-        if (M2ST->stateFlags4f & 0x40)
-            M2ST->add++;
-    } else if (M2ST->type >= 5) {
-        M2ST->add++;
-        if (M2ST->add == 3)
+        if (gProgress->exitFlags & EXIT_TO_NEXT_LEVEL)
+            gProgress->level++;
+    } else if (gProgress->stage >= STAGE_FIRST_EXTRA) {
+        gProgress->level++;
+        if (gProgress->level == LEVELS_PER_STAGE)
             return 1;
-        for (int i = 0; i < M2ST->count; i++)
-            M2ST->arr58[i] = 9;
+        for (int i = 0; i < gProgress->playerCount; i++)
+            gProgress->item[i] = STARTING_ITEM;
     } else {
-        M2ST->add++;
-        switch (M2ST->mode) {
-        case 0:
-            if (M2ST->pad5 != 0)
+        gProgress->level++;
+        switch (gProgress->course) {
+        case COURSE_ONE_STAGE:
+            if (gProgress->isLastLevel != 0)
                 return 1;
-            Mode2_CycleDigit();
+            Level_UpdateIsLast();
             return 0;
-        case 1:
-            if (M2ST->pad5 != 0)
+        case COURSE_RANDOM_LEVELS:
+            if (gProgress->isLastLevel != 0)
                 return 1;
-            Mode2_CycleDigit();
-            if (M2ST->pad5 != 0)
-                M2ST->type = 2;
+            Level_UpdateIsLast();
+            if (gProgress->isLastLevel != 0)
+                gProgress->stage = STAGE_FINAL;
             else
-                func_0204942c();
+                Stage_PickRandom();
             return 0;
-        case 2:
-            if (M2ST->pad5 != 0 && M2ST->type == 2)
+        case COURSE_ALL_STAGES:
+            if (gProgress->isLastLevel != 0 && gProgress->stage == STAGE_FINAL)
                 return 1;
-            func_0204942c();
-            if (Mode2_CycleDigit() != 0) {
-                M2ST->type = 0xff;
-                if (M2ST->add == 0xb)
-                    M2ST->type = 2;
-                if (M2ST->type == 2)
+            Stage_PickRandom();
+            if (Level_UpdateIsLast() != 0) {
+                gProgress->stage = STAGE_NONE;
+                if (gProgress->level == COURSE_ALL_FINAL_LEVEL)
+                    gProgress->stage = STAGE_FINAL;
+                if (gProgress->stage == STAGE_FINAL)
                     return 0;
-                // The pre-loop pick is cross-jumped into the loop body: ROM `b` to the next insn.
-                func_0204942c();
-                while (M2ST->type == 2 || (M2ST->usedMask4e & (1 << M2ST->type)))
-                    func_0204942c();
-                M2ST->usedMask4e = M2ST->usedMask4e | (u8)(1 << M2ST->type);
+                // A last level comes from a stage whose last level wasn't played yet
+                Stage_PickRandom();
+                while (gProgress->stage == STAGE_FINAL || (gProgress->usedLastStages & (1 << gProgress->stage)))
+                    Stage_PickRandom();
+                gProgress->usedLastStages = gProgress->usedLastStages | (u8)(1 << gProgress->stage);
             }
             break;
         }

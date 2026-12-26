@@ -1,5 +1,6 @@
 
 #include "../region.h"
+#include "floor_switch.h"
 
 extern "C" void data_020d8a5c(...);
 
@@ -268,52 +269,58 @@ void Actor_BigStep(Act* a) {
     a->f76 = (u16)(((s32)a->f32 >> 4) | (((s32)a->f36 >> 4) << 6));
 }
 
-// rom: 0x0205b15c Actor_BigFire
+// Floor switch, while it's up: goes down once a player stands on it or an object lies on it. That turns on its bit
+// in the room's switches. A switch that stays down for good needs no actor any more.
 void Actor_BigFire(Act* a) {
-    s32 r = Actor_BigProbe(a);
-    u16* alive;
-    if (r == 0) {
+    s32 pressedBy = Actor_BigProbe(a);      // a bit per player touching it, 16 for an object
+    u16* playerFlags;
+    if (pressedBy == 0) {
         return;
     }
-    alive = (u16*)g_0212ceb0;
-    if (r & 1) {
-        if ((alive[0x1B] & 0x90) || a->f76 != TILEP(P28)) {
-            r &= 0xFE;
+
+    // Only count the players on the floor whose feet are on the switch's cell.
+    playerFlags = (u16*)g_0212ceb0;
+    if (pressedBy & 1) {
+        if ((PLAYER_FLAGS(playerFlags, 0) & PLAYER_NOT_ON_FLOOR) || a->f76 != TILEP(P28)) {
+            pressedBy &= 0xFE;
         }
     }
-    if (r & 2) {
-        if ((alive[0x65] & 0x90) || a->f76 != TILEP(PBC)) {
-            r &= 0xFD;
+    if (pressedBy & 2) {
+        if ((PLAYER_FLAGS(playerFlags, 1) & PLAYER_NOT_ON_FLOOR) || a->f76 != TILEP(PBC)) {
+            pressedBy &= 0xFD;
         }
     }
-    if (r & 4) {
-        if ((alive[0xAF] & 0x90) || a->f76 != TILEP(P150)) {
-            r &= 0xFB;
+    if (pressedBy & 4) {
+        if ((PLAYER_FLAGS(playerFlags, 2) & PLAYER_NOT_ON_FLOOR) || a->f76 != TILEP(P150)) {
+            pressedBy &= 0xFB;
         }
     }
-    if (r & 8) {
-        if ((alive[0xF9] & 0x90) || a->f76 != TILEP(P1E4)) {
-            r &= 0xF7;
+    if (pressedBy & 8) {
+        if ((PLAYER_FLAGS(playerFlags, 3) & PLAYER_NOT_ON_FLOOR) || a->f76 != TILEP(P1E4)) {
+            pressedBy &= 0xF7;
         }
     }
-    if (r == 0) {
+    if (pressedBy == 0) {
         return;
     }
-    g_02134954[a->f52] = g_02134954[a->f52] | g_020cf9b8[a->f0A];
-    f2085f98(a, 0x12);
-    if (a->f0B != 0) {
-        a->f14 = 2;
-        f2021c28(0x149, a->f7C, a->f50);
-        if (a->f0B != 1) {
-            F7F(a) = a->f0B;
+
+    gRoomSwitches[a->f52] = gRoomSwitches[a->f52] | gSwitchMasks[a->f0A];
+    Ent_PlaySfxAt(a, SFX_SWITCH_DOWN);
+    if (a->f0B != SWITCH_STAYS_DOWN) {
+        a->f14 = SWITCH_STATE_DOWN;
+        Map_SetTile(TILE_SWITCH_DOWN, a->f7C, a->f50);
+        if (a->f0B != SWITCH_COMES_UP) {
+            F7F(a) = a->f0B;                // frames until it comes back up
         }
     } else {
-        f2021c28(0x14B, a->f7C, a->f50);
-        f204be88(a);
+        Map_SetTile(TILE_SWITCH_DOWN_FOR_GOOD, a->f7C, a->f50);
+        Actor_Free(a);
     }
-    if (a->f78 != 0xFFFF) {
-        ((void (*)(u16, u16, u16))f208366c)(a->f78, a->f7C, a->f50);
-        f208365c(F7E(a), a->f7C, a->f50);
+
+    // Put back the tile of the object lying on it, which the switch's has just replaced.
+    if (a->f78 != SWITCH_NO_OBJECT) {
+        Map_StoreTile(a->f78, a->f7C, a->f50);
+        Map_StoreTileAttr(F7E(a), a->f7C, a->f50);
     }
 }
 

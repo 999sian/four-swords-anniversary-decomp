@@ -140,78 +140,85 @@ void Subtask_InitBgSub(int flag) {
     }
 }
 
+// Loads the graphics of the lower screen's BG 3 from the subtask pack: characters, extended BG palette and
+// screen. The arguments are entries of the pack, -1 to leave that part as it is. Each file is copied to a heap
+// buffer of its own, which its parsed header then points into.
 void Subtask_LoadGfxSetC(int chr, int pal, int scr) {
     if (chr > -1) {
-        GfxC* q = &g_sub.c;
-        q->p8 = g_subtaskPack + Pack_Offset(chr);
-        u32 n = Pack_Size(chr);
-        u8* buf = (u8*)Heap_Alloc(n, 32);
-        func_02015d0c(q->p8, buf, n);
-        q->p8 = buf;
-        parse_NCGR_b(buf, &q->chr);
-        Cache_Flush(q->chr->data, q->chr->size);
-        Vram_LoadChr(3, q->chr->data, 0, q->chr->size);
+        GfxC* gfx = &g_sub.c;
+        gfx->p8 = g_subtaskPack + Pack_Offset(chr);
+        u32 size = Pack_Size(chr);
+        u8* buf = (u8*)Heap_Alloc(size, 32);
+        MI_CpuCopy8(gfx->p8, buf, size);
+        gfx->p8 = buf;
+        parse_NCGR_b(buf, &gfx->chr);
+        Cache_Flush(gfx->chr->data, gfx->chr->size);
+        Vram_LoadChr(3, gfx->chr->data, 0, gfx->chr->size);
     }
     if (pal > -1) {
-        GfxC* q = &g_sub.c;
-        q->p0 = g_subtaskPack + Pack_Offset(pal);
-        u32 n = Pack_Size(pal);
-        u8* buf = (u8*)Heap_Alloc(n, 32);
-        func_02015d0c(q->p0, buf, n);
-        q->p0 = buf;
-        Cache_Flush(buf, n);
-        parse_NCLR(q->p0, &q->pal);
+        GfxC* gfx = &g_sub.c;
+        gfx->p0 = g_subtaskPack + Pack_Offset(pal);
+        u32 size = Pack_Size(pal);
+        u8* buf = (u8*)Heap_Alloc(size, 32);
+        MI_CpuCopy8(gfx->p0, buf, size);
+        gfx->p0 = buf;
+        Cache_Flush(buf, size);
+        parse_NCLR(gfx->p0, &gfx->pal);
         GX_BeginLoadBGExtPltt();
-        GX_LoadBGExtPltt(q->pal->data, 0x6000, q->pal->size);
+        GX_LoadBGExtPltt(gfx->pal->data, BG3_EXT_PALETTE, gfx->pal->size);
         GX_EndLoadBGExtPltt();
     }
     if (scr > -1) {
-        GfxC* q = &g_sub.c;
-        q->p10 = g_subtaskPack + Pack_Offset(scr);
-        u32 n = Pack_Size(scr);
-        u8* buf = (u8*)Heap_Alloc(n, 32);
-        func_02015d0c(q->p10, buf, n);
-        q->p10 = buf;
-        parse_NSCR(buf, &q->scr);
-        Cache_Flush(q->scr->data, q->scr->size);
-        Vram_LoadScr(3, q->scr->data, 0, q->scr->size);
+        GfxC* gfx = &g_sub.c;
+        gfx->p10 = g_subtaskPack + Pack_Offset(scr);
+        u32 size = Pack_Size(scr);
+        u8* buf = (u8*)Heap_Alloc(size, 32);
+        MI_CpuCopy8(gfx->p10, buf, size);
+        gfx->p10 = buf;
+        parse_NSCR(buf, &gfx->scr);
+        Cache_Flush(gfx->scr->data, gfx->scr->size);
+        Vram_LoadScr(3, gfx->scr->data, 0, gfx->scr->size);
     }
 }
 
+// Loads the graphics of the lower screen's BG 2 from the subtask pack: characters, BG palette and screen.
+// The arguments are entries of the pack, -1 to leave that part as it is. Each file is copied to a heap
+// buffer of its own, which its parsed header then points into. The palette's first color, the backdrop,
+// is made black.
 void Subtask_LoadGfxSetB(int chr, int pal, int scr) {
     if (chr > -1) {
-        GfxB* q = &g_sub.b;
-        q->p8 = g_subtaskPack + Pack_Offset(chr);
-        u32 n = Pack_Size(chr);
-        u8* buf = (u8*)Heap_Alloc(n, 32);
-        func_02015d0c(q->p8, buf, n);
-        q->p8 = buf;
-        parse_NCGR_b(buf, &q->chr);
-        Cache_Flush(q->chr->data, q->chr->size);
-        Vram_LoadChr(2, q->chr->data, 0, q->chr->size);
+        GfxB* gfx = &g_sub.b;
+        gfx->p8 = g_subtaskPack + Pack_Offset(chr);
+        u32 size = Pack_Size(chr);
+        u8* buf = (u8*)Heap_Alloc(size, 32);
+        MI_CpuCopy8(gfx->p8, buf, size);
+        gfx->p8 = buf;
+        parse_NCGR_b(buf, &gfx->chr);
+        Cache_Flush(gfx->chr->data, gfx->chr->size);
+        Vram_LoadChr(2, gfx->chr->data, 0, gfx->chr->size);
     }
     if (pal > -1) {
-        GfxB* q = &g_sub.b;
-        q->p0 = g_subtaskPack + Pack_Offset(pal);
-        u32 n = Pack_Size(pal);
-        u8* buf = (u8*)Heap_Alloc(n, 32);
-        func_02015d0c(q->p0, buf, n);
-        q->p0 = buf;
-        parse_NCLR(buf, &q->pal);
-        *(u16*)q->pal->data = 0;
-        Cache_Flush(q->pal->data, 0x200);
-        Vram_LoadPalB(q->pal->data, 0, 0x200);
+        GfxB* gfx = &g_sub.b;
+        gfx->p0 = g_subtaskPack + Pack_Offset(pal);
+        u32 size = Pack_Size(pal);
+        u8* buf = (u8*)Heap_Alloc(size, 32);
+        MI_CpuCopy8(gfx->p0, buf, size);
+        gfx->p0 = buf;
+        parse_NCLR(buf, &gfx->pal);
+        *(u16*)gfx->pal->data = 0;
+        Cache_Flush(gfx->pal->data, BG_PALETTE_SIZE);
+        Vram_LoadPalB(gfx->pal->data, 0, BG_PALETTE_SIZE);
     }
     if (scr > -1) {
-        GfxB* q = &g_sub.b;
-        q->p10 = g_subtaskPack + Pack_Offset(scr);
-        u32 n = Pack_Size(scr);
-        u8* buf = (u8*)Heap_Alloc(n, 32);
-        func_02015d0c(q->p10, buf, n);
-        q->p10 = buf;
-        parse_NSCR(buf, &q->scr);
-        Cache_Flush(q->scr->data, q->scr->size);
-        Vram_LoadScr(2, q->scr->data, 0, q->scr->size);
+        GfxB* gfx = &g_sub.b;
+        gfx->p10 = g_subtaskPack + Pack_Offset(scr);
+        u32 size = Pack_Size(scr);
+        u8* buf = (u8*)Heap_Alloc(size, 32);
+        MI_CpuCopy8(gfx->p10, buf, size);
+        gfx->p10 = buf;
+        parse_NSCR(buf, &gfx->scr);
+        Cache_Flush(gfx->scr->data, gfx->scr->size);
+        Vram_LoadScr(2, gfx->scr->data, 0, gfx->scr->size);
     }
 }
 
@@ -229,49 +236,52 @@ void Subtask_LoadVarGfxB(int chr, int off) {
     }
 }
 
-void Subtask_LoadGfxSetA(int pal, int chr2, int cell, int anim) {
-    GfxA* q = &g_sub.a;
-    *(volatile u32*)0x04001000 &= 0xffcfffef;
+// Load a sprite set of the lower screen from the subtask pack: OBJ characters, OBJ palette, cells and cell
+// animations. The arguments are entries of the pack, -1 to leave that part as it is. Each file is copied to a
+// heap buffer of its own, which its parsed header then points into.
+void Subtask_LoadGfxSetA(int chr, int pal, int cell, int anim) {
+    GfxA* gfx = &g_sub.a;
+    REG_DISPCNT_SUB &= ~DISPCNT_OBJ_MAPPING;
     if (cell > -1) {
-        q->p18 = g_subtaskPack + Pack_Offset(cell);
-        u32 n = Pack_Size(cell);
-        u8* buf = (u8*)Heap_Alloc(n, 32);
-        func_02015d0c(q->p18, buf, n);
-        q->p18 = buf;
-        Cache_Flush(buf, n);
-        parse_NCER(q->p18, &q->cell);
+        gfx->p18 = g_subtaskPack + Pack_Offset(cell);
+        u32 size = Pack_Size(cell);
+        u8* buf = (u8*)Heap_Alloc(size, 32);
+        MI_CpuCopy8(gfx->p18, buf, size);
+        gfx->p18 = buf;
+        Cache_Flush(buf, size);
+        parse_NCER(gfx->p18, &gfx->cell);
     }
     if (anim > -1) {
-        q->p20 = g_subtaskPack + Pack_Offset(anim);
-        u32 n = Pack_Size(anim);
-        u8* buf = (u8*)Heap_Alloc(n, 32);
-        func_02015d0c(q->p20, buf, n);
-        q->p20 = buf;
-        Cache_Flush(buf, n);
-        parse_NANR(q->p20, &q->anim);
+        gfx->p20 = g_subtaskPack + Pack_Offset(anim);
+        u32 size = Pack_Size(anim);
+        u8* buf = (u8*)Heap_Alloc(size, 32);
+        MI_CpuCopy8(gfx->p20, buf, size);
+        gfx->p20 = buf;
+        Cache_Flush(buf, size);
+        parse_NANR(gfx->p20, &gfx->anim);
+    }
+    if (chr > -1) {
+        gfx->p8 = g_subtaskPack + Pack_Offset(chr);
+        u32 size = Pack_Size(chr);
+        u8* buf = (u8*)Heap_Alloc(size, 32);
+        MI_CpuCopy8(gfx->p8, buf, size);
+        gfx->p8 = buf;
+        parse_NCGR_a(buf, &gfx->chr);
+        Cache_Flush(gfx->chr->data, gfx->chr->size);
+        Vram_LoadObjChr(gfx->chr->data, 0, gfx->chr->size);
     }
     if (pal > -1) {
-        q->p8 = g_subtaskPack + Pack_Offset(pal);
-        u32 n = Pack_Size(pal);
-        u8* buf = (u8*)Heap_Alloc(n, 32);
-        func_02015d0c(q->p8, buf, n);
-        q->p8 = buf;
-        parse_NCGR_a(buf, &q->chr);
-        Cache_Flush(q->chr->data, q->chr->size);
-        Vram_LoadObjChr(q->chr->data, 0, q->chr->size);
+        gfx->p0 = g_subtaskPack + Pack_Offset(pal);
+        u32 size = Pack_Size(pal);
+        u8* buf = (u8*)Heap_Alloc(size, 32);
+        MI_CpuCopy8(gfx->p0, buf, size);
+        gfx->p0 = buf;
+        parse_NCLR(buf, &gfx->pal);
+        Cache_Flush(gfx->pal->data, gfx->pal->size);
+        Vram_LoadObjPal(gfx->pal->data, 0, gfx->pal->size);
     }
-    if (chr2 > -1) {
-        q->p0 = g_subtaskPack + Pack_Offset(chr2);
-        u32 n = Pack_Size(chr2);
-        u8* buf = (u8*)Heap_Alloc(n, 32);
-        func_02015d0c(q->p0, buf, n);
-        q->p0 = buf;
-        parse_NCLR(buf, &q->pal);
-        Cache_Flush(q->pal->data, q->pal->size);
-        Vram_LoadObjPal(q->pal->data, 0, q->pal->size);
-    }
-    Anim_Init(q->o28);
-    Anim_Init2(q->o4c);
+    Anim_Init(gfx->o28);
+    Anim_Init2(gfx->o4c);
 }
 
 void Subtask_LoadVarGfxA(int chr, int off) {

@@ -22,7 +22,7 @@
 // rom: 0x020b6bf8 _ZN4ntmv3m2d7TextBoxC1EPKNS0_11TextBoxDescEPKv
 // rom: 0x020b6cc4 _ZN4ntmv3m2d7TextBox10calcAbsPosEPvPKNS0_5PointE
 // rom: 0x020b6d74 _ZN4ntmv3m2d7TextBox4drawEPv
-// rom: 0x020b6f4c _ZN4ntmv3m2d7TextBox9beginTextEPNS0_3nns9TextStateEPNS2_10CharCanvasEPNS0_9SurfaceExE
+// rom: 0x020b6f4c _ZN4ntmv3m2d7TextBox9beginTextEPNS0_3nns9TextStateEPNS2_10CharCanvasEPKNS0_10AlphaStateE
 // rom: 0x020b6fb8 _ZN4ntmv3m2d7TextBox6hAlignEv
 // rom: 0x020b6ff0 _ZN4ntmv3m2d7TextBox6vAlignEv
 // rom: 0x020b7028 _ZN4ntmv3m2d7TextBox7getKindEv
@@ -36,13 +36,13 @@
 
 #include "window.h"
 #include "window_fill.h"
+#include "glyph_rgb5.h"
 
 extern "C" unsigned int NNS_G2dFontGetGlyphIndex(const ntmv::m2d::nns::Font* font, unsigned int code);
 
 extern "C" void a5_alloc(...);
 extern "C" const ntmv::m2d::nns::CharWidths* NNS_G2dFontGetCharWidthsFromIndex(const ntmv::m2d::nns::Font* font, unsigned int index);
 extern "C" void blit(...);
-extern "C" void _ZN4ntmv3m2d18m2d_AlphaStatePickEPKNS0_10AlphaStateEj(...);
 
 extern "C" void data_02126b00(...);
 extern "C" void _ZN4ntmv3m2d4PaneC2EPKNS0_8PaneDescE(...);
@@ -50,15 +50,10 @@ extern "C" void _ZN4ntmv3m2d4PaneC2EPKNS0_8PaneDescE(...);
 extern "C" void _ZN4ntmv3m2d6Window11allocPiecesEPNS0_9AllocatorEj(...);
 extern "C" void data_02126b48(...);
 
-extern "C" void _ZN4ntmv3m2d11m2d_rgn5950EPNS0_5PointES2_PKS1_S4_PKNS0_7Insets4E(...);
 
-extern "C" void _ZN4ntmv3m2d16m2d_GetFlipEntryEi(...);
-
-extern "C" void _ZN4ntmv3m2d11m2d_rgn5984EPKNS0_5PointES3_PKNS0_9FlipEntryE(...);
 extern "C" void _ZN4ntmv3m2d8m2d_ClipENS0_5PointES1_PKNS0_8ClipRectE(...);
 
 extern "C" void _ZN4ntmv3m2d7Surface8fillRectENS0_5PointES2_t(...);
-extern "C" void blitTransformed(...);
 extern "C" void ntmv_m2d_Pane_vf02(...);
 extern "C" const char data_02126ad4[];   // Window type descriptor
 extern "C" const char data_02126b1c[];   // TextBox type descriptor
@@ -82,7 +77,7 @@ extern "C" WinInsets _ZN4ntmv3m2d6Window9getInsetsEiPNS0_11WindowPieceE(Window* 
 struct WindowFrameV : Pane {   // Window's vf04..vf06 as the ROM calls them
     virtual void fillInterior(void* ctx, Point pos, const WinInsets& ins);
     virtual void drawOnePiece(void* ctx, Point pos, WindowPiece* p, const WinInsets& ins);
-    virtual void drawFourPieces(void* ctx, Point pos, WindowPiece* p, const WinInsets& ins);
+    virtual void drawFourPieces(void* ctx, Point pos, const WindowPiece* p, const WinInsets& ins);
 };
 
 static WindowPiece* m2d_newPieces(Allocator* a, unsigned n);
@@ -147,10 +142,10 @@ void Window::draw(void* ctx)
 {
     WinInsets ins = _ZN4ntmv3m2d6Window9getInsetsEiPNS0_11WindowPieceE(this, npieces, pieces);
     WindowFrameV* v = (WindowFrameV*)this;
-    v->fillInterior(ctx, *(Point*)&ax, ins);
+    v->fillInterior(ctx, absPosition, ins);
     switch (npieces) {
-    case 1: v->drawOnePiece(ctx, *(Point*)&ax, pieces, ins); break;
-    case 4: v->drawFourPieces(ctx, *(Point*)&ax, pieces, ins); break;
+    case 1: v->drawOnePiece(ctx, absPosition, pieces, ins); break;
+    case 4: v->drawFourPieces(ctx, absPosition, pieces, ins); break;
     }
 }
 
@@ -167,228 +162,86 @@ void Window::fillInterior(void* ctx, const Point pos, const Insets ins)
   width=(Extent)(width-ins.left-ins.right);
   unsigned int y=pos.y+ins.top;
   unsigned int x=pos.x+ins.left;
-  WindowFillRect(ctx,width,height,x,y,color);
+  WindowFillRect(&((AlphaState*)ctx)->surface,width,height,x,y,color);
  }
 }
 
-// 0x020b5ec4 (vf05): one texture drawn as four rotated corners.  Each corner rectangle comes out
-// of a nine-slice helper; the literal index picks which corner of the texture it starts from.
-// rom: 0x020b5ec4 _ZN4ntmv3m2d6Window12drawOnePieceEPvNS0_5PointEPNS0_11WindowPieceENS0_6InsetsE
-void Window::drawOnePiece(void* ctx, const Point pos, WindowPiece* p, Insets ins) {
-    typedef void (*BlitFn)(Surface*, Point, Point, const void*, Point, const FlipEntry*);
-    Point tsz; Point o; Point a; Point b; Point ppos; Point wsz;
-    const FlipEntry* f;
-    const Texture* t=*p->tex;
-    unsigned short th=t->h;
-    unsigned short tw=t->w;
-    ((volatile Point&)tsz).x=tw;
-    ((volatile Point&)o).x=0;((volatile Point&)o).y=0;((volatile Point&)a).x=0;((volatile Point&)a).y=0;((volatile Point&)b).x=0;((volatile Point&)b).y=0;((volatile Point&)tsz).y=th;
-    short wy=this->h;short wx=this->w;short px=pos.x;const short& py=pos.y;
-    ((volatile Point&)wsz).x=this->w;((volatile Point&)wsz).y=this->h;((volatile Point&)ppos).x=pos.x;((volatile Point&)ppos).y=py;
-    ((void (*)(Point*, Point*, const Point*, const Point*, const Insets*))_ZN4ntmv3m2d11m2d_rgn5950EPNS0_5PointES2_PKS1_S4_PKNS0_7Insets4E)(&a,&b,&ppos,&wsz,&ins);
-    f=m2d_GetFlipEntry(0);
-    ((void (*)(Point*, const Point*, const Point*, const FlipEntry*))m2d_rgn5984)(&o,&b,&tsz,f);
-    ((BlitFn)blitTransformed)((Surface*)ctx,a,b,&p->tex,o,f);
-    m2d_rgn5998(&a,&b,&pos,paneSize(this),&ins);
-    f=m2d_GetFlipEntry(1);
-    ((void (*)(Point*, const Point*, const Point*, const FlipEntry*))m2d_rgn59dc)(&o,&b,&tsz,f);
-    ((BlitFn)blitTransformed)((Surface*)ctx,a,b,&p->tex,o,f);
-    m2d_rgn5ae4(&a,&b,&pos,paneSize(this),&ins);
-    f=m2d_GetFlipEntry(4);
-    ((void (*)(Point*, const Point*, const Point*, const FlipEntry*))m2d_rgn5b30)(&o,&b,&tsz,f);
-    ((BlitFn)blitTransformed)((Surface*)ctx,a,b,&p->tex,o,f);
-    m2d_rgn5a34(&a,&b,&pos,paneSize(this),&ins);
-    f=m2d_GetFlipEntry(2);
-    ((void (*)(Point*, const Point*, const Point*, const FlipEntry*))m2d_rgn5a70)(&o,&b,&tsz,f);
-    ((BlitFn)blitTransformed)((Surface*)ctx,a,b,&p->tex,o,f);
+// 0x020b5ec4 (vf05): draws the frame of a window that has a single corner texture. The texture fills the strip
+// from each corner along one side (top, right, bottom, left), flipped to suit that corner.
+// The volatile accesses keep the original's order of loads and stores.
+void Window::drawOnePiece(void* ctx, const Point pos, WindowPiece* piece, Insets insets) {
+    BlitCoordinates texSize; BlitCoordinates texStart; Point stripPos; Point stripSize; Point windowPos; Point windowSize;
+    const FlipEntry* flip;
+    const Texture* texture = *piece->tex;
+    unsigned short texHeight = texture->h;
+    unsigned short texWidth = texture->w;
+    ((volatile BlitCoordinates&)texSize).v[0] = texWidth;
+    ((volatile BlitCoordinates&)texStart).v[0] = 0; ((volatile BlitCoordinates&)texStart).v[1] = 0;
+    ((volatile Point&)stripPos).x = 0; ((volatile Point&)stripPos).y = 0;
+    ((volatile Point&)stripSize).x = 0; ((volatile Point&)stripSize).y = 0;
+    ((volatile BlitCoordinates&)texSize).v[1] = texHeight;
+
+    // Top
+    short unusedHeight = this->h; short unusedWidth = this->w; short unusedX = pos.x; const short& posY = pos.y;
+    ((volatile Point&)windowSize).x = this->w; ((volatile Point&)windowSize).y = this->h;
+    ((volatile Point&)windowPos).x = pos.x; ((volatile Point&)windowPos).y = posY;
+    _ZN4ntmv3m2d11m2d_rgn5950EPNS0_5PointES2_PKS1_S4_PKNS0_7Insets4E(&stripPos, &stripSize, &windowPos, &windowSize, &insets);
+    flip = m2d_GetFlipEntry(FLIP_NONE);
+    _ZN4ntmv3m2d11m2d_rgn5984EPKNS0_5PointES3_PKNS0_9FlipEntryE(&texStart, &stripSize, texSize, flip);
+    blitTransformed(&((AlphaState*)ctx)->surface, stripPos, stripSize, &piece->tex, texStart, flip);
+
+    // Right
+    m2d_rgn5998(&stripPos, &stripSize, &pos, paneSize(this), &insets);
+    flip = m2d_GetFlipEntry(FLIP_HORIZONTAL);
+    m2d_rgn59dc(&texStart, &stripSize, texSize, flip);
+    blitTransformed(&((AlphaState*)ctx)->surface, stripPos, stripSize, &piece->tex, texStart, flip);
+
+    // Bottom
+    m2d_rgn5ae4(&stripPos, &stripSize, &pos, paneSize(this), &insets);
+    flip = m2d_GetFlipEntry(FLIP_BOTH);
+    m2d_rgn5b30(&texStart, &stripSize, texSize, flip);
+    blitTransformed(&((AlphaState*)ctx)->surface, stripPos, stripSize, &piece->tex, texStart, flip);
+
+    // Left
+    m2d_rgn5a34(&stripPos, &stripSize, &pos, paneSize(this), &insets);
+    flip = m2d_GetFlipEntry(FLIP_VERTICAL);
+    m2d_rgn5a70(&texStart, &stripSize, texSize, flip);
+    blitTransformed(&((AlphaState*)ctx)->surface, stripPos, stripSize, &piece->tex, texStart, flip);
 }
 
-// 0x020b6158 (vf06): four textures, one per edge/corner; each piece carries its own flip index.
+// 0x020b6158 (vf06): draws the frame of a window that has a texture for each corner. Each texture fills the strip
+// from its corner along one side (top, right, bottom, left), flipped or rotated as its piece says.
 // rom: 0x020b6158 _ZN4ntmv3m2d6Window14drawFourPiecesEPvNS0_5PointEPNS0_11WindowPieceENS0_6InsetsE
-asm void Window::drawFourPieces(void* ctx, Point pos, WindowPiece* p, Insets ins)
+extern "C" void _ZN4ntmv3m2d6Window14drawFourPiecesEPvNS0_5PointEPNS0_11WindowPieceENS0_6InsetsE(
+    Window* self, void* ctx, const Point pos, const WindowPiece* pieces, Insets insets)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x5c
-    mov r5, #0
-    mov sb, r0
-    mov r7, r2
-    strh r5, [sp, #0x58]
-    strh r5, [sp, #0x5a]
-    mov r6, r3
-    strh r5, [sp, #0x54]
-    strh r5, [sp, #0x56]
-    strh r5, [sp, #0x50]
-    strh r5, [sp, #0x52]
-    ldrsh r2, [sb, #0x14]
-    ldrsh r3, [r7]
-    ldrsh r0, [r7, #2]
-    strh r2, [sp, #0x48]
-    ldrsh r2, [sb, #0x16]
-    add r4, sp, #0x54
-    add r11, sp, #0x50
-    mov r8, r1
-    strh r2, [sp, #0x4a]
-    strh r3, [sp, #0x4c]
-    strh r0, [sp, #0x4e]
-    ldr r5, [sp, #0x80]
-    add r2, sp, #0x4c
-    add r3, sp, #0x48
-    mov r0, r4
-    mov r1, r11
-    str r5, [sp]
-    bl _ZN4ntmv3m2d11m2d_rgn5950EPNS0_5PointES2_PKS1_S4_PKNS0_7Insets4E
-    ldrb r0, [r6, #4]
-    bl _ZN4ntmv3m2d16m2d_GetFlipEntryEi
-    mov r10, r0
-    ldr r0, [r6]
-    add r2, sp, #0x44
-    ldr r1, [r0]
-    add r0, sp, #0x58
-    ldrh ip, [r1, #2]
-    ldrh r3, [r1]
-    mov r1, r11
-    strh r3, [sp, #0x44]
-    mov r3, r10
-    strh ip, [sp, #0x46]
-    bl _ZN4ntmv3m2d11m2d_rgn5984EPKNS0_5PointES3_PKNS0_9FlipEntryE
-    ldrsh r2, [sp, #0x58]
-    ldrsh r1, [sp, #0x5a]
-    ldrsh r0, [sp, #0x50]
-    strh r2, [sp, #0x38]
-    strh r1, [sp, #0x3a]
-    strh r0, [sp, #0x3c]
-    ldrsh r2, [sp, #0x52]
-    ldrsh r1, [sp, #0x54]
-    ldrsh r0, [sp, #0x56]
-    strh r2, [sp, #0x3e]
-    strh r1, [sp, #0x40]
-    strh r0, [sp, #0x42]
-    add r1, sp, #0x38
-    stmia sp, {r1, r10}
-    mov r0, r8
-    add r1, sp, #0x40
-    add r2, sp, #0x3c
-    mov r3, r6
-    bl blitTransformed
-    mov r0, r4
-    mov r1, r11
-    mov r2, r7
-    add r3, sb, #0x14
-    str r5, [sp]
-    bl m2d_rgn5998
-    ldrb r0, [r6, #0xc]
-    bl _ZN4ntmv3m2d16m2d_GetFlipEntryEi
-    mov r10, r0
-    ldr r1, [r6, #8]
-    add r0, sp, #0x58
-    ldr r2, [r1]
-    mov r1, r11
-    ldrh lr, [r2, #2]
-    ldrh ip, [r2]
-    add r2, sp, #0x34
-    mov r3, r10
-    strh ip, [sp, #0x34]
-    strh lr, [sp, #0x36]
-    bl m2d_rgn59dc
-    ldrsh r2, [sp, #0x58]
-    ldrsh r1, [sp, #0x5a]
-    ldrsh r0, [sp, #0x50]
-    strh r2, [sp, #0x28]
-    strh r1, [sp, #0x2a]
-    strh r0, [sp, #0x2c]
-    ldrsh r2, [sp, #0x52]
-    ldrsh r1, [sp, #0x54]
-    ldrsh r0, [sp, #0x56]
-    strh r2, [sp, #0x2e]
-    strh r1, [sp, #0x30]
-    strh r0, [sp, #0x32]
-    add r1, sp, #0x28
-    stmia sp, {r1, r10}
-    mov r0, r8
-    add r1, sp, #0x30
-    add r2, sp, #0x2c
-    add r3, r6, #8
-    bl blitTransformed
-    mov r0, r4
-    mov r1, r11
-    mov r2, r7
-    add r3, sb, #0x14
-    str r5, [sp]
-    bl m2d_rgn5ae4
-    ldrb r0, [r6, #0x1c]
-    bl _ZN4ntmv3m2d16m2d_GetFlipEntryEi
-    mov r10, r0
-    ldr r1, [r6, #0x18]
-    add r0, sp, #0x58
-    ldr r2, [r1]
-    mov r1, r11
-    ldrh lr, [r2, #2]
-    ldrh ip, [r2]
-    add r2, sp, #0x24
-    mov r3, r10
-    strh ip, [sp, #0x24]
-    strh lr, [sp, #0x26]
-    bl m2d_rgn5b30
-    ldrsh r2, [sp, #0x58]
-    ldrsh r1, [sp, #0x5a]
-    ldrsh r0, [sp, #0x50]
-    strh r2, [sp, #0x18]
-    strh r1, [sp, #0x1a]
-    strh r0, [sp, #0x1c]
-    ldrsh r2, [sp, #0x52]
-    ldrsh r1, [sp, #0x54]
-    ldrsh r0, [sp, #0x56]
-    strh r2, [sp, #0x1e]
-    strh r1, [sp, #0x20]
-    strh r0, [sp, #0x22]
-    add r1, sp, #0x18
-    stmia sp, {r1, r10}
-    mov r0, r8
-    add r1, sp, #0x20
-    add r2, sp, #0x1c
-    add r3, r6, #0x18
-    bl blitTransformed
-    mov r0, r4
-    mov r2, r7
-    add r3, sb, #0x14
-    mov r1, r11
-    str r5, [sp]
-    bl m2d_rgn5a34
-    ldrb r0, [r6, #0x14]
-    bl _ZN4ntmv3m2d16m2d_GetFlipEntryEi
-    ldr r3, [r6, #0x10]
-    mov r4, r0
-    ldr r5, [r3]
-    mov r1, r11
-    ldrh r7, [r5, #2]
-    ldrh r5, [r5]
-    add r0, sp, #0x58
-    add r2, sp, #0x14
-    mov r3, r4
-    strh r5, [sp, #0x14]
-    strh r7, [sp, #0x16]
-    bl m2d_rgn5a70
-    ldrsh r5, [sp, #0x58]
-    ldrsh r2, [sp, #0x5a]
-    ldrsh r1, [sp, #0x50]
-    strh r5, [sp, #8]
-    strh r2, [sp, #0xa]
-    strh r1, [sp, #0xc]
-    ldrsh r5, [sp, #0x52]
-    ldrsh r2, [sp, #0x54]
-    ldrsh r1, [sp, #0x56]
-    strh r5, [sp, #0xe]
-    strh r2, [sp, #0x10]
-    strh r1, [sp, #0x12]
-    add r2, sp, #8
-    stmia sp, {r2, r4}
-    mov r0, r8
-    add r3, r6, #0x10
-    add r1, sp, #0x10
-    add r2, sp, #0xc
-    bl blitTransformed
-    add sp, sp, #0x5c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    BlitCoordinates texStart; Point stripPos; Point stripSize; Point windowPos; Point windowSize; const FlipEntry* flip;
+    texStart.v[1] = texStart.v[0] = 0; stripPos.y = stripPos.x = 0; stripSize.y = stripSize.x = 0;
+
+    // Top
+    windowSize.x = self->w; windowSize.y = self->h; windowPos.x = pos.x; windowPos.y = pos.y;
+    _ZN4ntmv3m2d11m2d_rgn5950EPNS0_5PointES2_PKS1_S4_PKNS0_7Insets4E(&stripPos, &stripSize, &windowPos, &windowSize, &insets);
+    flip = m2d_GetFlipEntry(pieces[WINDOW_PIECE_TOP_LEFT].xf);
+    _ZN4ntmv3m2d11m2d_rgn5984EPKNS0_5PointES3_PKNS0_9FlipEntryE(&texStart, &stripSize, WindowPiece_TextureSize(&pieces[WINDOW_PIECE_TOP_LEFT]), flip);
+    blitTransformed(&((AlphaState*)ctx)->surface, stripPos, stripSize, &pieces[WINDOW_PIECE_TOP_LEFT].tex, texStart, flip);
+
+    // Right
+    m2d_rgn5998(&stripPos, &stripSize, &pos, paneSize(self), &insets);
+    flip = m2d_GetFlipEntry(pieces[WINDOW_PIECE_TOP_RIGHT].xf);
+    m2d_rgn59dc(&texStart, &stripSize, WindowPiece_TextureSize(&pieces[WINDOW_PIECE_TOP_RIGHT]), flip);
+    blitTransformed(&((AlphaState*)ctx)->surface, stripPos, stripSize, &pieces[WINDOW_PIECE_TOP_RIGHT].tex, texStart, flip);
+
+    // Bottom
+    m2d_rgn5ae4(&stripPos, &stripSize, &pos, paneSize(self), &insets);
+    flip = m2d_GetFlipEntry(pieces[WINDOW_PIECE_BOTTOM_RIGHT].xf);
+    m2d_rgn5b30(&texStart, &stripSize, WindowPiece_TextureSize(&pieces[WINDOW_PIECE_BOTTOM_RIGHT]), flip);
+    blitTransformed(&((AlphaState*)ctx)->surface, stripPos, stripSize, &pieces[WINDOW_PIECE_BOTTOM_RIGHT].tex, texStart, flip);
+
+    // Left
+    m2d_rgn5a34(&stripPos, &stripSize, &pos, paneSize(self), &insets);
+    flip = m2d_GetFlipEntry(pieces[WINDOW_PIECE_BOTTOM_LEFT].xf);
+    m2d_rgn5a70(&texStart, &stripSize, WindowPiece_TextureSize(&pieces[WINDOW_PIECE_BOTTOM_LEFT]), flip);
+    blitTransformed(&((AlphaState*)ctx)->surface, stripPos, stripSize, &pieces[WINDOW_PIECE_BOTTOM_LEFT].tex, texStart, flip);
 }
 
 // Frame thickness of the whole window.  A single texture contributes its own w/h twice; the
@@ -417,232 +270,58 @@ extern "C" WinInsets _ZN4ntmv3m2d6Window9getInsetsEiPNS0_11WindowPieceE(Window* 
 // function of the ROM-resident vtable, so it is not defined as a member here.
 extern "C" const char* _ZN4ntmv3m2d6Window11getTypeNameEv(Window*) { return data_02126ad4; }
 
-// 0x020b64fc: NNS_G2dCharCanvas glyph renderer for 16-bit direct-colour canvases.
-// rom: 0x020b64fc CharCanvasDrawGlyph
-extern "C" asm void CharCanvasDrawGlyph(void)
+// Draws one font glyph at (x, y) on a 16-bit canvas, clipped to the canvas's clip rectangle. Each glyph
+// pixel is a coverage level: full coverage writes the text colour, partial coverage blends it with the
+// pixel already there, zero leaves the canvas alone. Rows wrap at the canvas height (a power of two).
+extern "C" void CharCanvasDrawGlyph(nns::CharCanvas* __restrict canvas, nns::Font* font, int x, int y, int color, const nns::GlyphData* glyph)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x58
-    str r1, [sp]
-    ldr r1, [sp, #0x84]
-    mov r10, r2
-    str r1, [sp, #0x84]
-    ldr r1, [sp]
-    str r3, [sp, #4]
-    ldr r4, [r1]
-    ldr r1, [sp, #0x84]
-    ldr r5, [r4, #8]
-    ldr r1, [r1]
-    mov r4, r0
-    ldrb r2, [r1, #1]
-    ldrb r5, [r5, #1]
-    ldr r3, [r4, #0x10]
-    add r0, sp, #0x42
-    strh r5, [sp, #0x36]
-    ldr r5, [sp, #4]
-    strh r2, [sp, #0x34]
-    add r1, sp, #0x38
-    add r2, sp, #0x34
-    strh r10, [sp, #0x38]
-    strh r5, [sp, #0x3a]
-    bl _ZN4ntmv3m2d8m2d_ClipENS0_5PointES1_PKNS0_8ClipRectE
-    ldrsh r1, [sp, #0x46]
-    ldrsh r0, [sp, #0x42]
-    sub r0, r1, r0
-    mov r0, r0, lsl #0x10
-    movs r0, r0, asr #0x10
-    addeq sp, sp, #0x58
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r0, [sp, #0x80]
-    mov r1, #0
-    mov r0, r0, lsl #0x10
-    mov ip, r0, lsr #0x10
-    mov r0, ip, asr #5
-    and sb, r0, #0x1f
-    mov r0, ip, asr #0xa
-    and r7, r0, #0x1f
-    ldr r0, [sp]
-    and r11, ip, #0x1f
-    ldr r0, [r0]
-    mov r6, #1
-    ldr r0, [r0, #8]
-    strb r11, [sp, #0x3f]
-    ldrb r5, [r0, #6]
-    ldr r0, =0x55555556
-    strb r11, [sp, #0x53]
-    mov r6, r6, lsl r5
-    sub r8, r6, #1
-    smull lr, r6, r0, r11
-    add r6, r6, r11, lsr #31
-    mov r3, r11, lsl #1
-    strb r11, [sp, #0x31]
-    strb r11, [sp, #0x2e]
-    strb r6, [sp, #0x4d]
-    smull r6, r11, r0, sb
-    add r11, r11, sb, lsr #31
-    strb sb, [sp, #0x40]
-    strb sb, [sp, #0x54]
-    mov r2, sb, lsl #1
-    strb sb, [sp, #0x32]
-    strb sb, [sp, #0x2f]
-    smull r6, sb, r0, r7
-    add sb, sb, r7, lsr #31
-    strb r7, [sp, #0x41]
-    strb r7, [sp, #0x55]
-    strb r1, [sp, #0x4a]
-    strb r1, [sp, #0x4b]
-    strb r1, [sp, #0x4c]
-    mov r1, r7, lsl #1
-    strb r7, [sp, #0x33]
-    strb r7, [sp, #0x30]
-    smull r6, r7, r0, r3
-    add r7, r7, r3, lsr #31
-    smull r3, r6, r0, r2
-    add r6, r6, r2, lsr #31
-    smull r2, r3, r0, r1
-    ldr r0, [r4]
-    add r3, r3, r1, lsr #31
-    str r0, [sp, #0x20]
-    ldmib r4, {r0, r1}
-    mov r0, r0, lsl #0x10
-    mov r0, r0, asr #0x10
-    str r0, [sp, #0x14]
-    mov r0, r1, lsl #0x10
-    mov r2, r0, asr #0x10
-    ldrsh r0, [sp, #0x44]
-    ldrsh r1, [sp, #0x48]
-    strb r11, [sp, #0x4e]
-    strb sb, [sp, #0x4f]
-    strb r7, [sp, #0x50]
-    strb r6, [sp, #0x51]
-    strb r3, [sp, #0x52]
-    str r0, [sp, #0x1c]
-    cmp r0, r1
-    addge sp, sp, #0x58
-    ldmgefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    sub r0, r2, #1
-    str r0, [sp, #0x18]
-    orr r0, ip, #0x8000
-    str r0, [sp, #0x10]
-_L20b6698:
-    ldr r1, [sp, #4]
-    ldr r0, [sp, #0x1c]
-    ldrsh r6, [sp, #0x42]
-    add r0, r1, r0
-    mov r1, r0, lsl #0x10
-    ldr r0, [sp, #0x18]
-    and r1, r0, r1, asr #16
-    ldr r0, [sp, #0x14]
-    mul r2, r0, r1
-    ldrsh r0, [sp, #0x46]
-    cmp r6, r0
-    bge _L20b6844
-    ldr r0, [sp, #0x10]
-    mov r1, r0, lsl #0x10
-    ldr r0, [sp, #0x20]
-    add r4, r0, r2, lsl #1
-    mov r0, r1, lsr #0x10
-    str r0, [sp, #0x24]
-_L20b66e0:
-    ldr r0, [sp]
-    ldr r2, [r0]
-    ldr r0, [sp, #0x84]
-    ldr r1, [r0, #4]
-    ldr r0, [r2, #8]
-    ldrb r2, [r0]
-    ldr r0, [sp, #0x1c]
-    mla r2, r0, r2, r6
-    mov r0, r2, asr r5
-    ldrb r1, [r1, r0]
-    and r0, r8, r2
-    sub r0, r8, r0
-    mul r0, r5, r0
-    and r7, r8, r1, asr r0
-    cmp r7, r8
-    addeq r0, r10, r6
-    moveq r1, r0, lsl #1
-    ldreq r0, [sp, #0x24]
-    streqh r0, [r1, r4]
-    beq _L20b6834
-    cmp r7, #0
-    ble _L20b6834
-    add r0, r10, r6
-    str r0, [sp, #0xc]
-    mov r0, r0, lsl #1
-    ldrh r11, [r0, r4]
-    sub sb, r8, r7
-    mov r1, r8
-    and r2, r11, #0x1f
-    mul r0, r2, sb
-    strb r2, [sp, #0x3c]
-    strb r2, [sp, #0x2b]
-    mov r2, r11, asr #5
-    and r3, r2, #0x1f
-    mov r2, r11, asr #0xa
-    and r2, r2, #0x1f
-    strb r3, [sp, #0x2c]
-    strb r3, [sp, #0x3d]
-    strb r2, [sp, #0x3e]
-    strb r2, [sp, #0x2d]
-    bl a5_alloc
-    and r0, r0, #0xff
-    ldrb r2, [sp, #0x2c]
-    str r0, [sp, #8]
-    mov r1, r8
-    mul r0, r2, sb
-    bl a5_alloc
-    ldrb r2, [sp, #0x2d]
-    and r11, r0, #0xff
-    mov r1, r8
-    mul r0, r2, sb
-    bl a5_alloc
-    add r2, r7, r7, lsl #1
-    add r1, sp, #0x4a
-    ldrb r3, [r1, r2]
-    add r7, r1, r2
-    ldrb r1, [r7, #2]
-    ldrb r2, [r7, #1]
-    strb r3, [sp, #0x28]
-    strb r1, [sp, #0x2a]
-    ldr r1, [sp, #8]
-    strb r2, [sp, #0x29]
-    add r1, r1, r3
-    cmp r1, #0x1f
-    movge r1, #0x1f
-    and r2, r1, #0xff
-    ldrb r1, [sp, #0x29]
-    and r0, r0, #0xff
-    add r1, r11, r1
-    cmp r1, #0x1f
-    movge r1, #0x1f
-    and r3, r1, #0xff
-    ldrb r1, [sp, #0x2a]
-    add r1, r0, r1
-    cmp r1, #0x1f
-    movge r1, #0x1f
-    orr r0, r2, r3, lsl #5
-    and r1, r1, #0xff
-    orr r0, r0, r1, lsl #10
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    orr r1, r0, #0x8000
-    ldr r0, [sp, #0xc]
-    mov r0, r0, lsl #1
-    strh r1, [r0, r4]
-_L20b6834:
-    add r6, r6, #1
-    ldrsh r0, [sp, #0x46]
-    cmp r6, r0
-    blt _L20b66e0
-_L20b6844:
-    ldr r0, [sp, #0x1c]
-    ldrsh r1, [sp, #0x48]
-    add r0, r0, #1
-    str r0, [sp, #0x1c]
-    cmp r0, r1
-    blt _L20b6698
-    add sp, sp, #0x58
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    unsigned short* pixels;
+    int glyphY;
+    short width, height;
+    unsigned long bpp, maxAlpha;
+    unsigned short textColor;
+    Point pos;
+    pos.x = x;
+    pos.y = y;
+    Point size;
+    size.x = glyph->widths->glyphWidth;
+    size.y = GlyphFontCellHeight(font);
+    ClipRect visible = m2d_Clip(pos, size, canvas->clip);
+    if (GlyphClipWidth(&visible) == 0)
+        return;
+    textColor = color;
+    GlyphColor textRgb(textColor);
+    bpp = GlyphFontBpp(font);
+    maxAlpha = (1 << bpp) - 1;
+    GlyphColor shades[4];   // the text colour's share of a blend, by coverage level
+    shades[0] = GlyphColor(0, 0, 0);
+    shades[1] = GlyphColorFraction(textRgb, 1, 3);
+    shades[2] = GlyphColorFraction(textRgb, 2, 3);
+    shades[3] = textRgb;
+    pixels = canvas->pixels;
+    width = canvas->width;
+    height = canvas->height;
+    for (glyphY = visible.y0; glyphY < visible.y1; glyphY++) {
+        int rowOffset = width * ((short)(y + glyphY) & (height - 1));
+        int glyphX = visible.x0;
+        if (glyphX < visible.x1) {
+            do {
+                int canvasX;
+                int texel = glyphY * font->info->glyph->cellWidth + glyphX;
+                int alpha = maxAlpha & (glyph->bitmap[texel >> bpp] >> (bpp * (maxAlpha - (texel & maxAlpha))));
+                if (alpha == maxAlpha) {
+                    canvasX = x + glyphX;
+                    (pixels + rowOffset)[canvasX] = textColor | GLYPH_PIXEL_OPAQUE;
+                } else if (alpha > 0) {
+                    canvasX = x + glyphX;
+                    GlyphColor background((pixels + rowOffset)[canvasX]);
+                    GlyphColor blended = GlyphColorAdd(shades[alpha], GlyphColorScale(background, maxAlpha - alpha, maxAlpha));
+                    (pixels + rowOffset)[canvasX] = blended.packed() | GLYPH_PIXEL_OPAQUE;
+                }
+                glyphX++;
+            } while (glyphX < visible.x1);
+        }
+    }
 }
 
 namespace ntmv { namespace m2d {
@@ -716,7 +395,7 @@ extern "C" int func_020b68c8(const nns::CharCanvas* cc, const nns::Font* font, i
 
 // 0x020b69e4: NNS_G2dTextCanvas init.
 // rom: 0x020b69e4 TextCanvasInit
-extern "C" void TextCanvasInit(nns::TextCanvas* tc, nns::CharCanvas* cc, nns::Font* font, int hSpace, int vSpace)
+extern "C" void TextCanvasInit(nns::TextCanvas* tc, nns::CharCanvas* cc, const nns::Font* font, int hSpace, int vSpace)
 {
     tc->cc = cc;
     tc->font = font;
@@ -725,18 +404,18 @@ extern "C" void TextCanvasInit(nns::TextCanvas* tc, nns::CharCanvas* cc, nns::Fo
 }
 
 // rom: 0x020b69f4 TextCanvasHandleTag
-extern "C" void TextCanvasHandleTag(SurfaceEx* ctx, int code, nns::TextState* s)
+extern "C" void TextCanvasHandleTag(AlphaState* ctx, int code, nns::TextState* s)
 {
     switch (code) {
     case 1: {
         int height = s->tc.font->info->glyph->cellHeight;
-        IconSet* icons = ctx->iconSet;
+        Page* icons = ctx->page;
         const unsigned short* tag = (const unsigned short*)s->cursor;
         s->cursor = (const char*)tag + tag[0];
         if (tag[0] != 4) return;
         unsigned int index = tag[1] - 1;
         detail::Texture* const* volatile texture = 0;
-        texture = icons->icons + index;
+        texture = icons->texTable + index;
         if (s->spacePending) {
             s->spacePending = 0;
             s->x += s->tc.hSpace;
@@ -746,7 +425,7 @@ extern "C" void TextCanvasHandleTag(SurfaceEx* ctx, int code, nns::TextState* s)
         Point pos;
         pos.x = s->x;
         pos.y = y;
-        blit(ctx, pos, (detail::Texture* const* const*)&texture);
+        blit(&ctx->surface, pos, (detail::Texture* const* const*)&texture);
         s->x += (short)(*texture)->w;
         s->spacePending = 1;
         break;
@@ -770,7 +449,7 @@ extern "C" void TextCanvasHandleTag(SurfaceEx* ctx, int code, nns::TextState* s)
 // rom: 0x020b6b3c TextCanvasDrawText
 // The draw-char call passes the code as a full int (the callee narrows it), hence the cast.
 typedef int (*nnsDrawCharFn)(const nns::CharCanvas*, const nns::Font*, int, int, int, int);
-extern "C" void TextCanvasDrawText(nns::TextState* s, const void* end, SurfaceEx* ctx)
+extern "C" void TextCanvasDrawText(nns::TextState* s, const void* end, AlphaState* ctx)
 {
     unsigned int (*next)(const void**) = s->tc.font->nextChar;
     if (s->cursor >= end) return;
@@ -778,7 +457,7 @@ extern "C" void TextCanvasDrawText(nns::TextState* s, const void* end, SurfaceEx
         int c = next(&s->cursor);
         if (c == 0 || c == '\n') return;
         if (c < 0x20) {
-            ((void (*)(SurfaceEx*, int, nns::TextState*))TextCanvasHandleTag)(ctx, c, s);
+            ::TextCanvasHandleTag(ctx, c, s);
         } else {
             if (s->spacePending) {
                 s->spacePending = 0;
@@ -852,78 +531,63 @@ void TextBox::calcAbsPos(void* ctx, const Point* origin)
 }}
 
 // rom: 0x20b6d74 ntmv::m2d::TextBox::draw
+// Draws the text line by line. The block of lines is placed in the box, inside its margins, by hAlign and vAlign;
+// each line is then aligned within the block. Lines the surface's clip rectangle hides completely are skipped.
 void ntmv::m2d::TextBox::draw(void* ctx)
 {
-    nns::CharCanvas cc;
-    nns::TextState ts;
+    nns::CharCanvas canvas;
+    nns::TextState state;
     int i;
-    short x;
-    const void* end;
-    short y;
-    int k;
+    short blockX;
+    const void* lineEnd;
+    short lineTop;
+    int lineAlign;
     if (text == 0) return;
-    beginText(&ts, &cc, (SurfaceEx*)ctx);
+    beginText(&state, &canvas, (const AlphaState*)ctx);
     {
-        short availH = h - (s64 + s66);
-        short availW = w - (s60 + s62);
-        y = ay + s64 + (availH - totalHeight) * vAlign() / 2;
-        x = ax + s60 + (availW - maxWidth) * hAlign() / 2;
-        k = getKind();
+        short innerHeight = h - (marginTop + marginBottom);
+        short innerWidth = w - (marginLeft + marginRight);
+        // The alignments are 0, 1 or 2: none, half or all of the free space goes before the text
+        lineTop = absPosition.y + marginTop + (innerHeight - totalHeight) * vAlign() / 2;
+        blockX = absPosition.x + marginLeft + (innerWidth - maxWidth) * hAlign() / 2;
+        lineAlign = getKind();
 
-        ts.cursor = text;
-        ts.color = color;
+        state.cursor = text;
+        state.color = color;
         for (i = 0; i < nlines; i++) {
-            end = (const unsigned char*)ts.cursor + lines[i].offset;
+            lineEnd = (const unsigned char*)state.cursor + lines[i].offset;
             Point pos;
-            ClipRect r;
-            pos.x = x;
-            pos.y = y;
-            r = m2d_Clip(pos, *(const Point*)&lines[i], &((SurfaceEx*)ctx)->clip);
+            ClipRect visible;
+            pos.x = blockX;
+            pos.y = lineTop;
+            // A line's width and height, read as a Point
+            visible = m2d_Clip(pos, *(const Point*)&lines[i], &((AlphaState*)ctx)->surface.clip);
 
-            if ((short)(r.y1 - r.y0) > 0) {
-                ts.x = x + ((k * (maxWidth - lines[i].width)) >> 1);
-                ts.y = y + lines[i].x;
-                ts.spacePending = 0;
-                ::TextCanvasDrawText(&ts, end, (SurfaceEx*)ctx);
+            if ((short)(visible.y1 - visible.y0) > 0) {
+                state.x = blockX + ((lineAlign * (maxWidth - lines[i].width)) >> 1);
+                state.y = lineTop + lines[i].textY;
+                state.spacePending = 0;
+                ::TextCanvasDrawText(&state, lineEnd, (AlphaState*)ctx);
             }
-            ts.cursor = end;
-            y += (short)(lineSpacing + lines[i].height);
+            state.cursor = lineEnd;
+            lineTop += (short)(lineSpacing + lines[i].height);
         }
     }
 }
 
 // 0x020b6f4c: bind the text canvas to the surface clip and the box's colour / spacing.
-// rom: 0x020b6f4c _ZN4ntmv3m2d7TextBox9beginTextEPNS0_3nns9TextStateEPNS2_10CharCanvasEPNS0_9SurfaceExE
-asm void ntmv::m2d::TextBox::beginText(nns::TextState* ts, nns::CharCanvas* cc, SurfaceEx* ctx)
+// rom: 0x020b6f4c _ZN4ntmv3m2d7TextBox9beginTextEPNS0_3nns9TextStateEPNS2_10CharCanvasEPKNS0_10AlphaStateE
+#pragma opt_propagation off
+void ntmv::m2d::TextBox::beginText(nns::TextState* ts, nns::CharCanvas* cc, const AlphaState* ctx)
 {
- stmfd sp!, {r3, r4, r5, r6, r7, lr}
- sub sp, sp, #8
- mov r4, r3
- mov r5, r2
- mov ip, #0x10
- mov r6, r1
- mov r7, r0
- ldrsh r2, [r4, #0x14]
- ldrsh r3, [r4, #0x16]
- str ip, [sp]
- add ip, r4, #8
- ldr r1, [r4, #0x10]
- mov r0, r5
- str ip, [sp, #4]
- bl Cls_020deecc__vptr_user1
- ldrh r1, [r7, #0x2c]
- mov r0, r4
- bl _ZN4ntmv3m2d18m2d_AlphaStatePickEPKNS0_10AlphaStateEj
- mov r1, r5
- mov r2, r0
- mov r0, r6
- ldrsh r3, [r7, #0x2e]
- str r3, [sp]
- ldrsh r3, [r7, #0x30]
- bl TextCanvasInit
- add sp, sp, #8
- ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    int w = ctx->surface.stride;
+    int h = ctx->surface.height;
+    unsigned short* pixels = ctx->surface.pixels;
+    Cls_020deecc__vptr_user1(cc, pixels, w, h, 16, &ctx->surface.clip);
+    const nns::Font* font = m2d_AlphaStatePick(ctx, (unsigned short)s44);
+    ::TextCanvasInit(&ts->tc, cc, font, hSpace, lineSpacing);
 }
+#pragma opt_propagation reset
 
 // 0x020b6fb8 / 0x020b6ff0: horizontal / vertical alignment, the low / high nibble of `align`
 // (0 left/top, 1 centre, 2 right/bottom).  Two things are load-bearing, both measured against the

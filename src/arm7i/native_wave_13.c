@@ -1540,7 +1540,7 @@ int ARM7i_02FBB35C(const u8* name)
 extern void* func_02fa2150(u32 size);
 extern void func_02fa21e0(void* p);
 extern void* func_02fa2194(void* p, u32 size);
-extern int func_02fa6af0(const void* a, const void* b);
+extern int ARM7I_02FA6AF0(const void* a, const void* b);
 extern void func_037c367c(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 typedef int (*ListFunc)(u32 handle, void* buf, int max);
 int ARM7i_02FA7D44(u8* obj)
@@ -1567,7 +1567,7 @@ int ARM7i_02FA7D44(u8* obj)
     r = func_02fa2194(buf, n * 164);
     if (r != 0 || n == 0)
         buf = r;
-    cmp = func_02fa6af0;
+    cmp = ARM7I_02FA6AF0;
     if (buf != 0)
         func_037c367c(buf, n, 164, cmp);
     func_02fa21e0(FP(obj, 0xdc));

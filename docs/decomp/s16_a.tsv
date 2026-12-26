@@ -1,13 +1,13 @@
-0x020acab4	Vram_PainterLinear	80	arm	MATCH	src/regions/s16_vram.cpp	byte-exact per tools/codegen_matrix.py + tools/verify_matches.py (dsi/1.2p1, verifier flags)
-0x020acb04	Vram_PainterTableSub	120	arm	MATCH	src/regions/s16_vram.cpp	byte-exact; the 0x020C91FC table must be a 4-byte record ({s16; s16 pad}) or mwcc emits lsl #1 instead of the ROM's lsl #2
+0x020acab4	_Z18Vram_PainterLinearPiS_i	80	arm	MATCH	src/regions/s16_vram.cpp	Native C++ method/call contract; strict PAL/USA/JPN function bytes preserved by CCardCleanCutover proofs; inherited cluster mismatches remain explicitly open.
+0x020acb04	_Z20Vram_PainterTableSubPiS_i	120	arm	MATCH	src/regions/s16_vram.cpp	Native C++ method/call contract; strict PAL/USA/JPN function bytes preserved by CCardCleanCutover proofs; inherited cluster mismatches remain explicitly open.
 0x020acb7c	func_020acb7c	120	arm	MATCH	src/regions/s16_vram.cpp	byte-exact; same table stride, reciprocal constant flips to +1303 (pool word 0x00000517)
 0x020acbf4	func_020acbf4	56	arm	MATCH	src/regions/s16_vram.cpp	byte-exact; the 0x58-byte Mem_Fill covers the painter field too, so it is one fill not a field-by-field clear
-0x020acc7c	Vram_Advance	36	arm	MATCH	src/regions/s16_vram.cpp	byte-exact; needs a named local `s32 t = p->done + n` so the compare uses the register, not a re-load
+0x020acc7c	_Z12Vram_AdvanceP9VramLayeri	36	arm	MATCH	src/regions/s16_vram.cpp	Native C++ method/call contract; strict PAL/USA/JPN function bytes preserved by CCardCleanCutover proofs; inherited cluster mismatches remain explicitly open.
 0x020acca0	Vram_Blit	124	arm	MATCH	src/regions/s16_vram.cpp	byte-exact; switch cases 0..3 dense with case 3 and the default both empty gives the ROM's 4-slot addls table
-0x020acd1c	Vram_Paint	88	arm	MATCH	src/regions/s16_vram.cpp	byte-exact; the Rect return must land in a NAMED local (the ROM stores it to sp+8/sp+12 before the two field stores), which is also what widens the frame to 0x10
-0x020acd98	Node_Reset	24	arm	MATCH	src/regions/s16_vram.cpp	byte-exact; this is the base "create" every derived slot-0 chains to
+0x020acd1c	_Z10Vram_PaintP9VramLayeri	88	arm	MATCH	src/regions/s16_vram.cpp	Native C++ method/call contract; strict PAL/USA/JPN function bytes preserved by CCardCleanCutover proofs; inherited cluster mismatches remain explicitly open.
+0x020acd98	_ZN9LayerNode4vf00Ev	24	arm	MATCH	src/regions/s16_vram.cpp	Native C++ method/call contract; strict PAL/USA/JPN function bytes preserved by CCardCleanCutover proofs; inherited cluster mismatches remain explicitly open.
 0x020acdb0	Node_ClearChild	40	arm	MATCH	src/regions/s16_vram.cpp	byte-exact
 0x020acdd8	Node_Attach	104	arm	MATCH	src/regions/s16_vram.cpp	byte-exact; the ROM re-reads childCount from memory 3x, so the source must not name it
 0x020ace40	func_020ace40	92	arm	MATCH	src/regions/s16_vram.cpp	byte-exact
-0x020ace9c	Cls_02124af0_vf05	192	arm	MATCH	src/regions/s16_vram.cpp	byte-exact; the child loop needs an UNSIGNED index and no explicit guard - that is what produces the hoisted `cmp r0,#0 / addls sp / popls` and the bcc back edge
-0x020acf5c	Cls_02124af0_vf06	196	arm	MATCH	src/regions/s16_vram.cpp	byte-exact; the `lay = t` store must sit AFTER the `*cur += 4`, and this function's Mem_Copy1 calls take the stream pointer first where vf05's take the local first
+0x020ace9c	_ZN9LayerNode4vf05EPj	192	arm	MATCH	src/regions/s16_vram.cpp	Native C++ method/call contract; strict PAL/USA/JPN function bytes preserved by CCardCleanCutover proofs; inherited cluster mismatches remain explicitly open.
+0x020acf5c	_ZN9LayerNode4vf06EPj	196	arm	MATCH	src/regions/s16_vram.cpp	Native C++ method/call contract; strict PAL/USA/JPN function bytes preserved by CCardCleanCutover proofs; inherited cluster mismatches remain explicitly open.

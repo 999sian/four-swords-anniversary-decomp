@@ -76,7 +76,7 @@ extern "C" void Ent_CommitDir(FireActorPrefix*);
 extern "C" void func_02021df4(unsigned short,unsigned short);
 extern "C" void func_0204fd40(FireActorPrefix*);
 
-extern "C" void func_02021a94(unsigned int,unsigned short,unsigned short);
+extern "C" void func_02021a94(unsigned int,unsigned int,int);
 extern "C" void Ent_Free(FireActorPrefix*);
 extern "C" void Obj_SetTile(FireActorPrefix*,unsigned char);
 // The complete original16B helper consumes only actor r0 and animation r1.

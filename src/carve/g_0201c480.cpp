@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Carved unit 0x0201c480-0x0201d804: every function of the range in ROM order.
 // Bodies were moved here from their slice sources (each keeps its ledger history);
 // trivial lifts are link-ready asm transcriptions of the ROM.
@@ -8,7 +9,6 @@
 // ===== callees of the asm transcriptions =====
 extern "C" void _Z11R1g_TestBitii(...);
 extern "C" void _Z12R1b_SetBlendjj(...);
-extern "C" void _Z13func_02019704v(...);
 extern "C" void _Z16R1b_WriteDispCntjjjjj(...);
 extern "C" void _Z18Cp15_PrefetchFlushv(...);
 extern "C" void func_02012e58(...);
@@ -92,10 +92,8 @@ EXTERN_C_DECL void func_0201ee4c(...);
 
 EXTERN_C_DECL void func_0201ec48(...);
 
-EXTERN_C_DECL void func_02019704(...);
 EXTERN_C_DECL void FSi_InitCommandFile(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0200f69c(...);
 EXTERN_C_DECL void func_0201cc4c(...);
 EXTERN_C_DECL void func_0201ecc0(...);
@@ -154,7 +152,6 @@ extern "C" void data_020dfbe4(...);
 extern "C" void func_0201cd30(...);
 extern "C" void func_0201d550(...);
 
-extern "C" void func_02019718(...);
 extern "C" void a5_alloc(...);
 extern "C" void OS_EnableIrqMask(...);
 extern "C" void MI_CpuFill8(...);
@@ -180,15 +177,11 @@ void OS_LockMutex(void);
 void OS_TryLockMutex(void);
 void func_0201832c(void);
 void func_02018768(void);
-void func_02018c98(void);
-void func_02018cd8(void);
 void func_02018d78(void);
 void func_02018e80(void);
 void func_02019434(void);
 void func_020194c0(void);
 void func_02019500(void);
-void func_02019704(void);
-void func_02019744(void);
 void func_020199bc(void);
 void func_02019b5c(void);
 void func_02019fa0(void);
@@ -218,15 +211,11 @@ void OS_LockMutex(void);  // 0x020181f0: body moved to src/carve/g_02018090.cpp
 void OS_TryLockMutex(void);  // 0x02018298: body moved to src/carve/g_02018090.cpp
 void func_0201832c(void);  // 0x0201832c: body moved to src/carve/g_02018090.cpp
 void func_02018768(void);  // 0x02018768: body moved to src/carve/g_02018090.cpp
-void func_02018c98(void);  // 0x02018c98: body moved to src/carve/g_02018090.cpp
-void func_02018cd8(void);  // 0x02018cd8: body moved to src/carve/g_02018090.cpp
 void func_02018d78(void);  // 0x02018d78: body moved to src/carve/g_02018090.cpp
 void func_02018e80(void);  // 0x02018e80: body moved to src/carve/g_02018090.cpp
 void func_02019434(void);  // 0x02019434: body moved to src/carve/g_02018fac.cpp
 void func_020194c0(void);  // 0x020194c0: body moved to src/carve/g_02018fac.cpp
 void func_02019500(void);  // 0x02019500: body moved to src/carve/g_02018fac.cpp
-void func_02019704(void);  // 0x02019704: body moved to src/carve/g_02018fac.cpp
-void func_02019744(void);  // 0x02019744: body moved to src/carve/g_02018fac.cpp
 void func_020199bc(void);  // 0x020199bc: body moved to src/carve/g_02018fac.cpp
 void func_02019b5c(void);  // 0x02019b5c: body moved to src/carve/g_02018fac.cpp
 void func_02019fa0(void);  // 0x02019fa0: body moved to src/carve/g_02018fac.cpp
@@ -258,8 +247,6 @@ void func_0201d5f8(void* head, void* node);
 void func_0201d70c(void);
 
 // ===== declarations from src/regions/r1c.cpp =====
-#define func_02019704 R1C_func_02019704
-#define func_02019718 R1C_func_02019718
 #define func_0201cf70 R1C_func_0201cf70
 // Slice r1, unit C: 0x02010300-0x0201faac (48 functions / 6744 bytes) from chunk_c.txt.
 //
@@ -273,8 +260,6 @@ void func_0201d70c(void);
 //   * a `switch`-shaped physical-address decoder (0x020131b8) and an event-key decoder
 //     (0x0201c958) - both plain C `switch`, both with the ROM's `add pc,pc,rX,lsl #2`.
 //
-// Every callee is declared varargs-no-arg where the ROM passes no argument setup, because a
-// typed parameter makes mwcc materialise the register and the function loses its exact size.
 #define EXTERN_C_DECL extern "C"
 
 #include "r1c.h"
@@ -290,11 +275,7 @@ extern "C" void func_0201849c(...);
 extern "C" void func_0201ecc0(...);
 
 extern "C" void func_0201cf70(...);
-EXTERN_C_DECL int func_02019704();
-EXTERN_C_DECL int func_02019718();
 
-#undef func_02019704
-#undef func_02019718
 #undef func_0201cf70
 // (forward declarations: ROM order differs from the old file order)
 void R1c_WaitBit3a(u32 m);
@@ -308,7 +289,6 @@ void R1c_QueueDrain(void* a, void* b);
 #define F_0200db54 R1I_F_0200db54
 #define F_020119c4 R1I_F_020119c4
 #define F_0201276c R1I_F_0201276c
-#define F_02019704 R1I_F_02019704
 #define F_0201849c R1I_F_0201849c
 // Slice r1, unit I: 0x02010a28-0x0201ee4c, 49 functions.
 // Toolchain levers and the three-leg filing procedure are in docs/archive/r1_brief.md;
@@ -346,10 +326,7 @@ EXTERN_C_DECL void F_020102d4(void*);
 EXTERN_C_DECL void F_020119c4(void*, s32, s32);
 EXTERN_C_DECL s32  F_0201276c(R1Obj*);
 EXTERN_C_DECL s32  F_02019768(void);
-EXTERN_C_DECL s32  F_0201975c(void);
 EXTERN_C_DECL void F_0201a254(void);
-EXTERN_C_DECL void* F_02019704(void);
-EXTERN_C_DECL void F_02019718(void*);
 EXTERN_C_DECL void F_0201aff8(void);
 EXTERN_C_DECL void F_0201849c(R1iLink*, s32);
 EXTERN_C_DECL void F_0201b00c(void);
@@ -359,7 +336,6 @@ EXTERN_C_DECL void F_0201b00c(void);
 #undef F_0200db54
 #undef F_020119c4
 #undef F_0201276c
-#undef F_02019704
 #undef F_0201849c
 // (forward declarations: ROM order differs from the old file order)
 void R1i_PollDev(void);
@@ -408,8 +384,6 @@ void func_0201c884(void);
 // CP15 cache maintenance, the vsnprintf shims, and the EWRAM flag records.
 //
 // Conventions fixed by measurement on this unit's own bytes (see docs/decomp/r1b.tsv):
-//   * `OS_RestoreInterrupts` is a varargs NO-ARG call.  A typed parameter makes mwcc
-//     materialise the argument and costs 4 bytes on every function in the band.
 //   * The `x = (w & m) != 0` predicate is written DIRECTLY into the consuming test.
 //     Bound to a helper or a named local, mwcc materialises a `movne/moveq` pair.
 //   * CP15 and CPSR moves are unreachable from C; `__asm { mcr/mrc }` emits them
@@ -436,10 +410,8 @@ extern "C" void MI_CpuFill8(...);
 
 extern "C" void func_0200f69c(...);
 
-EXTERN_C_DECL void func_02019704(...);
 EXTERN_C_DECL void func_0201aff8(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0201b00c(...);
 EXTERN_C_DECL void func_0201ca78(...);
 
@@ -477,8 +449,6 @@ void R1b_Unlink(void* head, void* node, u32 key, s32 mode);
 #define F_0201af7c R1D_F_0201af7c
 #define F_02010208 R1D_F_02010208
 #define F_02019dd4 R1D_F_02019dd4
-#define F_02019704 R1D_F_02019704
-#define F_02019718 R1D_F_02019718
 #define func_0201c848 R1D_func_0201c848
 #define func_0201d70c R1D_func_0201d70c
 #define func_0201d7b4 R1D_func_0201d7b4
@@ -506,9 +476,7 @@ extern "C" void func_0201cc4c(...);
 
 extern "C" void func_0201c7c4(...);
 
-EXTERN_C_DECL void func_02019704(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void FSi_TranslateCommand(...);
 
 // ===================================================================== CP15
@@ -524,8 +492,6 @@ EXTERN_C_DECL void FSi_TranslateCommand(...);
 #undef F_0201af7c
 #undef F_02010208
 #undef F_02019dd4
-#undef F_02019704
-#undef F_02019718
 #undef func_0201c848
 #undef func_0201d70c
 #undef func_0201d7b4
@@ -579,6 +545,8 @@ R1gS8* R1g_StrCpy(R1gS8* d, R1gS8* s);
 #define EXTERN_C_DECL extern "C"
 
 #include "r1f.h"
+#include "r1e_cp_div.h"
+#include "sdk_tp.h"
 
 extern "C" void func_0201cd30(...);
 
@@ -615,49 +583,64 @@ extern "C" u32 GX_GetBankForOBJExtPltt(void)
 }
 
 // rom: 0x0201c490 R1e_BlitSetup
-extern "C" void _Z13R1h_EnableIrqj(u32);
-extern "C" s32 _Z13R1e_BlitSetupP7R1eBlitjjjj(R1eBlit* p, u16 a, u16 b, u16 c, u16 d, u16 e, u16 f, u16 g, u16 h)
+#pragma push
+#pragma opt_propagation off
+// TP_CalcCalibrateParam (NitroSDK): works out the touch panel's calibration from two touched points, each given as
+// the raw sample and the pixel it belongs to. Returns 1 if the points can't be used or a result doesn't fit an s16.
+// Both divisions run on the hardware divider, the second while the x axis is being finished.
+extern "C" s32 _Z13R1e_BlitSetupP7R1eBlitjjjj(TPCalibrateParam* param, u16 rawX1, u16 rawY1, u16 lcdX1, u16 lcdY1,
+                                              u16 rawX2, u16 rawY2, u16 lcdX2, u16 lcdY2)
 {
     u32 irq;
-    s32 q;
-    s32 dy;
-    s32 ny;
-    if (a >= 0x1000 || b >= 0x1000 || e >= 0x1000 || f >= 0x1000) return 1;
-    if (c >= 0x100 || g >= 0x100 || d >= 0xC0 || h >= 0xC0) return 1;
-    if (c == g || d == h || a == e || b == f) return 1;
-    irq = ((u32 (*)(void))_Z13func_02019704v)();
+    s32 value;
+    s32 originY;
+    s32 min;
+    s32 dotSize;
+    s32 rawSum;
+    s32 lcdDiffY;
+    s32 rawDiffY;
+    if (rawX1 >= TP_RAW_MAX || rawY1 >= TP_RAW_MAX || rawX2 >= TP_RAW_MAX || rawY2 >= TP_RAW_MAX) return 1;
+    if (lcdX1 >= TP_LCD_WIDTH || lcdX2 >= TP_LCD_WIDTH || lcdY1 >= TP_LCD_HEIGHT || lcdY2 >= TP_LCD_HEIGHT) return 1;
+    if (lcdX1 == lcdX2 || lcdY1 == lcdY2 || rawX1 == rawX2 || rawY1 == rawY2) return 1;
+
+    irq = func_02019704();      // OS_DisableInterrupts
     *(volatile u16*)0x04000280 = 0;
-    *(volatile s32*)0x04000290 = (a - e) << 8;
-    *(u64*)0x04000298 = (u32)(c - g);
-    dy = d - h;
-    ny = b - f;
+    *(volatile s32*)0x04000290 = (rawX1 - rawX2) << 8;
+    *(u64*)0x04000298 = (u32)(lcdX1 - lcdX2);
+    rawDiffY = rawY1 - rawY2;
+    lcdDiffY = lcdY1 - lcdY2;
     while (*(volatile u16*)0x04000280 & 0x8000) {}
-    q = *(volatile s32*)0x040002A0;
+    value = *(volatile s32*)0x040002A0;
     *(volatile u16*)0x04000280 = 0;
-    *(volatile s32*)0x04000290 = ny << 8;
-    *(u64*)0x04000298 = (u32)dy;
-    if (q >= 0x8000 || q < -0x8000) {
-        _Z13R1h_EnableIrqj(irq);
+    *(volatile s32*)0x04000290 = rawDiffY << 8;
+    *(u64*)0x04000298 = (u32)lcdDiffY;
+    if (value >= 0x8000 || value < -0x8000) {
+        R1h_EnableIrq(irq);     // OS_RestoreInterrupts
         return 1;
     }
-    p->f04 = (s16)q;
-    q = (s32)((((a + e) << 8) - p->f04 * (c + g)) << 9) >> 16;
-    if (q >= 0x8000 || q < -0x8000) {
-        _Z13R1h_EnableIrqj(irq);
+    param->xDotSize = (s16)value;
+    value = (s32)((((rawX1 + rawX2) << 8) - param->xDotSize * (lcdX1 + lcdX2)) << 9) >> 16;
+    if (value >= 0x8000 || value < -0x8000) {
+        R1h_EnableIrq(irq);
         return 1;
     }
-    p->f00 = (s16)q;
+    param->x0 = (s16)value;
+
     while (*(volatile u16*)0x04000280 & 0x8000) {}
-    q = *(volatile s32*)0x040002A0;
-    _Z13R1h_EnableIrqj(irq);
-    if (q >= 0x8000 || q < -0x8000) return 1;
-    p->f06 = (s16)q;
-    q = (s32)((((b + f) << 8) - p->f06 * (d + h)) << 9) >> 16;
-    if (q >= 0x8000 || q < -0x8000) return 1;
-    p->f02 = (s16)q;
+    value = *(volatile s32*)0x040002A0;
+    R1h_EnableIrq(irq);
+    if (value >= 0x8000 || value < -0x8000) return 1;
+    param->yDotSize = (s16)value;
+    originY = lcdY1 + lcdY2;
+    rawSum = rawY1 + rawY2;
+    dotSize = param->yDotSize;
+    min = -0x8000;
+    originY = (s32)(((rawSum << 8) - dotSize * originY) << 9) >> 16;
+    if (originY >= 0x8000 || originY < min) return 1;
+    param->y0 = (s16)originY;
     return 0;
 }
-
+#pragma pop
 // rom: 0x201c67c func_0201c67c
 // Raw touch-panel sample -> screen coordinates: copied through until the panel is calibrated,
 // then each axis is (raw * 4 - origin) * scale >> 22, clamped to 0..255 / 0..191.
@@ -726,7 +709,7 @@ void R1i_PollDev(void) {
     bits = &g_020dfbe4;
     for (;;) {
         if (((*bits & 2) && F_02019768() == 0x12) ||
-            ((*bits & 4) && F_0201975c() == 0x80) ||
+            ((*bits & 4) && R1g_VFlag() == 0x80) ||
             ((*bits & 8) && lock->r1i_h00 == 0))
             F_0201a254();
         if (*head == 0) break;
@@ -835,8 +818,6 @@ void func_0201c958(u32 tag, u32 data, s32 err)
         func_0201c854(res);
 }
 
-#define func_02019704 R1C_func_02019704
-#define func_02019718 R1C_func_02019718
 #define func_0201cf70 R1C_func_0201cf70
 // ---------------------------------------------------------------------------------------
 // 0x0201ca78 - claim the global queue, then post every element of a list under the lock.
@@ -849,7 +830,7 @@ s32 R1c_QueueAlloc(const u32* a, s32 n, s32 b, void (*d)(u32, u32*), u32* e)
     s32 i;
     u32 s = func_02019704();
     if (*(u32 *) (data_0212b920 + 0x30) != 0) {
-        ((void (*)(u32)) func_02019718)(s);
+        ((void (*)(u32)) R1h_EnableIrq)(s);
         return 1;
     }
     *(u32 *) (data_0212b920 + 0x30) = 1;
@@ -858,11 +839,9 @@ s32 R1c_QueueAlloc(const u32* a, s32 n, s32 b, void (*d)(u32, u32*), u32* e)
     *(u32 **) (data_0212b920 + 0x38) = e;
     for (i = 0; i < n; i++)
         ((void (*)(u32)) func_0201cf70)(a[i]);
-    ((void (*)(u32)) func_02019718)(s);
+    ((void (*)(u32)) R1h_EnableIrq)(s);
     return 0;
 }
-#undef func_02019704
-#undef func_02019718
 #undef func_0201cf70
 
 // ---------------------------------------------------------------------------------------
@@ -1019,7 +998,7 @@ extern "C" void func_0201cea0(void)
             func_02019780(0x51d23);
         } while (func_0201ce54() != 0);
     }
-    _Z13func_02019704v();
+    func_02019704();
     func_02015918();
     func_021894e4();
     for (;;)
@@ -1089,8 +1068,6 @@ void R1e_BlockInit(void)
 #define PM_REG_IF (*(volatile u32*)0x04000214)
 #define PM_DISPCNT_MAIN (*(volatile u32*)0x04000000)
 #define PM_DISPCNT_SUB (*(volatile u32*)0x04001000)
-#define func_02019704 R1C_func_02019704
-#define func_02019718 R1C_func_02019718
 static inline u16 pm_SetIme(u16 v) { u16 prev = PM_REG_IME; PM_REG_IME = v; return prev; }
 // rom: 0x201d038 func_0201d038
 void func_0201d038(u32 trigger, u32 logic, u32 keyPattern)
@@ -1106,7 +1083,7 @@ void func_0201d038(u32 trigger, u32 logic, u32 keyPattern)
     enabled = func_02019704();
     prevMask = ((u32 (*)(u32))func_02016f78)(0xffffffff);
     func_02016f1c((((s32 (*)(void))func_02018efc)() ? 8 : 0) | 0x40000);
-    ((void (*)(u32))func_02019718)(enabled);
+    ((void (*)(u32))R1h_EnableIrq)(enabled);
     pm_SetIme(1);
     if (trigger & 8) {
         u16 s = ((u16 (*)(void))func_020197d8)();
@@ -1149,13 +1126,11 @@ void func_0201d038(u32 trigger, u32 logic, u32 keyPattern)
     func_02019780(0x360000);
     pm_SetIme(0);
     func_02016f1c(prevMask);
-    ((void (*)(u32))func_02019718)(enabled);
+    ((void (*)(u32))R1h_EnableIrq)(enabled);
     pm_SetIme(prevIme);
     if (dead) func_0201cea0();
     func_0201d650(*(u32*)(data_0212b920 + 4));
 }
-#undef func_02019704
-#undef func_02019718
 
 // rom: 0x201d314 Cache_Sync
 s32 Cache_Sync(s32 mode, s32 sel, s32 force, s32 lookup)
@@ -1226,7 +1201,7 @@ void R1b_Unlink(void* head, void* node, u32 key, s32 mode)
     if (head == 0)
         return;
     *(u32 *) ((u8 *) node + 8) = key;
-    u32 s = ((u32 (*)(void)) _Z13func_02019704v)();
+    u32 s = func_02019704();
     cur = *(u8 **) head;
     prev = 0;
     while (cur != 0) {
@@ -1245,7 +1220,7 @@ void R1b_Unlink(void* head, void* node, u32 key, s32 mode)
         *(void **) (prev + 0xc) = node;
     else
         *(void **) head = node;
-    ((void (*)(u32)) func_02019718)(s);
+    ((void (*)(u32)) R1h_EnableIrq)(s);
 }
 
 // rom: 0x201d5f8 func_0201d5f8
@@ -1255,7 +1230,7 @@ void func_0201d5f8(void* head, void* node)
     u8* prev;
     if (head == 0)
         return;
-    u32 s = ((u32 (*)(void)) _Z13func_02019704v)();
+    u32 s = func_02019704();
     cur = *(u8 **) head;
     prev = cur;
     while (cur != 0) {
@@ -1269,7 +1244,7 @@ void func_0201d5f8(void* head, void* node)
         prev = cur;
         cur = *(u8 **) (cur + 0xc);
     }
-    ((void (*)(u32)) func_02019718)(s);
+    ((void (*)(u32)) R1h_EnableIrq)(s);
 }
 
 // 0x0201d650 - walk a callback chain; the head is tested twice (entry and back edge).

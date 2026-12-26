@@ -17,6 +17,7 @@ from build_paths import temp_scratch_dir, wire
 from codegen_matrix import compile_obj, source_include_flags
 from gen_data_unit import BASE, REGIONS, SYM_RE, data_relocations, load_model, parse_units
 from verify_matches import VERSION, flags_for
+from source_layout import Layout, WEAK
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -76,8 +77,8 @@ def data_symbol(path, name, size, model=None, address=None):
         if not symbols or len(symbols) != 1:
             raise ValueError(f'{name}: missing or ambiguous symbol')
         symbol = symbols[0]
-        if symbol['st_info']['type'] != 'STT_OBJECT' or symbol['st_info']['bind'] != 'STB_GLOBAL':
-            raise ValueError(f'{name}: not a global data object')
+        if symbol['st_info']['type'] != 'STT_OBJECT' or symbol['st_info']['bind'] not in WEAK | {'STB_GLOBAL'}:
+            raise ValueError(f'{name}: not a global/weak data object')
         index = symbol['st_shndx']
         if not isinstance(index, int):
             raise ValueError(f'{name}: no initialized section')
@@ -125,20 +126,24 @@ def compare_bytes(actual, expected):
         raise ValueError(f'data byte differs at +0x{offset:x}')
 
 
-def claim_extent(model, units, claim, *, allow_relocations=False):
+def claim_extent(model, units, claim, *, allow_relocations=False, layout=None):
     source, size = claim['source'], int(claim['bytes'])
     understood = int(claim['understood_bytes'])
     symbols = model['by_name'].get(claim['symbol'], [])
     if len(symbols) != 1 or symbols[0][1] != 'data' or not 0 <= understood <= size:
         raise ValueError(f'invalid data claim: {claim}')
     address = symbols[0][2]
-    lo, hi = units.get(source, {}).get('.data', (0, 0))
-    if size <= 0 or not lo <= address < address + size <= hi:
-        raise ValueError(f'{source}: claim outside owned initialized data')
     owners = [name for name, sections in units.items() if '.data' in sections
               and address < sections['.data'][1] and sections['.data'][0] < address + size]
-    if owners != [source]:
-        raise ValueError(f'{source}: ambiguous initialized-data ownership')
+    route = layout.by_owner.get((owners[0], '.data')) if layout and len(owners) == 1 else None
+    if route:
+        owned = route['kind'] == 'data' and route['lo'] <= address < address + size <= route['hi'] and \
+                any(item['source'] == source for item in route['inputs'])
+    else:
+        lo, hi = units.get(source, {}).get('.data', (0, 0))
+        owned = owners == [source] and lo <= address < address + size <= hi
+    if size <= 0 or not owned:
+        raise ValueError(f'{source}: claim outside uniquely owned initialized data')
     if not allow_relocations and any(site < address + size and site + 4 > address
                                     for site, kind, target, addend in model['relocs']):
         raise ValueError(f'{source}: original ROM relocation needs resolved-pointer proof')
@@ -161,10 +166,11 @@ def main():
     for region in (args.region,) if args.region else REGIONS:
         model = load_model(region)
         units = parse_units(model['model'] / 'delinks.txt')
+        layout = Layout(model['model'], ROOT / 'dsd/arm9/source_layout.json', ROOT / 'dsd/arm9')
         objects, ranges = {}, []
         for claim in claims:
             source = Path(claim['source'])
-            address, size = claim_extent(model, units, claim, allow_relocations=True)
+            address, size = claim_extent(model, units, claim, allow_relocations=True, layout=layout)
             if any(address < end and start < address + size for start, end in ranges):
                 raise ValueError(f'{region}: overlapping data claims')
             ranges.append((address, address + size))

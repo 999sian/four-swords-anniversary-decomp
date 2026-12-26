@@ -23,6 +23,7 @@ typedef unsigned int   u32;
 typedef signed int     s32;
 #include "../region.h"
 #include "s3_Context.h"
+#include "ent_pool.h"
 
 
 extern "C" void F_02081160(u8*);
@@ -96,13 +97,8 @@ EXTERN_C_DECL void func_020548f4(void);                               // 0x02054
 EXTERN_C_DECL void func_02084460(void);                               // 0x02084460
 EXTERN_C_DECL void func_0204ad38(s32 a, u32 b, u32 c, u32 d);          // 0x0204AD38
 EXTERN_C_DECL void  showMessage(void* ctx, u32 key, void* a, void* b, int c); // 0x0208DEA0
-EXTERN_C_DECL void* _ZN11GameContext7getFontEv(void* ctx);           // 0x0208DFC0  GameContext::getFont
+EXTERN_C_DECL NNSG2dFont* _ZN11GameContext7getFontEv(void* ctx);      // 0x0208DFC0
 EXTERN_C_DECL void* Wm_Get(void);                                     // 0x02093B5C
-EXTERN_C_DECL void  func_020a0f24(void* a, void* b);                  // 0x020A0F24
-EXTERN_C_DECL void  func_020a0fec(void* a, void* b, void* c);          // 0x020A0FEC
-EXTERN_C_DECL void  func_020a1100(void* a, u32 b);                    // 0x020A1100
-EXTERN_C_DECL void  func_020a1108(void* a, u32 b);                    // 0x020A1108
-EXTERN_C_DECL void  func_020a1110(void* a, void* b, u32 c);            // 0x020A1110
 EXTERN_C_DECL void  Cls_0211edd8__ct(void* p);                        // 0x020A16C4
 EXTERN_C_DECL void  func_020c5094(void* font, u32 a, u16* buf);       // 0x020C5094
 
@@ -249,17 +245,6 @@ struct S6MenuState {
     /* 0xDF */ u8            confirmTimer; // +0xDF
 };
 
-struct S6ColorVtbl {
-    void* f0;
-    void (*setColor)(void* self, u32 color);
-};
-
-struct S6ContextView {
-    /* 0x00 */ u8           pad00[0x80];
-    /* 0x80 */ u8           v80[4];
-    /* 0x84 */ u8           sub84[0x14];
-    /* 0x98 */ S6ColorVtbl* vtbl98;
-};
 
 struct S6SpawnTable {
     /* 0x00 */ u8  pad00[0x18];
@@ -550,66 +535,72 @@ u32* func_0204be28(Ent* src, u8 a, u8 b)
 }
 
 // rom: 0x0204be88 Ent_Free (Func_0204be88)
+// Remove an entity from the game: release its sprite's graphics and palette, tell the spawner an enemy came
+// from, and take it off its list. The record itself is only queued: EntPool_FlushDeferred makes it free.
 void Ent_Free(u8* p)
 {
     Ent* e = (Ent*)p;
-    u16 v;
-    const u16* ent;
-    if (e->m04 == 0)
+    u16 palette;
+    const u16* sprite;
+    if (e->m04 == 0)  // not on a list: freed already
         return;
     if (e->m53 != 0)
-        F_02081160(p);
+        Sprite_ReleaseGraphics(p);
     switch (e->m08) {
-    case 3: {
-        Ent* o = e->m60;
-        if (o != 0) {
-            o->m62 -= 1;
+    case ENT_ENEMY: {
+        Ent* spawner = e->m60;
+        if (spawner != 0) {
+            spawner->m62 -= 1;  // enemies left
             if (e->m68 != 0) {
-                o = e->m60;
-                o->m64 &= (u16)~g_entSlots[(e->m68 - 1) & 0x1f];
+                spawner = e->m60;
+                spawner->m64 &= (u16)~g_bits[(e->m68 - 1) & 0x1f];
             }
         }
-        ent = data_020d382c + e->m09 * 8;
-        if (ent[0] == 0xffff) {
-            v = (data_020d3738[ent[1]] + e->m0a * 8)[1];
-            if (!(v & 0x8000))
-                Msg_AgeAll(v & 0xff);
+        sprite = g_enemySprites + e->m09 * ENEMY_RECORD_SIZE;
+        if (sprite[0] == SPRITE_BY_SUBTYPE) {
+            palette = (g_enemySubtypeSprites[sprite[1]] + e->m0a * ENEMY_RECORD_SIZE)[1];
+            if (!(palette & SPRITE_FIXED))
+                Sprite_ReleasePalette(palette & SPRITE_ID_MASK);
         } else {
-            v = ent[1];
-            if (!(v & 0x8000))
-                Msg_AgeAll(v & 0xff);
+            palette = sprite[1];
+            if (!(palette & SPRITE_FIXED))
+                Sprite_ReleasePalette(palette & SPRITE_ID_MASK);
         }
         break;
     }
-    case 6:
-        ent = data_020dc340 + e->m09 * 3;
-        if (ent[0] == 0xffff) {
-            v = (data_020dc1d0[ent[1]] + e->m0a * 3)[1];
-            if (!(v & 0x8000))
-                Msg_AgeAll(v & 0xff);
-        } else if (ent[0] != 0xfffe) {
-            v = ent[1];
-            if (!(v & 0x8000))
-                Msg_AgeAll(v & 0xff);
+    case ENT_OBJECT:
+        sprite = g_objectSprites + e->m09 * OBJECT_RECORD_SIZE;
+        if (sprite[0] == SPRITE_BY_SUBTYPE) {
+            palette = (g_objectSubtypeSprites[sprite[1]] + e->m0a * OBJECT_RECORD_SIZE)[1];
+            if (!(palette & SPRITE_FIXED))
+                Sprite_ReleasePalette(palette & SPRITE_ID_MASK);
+        } else if (sprite[0] != SPRITE_NONE) {
+            palette = sprite[1];
+            if (!(palette & SPRITE_FIXED))
+                Sprite_ReleasePalette(palette & SPRITE_ID_MASK);
         }
         break;
-    case 4:
-        ent = data_020dd0d0 + e->m09 * 8;
-        if (ent[0] == 0xffff) {
-            v = (data_020dd068[ent[1]] + e->m0a * 8)[1];
-            if (!(v & 0x8000))
-                Msg_AgeAll(v & 0xff);
+    case ENT_KIND4:
+        sprite = g_kind4Sprites + e->m09 * KIND4_RECORD_SIZE;
+        if (sprite[0] == SPRITE_BY_SUBTYPE) {
+            palette = (g_kind4SubtypeSprites[sprite[1]] + e->m0a * KIND4_RECORD_SIZE)[1];
+            if (!(palette & SPRITE_FIXED))
+                Sprite_ReleasePalette(palette & SPRITE_ID_MASK);
         } else {
-            v = ent[1];
-            if (!(v & 0x8000))
-                Msg_AgeAll(v & 0xff);
+            palette = sprite[1];
+            if (!(palette & SPRITE_FIXED))
+                Sprite_ReleasePalette(palette & SPRITE_ID_MASK);
         }
         break;
     }
+
+    // Unlink it (m00 = previous, m04 = next). If it is being ticked, step back so that the tick loop goes on
+    // with the next one.
     ((Ent*)e->m00)->m04 = e->m04;
     ((Ent*)e->m04)->m00 = e->m00;
-    if (e == (Ent*)data_0212c52c)
-        data_0212c52c = (u32*)e->m00;
+    if (e == (Ent*)g_tickedEnt)
+        g_tickedEnt = (u32*)e->m00;
+
     // m1c before m3c: this order is what puts the zero in r2 after the list unlink
     e->m1c &= ~3;
     e->m3c = 0;
@@ -617,11 +608,11 @@ void Ent_Free(u8* p)
     e->m42 = 0;
     e->m45 = 0;
     e->m04 = 0;
-    data_02134dd0[data_021348d4[0]++] = ((u32)e - (u32)data_0212f890) >> 7;
+    g_freedEnts[g_freedEntCount[0]++] = ((u32)e - (u32)data_0212f890) >> 7;
     if ((u32*)e < POOL0_END)
-        data_0212c4f4--;
+        g_primaryEntCount--;
     else
-        data_0212c4cc--;
+        g_secondaryEntCount--;
 }
 
 // rom: 0x0204c108 func_0204c108
@@ -773,108 +764,131 @@ void func_0204c3a4(u8* a, u8* b, u8* c, u8* d, u16 key, void* data)
     *c = (u8)(n + 2);
 }
 
-// rom: 0x0204c4bc func_0204c4bc
-u32 func_0204c4bc(void* dest, MsgBox* src)
+// MsgBox_Render: draws a message into the tilemap and characters that `src` describes. With MSGBOX_FRAME it
+// first sizes a frame to fit the text, places it on the screen, draws it and fills its inside; it then
+// returns the size of the inside in tiles, (columns << 16) | rows, and otherwise 0.
+// `messageId` is the message's number; 0 draws the ASCII string at data_02103c74.cur instead.
+// `src` itself stays as it is: everything is worked out in a copy.
+u32 func_0204c4bc(void* messageId, MsgBox* src)
 {
-    MsgBox s;
-    u32 sz;
+    enum {
+        // MsgBox::m12
+        MSGBOX_FRAME = 0x01,
+        MSGBOX_FRAME_STYLE = 0x0e,
+        MSGBOX_FRAME_PALETTE = 0xf0,
+        // MsgBox::m13
+        MSGBOX_CENTRE_X = 0x01,
+        MSGBOX_KEEP_Y = 0x08,
+        MSGBOX_CENTRE_Y = 0x10,
+        MSGBOX_BOTTOM = 0x20,
+
+        MAP_WIDTH = 0x20,           // a tilemap row
+        TILE_BYTES = 0x20,          // 4 bits per pixel
+        FRAME_TILES = 5,            // the frame's own tiles; the one after them fills the inside
+        FRAME_TILES_FILE = 0x1b6
+    };
+    MsgBox box;
+    u32 fileSize;
     s32 rows;
-    u16* org;
-    u16 attr;
+    u16* frame;
+    u16 frameTile;
     s32 cols;
-    s32 w;
-    u32 v;
-    func_02015af8(src, &s, 0x38);
+    s32 width;
+    u32 textSize;
+    func_02015af8(src, &box, 0x38);
     cols = 0;
     rows = cols;
-    if (s.m12 & 1) {
-        u8* data = getDataSize((void*)GetGlobalContext(), &sz, 0x1b6);
-        MIi_CpuCopyFast(data + ((s.m12 & 0xe) * sz >> 1), s.buf, 0xa0);
-        func_02015c28(s.buf + 0xa0, data_020d7d2c[s.m17] & 0xff, 0x20);
-        s.buf += 0xc0;
-        v = func_0204c2e0((u32)dest, 1, s.m34);
-        w = s.m14;
+    if (box.m12 & MSGBOX_FRAME) {
+        // The frame's tiles go first, then a plain one in the text's background colour, then the text.
+        u8* data = getDataSize((void*)GetGlobalContext(), &fileSize, FRAME_TILES_FILE);
+        MIi_CpuCopyFast(data + ((box.m12 & MSGBOX_FRAME_STYLE) * fileSize >> 1), box.buf, FRAME_TILES * TILE_BYTES);
+        func_02015c28(box.buf + FRAME_TILES * TILE_BYTES, data_020d7d2c[box.m17] & 0xff, TILE_BYTES);
+        box.buf += (FRAME_TILES + 1) * TILE_BYTES;
+        // Width in pixels in the low half, then two line counts; a line is two tiles high, plus the gap (m16).
+        textSize = Msg_MeasureKey((u32)messageId, 1, box.m34);
+        width = box.m14;
         {
-            u8 h16 = (u8)((s32)v >> 16);
-            rows = ((s32)v >> 24) * (s32)s.m16 + (u32)h16 * 2;
+            u8 lines = (u8)((s32)textSize >> 16);
+            rows = ((s32)textSize >> 24) * (s32)box.m16 + (u32)lines * 2;
         }
-        if (w == 0)
-            w = (u16)v;
-        s.m1c = rows;
-        if (s.m1b < w)
-            w = s.m1b;
-        cols = (w + 7) / 8;
-        if (!(s.m13 & 8)) {
-            if (s.m13 & 0x10)
-                s.m00 += 0x180 - ((rows + 2) / 2) * 32;
-            else if (s.m13 & 0x20)
-                s.m00 += 0x300 - (rows + 2) * 32;
+        if (width == 0)
+            width = (u16)textSize;
+        box.m1c = rows;
+        if (box.m1b < width)
+            width = box.m1b;
+        cols = (width + 7) / 8;
+        // The frame adds a tile on every side. The screen is 24 tiles high.
+        if (!(box.m13 & MSGBOX_KEEP_Y)) {
+            if (box.m13 & MSGBOX_CENTRE_Y)
+                box.m00 += 12 * MAP_WIDTH - ((rows + 2) / 2) * MAP_WIDTH;
+            else if (box.m13 & MSGBOX_BOTTOM)
+                box.m00 += 24 * MAP_WIDTH - (rows + 2) * MAP_WIDTH;
         }
-        org = s.m00;
-        if (!(s.m13 & 1)) {
-            s.m00 += 1;
+        frame = box.m00;
+        if (!(box.m13 & MSGBOX_CENTRE_X)) {
+            box.m00 += 1;
         } else {
             cols = (cols + 1) & 0xfe;
-            org = org - (cols / 2 + 1) + 0x10;
-            s.m00 += 0x10;
+            frame = frame - (cols / 2 + 1) + MAP_WIDTH / 2;
+            box.m00 += MAP_WIDTH / 2;
         }
-        attr = (s.m10 & 0x3ff) | ((s.m12 & 0xf0) << 8);
+        frameTile = (box.m10 & 0x3ff) | ((box.m12 & MSGBOX_FRAME_PALETTE) << 8);
         {
-            u16* p0 = s.m00;
-            s.m00 = p0 + 0x20;
+            u16* top = box.m00;
+            box.m00 = top + MAP_WIDTH;
         }
-        func_0204ad38((s32)org, (s16)cols, (s16)rows, attr);
-        org++;
+        func_0204ad38((s32)frame, (s16)cols, (s16)rows, frameTile);
+        frame++;
         {
-            u16 i = (u16)rows;
-            i--;
+            u16 row = (u16)rows;
+            row--;
             if ((u16)rows != 0) {
-                u16 fill = attr + 5;
-                s32 cm1 = cols - 1;
+                u16 fill = frameTile + FRAME_TILES;
+                s32 lastCol = cols - 1;
                 do {
-                    u16* p;
-                    s32 j;
-                    org += 0x20;
-                    p = org;
-                    j = cm1;
+                    u16* cell;
+                    s32 col;
+                    frame += MAP_WIDTH;
+                    cell = frame;
+                    col = lastCol;
                     if (cols > 0) {
                         do {
-                            *p++ = fill;
-                        } while (j-- > 0);
+                            *cell++ = fill;
+                        } while (col-- > 0);
                     }
-                } while (i-- != 0);
+                } while (row-- != 0);
             }
         }
-        s.m10 += 6;
+        box.m10 += FRAME_TILES + 1;
     }
-    if (dest != 0) {
-        S6ContextView* c1;
-        u32 c;
-        S6ContextView* ctx;
-        if (s.m13 & 1) {
-            func_0204c2e0((u32)dest, 0, s.m34);
-            s.m00 -= cols / 2;
-            s.m1b = cols << 3;
+    if (messageId != 0) {
+        GameContext* textContext;
+        u32 background;
+        GameContext* ctx;
+        if (box.m13 & MSGBOX_CENTRE_X) {
+            Msg_MeasureKey((u32)messageId, 0, box.m34);
+            box.m00 -= cols / 2;
+            box.m1b = cols << 3;
         }
-        func_020a1100(((S6ContextView*)GetGlobalContext())->v80, 2);
-        func_020a1108(((S6ContextView*)GetGlobalContext())->v80, 0x10);
-        func_020a0fec(((S6ContextView*)GetGlobalContext())->v80, &s, dest);
-        c = data_020d7d2c[s.m17] & 0xf;
-        ctx = (S6ContextView*)GetGlobalContext();
-        ctx->vtbl98->setColor(ctx->sub84, c);
-        c1 = (S6ContextView*)GetGlobalContext();
-        showMessage((void*)GetGlobalContext(), (u32)dest, (void*)s.m34, c1->v80, s.m24);
+        func_020a1100(&static_cast<GameContext*>(GetGlobalContext())->v80, 2);
+        func_020a1108(&static_cast<GameContext*>(GetGlobalContext())->v80, 0x10);
+        func_020a0fec(&static_cast<GameContext*>(GetGlobalContext())->v80, &box, (u32)messageId);
+        background = data_020d7d2c[box.m17] & 0xf;
+        ctx = static_cast<GameContext*>(GetGlobalContext());
+        ctx->v80.canvas.funcs->clear(&ctx->v80.canvas, background);
+        textContext = static_cast<GameContext*>(GetGlobalContext());
+        showMessage((void*)GetGlobalContext(), (u32)messageId, (void*)box.m34, &textContext->v80, box.m24);
     } else {
-        if (s.m13 & 1) {
-            s16 n = (s32)(func_0204c34c((const char*)data_02103c74.cur, 1) + 7) / 8;
-            s.m00 -= (n + 1) / 2;
-            s.m1b = n << 3;
-            s.m1c = (s.m16 + 1) << 1;
+        if (box.m13 & MSGBOX_CENTRE_X) {
+            s16 textCols = (s32)(Msg_MeasureAscii((const char*)data_02103c74.cur, 1) + 7) / 8;
+            box.m00 -= (textCols + 1) / 2;
+            box.m1b = textCols << 3;
+            box.m1c = (box.m16 + 1) << 1;
         }
-        func_020a0f24(((S6ContextView*)GetGlobalContext())->v80, &s);
-        func_020a1110(((S6ContextView*)GetGlobalContext())->v80, data_02103c74.cur, src->m13 & 1);
+        func_020a0f24(&static_cast<GameContext*>(GetGlobalContext())->v80, &box);
+        func_020a1110(&static_cast<GameContext*>(GetGlobalContext())->v80, static_cast<const char*>(data_02103c74.cur), src->m13 & MSGBOX_CENTRE_X);
     }
-    if (s.m12 & 1)
+    if (box.m12 & MSGBOX_FRAME)
         return ((u32)(u16)cols << 16) | (u16)rows;
     return 0;
 }

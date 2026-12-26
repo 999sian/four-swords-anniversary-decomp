@@ -18,5 +18,5 @@
 0x02096cd4	Link_Tick	Per-frame link advance: step the counter, run the endpoint or the owner callback, retrigger on the alternate path.
 0x0209554c	Rule_AdvancePattern	Advance the rule's pattern cursor, wrap it at 0x0211B298[0], and snap the link to the nearest matching cell.
 0x0209625c	Cls_0211b0cc_Build	Solver / board build for one rule (0xA78 bytes; not yet decompiled).
-0x02096e48	Cls_0211b0cc_Solve	Solver pass (0x12EC bytes; not yet decompiled).
-0x02098134	Cls_0211b0cc_Resolve	Solver pass (0x12F4 bytes; not yet decompiled).
+0x02096e48	Cls_0211b0cc_Solve	Check the partner's candidate directions against tile and collision masks while the link is within bounds.
+0x02098134	Cls_0211b0cc_Resolve	Resolve link displacement against axis limits, filter blocked directions and choose the partner's speed.

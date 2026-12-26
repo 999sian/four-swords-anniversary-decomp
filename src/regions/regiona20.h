@@ -113,6 +113,29 @@ struct Pend {
     u16    timer; // +6
 };
 
+// --- room tilemap --------------------------------------------------------------------------------
+// Tilemap layer selectors, as MapTileAt2 takes them and as kept in an entity's layer (+0x50).
+enum { MAP_LAYER_LOWER = 0x4000, MAP_LAYER_UPPER = 0x8000 };
+
+// A cell index is (y << 6) | x, in tiles of 16x16 pixels.
+enum {
+    MAP_CELL_X = 0x003f,
+    MAP_CELL_Y = 0x0fc0,
+    MAP_CELLS_PER_ROW = 0x40
+};
+
+// A map tile that comes with an entity (Layout_EmitFrames).
+struct TileObject {
+    u16 tile;     // +0  TILE_OBJECT_END ends the table
+    u16 kind;     // +2  EntKind
+    u16 type;     // +4
+    u16 params;   // +6  low byte: the entity's param, high byte: its flags
+};
+enum { TILE_OBJECT_END = 0xffff };
+
+#define g_upperTileObjects data_020cd744
+#define g_lowerTileObjects data_020cd798
+
 // --- globals this cluster touches --------------------------------------------------------------
 EXTERN_C_DECL u8     g_021348e4;      // 0x021348E4  used count of the 16-slot request ring
 EXTERN_C_DECL u8     g_021348f0;      // 0x021348F0  used count of the 8-slot pool at 0x02134E70

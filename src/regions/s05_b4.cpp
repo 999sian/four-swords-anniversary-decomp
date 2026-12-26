@@ -19,6 +19,7 @@
 #include "../region.h"
 
 #include "s05_obj.h"
+#include "s05_b4_start.h"
 
 extern "C" void func_02049c34(...);
 
@@ -786,71 +787,91 @@ extern "C" void Scene_IntroSequence(void)
 }
 
 // ---------------------------------------------------------------- 0x02044b44
-// Eleven-way scene phase state machine on the phase byte at 0x021349C0+0, driving the
-// palette cross-fade state at 0x0212C5AC.  Every arm ends in `pop`, so the switch is
-// fall-through on the source side and each case returns in place.
+// Second half of the cutscene, one call per frame after Scene_IntroSequence is done: fades the
+// scene to near white, lets the players act, fades back, shows a message, then fades out and moves
+// on to the next phase (g_0212c4dc).
 // rom: 0x02044b44 Scene_StateTick
 void Scene_StateTick(void)
 {
-    u8 lvl;
+    enum {
+        STATE_START,
+        STATE_FADE_TO_WHITE,
+        STATE_START_PLAYERS,
+        STATE_WAIT_PLAYERS,
+        STATE_FADE_BACK,
+        STATE_FACE_UP,
+        STATE_OPEN_MESSAGE,
+        STATE_WAIT_MESSAGE,
+        STATE_WAIT_BUTTONS,
+        STATE_LOOK_AROUND,
+        STATE_LEAVE
+    };
+    enum {
+        FADE_MAX = 0x10,            // fadeLevel goes up or down by 1 every 8 frames
+        FACING_UP = 0,              // Obj::row
+        FACING_RIGHT = 2,
+        FACING_DOWN = 4,
+        MESSAGE_DONE = 6            // g_0217d384.mode: everything has been read
+    };
+    u8 fadeLevel;
     switch (g_021349c0.state) {
-    case 0:
+    case STATE_START:
         g_021349c0.state++;
-        g_021349c0.timer = 0x3c;
-        g_0212c5ac.slot = 0x8877ffff;
+        g_021349c0.timer = 60;
+        g_0212c5ac.slot = 0x8877ffff;       // one bit per palette: the ones that fade
         func_02050910();
-        g_0212c5ac.pad[6] = 0x1c;
+        g_0212c5ac.pad[6] = 0x1c;           // the grey they fade to, 0x1f being white
         g_021349c0.fadeLevel = 0;
         ((void (*)(u32))a5_sound)(0x1fe);
         return;
-    case 1:
-        lvl = g_021349c0.fadeLevel;
-        if (lvl < 0x10) {
-            if ((g_021349c0.counter & 7) == 0) g_021349c0.fadeLevel = lvl + 1;
+    case STATE_FADE_TO_WHITE:
+        fadeLevel = g_021349c0.fadeLevel;
+        if (fadeLevel < FADE_MAX) {
+            if ((g_021349c0.counter & 7) == 0) g_021349c0.fadeLevel = fadeLevel + 1;
         } else {
             g_021349c0.state++;
-            g_021349c0.timer = 0x3c;
+            g_021349c0.timer = 60;
         }
         ((void (*)(u32))Cls_020463f0)(g_021349c0.fadeLevel << 4);
         ((void (*)(u32, u32))Palette_Blend)(g_0212c5ac.pad[6], g_021349c0.fadeLevel << 4);
         return;
-    case 2: {
+    case STATE_START_PLAYERS: {
         u8 i;
-        u8 n;
+        u8 playerCount;
         g_021349c0.timer--;
         if (g_021349c0.timer != 0) return;
-        n = g_count_0212c7c8;
-        for (i = 0; i < n; i++) En_table[i].state0c = 0xc;
+        playerCount = g_count_0212c7c8;
+        for (i = 0; i < playerCount; i++) En_table[i].state0c = 0xc;
         ((void (*)(u32))a5_sound)(0x205);
         g_021349c0.state++;
         return;
     }
-    case 3:
+    case STATE_WAIT_PLAYERS:
         if ((g_02134954 & 8) == 0) return;
         ((void (*)(u32))a5_sound)(0x1ff);
         g_021349c0.state++;
         return;
-    case 4:
-        lvl = g_021349c0.fadeLevel;
-        if (lvl != 0) {
-            if ((g_021349c0.counter & 7) == 0) g_021349c0.fadeLevel = lvl - 1;
+    case STATE_FADE_BACK:
+        fadeLevel = g_021349c0.fadeLevel;
+        if (fadeLevel != 0) {
+            if ((g_021349c0.counter & 7) == 0) g_021349c0.fadeLevel = fadeLevel - 1;
         } else {
             g_0212c5ac.slot = -1;
             func_02050910();
             g_021349c0.state++;
-            g_021349c0.timer = 0x3c;
+            g_021349c0.timer = 60;
         }
         ((void (*)(u32))Cls_020463f0)(g_021349c0.fadeLevel << 4);
         ((void (*)(u32, u32))Palette_Blend)(g_0212c5ac.pad[6], g_021349c0.fadeLevel << 4);
         return;
-    case 5:
+    case STATE_FACE_UP:
         g_021349c0.timer--;
         if (g_021349c0.timer != 0) return;
         g_021349c0.state++;
-        g_021349c0.timer = 0x3c;
-        En_table->obj->row = 0;
+        g_021349c0.timer = 60;
+        En_table->obj->row = FACING_UP;
         return;
-    case 6:
+    case STATE_OPEN_MESSAGE:
         g_021349c0.timer--;
         if (g_021349c0.timer != 0) return;
         g_021349c0.state++;
@@ -858,37 +879,38 @@ void Scene_StateTick(void)
         g_0217d384.flags3 = (g_0217d384.flags3 & ~0x1f) | 1;
         g_0217d384.flags4 = g_0217d384.flags4 & ~0x1f;
         return;
-    case 7:
-        if ((g_0217d384.mode & 0x7f) != 6) return;
+    case STATE_WAIT_MESSAGE:
+        if ((g_0217d384.mode & 0x7f) != MESSAGE_DONE) return;
         func_02049eb8();
         g_021349c0.state++;
         return;
-    case 8:
+    case STATE_WAIT_BUTTONS:
+        // Until no player has a message box open any more.
         if (AnyBlocked() != 0) return;
-        g_021349c0.timer = 0xb4;
+        g_021349c0.timer = 180;
         g_021349c0.state++;
-        ((void (*)(u32))a5_sound)(0x800b0190);
+        ((void (*)(u32))a5_sound)(0x800b0190);      // start BGM 0x190
         return;
-    case 9:
-        if (g_021349c0.timer == 0x5a) En_table->obj->row = 2;
-        else if (g_021349c0.timer == 0x52) En_table->obj->row = 4;
+    case STATE_LOOK_AROUND:
+        if (g_021349c0.timer == 90) En_table->obj->row = FACING_RIGHT;
+        else if (g_021349c0.timer == 82) En_table->obj->row = FACING_DOWN;
         g_021349c0.timer--;
         if (g_021349c0.timer != 0) return;
         g_021349c0.state++;
-        g_021349c0.timer = 0x46;
+        g_021349c0.timer = 70;
         g_0212c5ac.slot = -1;
         func_02050910();
-        ((void (*)(u32, u32))Pad_SetBlend)(1, 4);
+        ((void (*)(u32, u32))Pad_SetBlend)(1, 4);   // fade the screen out
         return;
-    case 10:
+    case STATE_LEAVE:
         g_021349c0.timer--;
         if (g_021349c0.timer != 0) return;
         func_0202a60c();
-        *(volatile u16*)0x05000000 = 0;
+        *(volatile u16*)0x05000000 = 0;             // black backdrop
         g_021355a0 = 0;
         func_0204bb9c();
         func_0204bbb8();
-        g_021349c0.state = 0;
+        g_021349c0.state = STATE_START;
         g_0212c4dc++;
         return;
     }
@@ -960,60 +982,69 @@ void Mode2_tick(void) {
 // rom: 0x020450e4 Scene_StartScene
 struct SsAttr { u32 lo : 2; u32 pad2 : 14; u32 b16 : 4; u32 b20 : 4; u32 pad24 : 6; u32 top : 2; };
 struct SsBlend { u8 lo : 2; u8 mid : 2; u8 hi : 4; };
+// Sets the cutscene's second place up once the screen has faded out: clears what the last one left, loads
+// the graphics, places the camera, the scene's objects and the figure of this console's player, and starts
+// waiting for the other players' consoles.
 void Scene_StartScene(void)
 {
-    Obj* o;
-    if (g_0212c5ac.state) return;
-    data_0212c4f8 = 0;
-    ((void (*)(u32))a5_sound)(0x80040000);
-    func_0202a60c();
+    Obj* object;
+    if (gSceneFade.state) return;
+    gSoundDisabled = 0;
+    ((void (*)(u32))a5_sound)(SOUND_BGM_FADE_OUT);
+
+    Display_Reset();
     ((void (*)(void))func_02049c34)();
     ((void (*)(void))Palette_InitFromGameContext)();
-    func_0204bbb8();
-    func_0204bb9c();
-    func_02080e58();
-    ((void (*)(void))Msg_ClearCounters)();
+    EntPool_InitLists();
+    EntPool_ClearMemory();
+    SpriteGraphics_FreeAll();
+    ((void (*)(void))SpritePalettes_FreeAll)();
     *(u32*)En_sharedState = 0;
     func_0204a048();
-    func_0204f978();
-    MIi_CpuClear16(0, &g_021349c0, 0x28);
-    ((void (*)(void))MM06_BlitVram)();
-    func_02029b38(0x17);
-    func_02029fe8(2);
-    g_0212c75c.bg2cnt = 0x841a;
-    g_0212c75c.bg3cnt = 0x687;
-    g_0212c75c.bldcnt = 0x3c66;
-    g_0212c75c.bldalpha = 0x808;
-    g_0212c75c.bg2hofs = 0;
-    g_0212c75c.bg2vofs = 0x10;
-    g_0212c75c.bg3hofs = 0;
-    g_0212c75c.bg3vofs = 0x10;
-    g_0212c648.offsetX = 0;
-    g_0212c648.offsetY = 0x10;
-    o = func_02076858(0x5a, 2, 0);
-    o->x = 0x80;
-    o->y = 0xf0;
-    g_02134d30.row0 = func_02076858(0x5a, 3, 0);
-    g_02134d30.row1 = func_02076858(0x5a, 3, 1);
-    g_02134d30.row2 = func_02076858(0x5a, 3, 2);
-    o = ((Obj* (*)(u32))En_spawnKind86)(0);
-    ((SsAttr*)&o->attr)->lo = 1;
-    o->x = 0x70;
-    o->y = 0x110;
-    o->row = 0;
-    ((SsAttr*)&o->attr)->top = 2;
-    o->pal = 3;
-    ((SsBlend*)&o->blend)->mid = 1;
-    ((SsAttr*)&o->attr)->b16 = ((S05StageCount*)&g_count_0212c7c8)->selectedIdx + 7;
-    ((SsAttr*)&o->attr)->b20 = ((SsAttr*)&o->attr)->b16;
-    func_0204f994(0x5d, 0, 0);
-    o = (Obj*)g_02134d30.lead;
-    o->x = 0x90;
-    o->y = 0x110;
+    SceneSlots_Clear();
+    MIi_CpuClear16(0, &gSceneState, sizeof(Mode1));
+    ((void (*)(void))Players_ClearKeepColors)();
+    Palettes_LoadSet(SCENE_PALETTES);
+    Graphics_LoadSet(SCENE_GRAPHICS);
+
+    gSceneDisplay.bg2cnt = SCENE_BG2_CONTROL;
+    gSceneDisplay.bg3cnt = SCENE_BG3_CONTROL;
+    gSceneDisplay.bldcnt = SCENE_BLEND_CONTROL;
+    gSceneDisplay.bldalpha = SCENE_BLEND_HALF;
+    gSceneDisplay.bg2hofs = 0;
+    gSceneDisplay.bg2vofs = SCENE_CAMERA_Y;
+    gSceneDisplay.bg3hofs = 0;
+    gSceneDisplay.bg3vofs = SCENE_CAMERA_Y;
+    gSceneCamera.offsetX = 0;
+    gSceneCamera.offsetY = SCENE_CAMERA_Y;
+
+    object = Object_Spawn(OBJECT_SCENE_5A, SCENE_5A_SUBTYPE_2, 0);
+    object->x = 0x80;
+    object->y = 0xf0;
+    gSceneSlots[1].object = Object_Spawn(OBJECT_SCENE_5A, SCENE_5A_SUBTYPE_3, 0);
+    gSceneSlots[2].object = Object_Spawn(OBJECT_SCENE_5A, SCENE_5A_SUBTYPE_3, 1);
+    gSceneSlots[3].object = Object_Spawn(OBJECT_SCENE_5A, SCENE_5A_SUBTYPE_3, 2);
+
+    object = ((Obj* (*)(u32))PlayerFigure_Spawn)(0);
+    ((SsAttr*)&object->attr)->lo = FIGURE_DISPLAY_NORMAL;
+    object->x = 0x70;
+    object->y = 0x110;
+    object->row = FIGURE_FACING_UP;
+    ((SsAttr*)&object->attr)->top = 2;
+    object->pal = 3;
+    ((SsBlend*)&object->blend)->mid = 1;
+    ((SsAttr*)&object->attr)->b16 = gLocalPlayerIndex + PLAYER_PALETTE_FIRST;
+    ((SsAttr*)&object->attr)->b20 = ((SsAttr*)&object->attr)->b16;
+
+    Scene_SpawnInSlot(OBJECT_SCENE_LEAD, 0, 0);
+    object = gSceneSlots[0].object;
+    object->x = 0x90;
+    object->y = 0x110;
+
     g_02134914 = 0;
-    g_0212c4dc++;
+    gScenePhase++;
     ((void (*)(void))_Z15Screen9_SpinFwdv)();
-    ((void (*)(u32))Msg_ClearBank)(4);
+    ((void (*)(u32))Link_StartMode)(LINK_MODE_SYNC);
 }
 
 // rom: 0x02045308 Mode1_advance

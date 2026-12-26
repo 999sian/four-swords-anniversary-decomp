@@ -11,7 +11,7 @@
 0x02069ea0	EntA_Stick	0xbc	arm	MATCH	src/carve/g_2069e44.cpp	C decompilation; my_diff words_differ=0
 0x02069f5c	EntA_Stick2	0xa0	arm	MATCH	src/carve/g_2069e44.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict3/3 each, data228/228; 21 isolated regional links; complete semantic goal unfinished
 0x02069ffc	EntA_Stick3	0xcc	arm	MATCH	src/carve/g_2069e44.cpp	Native C/C++; exact installed PAL/USA/JPN whole-owner and complete ROM bytes; main/fresh CI19/19, focused/strict3/3 each, data228/228; 21 isolated regional links; complete semantic goal unfinished
-0x0206a0e4	EntB_Enter	0x6d4	arm	MATCH	src/regions/a15_entity.cpp	MATCH: top-level asm transcription of the ROM (asm_void_gen); was NEAR: 1784 B compiled vs 1748 ROM, 390 words differ. The 32-call func_02021c28 tables match in shape and immediates, but the setup block's register assignment differs from the first instruction, so every later word shifts. Largest single function in the cluster. [sizes and first-differing-word measured with build/scratch/a15h/a15.py; reloc/pool checks build/scratch/a15h/{strictcheck2,poolcheck2}.py]
+0x0206a0e4	EntB_Enter	0x6d4	arm	MATCH	src/regions/a15_entity.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
 0x0206a7b8	EntB_Tick	0x78	arm	MATCH	src/regions/a15_entity.cpp	byte-exact under tools/verify_matches.py, from src/regions/a15_entity.cpp alone
 0x0206a830	EntB_Start	0xb4	arm	MATCH	src/regions/a15_entity.cpp	C decompilation; my_diff words_differ=0
 0x0206a8e4	EntB_Enter2	0x80	arm	MATCH	src/regions/a15_entity.cpp	C decompilation; my_diff words_differ=0

@@ -25,6 +25,7 @@
 
 #include "s11_rec.h"
 #include "../region.h"
+#include "s11_lineup.h"
 
 // --- byte-offset views ----------------------------------------------------------------
 static inline u16& F32(Rec* p) { return *(u16*)((u8*)p + 0x32); }  // tile x
@@ -358,36 +359,27 @@ void func_020765e0(Rec* p)
     Obj_Commit(p);
 }
 
-// rom: 0x02076620 func_02076620 (Chime_LayOut)
+// rom: 0x02076620 func_02076620 (Players_LineUp)
+// Stands the players side by side, facing up, with the line centred on the scene whatever their number.
 void func_02076620(void) {
-    switch (data_0212c7c8) {
+    switch (gPlayerCount) {
     case 1:
-        F32(SLOT(0)) = 0x1f8; F36(SLOT(0)) = 0x1c8; F3A(SLOT(0)) = 0;
-        SLOT(0)->f28.v.f2A = 0;
+        PLACE_IN_LINE(0, 0);
         break;
     case 2:
-        F32(SLOT(0)) = 0x1e6; F36(SLOT(0)) = 0x1c8; F3A(SLOT(0)) = 0;
-        SLOT(0)->f28.v.f2A = 0;
-        F32(SLOT(1)) = 0x20a; F36(SLOT(1)) = 0x1c8; F3A(SLOT(1)) = 0;
-        SLOT(1)->f28.v.f2A = 0;
+        PLACE_IN_LINE(0, -LINEUP_SPACING / 2);
+        PLACE_IN_LINE(1, LINEUP_SPACING / 2);
         break;
     case 3:
-        F32(SLOT(0)) = 0x1d4; F36(SLOT(0)) = 0x1c8; F3A(SLOT(0)) = 0;
-        SLOT(0)->f28.v.f2A = 0;
-        F32(SLOT(1)) = 0x1f8; F36(SLOT(1)) = 0x1c8; F3A(SLOT(1)) = 0;
-        SLOT(1)->f28.v.f2A = 0;
-        F32(SLOT(2)) = 0x21c; F36(SLOT(2)) = 0x1c8; F3A(SLOT(2)) = 0;
-        SLOT(2)->f28.v.f2A = 0;
+        PLACE_IN_LINE(0, -LINEUP_SPACING);
+        PLACE_IN_LINE(1, 0);
+        PLACE_IN_LINE(2, LINEUP_SPACING);
         break;
     case 4:
-        F32(SLOT(0)) = 0x1c2; F36(SLOT(0)) = 0x1c8; F3A(SLOT(0)) = 0;
-        SLOT(0)->f28.v.f2A = 0;
-        F32(SLOT(1)) = 0x1e6; F36(SLOT(1)) = 0x1c8; F3A(SLOT(1)) = 0;
-        SLOT(1)->f28.v.f2A = 0;
-        F32(SLOT(2)) = 0x20a; F36(SLOT(2)) = 0x1c8; F3A(SLOT(2)) = 0;
-        SLOT(2)->f28.v.f2A = 0;
-        F32(SLOT(3)) = 0x22e; F36(SLOT(3)) = 0x1c8; F3A(SLOT(3)) = 0;
-        SLOT(3)->f28.v.f2A = 0;
+        PLACE_IN_LINE(0, -LINEUP_SPACING * 3 / 2);
+        PLACE_IN_LINE(1, -LINEUP_SPACING / 2);
+        PLACE_IN_LINE(2, LINEUP_SPACING / 2);
+        PLACE_IN_LINE(3, LINEUP_SPACING * 3 / 2);
         break;
     }
 }

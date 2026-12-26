@@ -32,6 +32,7 @@
 #include "pane.h"
 #include "window.h"
 #include "surface.h"
+#include "page_chunks.h"
 
 extern "C" void _ZN4ntmv3m2d15m2d_CheckHeaderEPKcj(...);
 
@@ -45,7 +46,7 @@ extern "C" void _ZN4ntmv3m2d7Surface3rowEs(...);
 namespace ntmv { namespace m2d {
 
 extern "C" int   func_020b7378(const void* data, unsigned int magic);   // 0x020b7378 container check
-extern "C" void** func_020b51c8(Allocator* a, unsigned n);
+extern "C" detail::Texture** func_020b51c8(Allocator* a, unsigned n);
 
 // ---- tag words --------------------------------------------------------------
 #define TAG4(a, b, c, d) ((unsigned int)(a) | ((unsigned int)(b) << 8) | \
@@ -71,14 +72,9 @@ enum {
 // is the resolver/draw context, pan@+4 and pxt@+8 the '1pan'/'1pxt' chunks
 // whose +12 relative-offset tables resolve strings, and texCount@+12 points at
 // Page::texCount so that the constructors can reach Page::texTable (+4).
-struct LayoutRes {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void* resolve(unsigned int fourcc, const char* name);  // vtable +8
-};
 
 struct LayoutState {
-    LayoutRes* res;            // +0
+    ResourceAccessor* res;     // +0
     const void* pan;           // +4
     const void* pxt;           // +8
     unsigned short* texCount;  // +12
@@ -90,18 +86,6 @@ inline const char* chunkString(const void* chunk, unsigned int idx) {
     return tbl + ((const int*)tbl)[idx];
 }
 
-// The tile buffer the page background is filled into (owned by the surface
-// slice): a w*h short buffer plus the region to fill, +8..+14.
-struct BgCtx {
-    char pad00[8];             // +0,+4
-    short x0, y0, x1, y1;      // +8,+10,+12,+14
-    unsigned short* buf;       // +16
-    short w;                   // +20
-    short mask;                // +22  row mask, h-1 (h is a power of two)
-};
-
-extern "C" unsigned short* func_020b7508(const BgCtx* c, int y);   // 0x020b7508 row pointer
-
 // Pane/TextBox take the parse state as a second constructor parameter in the ROM
 // (the base body ignores it) but theirs headers do not declare it yet, so the
 // state-taking entries are declared here.  Picture and Window already declare it.
@@ -109,7 +93,7 @@ struct PaneCtor : Pane { PaneCtor(const PaneDesc*, const void*); };
 struct TextBoxCtor : TextBox { TextBoxCtor(const TextBoxDesc*, const void*); };
 
 // ---- forward declarations (address order below is the ROM's) -----------------
-void m2d_pageFillBg(Page* page, BgCtx* c);
+void m2d_pageFillBg(Page* page, AlphaState* c);
 Pane* m2d_LayoutParse_b(Page* page, Allocator* a, int tag, const void* chunk, const LayoutState* st);
 Window* m2d_MakeWindow(Allocator* a, Allocator res, const WindowDesc* d, LayoutState st);
 TextBox* m2d_MakeTextBox(Allocator* a, const TextBoxDesc* d, LayoutState st);
@@ -117,61 +101,61 @@ Picture* m2d_MakePicture(Allocator* a, const PaneDesc* d, LayoutState st);
 Pane* m2d_MakePane(Allocator* a, const PaneDesc* d, LayoutState st);
 
 // ---- 0x020b4f00 -- build the whole page from an unpacked layout resource -----
+// Walks the file's chunks: the pools and the texture list come first, then the page's own data and its panes,
+// which PaneStart/PaneEnd nest into a tree. False if it isn't a version 2.0 page file.
 // rom: 0x020b4f00 Page_load
-extern "C" bool Page_load(Page* page, Allocator* a, const char* data, LayoutRes* res)
+extern "C" bool Page_load(Page* page, Allocator* allocator, const void* source, ResourceAccessor* resources)
 {
-    struct Header { unsigned int magic; unsigned short pad4; unsigned short version; unsigned int pad8; unsigned short chunkOffset; unsigned short chunkCount; };
-    struct Chunk { int tag; unsigned int size; char payload[1]; };
-    struct TexRef { unsigned short idx; unsigned short pad; };
-    if (!m2d_CheckHeader(data, kMagic)) return false;
-    unsigned short ver = ((const Header*)data)->version;
-    int major = (ver >> 8) & 0xff;
-    ver = ver & 0xff;
-    if (major != 2 || ver != 0) return false;
-    LayoutState st = {}; st.res = res;
+    const char* data = (const char*)source;
+    if (!m2d_CheckHeader(data, kPageMagic)) return false;
+    unsigned short minor = ((const PageFileHeader*)data)->version;
+    int major = (minor >> 8) & 0xff;
+    minor = minor & 0xff;
+    if (major != 2 || minor != 0) return false;
+    LayoutState state = {}; state.res = resources;
     Pane* parent = 0;
-    const Chunk* chunk = (const Chunk*)(data + ((const Header*)data)->chunkOffset);
-    const TexRef* indices;
+    const PageChunkHeader* chunk = (const PageChunkHeader*)(data + ((const PageFileHeader*)data)->chunkOffset);
+    const TextureRef* textures;
     int j;
     Pane* current = 0;
     int i;
-    for (i = 0; i < ((const Header*)data)->chunkCount; i++) {
-        const char* c = (const char*)chunk;
-        int tag = (c[0] << 24) | (c[1] << 16) | (c[2] << 8) | c[3];
+    for (i = 0; i < ((const PageFileHeader*)data)->chunkCount; i++) {
+        const char* tagBytes = (const char*)chunk;
+        int tag = (tagBytes[0] << 24) | (tagBytes[1] << 16) | (tagBytes[2] << 8) | tagBytes[3];
         switch (tag) {
-        case kTag1pxt: st.pxt = chunk; break;
-        case kTag1lxt:
-            page->texCount = *(const unsigned short*)chunk->payload;
-            page->texTable = func_020b51c8(a, page->texCount);
-            indices = (const TexRef*)(chunk->payload + 4);
+        case kChunkTextPool: state.pxt = chunk; break;
+        case kChunkTextureList:
+            page->texCount = ((const TextureListChunk*)chunk->payload)->count;
+            page->texTable = func_020b51c8(allocator, page->texCount);
+            textures = (const TextureRef*)(chunk->payload + sizeof(TextureListChunk));
             for (j = 0; j < page->texCount; j++)
-                ((void**)page->texTable)[j] = res->resolve(kTagFttn, chunkString(st.pan, indices[j].idx));
-            st.texCount = &page->texCount; break;
-        case kTag1gap:
-            page->x = ((const short*)chunk->payload)[0];
-            page->height = ((const short*)chunk->payload)[1];
-            page->bgColor = *(const unsigned short*)(chunk->payload + 4);
-            page->title = (const unsigned short*)chunkString(st.pxt, *(const unsigned short*)(chunk->payload + 6));
+                page->texTable[j] = (detail::Texture*)resources->find(kResourceTexture, chunkString(state.pan, textures[j].nameIndex));
+            state.texCount = &page->texCount; break;
+        case kChunkPage:
+            page->x = ((const PageChunk*)chunk->payload)->x;
+            page->height = ((const PageChunk*)chunk->payload)->height;
+            page->bgColor = ((const PageChunk*)chunk->payload)->bgColor;
+            page->title = (const unsigned short*)chunkString(state.pxt, ((const PageChunk*)chunk->payload)->titleIndex);
             break;
-        case kTag1nap: case kTag1cip: case kTag1txt: case kTag1dnw:
-            current = m2d_LayoutParse_b(page, a, tag, chunk, &st);
+        case kChunkPane: case kChunkPicture: case kChunkTextBox: case kChunkWindow:
+            current = m2d_LayoutParse_b(page, allocator, tag, chunk, &state);
             if (!page->root) page->root = current;
             if (parent) parent->addChild(current);
             break;
-        case kTag1sap: parent = current; current->allocKids(a, *(const unsigned short*)chunk->payload); break;
-        case kTag1eap: current = parent; parent = parent->parent; break;
-        case kTag1pan: st.pan = chunk; break;
+        case kChunkPaneStart: parent = current; current->allocKids(allocator, ((const PaneStartChunk*)chunk->payload)->childCount); break;
+        case kChunkPaneEnd: current = parent; parent = parent->parent; break;
+        case kChunkNamePool: state.pan = chunk; break;
         }
-        chunk = (const Chunk*)((const char*)chunk + chunk->size);
+        chunk = (const PageChunkHeader*)((const char*)chunk + chunk->size);
     }
     return true;
 }
 
 // rom: 0x020b51c8 func_020b51c8
-extern "C" void** func_020b51c8(Allocator* a, unsigned n) {
-    void** p = (void**)m2d_heapAlloc(a->heap, (n ? n : 1) * sizeof(void*));
+extern "C" detail::Texture** func_020b51c8(Allocator* a, unsigned n) {
+    detail::Texture** p = (detail::Texture**)m2d_heapAlloc(a->heap, (n ? n : 1) * sizeof(detail::Texture*));
     if (!p) return 0;
-    typedef void* Element;
+    typedef detail::Texture* Element;
     for (unsigned i = 0; i < n; i++) new (&p[i]) Element(0);
     return p;
 }
@@ -187,7 +171,7 @@ void m2d_pageUpdateRoot(Page* page, void* ctx) {
 
 // ---- 0x020b523c -- clear the background band and redraw the tree -------------
 void m2d_pageDraw(Page* page, void* ctx) {
-    m2d_pageFillBg(page, (BgCtx*)ctx);
+    m2d_pageFillBg(page, (AlphaState*)ctx);
     if (!page->root) return;
     page->root->drawTree(ctx);
 }
@@ -196,21 +180,21 @@ void m2d_pageDraw(Page* page, void* ctx) {
 // buffer `c` (a w*h short buffer with the band clipped to the page's own
 // [y .. height] range) ---------------------------------------------------------
 // rom: 0x020b5264 ntmv::m2d::m2d_pageFillBg
-void m2d_pageFillBg(Page* page, BgCtx* c)
+void m2d_pageFillBg(Page* page, AlphaState* c)
 {
     short y;
     unsigned short color = page->bgColor | 0x8000;
     short end = page->y;
     if (page->height >= end) end = page->height;
-    if (c->y1 <= end) end = c->y1;
-    for (y = c->y0; y < end; y++) {
-        unsigned short* dst = ((Surface*)c)->row(y);
-        short x = c->x0;
-        if (x < c->x1) {
+    if (c->surface.clip.y1 <= end) end = c->surface.clip.y1;
+    for (y = c->surface.clip.y0; y < end; y++) {
+        unsigned short* dst = c->surface.row(y);
+        short x = c->surface.clip.x0;
+        if (x < c->surface.clip.x1) {
             short lim;
             do {
                 unsigned short* p = &dst[x];
-                lim = c->x1;
+                lim = c->surface.clip.x1;
                 x++;
                 *p = color;
             } while (lim > x);
@@ -219,16 +203,11 @@ void m2d_pageFillBg(Page* page, BgCtx* c)
 }
 
 // ---- 0x020b52f8 -- bounding box { 0, 0, w, h } of a sized header -------------
-// 16 bytes -> returned through the hidden result pointer in r0 (the four-argument
+// 8 bytes -> returned through the hidden result pointer in r0 (the four-argument
 // constructor is what keeps the stores going straight through r0).
 struct LayoutSized { char pad[8]; short w, h; };
-struct LayoutRect {
-    short x, y, w, h;
-    LayoutRect(short ox, short oy, short ow, short oh) { x = ox; y = oy; w = ow; h = oh; }
-};
-
-LayoutRect m2d_boundsFromHeader(const LayoutSized* h) {
-    return LayoutRect(0, 0, h->w, h->h);
+SurfaceBounds m2d_boundsFromHeader(const LayoutSized* h) {
+    return SurfaceBounds(0, 0, h->w, h->h);
 }
 
 // ---- 0x020b5318 -- one subtree chunk -> a constructed pane -------------------

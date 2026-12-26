@@ -157,6 +157,122 @@ struct S4Ent {
     u8 f7f;
 };
 
+// S4Ent as the enemy that chases the players inside its territory and walks home when they leave
+// (Ent_pick_target and the functions around it in s4_g3.cpp).
+struct S4Chaser {
+    u8 pad00[0x10];
+    s32 riseSpeed;      // +0x10  16.16 pixels a frame, set when it hops
+    u8 state;           // +0x14  CHASER_*
+    u8 pad15[0x14];
+    u8 animEvent;       // +0x29  CHASER_ANIM_*, from the animation's current frame
+    u8 facing;          // +0x2a  quarter turns: direction >> 3
+    u8 direction;       // +0x2b  0-31, a full turn
+    u8 pad2c[6];
+    s16 x;              // +0x32
+    u16 subY;           // +0x34
+    s16 y;              // +0x36
+    u8 pad38[4];
+    u8 hitFlags;        // +0x3c  bit 7 is set only while it's awake
+    u8 pad3d[0x13];
+    u16 layer;          // +0x50  map layer flags
+    u8 pad52[6];
+    s32 target;         // +0x58  the player being chased (S4Ent*)
+    u8 pad5c[0x14];
+    u8 f70;
+    u8 goingHome;       // +0x71  0 while chasing; bit 7: arrived
+    u8 detour;          // +0x72  DETOUR_*: the way home around an obstacle
+    u8 detourDirection; // +0x73  direction it was blocked in
+    s16 homeX;          // +0x74
+    s16 homeY;          // +0x76
+    u16 territoryX;     // +0x78
+    u16 territoryY;     // +0x7a
+    u16 territoryWidth;  // +0x7c
+    u16 territoryHeight; // +0x7e
+};
+#define CHASER(e) ((S4Chaser *) (e))
+
+// S4Chaser.state: a statue that wakes up, hops after the players and turns back into a statue at home
+enum {
+    CHASER_WAITING = 2,     // a statue, until a player enters its territory
+    CHASER_WAKING = 3,
+    CHASER_CHASING = 4,     // also hopping home
+    CHASER_SETTLING = 5,    // home: hops on the spot until it faces down
+    CHASER_PETRIFYING = 6
+};
+
+// S4Chaser.animEvent
+enum {
+    CHASER_ANIM_JUMP = 1,
+    CHASER_ANIM_AIRBORNE = 2,
+    CHASER_ANIM_EVENT = 7,      // mask of the two above
+    CHASER_ANIM_DONE = 0x80
+};
+
+enum {
+    CHASER_TILE_AIRBORNE = 4,   // + facing; the tiles on the ground are 0 + facing
+    CHASER_TILE_PETRIFY = 14,
+    CHASER_JUMP_SPEED = 0x11800,
+    CHASER_GRAVITY = 0x1c00,
+    CHASER_AWAKE = 0x80,        // hitFlags
+    CHASER_PLAYER_SEEN = 0xff,  // goingHome, while settling: a player is in the territory again
+    SFX_CHASER_JUMP = 0x5d,
+    SFX_CHASER_LAND = 0x5e
+};
+
+#define Obj_Fall L_020856cc     // (entity, gravity): 0 once it's on the ground
+
+// S4Chaser.detour
+enum {
+    DETOUR_BLOCKED = 0x01,       // couldn't move
+    DETOUR_BLOCKED_AGAIN = 0x02, // couldn't move during the detour either
+    DETOUR_LAST_STEP = 0x08,     // the countdown is a bit shifted right on each call, down to here
+    DETOUR_TURN_BACK = 0x10,     // time to try the blocked direction again
+    DETOUR_SHORT = 0x20,
+    DETOUR_LONG = 0x40,
+    DETOUR_COUNTDOWN = 0x70,
+    DETOUR_ACTIVE = 0x80
+};
+enum { DIRECTION_QUARTER = 8, DIRECTION_HALF = 0x10, DIRECTION_QUARTERS = 0x18 };
+
+// The players' 0x94-byte records in En_table; En_fxTable is the same table from its actor pointers.
+struct S4PlayerRecord { u8 pad[0x28]; S4Ent* actor; u8 tail[0x68]; };
+struct S4PlayerActor { S4Ent* actor; u8 tail[0x90]; };
+enum { S4_MAX_PLAYERS = 4 };
+
+// S4Ent viewed as a Wizzrobe (enemies 0x14/0x15 in s4_g4.cpp) or one of the player actors it targets.
+struct S4Wizzrobe {
+    u8          pad00[0x0a];
+    u8          playerSlot;     // +0x0a  player index (0..3) on a player actor
+    u8          pad0b[0x20];
+    u8          direction;      // +0x2b  32-step angle (0..31; multiples of 8 are cardinal)
+    u8          pad2c[0x19];
+    u8          health;         // +0x45  current HP (0 = KO'd)
+    u8          pad46[0x12];
+    S4Wizzrobe* target;         // +0x58  player actor currently targeted
+};
+
+// 4x8 rank table at data_020d2400 indexed by [playerCount - 1][Rand32() & 7], selecting a
+// sorted-by-HP player rank (0 = lowest HP .. 3 = highest HP), weighted toward the weakest player:
+//   1p: {0,0,0,0,0,0,0,0}   2p: {0,0,0,0,0,1,1,1}
+//   3p: {0,0,0,0,1,1,1,2}   4p: {0,0,0,0,1,1,2,3}
+#define gWizzrobeTargetWeights  ((u8 (*)[8]) data_020d2400)
+#define gPlayerCount            (data_0212c7c8[0])  // active player count (1..4)
+#define gPlayerHeldKeys         data_0212c584       // per-player held button bits (u16[4])
+
+#define Wizzrobe_ChooseTarget     func_0203ca40
+#define Players_PickRandomAlive() ((S4Wizzrobe*) Layout_FindNext())
+#define Actor_AngleTo(from, to)   Ent_InheritDir((S4Ent*) (from), (S4Ent*) (to))
+#define Game_IsWireless           _Z11Game_IsBusyv  // nonzero in wireless multiplayer; 0 in single-player
+
+enum {
+    WIZZROBE_WEIGHT_MASK   = 7,      // 8 entries per row of gWizzrobeTargetWeights
+    KEY_READING            = 0x1000, // gPlayerHeldKeys bit: player has a message box open
+    DIRECTION_HALF_QUARTER = 4       // +45 deg offset before masking with DIRECTION_QUARTERS (0x18)
+};
+
+// Wizzrobe cardinal teleport offset table (data_020d2420, .rodata) seen as const s16[].
+namespace s4w { extern "C" const s16 data_020d2420[]; }
+
 #define PARENT(e) ((S4Ent *) W(e, 0x54))
 
 // 0x020cf9b8 - word table indexed by (f71 + 2) in the early functions of the block.

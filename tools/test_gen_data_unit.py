@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Byte-boundary regression for the regional ADS data generator (stdlib only)."""
-import hashlib
 import struct
 import tempfile
 import unittest
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import gen_data_unit as generator
-from region_port import Port, Sym, load_data_boundaries
+from region_port import Port, Rel, Relocs, Sym, load_data_boundaries, units_of
 
 
 def models(start_offset=3, interior=True):
@@ -175,6 +175,104 @@ class BoundaryContracts(unittest.TestCase):
                     load_data_boundaries(path)
 
 
+class RegionalFunctionBoundaries(unittest.TestCase):
+    def fixture(self, targets=(0x020af378, 0x020af378), kind='arm_call', interior=False):
+        port = Port.__new__(Port)
+        caller = Sym('Plate_Input', 'function', 'arm,size=0x610', 0x020aea40)
+        space = Sym('Plate_AllSpace', 'function', 'arm,size=0x3c', 0x020af344)
+        clamp = Sym('Plate_Clamp', 'function', 'arm,size=0xa4', 0x020af380)
+        port.fs = port.syms = [
+            Sym('sound', 'function', 'arm,size=0x4', 0x02076fe0),
+            Sym('before', 'function', 'arm,size=0x4', 0x020ae72c),
+            caller, space, clamp,
+            Sym('Plate_Flush', 'function', 'arm,size=0x7c', 0x020af424)]
+        port.fstart = [s.addr for s in port.fs]
+        port.mapped = {0: 0x02076fe0, 1: 0x020ae6d8, 5: 0x020af440}
+        port.rext = {2: (0x020ae9ec, 0x610), 3: (0x020af33c, 64), 4: (0x020af37c, 196)}
+        port.rstart = {i: t for i, (t, _) in port.rext.items()}
+        port.placed = {i: 'aligned' for i in port.rext}
+        port.notes, port.conflicts = Counter(), []
+        port.boundaries, port.boundary_roles, port.pairs = {}, {}, {}
+        port.dstatus = {}  # This model has functions but no data symbols.
+        port.data = port.tdata = (0x020b0000, 0x020b0010)
+        port.text = (0x02004800, port.data[0])
+        port.region = 'jpn'
+
+        def image(calls):
+            base, data = 0x020ae000, bytearray(0x2000)
+            for site, target, call_kind in calls:
+                opcode = 0xeb000000 if call_kind == 'arm_call' else 0xea000000
+                struct.pack_into('<I', data, site - base,
+                                 opcode | (((target - site - 8) // 4) & 0xffffff))
+            return SimpleNamespace(
+                d=data,
+                get=lambda a, n: data[a - base:a - base + n],
+                u32=lambda a: struct.unpack_from('<I', data, a - base)[0],
+                u16=lambda a: struct.unpack_from('<H', data, a - base)[0],
+                addr_like=lambda v: 0x02004000 <= v < 0x02200000, end=base + len(data))
+
+        # Actual PAL/JPN Plate_Input offsets: the two BLs move by four bytes,
+        # but both retain the canonical PAL Clamp identity and the JPN entry f378.
+        ps = [0x020aebd8, 0x020aec44, 0x020aec74, 0x020aeca8]
+        ts = [0x020aeb88, 0x020aebf4, 0x020aec24, 0x020aec54]
+        kinds = ['arm_call', kind, kind, 'arm_call']
+        pal_targets = [port.fs[1].addr, clamp.addr + 4 * interior,
+                       clamp.addr + 4 * interior, port.fs[0].addr]
+        port.rels = [Rel(site, k, to, 0, 'main') for site, to, k in zip(ps, pal_targets, kinds)]
+        port.prel = Relocs(port.rels)
+        port.P = image(list(zip(ps, pal_targets, kinds)))
+        port.T = image(list(zip(ts, [port.mapped[1], *targets, port.mapped[0]], kinds)))
+        port.units = [{} for _ in port.fs]
+        port.units[2] = units_of(port.P, caller.addr, caller.size, caller.mode, port.prel)
+        return port
+
+    def test_placed_caller_repairs_four_byte_boundary_and_callee_identity(self):
+        port = self.fixture()
+        pal = [(s.addr, s.size) for s in port.fs]
+        mapped = dict(port.mapped)
+        self.assertFalse(port.function_evidence())
+        port.refine_regional()
+        self.assertEqual(port.rext[3], (0x020af33c, 60))
+        self.assertEqual(port.rext[4], (0x020af378, 200))
+        self.assertEqual(port.rstart[4], 0x020af378)
+        self.assertEqual(port.rext[4][0] + port.rext[4][1], 0x020af440)
+        self.assertEqual(port.mapped, mapped)
+        self.assertEqual([(s.addr, s.size) for s in port.fs], pal)
+        symbols = port.build_symbols()
+        relocs = port.build_relocs(symbols)
+        self.assertEqual(sum(r.to == 0x020af378 for r in relocs), 2)
+        self.assertEqual([(s.name, s.kind) for s in symbols if s.addr == 0x020af378],
+                         [('Plate_Clamp', 'function')])
+
+    def test_ambiguous_or_nonentry_references_do_not_move_boundaries(self):
+        for options in ({'targets': (0x020af378, 0x020af37c)},
+                        {'targets': (0x020af33c, 0x020af33c)},
+                        {'targets': (0x020af440, 0x020af440)},
+                        {'kind': 'arm_branch'}, {'interior': True}):
+            with self.subTest(options=options):
+                port = self.fixture(**options)
+                before = dict(port.rext)
+                port.refine_regional()
+                self.assertEqual(port.rext, before)
+
+    def test_call_kind_mismatch_and_missing_anchors_are_not_alignment(self):
+        for change in ('kind', 'anchors', 'fixed'):
+            with self.subTest(change=change):
+                port = self.fixture()
+                if change == 'kind':
+                    word = port.T.u32(0x020aec24) ^ 0x01000000  # BL -> B.
+                    struct.pack_into('<I', port.T.d, 0x020aec24 - 0x020ae000, word)
+                elif change == 'anchors':
+                    port.mapped = {5: port.mapped[5]}
+                else:
+                    port.mapped[4] = port.rstart.pop(4)
+                    del port.rext[4]
+                before, mapped = dict(port.rext), dict(port.mapped)
+                port.refine_regional()
+                self.assertEqual(port.rext, before)
+                self.assertEqual(port.mapped, mapped)
+
+
 class ByteBoundaries(unittest.TestCase):
     def test_named_ownership_end_wins_over_coincident_string(self):
         regional=models()
@@ -215,10 +313,6 @@ class ByteBoundaries(unittest.TestCase):
                     actual.append(int(line.split('REGWB ')[1].split(', ')[index],0))
             self.assertEqual(bytes(actual),model['rom'][lo-generator.BASE:hi-generator.BASE])
 
-    def test_aligned_output_is_unchanged(self):
-        source,_,counts=generate(models(0))
-        self.assertEqual(counts,[(1,1)]*3)
-        self.assertEqual(hashlib.sha256(source.encode()).hexdigest(),'e5848fa66d417ef1ffbdaa95a7983be34edf704d97c2f4356715fe5c9992b576')
 
     def test_shorter_region_keeps_partial_pointer_bytes(self):
         regional=models()

@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Slice r1, unit C: private types + externs for chunk_c.txt (48 functions, 6744 bytes).
 //
 // Slice-unique record types only.  The shared `R1Obj` in r1.h is not what these functions
@@ -49,8 +50,6 @@ EXTERN_C_DECL void  F_02018c54(...);
 EXTERN_C_DECL void  F_02018dec(void);
 EXTERN_C_DECL void  F_02018f0c(void);
 EXTERN_C_DECL void  F_02019064(...);
-EXTERN_C_DECL void* F_02019704(...);
-EXTERN_C_DECL void  F_02019718(void*);
 EXTERN_C_DECL void  F_02019780(u32);
 EXTERN_C_DECL void  F_02019dd4(...);
 EXTERN_C_DECL s32   F_02019848(...);

@@ -1,3 +1,4 @@
+#include "native_recovered_network.h"
 /* ARM7i functions 0x02fc8394..0x03043d74 (partition 10), written from the ROM disassembly. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 typedef signed char s8; typedef signed short s16; typedef signed int s32;
@@ -308,7 +309,6 @@ extern char data_02fcc3dc[], data_02fcc3e4[];
 extern int func_02fc6b10(char* name);
 extern u32 data_02fe4a20[26];
 extern struct Slot02FC96B8* func_02fc6ff4(u32 x, u32 a, u32* err);
-extern int func_02fbefc0(int c);
 extern int func_02fb2038(u32 h, u32* st);
 extern int func_02fc70a0(int ok, u32 idx, int code, u32* out);
 extern int func_02fb5f50(u32 h, u32 b, u32 c);
@@ -376,7 +376,7 @@ void ARM7i_FillRandom_02FC96B8(struct Req02FC96B8* req)
     slot = func_02fc6ff4((c >= 0 && c < 26u) ? data_02fe4a20[c] : 0, 2, &status);
     if (slot == 0) {
         status = 10;
-    } else if (func_02fbefc0(c) != 0) {
+    } else if (ARM7I_02FBEFC0(c) != 0) {
         if (func_02fc70a0(func_02fb2038(slot->handle, st) == 0, slot->idx, 5, &err))
             size = st[5];
         if (err == 0) {
@@ -763,7 +763,6 @@ int ARM7i_QueueTx_03041858(void* pkt, struct Obj03041858* obj)
 struct Ent02FC8F6C { u8 letter; u8 kind:3; u8 type:2; u8 mode:2; u8 b7:1; u8 pad2[2]; char name[16]; char path[64]; };
 struct Req02FC8F6C { u32 f0; u32 result; };
 extern struct Ent02FC8F6C* func_02fc6b74(void);
-extern int func_02fbefc0(int drive);
 extern void func_02fc7868(int drive);
 
 #pragma opt_common_subs off
@@ -783,7 +782,7 @@ void ARM7i_DriveSweep_02FC8F6C(struct Req02FC8F6C* req)
     while (--i >= 0) {
         letter = e[i].letter;
         if (e[i].kind != 0 && e[i].type != 0) {
-            r = func_02fbefc0(letter - 'A');
+            r = ARM7I_02FBEFC0(letter - 'A');
             func_02fc7868(letter - 'A');
             if (r == 0)
                 req->result = 1;
@@ -796,7 +795,7 @@ void ARM7i_DriveSweep_02FC8F6C(struct Req02FC8F6C* req)
         for (j = count; --j >= 0;) {
             c = e[j].letter;
             if (e[j].kind != 0 && e[j].type == 0) {
-                q = func_02fbefc0(c - 'A');
+                q = ARM7I_02FBEFC0(c - 'A');
                 func_02fc7868(c - 'A');
                 if (q == 0)
                     req->result = 1;
@@ -810,7 +809,7 @@ void ARM7i_DriveSweep_02FC8F6C(struct Req02FC8F6C* req)
         for (j = count; --j >= 0;) {
             c = e[j].letter;
             if (e[j].kind == 0 && e[j].type != 0) {
-                q = func_02fbefc0(c - 'A');
+                q = ARM7I_02FBEFC0(c - 'A');
                 func_02fc7868(c - 'A');
                 if (q == 0)
                     req->result = 1;
@@ -820,7 +819,7 @@ void ARM7i_DriveSweep_02FC8F6C(struct Req02FC8F6C* req)
     for (i = count; --i >= 0;) {
         letter = e[i].letter;
         if (e[i].kind == 0 && e[i].type == 0) {
-            r = func_02fbefc0(letter - 'A');
+            r = ARM7I_02FBEFC0(letter - 'A');
             func_02fc7868(letter - 'A');
             if (r == 0)
                 req->result = 1;

@@ -95,10 +95,14 @@ void SoundSysPause(int p);                   // 0x0208c5f0
 bool isBgmId(u32 id);                        // 0x0208d8a4 (other slice)
 
 struct StreamRec { // 0x30 bytes each, two per stream id (index = 2*(id-490)+channel); table = knife_sound.bin entry 3
-    u32 a, b, c, d; // +0..+0xf   passed straight to Player::start
-    u16 e;          // +0x10      default volume
+    // The arguments of NNS_SndWaveOutStart. The one-letter names are the old ones.
+    union { u32 a; u32 loopStart; };   // +0x00 in samples
+    union { u32 b; u32 samples; };     // +0x04
+    union { u32 c; u32 sampleRate; };  // +0x08
+    union { u32 d; u32 speed; };       // +0x0c
+    union { u16 e; u16 volume; };      // +0x10      default volume
     u8 stereo;      // +0x12
-    u8 f;           // +0x13
+    union { u8 f; u8 format; };        // +0x13
     u8 present;     // +0x14      wave file exists
     char path[27];  // +0x15
 };
@@ -116,9 +120,9 @@ struct SoundData { // bss 0x02176238
     ExpHeap heap;    // +8
     DataManager mgr; // +0xc
     void* buf;       // +0x10 0x8000 heap memory
-    u8* mask1;       // +0x14 knife_sound.bin[1]: bit per seq (id-1 etc.): do not retrigger while playing
-    u8* mask2;       // +0x18 knife_sound.bin[2]: bit per BGM (id-400): mute other BGM
-    StreamRec* recs; // +0x1c knife_sound.bin[3]
+    union { u8* mask1; u8* noRetriggerMask; };  // +0x14 bit per seq (id-1 etc.): do not retrigger while playing
+    union { u8* mask2; u8* muteBgmMask; };      // +0x18 bit per BGM (id-400): mute other BGM
+    union { StreamRec* recs; StreamRec* streamRecs; }; // +0x1c
     u8 unk[0x20];
     FileReader* files[16]; // +0x40 pending wave-file reads, [2*(id-490)+ch]
     Slot slots[16];        // +0x80
@@ -148,6 +152,37 @@ struct SoundData { // bss 0x02176238
     static void fadeIn(u32 id, int frames);
     static void setParam(u32 id, int v);
 };
+enum {
+    BGM_FIRST_SEQ = 400,             // up to here + 89: SDAT sequences
+    BGM_FIRST_STREAM = 490,          // up to here + 9: wave streams
+    SOUND_FLAG_BGM_MUTED = 1,        // SoundData::flags
+    PAN_CENTER = 0x40,
+    PAN_RIGHT = 127,
+    SOUND_HEAP_SIZE = 0x8000
+};
+
+// The entries of knife_sound.bin
+enum {
+    SOUND_BIN_PARAMS = 0,            // u16 per index, for SetSoundParam
+    SOUND_BIN_NO_RETRIGGER_MASK = 1, // SoundData::noRetriggerMask
+    SOUND_BIN_MUTE_BGM_MASK = 2,     // SoundData::muteBgmMask
+    SOUND_BIN_STREAMS = 3            // SoundData::streamRecs
+};
+
+// The two names in soundFileNames
+#define SOUND_BIN_PATH  soundFileNames
+#define SOUND_SDAT_PATH (soundFileNames + 20)
+
+// Typed calls to functions the .cpp only declares by linker name.
+#define Bgm_LoadSequence  ((void (*)(DataManager*, int, ExpHeap*))_ZN11DataManager12loadSequenceEPiS0_)
+#define Bgm_StartSequence ((Sound* (*)(SndPlayer*, int, int))_ZN11DataManager8startSeqEii)
+#define Sound_GetPlayerNo ((int (*)(Sound*))getPlayerNo)
+#define Stream_Get        ((Player* (*)(int))_Z9getStreami)
+#define Stream_Close      ((void (*)(Player*))_ZN8SndVoice5closeEv)
+#define Stream_ResetFade  ((void (*)(Player*))_ZN8FadeBase5resetEv)
+// (stream, format, data, loop, loopStart, samples, sampleRate, volume, speed, pan)
+#define Stream_Open       ((bool (*)(Player*, u8, void*, int, u32, u32, u32, u16, u32, int))_ZN8SndVoice4openEiiiiiiiii)
+
 extern SoundData gSoundData;         // 0x02176238
 extern FileReader* gFiles[16];       // 0x02176278 pending wave-file reads, [2*(id-490)+ch]
 extern Slot gSlots[16];              // 0x021762b8

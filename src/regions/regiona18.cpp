@@ -9,6 +9,8 @@
 
 #include "regiona18.h"
 #include "../region.h"
+#include "regiona18_arrows.h"
+#include "regiona18_spinner.h"
 
 extern "C" void a5_sound(...);
 
@@ -188,55 +190,61 @@ void Ctx_RespawnAll(Actor* owner)
 }
 
 extern "C" u16 data_0212c58c[];
+// Finds which side of the screen each other player is off, for the arrows that point to them, and turns
+// the marker over this console's own player on and off with Select.
 // rom: 0x02063194 Ctx_UpdateZones
-void Ctx_UpdateZones(Actor* self)
+extern "C" void Ctx_UpdateZones(Actor* self)
 {
-    u8 me;
+    u8 localPlayer;
     int i;
-    self->x = g_0212c648.hw + 0x70;
-    self->y = g_0212c648.hh + 0x60;
-    me = g_0212c504;
+    self->x = gCameraX + 0x70;
+    self->y = gCameraY + SCREEN_HEIGHT / 2;
+    localPlayer = gLocalPlayer;
     if (Game_IsBusy(GetGlobalContext()) == 0)
-        me = *((u8* (*)(void))WmManager_instance)();
-    if (data_0212c58c[me] & 4) {
-        data_0212c7c8.counter2 = (data_0212c7c8.counter2 ^ 1) & 0xd;
-        if (!(data_0212c7c8.counter2 & 1))
-            Func_02076898(0x2e, 0, 0);
-    } else if ((((u8* (*)(void))WmManager_instance)()[7] & 1)
-               || ((data_0212c7c8.counter2 & 1) && (((u8* (*)(void))WmManager_instance)()[7] & 2))) {
-        if (data_0212c7c8.counter2 & 1) {
-            data_0212c7c8.counter2 |= 2;
-            Func_02076898(0x2e, 0, 0xff);
+        localPlayer = *SESSION_BYTES;
+
+    if (gKeysPressed[localPlayer] & KEY_SELECT) {
+        gMarkerFlags = (gMarkerFlags ^ LOCAL_MARKER_OFF) & (LOCAL_MARKER_OFF | LOCAL_MARKER_HIDE_MASK);
+        if (!(gMarkerFlags & LOCAL_MARKER_OFF))
+            LocalMarker_Show(MARKER_STAYS);
+    } else if ((SESSION_BYTES[7] & SESSION_MARKER_SHOW)
+               || ((gMarkerFlags & LOCAL_MARKER_OFF) && (SESSION_BYTES[7] & SESSION_MARKER_RESTART))) {
+        if (gMarkerFlags & LOCAL_MARKER_OFF) {
+            gMarkerFlags |= LOCAL_MARKER_TIMED;
+            LocalMarker_Show(MARKER_TIME);
         } else {
-            Func_02076898(0x2e, 0, 0);
+            LocalMarker_Show(MARKER_STAYS);
         }
     }
-    data_0212c7c8.counter2 = (data_0212c7c8.counter2 & ~0xc) | (((data_0212c7c8.counter2 & 0xc) << 1) & 0xc);
-    for (i = 0; i < 8; i++)
-        self->w6c[i] = 0;
-    for (i = 0; i < data_0212c7c8.live; i++) {
-        Actor* o;
-        u8 z;
-        if (i == me)
+    // HIDE_NEXT becomes HIDDEN, and HIDDEN ends
+    gMarkerFlags = (gMarkerFlags & ~LOCAL_MARKER_HIDE_MASK)
+                 | (((gMarkerFlags & LOCAL_MARKER_HIDE_MASK) << 1) & LOCAL_MARKER_HIDE_MASK);
+
+    for (i = 0; i < ARROW_SIDES; i++)
+        ((PlayerArrows*)self)->sideCount[i] = 0;
+    for (i = 0; i < gPlayerCount; i++) {
+        Actor* player;
+        u8 side;
+        if (i == localPlayer)
             continue;
-        o = *(Actor**)((u8*)En_table + i * 0x94 + 0x28);
-        if (o->y < g_0212c648.hh - 0x10) {
-            if (o->x < g_0212c648.hw - 0x10) z = 7;
-            else if (o->x > g_0212c648.hw + 0x110) z = 1;
-            else z = 0;
-        } else if (o->y > g_0212c648.hh + 0xd0) {
-            if (o->x < g_0212c648.hw - 0x10) z = 5;
-            else if (o->x > g_0212c648.hw + 0x110) z = 3;
-            else z = 4;
+        player = gPlayers[i].actor;
+        if (player->y < gCameraY - ARROW_MARGIN) {
+            if (player->x < gCameraX - ARROW_MARGIN) side = OCT_UP_LEFT;
+            else if (player->x > gCameraX + (SCREEN_WIDTH + ARROW_MARGIN)) side = OCT_UP_RIGHT;
+            else side = OCT_UP;
+        } else if (player->y > gCameraY + (SCREEN_HEIGHT + ARROW_MARGIN)) {
+            if (player->x < gCameraX - ARROW_MARGIN) side = OCT_DOWN_LEFT;
+            else if (player->x > gCameraX + (SCREEN_WIDTH + ARROW_MARGIN)) side = OCT_DOWN_RIGHT;
+            else side = OCT_DOWN;
         } else {
-            if (o->x < g_0212c648.hw - 0x10) z = 6;
-            else if (o->x > g_0212c648.hw + 0x110) z = 2;
-            else z = 0xff;
+            if (player->x < gCameraX - ARROW_MARGIN) side = OCT_LEFT;
+            else if (player->x > gCameraX + (SCREEN_WIDTH + ARROW_MARGIN)) side = OCT_RIGHT;
+            else side = ARROW_NONE;
         }
-        self->w68[i] = z;
-        if (z != 0xff) {
-            self->w78[i] = self->w6c[z];
-            self->w6c[z]++;
+        ((PlayerArrows*)self)->side[i] = side;
+        if (side != ARROW_NONE) {
+            ((PlayerArrows*)self)->sideOrder[i] = ((PlayerArrows*)self)->sideCount[side];
+            ((PlayerArrows*)self)->sideCount[side]++;
         }
     }
 }
@@ -515,88 +523,80 @@ typedef void* (*CollideMgrFn)(void);                                            
         COLLIDE_PUSH(3, angle); \
     } \
     ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, (angle))
+// Moves an actor that players are pushing, and carries those players along by the distance it really
+// moved, so that they stay against it when a wall stops it.  A diagonal push is done as two straight
+// moves, one after the other.  The Actor_Touch* names are a quarter turn off: Left probes the tiles
+// above the actor, Down those to its right, Right those below and Up those to its left.
 void Actor_Collide(Actor* a)
 {
-    void* m;
-    u8 hit;
-    u8 dir;
-    u32 d;
+    void* map;
+    u8 pushers;
+    u8 octant;
+    u32 step;
 
-    m = (void*)Func_02056f30(a->id);
-    *(u16*)a->w7c = a->x;
+    map = (void*)Func_02056f30(a->id);
+    ACTOR_OLD_X(a) = a->x;
     a->a7e = a->y;
     a->touched = 0;
-    hit = a->mask & 0xf;
-    if (hit == 0)
+    pushers = a->mask & ACTOR_PUSHERS;
+    if (pushers == 0)
         return;
-    dir = a->w28[3] >> 2;
-    switch (dir) {
-    case 0:
-    case 1:
-        Actor_TouchLeft(a, m);
-        Func_0208530c(a, a->anim, 0x00, a->touched);
-        d = ((u32)(*(u16*)&a->a7e - a->y) << 24) >> 16;
-        if (d != 0) {
-            if (hit & 1) Func_020852f8(*(void**)(g_0212ceb0[0].b + 0x28), d, 0x00);
-            if (hit & 2) Func_020852f8(*(void**)(g_0212ceb0[1].b + 0x28), d, 0x00);
-            if (hit & 4) Func_020852f8(*(void**)(g_0212ceb0[2].b + 0x28), d, 0x00);
-            if (hit & 8) Func_020852f8(*(void**)(g_0212ceb0[3].b + 0x28), d, 0x00);
+    octant = a->w28[3] >> 2;
+    switch (octant) {
+    case OCT_UP:
+    case OCT_UP_RIGHT:
+        Actor_TouchLeft(a, map);
+        Func_0208530c(a, a->anim, DIR_UP, a->touched);
+        step = PIXELS_TO_STEP(ACTOR_OLD_Y(a) - a->y);
+        if (step != 0) {
+            MOVE_PLAYERS(pushers, step, DIR_UP);
         }
-        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, 0x00);
-        if (dir != 1)
+        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, pushers, step, DIR_UP);
+        if (octant != OCT_UP_RIGHT)
             return;
-    case 2:
-    case 3:
-        Actor_TouchDown(a, m);
-        Func_0208530c(a, a->anim, 0x08, a->touched);
-        d = ((u32)(a->x - *(u16*)a->w7c) << 24) >> 16;
-        if (d != 0) {
-            if (hit & 1) Func_020852f8(*(void**)(g_0212ceb0[0].b + 0x28), d, 0x08);
-            if (hit & 2) Func_020852f8(*(void**)(g_0212ceb0[1].b + 0x28), d, 0x08);
-            if (hit & 4) Func_020852f8(*(void**)(g_0212ceb0[2].b + 0x28), d, 0x08);
-            if (hit & 8) Func_020852f8(*(void**)(g_0212ceb0[3].b + 0x28), d, 0x08);
+        // fall through: the right half of up-right
+    case OCT_RIGHT:
+    case OCT_DOWN_RIGHT:
+        Actor_TouchDown(a, map);
+        Func_0208530c(a, a->anim, DIR_RIGHT, a->touched);
+        step = PIXELS_TO_STEP(a->x - ACTOR_OLD_X(a));
+        if (step != 0) {
+            MOVE_PLAYERS(pushers, step, DIR_RIGHT);
         }
-        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, 0x08);
-        if (dir != 3)
+        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, pushers, step, DIR_RIGHT);
+        if (octant != OCT_DOWN_RIGHT)
             return;
-    case 4:
-    case 5:
-        Actor_TouchRight(a, m);
-        Func_0208530c(a, a->anim, 0x10, a->touched);
-        d = ((u32)(a->y - *(u16*)&a->a7e) << 24) >> 16;
-        if (d != 0) {
-            if (hit & 1) Func_020852f8(*(void**)(g_0212ceb0[0].b + 0x28), d, 0x10);
-            if (hit & 2) Func_020852f8(*(void**)(g_0212ceb0[1].b + 0x28), d, 0x10);
-            if (hit & 4) Func_020852f8(*(void**)(g_0212ceb0[2].b + 0x28), d, 0x10);
-            if (hit & 8) Func_020852f8(*(void**)(g_0212ceb0[3].b + 0x28), d, 0x10);
+        // fall through: the down half of down-right
+    case OCT_DOWN:
+    case OCT_DOWN_LEFT:
+        Actor_TouchRight(a, map);
+        Func_0208530c(a, a->anim, DIR_DOWN, a->touched);
+        step = PIXELS_TO_STEP(a->y - ACTOR_OLD_Y(a));
+        if (step != 0) {
+            MOVE_PLAYERS(pushers, step, DIR_DOWN);
         }
-        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, 0x10);
-        if (dir != 5)
+        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, pushers, step, DIR_DOWN);
+        if (octant != OCT_DOWN_LEFT)
             return;
-    case 6:
-    case 7:
-        Actor_TouchUp(a, m);
-        Func_0208530c(a, a->anim, 0x18, a->touched);
-        d = ((u32)(*(u16*)a->w7c - a->x) << 24) >> 16;
-        if (d != 0) {
-            if (hit & 1) Func_020852f8(*(void**)(g_0212ceb0[0].b + 0x28), d, 0x18);
-            if (hit & 2) Func_020852f8(*(void**)(g_0212ceb0[1].b + 0x28), d, 0x18);
-            if (hit & 4) Func_020852f8(*(void**)(g_0212ceb0[2].b + 0x28), d, 0x18);
-            if (hit & 8) Func_020852f8(*(void**)(g_0212ceb0[3].b + 0x28), d, 0x18);
+        // fall through: the left half of down-left
+    case OCT_LEFT:
+    case OCT_UP_LEFT:
+        Actor_TouchUp(a, map);
+        Func_0208530c(a, a->anim, DIR_LEFT, a->touched);
+        step = PIXELS_TO_STEP(ACTOR_OLD_X(a) - a->x);
+        if (step != 0) {
+            MOVE_PLAYERS(pushers, step, DIR_LEFT);
         }
-        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, 0x18);
-        if (dir != 7)
+        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, pushers, step, DIR_LEFT);
+        if (octant != OCT_UP_LEFT)
             return;
-        Actor_TouchLeft(a, m);
-        Func_0208530c(a, a->anim, 0x00, a->touched);
-        d = ((u32)(*(u16*)&a->a7e - a->y) << 24) >> 16;
-        if (d != 0) {
-            if (hit & 1) Func_020852f8(*(void**)(g_0212ceb0[0].b + 0x28), d, 0x00);
-            if (hit & 2) Func_020852f8(*(void**)(g_0212ceb0[1].b + 0x28), d, 0x00);
-            if (hit & 4) Func_020852f8(*(void**)(g_0212ceb0[2].b + 0x28), d, 0x00);
-            if (hit & 8) Func_020852f8(*(void**)(g_0212ceb0[3].b + 0x28), d, 0x00);
+        Actor_TouchLeft(a, map);
+        Func_0208530c(a, a->anim, DIR_UP, a->touched);
+        step = PIXELS_TO_STEP(ACTOR_OLD_Y(a) - a->y);
+        if (step != 0) {
+            MOVE_PLAYERS(pushers, step, DIR_UP);
         }
-        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, hit, d, 0x00);
+        ((CollideLinkFn)Link_ApplyDelta)(((CollideMgrFn)WmManager_instance)(), a, pushers, step, DIR_UP);
         break;
     }
 }
@@ -834,30 +834,20 @@ void Actor_FaceUpdate(Actor* a)
 }
 
 // rom: 0x02064770 Actor_Rotate
-asm void Actor_Rotate(Actor* a)
+void Actor_Rotate(Actor* a)
 {
-    stmfd sp!, {r4, lr}
-    ldrb r3, [r0, #0x2a]
-    ldr r1, =g_dirS8
-    ldr r2, [r0, #0x7c]
-    bic r4, r3, #1
-    ldrsh r1, [r1, r4]
-    ldr r3, =g_pair
-    mov r1, r1, lsl #0x18
-    mov ip, r1, asr #0x18
-    mov lr, ip, lsl #1
-    ldrh r1, [r2, lr]
-    ldrh r4, [r3, r4]
-    add r3, r2, ip, lsl #1
-    strh r1, [r0, #0x70]
-    sub r1, r3, ip, lsl #1
-    strh r4, [r2, lr]
-    strh r4, [r1]
-    sub r2, r1, ip, lsl #1
-    ldrh r1, [r2]
-    strh r1, [r0, #0x74]
-    strh r4, [r2]
-    ldmia sp!, {r4, pc}
+    u32 i = a->w28[2] & ~1;
+    u16* base = *(u16**)a->w7c;
+    s32 d = (s8)*(s16*)((u8*)&g_dirS8 + i);
+    u16 v = *(u16*)((u8*)g_pair + i);
+    u16* p = base + d;
+    *(u16*)&a->w70 = *p;
+    *p = v;
+    p -= d;
+    *p = v;
+    p -= d;
+    *(u16*)&a->a74 = *p;
+    *p = v;
 }
 
 // rom: 0x020647d0 Actor_UnRotate
@@ -917,46 +907,51 @@ void Actor_ScanParty(Actor* a)
     a->a7d = a->a7d & hit;
 }
 
+// Carries a player who holds on to a spinner around with it (despite the name, nothing is hit). A player
+// can take hold while the spinner rests, from the side they face it on; from then on each step of its
+// animation moves them along the circle, still facing its middle. Returns the player's bit, or 0 when
+// they don't hold on or the next spot is solid.
 // rom: 0x02064a20 Actor_TryHit
-u32 Actor_TryHit(Actor* a, Actor* p)
+u32 Actor_TryHit(Actor* spinner, Actor* player)
 {
-    u8 k;
-    u8* d78;
-    s16 nx;
-    s16 ny;
-    u8 i;
-    if ((u16)(s16)(a->x - p->x + 0x10) <= 0x20 && (u16)(s16)(a->y - p->y + 0x10) <= 0x20) {
-        k = p->a0a;
-        d78 = a->w78;
-        if (!(a->a7d & ((u32*)g_entSlots)[k])) {
-            u32 dd;
-            if (a->w28[1] & 3)
+    u8 playerIndex;
+    u8* angles;
+    s16 newX;
+    s16 newY;
+    u8 angle;
+    if ((u16)(s16)(spinner->x - player->x + SPINNER_REACH) <= 2 * SPINNER_REACH
+        && (u16)(s16)(spinner->y - player->y + SPINNER_REACH) <= 2 * SPINNER_REACH) {
+        playerIndex = ACTOR_PLAYER(player);
+        angles = SPINNER_ANGLES(spinner);
+        if (!(SPINNER_HOLDERS(spinner) & gPlayerBits[playerIndex])) {
+            u32 side;
+            if (SPINNER_STEP(spinner) & SPINNER_STEP_IN_QUARTER)
                 return 0;
-            dd = (((u32 (*)(Actor*, Actor*))Ent_InheritDir)(a, p) + 4) & 0x18;
-            if ((int)(dd ^ 0x10) >> 2 != p->w28[2])
+            side = (Actor_AngleTo(spinner, player) + 4) & ANGLE_SIDE_MASK;
+            if ((int)(side ^ ANGLE_HALF_TURN) >> 2 != ACTOR_FACING(player))
                 return 0;
-            d78[k] = dd;
-            a->a7d |= (u8)((u32*)g_entSlots)[p->a0a];
-        } else if (a->w28[1] != a->w7c[0]) {
-            u32 dd = (d78[k] + 2) & 0x1e;
-            int dir = (int)(((dd + 2) & 0x18) ^ 0x10) >> 2;
-            d78[k] = dd;
-            if ((p->w28[2] = dir) == 6)
-                p->flags |= 4;
+            angles[playerIndex] = side;
+            SPINNER_HOLDERS(spinner) |= (u8)gPlayerBits[ACTOR_PLAYER(player)];
+        } else if (SPINNER_STEP(spinner) != SPINNER_OLD_STEP(spinner)) {
+            u32 nextAngle = (angles[playerIndex] + SPINNER_STEP_ANGLE) & ANGLE_STEP_MASK;
+            int facing = (int)(((nextAngle + 2) & ANGLE_SIDE_MASK) ^ ANGLE_HALF_TURN) >> 2;
+            angles[playerIndex] = nextAngle;
+            if ((ACTOR_FACING(player) = facing) == OCT_LEFT)
+                player->flags |= ACTOR_MIRRORED;
             else
-                p->flags &= ~4;
+                player->flags &= ~ACTOR_MIRRORED;
         }
-        i = d78[k];
-        nx = a->x + ((s8*)&g_off32)[i];
-        ny = a->y + ((s8*)&g_off32)[i + 1];
-        if (SDK_02083d30(nx, ny, a->id) != 0xf) {
-            u32 m;
-            p->x = nx;
-            m = ((u32*)g_entSlots)[p->a0a];
-            p->y = ny;
-            return (u8)m;
+        angle = angles[playerIndex];
+        newX = spinner->x + gSpinnerOffsets[angle];
+        newY = spinner->y + gSpinnerOffsets[angle + 1];
+        if (Map_GetTileKindAt(newX, newY, spinner->id) != TILE_SOLID) {
+            u32 playerBit;
+            player->x = newX;
+            playerBit = gPlayerBits[ACTOR_PLAYER(player)];
+            player->y = newY;
+            return (u8)playerBit;
         }
-        data_0212cebf[p->a0a * 0x94] &= ~0x40;
+        gPlayerPullFlags[ACTOR_PLAYER(player) * PLAYER_RECORD_SIZE] &= ~PLAYER_PULL_FLAG_40;
     }
     return 0;
 }

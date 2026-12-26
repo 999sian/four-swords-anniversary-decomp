@@ -1,4 +1,6 @@
 #include "region.h"
+#include "gap_020531c8_block_lists.h"
+#include "gap_020531c8_tile_pairs.h"
 #define REGW_DATA(addr) (REGW((addr), (addr) - 0x20, (addr) + 0xc0))
 
 typedef unsigned char u8;
@@ -126,48 +128,52 @@ void W3F1_ClearMapRegion(void)
 #pragma opt_loop_invariants reset
 
 // rom: 0x2053428 Calls_fn_0204e690_02053428
-void Calls_fn_0204e690_02053428(u32 a)
+extern "C" u8 data_020d80e0[], data_020d80e3[], data_020d80e6[];
+extern "C" void func_02053428(u32 a)
 {
     u32 r = Rand32() & 0xff;
     if (r < 0x55)
-        BlitTileList((u8 *) REGW(0x020d80e3, 0x020d80c3, 0x020d80ff), a);
+        BlitTileList(data_020d80e3, a);
     else if (r < 0xaa)
-        BlitTileList((u8 *) REGW(0x020d80e6, 0x020d80c6, 0x020d8102), a);
+        BlitTileList(data_020d80e6, a);
     else
-        BlitTileList((u8 *) REGW(0x020d80e0, 0x020d80c0, 0x020d80fc), a);
+        BlitTileList(data_020d80e0, a);
 }
 
 // rom: 0x2053484 Calls_fn_0204e690_02053484
-void Calls_fn_0204e690_02053484(u32 a)
+extern "C" u8 data_020d80ec[], data_020d80ef[], data_020d80f2[];
+extern "C" void func_02053484(u32 a)
 {
     u32 r = Rand32() & 0xff;
     if (r < 0x55)
-        BlitTileList((u8 *) REGW(0x020d80ef, 0x020d80cf, 0x020d810b), a);
+        BlitTileList(data_020d80ef, a);
     else if (r < 0xaa)
-        BlitTileList((u8 *) REGW(0x020d80f2, 0x020d80d2, 0x020d810e), a);
+        BlitTileList(data_020d80f2, a);
     else
-        BlitTileList((u8 *) REGW(0x020d80ec, 0x020d80cc, 0x020d8108), a);
+        BlitTileList(data_020d80ec, a);
 }
 
 // rom: 0x20534e0 Calls_fn_0204e690_020534e0
-void Calls_fn_0204e690_020534e0(u32 a)
+extern "C" u8 data_020d80f8[], data_020d80fb[], data_020d80fe[];
+extern "C" void func_020534e0(u32 a)
 {
     u32 r = Rand32() & 0xff;
     if (r < 0x55)
-        BlitTileList((u8 *) REGW(0x020d80f8, 0x020d80d8, 0x020d8114), a);
+        BlitTileList(data_020d80f8, a);
     else if (r < 0xaa)
-        BlitTileList((u8 *) REGW(0x020d80fb, 0x020d80db, 0x020d8117), a);
+        BlitTileList(data_020d80fb, a);
     else
-        BlitTileList((u8 *) REGW(0x020d80fe, 0x020d80de, 0x020d811a), a);
+        BlitTileList(data_020d80fe, a);
 }
 
 // rom: 0x205353c func_0205353c
-void func_0205353c(void)
+extern "C" u8 data_020d8104[], data_020d8109[];
+extern "C" void func_0205353c(void)
 {
     if (Rand32() & 1)
-        BlitTileList((u8 *) REGW(0x020d8104, 0x020d80e4, 0x020d8120), 1);
+        BlitTileList(data_020d8104, 1);
     else
-        BlitTileList((u8 *) REGW(0x020d8109, 0x020d80e9, 0x020d8125), 1);
+        BlitTileList(data_020d8109, 1);
 }
 
 // rom: 0x2053570 W3F1_PlaceRect
@@ -179,82 +185,100 @@ void W3F1_PlaceRect(u16* r, u32 a, u32 b)
 }
 
 // rom: 0x20535fc W3F1_PlaceRandom
-void W3F1_PlaceRandom(void)
+extern "C" u16 data_02109484[], data_0210948c[], data_02109494[];
+extern "C" u16 data_0210949c[], data_021094a4[], data_021094ac[];
+extern "C" u16 data_021094b4[], data_021094bc[], data_021094c4[];
+extern "C" u16 data_021094cc[], data_021094d4[], data_021094dc[];
+// Room setup hook: puts a pair of tiles on each side of the room, each at one of three spots picked at random.
+extern "C" void func_020535fc(void)
 {
     switch (Rand32() % 3) {
-    case 0: W3F1_PlaceRect((u16*)REGW_DATA(0x02109484), 0x490, 0x485); break;
-    case 1: W3F1_PlaceRect((u16*)REGW_DATA(0x0210948c), 0x490, 0x485); break;
-    case 2: W3F1_PlaceRect((u16*)REGW_DATA(0x02109494), 0x490, 0x485); break;
+    case 0: W3F1_PlaceRect(gPairSpotLeftUpper, PAIR_TILE_LEFT, PAIR_TILE_RIGHT); break;
+    case 1: W3F1_PlaceRect(gPairSpotLeftMiddle, PAIR_TILE_LEFT, PAIR_TILE_RIGHT); break;
+    case 2: W3F1_PlaceRect(gPairSpotLeftLower, PAIR_TILE_LEFT, PAIR_TILE_RIGHT); break;
     }
     switch (Rand32() % 3) {
-    case 0: W3F1_PlaceRect((u16*)REGW_DATA(0x0210949c), 0x485, 0x490); break;
-    case 1: W3F1_PlaceRect((u16*)REGW_DATA(0x021094a4), 0x485, 0x490); break;
-    case 2: W3F1_PlaceRect((u16*)REGW_DATA(0x021094ac), 0x485, 0x490); break;
+    case 0: W3F1_PlaceRect(gPairSpotRightUpper, PAIR_TILE_RIGHT, PAIR_TILE_LEFT); break;
+    case 1: W3F1_PlaceRect(gPairSpotRightMiddle, PAIR_TILE_RIGHT, PAIR_TILE_LEFT); break;
+    case 2: W3F1_PlaceRect(gPairSpotRightLower, PAIR_TILE_RIGHT, PAIR_TILE_LEFT); break;
     }
     switch (Rand32() % 3) {
-    case 0: W3F1_PlaceRect((u16*)REGW_DATA(0x021094b4), 0x477, 0x46e); break;
-    case 1: W3F1_PlaceRect((u16*)REGW_DATA(0x021094bc), 0x477, 0x46e); break;
-    case 2: W3F1_PlaceRect((u16*)REGW_DATA(0x021094c4), 0x477, 0x46e); break;
+    case 0: W3F1_PlaceRect(gPairSpotTopLeft, PAIR_TILE_UPPER, PAIR_TILE_LOWER); break;
+    case 1: W3F1_PlaceRect(gPairSpotTopMiddle, PAIR_TILE_UPPER, PAIR_TILE_LOWER); break;
+    case 2: W3F1_PlaceRect(gPairSpotTopRight, PAIR_TILE_UPPER, PAIR_TILE_LOWER); break;
     }
     switch (Rand32() % 3) {
-    case 0: W3F1_PlaceRect((u16*)REGW_DATA(0x021094cc), 0x46e, 0x477); break;
-    case 1: W3F1_PlaceRect((u16*)REGW_DATA(0x021094d4), 0x46e, 0x477); break;
-    case 2: W3F1_PlaceRect((u16*)REGW_DATA(0x021094dc), 0x46e, 0x477); break;
+    case 0: W3F1_PlaceRect(gPairSpotBottomLeft, PAIR_TILE_LOWER, PAIR_TILE_UPPER); break;
+    case 1: W3F1_PlaceRect(gPairSpotBottomMiddle, PAIR_TILE_LOWER, PAIR_TILE_UPPER); break;
+    case 2: W3F1_PlaceRect(gPairSpotBottomRight, PAIR_TILE_LOWER, PAIR_TILE_UPPER); break;
     }
 }
 
 // rom: 0x20537bc Calls_fn_0204e690_020537bc
-void Calls_fn_0204e690_020537bc(u32 a)
+extern "C" u8 data_0211173c[], data_02111741[];
+extern "C" void func_020537bc(u32 a)
 {
     if (Rand32() & 1)
-        BlitTileList((u8 *) REGW_DATA(0x02111741), a);
+        BlitTileList(data_02111741, a);
     else
-        BlitTileList((u8 *) REGW_DATA(0x0211173c), a);
+        BlitTileList(data_0211173c, a);
 }
 
 // rom: 0x20537f8 Calls_fn_0204e690_020537f8
-void Calls_fn_0204e690_020537f8(u32 a)
+extern "C" u8 data_020d8110[], data_020d8115[];
+extern "C" void func_020537f8(u32 a)
 {
     if (Rand32() & 1)
-        BlitTileList((u8 *) REGW(0x020d8115, 0x020d80f5, 0x020d8131), a);
+        BlitTileList(data_020d8115, a);
     else
-        BlitTileList((u8 *) REGW(0x020d8110, 0x020d80f0, 0x020d812c), a);
+        BlitTileList(data_020d8110, a);
 }
 
 // rom: 0x2053834 Calls_fn_0204e690_02053834
-void Calls_fn_0204e690_02053834(u32 a)
+extern "C" u8 data_021119dc[], data_021119e3[];
+// Room setup hook: puts a column of three small blocks on the left or the right, picked at random.
+extern "C" void func_02053834(u32 room)
 {
     if (Rand32() & 1)
-        BlitTileList((u8 *) REGW_DATA(0x021119e3), a);
+        BlitTileList(gBlockColumnLeft, room);
     else
-        BlitTileList((u8 *) REGW_DATA(0x021119dc), a);
+        BlitTileList(gBlockColumnRight, room);
 }
 
 // rom: 0x2053870 Calls_fn_0204e690_02053870
-void Calls_fn_0204e690_02053870(u32 a)
+extern "C" void data_020d8121(...);
+extern "C" void data_020d811c(...);
+extern "C" void func_02053870(unsigned int arg);
+extern "C" void func_02053870(unsigned int arg)
 {
     if (Rand32() & 1)
-        BlitTileList((u8 *) REGW(0x020d8121, 0x020d8101, 0x020d813d), a);
+        _Z12BlitTileListPhj(data_020d8121, arg);
     else
-        BlitTileList((u8 *) REGW(0x020d811c, 0x020d80fc, 0x020d8138), a);
+        _Z12BlitTileListPhj(data_020d811c, arg);
 }
 
 // rom: 0x20538ac Calls_fn_0204e690_020538ac
-void Calls_fn_0204e690_020538ac(u32 a)
+extern "C" void data_02111c9f(...);
+extern "C" void data_02111c96(...);
+extern "C" void func_020538ac(unsigned int arg);
+extern "C" void func_020538ac(unsigned int arg)
 {
     if (Rand32() & 1)
-        BlitTileList((u8 *) REGW_DATA(0x02111c9f), a);
+        _Z12BlitTileListPhj(data_02111c9f, arg);
     else
-        BlitTileList((u8 *) REGW_DATA(0x02111c96), a);
+        _Z12BlitTileListPhj(data_02111c96, arg);
 }
 
 // rom: 0x20538e8 Calls_fn_0204e690_020538e8
-void Calls_fn_0204e690_020538e8(u32 a)
+extern "C" void data_020d812d(...);
+extern "C" void data_020d8128(...);
+extern "C" void func_020538e8(unsigned int arg);
+extern "C" void func_020538e8(unsigned int arg)
 {
     if (Rand32() & 1)
-        BlitTileList((u8 *) REGW(0x020d812d, 0x020d810d, 0x020d8149), a);
+        _Z12BlitTileListPhj(data_020d812d, arg);
     else
-        BlitTileList((u8 *) REGW(0x020d8128, 0x020d8108, 0x020d8144), a);
+        _Z12BlitTileListPhj(data_020d8128, arg);
 }
 
 // rom: 0x2053924 Calls_fn_02029a50

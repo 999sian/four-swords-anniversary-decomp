@@ -15,6 +15,7 @@ extern "C" void* state_handlers_021159a0[];
 extern "C" void* state_handlers_021159c4[];
 extern "C" void* state_handlers_021159d4[];
 #include "region.h"
+#include "trap_block.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -1109,39 +1110,43 @@ extern "C" void func_0205e9dc(StageEnt* p)
 
 // rom: 0x205eb34 func_0205eb34
 extern "C" s8 data_02115931[];
-extern "C" void func_0205eb34(StageEnt* p)
+// PushableTrapBlock_WaitPush: wait until the tile under the block changes. Pushed: slide one tile that way,
+// if there's room. Anything else breaks the block; a player who hit it is passed on to the drop.
+extern "C" void func_0205eb34(StageEnt* block)
 {
-    MapLayerData* m = Func_02056f30(p->layerId);
-    u32 t = ((u32 (*)(StageEnt*))L_02083c84)(p);
-    int i;
-    if (t != 0x4002) {
-        switch (t) {
-        case 0x4003:
-        case 0x4004:
-        case 0x4005:
-        case 0x4006:
-            p->moveAngle = (t - 0x4003) << 3;
-            i = p->moveAngle >> 2;
-            if (thumb_02085890(p, data_021185aa, p->x + data_02115931[i], p->y + data_02115931[i + 1]) == 0) {
-                m->tiles[TILE_IDX(p)] = p->savedTile;
-                m->tileAttrs[TILE_IDX(p)] = p->savedAttr;
-                p->timer17 = 0x20;
-                p->state = 3;
-                Ent_PlaySfx(0x22c);
+    MapLayerData* map = Map_GetLayer(block->layerId);
+    u32 tile = ((u32 (*)(StageEnt*))Ent_GetTile)(block);
+    int offset;
+    if (tile != TILE_STOP_MARKER) {
+        switch (tile) {
+        case TILE_PUSH_UP:
+        case TILE_PUSH_RIGHT:
+        case TILE_PUSH_DOWN:
+        case TILE_PUSH_LEFT:
+            block->moveAngle = (tile - TILE_PUSH_DIR_BASE) << 3;
+            offset = block->moveAngle >> 2;
+            if (Ent_IsPointBlocked(block, gPushBlockingTiles, block->x + gTrapBlockPushOffsets[offset],
+                                   block->y + gTrapBlockPushOffsets[offset + 1]) == 0) {
+                map->tiles[TILE_IDX(block)] = block->savedTile;
+                map->tileAttrs[TILE_IDX(block)] = block->savedAttr;
+                block->timer17 = TRAP_BLOCK_SLIDE_FRAMES;
+                block->state = TRAP_BLOCK_SLIDE;
+                Ent_PlaySfx(SFX_BLOCK_PUSHED);
                 return;
             }
-            m->tiles[TILE_IDX(p)] = 0x4002;
+            map->tiles[TILE_IDX(block)] = TILE_STOP_MARKER;
             return;
         }
-        if (L_02083cdc(p) == 0x43) {
-            func_02076a20(p, 0, 0);
+        if (Ent_GetTileAttr(block) == TILE_ATTR_VANISH) {
+            Ent_SpawnEffect(block, 0, 0);
             return;
         }
-        m->tiles[TILE_IDX(p)] = p->savedTile;
-        m->tileAttrs[TILE_IDX(p)] = p->savedAttr;
-        func_0205f224(p, (t >= 0x401a && t <= 0x401a + 3) ? g_0212ced8[t - 0x401a].value : 0);
+        map->tiles[TILE_IDX(block)] = block->savedTile;
+        map->tileAttrs[TILE_IDX(block)] = block->savedAttr;
+        PushableTrapBlock_SpawnBreakFx(block, (tile >= TILE_HIT_BY_PLAYER && tile <= TILE_HIT_BY_PLAYER + TRAP_BLOCK_PLAYERS - 1)
+                                                  ? gPlayerEntities[tile - TILE_HIT_BY_PLAYER].value : 0);
     } else {
-        L_02089524(p);
+        L_02089524(block);
     }
 }
 
@@ -1292,49 +1297,53 @@ extern "C" void func_0205f224(StageEnt* p, u32 v)
     Ent_Free(p);
 }
 
-// rom: 0x205f250 func_0205f250
-extern "C" void func_0205f250(StageEnt* p)
+// PushableTrapBlock_UpdateCaptured: hold the caught player until they've pressed enough buttons to break out,
+// or something else frees them; then the block breaks. Meanwhile the music is turned down on that player's console.
+extern "C" void func_0205f250(StageEnt* block)
 {
-    u8 who;
-    p->colFlags = 0;
-    if ((p->prevInputMask ^ 0xffff) & data_0212c58c[p->linkedEnt->subtype]) {
-        p->timer18++;
-        p->timer17 = 5;
-        if (((int (*)(u32))_Z15Sound_IsPlayingj)(0x229) == 0)
-            Ent_PlaySfx(0x229);
+    u8 localPlayer;
+    block->colFlags = 0;
+    if ((block->prevInputMask ^ 0xffff) & gKeysPressed[block->linkedEnt->subtype]) {
+        block->timer18++;
+        block->timer17 = TRAP_BLOCK_PRESS_TIMER;
+        if (((int (*)(u32))Sound_IsPlaying)(SFX_BLOCK_STRUGGLE) == 0)
+            Ent_PlaySfx(SFX_BLOCK_STRUGGLE);
     }
-    switch (p->linkedEnt->state) {
+    // These free the player at once.
+    switch (block->linkedEnt->state) {
     case 2:
     case 3:
     case 6:
     case 0x11:
-        p->timer18 = data_021158f0[0];
+        block->timer18 = gTrapBlockEscapePresses[0];
         break;
     }
-    if (!(En_flags[p->linkedEnt->subtype].flags & 4))
-        p->timer18 = data_021158f0[0];
-    if (En_flags[p->linkedEnt->subtype].flags & 0x4c11)
-        p->timer18 = data_021158f0[0];
-    if (data_0212cece[p->linkedEnt->subtype * sizeof(Player94)] & 0x20)
-        p->timer18 = data_021158f0[0];
-    who = g_0212c504;
-    if (((int (*)(void*))_Z11Game_IsBusyv)(((void* (*)(void))GetGlobalContext)()) == 0)
-        who = WmManager_instance()->localAid;
-    if (p->timer18 >= data_021158f0[0]) {
-        if (p->bgmMuted != 0)
-            func_0205eefc(p);
-        En_flags[p->linkedEnt->subtype].flags &= 0xfffb;
-        func_0205f224(p, 0);
+    if (!(En_flags[block->linkedEnt->subtype].flags & PLAYER_FLAG_TRAPPED))
+        block->timer18 = gTrapBlockEscapePresses[0];
+    if (En_flags[block->linkedEnt->subtype].flags & PLAYER_FLAGS_LEAVE_TRAP)
+        block->timer18 = gTrapBlockEscapePresses[0];
+    if (gPlayerActionState[block->linkedEnt->subtype * sizeof(Player94)] & PLAYER_ACTION_LEAVES_TRAP)
+        block->timer18 = gTrapBlockEscapePresses[0];
+    localPlayer = gLocalPlayer;
+    if (((int (*)(void*))Game_IsBusy)(((void* (*)(void))GetGlobalContext)()) == 0)
+        localPlayer = WmManager_instance()->localAid;
+    if (block->timer18 >= gTrapBlockEscapePresses[0]) {
+        if (block->bgmMuted != 0)
+            PushableTrapBlock_RestoreBgm(block);
+        En_flags[block->linkedEnt->subtype].flags &= 0xffff & ~PLAYER_FLAG_TRAPPED;
+        PushableTrapBlock_SpawnBreakFx(block, 0);
         return;
     }
     {
-        u32 i = p->linkedEnt->subtype;
-        if (who == i && (g_0212ceb0[i].bits8b.lo == 0 || (En_flags[i ^ 1].flags & 4))) {
-            func_0205ee7c(p);
+        u32 player = block->linkedEnt->subtype;
+        // player ^ 1 is the other one of the pair
+        if (localPlayer == player
+            && (gPlayerRecords[player].bits8b.lo == 0 || (En_flags[player ^ 1].flags & PLAYER_FLAG_TRAPPED))) {
+            PushableTrapBlock_MuteBgm(block);
             return;
         }
     }
-    func_0205eefc(p);
+    PushableTrapBlock_RestoreBgm(block);
 }
 
 // rom: 0x205f448 func_0205f448

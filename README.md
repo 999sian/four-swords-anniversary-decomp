@@ -8,15 +8,17 @@ A matching decompilation of **The Legend of Zelda: Four Swords Anniversary Editi
 
 ## Progress
 
-The source audit classifies modeled ARM9 functions and the bytes they occupy. It distinguishes C/C++ from assembly, generated fallbacks and unknown code. **Source coverage is not a binary match percentage.**
+**5,083 ARM9 functions now have C or C++ implementations.** The table measures source coverage, not how many functions compile byte-for-byte. Assembly, generated fallbacks and functions of unknown origin do not earn C/C++ credit.
 
 | Release | Functions in C/C++ | Function coverage | Byte coverage |
 | --- | ---: | ---: | ---: |
-| Europe (PAL) | 4,994 / 5,392 | 92.62% | 86.92% |
-| North America (USA) | 4,994 / 5,385 | 92.74% | 87.09% |
-| Japan (JPN) | 4,994 / 5,386 | 92.72% | 87.06% |
+| Europe (PAL) | 5,083 / 5,391 | 94.29% | 92.36% |
+| North America (USA) | 5,083 / 5,384 | 94.41% | 92.54% |
+| Japan (JPN) | 5,083 / 5,385 | 94.39% | 92.51% |
 
-Run `python3 tools/audit_public.py --summary-only` after setup to reproduce the inventory. Function extents include literal pools. The audit reports ARM7, ARM7i and ARM9i separately. See [status and measurement notes](docs/STATUS.md) for historical results.
+The latest regional checks verified the object layout and a combined **23-unit source swap** against all three ARM9 images, with zero differing bytes. The full source build still has mismatches. Recent recoveries include the C++ exception cleanup dispatcher, sprite conversion and glyph rendering.
+
+Run `python3 tools/audit_public.py --summary-only` after `make assets` to reproduce the inventory. Byte coverage includes literal pools. See [status and measurement notes](docs/STATUS.md) for the other processors, what was tested and what remains.
 
 ## Getting started
 
@@ -28,12 +30,13 @@ cd four-swords-anniversary-decomp
 make setup
 ```
 
-Place your licensed `mwccarm.exe`, `mwasmarm.exe` and `mwldarm.exe` under `tools/bin/mwccarm/dsi/1.2p1/`. Set the paths to your own dumps, then prepare the regional models:
+Place your licensed `mwccarm.exe`, `mwasmarm.exe` and `mwldarm.exe` under `tools/bin/mwccarm/dsi/1.2p1/`. Set the paths to your own game dumps and DS ARM7 BIOS, then prepare the regional models:
 
 ```sh
 export ROM_PAL='/path/to/PAL.nds'
 export ROM_USA='/path/to/USA.nds'
 export ROM_JPN='/path/to/JPN.nds'
+export ARM7_BIOS='/path/to/ARM7 BIOS.bin'
 make doctor
 make assets
 ```
@@ -45,7 +48,7 @@ make verify REGION=pal
 make proof SWAP=src/libc/b_printf.c
 ```
 
-`make verify` relinks objects extracted from the game to check the regional layout. `make proof` substitutes your compiled source for the named unit and compares the resulting ARM9 image against each of the three originals. Unchanged units can still come from the original game, so this proves the selected change, not the entire decompilation.
+`make verify` relinks objects extracted from the game to check the regional layout. `make proof` compiles the requested source and any other units needed for shared sections, checks their placement, then compares each ARM9 image to the corresponding original. The build can use original objects elsewhere, so the result proves the selected change, not the entire decompilation.
 
 For a full source-link comparison, use `make link-src REGION=pal` (or `usa` / `jpn`). To check individual recorded matches, use `make claims REGION=pal`.
 

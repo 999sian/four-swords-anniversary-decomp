@@ -9,16 +9,8 @@
 #include "m2d.h"
 #include "pane.h"
 #include "surface.h"
+#include "nns_text.h"
 namespace ntmv { namespace m2d {
-
-// ---- Surface as it is really passed to draw(): two more members after Surface (24 bytes) --------------
-struct FontSet;
-struct IconSet { unsigned char pad[24]; detail::Texture* const* icons; };   // +24: icon Texture* table
-class SurfaceEx : public Surface {
-public:
-    struct Font* const* fonts;   // +24  font by size class (see TextBox::pickFont)
-    IconSet* iconSet;            // +28  inline icons ([tag 1 n] in text)
-};
 
 // ---- helper rectangles ---------------------------------------------------------------------------------
 // window frame thickness: horizontal pair then vertical pair. Non-trivial copy ctor (by-value = pointer).
@@ -29,15 +21,21 @@ struct Insets {
 };
 
 // Nine-slice region helpers of the Picture area (defined by M2dPane; declared here with the signatures Window calls).
-void m2d_rgn5950(Point* a, Point* b, const Point* pos, const Point* size, const Insets* ins);          // 0x020b5950
-Point m2d_rgn5984(const Point* b, const Point* size, const FlipEntry* e);                 // 0x020b5984
+// A frame is four strips laid like a pinwheel: each starts in its own corner and stops short of the next one's.
+//   strip                                  screen rectangle   first texel
+//   top,    from the top left corner       m2d_rgn5950        m2d_rgn5984
+//   right,  from the top right corner      m2d_rgn5998        m2d_rgn59dc
+//   bottom, up to the bottom right corner  m2d_rgn5ae4        m2d_rgn5b30
+//   left,   down to the bottom left corner m2d_rgn5a34        m2d_rgn5a70
+extern "C" void _ZN4ntmv3m2d11m2d_rgn5950EPNS0_5PointES2_PKS1_S4_PKNS0_7Insets4E(Point* a, Point* b, const Point* pos, const Point* size, const void* ins); // 0x020b5950
+extern "C" void _ZN4ntmv3m2d11m2d_rgn5984EPKNS0_5PointES3_PKNS0_9FlipEntryE(BlitCoordinates* out, const Point* b, const BlitCoordinates& size, const FlipEntry* e); // 0x020b5984
 extern "C" {
 void m2d_rgn5998(Point* d1, Point* d2, const Point* p, const Point* s, const Insets* ins); // 0x020b5998
-Point m2d_rgn59dc(const Point* b, const Point* size, const FlipEntry* e);                 // 0x020b59dc
+void m2d_rgn59dc(BlitCoordinates* out, const Point* b, const BlitCoordinates& size, const FlipEntry* e);          // 0x020b59dc
 void m2d_rgn5a34(Point* d1, Point* d2, const Point* p, const Point* s, const Insets* ins); // 0x020b5a34
-Point m2d_rgn5a70(const Point* b, const Point* size, const FlipEntry* e);                 // 0x020b5a70
+void m2d_rgn5a70(BlitCoordinates* out, const Point* b, const BlitCoordinates& size, const FlipEntry* e);          // 0x020b5a70
 void m2d_rgn5ae4(Point* d1, Point* d2, const Point* p, const Point* s, const Insets* ins); // 0x020b5ae4
-Point m2d_rgn5b30(const Point* b, const Point* size, const FlipEntry* e);                 // 0x020b5b30
+void m2d_rgn5b30(BlitCoordinates* out, const Point* b, const BlitCoordinates& size, const FlipEntry* e);          // 0x020b5b30
 }
 
 // Pane keeps w/h at +20/+22, which is exactly a Point; the nine-slice calls pass its address.
@@ -53,31 +51,10 @@ inline void m2d_fillRect(Surface* s, int x, int y, int w, int h, unsigned short 
 // ---- NNS g2d text ---------------------------------------------------------------------------------------
 namespace nns {
 
-struct CharWidths { signed char left; unsigned char glyphWidth; signed char charWidth; };
-struct GlyphInfo {                 // NNSG2dFontGlyph
-    unsigned char cellWidth;       // +0
-    unsigned char cellHeight;      // +1
-    unsigned short cellSize;       // +2  bytes per glyph bitmap
-    signed char baseline;          // +4
-    unsigned char maxWidth;        // +5
-    unsigned char bpp;             // +6
-    unsigned char rotate;          // +7  NNSG2dFontRotateMode 0..7
-    // +8: glyph bitmaps
-};
-struct FontInfo {                  // NNSG2dFontInformation
-    unsigned char fontType;        // +0
-    unsigned char linefeed;        // +1
-    unsigned short alterIndex;     // +2
-    CharWidths defaultWidth;       // +4
-    unsigned char encoding;        // +7
-    GlyphInfo* glyph;              // +8
-    void* widths;                  // +12 chain of width blocks
-    void* map;                     // +16 chain of code map blocks
-};
-struct Font {                      // NNSG2dFont
-    FontInfo* info;                // +0
-    unsigned int (*nextChar)(const void** cursor);   // +4  cbCharSpliter: reads a code, advances *cursor
-};
+typedef NNSG2dCharWidths CharWidths;
+typedef NNSG2dFontGlyph GlyphInfo;
+typedef NNSG2dFontInformation FontInfo;
+typedef NNSG2dFont Font;
 struct GlyphData { const CharWidths* widths; const unsigned char* bitmap; };
 
 struct CharCanvas;
@@ -96,7 +73,7 @@ struct CharCanvas {                // NNSG2dCharCanvas, 24 bytes
 };
 struct TextCanvas {                // NNSG2dTextCanvas, 16 bytes
     CharCanvas* cc;                // +0
-    Font* font;                    // +4
+    const Font* font;              // +4
     int hSpace;                    // +8
     int vSpace;                    // +12
 };
@@ -116,14 +93,10 @@ const CharWidths* NNS_G2dFontGetCharWidthsFromIndex(Font* f, unsigned int idx); 
 
 void CharCanvasInit(CharCanvas* cc, unsigned short* pixels, int w, int h, unsigned char bpp,
                     const CharCanvasVTable* vt, const ClipRect* clip);            // 0x020b6870
-void CharCanvasInit16(CharCanvas* cc, unsigned short* pixels, int w, int h, const ClipRect* clip);  // 0x020b6898 (bpp 16)
 void CharCanvasDrawGlyph(CharCanvas* cc, Font* font, int x, int y, unsigned short color, const GlyphData* g);  // 0x020b64fc
 void CharCanvasNop1(CharCanvas* cc);                                                                // 0x020b6868
 void CharCanvasNop2(CharCanvas* cc);                                                                // 0x020b686c
 int TextCanvasDrawChar(CharCanvas* cc, Font* font, int x, int y, int color, unsigned short code);   // 0x020b68c8 -> advance
-void TextCanvasInit(TextCanvas* tc, CharCanvas* cc, Font* font, int hSpace, int vSpace);            // 0x020b69e4
-void TextCanvasHandleTag(SurfaceEx* ctx, int code, TextState* s);                                   // 0x020b69f4
-void TextCanvasDrawText(TextState* s, const void* end, SurfaceEx* ctx);                              // 0x020b6b3c
 } // namespace nns
 
 // ---- Window ---------------------------------------------------------------------------------------------
@@ -134,13 +107,19 @@ struct WindowPiece {               // 8 bytes: one frame texture
     void release(Allocator* a);    // 0x020b5ba4 (empty)
 };
 
-static inline Point WindowPiece_TextureSize(const WindowPiece* p) {
-    unsigned short height = (*p->tex)->h;
-    unsigned short width = (*p->tex)->w;
-    Point size;
-    size.x = width;
-    size.y = height;
-    return size;
+// Order of a four-texture frame's pieces
+enum {
+    WINDOW_PIECE_TOP_LEFT,         // drawn along the top
+    WINDOW_PIECE_TOP_RIGHT,        // drawn along the right
+    WINDOW_PIECE_BOTTOM_LEFT,      // drawn along the left
+    WINDOW_PIECE_BOTTOM_RIGHT      // drawn along the bottom
+};
+
+static inline BlitCoordinates WindowPiece_TextureSize(const WindowPiece* p) {
+    detail::Texture* t = *p->tex;
+    short h = t->h, w = t->w;
+    BlitCoordinates s; s.v[0] = w; s.v[1] = h;
+    return s;
 }
 
 struct WindowDesc {                // layout-file section: PaneDesc header (x,y,w,h at +8..+14) then
@@ -159,7 +138,6 @@ public:
     virtual void draw(void* ctx);                             // vf03 0x020b5d48
     virtual void fillInterior(void* ctx, Point pos, Insets ins);          // vf04 0x020b5e48
     virtual void drawOnePiece(void* ctx, Point pos, WindowPiece* p, Insets ins);   // vf05 0x020b5ec4
-    virtual void drawFourPieces(void* ctx, Point pos, WindowPiece* p, Insets ins); // vf06 0x020b6158
 
     void allocPieces(Allocator* a, unsigned n);               // 0x020b5c58
     Insets getInsets(int n, WindowPiece* p);                  // 0x020b6430 (this unused)
@@ -169,11 +147,13 @@ public:
     unsigned char npieces;         // +36
 };
 
+extern "C" void _ZN4ntmv3m2d6Window14drawFourPiecesEPvNS0_5PointEPNS0_11WindowPieceENS0_6InsetsE(Window* self, void* ctx, Point pos, const WindowPiece* p, Insets ins);
+
 // ---- TextBox --------------------------------------------------------------------------------------------
 struct TextLine {                  // 8 bytes, line table inside the layout section
     short width;                   // +0
     short height;                  // +2
-    short x;                       // +4  offset from box origin (before alignment)
+    union { short x; short textY; };   // +4  where in the line the text is drawn, from its top
     unsigned short offset;         // +6  byte offset of the line's text from the text start
 };
 
@@ -198,11 +178,10 @@ public:
     virtual void calcAbsPos(void* ctx, const Point* origin); // vf02 0x020b6cc4
     virtual void draw(void* ctx);                            // vf03 0x020b6d74
 
-    void beginText(nns::TextState* ts, nns::CharCanvas* cc, SurfaceEx* ctx);   // 0x020b6f4c
+    void beginText(nns::TextState* ts, nns::CharCanvas* cc, const AlphaState* ctx);   // 0x020b6f4c
     int hAlign();                                            // 0x020b6fb8
     int vAlign();                                            // 0x020b6ff0
     int getKind();                                           // 0x020b7028
-    static nns::Font* pickFont(SurfaceEx* ctx, unsigned size);   // 0x020b70c0
 
     const unsigned short* text;    // +32
     short maxWidth, totalHeight;   // +36,+38  (computed by calcAbsPos)
@@ -214,7 +193,11 @@ public:
     unsigned short nlines;         // +56
     unsigned char align;           // +58
     unsigned char pad59;
-    short s60, s62, s64, s66;      // +60..+66  margins
+    // +60..+66  space kept free inside the box
+    union { short s60; short marginLeft; };
+    union { short s62; short marginRight; };
+    union { short s64; short marginTop; };
+    union { short s66; short marginBottom; };
     unsigned char kind;       // +68  low 2 bits
 };
 

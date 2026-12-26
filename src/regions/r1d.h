@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Slice r1, unit D.  Private header - types and externs for r1d.cpp only.
 // Never edit r1.h (shared, read-only for this unit).
 #ifndef R1D_H
@@ -102,8 +103,6 @@ EXTERN_C_DECL s32 F_020103e0(void* a, void* b);                // 0x020103e0
 EXTERN_C_DECL s32 F_02010454(void* a);                         // 0x02010454
 EXTERN_C_DECL s32 F_02010208(void* a, s32 b);                  // 0x02010208
 EXTERN_C_DECL s32 F_02019dd4(void);                            // 0x02019dd4
-EXTERN_C_DECL void F_02019704(void);                           // OS_DisableInterrupts
-EXTERN_C_DECL void F_02019718(void);                           // OS_RestoreInterrupts
 
 // 0x04000004: a halfword hardware register distinct from the 0x04000000 word.
 #define R1D_FLAG3 ((volatile u16*)0x04000004u)

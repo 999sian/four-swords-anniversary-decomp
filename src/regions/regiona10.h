@@ -78,7 +78,7 @@ struct Plr {
     s16 h008;         // +0x08
     u8  b00A;         // +0x0A
     u8  b00B;         // +0x0B
-    u8  b00C;         // +0x0C
+    union { u8 b00C; u8 action; };  // +0x0C  what the player is doing; see MM06ResultAction
     u8  b00D;         // +0x0D
     u8  b00E;         // +0x0E
     u8  b00F;         // +0x0F
@@ -172,6 +172,74 @@ struct MM06CtrlBlock {
     u8 subActive;   // +0x0E
     u8 leftFlag;    // +0x0F
     u8 pad10[0x30];
+};
+// --- the results screen: players ranked by the rupees they collected -----------------------
+struct MM06PlayerRank {
+    u8 playerId;
+    u8 rank;        // 0 is the best; players with as many rupees share a rank
+    u16 rupees;
+};
+// The rupee counts in the stage record (MM06RoomParam's score and roomBounds)
+struct MM06StageRupees {
+    u8 pad00[8];
+    u32 party;          // +0x08  everyone's together
+    u32 byPlayer[4];    // +0x0C
+};
+#define gStageRupees         (*(MM06StageRupees*)g_playerCount)
+#define gPlayerCount         g_playerCount[0]
+// One of the graphics slots sprites load their tiles into (see F_02081088, Sprite_LoadGraphics).
+struct SpriteTileSlot {
+    u8 slot;        // the slot its graphics start in, and flags
+    u8 users;       // 0: free
+    u16 graphics;   // graphics id, and how many slots they take in the high byte
+};
+#define gMM06PlayerRanks     data_02171d00
+#define gMM06RankYOffsets    data_02115278    // 3 per player count: ranks 1, 2 and 3
+#define gSpriteTileSlots     data_021351a0
+#define MM06_PlacePlayersByRank MM06_SortBuild
+#define MM06_RankPlayers     MM06_SortInsert
+#define Actor_Spawn          F_02076858       // (class, kind, variant)
+enum {
+    SPRITE_SLOT_RESERVED = 0xff,
+    RESULTS_FIRST_RESERVED_SLOT = 8,
+    RESULTS_END_RESERVED_SLOT = 16,
+    RESULTS_BASE_Y = 0x178,         // where the best player stands; the others are further down
+    RESULTS_GOOD_RUPEES = 1000,     // local play: what the party needs for the better pose
+    RESULTS_ACTOR_CLASS = 0xd,
+    RESULTS_ACTOR_WINNER = 8,       // variant: player
+    RESULTS_ACTOR_RANK = 9          // variant: player | rank << 4
+};
+// Plr::action on the results screen
+enum MM06ResultAction {
+    RESULT_ACTION_GOOD = 4,
+    RESULT_ACTION_POOR = 7          // last place, or too few rupees in local play
+};
+
+// What the pause menu asks for; MM06_RollPhase advances the phase by this much.
+enum MM06PauseAction {
+    MM06_PAUSE_ACTION_NONE = 0,
+    MM06_PAUSE_ACTION_MODE5 = 1,    // MM06_Pickup: switch to main mode 5
+    MM06_PAUSE_ACTION_LEAVE = 2,    // MM06_Join: end the session
+    MM06_PAUSE_ACTION_RESTART = 3   // MM06_ModeStart: reset the mode
+};
+// Pause menu row -> MM06PauseAction, for local play (4 rows) and link play (3 rows).
+struct MM06LocalPauseActions { u8 actions[4]; };
+struct MM06LinkPauseActions { u8 actions[3]; };
+#define gMM06LocalPauseActions (*(const MM06LocalPauseActions*)data_020d8138)
+#define gMM06LinkPauseActions (*(const MM06LinkPauseActions*)data_020d8134)
+#define MM06_SCENE ((MM06SceneObj*)g_02171C84)
+#define Scene_GetResult func_020a1d20       // returns a SceneResult
+// The action travels in the key mask as d-pad combinations a real pad can't produce.
+enum MM06PauseKeys {
+    MM06_PAUSE_KEYS_RESTART = 0x70, // right + left + up
+    MM06_PAUSE_KEYS_MODE5 = 0xd0,   // right + up + down
+    MM06_PAUSE_KEYS_LEAVE = 0xe0    // left + up + down
+};
+// Scene_Query's answer once a message scene has finished.
+enum SceneResult {
+    SCENE_RESULT_NONE = 0,
+    SCENE_RESULT_ACCEPTED = 1,
+    SCENE_RESULT_CANCELLED = 2
 };
 extern "C" MM06CtrlBlock g_02134980[1];   // the mode control block
 extern "C" u8  g_021349C0[0x40];   // display/OAM block

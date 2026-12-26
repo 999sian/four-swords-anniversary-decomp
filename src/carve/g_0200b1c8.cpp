@@ -1,3 +1,4 @@
+#include "cweh_action_types.h"
 // The C++ exception unwinder occupies one contiguous ROM code interval.
 
 typedef unsigned char u8;
@@ -87,7 +88,6 @@ void func_0200b334(u32, void*);
 s32 func_0200b43c(int);
 s32 func_0200b458(void*);
 void func_0200b714(void*, void*, u32);
-void func_0200bf40(void);
 u32 func_0200bf48(void*, void*);
 s32 func_0200c09c(u32, u32*);
 void func_0200c11c(CatchContext*, void*, CatchFrame*, void*);
@@ -102,7 +102,7 @@ u32 func_0200c93c(void*, void*);
 void func_0200c998(void*, void*);
 u32 func_0200c594(u32, u32, void*, u32);
 void func_0200ca80(void*, void*, u32);
-u32 func_0200db54(u32, u32, u32, u32);
+u32 func_0200db54(u32, u32);
 }
 // Exception-table prefix integers use the low header bits to select length:
 // bit0 clear means one byte; otherwise bit1 clear means two bytes; otherwise
@@ -258,723 +258,455 @@ extern "C" int func_0200b43c(int r0)
     r0 = ((r0) & 255);
     return r0;
 }
-// Step the walk past the current action.  With no action left in this frame (null cursor or
-// the end bit 0x80) unwind to the caller's frame instead; 0xff = no frame / bad action.  Each
-// action's varint operands are only decoded to find the next action; type-1 actions are
-// forward links and are followed.  Returns the type of the action now under the cursor.
-// The per-case locals are declared last-operand-first: that is the ROM's stack order.
+// Moves the walk to the next action and returns its type. After a frame's last action it unwinds to the
+// caller's frame; CWEH_NO_ACTION = no frame left or a bad action. The operands are only read to find the
+// action's end, and branches are followed.
+// The operands are declared last first in each case: that is the ROM's stack order.
 // rom: 0x200b458 __cweh_SkipAction
 extern "C" s32 func_0200b458(void* ctx)
 {
-    CwehState* st = (CwehState*)ctx;
+    CwehState* walk = (CwehState*)ctx;
     u8* p;
     for (;;) {
-        p = st->info.cursor;
-        if (p != 0 && !(*p & 0x80)) {
+        p = walk->info.cursor;
+        if (p != 0 && !(*p & CWEH_LAST)) {
             break;
         }
-        func_0200b334(func_0200c93c(&st->ctx, st), &st->info);
-        if (st->info.data == 0) {
-            return 0xff;
+        __cweh_FindFunctionExceptionInfo(__cweh_RestoreCalleeSavedRegs(&walk->ctx, walk), &walk->info);
+        if (walk->info.data == 0) {
+            return CWEH_NO_ACTION;
         }
-        func_0200c998(&st->ctx, &st->info);
-        if (st->info.cursor == 0) {
+        __cweh_ParseFrameHeader(&walk->ctx, &walk->info);
+        if (walk->info.cursor == 0) {
             continue;
         }
-        goto chain;
+        goto followBranches;
     }
-    switch (*p & 0x1f) {
-    case 2: {
-        s32 a;
-        st->info.cursor = func_0200b1c8((s8*)p + 1, &a) + 4;
+    switch (*p & CWEH_TYPE_MASK) {
+    case CWEH_DESTROY_LOCAL: {
+        s32 local;
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p + 1, &local) + CWEH_CODE_ADDR;
         break;
     }
-    case 3: {
-        s32 b, a;
-        p = func_0200b1c8((s8*)p + 1, &a);
-        st->info.cursor = func_0200b1c8((s8*)p, &b) + 4;
+    case CWEH_DESTROY_LOCAL_COND: {
+        s32 local, cond;
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &cond);
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p, &local) + CWEH_CODE_ADDR;
         break;
     }
-    case 4: {
-        s32 a;
-        st->info.cursor = func_0200b1c8((s8*)p + 1, &a) + 4;
+    case CWEH_DESTROY_LOCAL_PTR: {
+        s32 pointer;
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p + 1, &pointer) + CWEH_CODE_ADDR;
         break;
     }
-    case 5: {
-        u32 c, b;
-        s32 a;
-        p = func_0200b1c8((s8*)p + 1, &a);
-        p = func_0200b24c(p, &b);
-        st->info.cursor = func_0200b24c(p, &c) + 4;
+    case CWEH_DESTROY_LOCAL_ARRAY: {
+        u32 stride, count;
+        s32 array;
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &array);
+        p = __cweh_ReadUnsignedVarInt(p, &count);
+        walk->info.cursor = __cweh_ReadUnsignedVarInt(p, &stride) + CWEH_CODE_ADDR;
         break;
     }
-    case 6: {
-        s32 b, a;
-        p = func_0200b1c8((s8*)p + 1, &a);
-        st->info.cursor = func_0200b1c8((s8*)p, &b) + 4;
+    case CWEH_DESTROY_BASE: {
+        s32 offset, object;
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &object);
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p, &offset) + CWEH_CODE_ADDR;
         break;
     }
-    case 7: {
-        s32 b, a;
-        p = func_0200b1c8((s8*)p + 1, &a);
-        st->info.cursor = func_0200b1c8((s8*)p, &b) + 4;
+    case CWEH_DESTROY_MEMBER: {
+        s32 offset, object;
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &object);
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p, &offset) + CWEH_CODE_ADDR;
         break;
     }
-    case 8: {
-        s32 c, b, a;
-        p = func_0200b1c8((s8*)p + 1, &a);
-        p = func_0200b1c8((s8*)p, &b);
-        st->info.cursor = func_0200b1c8((s8*)p, &c) + 4;
+    case CWEH_DESTROY_MEMBER_COND: {
+        s32 offset, object, cond;
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &cond);
+        p = __cweh_ReadSignedVarInt((s8*)p, &object);
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p, &offset) + CWEH_CODE_ADDR;
         break;
     }
-    case 9: {
-        u32 d, c;
-        s32 b, a;
-        p = func_0200b1c8((s8*)p + 1, &a);
-        p = func_0200b1c8((s8*)p, &b);
-        p = func_0200b24c(p, &c);
-        st->info.cursor = func_0200b24c(p, &d) + 4;
+    case CWEH_DESTROY_MEMBER_ARRAY: {
+        u32 stride, count;
+        s32 offset, object;
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &object);
+        p = __cweh_ReadSignedVarInt((s8*)p, &offset);
+        p = __cweh_ReadUnsignedVarInt(p, &count);
+        walk->info.cursor = __cweh_ReadUnsignedVarInt(p, &stride) + CWEH_CODE_ADDR;
         break;
     }
-    case 10: {
-        s32 a;
-        st->info.cursor = func_0200b1c8((s8*)p + 1, &a) + 4;
+    case CWEH_DELETE_PTR: {
+        s32 pointer;
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p + 1, &pointer) + CWEH_CODE_ADDR;
         break;
     }
-    case 11: {
-        s32 b, a;
-        p = func_0200b1c8((s8*)p + 1, &a);
-        st->info.cursor = func_0200b1c8((s8*)p, &b) + 4;
+    case CWEH_DELETE_PTR_COND: {
+        s32 pointer, cond;
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &cond);
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p, &pointer) + CWEH_CODE_ADDR;
         break;
     }
-    case 12: {
+    case CWEH_CATCH: {
         s32 selector;
         u32 landing;
-        p = func_0200b24c(p + 5, &landing);
-        st->info.cursor = func_0200b1c8((s8*)p, &selector);
+        p = __cweh_ReadUnsignedVarInt(p + 5, &landing);     // after the caught type's address
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p, &selector);
         break;
     }
-    case 13: {
-        s32 a;
-        st->info.cursor = func_0200b1c8((s8*)p + 1, &a);
+    case CWEH_ACTIVE_CATCH: {
+        s32 catchInfo;
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p + 1, &catchInfo);
         break;
     }
-    case 15: {
-        s32 c;
-        u32 b, count;
-        p = func_0200b24c(p + 1, &count);
-        p = func_0200b24c(p, &b);
-        p = func_0200b1c8((s8*)p, &c);
-        st->info.cursor = p + count * 4;
+    case CWEH_SPECIFICATION: {
+        s32 catchInfo;
+        u32 landing, typeCount;
+        p = __cweh_ReadUnsignedVarInt(p + 1, &typeCount);
+        p = __cweh_ReadUnsignedVarInt(p, &landing);
+        p = __cweh_ReadSignedVarInt((s8*)p, &catchInfo);
+        walk->info.cursor = p + typeCount * 4;
         break;
     }
-    case 16: {
-        s32 c, b, a;
-        p = func_0200b1c8((s8*)p + 1, &a);
-        p = func_0200b1c8((s8*)p, &b);
-        st->info.cursor = func_0200b1c8((s8*)p + 4, &c) + 4;
+    case CWEH_DESTROY_VLA: {
+        s32 argOffset, offset, object;
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &object);
+        p = __cweh_ReadSignedVarInt((s8*)p, &offset);
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p + 4, &argOffset) + CWEH_CODE_ADDR;   // after an address
         break;
     }
-    case 17: {
-        s32 d, c, b, a;
-        p = func_0200b1c8((s8*)p + 1, &a);
-        p = func_0200b1c8((s8*)p, &c);
-        p = func_0200b1c8((s8*)p + 1, &b);
-        st->info.cursor = func_0200b1c8((s8*)p, &d) + 4;
+    case CWEH_DESTROY_MEMBER_PAIR: {
+        s32 offset2, offset1, object2, object1;
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &object1);
+        p = __cweh_ReadSignedVarInt((s8*)p, &offset1);
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &object2);  // after its flags
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p, &offset2) + CWEH_CODE_ADDR;
         break;
     }
-    case 18: {
-        u32 c;
-        s32 b, a;
-        p = func_0200b1c8((s8*)p + 1, &a);
-        p = func_0200b1c8((s8*)p + 1, &b);
-        st->info.cursor = func_0200b24c(p, &c) + 4;
+    case CWEH_DESTROY_SIZED_ARRAY: {
+        u32 stride;
+        s32 size, array;
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &array);
+        p = __cweh_ReadSignedVarInt((s8*)p + 1, &size);     // after its flags
+        walk->info.cursor = __cweh_ReadUnsignedVarInt(p, &stride) + CWEH_CODE_ADDR;
         break;
     }
-    case 19: {
-        s32 a;
-        st->info.cursor = func_0200b1c8((s8*)p + 1, &a);
+    case CWEH_DESTROY_PARTIAL_ARRAY: {
+        s32 record;
+        walk->info.cursor = __cweh_ReadSignedVarInt((s8*)p + 1, &record);
         break;
     }
     default:
-        return 0xff;
+        return CWEH_NO_ACTION;
     }
-chain:
-    while ((*st->info.cursor & 0x1f) == 1) {
-        s32 off;
-        func_0200b1c8((s8*)st->info.cursor + 1, &off);
-        st->info.cursor += off;
+followBranches:
+    while ((*walk->info.cursor & CWEH_TYPE_MASK) == CWEH_BRANCH) {
+        s32 offset;
+        __cweh_ReadSignedVarInt((s8*)walk->info.cursor + 1, &offset);
+        walk->info.cursor += offset;
     }
-    return *st->info.cursor & 0x1f;
+    return *walk->info.cursor & CWEH_TYPE_MASK;
 }
-// rom: 0x200b714 __cweh_ExecuteCleanupActions
-extern "C" asm void func_0200b714(void* ctx, void* frame, u32 top)
+
+#include "cweh_actions.h"
+
+// Run cleanups until we reach the selected catch or specification. The compiler
+// emits an unreachable epilogue at 0x0200bf40 after the loop's back edge.
+// Decode each case in place: inlining separate cleanup functions changes the
+// order of the decoder output slots. As in the unexpected handler, throwing
+// while unwinding terminates. The linker does not place the exception tables.
+#pragma opt_propagation off
+// rom: 0x0200b714 __cweh_ExecuteCleanupActions
+extern "C" void func_0200b714(void* context, void* frame, u32 top)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0xa4
-    mov sb, r0
-    mov r8, r1
-    str r2, [sp]
-_L200b728:
-    ldr r2, [r8, #8]
-    cmp r2, #0
-    bne _L200b770
-    mov r0, sb
-    mov r1, r8
-    bl func_0200c93c
-    mov r1, r8
-    bl func_0200b334
-    ldr r0, [r8, #4]
-    cmp r0, #0
-    bne _L200b758
-    bl func_0200c55c
-_L200b758:
-    mov r0, sb
-    mov r1, r8
-    bl func_0200c998
-    ldr r2, [r8, #8]
-    cmp r2, #0
-    beq _L200b728
-_L200b770:
-    ldrb r7, [r2]
-    and r0, r7, #0x1f
-    cmp r0, #0x13
-    addls pc, pc, r0, lsl #2
-    b _L200bf2c
-    b _L200bf2c
-    b _L200b7d4
-    b _L200b7f4
-    b _L200b83c
-    b _L200b8b8
-    b _L200b910
-    b _L200b994
-    b _L200b9fc
-    b _L200ba64
-    b _L200bb08
-    b _L200bbb0
-    b _L200bc04
-    b _L200bc88
-    b _L200bcb0
-    b _L200bf2c
-    b _L200bcf8
-    b _L200bd30
-    b _L200bdc4
-    b _L200be64
-    b _L200bf1c
-_L200b7d4:
-    add r1, sp, #0xa0
-    add r0, r2, #1
-    bl func_0200b1c8
-    ldr r1, [r8, #8]
-    ldr r0, [sp, #0xa0]
-    add r0, r1, r0
-_L200b7ec:
-    str r0, [r8, #8]
-    b _L200bf30
-_L200b7f4:
-    add r1, sp, #0x9c
-    add r0, r2, #1
-    bl func_0200b1c8
-    mov r4, r0
-    ldrb r1, [r4]
-    ldrb r0, [r4, #1]
-    ldrb r2, [r4, #2]
-    ldrb r3, [r4, #3]
-    orr r0, r1, r0, lsl #8
-    orr r0, r0, r2, lsl #16
-    ldr r5, [sb, #0x18]
-    ldr r1, [sp, #0x9c]
-    orr r2, r0, r3, lsl #24
-    add r0, r5, r1
-    mvn r1, #0
-    blx r2
-    add r0, r4, #4
-    b _L200b7ec
-_L200b83c:
-    add r1, sp, #0x94
-    add r0, r2, #1
-    and r4, r7, #0x40
-    bl func_0200b1c8
-    add r1, sp, #0x98
-    bl func_0200b1c8
-    cmp r4, #0
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    ldrb r3, [r0, #2]
-    ldrb r5, [r0, #3]
-    add r4, r0, #4
-    ldrne r0, [sp, #0x94]
-    orr r1, r2, r1, lsl #8
-    addne r0, sb, r0, lsl #2
-    ldrne r0, [r0, #0x1c]
-    orr r1, r1, r3, lsl #16
-    andne r0, r0, #0xff
-    orr r2, r1, r5, lsl #24
-    ldreq r1, [sb, #0x18]
-    ldreq r0, [sp, #0x94]
-    ldreqb r0, [r1, r0]
-    cmp r0, #0
-    beq _L200b8b0
-    ldr r3, [sb, #0x18]
-    ldr r0, [sp, #0x98]
-    mvn r1, #0
-    add r0, r3, r0
-    blx r2
-_L200b8b0:
-    str r4, [r8, #8]
-    b _L200bf30
-_L200b8b8:
-    add r1, sp, #0x90
-    add r0, r2, #1
-    and r4, r7, #0x20
-    bl func_0200b1c8
-    cmp r4, #0
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    ldrb r3, [r0, #2]
-    ldrb r5, [r0, #3]
-    add r4, r0, #4
-    ldrne r0, [sp, #0x90]
-    orr r1, r2, r1, lsl #8
-    addne r0, sb, r0, lsl #2
-    ldrne r0, [r0, #0x1c]
-    orr r1, r1, r3, lsl #16
-    orr r2, r1, r5, lsl #24
-    ldreq r1, [sb, #0x18]
-    ldreq r0, [sp, #0x90]
-    ldreq r0, [r1, r0]
-    mvn r1, #0
-    blx r2
-    b _L200b8b0
-_L200b910:
-    add r1, sp, #0x84
-    add r0, r2, #1
-    bl func_0200b1c8
-    add r1, sp, #0x88
-    bl func_0200b24c
-    add r1, sp, #0x8c
-    bl func_0200b24c
-    ldr r3, [sb, #0x18]
-    ldr r2, [sp, #0x84]
-    ldr r6, [sp, #0x88]
-    ldrb r5, [r0]
-    ldrb r4, [r0, #1]
-    ldr r1, [sp, #0x8c]
-    add r2, r3, r2
-    ldrb r10, [r0, #2]
-    orr r3, r5, r4, lsl #8
-    mla r4, r6, r1, r2
-    ldrb r2, [r0, #3]
-    orr r1, r3, r10, lsl #16
-    cmp r6, #0
-    orr r5, r1, r2, lsl #24
-    add r11, r0, #4
-    beq _L200b98c
-    mvn r10, #0
-_L200b970:
-    ldr r0, [sp, #0x8c]
-    mov r1, r10
-    sub r4, r4, r0
-    mov r0, r4
-    blx r5
-    subs r6, r6, #1
-    bne _L200b970
-_L200b98c:
-    str r11, [r8, #8]
-    b _L200bf30
-_L200b994:
-    add r1, sp, #0x7c
-    add r0, r2, #1
-    and r4, r7, #0x20
-    bl func_0200b1c8
-    add r1, sp, #0x80
-    bl func_0200b1c8
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    cmp r4, #0
-    ldrb r3, [r0, #2]
-    orr r1, r2, r1, lsl #8
-    ldrb r5, [r0, #3]
-    add r4, r0, #4
-    ldrne r0, [sp, #0x7c]
-    orr r1, r1, r3, lsl #16
-    addne r0, sb, r0, lsl #2
-    orr r2, r1, r5, lsl #24
-    ldrne r3, [r0, #0x1c]
-    ldreq r1, [sb, #0x18]
-    ldreq r0, [sp, #0x7c]
-    ldreq r3, [r1, r0]
-    ldr r0, [sp, #0x80]
-    mov r1, #0
-    add r0, r3, r0
-    blx r2
-    b _L200b8b0
-_L200b9fc:
-    add r1, sp, #0x74
-    add r0, r2, #1
-    and r4, r7, #0x20
-    bl func_0200b1c8
-    add r1, sp, #0x78
-    bl func_0200b1c8
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    cmp r4, #0
-    ldrb r3, [r0, #2]
-    orr r1, r2, r1, lsl #8
-    ldrb r5, [r0, #3]
-    add r4, r0, #4
-    ldrne r0, [sp, #0x74]
-    orr r1, r1, r3, lsl #16
-    addne r0, sb, r0, lsl #2
-    orr r2, r1, r5, lsl #24
-    ldrne r3, [r0, #0x1c]
-    ldreq r1, [sb, #0x18]
-    ldreq r0, [sp, #0x74]
-    ldreq r3, [r1, r0]
-    ldr r0, [sp, #0x78]
-    mvn r1, #0
-    add r0, r3, r0
-    blx r2
-    b _L200b8b0
-_L200ba64:
-    add r1, sp, #0x68
-    add r0, r2, #1
-    and r4, r7, #0x20
-    bl func_0200b1c8
-    add r1, sp, #0x6c
-    bl func_0200b1c8
-    add r1, sp, #0x70
-    bl func_0200b1c8
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    ldrb r3, [r0, #2]
-    ldrb r5, [r0, #3]
-    orr r1, r2, r1, lsl #8
-    orr r1, r1, r3, lsl #16
-    orr r2, r1, r5, lsl #24
-    tst r7, #0x40
-    add r5, r0, #4
-    ldreq r1, [sb, #0x18]
-    ldreq r0, [sp, #0x68]
-    ldreqsh r0, [r1, r0]
-    beq _L200bacc
-    ldr r0, [sp, #0x68]
-    add r0, sb, r0, lsl #2
-    ldr r0, [r0, #0x1c]
-    mov r0, r0, lsl #0x10
-    mov r0, r0, asr #0x10
-_L200bacc:
-    cmp r0, #0
-    beq _L200bb00
-    cmp r4, #0
-    ldrne r0, [sp, #0x6c]
-    ldreq r1, [sb, #0x18]
-    addne r0, sb, r0, lsl #2
-    ldrne r3, [r0, #0x1c]
-    ldreq r0, [sp, #0x6c]
-    ldreq r3, [r1, r0]
-    ldr r0, [sp, #0x70]
-    mvn r1, #0
-    add r0, r3, r0
-    blx r2
-_L200bb00:
-    str r5, [r8, #8]
-    b _L200bf30
-_L200bb08:
-    add r1, sp, #0x58
-    add r0, r2, #1
-    and r4, r7, #0x20
-    bl func_0200b1c8
-    add r1, sp, #0x5c
-    bl func_0200b1c8
-    add r1, sp, #0x60
-    bl func_0200b24c
-    add r1, sp, #0x64
-    bl func_0200b24c
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    ldrb r3, [r0, #2]
-    ldrb r5, [r0, #3]
-    orr r1, r2, r1, lsl #8
-    orr r1, r1, r3, lsl #16
-    cmp r4, #0
-    orr r5, r1, r5, lsl #24
-    ldrne r1, [sp, #0x58]
-    add r11, r0, #4
-    addne r1, sb, r1, lsl #2
-    ldrne r1, [r1, #0x1c]
-    ldrne r0, [sp, #0x5c]
-    ldreq r2, [sb, #0x18]
-    ldreq r1, [sp, #0x58]
-    ldreq r0, [sp, #0x5c]
-    ldreq r1, [r2, r1]
-    ldr r6, [sp, #0x60]
-    add r4, r1, r0
-    ldr r0, [sp, #0x64]
-    cmp r6, #0
-    mla r4, r6, r0, r4
-    beq _L200bbac
-    mvn r10, #0
-_L200bb90:
-    ldr r0, [sp, #0x64]
-    mov r1, r10
-    sub r4, r4, r0
-    mov r0, r4
-    blx r5
-    subs r6, r6, #1
-    bne _L200bb90
-_L200bbac:
-    b _L200b98c
-_L200bbb0:
-    add r1, sp, #0x54
-    add r0, r2, #1
-    and r4, r7, #0x20
-    bl func_0200b1c8
-    cmp r4, #0
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    ldrb r3, [r0, #2]
-    ldrb r5, [r0, #3]
-    add r4, r0, #4
-    ldrne r0, [sp, #0x54]
-    orr r1, r2, r1, lsl #8
-    addne r0, sb, r0, lsl #2
-    ldrne r0, [r0, #0x1c]
-    orr r1, r1, r3, lsl #16
-    orr r2, r1, r5, lsl #24
-    ldreq r1, [sb, #0x18]
-    ldreq r0, [sp, #0x54]
-    ldreq r0, [r1, r0]
-    blx r2
-    b _L200b8b0
-_L200bc04:
-    add r1, sp, #0x4c
-    add r0, r2, #1
-    and r4, r7, #0x20
-    bl func_0200b1c8
-    add r1, sp, #0x50
-    bl func_0200b1c8
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    ldrb r3, [r0, #2]
-    ldrb r5, [r0, #3]
-    orr r1, r2, r1, lsl #8
-    orr r1, r1, r3, lsl #16
-    tst r7, #0x40
-    orr r1, r1, r5, lsl #24
-    add r5, r0, #4
-    ldrne r0, [sp, #0x4c]
-    ldreq r2, [sb, #0x18]
-    addne r0, sb, r0, lsl #2
-    ldrne r0, [r0, #0x1c]
-    andne r0, r0, #0xff
-    ldreq r0, [sp, #0x4c]
-    ldreqb r0, [r2, r0]
-    cmp r0, #0
-    beq _L200bc84
-    cmp r4, #0
-    ldrne r0, [sp, #0x50]
-    ldreq r2, [sb, #0x18]
-    addne r0, sb, r0, lsl #2
-    ldrne r0, [r0, #0x1c]
-    ldreq r0, [sp, #0x50]
-    ldreq r0, [r2, r0]
-    blx r1
-_L200bc84:
-    b _L200bb00
-_L200bc88:
-    ldr r0, [sp]
-    cmp r0, r2
-    addeq sp, sp, #0xa4
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    add r1, sp, #0x44
-    add r0, r2, #5
-    bl func_0200b24c
-    add r1, sp, #0x48
-    bl func_0200b1c8
-    b _L200b7ec
-_L200bcb0:
-    add r1, sp, #0x40
-    add r0, r2, #1
-    bl func_0200b1c8
-    ldr r2, [sb, #0x18]
-    ldr r1, [sp, #0x40]
-    mov r4, r0
-    add r0, r2, r1
-    ldr r2, [r0, #8]
-    cmp r2, #0
-    beq _L200bcf4
-    ldr r0, [r0]
-    ldr r1, [sb, #4]
-    cmp r1, r0
-    streq r2, [sb, #8]
-    beq _L200bcf4
-    mvn r1, #0
-    blx r2
-_L200bcf4:
-    b _L200b8b0
-_L200bcf8:
-    ldr r0, [sp]
-    cmp r0, r2
-    addeq sp, sp, #0xa4
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    add r1, sp, #0x34
-    add r0, r2, #1
-    bl func_0200b24c
-    add r1, sp, #0x38
-    bl func_0200b24c
-    add r1, sp, #0x3c
-    bl func_0200b1c8
-    ldr r1, [sp, #0x34]
-    add r0, r0, r1, lsl #2
-    b _L200b7ec
-_L200bd30:
-    add r1, sp, #0x24
-    add r0, r2, #1
-    and r5, r7, #0x20
-    bl func_0200b1c8
-    add r1, sp, #0x28
-    bl func_0200b1c8
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    ldrb r3, [r0, #2]
-    ldrb r4, [r0, #3]
-    orr r1, r2, r1, lsl #8
-    orr r2, r1, r3, lsl #16
-    add r1, sp, #0x2c
-    add r0, r0, #4
-    orr r4, r2, r4, lsl #24
-    bl func_0200b1c8
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    cmp r5, #0
-    ldrb r3, [r0, #2]
-    orr r1, r2, r1, lsl #8
-    ldrb r6, [r0, #3]
-    add r5, r0, #4
-    ldrne r0, [sp, #0x24]
-    orr r1, r1, r3, lsl #16
-    addne r0, sb, r0, lsl #2
-    orr r2, r1, r6, lsl #24
-    ldrne r3, [r0, #0x1c]
-    ldreq r1, [sb, #0x18]
-    ldreq r0, [sp, #0x24]
-    ldreq r3, [r1, r0]
-    ldr r0, [sp, #0x28]
-    ldr r1, [sp, #0x2c]
-    add r0, r3, r0
-    add r1, r4, r1
-    blx r2
-    b _L200bb00
-_L200bdc4:
-    add r1, sp, #0x14
-    add r0, r2, #1
-    and r5, r7, #0x20
-    bl func_0200b1c8
-    add r1, sp, #0x1c
-    bl func_0200b1c8
-    ldrb r2, [r0], #1
-    add r1, sp, #0x18
-    and r4, r2, #0x20
-    bl func_0200b1c8
-    add r1, sp, #0x20
-    bl func_0200b1c8
-    cmp r5, #0
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    ldrb r3, [r0, #2]
-    ldrb r6, [r0, #3]
-    add r5, r0, #4
-    ldrne r0, [sp, #0x14]
-    orr r1, r2, r1, lsl #8
-    addne r0, sb, r0, lsl #2
-    ldrne r0, [r0, #0x1c]
-    orr r1, r1, r3, lsl #16
-    orr r2, r1, r6, lsl #24
-    ldreq r1, [sb, #0x18]
-    ldreq r0, [sp, #0x14]
-    ldreq r0, [r1, r0]
-    cmp r4, #0
-    ldrne r1, [sp, #0x18]
-    ldreq r3, [sb, #0x18]
-    addne r1, sb, r1, lsl #2
-    ldrne r4, [r1, #0x1c]
-    ldreq r1, [sp, #0x18]
-    ldreq r4, [r3, r1]
-    ldr r3, [sp, #0x1c]
-    ldr r1, [sp, #0x20]
-    add r0, r0, r3
-    add r1, r4, r1
-    blx r2
-    b _L200bb00
-_L200be64:
-    add r1, sp, #8
-    add r0, r2, #1
-    and r4, r7, #0x20
-    bl func_0200b1c8
-    ldrb r2, [r0], #1
-    add r1, sp, #0xc
-    and r6, r2, #0x20
-    bl func_0200b1c8
-    add r1, sp, #0x10
-    bl func_0200b24c
-    ldrb r2, [r0]
-    ldrb r1, [r0, #1]
-    ldrb r3, [r0, #2]
-    ldrb r5, [r0, #3]
-    orr r1, r2, r1, lsl #8
-    orr r1, r1, r3, lsl #16
-    cmp r4, #0
-    add r11, r0, #4
-    ldrne r0, [sp, #8]
-    orr r5, r1, r5, lsl #24
-    addne r0, sb, r0, lsl #2
-    ldrne r4, [r0, #0x1c]
-    ldreq r1, [sb, #0x18]
-    ldreq r0, [sp, #8]
-    ldreq r4, [r1, r0]
-    cmp r6, #0
-    ldrne r0, [sp, #0xc]
-    ldreq r1, [sb, #0x18]
-    addne r0, sb, r0, lsl #2
-    ldrne r0, [r0, #0x1c]
-    ldreq r0, [sp, #0xc]
-    ldreq r0, [r1, r0]
-    ldr r1, [sp, #0x10]
-    add r4, r4, r0
-    bl func_0200db54
-    movs r6, r0
-    mvn r10, #0
-    beq _L200bf18
-_L200befc:
-    ldr r0, [sp, #0x10]
-    mov r1, r10
-    sub r4, r4, r0
-    mov r0, r4
-    blx r5
-    subs r6, r6, #1
-    bne _L200befc
-_L200bf18:
-    b _L200b98c
-_L200bf1c:
-    add r1, sp, #4
-    add r0, r2, #1
-    bl func_0200b1c8
-    b _L200b7ec
-_L200bf2c:
-    bl func_0200c55c
-_L200bf30:
-    tst r7, #0x80
-    movne r0, #0
-    strne r0, [r8, #8]
-    b _L200b728
+#pragma exceptions on
+#pragma exception_terminate
+    CwehThrowCtx* ctx = (CwehThrowCtx*)context;
+    CwehExInfo* info = (CwehExInfo*)frame;
+    for (;;) {
+        u8* p = info->cursor;
+        if (p == 0) {
+            __cweh_FindFunctionExceptionInfo(__cweh_RestoreCalleeSavedRegs(ctx, info), info);
+            if (info->data == 0) {
+                __cweh_Terminate();
+            }
+            __cweh_ParseFrameHeader(ctx, info);
+            p = info->cursor;
+            if (p == 0) {
+                continue;
+            }
+        }
+        u8 action = *p;
+        switch (action & CWEH_TYPE_MASK) {
+        case CWEH_BRANCH: {
+            s32 offset;
+            __cweh_ReadSignedVarInt((s8*)p + 1, &offset);
+            info->cursor += offset;
+            break;
+        }
+        case CWEH_DESTROY_LOCAL: {
+            s32 local;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &local);
+            ((CwehDtor)CWEH_WORD(p))((u8*)ctx->f18 + local, -1);
+            info->cursor = p + CWEH_CODE_ADDR;
+            break;
+        }
+        case CWEH_DESTROY_LOCAL_COND: {
+            s32 local, condition;
+            u32 inReg = action & CWEH_CONDITION_REGISTER;
+            CwehDtor fn;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &condition);
+            p = __cweh_ReadSignedVarInt((s8*)p, &local);
+            fn = (CwehDtor)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            if (inReg ? (u8)ctx->regs.reg[condition] : *((u8*)ctx->f18 + condition)) {
+                fn((u8*)ctx->f18 + local, -1);
+            }
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DESTROY_LOCAL_PTR: {
+            s32 pointer;
+            u32 inReg = action & CWEH_OBJECT_REGISTER;
+            CwehDtor fn;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &pointer);
+            fn = (CwehDtor)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            fn((u8*)CWEH_OBJECT(ctx, inReg, pointer), -1);
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DESTROY_LOCAL_ARRAY: {
+            u32 stride, elements;
+            s32 array;
+            u8* ptr;
+            CwehDtor fn;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &array);
+            p = __cweh_ReadUnsignedVarInt(p, &elements);
+            p = __cweh_ReadUnsignedVarInt(p, &stride);
+            fn = (CwehDtor)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            u32 count = elements;
+            ptr = (u8*)ctx->f18 + array + count * stride;
+            if (count) {
+                do {
+                    ptr -= stride;
+                    fn(ptr, -1);
+                } while (--count);
+            }
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DESTROY_BASE: {
+            s32 offset, object;
+            u32 inReg = action & CWEH_OBJECT_REGISTER;
+            CwehDtor fn;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &object);
+            p = __cweh_ReadSignedVarInt((s8*)p, &offset);
+            fn = (CwehDtor)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            fn((u8*)CWEH_OBJECT(ctx, inReg, object) + offset, 0);
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DESTROY_MEMBER: {
+            s32 offset, object;
+            u32 inReg = action & CWEH_OBJECT_REGISTER;
+            CwehDtor fn;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &object);
+            p = __cweh_ReadSignedVarInt((s8*)p, &offset);
+            fn = (CwehDtor)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            fn((u8*)CWEH_OBJECT(ctx, inReg, object) + offset, -1);
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DESTROY_MEMBER_COND: {
+            s32 offset, object, condition;
+            u32 inReg = action & CWEH_OBJECT_REGISTER;
+            CwehDtor fn;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &condition);
+            p = __cweh_ReadSignedVarInt((s8*)p, &object);
+            p = __cweh_ReadSignedVarInt((s8*)p, &offset);
+            fn = (CwehDtor)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            if ((action & CWEH_CONDITION_REGISTER) ? (short)ctx->regs.reg[condition] : *(short*)((u8*)ctx->f18 + condition)) {
+                fn((u8*)CWEH_OBJECT(ctx, inReg, object) + offset, -1);
+            }
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DESTROY_MEMBER_ARRAY: {
+            u32 stride, elements;
+            s32 offset, object;
+            u32 inReg = action & CWEH_OBJECT_REGISTER;
+            u8* ptr;
+            CwehDtor fn;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &object);
+            p = __cweh_ReadSignedVarInt((s8*)p, &offset);
+            p = __cweh_ReadUnsignedVarInt(p, &elements);
+            p = __cweh_ReadUnsignedVarInt(p, &stride);
+            fn = (CwehDtor)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            if (inReg) {
+                ptr = (u8*)ctx->regs.reg[object] + offset;
+            } else {
+                ptr = *(u8**)(ctx->f18 + object) + offset;
+            }
+            u32 count = elements;
+            ptr += count * stride;
+            if (count) {
+                do {
+                    ptr -= stride;
+                    fn(ptr, -1);
+                } while (--count);
+            }
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DELETE_PTR: {
+            s32 pointer;
+            u32 inReg = action & CWEH_OBJECT_REGISTER;
+            CwehDelete fn;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &pointer);
+            fn = (CwehDelete)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            fn((void*)CWEH_OBJECT(ctx, inReg, pointer));
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DELETE_PTR_COND: {
+            s32 pointer, condition;
+            u32 inReg = action & CWEH_OBJECT_REGISTER;
+            CwehDelete fn;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &condition);
+            p = __cweh_ReadSignedVarInt((s8*)p, &pointer);
+            fn = (CwehDelete)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            if ((action & CWEH_CONDITION_REGISTER) ? (u8)ctx->regs.reg[condition] : *((u8*)ctx->f18 + condition)) {
+                fn((void*)CWEH_OBJECT(ctx, inReg, pointer));
+            }
+            info->cursor = p;
+            break;
+        }
+        case CWEH_CATCH: {
+            s32 selector;
+            u32 landing;
+            if (top == (u32)p) {
+                return;
+            }
+            p = __cweh_ReadUnsignedVarInt(p + 5, &landing);
+            info->cursor = __cweh_ReadSignedVarInt((s8*)p, &selector);
+            break;
+        }
+        case CWEH_ACTIVE_CATCH: {
+            s32 catchInfo;
+            u32* rec;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &catchInfo);
+            rec = (u32*)(ctx->f18 + catchInfo);
+            // A rethrow transfers ownership of the destructor to the thrower.
+            if (rec[2]) {
+                if (ctx->f4 == rec[0]) {
+                    ctx->f8 = rec[2];
+                } else {
+                    ((CwehDtor)rec[2])((u8*)rec[0], -1);
+                }
+            }
+            info->cursor = p;
+            break;
+        }
+        case CWEH_SPECIFICATION: {
+            s32 catchInfo;
+            u32 landing, typeCount;
+            if (top == (u32)p) {
+                return;
+            }
+            p = __cweh_ReadUnsignedVarInt(p + 1, &typeCount);
+            p = __cweh_ReadUnsignedVarInt(p, &landing);
+            p = __cweh_ReadSignedVarInt((s8*)p, &catchInfo);
+            info->cursor = p + typeCount * 4;
+            break;
+        }
+        case CWEH_DESTROY_VLA: {
+            CwehOffsets argument, member;
+            u32 base;
+            CwehPairDtor fn;
+            u32 inReg = action & CWEH_OBJECT_REGISTER;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &member.first);
+            p = __cweh_ReadSignedVarInt((s8*)p, &member.second);
+            base = CWEH_WORD(p);
+            p = __cweh_ReadSignedVarInt((s8*)p + CWEH_CODE_ADDR, &argument.first);
+            fn = (CwehPairDtor)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            fn((u8*)CWEH_OBJECT(ctx, inReg, member.first) + member.second, (u8*)base + argument.first);
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DESTROY_MEMBER_PAIR: {
+            CwehOffsets offsets, objects;
+            u32 inReg2;
+            CwehPairDtor fn;
+            u32 inReg = action & CWEH_OBJECT_REGISTER;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &objects.first);
+            p = __cweh_ReadSignedVarInt((s8*)p, &offsets.first);
+            inReg2 = *p++ & CWEH_OBJECT_REGISTER;
+            p = __cweh_ReadSignedVarInt((s8*)p, &objects.second);
+            p = __cweh_ReadSignedVarInt((s8*)p, &offsets.second);
+            fn = (CwehPairDtor)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            u8* first = (u8*)CWEH_OBJECT(ctx, inReg, objects.first);
+            u8* second = (u8*)CWEH_OBJECT(ctx, inReg2, objects.second);
+            fn(first + offsets.first, second + offsets.second);
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DESTROY_SIZED_ARRAY: {
+            u32 stride;
+            s32 byteCount, array;
+            u8* ptr;
+            CwehDtor fn;
+            u32 count, inReg2;
+            u32 inReg = action & CWEH_OBJECT_REGISTER;
+            u32 size;
+            p = __cweh_ReadSignedVarInt((s8*)p + 1, &array);
+            inReg2 = *p++ & CWEH_OBJECT_REGISTER;
+            p = __cweh_ReadSignedVarInt((s8*)p, &byteCount);
+            p = __cweh_ReadUnsignedVarInt(p, &stride);
+            fn = (CwehDtor)CWEH_WORD(p);
+            p += CWEH_CODE_ADDR;
+            if (inReg) {
+                ptr = (u8*)ctx->regs.reg[array];
+            } else {
+                ptr = *(u8**)(ctx->f18 + array);
+            }
+            size = CWEH_OBJECT(ctx, inReg2, byteCount);
+            ptr += size;
+            count = func_0200db54(size, stride);
+            if (count) {
+                do {
+                    ptr -= stride;
+                    fn(ptr, -1);
+                } while (--count);
+            }
+            info->cursor = p;
+            break;
+        }
+        case CWEH_DESTROY_PARTIAL_ARRAY: {
+            s32 record;
+            info->cursor = __cweh_ReadSignedVarInt((s8*)p + 1, &record);
+            break;
+        }
+        default:
+            __cweh_Terminate();
+        }
+        if (action & CWEH_LAST) {
+            info->cursor = 0;
+        }
+    }
 }
-// rom: 0x200bf40 __cweh_ExecuteCleanupActions_tail
-extern "C" asm void func_0200bf40(void)
-{
-    add sp, sp, #0xa4
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-}
+#pragma exceptions reset
+#pragma opt_propagation reset
+#undef CWEH_WORD
+#undef CWEH_OBJECT
 // rom: 0x200bf48 __cweh_FindCatchAction
 extern "C" u32 func_0200bf48(void* ctx, void* info)
 {
@@ -1035,87 +767,83 @@ extern "C" s32 func_0200c09c(u32 type, u32* list)
     return 0;
 }
 // rom: 0x0200c11c __cweh_EnterCatchBlock
-// Hand the context to the unwinder first (its third argument is the landing word, so the
-// `mov r2, r4` up front belongs to that call), then lay the catch frame out at f24 + f8:
-// three saved context words at +0/+4/+8, the landing word at +20, and finally the jump to
-// *(u32*)b + f4.  The four stores are issued in the order f4, f0, f8, entry; the two loads
-// that feed them are re-issued rather than kept, which is the compiler's choice, not the
-// source's.
-//
-extern "C" asm void func_0200c11c(CatchContext* ctx, void* b, CatchFrame* fr, void* entry)
+// A disallowed exception specification runs the pending cleanups up to this action,
+// saves the exception in the handler's frame, then transfers to its landing address.
+// Cleanup occurs during unwinding, so the compiler's termination mode applies here.
+// Its exception-table sections are not placed by the original linker script.
+extern "C" void func_0200c11c(CatchContext* ctx, void* b, CatchFrame* fr, void* entry)
 {
- stmfd sp!, {r3, r4, r5, r6, r7, lr}
- mov r4, r3
- mov r5, r2
- mov r2, r4
- mov r7, r0
- mov r6, r1
- bl func_0200b714
- ldr r2, [r7, #0x18]
- ldr r1, [r5, #8]
- ldr r0, [r7, #4]
- add r3, r2, r1
- str r0, [r2, r1]
- ldr r1, [r7]
- mov r0, r7
- str r1, [r3, #4]
- ldr r2, [r7, #8]
- mov r1, r6
- str r2, [r3, #8]
- str r4, [r3, #0x14]
- ldr r3, [r6]
- ldr r2, [r5, #4]
- add r2, r3, r2
- bl func_0200ca80
- ldmia sp!, {r3, r4, r5, r6, r7, pc}
+#pragma exceptions on
+#pragma exception_terminate
+    func_0200b714(ctx, b, (u32)entry);
+    CwehExInfo* p = (CwehExInfo*)(ctx->f18 + fr->f8);
+    p->base = ctx->f4;
+    p->data = (u8*)ctx->f0;
+    p->cursor = (u8*)ctx->f8;
+    p->f14 = (u32)entry;
+    func_0200ca80(ctx, b, ((CwehExInfo*)b)->base + fr->f4);
 }
-// The unwinder's frame loop over a private copy of the frame info and thrower context.  The
-// action type picks: 12 = a typed catch record (type word, landing, selector) handed to the
-// type matcher - a hit returns; 15 = a catch-type list that, when the thrown type is not in
-// it, enters the catch block; 1, 14 and unknown types are fatal; everything else unwinds one
-// more action/frame.  Returns the cursor of the action that matched.
+#pragma exceptions reset
+// Finds the catch block for a thrown exception. Walks the actions of the throwing frame and of its callers,
+// on copies of the frame info and context, and returns the CWEH_CATCH action whose type matches
+// (baseOffset: see __cweh_TypeMatches). Runs no cleanups, with one exception: a function whose exception
+// specification doesn't allow the type is unwound to its handler right here. No handler terminates.
 // rom: 0x0200c17c __cweh_FindHandler
-extern "C" u32* func_0200c17c(void* ctx, void* info, void* out)
+extern "C" u32* func_0200c17c(void* ctx, void* info, void* baseOffset)
 {
-    CwehCatchRec rec;
-    CatchFrame frame;
-    CwehState st;
+    CwehCatchRec caught;
+    CatchFrame spec;
+    CwehState walk;
     s32 type;
-    st.info = *(CwehExInfo*)info;
-    st.ctx = *(CwehThrowCtx*)ctx;
-    type = func_0200b43c((int)&st);
+    walk.info = *(CwehExInfo*)info;
+    walk.ctx = *(CwehThrowCtx*)ctx;
+    type = __cweh_CurrentActionType((int)&walk);
     for (;;) {
         switch (type) {
-        case 12: {
-            u8* p = st.info.cursor;
-            rec.type = (u32)p[1] | ((u32)p[2] << 8) | ((u32)p[3] << 16) | ((u32)p[4] << 24);
-            p = func_0200b24c(p + 5, &rec.landing);
-            func_0200b1c8((s8*)p, &rec.selector);
-            if (((s32 (*)(u32, u32, void*))func_0200c594)(((CatchContext*)ctx)->f0, rec.type, out) == 0) {
+        case CWEH_CATCH: {
+            u8* p = walk.info.cursor;
+            caught.type = (u32)p[1] | ((u32)p[2] << 8) | ((u32)p[3] << 16) | ((u32)p[4] << 24);
+            p = __cweh_ReadUnsignedVarInt(p + 5, &caught.landing);
+            __cweh_ReadSignedVarInt((s8*)p, &caught.selector);
+            if (((s32 (*)(u32, u32, void*))__cweh_TypeMatches)(((CatchContext*)ctx)->f0, caught.type, baseOffset) == 0) {
                 break;
             }
             goto done;
         }
-        case 15: {
-            u8* p = func_0200b24c(st.info.cursor + 1, &frame.w0);
-            p = func_0200b24c(p, &frame.f4);
-            frame.types = func_0200b1c8((s8*)p, &frame.f8);
-            if (func_0200c09c(((CatchContext*)ctx)->f0, &frame.w0) == 0) {
-                func_0200c11c((CatchContext*)ctx, info, &frame, st.info.cursor);
+        case CWEH_SPECIFICATION: {
+            u8* p = __cweh_ReadUnsignedVarInt(walk.info.cursor + 1, &spec.w0);  // number of types
+            p = __cweh_ReadUnsignedVarInt(p, &spec.f4);                         // landing offset
+            spec.types = __cweh_ReadSignedVarInt((s8*)p, &spec.f8);             // catch info's place in the frame
+            if (__cweh_IsTypeInList(((CatchContext*)ctx)->f0, &spec.w0) == 0) {
+                __cweh_EnterUnexpectedHandler((CatchContext*)ctx, info, &spec, walk.info.cursor);
             }
             break;
         }
-        case 0: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10:
-        case 11: case 13: case 16: case 17: case 18: case 19:
+        case CWEH_END_OF_LIST:
+        case CWEH_DESTROY_LOCAL:
+        case CWEH_DESTROY_LOCAL_COND:
+        case CWEH_DESTROY_LOCAL_PTR:
+        case CWEH_DESTROY_LOCAL_ARRAY:
+        case CWEH_DESTROY_BASE:
+        case CWEH_DESTROY_MEMBER:
+        case CWEH_DESTROY_MEMBER_COND:
+        case CWEH_DESTROY_MEMBER_ARRAY:
+        case CWEH_DELETE_PTR:
+        case CWEH_DELETE_PTR_COND:
+        case CWEH_ACTIVE_CATCH:
+        case CWEH_DESTROY_VLA:
+        case CWEH_DESTROY_MEMBER_PAIR:
+        case CWEH_DESTROY_SIZED_ARRAY:
+        case CWEH_DESTROY_PARTIAL_ARRAY:
             break;
-        default:
-            func_0200c55c();
+        default:    // CWEH_BRANCH, CWEH_TERMINATE, CWEH_NO_ACTION
+            __cweh_Terminate();
             goto done;
         }
-        type = func_0200b458(&st);
+        type = __cweh_NextAction(&walk);
     }
 done:
-    return (u32*)st.info.cursor;
+    return (u32*)walk.info.cursor;
 }
 // rom: 0x0200c358 __cweh_SaveCatchInfo
 // The three saved context words into the frame, then the two relocation words.  The branch is

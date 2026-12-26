@@ -16,6 +16,8 @@
 
 #include "mm5.h"
 #include "../region.h"
+#include "d_cursor_anim.h"
+#include "d_leave_prompt.h"
 
 extern "C" void func_0202a39c(...);
 
@@ -235,21 +237,43 @@ extern "C" void func_020830ec(void);
 extern "C" u8 data_0212c504;
 extern "C" u8 data_02171d58[];
 extern "C" u8 g_0212c648[];
+// Map screen cutscene that reveals area 5 (sub-mode 7): the BGM stops, the map flickers in, objects
+// pop up one step at a time, the new background is shown with a message, then the map restarts.
+// g_021349c0.h4 counts the frames of the phase, g_021349c0.h6 the steps inside it.
 extern "C" void func_0207a3e4(void)
 {
-    Wait4 w = *(const Wait4*)data_020dc66c;
+    enum {
+        PHASE_START,
+        PHASE_FIRST_OBJECT,
+        PHASE_PAUSE,
+        PHASE_NEXT_OBJECT,
+        PHASE_SHOW_AREA,
+        PHASE_MESSAGE
+    };
+    enum {
+        AREA4_SHOWN = 0x800,        // progress flag: area 4 is already on the map
+        MAP_OBJ = 0x46,             // object kind of everything drawn on the map
+        BG_SIZE = 0x2000,
+        BG_PLAIN = 0x1c4,           // map backgrounds, by which of areas 4 and 5 are on them
+        BG_AREA4 = 0x1c5,
+        BG_AREA5 = 0x1c7,
+        BG_AREAS_4_5 = 0x1c8,
+        SND_STOP_BGM = 0x80020000,
+        SHAKE_FRAMES = 9            // starting index into func_0207ad60's scroll offsets
+    };
+    Wait4 stepWaits = *(const Wait4*)data_020dc66c;
     if (((int (*)(void))func_02028fe8)() == 0) return;
     func_02029650();
     *(u32*)(g_0212c9a8 + 0x3c) = 1;
     func_02079068();
     switch (data_0212c4dc) {
-    case 0:
+    case PHASE_START:
         if (g_021349c0.h4 == 0) {
-            ((void (*)(u32))a5_sound)(0x80020000);
+            ((void (*)(u32))a5_sound)(SND_STOP_BGM);
             ((void (*)(u32))a5_sound)(0x22a);
         }
-        if (*(u32*)(data_0212c7f0 + data_0212c504 * 8) & 0x800) func_02078638(0x1c5, 0x2000);
-        else func_02078638(0x1c4, 0x2000);
+        if (*(u32*)(data_0212c7f0 + data_0212c504 * 8) & AREA4_SHOWN) func_02078638(BG_AREA4, BG_SIZE);
+        else func_02078638(BG_PLAIN, BG_SIZE);
         g_021349c0.h6++;
         if (g_021349c0.h6 > 2) {
             g_021349c0.h6 = 0;
@@ -257,75 +281,77 @@ extern "C" void func_0207a3e4(void)
         }
         if (g_021349c0.h4 > 6) {
             // The ROM reads the phase byte before clearing both timers.
-            u8 st = *(volatile u8*)&data_0212c4dc;
+            u8 phase = *(volatile u8*)&data_0212c4dc;
             g_021349c0.h4 = 0;
             g_021349c0.h6 = 0;
-            data_0212c4dc = st + 1;
+            data_0212c4dc = phase + 1;
         }
         break;
-    case 1:
+    case PHASE_FIRST_OBJECT:
         g_021349c0.h4++;
-        if (g_021349c0.h4 == 0x1e) {
+        if (g_021349c0.h4 == 30) {
             g_021349c0.h4 = 0;
             data_0212c4dc++;
-            ((void (*)(int, int, int))F_02076858)(0x46, 0x18, 0);
-            *(s32*)(data_02171d58 + 0x18) = 9;
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 0x18, 0);
+            *(s32*)(data_02171d58 + 0x18) = SHAKE_FRAMES;
         }
         break;
-    case 2:
+    case PHASE_PAUSE:
         g_021349c0.h4++;
         if (g_021349c0.h4 == 9) {
             g_021349c0.h4 = 0;
             data_0212c4dc++;
         }
         break;
-    case 3:
+    case PHASE_NEXT_OBJECT:
         g_021349c0.h4++;
-        if (g_021349c0.h4 != w.e[g_021349c0.h6]) break;
+        if (g_021349c0.h4 != stepWaits.e[g_021349c0.h6]) break;
         g_021349c0.h4 = 0;
         if (g_021349c0.h6 >= 2) {
-            ((void (*)(int, int, int))F_02076858)(0x46, 0x19, 0);
-            ((void (*)(int, int, int))F_02076858)(0x46, 0x19, 1);
-            ((void (*)(int, int, int))F_02076858)(0x46, 0x19, 2);
-            ((void (*)(int, int, int))F_02076858)(0x46, 0x19, 3);
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 0x19, 0);
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 0x19, 1);
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 0x19, 2);
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 0x19, 3);
         }
         // Both arms bump the step first; mwcc hoists the increment above the branch.
         if (g_021349c0.h6 == 3) {
             g_021349c0.h6++;
-            ((void (*)(int, int, int))F_02076858)(0x46, 0x18, (u8)g_021349c0.h6);
-            ((void (*)(int, int, int))F_02076858)(0x46, 0x19, 7);
-            *(s32*)(data_02171d58 + 0x18) = 9;
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 0x18, (u8)g_021349c0.h6);
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 0x19, 7);
+            *(s32*)(data_02171d58 + 0x18) = SHAKE_FRAMES;
             g_021349c0.h4 = 0;
-            data_0212c4dc = 4;
+            data_0212c4dc = PHASE_SHOW_AREA;
         } else {
             g_021349c0.h6++;
-            ((void (*)(int, int, int))F_02076858)(0x46, 0x18, (u8)g_021349c0.h6);
-            *(s32*)(data_02171d58 + 0x18) = 9;
-            data_0212c4dc = 2;
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 0x18, (u8)g_021349c0.h6);
+            *(s32*)(data_02171d58 + 0x18) = SHAKE_FRAMES;
+            data_0212c4dc = PHASE_PAUSE;
         }
         break;
-    case 4:
+    case PHASE_SHOW_AREA:
         g_021349c0.h4++;
         if (g_021349c0.h4 == 10) {
-            if (*(u32*)(data_0212c7f0 + data_0212c504 * 8) & 0x800) func_02078638(0x1c8, 0x2000);
-            else func_02078638(0x1c7, 0x2000);
+            if (*(u32*)(data_0212c7f0 + data_0212c504 * 8) & AREA4_SHOWN) func_02078638(BG_AREAS_4_5, BG_SIZE);
+            else func_02078638(BG_AREA5, BG_SIZE);
         }
-        if (g_021349c0.h4 == 0x78) {
+        if (g_021349c0.h4 == 120) {
             g_021349c0.h4 = 0;
-            data_0212c4dc = 5;
+            data_0212c4dc = PHASE_MESSAGE;
+            // Rec8::h6 of the current player picks the message.
             if (*(u16*)(data_0212c7f0 + 6 + data_0212c504 * 8) >= 5) ((void (*)(int, int))func_0207822c)(2, 0);
             else ((void (*)(int, int))func_0207822c)(8, 0);
         }
         break;
-    case 5:
+    case PHASE_MESSAGE:
         g_021349c0.h4++;
-        if (g_021349c0.h4 != 0xf0) break;
+        if (g_021349c0.h4 != 240) break;
         func_02078394();
         g_021349c0.h4 = 0;
         if (g_021349c0.b10 != 0) {
-            ((void (*)(int, int, int))F_02076858)(0x46, 2, 0);
-            ((void (*)(int, int, int))F_02076858)(0x46, 3, 0);
-            ((void (*)(int, int, int))F_02076858)(0x46, 4, 0);
+            // Area 6 is open too: put its objects back.
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 2, 0);
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 3, 0);
+            ((void (*)(int, int, int))F_02076858)(MAP_OBJ, 4, 0);
         }
         func_02078F6C(0);
         break;
@@ -374,27 +400,57 @@ extern "C" void func_0207a790(void)
 // symbol lets mwcc keep the block base in a register for the whole function, as the ROM does.
 struct WirelessBlk { u8 ended; u8 pad1[3]; u16 frames; };
 extern "C" WirelessBlk g_wirelessBlk;
+// Map screen state that saves the file and leaves the map (sub-mode 10 of main mode 5): it saves, showing a
+// message for two seconds if that fails, fades out, closes the wireless session if there is one, and then
+// goes to the next main mode. data_0212c4dc is the phase, g_021349c0.h4 counts the frames of a phase.
 extern "C" void func_0207a8e4(void)
 {
-    s32 r;
-    void *ws;
-    s32 st;
+    enum {
+        PHASE_SAVE,
+        PHASE_START_FADE,
+        PHASE_FADE_OUT,
+        PHASE_LEAVE,
+        PHASE_SAVE_FAILED = 100
+    };
+    enum {
+        SAVE_OK = 0,
+        SAVE_FATAL_3 = 3,               // both send the game to MAIN_MODE_SAVE_ERROR
+        SAVE_FATAL_4 = 4,
+        MSG_SAVE_FAILED = 0xb,
+        MSG_FRAMES = 120,
+        FADE_FRAMES = 60,               // upper limit, counted once the fade itself is done
+        MAIN_MODE_LOCAL = 7,            // no wireless session was closed
+        MAIN_MODE_SAVE_ERROR = 0xb,
+        MAIN_MODE_AFTER_WIRELESS = 0xc,
+        BACKDROP_COLOR = 0x6739
+    };
+    enum {                              // WirelessSessionState
+        WIRELESS_OFF = 0,
+        WIRELESS_CLOSING = 3,
+        WIRELESS_HOSTING = 8,
+        WIRELESS_JOINED = 11,
+        WIRELESS_RESETTING = 13,
+        WIRELESS_FATAL_ERROR = 15
+    };
+    s32 saveResult;
+    void *session;
+    s32 sessionState;
     switch (data_0212c4dc) {
-    case 0:
-        r = func_0207aeec(data_0212c504);
-        if (r == 0) {
+    case PHASE_SAVE:
+        saveResult = func_0207aeec(data_0212c504);
+        if (saveResult == SAVE_OK) {
             data_0212c4dc++;
             return;
         }
-        if (r == 3 || r == 4) {
-            ((void (*)(int))func_02082ee0)(0xb);
+        if (saveResult == SAVE_FATAL_3 || saveResult == SAVE_FATAL_4) {
+            ((void (*)(int))func_02082ee0)(MAIN_MODE_SAVE_ERROR);
             return;
         }
-        ((void (*)(int, int))func_0207822c)(0xb, 0);
-        data_0212c4dc = 100;
-        g_021349c0.h4 = 0x78;
+        ((void (*)(int, int))func_0207822c)(MSG_SAVE_FAILED, 0);
+        data_0212c4dc = PHASE_SAVE_FAILED;
+        g_021349c0.h4 = MSG_FRAMES;
         break;
-    case 1:
+    case PHASE_START_FADE:
         g_021349c0.h4 = 0;
         *(s32 *)(&g_0212C5AC + 0xc) = -1;
         ((void (*)(int, int))Pad_SetBlend)(3, 8);
@@ -402,14 +458,14 @@ extern "C" void func_0207a8e4(void)
         g_wirelessBlk.frames = 0;
         data_0212c4dc++;
         break;
-    case 2:
-        if (((int (*)(void))func_02028fe8)() != 0 && g_021349c0.h4 < 0x3c) {
+    case PHASE_FADE_OUT:
+        if (((int (*)(void))func_02028fe8)() != 0 && g_021349c0.h4 < FADE_FRAMES) {
             if (g_wirelessBlk.frames == 8) {
                 *(u16 *)((u8 *)&g_0212C75C + 0x68) = 0;
                 *(u16 *)((u8 *)&g_0212C75C + 0x66) = 0;
             }
             g_wirelessBlk.frames++;
-            if (g_0212C5AC != 0)
+            if (g_0212C5AC != 0)        // still fading
                 return;
             func_02029650();
             func_0202903c();
@@ -418,58 +474,58 @@ extern "C" void func_0207a8e4(void)
         }
         data_0212c4dc++;
         break;
-    case 3:
+    case PHASE_LEAVE:
         GetGlobalContext();
         if (((int (*)(void))_Z11Game_IsBusyv)() != 0) {
-            ws = ((void *(*)(void))GetWirelessSession)();
-            st = ((s32 (*)(void *))Game_MgrCheck)(ws);
-            if (((int (*)(void *))func_02090ecc)(ws) != 0)
+            session = ((void *(*)(void))GetWirelessSession)();
+            sessionState = ((s32 (*)(void *))Game_MgrCheck)(session);
+            if (((int (*)(void *))func_02090ecc)(session) != 0)     // a request is in progress
                 return;
             g_wirelessBlk.ended = 1;
             // 0x0212C4D4 is written through its address so that the flag clear below stays
             // ahead of the g_wirelessBlk.ended reload, as in the ROM.
-            switch (st) {
-            case 0:
+            switch (sessionState) {
+            case WIRELESS_OFF:
                 break;
-            case 3:
-            case 0xd:
-            case 0xf:
+            case WIRELESS_CLOSING:
+            case WIRELESS_RESETTING:
+            case WIRELESS_FATAL_ERROR:
                 return;
-            case 8:
-                ((void (*)(void *))wifi_PowerOffReset)(ws);
+            case WIRELESS_HOSTING:
+                ((void (*)(void *))wifi_PowerOffReset)(session);
                 *(u8 *)REGW(0x0212c4d4, 0x0212c4b4, 0x0212c594) = 1;
                 return;
-            case 0xb:
+            case WIRELESS_JOINED:
                 *(u8 *)REGW(0x0212c4d4, 0x0212c4b4, 0x0212c594) = 1;
                 return;
             default:
-                ((void (*)(void *))wifi_PowerOffReset)(ws);
+                ((void (*)(void *))wifi_PowerOffReset)(session);
                 *(u8 *)REGW(0x0212c4d4, 0x0212c4b4, 0x0212c594) = 1;
                 return;
             }
         }
         ((void (*)(void))func_0202a60c)();
-        *(vu16 *)0x5000000 = 0x6739;
-        g_021355A0 = 0x6739;
+        *(vu16 *)0x5000000 = BACKDROP_COLOR;
+        g_021355A0 = BACKDROP_COLOR;
         ((void (*)(void))func_0204a048)();
         ((void (*)(void))func_0204a0b4)();
         ((void (*)(void))Msg_ResetAll)();
         *(u8 *)REGW(0x0212c4d4, 0x0212c4b4, 0x0212c594) = 0;
         if (g_wirelessBlk.ended == 0) {
-            ((void (*)(int))func_02082ee0)(7);
+            ((void (*)(int))func_02082ee0)(MAIN_MODE_LOCAL);
             ((void (*)(void))_Z19Screen3_SetVariant2v)();
             ((void (*)(int))func_020827a8)(3);
-            data_0212c4dc = 1;
+            data_0212c4dc = 1;          // the new mode starts in its phase 1
             return;
         }
-        ((void (*)(int))func_02082ee0)(0xc);
+        ((void (*)(int))func_02082ee0)(MAIN_MODE_AFTER_WIRELESS);
         break;
-    case 100:
+    case PHASE_SAVE_FAILED:
         g_021349c0.h4--;
         if (g_021349c0.h4 != 0)
             return;
-        func_02078394();
-        data_0212c4dc = 1;
+        func_02078394();                // take the message down
+        data_0212c4dc = PHASE_START_FADE;
         break;
     }
 }
@@ -480,162 +536,106 @@ struct JoinState { u8 pad0[4]; s8 accepted; };
 extern "C" JoinState data_02171d7c;
 extern "C" u16 g_0212c58c[4];
 extern "C" u8 data_0212c504;
+// Map screen state after Start is pressed: asks whether to leave the map, and once more to be sure. "No" to
+// the first question or cancelling it goes back to the map, to the second one asks the first again. After
+// two times yes the music fades out and the game is saved. The first player's keys count for everyone.
 extern "C" void func_0207abb4(void)
 {
-    if (((int (*)(void))func_02028fe8)() == 0)
+    if (Keys_FrameReady() == 0)
         return;
-    func_02029650();
-    g_0212c58c[1] = g_0212c58c[0];
-    g_0212c58c[2] = g_0212c58c[0];
-    g_0212c58c[3] = g_0212c58c[0];
-    ((void (*)(JoinState *))func_020a22cc)(&data_02171d7c);
+    Keys_Update();
+    gKeysPressed[1] = gKeysPressed[0];
+    gKeysPressed[2] = gKeysPressed[0];
+    gKeysPressed[3] = gKeysPressed[0];
+    Prompt_Update(&gMapPrompt);
     GetGlobalContext();
-    if (((int (*)(void))_Z11Game_IsBusyv)() == 0 || data_0212c504 == 0)
-        _Z20FileIcon_LoadPalettev();
-    func_0207ad60();
+    if (Game_IsWireless() == 0 || gLocalPlayer == 0)
+        Prompt_LoadPalette();
+    Map_UpdateScroll();
     g_0212c564();
     func_020830ec();
-    func_0202903c();
-    switch (data_0212c4dc) {
-    case 0:
-        if (((int (*)(JoinState *))func_020a1d20)(&data_02171d7c) == 2) {
-            g_mode500 = 4;
+    Keys_Send();
+    switch (gLeaveStep) {
+    case LEAVE_STEP_ASK:
+        if (Prompt_GetResult(&gMapPrompt) == PROMPT_CANCELLED) {
+            gMapState = MAP_STATE_PLAY;
             return;
         }
-        if (((int (*)(JoinState *))func_020a1d20)(&data_02171d7c) != 1)
+        if (Prompt_GetResult(&gMapPrompt) != PROMPT_PICKED)
             return;
-        if (data_02171d7c.accepted == 0) {
-            g_mode500 = 4;
+        if (gMapPrompt.cursor == LEAVE_CHOICE_NO) {
+            gMapState = MAP_STATE_PLAY;
             return;
         }
         GetGlobalContext();
-        if (((int (*)(void))_Z11Game_IsBusyv)() != 0)
-            _Z15FileIcon_Createiiii(0x900, 4, 0);
+        if (Game_IsWireless() != 0)
+            Prompt_Open(MSG_CONFIRM_LEAVE_WIRELESS, 4, 0);
         else
-            _Z15FileIcon_Createiiii(0x8ff, 6, 0);
-        data_0212c4dc = 1;
+            Prompt_Open(MSG_CONFIRM_LEAVE_LOCAL, 6, 0);
+        gLeaveStep = LEAVE_STEP_CONFIRM;
         break;
-    case 1:
-        if (((int (*)(JoinState *))func_020a1d20)(&data_02171d7c) == 2) {
-            _Z15FileIcon_Createiiii(0x901, 6, 0);
-            data_0212c4dc = 0;
+    case LEAVE_STEP_CONFIRM:
+        if (Prompt_GetResult(&gMapPrompt) == PROMPT_CANCELLED) {
+            Prompt_Open(MSG_ASK_LEAVE, 6, 0);
+            gLeaveStep = LEAVE_STEP_ASK;
             return;
         }
-        if (((int (*)(JoinState *))func_020a1d20)(&data_02171d7c) != 1)
+        if (Prompt_GetResult(&gMapPrompt) != PROMPT_PICKED)
             return;
-        if (data_02171d7c.accepted == 0) {
-            _Z15FileIcon_Createiiii(0x901, 6, 0);
-            data_0212c4dc = 0;
+        if (gMapPrompt.cursor == LEAVE_CHOICE_NO) {
+            Prompt_Open(MSG_ASK_LEAVE, 6, 0);
+            gLeaveStep = LEAVE_STEP_ASK;
             return;
         }
-        g_mode500 = 10;
-        data_0212c4dc = 0;
-        a5_sound(0x80040000);
+        gMapState = MAP_STATE_SAVE_AND_LEAVE;
+        gLeaveStep = 0;
+        a5_sound(SOUND_BGM_FADE_OUT);
         break;
     }
 }
 
 // rom: 0x0207ad60 func_0207ad60 (Name5_CursorAnimate)
-extern "C" asm void func_0207ad60(void)
+extern "C" u8 g_0212c75c[];
+extern "C" void func_0207ad60(void)
 {
-    stmdb sp!, {lr}
-    sub sp, sp, #0x14
-    ldr ip, =REGW(0x0212c648, 0x0212c628, 0x0212c708)
-    ldr r0, [ip]
-    cmp r0, #0
-    addeq sp, sp, #0x14
-    ldmeqia sp!, {pc}
-    ldrsh r1, [r0, #0x32]
-    mvn r2, #7
-    sub r1, r1, #0x78
-    mov r1, r1, lsl #0x10
-    mov r3, r1, asr #0x10
-    cmp r2, r1, asr #16
-    movgt r3, r2
-    cmp r3, #8
-    ldrsh r2, [ip, #0x20]
-    movgt r3, #8
-    cmp r2, r3
-    subne r1, r2, #1
-    cmpne r1, r3
-    addne lr, r2, #1
-    cmpne lr, r3
-    beq _L207adc8
-    cmp r2, r3
-    movge lr, r1
-    strh lr, [ip, #0x20]
-_L207adc8:
-    ldrsh r1, [ip, #0x20]
-    cmp r1, #6
-    bne _L207ade8
-    ldr r1, =REGW(0x021349c0, 0x021349a0, 0x02134a80)
-    ldr r1, [r1, #0x20]
-    cmp r1, #0
-    movne r1, #7
-    strneh r1, [ip, #0x20]
-_L207ade8:
-    ldrsh r1, [ip, #0x20]
-    ldr r3, =REGW(0x0212c75c, 0x0212c73c, 0x0212c81c)
-    ldr r2, =REGW(0x021349c0, 0x021349a0, 0x02134a80)
-    strh r1, [r3, #0x2e]
-    ldrh lr, [r3, #0x2e]
-    mvn r1, #7
-    strh lr, [r3, #0x22]
-    strh lr, [r3, #0x16]
-    ldrh r2, [r2, #0x26]
-    sub r2, lr, r2
-    strh r2, [r3, #0x16]
-    ldrsh r0, [r0, #0x36]
-    sub r0, r0, #0x48
-    mov r0, r0, lsl #0x10
-    mov r2, r0, asr #0x10
-    cmp r1, r0, asr #16
-    movgt r2, r1
-    mvn r0, #7
-    cmp r2, r0
-    movgt r2, r0
-    ldrsh r0, [ip, #0x22]
-    cmp r0, r2
-    beq _L207ae50
-    addlt r0, r0, #1
-    subge r0, r0, #1
-    strh r0, [ip, #0x22]
-_L207ae50:
-    ldrsh r1, [ip, #0x22]
-    ldr r0, =REGW(0x0212c75c, 0x0212c73c, 0x0212c81c)
-    ldr ip, =data_020dc67c
-    strh r1, [r0, #0x30]
-    ldrh r1, [r0, #0x30]
-    add r3, sp, #0
-    mov r2, #5
-    strh r1, [r0, #0x24]
-    strh r1, [r0, #0x18]
-_L207ae74:
-    ldrh r0, [ip, #2]
-    ldrh r1, [ip], #4
-    subs r2, r2, #1
-    strh r0, [r3, #2]
-    strh r1, [r3], #4
-    bne _L207ae74
-    ldr r1, =REGW(0x02171d58, 0x02171d38, 0x02171e18)
-    ldr lr, [r1, #0x18]
-    cmp lr, #0
-    addeq sp, sp, #0x14
-    ldmeqia sp!, {pc}
-    ldr r0, =REGW(0x0212c75c, 0x0212c73c, 0x0212c81c)
-    add r2, sp, #0
-    mov r3, lr, lsl #1
-    ldrh r3, [r2, r3]
-    sub r2, lr, #1
-    ldrh ip, [r0, #0x30]
-    str r2, [r1, #0x18]
-    add r1, ip, r3
-    strh r1, [r0, #0x30]
-    ldrh r1, [r0, #0x30]
-    strh r1, [r0, #0x24]
-    strh r1, [r0, #0x18]
-    add sp, sp, #0x14
-    ldmia sp!, {pc}
+    struct Layer { u16 control, x, y, pad6; u8* tiles; };
+    struct Display {
+        u8 pad00[8]; Layer bg[4];
+        inline void SetY(int v) { u16 y = bg[3].y = v; bg[2].y = y; bg[1].y = y; }
+    };
+#define DISPLAY ((Display*)g_0212c75c)
+#define CURSOR ((DPhaseCursorState*)g_0212c648)
+#define TICKS ((DPhaseTickState*)data_02171d58)
+    DPhaseCursorObject* obj = CURSOR->object;
+    if (obj == 0) return;
+    s16 target = obj->x - 0x78;
+    if (target < -8) target = -8;
+    if (target > 8) target = 8;
+    int cursor = CURSOR->cursor;
+    if (cursor != target && cursor - 1 != target && cursor + 1 != target)
+        CURSOR->cursor = cursor < target ? cursor + 1 : cursor - 1;
+    if (CURSOR->cursor == 6 && ((DPhaseWidgetState*)&g_021349c0)->object) CURSOR->cursor = 7;
+    u16 x = DISPLAY->bg[3].x = CURSOR->cursor;
+    DISPLAY->bg[2].x = x;
+    DISPLAY->bg[1].x = x;
+    DISPLAY->bg[1].x = x - ((DPhaseWidgetState*)&g_021349c0)->origin;
+    target = obj->y - 0x48;
+    if (target < -8) target = -8;
+    if (target > -8) target = -8;
+    int smooth = CURSOR->smooth;
+    if (smooth != target) {
+        if (smooth < target) smooth++;
+        else smooth--;
+        CURSOR->smooth = smooth;
+    }
+    DISPLAY->SetY(CURSOR->smooth);
+    DPhaseDeltas deltas = *(const DPhaseDeltas*)data_020dc67c;
+    int tick = TICKS->tick;
+    if (tick == 0) return;
+    u16 delta = deltas.values[tick--];
+    u16 y = DISPLAY->bg[3].y + delta;
+    TICKS->tick = tick;
+    DISPLAY->SetY(y);
 }
 
 // rom: 0x0207aeec func_0207aeec (Name5_SlotInstallIcon)
@@ -672,43 +672,45 @@ extern "C" int  L_02085620(const u8* tbl);       // 0x02085620 (Thumb)
 extern "C" void L_02085f98(Ent5* fx, int v);     // 0x02085F98 (Thumb)
 extern "C" void List_Insert(Ent5* e);            // 0x02084180 (Thumb)
 
-// rom: 0x0207af94 func_0207af94 (Ent5_Spawn)
-extern "C" void func_0207af94(Ent5* e)
+// Weapon_Start, the first tick of the weapon a player takes out: put it in the player's hands and start its attack, a
+// slam or a swing (the player shouts), both stronger with a better sword. It goes away at once if the player isn't
+// attacking any more.
+extern "C" void func_0207af94(Ent5Actor* weapon)
 {
-    Ent5* fx = En_table[e->id].fx;
-    if (En_table[e->id].f4 == 0 && !(En_table[e->id].f2 & 0x20))
+    Ent5Actor* player = gEnt5Players[weapon->id].actor;
+    if (gEnt5Players[weapon->id].weaponState == 0 && !(gEnt5Players[weapon->id].action & PLAYER_SLAMMING))
         goto free;
-    En_table[e->id].ent = e;
-    En_table[e->id].fF &= 2;
-    E5F(e).b0 = 1;
-    E5F(e).b16 = 3;
-    e->half = 0x60;
-    e->f46 = 0xc;
-    e->f3c = (fx->f3c + 1) | 0x20;
-    e->f5c = fx->f5c;
-    e->f48 = ((u32 (*)(int))func_0202a39c)(8);
-    e->f40 = 4;
-    e->f3f = 3;
-    e->f41 = e->f3d = e->f42 = 0;
-    e->slot++;
-    e->face = fx->face;
-    E5F(e).b6 = E5F(fx).b6;
-    e->f2a = fx->f2a & 0xe;
-    L_0208ab14(e, fx);
-    if (En_table[e->id].f2 & 0x20) {
-        e->f3c &= 0x7f;
-        e->state = 2;
-        e->f44 = En_table[e->id].colour * 2 + 8;
-        e->f40 = 0x18;
-        e->slot++;
-        ((void (*)(Ent5*))func_0207b400)(e);
+    gEnt5Players[weapon->id].weapon = weapon;
+    gEnt5Players[weapon->id].f0f &= 2;
+    weapon->visible = 1;
+    weapon->palette = WEAPON_PALETTE;
+    weapon->spriteBank = WEAPON_SPRITE_BANK;
+    weapon->pushForce = WEAPON_PUSH_FORCE;
+    weapon->collision = (player->collision + 1) | 0x20;
+    weapon->f5c = player->f5c;
+    weapon->hitBox = ((Ent5HitBox* (*)(int))Mem_AllocScratch)(sizeof(Ent5HitBox));
+    weapon->attackType = ATTACK_SWING;
+    weapon->f3f = 3;
+    weapon->hit = weapon->hitCooldown = weapon->knockbackFrames = 0;
+    weapon->state++;            // WEAPON_SWING
+    weapon->f20 = player->f20;
+    weapon->f1c_6 = player->f1c_6;
+    weapon->direction = player->direction & 0xe;
+    L_0208ab14((Ent5*)weapon, (Ent5*)player);
+    if (gEnt5Players[weapon->id].action & PLAYER_SLAMMING) {
+        weapon->collision &= 0x7f;
+        weapon->f0b = 2;
+        weapon->damage = gEnt5Players[weapon->id].swordLevel * 2 + 8;
+        weapon->attackType = ATTACK_SLAM;
+        weapon->state++;        // WEAPON_SLAM
+        ((void (*)(Ent5Actor*))Weapon_TickSlam)(weapon);
     } else {
-        e->f44 = En_table[e->id].colour * 2 + 4;
-        ((void (*)(Ent5*))func_0207b190)(e);
-        L_02085f98(En_table[e->id].fx, data_020dc704[L_02085620(data_020dc707)]);
+        weapon->damage = gEnt5Players[weapon->id].swordLevel * 2 + 4;
+        ((void (*)(Ent5Actor*))Weapon_TickSwing)(weapon);
+        Ent_PlaySfxAt((Ent5*)gEnt5Players[weapon->id].actor, gSwingVoices[Rand_PickWeighted(gSwingVoiceChances)]);
     }
-    List_Insert(e);
+    List_Insert((Ent5*)weapon);
     return;
 free:
-    ((void (*)(Ent5*))Ent_Free)(e);
+    ((void (*)(Ent5Actor*))Ent_Free)(weapon);
 }

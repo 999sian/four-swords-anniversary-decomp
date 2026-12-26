@@ -32,6 +32,7 @@
 
 #include "a22_guard.h"
 #include "../region.h"
+#include "a1_rule_layouts.h"
 
 extern "C" void func_0209a2e0(...);
 
@@ -348,698 +349,178 @@ void Actor_ResolveSimple(Actor* l, u8* a, u8* b)
 }
 
 // rom: 0x2094044 Actor_Sweep
-asm void Actor_Sweep(void)
+extern "C" s32 L_02083ce4(s32,s16,u16);
+extern "C" s32 Chan_lookupDefault(s32);
+extern "C" s32 SDK_02083d30(s16,s16,u16);
+extern const u8 data_0211b298_ro[];
+extern "C" void lbl_0208a06c(Node*);
+#pragma push
+#pragma opt_lifetimes on
+extern "C" void GuardSweep::func_02094044(Rule* r, Link* l)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, lr}
-    sub sp, sp, #0x44
-    mov r4, r1
-    ldr r1, [r4, #0x10]
-    mov r5, r0
-    cmp r1, #0
-    ldrne r0, [r4, #0x14]
-    mov r6, #1
-    cmpne r0, #0
-    mov r7, #0
-    addeq sp, sp, #0x44
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-    ldrb r1, [r1, #0x2a]
-    mov r8, #0x12
-    add r0, r5, #0x34
-    mov r1, r1, asr #1
-    add r1, r1, #1
-    mov r2, r1, lsr #0x1f
-    rsb r1, r2, r1, lsl #30
-    add r1, r2, r1, ror #30
-    add r1, r1, #1
-    strb r1, [r5, #1]
-    ldr r1, [r4, #0x10]
-    str r8, [sp]
-    ldrsh r2, [r5, #0x2c]
-    str r2, [sp, #4]
-    ldrsh r2, [r5, #0x2e]
-    str r2, [sp, #8]
-    ldrh r2, [r4, #0x18]
-    ldr r3, [r1, #0xc]
-    bl func_0209a2e0
-    cmp r0, #0
-    beq _L2094110
-    ldrb r0, [r5, #0xa]
-    cmp r0, #0
-    bne _L20940f0
-    ldrb r0, [r4, #0x3a]
-    cmp r0, #0
-    beq _L209410c
-    ldrb r0, [r5]
-    cmp r0, #0
-    streqb r6, [r5, #0xa]
-    b _L209410c
-_L20940f0:
-    mov r1, r8
-    add r0, r5, #0x34
-    bl func_0209a480
-    add r0, r5, #0x34
-    bl func_0209a31c
-    ldrh r0, [r0]
-    strh r0, [r4, #0x1e]
-_L209410c:
-    strb r6, [r4, #0x3b]
-_L2094110:
-    ldr r0, [r4, #4]
-    ldr r2, [r4, #0x10]
-    ldrb r0, [r0, #0x3e]
-    ldr r1, [r4, #0x14]
-    ldr r2, [r2, #0xc]
-    mov r0, r0, lsl #0x18
-    ldr r1, [r1, #0xc]
-    mov r0, r0, lsr #0x1e
-    cmp r2, r1, asr r0
-    strneb r6, [r4, #0x3c]
-    ldrb r0, [r5, #0xa]
-    cmp r0, #0x10
-    bgt _L2094168
-    bge _L20941c8
-    cmp r0, #2
-    bgt _L20943d4
-    cmp r0, #0
-    blt _L20943d4
-    beq _L20941a4
-    cmp r0, #2
-    beq _L20941dc
-    b _L20943d4
-_L2094168:
-    cmp r0, #0x13
-    bgt _L20943d4
-    cmp r0, #0x11
-    blt _L20943d4
-    cmpne r0, #0x12
-    beq _L20941c8
-    cmp r0, #0x13
-    bne _L20943d4
-    ldr r2, [r4, #0x10]
-    add r0, r5, #0x34
-    ldrsh r1, [r2, #0x32]
-    strh r1, [r4, #0x20]
-    ldrsh r1, [r2, #0x36]
-    strh r1, [r4, #0x22]
-    b _L20947b8
-_L20941a4:
-    ldrb r1, [r5, #0x35]
-    add r2, r5, #0x38
-    mov r0, #0x18
-    mla r2, r1, r0, r2
-    ldrsh r0, [r2, #6]
-    strh r0, [r4, #0x20]
-    ldrsh r0, [r2, #0xa]
-_L20941c0:
-    strh r0, [r4, #0x22]
-    b _L20947bc
-_L20941c8:
-    ldr r1, [r4, #0x14]
-    ldrsh r0, [r1, #0x32]
-    strh r0, [r4, #0x20]
-    ldrsh r0, [r1, #0x36]
-    b _L20941c0
-_L20941dc:
-    ldr r2, [r4, #0x14]
-    ldrb r0, [r2, #0x14]
-    cmp r0, #6
-    bne _L209420c
-    ldrsh r1, [r2, #0x32]
-    add r0, r5, #0x34
-    strh r1, [r4, #0x20]
-    ldrsh r1, [r2, #0x36]
-    strh r1, [r4, #0x22]
-    bl func_0209a060
-    strh r7, [r4, #0x1e]
-    b _L20947bc
-_L209420c:
-    ldrb r0, [r2, #0x42]
-    cmp r0, #0
-    bne _L209438c
-    ldrsh r1, [r4, #0x28]
-    cmp r1, #4
-    ldrltsh r0, [r4, #0x2a]
-    cmplt r0, #4
-    blt _L2094244
-    cmp r1, #0x24
-    ldrltsh r0, [r4, #0x2a]
-    cmplt r0, #0x24
-    ldrlt r0, [r5, #0xc38]
-    cmplt r0, #0x12000
-    blt _L2094258
-_L2094244:
-    add r0, r5, #0x34
-    mov r1, #0x12
-    bl func_0209a480
-    strb r6, [r5, #0xa]
-    b _L20943d4
-_L2094258:
-    add r0, r5, #0x34
-    bl func_0209a330
-    strh r0, [sp, #0x18]
-    mov r0, r0, lsr #0x10
-    strh r0, [sp, #0x1a]
-    ldrh r2, [sp, #0x1a]
-    ldrh r3, [sp, #0x18]
-    add r0, sp, #0x38
-    mov r6, #0
-    add r1, sp, #0x2c
-    strh r2, [sp, #0x2a]
-    strh r3, [sp, #0x28]
-    ldrsh sb, [sp, #0x2a]
-    ldrsh r8, [sp, #0x28]
-    str r6, [r0, #4]
-    mov r2, sb, lsl #0xc
-    str r6, [r0]
-    mov r3, r8, lsl #0xc
-    str r6, [r0, #8]
-    str r2, [sp, #0x3c]
-    str r6, [r1]
-    str r6, [r1, #4]
-    str r6, [r1, #8]
-    str r3, [sp, #0x38]
-    ldr r3, [r4, #0x14]
-    ldrsh r2, [r3, #0x32]
-    mov r2, r2, lsl #0xc
-    str r2, [sp, #0x2c]
-    ldrsh r2, [r3, #0x36]
-    mov r2, r2, lsl #0xc
-    str r2, [sp, #0x30]
-    bl func_02012bc0
-    ldr r2, [r5, #0xc38]
-    mov r1, r6
-    add r0, r0, r2
-    cmp r0, #0x12000
-    blt _L2094370
-    ldr r2, [r4, #0x14]
-    ldr r0, =data_0211b298
-    ldrsh r3, [r2, #0x36]
-    ldrsh r10, [r2, #0x32]
-    ldrsh r2, [r0, #0x2e]
-    sub r3, sb, r3
-    sub r0, r8, r10
-    mov r0, r0, lsl #0x10
-    mov r3, r3, lsl #0x10
-    cmp r2, r0, asr #16
-    mov r8, r0, asr #0x10
-    mov r0, r3, asr #0x10
-    ldrlth r3, [r4, #0x1e]
-    orrlt r3, r3, #0x10
-    strlth r3, [r4, #0x1e]
-    blt _L2094344
-    rsb r3, r2, #0
-    cmp r8, r3
-    ldrlth r3, [r4, #0x1e]
-    movge r6, r8
-    orrlt r3, r3, #0x20
-    strlth r3, [r4, #0x1e]
-_L2094344:
-    cmp r0, r2
-    ldrgth r0, [r4, #0x1e]
-    orrgt r0, r0, #0x80
-    strgth r0, [r4, #0x1e]
-    bgt _L2094370
-    rsb r2, r2, #0
-    cmp r0, r2
-    ldrlth r0, [r4, #0x1e]
-    orrlt r0, r0, #0x40
-    strlth r0, [r4, #0x1e]
-    movge r1, r0
-_L2094370:
-    ldr r2, [r4, #0x14]
-    ldrsh r0, [r2, #0x32]
-    add r0, r0, r6
-    strh r0, [r4, #0x20]
-    ldrsh r0, [r2, #0x36]
-    add r0, r0, r1
-    b _L20941c0
-_L209438c:
-    beq _L20943d4
-    ldrsh r1, [r2, #0x32]
-    add r0, r5, #0x34
-    strh r1, [r4, #0x20]
-    ldrsh r1, [r2, #0x36]
-    strh r1, [r4, #0x22]
-    bl func_0209a060
-    strh r7, [r4, #0x1e]
-    mov r0, #2
-    strb r0, [r5, #0xa]
-    ldr r0, [r4, #4]
-    ldrb r0, [r0, #0xb]
-    cmp r0, #0
-    ldreq r1, [r4, #0x10]
-    ldreq r0, [r4, #0x14]
-    ldreqb r1, [r1, #0x2a]
-    streqb r1, [r0, #0x2a]
-    b _L20947bc
-_L20943d4:
-    ldrb r1, [r5]
-    ldrb r2, [r5, #0xd]
-    tst r2, r6, lsl r1
-    beq _L20943f4
-    ldr r0, [r4, #4]
-    ldrh r0, [r0, #0x36]
-    tst r0, #0x80
-    bne _L2094798
-_L20943f4:
-    eor r0, r1, #1
-    cmp r2, r6, lsl r0
-    beq _L2094798
-    add r0, r5, #0x34
-    bl func_0209a330
-    strh r0, [sp, #0x14]
-    mov r0, r0, lsr #0x10
-    strh r0, [sp, #0x16]
-    ldrh r0, [sp, #0x16]
-    ldrh r2, [sp, #0x14]
-    ldr r1, [r4]
-    strh r0, [sp, #0x26]
-    strh r2, [sp, #0x24]
-    ldrsh r2, [sp, #0x24]
-    ldrsh sb, [sp, #0x26]
-    ldr r0, =0xfffffe8a
-    strh r2, [r4, #0x20]
-    strh sb, [r4, #0x22]
-    ldrh r2, [r1, #0x24]
-    ldrb r1, [r1, #0x8b]
-    add r2, r2, r0
-    mov r0, r1, lsl #0x1c
-    cmp r2, r0, lsr #30
-    bne _L2094484
-    ldrb r0, [r4, #0x3a]
-    cmp r0, #0
-    bne _L209446c
-    ldrb r0, [r5, #0x12]
-    tst r0, #2
-    beq _L2094484
-_L209446c:
-    ldr r1, [r4, #0x14]
-    ldrsh r0, [r1, #0x32]
-    strh r0, [r4, #0x20]
-    ldrsh r0, [r1, #0x36]
-    strh r0, [r4, #0x22]
-    b _L20944dc
-_L2094484:
-    ldrb r0, [r4, #0x3b]
-    cmp r0, #0
-    bne _L20944e0
-    ldrh r0, [r4, #0x18]
-    tst r0, #0xf0
-    bne _L20944e0
-    ldrb r0, [r5, #0x12]
-    and r0, r0, #3
-    cmp r0, #2
-    beq _L20944c0
-    cmp r0, #1
-    bne _L20944e0
-    ldrb r0, [r5, #0xd]
-    tst r0, #1
-    bne _L20944e0
-_L20944c0:
-    ldr r2, [r4, #0x10]
-    add r0, r5, #0x34
-    ldrsh r1, [r2, #0x32]
-    strh r1, [r4, #0x20]
-    ldrsh r1, [r2, #0x36]
-    strh r1, [r4, #0x22]
-    bl func_0209a060
-_L20944dc:
-    strh r7, [r4, #0x1e]
-_L20944e0:
-    ldr r1, [r4, #4]
-    ldrb r0, [r1, #0x12]
-    cmp r0, #0x6c
-    bne _L20947bc
-    ldrb r0, [r4, #0x3b]
-    cmp r0, #0
-    beq _L20947bc
-    ldrh r0, [r1, #0x36]
-    tst r0, #0x80
-    bne _L20947bc
-    ldr r1, [r4, #0x14]
-    ldr r0, [r4, #0x10]
-    ldrh r1, [r1, #0x50]
-    ldrh r0, [r0, #0x50]
-    and r1, r1, #0xc000
-    and r0, r0, #0xc000
-    cmp r1, r0
-    bne _L20947bc
-    ldrb r0, [r5, #0xa]
-    cmp r0, #4
-    beq _L20947bc
-    ldr r0, [r4]
-    ldrb r0, [r0, #0x1e]
-    tst r0, #0x40
-    bne _L20947bc
-    add r0, r5, #0x34
-    bl func_0209a358
-    strh r0, [sp, #0x10]
-    mov r0, r0, lsr #0x10
-    strh r0, [sp, #0x12]
-    ldrsh r0, [r4, #0x22]
-    ldr r2, [r4, #0x14]
-    ldrh r3, [sp, #0x12]
-    add r0, r0, #3
-    mov r1, r0, lsl #0x10
-    ldrh r6, [sp, #0x10]
-    ldrsh r0, [r4, #0x20]
-    ldrh r2, [r2, #0x50]
-    strh r3, [sp, #0x22]
-    mov r1, r1, asr #0x10
-    strh r6, [sp, #0x20]
-    dcd 0xfaffbdd6
-    dcd 0xfaffd4c9
-    ldrsh r1, [sp, #0x22]
-    ldr r2, [r4, #0x14]
-    mov r6, r0
-    add r1, r1, #3
-    mov r1, r1, lsl #0x10
-    ldrsh r0, [sp, #0x20]
-    ldrh r2, [r2, #0x50]
-    mov r1, r1, asr #0x10
-    dcd 0xfaffbddf
-    cmp r6, #0x6c
-    bne _L20947bc
-    cmp r0, #0x21
-    cmpne r0, #0x25
-    beq _L20947bc
-    add r0, r5, #0x34
-    bl func_0209a39c
-    strh r0, [sp, #0xc]
-    ldrh r2, [sp, #0xc]
-    mov r0, r0, lsr #0x10
-    ldr r1, [r4, #0x14]
-    strh r2, [sp, #0x1c]
-    strh r0, [sp, #0xe]
-    ldrh r2, [sp, #0xe]
-    ldrsh r6, [sp, #0x1c]
-    ldrsh r0, [r1, #0x32]
-    strh r2, [sp, #0x1e]
-    sub r0, r6, r0
-    bl func_02029a44
-    cmp r0, #2
-    bge _L20947bc
-    ldr r0, [r4, #0x14]
-    ldrsh r8, [sp, #0x1e]
-    ldrsh r0, [r0, #0x36]
-    sub r0, r8, r0
-    bl func_02029a44
-    cmp r0, #2
-    bge _L20947bc
-    ldrsh r0, [sp, #0x24]
-    sub r0, r0, r6
-    bl func_02029a44
-    mov r6, r0, lsl #0x10
-    sub r0, sb, r8
-    bl func_02029a44
-    mov r0, r0, lsl #0x10
-    mov r0, r0, asr #0x10
-    add r0, r0, r6, asr #16
-    cmp r0, #5
-    bge _L20947bc
-    cmp r0, #0
-    beq _L20947bc
-    ldr r1, [r4, #0x14]
-    ldrsh r0, [r4, #0x20]
-    ldrh r6, [r1, #0x2c]
-    ldrsh r8, [r1, #0x32]
-    ldrsh sb, [r1, #0x36]
-    strh r0, [r1, #0x32]
-    ldrsh r1, [r4, #0x22]
-    ldr r0, [r4, #0x14]
-    strh r1, [r0, #0x36]
-    ldr r0, [r4, #0x14]
-    dcd 0xfaffd67a
-    ldr r1, [r4, #0x14]
-    ldrh r0, [r1, #0x2c]
-    tst r0, #0xee00
-    strneh r8, [r1, #0x32]
-    ldr r1, [r4, #0x14]
-    ldrh r0, [r1, #0x2c]
-    tst r0, #0xee
-    strneh sb, [r1, #0x36]
-    ldr r0, [r4, #0x14]
-    strh r6, [r0, #0x2c]
-    ldr r0, [r4, #4]
-    ldrb r0, [r0, #0xb]
-    cmp r0, #0
-    bne _L20947bc
-    add r0, r5, #0x34
-    bl func_0209a31c
-    ldrb r2, [r5, #0x37]
-    add r3, r5, #0x38
-    mov r1, #0x18
-    mla r1, r2, r1, r3
-    ldr r3, [r1, #4]
-    ldr r6, [r0, #4]
-    ldr r2, [r0, #8]
-    ldr r1, [r1, #8]
-    sub r6, r6, r3
-    mov r0, r6
-    sub r8, r2, r1
-    mov sb, #0
-    bl func_02029a44
-    mov r10, r0
-    mov r0, r8
-    bl func_02029a44
-    cmp r10, r0
-    ble _L209472c
-    ldr r0, =REGW(0x2178de0, 0x2178dc0, 0x2178ea0)
-    ldrsh r0, [r0]
-    cmp r6, r0
-    orrgt sb, sb, #0x10
-    bgt _L209474c
-    rsb r0, r0, #0
-    cmp r6, r0
-    orrlt sb, sb, #0x20
-    b _L209474c
-_L209472c:
-    ldr r0, =REGW(0x2178de0, 0x2178dc0, 0x2178ea0)
-    ldrsh r0, [r0]
-    cmp r8, r0
-    orrgt sb, sb, #0x80
-    bgt _L209474c
-    rsb r0, r0, #0
-    cmp r8, r0
-    orrlt sb, sb, #0x40
-_L209474c:
-    tst sb, #0x10
-    ldrne r0, [r4, #0x14]
-    movne r1, #2
-    strneb r1, [r0, #0x2a]
-    bne _L20947bc
-    tst sb, #0x20
-    ldrne r0, [r4, #0x14]
-    movne r1, #6
-    strneb r1, [r0, #0x2a]
-    bne _L20947bc
-    tst sb, #0x40
-    ldrne r0, [r4, #0x14]
-    strneb r7, [r0, #0x2a]
-    bne _L20947bc
-    tst sb, #0x80
-    ldrne r0, [r4, #0x14]
-    movne r1, #4
-    strneb r1, [r0, #0x2a]
-    b _L20947bc
-_L2094798:
-    ldr r3, [r4, #0x10]
-    add r0, r5, #0x34
-    ldrsh r2, [r3, #0x32]
-    mov r1, #7
-    strh r2, [r4, #0x20]
-    ldrsh r2, [r3, #0x36]
-    strh r2, [r4, #0x22]
-    strb r1, [r4, #0x38]
-_L20947b8:
-    bl func_0209a060
-_L20947bc:
-    ldr r6, [r4, #4]
-    ldr r0, =data_0211b298
-    ldrb r3, [r6, #0x3e]
-    ldrsh r1, [r0, #0x18]
-    mov r2, #1
-    bic r0, r3, #0xc0
-    strb r0, [r6, #0x3e]
-    ldmia r4, {r0, r3}
-    ldrb r3, [r3, #0x3e]
-    ldrb r6, [r0, #0x3e]
-    mov r3, r3, lsl #0x18
-    mov r3, r3, lsr #0x1e
-    bic r6, r6, #0xc0
-    mov r3, r3, lsl #0x1e
-    orr r3, r6, r3, lsr #24
-    strb r3, [r0, #0x3e]
-    strb r2, [r5, #2]
-    ldmia r4, {r0, r6}
-    strh r1, [r4, #0x34]
-    strh r1, [r4, #0x36]
-    ldrh r3, [r6, #0x36]
-    ldrh r2, [r0, #0x36]
-    orr r1, r2, r3
-    tst r1, #0xc10
-    beq _L2094860
-    tst r3, #0x810
-    bne _L209484c
-    tst r2, #0x810
-    beq _L209484c
-    ldrb r1, [r5]
-    mov r0, r5
-    eor r1, r1, #1
-    and r1, r1, #0xff
-    bl Rule_SetLink
-    add sp, sp, #0x44
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-_L209484c:
-    ldrb r1, [r5]
-    mov r0, r5
-    bl Rule_SetLink
-    add sp, sp, #0x44
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-_L2094860:
-    ldrb r1, [r0, #7]
-    tst r1, #0x80
-    beq _L209488c
-    ldrb r1, [r6, #7]
-    tst r1, #0x80
-    beq _L209488c
-    ldrb r1, [r5]
-    mov r0, r5
-    bl Rule_SetLink
-    add sp, sp, #0x44
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-_L209488c:
-    ldrb r2, [r0, #0x8b]
-    ldr r1, =g_entTick
-    bic r2, r2, #3
-    orr r2, r2, #1
-    strb r2, [r0, #0x8b]
-    ldr r2, [r4, #4]
-    ldrb r0, [r2, #0x8b]
-    bic r0, r0, #3
-    orr r0, r0, #3
-    strb r0, [r2, #0x8b]
-    ldrb r0, [r1, #0x11]
-    cmp r0, #0
-    addne sp, sp, #0x44
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-    ldrh r1, [r4, #0x18]
-    ldrh r0, [r4, #0x1e]
-    orr r0, r1, r0
-    tst r0, #0xf0
-    bne _L20948f0
-    ldrsh r1, [r4, #0x34]
-    ldrsh r0, [r4, #0x36]
-    sub r1, r1, #1
-    sub r0, r0, #1
-    strh r1, [r4, #0x34]
-    strh r0, [r4, #0x36]
-_L20948f0:
-    mov r0, r5
-    mov r1, r4
-    bl Rule_AdvancePattern
-    cmp r0, #0
-    addne sp, sp, #0x44
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-    mov r0, r5
-    mov r1, r4
-    bl func_020956ec
-    cmp r0, #0
-    addne sp, sp, #0x44
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-    mov r0, r5
-    mov r1, r4
-    bl func_020956f4
-    cmp r0, #0
-    addne sp, sp, #0x44
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-    ldrb r0, [r5]
-    cmp r0, #0
-    bne _L209495c
-    mov r0, r5
-    mov r1, r4
-    bl func_02095878
-    cmp r0, #0
-    addne sp, sp, #0x44
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-_L209495c:
-    ldrb r0, [r5]
-    cmp r0, #0
-    bne _L2094980
-    mov r0, r5
-    mov r1, r4
-    bl func_02095ca4
-    cmp r0, #0
-    addne sp, sp, #0x44
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-_L2094980:
-    ldrb r0, [r5]
-    mov r1, r4
-    cmp r0, #0
-    mov r0, r5
-    bne _L20949a8
-    bl Cls_0211b0cc_Build
-    cmp r0, #0
-    beq _L20949b8
-    add sp, sp, #0x44
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-_L20949a8:
-    bl Link_Commit
-    cmp r0, #0
-    addne sp, sp, #0x44
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-_L20949b8:
-    mov r0, r4
-    bl func_02099f5c
-    ldr r0, [r4, #4]
-    ldrh r1, [r5, #0x20]
-    ldrh r0, [r0, #0x22]
-    cmp r1, r0
-    strneb r7, [r5, #5]
-    ldrne r0, [r4, #4]
-    mov r1, r4
-    ldrneh r0, [r0, #0x22]
-    strneh r0, [r5, #0x20]
-    mov r0, r5
-    bl Link_Tick
-    cmp r0, #0
-    addne sp, sp, #0x44
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-    mov r0, r5
-    mov r1, r4
-    bl func_02096e40
-    cmp r0, #0
-    addne sp, sp, #0x44
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-    ldrsh r1, [r4, #0x30]
-    ldrsh r0, [r4, #0x34]
-    cmp r1, r0
-    ldrltsh r1, [r4, #0x32]
-    ldrltsh r0, [r4, #0x36]
-    cmplt r1, r0
-    bge _L2094a50
-    ldr r0, [r4]
-    ldrb r0, [r0, #0x1e]
-    tst r0, #0x40
-    bne _L2094a50
-    mov r0, r5
-    mov r1, r4
-    bl Cls_0211b0cc_Solve
-    add sp, sp, #0x44
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-_L2094a50:
-    ldr r0, [r4]
-    ldrh r0, [r0, #0x36]
-    tst r0, #0x200
-    addne sp, sp, #0x44
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-    mov r0, r5
-    mov r1, r4
-    bl Cls_0211b0cc_Resolve
-    add sp, sp, #0x44
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
+    struct SweepState { u8 pad00[0xc04]; s32 budget; };
+    struct Point { s16 x,y; };
+    struct Vec { s32 x,y,z; };
+    struct ModeBits { u8 low:2; u8 mode:2; u8 high:4; };
+    typedef Point (*TrailPoint)(void*);
+    if (!l->pa || !l->pb) return;
+    r->f01=(((s32)l->pa->f2a>>1)+1)%4+1;
+    if (((s32(*)(void*,Node*,u16,s32,int,s32,s32))func_0209a2e0)(r->f34,l->pa,l->s18,l->pa->f0c,18,r->f2c,r->f2e)) {
+        if (!r->f0a) {
+            if(l->h3a && !r->f00) r->f0a=1;
+        } else {
+            func_0209a480(r->f34,18);
+            l->s1e=*((u16*(*)(void*))func_0209a31c)(r->f34);
+        }
+        l->h3b=1;
+    }
+    if(l->pa->f0c != (l->pb->f0c >> l->b->f3eHigh)) l->h3c=1;
+    switch(r->f0a) {
+    case 19:
+        l->s20=l->pa->x; l->s22=l->pa->y;
+        func_0209a060(r->f34);
+        break;
+    case 0: {
+        Hit* h=(Hit*)(r->f34+4+ r->f34[1]*24);
+        l->s20=((s16*)h)[3]; l->s22=((s16*)h)[5];
+        break;
+    }
+    case 16: case 17: case 18:
+        l->s20=l->pb->x; l->s22=l->pb->y; break;
+    case 2:
+        if(l->pb->f14==6) {
+            l->s20=l->pb->x; l->s22=l->pb->y;
+            func_0209a060(r->f34); l->s1e=0;
+            break;
+        }
+        if(l->pb->f42==0) {
+            if ((l->ddx<4 && l->ddy<4) ||
+                !(l->ddx<36 && l->ddy<36 && ((SweepState*)r->f34)->budget<0x12000)) {
+                func_0209a480(r->f34,18); r->f0a=1;
+                goto normal;
+            }
+            Point p=((TrailPoint)func_0209a330)(r->f34);
+            s32 xoff=0;
+            Vec a={0,0,0};
+            a.x=p.x<<12; a.y=p.y<<12;
+            Vec b={0,0,0};
+            b.x=l->pb->x<<12; b.y=l->pb->y<<12;
+            s32 distance=((s32(*)(Vec*,Vec*))func_02012bc0)(&a,&b);
+            s32 budget=((SweepState*)r->f34)->budget;
+            s32 yoff=0;
+            if (distance + budget >= 0x12000) {
+                s16 dx=p.x-l->pb->x, dy=p.y-l->pb->y;
+                s16 limit=((const s16*)(const void*)data_0211b298_ro)[0x17];
+                if(dx>limit) l->s1e|=16;
+                else if(dx < -limit) l->s1e|=32;
+                else xoff=dx;
+                if(dy>limit) l->s1e|=128;
+                else if(dy < -limit) l->s1e|=64;
+                else yoff=dy;
+            }
+            l->s20=l->pb->x+xoff; l->s22=l->pb->y+yoff;
+            break;
+        }
+        if(l->pb->f42!=0) {
+            l->s20=l->pb->x; l->s22=l->pb->y;
+            func_0209a060(r->f34); l->s1e=0; r->f0a=2;
+            if(!l->b->f0b) l->pb->f2a=l->pa->f2a;
+            break;
+        }
+    default:
+normal:
+        if(!((r->f0d & (1<<r->f00)) && (l->b->f36&128)) &&
+           r->f0d!=(1<<(r->f00^1))) {
+            Point p=((TrailPoint)func_0209a330)(r->f34);
+            l->s20=p.x; l->s22=p.y;
+            if(l->a->f24-0x176==((ModeBits*)&l->a->f8b)->mode &&
+               (l->h3a || (r->f12&2))) {
+                l->s20=l->pb->x; l->s22=l->pb->y; l->s1e=0;
+            } else if(!l->h3b && !(l->s18&0xf0) &&
+                      ((r->f12&3)==2 || ((r->f12&3)==1 && !(r->f0d&1)))) {
+                l->s20=l->pa->x; l->s22=l->pa->y;
+                func_0209a060(r->f34); l->s1e=0;
+            }
+            if(l->b->f12!=0x6c || !l->h3b || (l->b->f36&128) ||
+               (l->pb->f50&0xc000)!=(l->pa->f50&0xc000) ||
+               r->f0a==4 || (l->a->f1e&64)) break;
+            Point q=((TrailPoint)func_0209a358)(r->f34);
+            s32 kind=Chan_lookupDefault(L_02083ce4(l->s20,(s16)(l->s22+3),l->pb->f50));
+            s32 tile=SDK_02083d30(q.x,(s16)(q.y+3),l->pb->f50);
+            if(kind!=0x6c || tile==0x21 || tile==0x25) break;
+            Point mid=((TrailPoint)func_0209a39c)(r->f34);
+            if(func_02029a44(mid.x-l->pb->x)>=2 ||
+               func_02029a44(mid.y-l->pb->y)>=2) break;
+            s16 ax=func_02029a44(p.x-mid.x);
+            s16 ay=func_02029a44(p.y-mid.y);
+            s32 dist=ax+ay;
+            if(dist>=5 || dist==0) break;
+            u16 saved=l->pb->f2c;
+            s16 oldx=l->pb->x,oldy=l->pb->y;
+            l->pb->x=l->s20; l->pb->y=l->s22;
+            lbl_0208a06c(l->pb);
+            if(l->pb->f2c&0xee00) l->pb->x=oldx;
+            if(l->pb->f2c&0xee) l->pb->y=oldy;
+            l->pb->f2c=saved;
+            if(!l->b->f0b) {
+                Hit* cur=((Hit*(*)(void*))func_0209a31c)(r->f34);
+                Hit* prev=(Hit*)(r->f34+4+r->f34[3]*24);
+                s32 dx=cur->y0-prev->y0;
+                s32 dy=cur->x1-prev->x1;
+                u32 flags=0;
+                if(func_02029a44(dx)>func_02029a44(dy)) {
+                    s16 limit=*(const s16*)&g_wmSentinel;
+                    if(dx>limit) flags|=16;
+                    else if(dx < -limit) flags|=32;
+                } else {
+                    s16 limit=*(const s16*)&g_wmSentinel;
+                    if(dy>limit) flags|=128;
+                    else if(dy < -limit) flags|=64;
+                }
+                if(flags&16) l->pb->f2a=2;
+                else if(flags&32) l->pb->f2a=6;
+                else if(flags&64) l->pb->f2a=0;
+                else if(flags&128) l->pb->f2a=4;
+            }
+        } else {
+            l->s20=l->pa->x; l->s22=l->pa->y;
+            l->h38=7;
+            func_0209a060(r->f34);
+        }
+        break;
+    }
+    l->b->f3eHigh=0;
+    l->a->f3eHigh=l->b->f3eHigh;
+    r->f02=1;
+    l->s36=l->s34=((const s16*)(const void*)data_0211b298_ro)[0xc];
+    if((l->a->f36|l->b->f36)&0xc10) {
+        if(!(l->b->f36&0x810) && (l->a->f36&0x810)) Rule_SetLink(r,(u8)(r->f00^1));
+        else Rule_SetLink(r,r->f00);
+        return;
+    }
+    if((l->a->f07&128) && (l->b->f07&128)) {Rule_SetLink(r,r->f00); return;}
+    l->a->team=1; l->b->team=3;
+    if(g_entTick[0x11]) return;
+    if(!((l->s18|l->s1e)&0xf0)) {--l->s34; --l->s36;}
+    if(((s32(*)(Rule*,Link*))Rule_AdvancePattern)(r,l)) return;
+    if(((s32(*)(Rule*,Link*))func_020956ec)(r,l)) return;
+    if(((s32(*)(Rule*,Link*))func_020956f4)(r,l)) return;
+    if(r->f00==0 && ((s32(*)(Rule*,Link*))func_02095878)(r,l)) return;
+    if(r->f00==0 && ((s32(*)(Rule*,Link*))func_02095ca4)(r,l)) return;
+    if(r->f00==0) {
+        if(((s32(*)(Rule*,Link*))Cls_0211b0cc_Build)(r,l)) return;
+    } else if(((s32(*)(Rule*,Link*))Link_Commit)(r,l)) return;
+    func_02099f5c(l);
+    if(r->f20 != l->b->f22) {
+        r->f05=0; r->f20=l->b->f22;
+    }
+    if(((s32(*)(Rule*,Link*))Link_Tick)(r,l)) return;
+    if(((s32(*)(Rule*,Link*))func_02096e40)(r,l)) return;
+    if(l->s30<l->s34 && l->s32<l->s36 && !(l->a->f1e&64)) {Cls_0211b0cc_Solve(r,l); return;}
+    if(l->a->f36&0x200) return;
+    Cls_0211b0cc_Resolve(r,l);
 }
-
+#pragma pop
 // ============================================================================================
 // The two small "may these still touch" predicates.  Both resolve a cell index through the
 // 0x94-stride record table, compare it against the constant 0x176 exactly, and then test a

@@ -7,6 +7,7 @@
 // Calls into Thumb code (A6_TileStore8, .L_02083ed8) go through BLX-capable relocations.
 #include "s10.h"
  #include "../region.h"
+#include "../carve/clear_square.h"
 
 extern "C" {
 void  A6_TileStore8(...);                                    // 0x0208365C  thumb
@@ -14,35 +15,37 @@ int   L_02083ed8(void*, void*);                            // 0x02083ED8  thumb
 
 int   EntB_Overlaps(void* p);                               // 0x0206B000
 
-// rom: 0x0206ae0c EntB_Build2
-void EntB_Build2(void* p)
+// Second state of the clear square: once no player overlaps it, give its tiles their attribute back and free the
+// object. All of them get the one the top left tile had.
+void EntB_Build2(ClearSquare* square)
 {
-    if (EntB_Overlaps(p) != 0)
+    if (EntB_Overlaps(square) != 0)
         return;
-    switch (F(u8, p, 0x0a)) {
-    case 3:
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 3), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0x43), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0x83), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0xc0), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0xc1), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0xc2), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0xc3), F(u16, p, 0x50));
-    case 2:
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 2), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0x42), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0x80), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0x81), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0x82), F(u16, p, 0x50));
-    case 1:
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 1), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0x40), F(u16, p, 0x50));
-        A6_TileStore8((void *)F(u8, p, 0x7b), (u16)(F(u16, p, 0x78) + 0x41), F(u16, p, 0x50));
-    case 0:
-        A6_TileStore8((void *)F(u8, p, 0x7b), F(u16, p, 0x78), F(u16, p, 0x50));
+    // Each size adds its last column and row to the next smaller square.
+    switch (square->size) {
+    case SQUARE_4X4:
+        RESTORE_TILE(square, 3, 0);
+        RESTORE_TILE(square, 3, 1);
+        RESTORE_TILE(square, 3, 2);
+        RESTORE_TILE(square, 0, 3);
+        RESTORE_TILE(square, 1, 3);
+        RESTORE_TILE(square, 2, 3);
+        RESTORE_TILE(square, 3, 3);
+    case SQUARE_3X3:
+        RESTORE_TILE(square, 2, 0);
+        RESTORE_TILE(square, 2, 1);
+        RESTORE_TILE(square, 0, 2);
+        RESTORE_TILE(square, 1, 2);
+        RESTORE_TILE(square, 2, 2);
+    case SQUARE_2X2:
+        RESTORE_TILE(square, 1, 0);
+        RESTORE_TILE(square, 0, 1);
+        RESTORE_TILE(square, 1, 1);
+    case SQUARE_1X1:
+        RESTORE_TILE(square, 0, 0);
         break;
     }
-    func_0204be88(p);
+    func_0204be88(square);
 }
 
 // rom: 0x0206b000 EntB_Overlaps

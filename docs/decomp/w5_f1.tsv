@@ -10,15 +10,15 @@
 0x02018298	OS_TryLockMutex	148	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_mutex.c)
 0x0201832c	func_0201832c	216	arm	MATCH	src/carve/g_02018090.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018090 (link-src byte-identical)
 0x02018768	func_02018768	216	arm	MATCH	src/carve/g_02018090.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x02018c98	func_02018c98	8	arm	MATCH	src/carve/g_02018090.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018090 (link-src byte-identical)
-0x02018cd8	func_02018cd8	8	arm	MATCH	src/carve/g_02018090.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018090 (link-src byte-identical)
+0x02018c98	func_02018c98	8	arm	MATCH	src/carve/g_02018090.cpp	C control/masks with minimal architectural intrinsics; PAL/USA/JPN live compiled+linked function bytes exact, unmasked. Intrinsics are classified separately from ordinary C.
+0x02018cd8	func_02018cd8	8	arm	MATCH	src/carve/g_02018090.cpp	C control/masks with minimal architectural intrinsics; PAL/USA/JPN live compiled+linked function bytes exact, unmasked. Intrinsics are classified separately from ordinary C.
 0x02018d78	func_02018d78	116	arm	MATCH	src/carve/g_02018090.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018090 (link-src byte-identical)
 0x02018e80	func_02018e80	124	arm	MATCH	src/carve/g_02018090.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018090 (link-src byte-identical)
 0x02019434	func_02019434	140	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x020194c0	func_020194c0	64	arm	MATCH	src/carve/g_02018fac.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018fac (link-src byte-identical)
 0x02019500	func_02019500	360	arm	MATCH	src/carve/g_02018fac.cpp	generated ROM asm fallback (clean-room scrub)
-0x02019704	func_02019704	20	arm	MATCH	src/carve/g_02018fac.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018fac (link-src byte-identical)
-0x02019744	func_02019744	24	arm	MATCH	src/carve/g_02018fac.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018fac (link-src byte-identical)
+0x02019704	func_02019704	20	arm	MATCH	src/carve/g_02018fac.cpp	C control/masks with minimal architectural intrinsics; PAL/USA/JPN live compiled+linked function bytes exact, unmasked. Intrinsics are classified separately from ordinary C.
+0x02019744	func_02019744	24	arm	MATCH	src/carve/g_02018fac.cpp	C control/masks with minimal architectural intrinsics; PAL/USA/JPN live compiled+linked function bytes exact, unmasked. Intrinsics are classified separately from ordinary C.
 0x020199bc	func_020199bc	192	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x02019b5c	func_02019b5c	176	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x02019fa0	func_02019fa0	196	arm	MATCH	src/carve/g_02018fac.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02018fac (link-src byte-identical)

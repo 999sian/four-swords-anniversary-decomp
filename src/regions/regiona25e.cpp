@@ -68,93 +68,112 @@ extern "C" void func_02061e04(Actor* a)
         a->a7e |= 2;
 }
 
+// Draws the intermediate tiles of the block at the actor's own tile, and of the matching block facing it
+// when Actor_SearchTarget found one; func_020623c8 later draws the final tiles. The low two bits of
+// a0b give the direction. A block is six tiles, two rows or two columns, with one row or column on
+// each map layer.
 // The cases end in break, not return: with return, the last case's final two calls schedule
 // differently from the ROM.
 // rom: 0x02061e44 Actor_DrawTiles
-extern "C" void func_02061e44(Actor* a)
+extern "C" void func_02061e44(Actor* self)
 {
-    const u16* t;
+    enum { LAYER_1 = 0x4000, LAYER_2 = 0x8000 };
+    enum { NO_TARGET = 0xffff };
+    // Neighbours of a tile in the 64-tile-wide map.
+    enum {
+        UP_LEFT = -0x41,  UP = -0x40,  UP_RIGHT = -0x3f,
+        LEFT = -1,                     RIGHT = 1,
+        DOWN_LEFT = 0x3f, DOWN = 0x40, DOWN_RIGHT = 0x41
+    };
+    // Tile table layout: six tiles per direction, four directions per value of the a7e flags.
+    enum {
+        BLOCK_TILES = 6,
+        FLAG_TILES = 4 * BLOCK_TILES,
+        OPPOSITE = 2 * BLOCK_TILES      // distance to the opposite direction's tiles
+    };
+    const u16* tiles;
     s32 home;
-    s32 tgt;
+    s32 target;
 
+    // Map type 6 picks the table by the kind byte of the current map entry, the others by map type.
     if (data_0212c7c8[1] == 6) {
-        const u8* m = (const u8*)(*(u32*)((const u8*)g_tbl19[data_0212c7c8[1]] + data_0212c7c8[0x48] * 8));
-        t = (const u16*)data_020d9344[m[1]] + (a->a7e * 0x18 + (a->a0b & 3) * 6);
+        const u8* entry = (const u8*)(*(u32*)((const u8*)g_tbl19[data_0212c7c8[1]] + data_0212c7c8[0x48] * 8));
+        tiles = (const u16*)data_020d9344[entry[1]] + (self->a7e * FLAG_TILES + (self->a0b & 3) * BLOCK_TILES);
     } else {
-        t = (const u16*)data_020d92ec[data_0212c7c8[1]] + (a->a7e * 0x18 + (a->a0b & 3) * 6);
+        tiles = (const u16*)data_020d92ec[data_0212c7c8[1]] + (self->a7e * FLAG_TILES + (self->a0b & 3) * BLOCK_TILES);
     }
-    home = a->w78;
-    switch (a->a0b & 3) {
+    home = self->w78;
+    switch (self->a0b & 3) {
     case 0:
-        func_02021c28(t[0], home - 0x41, 0x8000);
-        func_02021c28(t[1], home - 0x40, 0x8000);
-        func_02021c28(t[2], home - 0x3f, 0x8000);
-        func_02021c28(t[3], home - 1, 0x4000);
-        func_02021c28(t[4], home, 0x4000);
-        func_02021c28(t[5], home + 1, 0x4000);
-        tgt = a->w7c;
-        if (tgt == 0xffff)
+        func_02021c28(tiles[0], home + UP_LEFT, LAYER_2);
+        func_02021c28(tiles[1], home + UP, LAYER_2);
+        func_02021c28(tiles[2], home + UP_RIGHT, LAYER_2);
+        func_02021c28(tiles[3], home + LEFT, LAYER_1);
+        func_02021c28(tiles[4], home, LAYER_1);
+        func_02021c28(tiles[5], home + RIGHT, LAYER_1);
+        target = self->w7c;
+        if (target == NO_TARGET)
             return;
-        func_02021c28(t[12], tgt - 1, 0x4000);
-        func_02021c28(t[13], tgt, 0x4000);
-        func_02021c28(t[14], tgt + 1, 0x4000);
-        func_02021c28(t[15], tgt + 0x3f, 0x8000);
-        func_02021c28(t[16], tgt + 0x40, 0x8000);
-        func_02021c28(t[17], tgt + 0x41, 0x8000);
+        func_02021c28(tiles[OPPOSITE + 0], target + LEFT, LAYER_1);
+        func_02021c28(tiles[OPPOSITE + 1], target, LAYER_1);
+        func_02021c28(tiles[OPPOSITE + 2], target + RIGHT, LAYER_1);
+        func_02021c28(tiles[OPPOSITE + 3], target + DOWN_LEFT, LAYER_2);
+        func_02021c28(tiles[OPPOSITE + 4], target + DOWN, LAYER_2);
+        func_02021c28(tiles[OPPOSITE + 5], target + DOWN_RIGHT, LAYER_2);
         break;
 
     case 1:
-        func_02021c28(t[0], home - 0x40, 0x4000);
-        func_02021c28(t[1], home - 0x3f, 0x8000);
-        func_02021c28(t[2], home, 0x4000);
-        func_02021c28(t[3], home + 1, 0x8000);
-        func_02021c28(t[4], home + 0x40, 0x4000);
-        func_02021c28(t[5], home + 0x41, 0x8000);
-        tgt = a->w7c;
-        if (tgt == 0xffff)
+        func_02021c28(tiles[0], home + UP, LAYER_1);
+        func_02021c28(tiles[1], home + UP_RIGHT, LAYER_2);
+        func_02021c28(tiles[2], home, LAYER_1);
+        func_02021c28(tiles[3], home + RIGHT, LAYER_2);
+        func_02021c28(tiles[4], home + DOWN, LAYER_1);
+        func_02021c28(tiles[5], home + DOWN_RIGHT, LAYER_2);
+        target = self->w7c;
+        if (target == NO_TARGET)
             return;
-        func_02021c28(t[12], tgt - 0x41, 0x8000);
-        func_02021c28(t[13], tgt - 0x40, 0x4000);
-        func_02021c28(t[14], tgt - 1, 0x8000);
-        func_02021c28(t[15], tgt, 0x4000);
-        func_02021c28(t[16], tgt + 0x3f, 0x8000);
-        func_02021c28(t[17], tgt + 0x40, 0x4000);
+        func_02021c28(tiles[OPPOSITE + 0], target + UP_LEFT, LAYER_2);
+        func_02021c28(tiles[OPPOSITE + 1], target + UP, LAYER_1);
+        func_02021c28(tiles[OPPOSITE + 2], target + LEFT, LAYER_2);
+        func_02021c28(tiles[OPPOSITE + 3], target, LAYER_1);
+        func_02021c28(tiles[OPPOSITE + 4], target + DOWN_LEFT, LAYER_2);
+        func_02021c28(tiles[OPPOSITE + 5], target + DOWN, LAYER_1);
         break;
 
     case 2:
-        func_02021c28(t[0], home - 1, 0x4000);
-        func_02021c28(t[1], home, 0x4000);
-        func_02021c28(t[2], home + 1, 0x4000);
-        func_02021c28(t[3], home + 0x3f, 0x8000);
-        func_02021c28(t[4], home + 0x40, 0x8000);
-        func_02021c28(t[5], home + 0x41, 0x8000);
-        tgt = a->w7c;
-        if (tgt == 0xffff)
+        func_02021c28(tiles[0], home + LEFT, LAYER_1);
+        func_02021c28(tiles[1], home, LAYER_1);
+        func_02021c28(tiles[2], home + RIGHT, LAYER_1);
+        func_02021c28(tiles[3], home + DOWN_LEFT, LAYER_2);
+        func_02021c28(tiles[4], home + DOWN, LAYER_2);
+        func_02021c28(tiles[5], home + DOWN_RIGHT, LAYER_2);
+        target = self->w7c;
+        if (target == NO_TARGET)
             return;
-        func_02021c28(t[-12], tgt - 0x41, 0x8000);
-        func_02021c28(t[-11], tgt - 0x40, 0x8000);
-        func_02021c28(t[-10], tgt - 0x3f, 0x8000);
-        func_02021c28(t[-9], tgt - 1, 0x4000);
-        func_02021c28(t[-8], tgt, 0x4000);
-        func_02021c28(t[-7], tgt + 1, 0x4000);
+        func_02021c28(tiles[-OPPOSITE + 0], target + UP_LEFT, LAYER_2);
+        func_02021c28(tiles[-OPPOSITE + 1], target + UP, LAYER_2);
+        func_02021c28(tiles[-OPPOSITE + 2], target + UP_RIGHT, LAYER_2);
+        func_02021c28(tiles[-OPPOSITE + 3], target + LEFT, LAYER_1);
+        func_02021c28(tiles[-OPPOSITE + 4], target, LAYER_1);
+        func_02021c28(tiles[-OPPOSITE + 5], target + RIGHT, LAYER_1);
         break;
 
     case 3:
-        func_02021c28(t[0], home - 0x41, 0x8000);
-        func_02021c28(t[1], home - 0x40, 0x4000);
-        func_02021c28(t[2], home - 1, 0x8000);
-        func_02021c28(t[3], home, 0x4000);
-        func_02021c28(t[4], home + 0x3f, 0x8000);
-        func_02021c28(t[5], home + 0x40, 0x4000);
-        tgt = a->w7c;
-        if (tgt == 0xffff)
+        func_02021c28(tiles[0], home + UP_LEFT, LAYER_2);
+        func_02021c28(tiles[1], home + UP, LAYER_1);
+        func_02021c28(tiles[2], home + LEFT, LAYER_2);
+        func_02021c28(tiles[3], home, LAYER_1);
+        func_02021c28(tiles[4], home + DOWN_LEFT, LAYER_2);
+        func_02021c28(tiles[5], home + DOWN, LAYER_1);
+        target = self->w7c;
+        if (target == NO_TARGET)
             return;
-        func_02021c28(t[-12], tgt - 0x40, 0x4000);
-        func_02021c28(t[-11], tgt - 0x3f, 0x8000);
-        func_02021c28(t[-10], tgt, 0x4000);
-        func_02021c28(t[-9], tgt + 1, 0x8000);
-        func_02021c28(t[-8], tgt + 0x40, 0x4000);
-        func_02021c28(t[-7], tgt + 0x41, 0x8000);
+        func_02021c28(tiles[-OPPOSITE + 0], target + UP, LAYER_1);
+        func_02021c28(tiles[-OPPOSITE + 1], target + UP_RIGHT, LAYER_2);
+        func_02021c28(tiles[-OPPOSITE + 2], target, LAYER_1);
+        func_02021c28(tiles[-OPPOSITE + 3], target + RIGHT, LAYER_2);
+        func_02021c28(tiles[-OPPOSITE + 4], target + DOWN, LAYER_1);
+        func_02021c28(tiles[-OPPOSITE + 5], target + DOWN_RIGHT, LAYER_2);
         break;
     }
 }

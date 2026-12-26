@@ -3,6 +3,8 @@
 
 #include "../region.h"
 #include "s4.h"
+#include "s4_g1_jitter.h"
+#include "s4_g1_sine.h"
 
 extern "C" S4Ent* Func_0204bcc8(...);
 extern "C" u8 data_020d1450[];
@@ -442,26 +444,11 @@ void Ent_read_path1(S4Ent* e)
 }
 
 // rom: 0x02038414 Ent_anim_advance
-asm void Ent_anim_advance(S4Ent* e)
+void Ent_anim_advance(S4Ent* e)
 {
-    stmfd sp!, {r3, lr}
-    ldrh r3, [r0, #0x6e]
-    ldrsb ip, [r0, #0x7d]
-    ldr r1, =data_020d7e58
-    mov r2, r3, lsl #1
-    ldrsh r2, [r1, r2]
-    add r1, r3, #1
-    ldrb lr, [r0, #0x73]
-    mov r2, r2, lsl #5
-    and r3, ip, #0xff
-    mov r2, r2, asr #8
-    add r3, lr, r3
-    add r2, r2, #0x20
-    and r1, r1, #0x7f
-    strb r3, [r0, #0x73]
-    strb r2, [r0, #0x72]
-    strh r1, [r0, #0x6e]
-    ldmia sp!, {r3, pc}
+    e->f73 += (s8) e->f7d;
+    e->f72 = ((s4s::data_020d7e58[*(u16*) &e->f6e] << 5) >> 8) + 0x20;
+    *(u16*) &e->f6e = (*(u16*) &e->f6e + 1) & 0x7f;
 }
 
 // rom: 0x02038460 Ent_read_path3b
@@ -629,108 +616,43 @@ extern "C" void func_0203884c(S4Ent* e)
 }
 
 // rom: 0x0203888c Ent_main_tick
-asm void Ent_main_tick(S4Ent* e)
+// The Gel while it clings to a player: keeps them from moving and jitters on top of them. It hops off, away from
+// the player's facing, when its time is up (each new button press takes 8 frames off) or the player is carried or
+// unavailable. Its despawn timer stands still meanwhile.
+void Ent_main_tick(S4Ent* e)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    mov r4, r0
-    ldrh r0, [r4, #0x6c]
-    ldrb r2, [r4, #0x17]
-    ldrb r1, [r4, #0xa]
-    cmp r0, #0
-    addne r0, r0, #1
-    strneh r0, [r4, #0x6c]
-    sub r2, r2, #1
-    ldr r0, =REGW(0x212c58c, 0x212c56c, 0x212c64c)
-    strb r2, [r4, #0x17]
-    mov r1, r1, lsl #1
-    ldrh r1, [r0, r1]
-    ldr r0, =0xcf3
-    tst r1, r0
-    beq _L20388e4
-    and r0, r2, #0xff
-    cmp r0, #8
-    movlo r0, #0
-    strlob r0, [r4, #0x17]
-    subhs r0, r0, #8
-    strhsb r0, [r4, #0x17]
-_L20388e4:
-    ldr r0, [r4, #0x58]
-    ldrb r1, [r0, #0x14]
-    cmp r1, #2
-    cmpne r1, #0xf
-    ldrneb r1, [r4, #0x17]
-    cmpne r1, #0
-    beq _L2038990
-    ldrb r1, [r0, #0xa]
-    mov r2, #0x94
-    ldr lr, =REGW(0x212ceca, 0x212ceaa, 0x212cf8a)
-    smulbb ip, r1, r2
-    ldrb r5, [lr, ip]
-    ldr r3, =REGW(0x212cee4, 0x212cec4, 0x212cfa4)
-    mov r1, r4
-    orr r5, r5, #0x80
-    strb r5, [lr, ip]
-    ldrb r5, [r0, #0xa]
-    mov ip, #1
-    smulbb r2, r5, r2
-    strb ip, [r3, r2]
-    bl Ent_RecalcBox
-    ldr r0, =g_entTick
-    ldr r5, =data_020d1844
-    ldrh r2, [r0]
-    ldrsh ip, [r4, #0x32]
-    ldrb r1, [r4, #0x5e]
-    and r2, r2, #0x1c
-    mov r2, r2, asr #1
-    ldrsb r2, [r5, r2]
-    bic r1, r1, #3
-    ldrsh r3, [r4, #0x36]
-    add r2, ip, r2
-    strh r2, [r4, #0x32]
-    ldrh r2, [r0]
-    orr r0, r1, #3
-    and r1, r2, #0x1c
-    mov r1, r1, asr #1
-    add r1, r1, #1
-    ldrsb r1, [r5, r1]
-    strb r0, [r4, #0x5e]
-    add r0, r3, r1
-    strh r0, [r4, #0x36]
-    ldmia sp!, {r3, r4, r5, pc}
-_L2038990:
-    ldrb r2, [r4, #0xb]
-    mov r0, #0x94
-    ldr r1, =REGW(0x212ceb2, 0x212ce92, 0x212cf72)
-    smulbb r2, r2, r0
-    ldrb r1, [r1, r2]
-    cmp r1, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    ldrb r3, [r4, #0x14]
-    mov r1, #2
-    ldr r2, [r4, #0xc]
-    add r3, r3, #1
-    ldr lr, [r4, #0x58]
-    strb r3, [r4, #0x14]
-    strb r1, [r4, #0x2e]
-    ldrb r3, [lr, #0x2a]
-    ldr r1, =0x21ff
-    add ip, r2, #0x40
-    and r2, r3, #6
-    eor r2, r2, #4
-    mov r5, r2, lsl #2
-    mov r3, #0x1c000
-    mov r2, #0xdc
-    strb r5, [r4, #0x2b]
-    str ip, [r4, #0xc]
-    str r3, [r4, #0x10]
-    strb r2, [r4, #0x3d]
-    strh r1, [r4, #0x5c]
-    ldrb r2, [lr, #0xa]
-    ldr r1, =REGW(0x212ceca, 0x212ceaa, 0x212cf8a)
-    mov r3, #0
-    mul r0, r2, r0
-    strb r3, [r1, r0]
-    ldmia sp!, {r3, r4, r5, pc}
+    S4Gel* gel = (S4Gel*)e;
+    S4Gel* player;
+    if (gel->despawnTimer != 0)
+        gel->despawnTimer += 1;
+    gel->holdTimer--;
+    if (g_edgeNew[gel->variant] & GEL_SHAKE_KEYS) {
+        if (gel->holdTimer < GEL_SHAKE_STEP)
+            gel->holdTimer = 0;
+        else
+            gel->holdTimer -= GEL_SHAKE_STEP;
+    }
+    player = gel->target;
+    if (player->state != PLAYER_STATE_CARRIED && player->state != PLAYER_STATE_UNAVAILABLE && gel->holdTimer != 0) {
+        En_table[player->variant].f1a |= PLAYER_STATUS_IMMOBILIZED;
+        En_table[player->variant].f34 = 1;
+        Ent_CopyPosition(player, gel);
+        gel->x = gel->x + gGelLatchJitter[(g_entTick & GEL_JITTER_TICK_MASK) >> 1];
+        long y = gel->y + gGelLatchJitter[((g_entTick & GEL_JITTER_TICK_MASK) >> 1) + 1];
+        gel->drawPriority = (gel->drawPriority & ~GEL_DRAW_PRIO_MASK) | GEL_DRAW_PRIO_LATCHED;
+        gel->y = y;
+    } else {
+        if (En_table[gel->paired].f02 != 0)
+            return;
+        gel->state++;
+        gel->hitGroup = GEL_HIT_GROUP_FREE;
+        gel->direction = ((gel->target->facing & GEL_FACING_MASK) ^ GEL_FACING_OPPOSITE) * 4;
+        gel->speed += GEL_DETACH_SPEED_BOOST;
+        gel->velZ = GEL_DETACH_VEL_Z;
+        gel->recoilTimer = GEL_DETACH_COOLDOWN;
+        gel->collisionMask = GEL_COLLISION_FREE;
+        En_table[gel->target->variant].f1a = 0;
+    }
 }
 
 // rom: 0x02038a34 Ent_phase4

@@ -7,8 +7,8 @@ addr	name	size	mode	status	source	notes
 0x02058460	func_02058460	548	arm	MATCH	src/regions/s08_actor.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x02058fc0	func_02058fc0	484	arm	MATCH	src/regions/s08_actor.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020702c8	func_020702c8	720	arm	MATCH	src/regions/s11_chime.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x020779b8	func_020779b8	412	arm	MATCH	src/carve/g_020779b8.cpp	asm transcription ROM; my_diff words_differ=0
-0x02077b54	func_02077b54	404	arm	MATCH	src/carve/g_020779b8.cpp	asm transcription of ROM; my_diff words_differ=0
+0x020779b8	func_020779b8	412	arm	MATCH	src/carve/g_020779b8.cpp	Semantic C++ deck setup with true timer and display-shadow object views; make proof: byte-identical PAL/USA/JPN images (2026-10-29), 32 targets and unaffected siblings audited.
+0x02077b54	func_02077b54	404	arm	MATCH	src/carve/g_020779b8.cpp	Semantic C++ frame loop with ordinary shared timer and real 32-bit address values; make proof: byte-identical PAL/USA/JPN images (2026-10-29), 30 targets and actual BLX annotations audited.
 0x0207c408	func_0207c408	464	arm	MATCH	src/mm5/f_leaf.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x0207c648	func_0207c648	384	arm	MATCH	src/mm5/f_leaf.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x0207d1f4	Cls_020dc918_vf15	472	arm	MATCH	src/mm5/f_leaf.cpp	asm transcription of the ROM; my_diff words_differ=0

@@ -22,6 +22,7 @@
 
 #include "regiona20.h"
 #include "../region.h"
+#include "ent_pool.h"
 
 // Callees of the transcribed bodies, under their dsd symbol names.
 extern "C" void func_0202203c(...);
@@ -628,11 +629,8 @@ s32 Update_Cell(Obj* obj, Obj* parent)
         func_0207bd00((Obj*)o, cell, o->sel50);
         return 1;
     }
-    // Tile class 0x4009: first arm (parent can act) moves into the cell one step ahead;
-    // second arm (parent is a real child object) checks the cells one and two steps back.
-    // A busy canvas byte or another entity standing on the target cell blocks the move.
     case 0x4009: {
-        volatile s16 d = g_dirS8[o->f2A >> 1];  // volatile: the ROM spills it
+        volatile s16 d = g_dirS8[o->f2A >> 1];
         u8 hit2;
         u16 c2;
         s32 i;
@@ -906,60 +904,62 @@ extern "C" const u16 data_020cd744[];   // {tile, kind, sub, arg} rows, 0xffff-t
 extern "C" const u16 data_020cd798[];
 extern "C" const u8 data_020d7c60[];
 extern "C" u16 MapTileAt2(u16 cell, u16 layer);
+// Spawn the entities that belong to the room's map: every cell whose tile is in g_upperTileObjects (upper layer)
+// or, failing that, in g_lowerTileObjects (lower layer) gets that table row's entity at the centre of the cell.
 void Layout_EmitFrames(void)
 {
-    // declaration order is load-bearing: it decides the idx/x/p colouring and the y/h spill slots
-    const u16* p;
-    u16 idx = 0;
+    // the order of the declarations matters for matching
+    const TileObject* def;
+    u16 cell = 0;
     int found;
     u16 x;
-    u16 w = data_0212c648.w >> 4;
-    u16 h = data_0212c648.h >> 4;
+    u16 width = data_0212c648.w >> 4;
+    u16 height = data_0212c648.h >> 4;
     u16 y;
-    for (y = 0; y < h; y++) {
-        for (x = 0; x < w; x++, idx++) {
-            p = data_020cd744;
+    for (y = 0; y < height; y++) {
+        for (x = 0; x < width; x++, cell++) {
+            def = (const TileObject*)g_upperTileObjects;
             found = 0;
             do {
-                if (*p == MapTileAt2(idx, 0x8000)) {
-                    Cel* e = ((Cel* (*)(void))Func_0204bcc8)();
-                    if (e != 0) {
-                        e->type = p[1];
-                        e->sub = p[2];
-                        e->param = p[3];
-                        e->flags = p[3] >> 8;
-                        e->x32 = ((idx & 0x3f) << 4) + 8;
-                        e->y36 = ((idx & 0xfc0) >> 2) + 8;
-                        e->sel50 = data_0212c648.layer | 0x8000;
-                        ((void (*)(u32, Cel*))func_0204c178)(data_020d7c60[e->type], e);
+                if (def->tile == MapTileAt2(cell, MAP_LAYER_UPPER)) {
+                    Cel* ent = ((Cel* (*)(void))EntPool_AllocPrimary)();
+                    if (ent != 0) {
+                        ent->type = def->kind;
+                        ent->sub = def->type;
+                        ent->param = def->params;
+                        ent->flags = def->params >> 8;
+                        ent->x32 = ((cell & MAP_CELL_X) << 4) + 8;
+                        ent->y36 = ((cell & MAP_CELL_Y) >> 2) + 8;
+                        ent->sel50 = data_0212c648.layer | MAP_LAYER_UPPER;
+                        ((void (*)(u32, Cel*))EntList_LinkTail)(g_entKindList[ent->type], ent);
                     }
                     found = 1;
                     break;
                 }
-                p += 4;
-            } while (*p != 0xffff);
+                def++;
+            } while (def->tile != TILE_OBJECT_END);
             if (!found) {
-                p = data_020cd798;
+                def = (const TileObject*)g_lowerTileObjects;
                 do {
-                    if (*p == MapTileAt2(idx, 0x4000)) {
-                        Cel* e = ((Cel* (*)(void))Func_0204bcc8)();
-                        if (e != 0) {
-                            e->type = p[1];
-                            e->sub = p[2];
-                            e->param = p[3];
-                            e->flags = p[3] >> 8;
-                            e->x32 = ((idx & 0x3f) << 4) + 8;
-                            e->y36 = ((idx & 0xfc0) >> 2) + 8;
-                            e->sel50 = data_0212c648.layer | 0x4000;
-                            ((void (*)(u32, Cel*))func_0204c178)(data_020d7c60[e->type], e);
+                    if (def->tile == MapTileAt2(cell, MAP_LAYER_LOWER)) {
+                        Cel* ent = ((Cel* (*)(void))EntPool_AllocPrimary)();
+                        if (ent != 0) {
+                            ent->type = def->kind;
+                            ent->sub = def->type;
+                            ent->param = def->params;
+                            ent->flags = def->params >> 8;
+                            ent->x32 = ((cell & MAP_CELL_X) << 4) + 8;
+                            ent->y36 = ((cell & MAP_CELL_Y) >> 2) + 8;
+                            ent->sel50 = data_0212c648.layer | MAP_LAYER_LOWER;
+                            ((void (*)(u32, Cel*))EntList_LinkTail)(g_entKindList[ent->type], ent);
                         }
                         break;
                     }
-                    p += 4;
-                } while (*p != 0xffff);
+                    def++;
+                } while (def->tile != TILE_OBJECT_END);
             }
         }
-        idx += (u16)(0x40 - w);
+        cell += (u16)(MAP_CELLS_PER_ROW - width);
     }
 }
 

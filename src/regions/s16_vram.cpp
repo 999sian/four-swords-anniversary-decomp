@@ -1,23 +1,19 @@
+#pragma RTTI off
 // Slice 16a: 0x020ACAB4..0x020AD020 -- the three VramLayer painters, Vram_Blit's painter
 // selection, the residency/advance pair, the per-frame layer tick, and the four LayerNode
 // child-list primitives plus the base LayerNode virtuals.
 //
 // Carved unit 0x020acab4-0x020ad020 (dsd/arm9/delinks.txt), defined in ROM order.  Everything
-// the rest of the image calls is exported under its dsd/arm9/symbols.txt name.  The LayerNode
-// vtable is ROM data outside this unit, so its virtual members are written as C-linkage
-// functions (Node_Reset, Cls_02124af0_vf05/vf06): defining them as members would emit a vtable.
+// the rest of the image calls is exported under its canonical modeled name.
+// Native LayerNode virtuals emit the base vtable; source_layout routes that complete
+// allocated section to its separate ROM data owner.
 //
 // LayerNode layout (a3_class_02124b80.h, confirmed by these bodies):
 //   +0x00 vptr  +0x04 kind  +0x08 lay  +0x0C child[7] (4-byte stride)  +0x2C childCount (s8)
 // VramLayer is a *different* record that happens to share the +0x28/+0x2C slot pair: there
 // they are a 32-bit byte count and its progress cursor, not a size and a child count.  Its
 // +0x10 is a plain painter pointer, which is what Vram_Blit's `mode` argument selects.
-// a3_class_02124b80.h declares Node_Reset(int, int, int, int) and labels it 0x020AC038 (dsd's
-// Node_Scroll); in the image Node_Reset is 0x020ACD98, defined below, so the header's
-// declaration is renamed out of the way for this unit.
-#define Node_Reset a3_hdr_Node_Reset
 #include "a3_class_02124b80.h"
-#undef Node_Reset
 
 // The 8-byte interpolated rectangle the painters return and Vram_Blit caches at +0x30.
 struct Rect {
@@ -178,8 +174,8 @@ extern "C" int Vram_LayerFree(VramLayer* p) {
 }
 
 // rom: 0x020acd98 Node_Reset (LayerNode::vf00)
-extern "C" void Node_Reset(void* self_) {
-    LayerNode* self = (LayerNode*)self_;
+void LayerNode::vf00() {
+    LayerNode* self = this;
     self->kind = 7;
     self->lay = 0;
     self->childCount = 0;
@@ -213,7 +209,8 @@ extern "C" void func_020ace40(void* p) {
 }
 
 // rom: 0x020ace9c Cls_02124af0_vf05 (LayerNode::vf05, save-stream load)
-extern "C" void Cls_02124af0_vf05(LayerNode* self, u32* cur) {
+void LayerNode::vf05(u32* cur) {
+    LayerNode* self = this;
     Mem_Copy1((void*)&self->kind, (void*)*cur, 4);
     *cur += 4;
     u32 t = (u32)self->lay;
@@ -229,7 +226,8 @@ extern "C" void Cls_02124af0_vf05(LayerNode* self, u32* cur) {
 }
 
 // rom: 0x020acf5c Cls_02124af0_vf06 (LayerNode::vf06, save-stream store)
-extern "C" void Cls_02124af0_vf06(LayerNode* self, u32* cur) {
+void LayerNode::vf06(u32* cur) {
+    LayerNode* self = this;
     Mem_Copy1((void*)*cur, (void*)&self->kind, 4);
     u32 t;
     *cur += 4;

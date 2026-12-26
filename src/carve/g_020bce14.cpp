@@ -1,6 +1,7 @@
 #define EXTERN_C_DECL extern "C"
 
 #include "region.h"
+#include "manual_run.h"
 
 extern "C" void OS_WaitVBlankIntr(...);
 
@@ -33,60 +34,63 @@ extern "C" void shutdown(...);
 // rom: 0x020bce14 func_020bce14
 // Manual viewer main loop: fade out, run the input loop until the quit flag, fade in, shut down.
 struct ViewerTouch { unsigned short x; unsigned short y; unsigned short touch; unsigned short validity; };
-extern "C" void func_020bce14(unsigned char* mv)
+// Runs the digital manual until the player leaves it: fades in from white, then each frame reads the pad and the
+// stylus and passes them to the control that's in use (or to each in turn until one takes them), and at the end
+// fades out to white and shuts the viewer down. Closing the lid puts the console to sleep.
+extern "C" void func_020bce14(ManualViewerRun* viewer)
 {
-    int i;
+    int brightness;
     ViewerTouch touch;
     OS_WaitVBlankIntr();
-    func_02012ea8();
-    *(volatile unsigned int*)0x4001000 |= 0x10000;
-    i = 17;
+    GX_DispOn();
+    REG_DISPCNT_SUB |= DISPCNT_SUB_ON;
+    brightness = MANUAL_FADE_FRAMES + 1;
     do {
-        i--;
-        _ZN4ntmv3m2d12ManualViewer12updateScrollEv(mv);
+        brightness--;
+        ManualViewer_UpdateScroll(viewer);
         OS_WaitVBlankIntr();
-        _ZN4ntmv3m2d23m2d_SetMasterBrightnessEi(i * 16 / 16);
-        applyScroll(mv, 0);
-    } while (i > 0);
-    while (mv[0x40621] == 0) {
-        func_020be9f0(mv + 0x403a0);
-        if ((*(unsigned short*)0x2ffffa8 & 0x8000) >> 15) {
-            func_0201d038(4, 0, 0);
+        m2d_SetMasterBrightness(brightness * MASTER_BRIGHTNESS_MAX / MANUAL_FADE_FRAMES);
+        applyScroll(viewer, 0);
+    } while (brightness > 0);
+    while (viewer->exitRequested == 0) {
+        ManualPad_Read(viewer->pad);
+        if ((HW_BUTTON_XY_BUF & LID_CLOSED_MASK) >> LID_CLOSED_SHIFT) {
+            PM_GoSleepMode(PM_TRIGGER_COVER_OPEN, 0, 0);
         }
         touch.x = 0;
         touch.y = 0;
-        func_020beb00(mv + 0x403a6, &touch);
-        switch (*(short*)(mv + 0x403a6 + 0x278)) {
-        case 0:
-            if (handleScrollButton(mv, &touch)) break;
-            if (handleTocInput(mv, &touch)) break;
-            if (handleDrag(mv, &touch)) break;
-            if (handleDpadScroll(mv)) break;
-            handleButtons(mv);
+        ManualTouch_Read(viewer->touch, &touch);
+        switch (viewer->inputState) {
+        case MANUAL_INPUT_IDLE:
+            if (handleScrollButton(viewer, &touch)) break;
+            if (handleTocInput(viewer, &touch)) break;
+            if (handleDrag(viewer, &touch)) break;
+            if (handleDpadScroll(viewer)) break;
+            handleButtons(viewer);
             break;
-        case 1:
-            handleScrollButton(mv, &touch);
+        case MANUAL_INPUT_SCROLL_BUTTON:
+            handleScrollButton(viewer, &touch);
             break;
-        case 2:
-            handleTocInput(mv, &touch);
+        case MANUAL_INPUT_TOC:
+            handleTocInput(viewer, &touch);
             break;
-        case 3:
-            handleDrag(mv, &touch);
+        case MANUAL_INPUT_DRAG:
+            handleDrag(viewer, &touch);
             break;
-        case 4:
-            handleDpadScroll(mv);
+        case MANUAL_INPUT_DPAD:
+            handleDpadScroll(viewer);
             break;
         }
-        _ZN4ntmv3m2d12ManualViewer12updateScrollEv(mv);
+        ManualViewer_UpdateScroll(viewer);
         OS_WaitVBlankIntr();
-        applyScroll(mv, 0);
+        applyScroll(viewer, 0);
     }
-    for (i = 0; i < 17; i++) {
-        _ZN4ntmv3m2d12ManualViewer12updateScrollEv(mv);
+    for (brightness = 0; brightness < MANUAL_FADE_FRAMES + 1; brightness++) {
+        ManualViewer_UpdateScroll(viewer);
         OS_WaitVBlankIntr();
-        _ZN4ntmv3m2d23m2d_SetMasterBrightnessEi(i * 16 / 16);
-        applyScroll(mv, 0);
+        m2d_SetMasterBrightness(brightness * MASTER_BRIGHTNESS_MAX / MANUAL_FADE_FRAMES);
+        applyScroll(viewer, 0);
     }
-    shutdown(mv);
+    shutdown(viewer);
 }
 

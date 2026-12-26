@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Slice r1 (0x02010000-0x02020000) - shared typedefs and record.
 //
 // This band is the "card / system" side of the ARM9 image, not the actor code the
@@ -31,7 +32,5 @@ struct R1Obj {
 };
 
 // sdk
-EXTERN_C_DECL u32 OS_DisableInterrupts(void);
-EXTERN_C_DECL void OS_RestoreInterrupts(...);
 
 #endif

@@ -6,6 +6,7 @@
 
 #include "s10.h"
 #include "../region.h"
+#include "s10_g5_actor.h"
 
 extern "C" void Ent_Free(...);
 extern "C" void a5_sound(...);
@@ -238,57 +239,48 @@ void func_0206bce4(void* p)
 }
 
 // rom: 0x0206bd70 func_0206bd70
-void func_0206bd70(void* p)
+#pragma opt_propagation off
+void func_0206bd70(void* arg)
 {
-    void* a;
-    void* b;
-    a = Func_0204bcc8();
-    if (a == 0)
-        return;
-    b = func_0204bd00();
-    if (b == 0)
-        return;
-    F(u8, a, 8) = 6;
-    F(u8, b, 8) = 6;
-    F(u8, a, 9) = 0x40;
-    F(u8, b, 9) = 0x40;
-    F(u8, a, 0x0a) = F(u8, p, 0x0a);
-    F(u8, b, 0x0a) = F(u8, p, 0x0a);
-    F(void*, a, 0x54) = p;
-    F(void*, b, 0x54) = p;
-    F(u16, a, 0x7e) = 1;
-    F(u16, b, 0x7e) = 2;
+    S10G5Actor* p = (S10G5Actor*)arg;
+    S10G5Actor* a = (S10G5Actor*)Func_0204bcc8();
+    if (!a) return;
+    S10G5Actor* b = (S10G5Actor*)func_0204bd00();
+    if (!b) return;
+
+    a->f08 = 6; b->f08 = 6;
+    a->f09 = 0x40; b->f09 = 0x40;
+    a->f0a = p->f0a;
+    b->f0a = p->f0a;
+    a->parent = p; b->parent = p;
+    a->f7e = 1; b->f7e = 2;
     Ent_RecalcBox(p, b);
-    F(u16, b, 0x50) = (u16)(F(u16, p, 0x50) | 3);
+    b->f50 = p->f50 | 3;
     func_0204c178(6, a);
     func_0204c178(6, b);
-    F(u8, p, 0x14) = 1;
-    if (F(u8, p, 0x0a) & 1)
-        F(void*, p, 0x48) = data_020daa83;
-    else
-        F(void*, p, 0x48) = data_020daaac;
-    F(u32, p, 0x1c) = (F(u32, p, 0x1c) & ~3u) | 1;
-    F(u32, p, 0x0c) = 0x80;
-    {
-        int k = F(u8, p, 0x0a) * 2;
-        int dx = ((volatile s8*)data_020daa94)[k];
-        int x = F(s16, p, 0x32);
-        int y = F(s16, p, 0x36);
-        int dy = ((volatile s8*)data_020daa94)[k + 1];
-        F(s16, p, 0x32) = x + dx;
-        F(s16, p, 0x36) = y + dy;
-    }
-    F(u8, p, 0x1a) = 1;
-    F(s16, p, 0x78) = F(s16, p, 0x32);
-    F(s16, p, 0x7a) = F(s16, p, 0x36);
+    p->f14 = 1;
+    p->f1c = (p->f1c & ~3u) | 1;
+    p->f48 = (p->f0a & 1) ? data_020daa83 : data_020daaac;
+    p->f0c = 0x80;
+    s8* offsets = (s8*)data_020daa94;
+    int k = p->f0a * 2;
+    int dx = offsets[k];
+    int x = p->x;
+    int y = p->y;
+    int dy = offsets[k + 1];
+    p->f1a = 1;
+    p->x = x + dx;
+    p->y = y + dy;
+    p->f78 = p->x;
+    p->f7a = p->y;
     Ent_RecalcBox(p, a);
-    F(u16, a, 0x50) = F(u16, p, 0x50);
-    int tile = data_020daa0c[F(u8, p, 0x17)];
-    F(u8, p, 0x74) = F(u8, p, 0x0b);
-    F(u16, p, 0x76) = tile;
-    Obj_SetTile(p, F(u8, p, 0x0a));
+    a->f50 = p->f50;
+    int tile = data_020daa0c[p->f17];
+    p->f74 = p->f0b;
+    p->f76 = tile;
+    Obj_SetTile(p, p->f0a);
 }
-
+#pragma opt_propagation reset
 // rom: 0x0206bec4 func_0206bec4
 void func_0206bec4(void* p)
 {
@@ -391,49 +383,43 @@ void func_0206c18c(void* p)
 }
 
 // rom: 0x0206c1c8 func_0206c1c8
+extern "C" u8 g_objptr_0212ced8[];
 void func_0206c1c8(void* p)
 {
-    struct Motion {
-        u8 pad00[0xa]; u8 f0a, f0b; u32 f0c;
-        u8 pad10[8]; u8 f18; u8 pad19[0x17];
-        union { s32 x; struct { u16 xFraction; s16 xInteger; }; };
-        union { s32 y; struct { u16 yFraction; s16 yInteger; }; };
-        u8 pad38[0x3a]; u16 f72, f74, f76;
-        u8 pad78[4]; u16 f7c;
-    };
-    struct Slot { Motion* actor; u8 pad04[0x90]; };
-    Motion* actor;
+    S10G5Actor* actor;
     int dir;
     s16 x, y, delta;
-    Motion* self = (Motion*)p;
-    actor = ((Slot*)En_fxTable)[self->f0b].actor;
+    S10G5Actor* self = (S10G5Actor*)p;
+    actor = *(S10G5Actor**)(g_objptr_0212ced8 + self->f0b * 0x94);
     dir = ((u8*)data_020daa0f)[self->f0a];
     if (self->f76 > self->f7c) {
-        x = actor->xInteger;
-        y = actor->yInteger;
+        x = actor->x; y = actor->y;
         Func_020852f8(actor, self->f0c, dir);
-        if (x != actor->xInteger || y != actor->yInteger) {
+        if (x != actor->x || y != actor->y) {
             switch (self->f0a) {
-            case 0: delta = actor->yInteger - y; break;
-            case 1: delta = x - actor->xInteger; break;
-            case 2: delta = y - actor->yInteger; break;
-            case 3: delta = actor->xInteger - x; break;
+            case 0: delta = actor->y - y; break;
+            case 1: delta = x - actor->x; break;
+            case 2: delta = y - actor->y; break;
+            case 3: delta = actor->x - x; break;
             }
             s16 amount = delta << 8;
-            u32 nextX = self->x + amount * ((s16*)data_020d7e58)[dir * 8];
-            u32 nextY = self->y - amount * ((s16*)data_020d7e58)[dir * 8 + 64];
-            self->x = nextX;
-            self->y = nextY;
+            s16 cos = ((s16*)data_020d7e58)[dir * 8 + 64];
+            s16 sin = ((s16*)data_020d7e58)[dir * 8];
+            s32 nextX = F(s32, self, 0x30);
+            s32 nextY = F(s32, self, 0x34);
+            nextX += amount * sin;
+            nextY -= amount * cos;
+            F(s32, self, 0x30) = nextX;
+            F(s32, self, 0x34) = nextY;
             func_0206c328(self);
             if (self->f76 <= self->f7c) Ent_PlaySfx(0x12);
             else if (--self->f18 == 0) {
-                self->f18 = 8;
-                Ent_PlaySfx(0x8b);
+                self->f18 = 8; Ent_PlaySfx(0x8b);
             }
         }
     }
     GetGlobalContext();
-    if (((int (*)(void))_Z11Game_IsBusyv)() == 0) self->f72 = 600;
+    if (((int (*)(void))_Z11Game_IsBusyv)() == 0) F(u16, self, 0x72) = 600;
 }
 
 // rom: 0x0206c328 func_0206c328
@@ -644,6 +630,7 @@ int func_0206c894(int r0)
 }
 
 // rom: 0x0206c8b0 func_0206c8b0
+#pragma opt_lifetimes off
 void func_0206c8b0(void* p)
 {
     struct TileActor {
@@ -655,30 +642,26 @@ void func_0206c8b0(void* p)
         u8 f72, pad73; u32 f74; s16 f78, f7a; u16 f7c, f7e;
     };
     TileActor* a = (TileActor*)p;
-    a->f66 = a->f17 * 60;
     a->f1c = (a->f1c & ~3u) | 1;
-    a->f64 = a->f66;
+    a->f64 = a->f66 = a->f17 * 60;
     a->f17 = 16;
     a->f18 = 0;
-    u32 base = Func_02056f30(a->f50) + 4;
-    s32 x = a->x - s10g5_0212c648[12];
-    s32 y = a->y - s10g5_0212c648[13];
-    u8 flags = a->f0a;
-    a->f70 = (flags >> 4) & 3;
-    a->f74 = base + 0x2000 + ((y >> 4) * 64 | (x >> 4));
+    u8* base = (u8*)Func_02056f30(a->f50) + 4;
+    u32 tx = (a->x - s10g5_0212c648[12]) >> 4;
+    s32 ty = (a->y - s10g5_0212c648[13]) >> 4;
+    a->f70 = (a->f0a >> 4) & 3;
     a->f0c = ((u16*)data_020dab6c)[a->f70];
-    if (!(flags & 8)) a->f14 = 2;
+    a->f74 = (u32)(base + 0x2000 + (ty * 64 | (s32)tx));
+    if (!(a->f0a & 8)) a->f14 = 2;
     else {
         a->f14 = 1;
         a->f60 = Pad_BitMask(a->f0b);
     }
-    flags = a->f0a;
-    u8 dir = flags & 3;
-    a->f0a = dir;
-    a->f68 = (flags >> 6) & 1;
-    a->f72 = (flags >> 2) & 1;
-    a->f2b = (dir ^ 2) * 8;
-    Obj_SetTile(a, (u8)(dir * 4));
+    a->f68 = (a->f0a >> 6) & 1;
+    a->f72 = (a->f0a >> 2) & 1;
+    a->f0a &= 3;
+    a->f2b = (a->f0a ^ 2) * 8;
+    Obj_SetTile(a, (u8)(a->f0a * 4));
     switch (a->f0a) {
     case 0: case 2:
         a->f78 = a->x - 16; a->f7a = a->y; a->f7c = 32; break;
@@ -687,7 +670,7 @@ void func_0206c8b0(void* p)
     default: break;
     }
 }
-
+#pragma opt_lifetimes reset
 // rom: 0x0206ca20 func_0206ca20
 void func_0206ca20(void* p)
 {

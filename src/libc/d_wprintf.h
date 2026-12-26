@@ -4,7 +4,7 @@
 #include "msl_stdio.h"
 
 typedef char* va_list;
-#define va_arg(ap, t) (*(t*)((ap += 4) - 4))
+#define va_arg(ap, t) (*(t*)((ap += sizeof(t)) - sizeof(t)))
 
 enum { left_justification, right_justification, zero_fill };
 enum { only_minus, sign_always, space_holder };
@@ -24,6 +24,8 @@ typedef struct {
 } print_format;
 
 typedef struct { unsigned int words[2]; } WPrintFormatHead;
+typedef struct { unsigned int words[3]; } WPrintFormatTail;
+typedef struct { int field_width, precision; } WPrintFormatWidths;
 
 extern const unsigned short __wctype_map[128];
 #define iswdigit(c) ((c) >= 128 ? 0 : (__wctype_map[c] & 8))

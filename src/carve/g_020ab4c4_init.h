@@ -1,24 +1,46 @@
 #ifndef G_020AB4C4_INIT_H
 #define G_020AB4C4_INIT_H
+
+extern "C" unsigned char _ZTV9LayerNode[];
+
 struct NodeV3;
-struct NodeV3Setup {
-    void* primaryVptr;
-    unsigned char pad04[0x2c];
-    void* secondaryVptr;
-    unsigned char pad34[0x9c];
-    void* sharedVptr;
-};
 extern "C" unsigned int g_0217e2d4[];
-extern "C" unsigned char data_02126414[], data_021263f4[], data_021264d4[];
-extern "C" unsigned char data_0212643c[], data_0212641c[], data_021264fc[];
-extern "C" unsigned char data_02124b40[], data_02124b20[], data_02124c00[];
+// Canonical PAL names; the regional linker models supply each address.
+extern "C" unsigned char data_02124af8[], data_02126414[], data_0212643c[];
+
+struct NodeV3SetupBase {
+    void* primaryVptr;
+    unsigned char nodeFields[0x2c];
+    NodeV3SetupBase() : primaryVptr(data_02124af8) {}
+};
+struct NodeV3SetupChild {
+    void* sharedVptr;
+    unsigned char nodeFields[0x2c];
+};
+struct NodeV3Setup : NodeV3SetupBase {
+    void* secondaryVptr;             // +0x30: vf07 secondary interface
+    unsigned char slotFields[0x9c];  // +0x34: four slots and their live-entry list
+    NodeV3SetupChild child;          // +0xd0: embedded base node
+    short value;                    // +0x100
+    short timer;
+    signed char selection;
+    unsigned char reserved105;
+    unsigned char state;
+    unsigned char flag;
+    NodeV3Setup()
+    {
+        primaryVptr = data_02126414;
+        secondaryVptr = data_0212643c;
+        child.sharedVptr = (_ZTV9LayerNode + 8);
+    }
+};
+typedef char NodeV3SetupBaseSize[(sizeof(NodeV3SetupBase) == 0x30) ? 1 : -1];
+typedef char NodeV3SetupChildSize[(sizeof(NodeV3SetupChild) == 0x30) ? 1 : -1];
+typedef char NodeV3SetupSize[(sizeof(NodeV3Setup) == 0x108) ? 1 : -1];
+extern "C" NodeV3Setup data_0217e4fc;
+
+inline void* operator new(unsigned long, void* p) { return p; }
 namespace NodeInit {
 extern "C" void Cls_02124b14_vf00(NodeV3*);
-static inline void InitSingleton(NodeV3Setup* setup)
-{
-    setup->primaryVptr = REGW(data_02126414, data_021263f4, data_021264d4);
-    setup->secondaryVptr = REGW(data_0212643c, data_0212641c, data_021264fc);
-    setup->sharedVptr = REGW(data_02124b40, data_02124b20, data_02124c00);
-}
 }
 #endif

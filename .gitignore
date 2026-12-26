@@ -39,8 +39,11 @@ arm9_bios.bin
 src/arm7i/*
 !/src/arm7i/*.c
 !/src/arm7i/*.h
+!/src/arm7i/static_gaps.inc
 /src/arm9i/arm9i_*.s
-/src/blob/
+/src/blob/*
+!/src/blob/secure_stubs.s
+!/src/blob/secure_layout.tsv
 /src/carve_data/
 /src/asm/g_*.s
 /src/data/bss_*.c

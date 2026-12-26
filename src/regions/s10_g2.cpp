@@ -10,6 +10,8 @@
 
 #include "s10.h"
  #include "../region.h"
+#include "s10_flyoff.h"
+#include "s10_group_switch.h"
 
 extern "C" u8 data_020da6fd[];
 extern "C" int Obj_Commit(...);
@@ -40,7 +42,7 @@ typedef long long s64;
 extern "C" {
 void* func_0204bd80(u32 cls);                          // 0x0204BD80  actor alloc
 void  func_0204fd40(void* self);                       // 0x0204FD40
-void  func_02021a94(u32 a, u32 b, u32 c);              // 0x02021A94
+void  func_02021a94(u32 a, u32 b, int c);              // 0x02021A94
 void  func_0204625c(u32 a, u32 b, void* c);            // 0x0204625C
 void  Ent_RecalcBox(void* self, void* other);          // 0x0205031C
 u32   Func_02056f30(u16 a);                            // 0x02056F30
@@ -376,59 +378,65 @@ void func_020688f4(void* p)
 }
 
 // rom: 0x0206897c func_0206897c
+// Move one of the four sprites that fly off to the upper left: slowly at first, then faster, swinging
+// around the path the way its variant says. It's freed at the end of the path.
 void func_0206897c(void* p)
 {
-    s32 dx, dy;
-    u16 ang;
-    const s16* tbl;
-    Obj_Commit(p);
-    s32 s = FX_SinCosTable_[(F(u16, p, 0x64) >> 4) * 2];
-    s32 x0 = s10FxMul(s, -0x42000);
-    s32 y0 = s10FxMul(s, -0x5b000);
-    switch (F(u8, p, 0x0b)) {
-    case 0:
-        ang = F(u16, p, 0x68);
-        tbl = data_020ca7fc;
-        dx = tbl[0x32];
-        dy = tbl[0x33];
+    FlyoffSprite* sprite = (FlyoffSprite*)p;
+    s32 swingX, swingY;
+    u16 swingAngle;
+    const s16* sinCos;
+    Obj_Commit(sprite);
+    s32 progress = FX_SinCosTable_[(sprite->pathAngle >> 4) * 2];
+    s32 pathX = s10FxMul(progress, FLYOFF_PATH_X);
+    s32 pathY = s10FxMul(progress, FLYOFF_PATH_Y);
+
+    // The direction it swings in, and how far the swing is
+    switch (sprite->variant) {
+    case FLYOFF_SWING_RIGHT_LEFT:
+        swingAngle = sprite->fullTurn;
+        sinCos = gFlyoffSinCosRight;
+        swingX = sinCos[FLYOFF_SIDE_SIN];
+        swingY = sinCos[FLYOFF_SIDE_COS];
         break;
-    case 1: {
-        s32 i = F(u16, p, 0x68) >> 4;
-        ang = F(u16, p, 0x66);
-        dx = -FX_SinCosTable_[i * 2];
-        dy = -FX_SinCosTable_[i * 2 + 1];
-        break;
-    }
-    case 2:
-        ang = F(u16, p, 0x66);
-        tbl = data_020cc7fc;
-        dx = tbl[0x32];
-        dy = tbl[0x33];
-        break;
-    case 3:
-        ang = F(u16, p, 0x68);
-        tbl = data_020ca7fc;
-        dx = tbl[0x32];
-        dy = tbl[0x33];
+    case FLYOFF_CIRCLE: {
+        s32 direction = sprite->fullTurn >> 4;
+        swingAngle = sprite->halfTurn;
+        swingX = -FX_SinCosTable_[direction * 2];
+        swingY = -FX_SinCosTable_[direction * 2 + 1];
         break;
     }
-    s32 k = s10FxMul(FX_SinCosTable_[(ang >> 4) * 2], 0x20000);
-    F(s16, p, 0x32) = ((x0 + s10FxMul(dx, k)) >> 12) + 0x9b;
-    F(s16, p, 0x36) = ((y0 + s10FxMul(dy, k)) >> 12) + 0x6c;
-    if (F(u8, p, 0x6c) == 0) {
-        F(u16, p, 0x64) += (u16)((s32 (*)(s32, s32))a5_alloc)(0x1300, (u32)F(u8, p, 0x18) >> 1);
-        if (F(u16, p, 0x64) >= 0x1300) F(u8, p, 0x6c)++;
+    case FLYOFF_SWING_LEFT:
+        swingAngle = sprite->halfTurn;
+        sinCos = gFlyoffSinCosLeft;
+        swingX = sinCos[FLYOFF_SIDE_SIN];
+        swingY = sinCos[FLYOFF_SIDE_COS];
+        break;
+    case FLYOFF_SWING_RIGHT_LEFT_2:
+        swingAngle = sprite->fullTurn;
+        sinCos = gFlyoffSinCosRight;
+        swingX = sinCos[FLYOFF_SIDE_SIN];
+        swingY = sinCos[FLYOFF_SIDE_COS];
+        break;
+    }
+    s32 swing = s10FxMul(FX_SinCosTable_[(swingAngle >> 4) * 2], FLYOFF_SWING);
+    sprite->x = ((pathX + s10FxMul(swingX, swing)) >> 12) + FLYOFF_START_X;
+    sprite->y = ((pathY + s10FxMul(swingY, swing)) >> 12) + FLYOFF_START_Y;
+
+    if (sprite->leaving == 0) {
+        sprite->pathAngle += (u16)Flyoff_Divide(FLYOFF_SLOW_ANGLE, (u32)sprite->duration >> 1);
+        if (sprite->pathAngle >= FLYOFF_SLOW_ANGLE) sprite->leaving++;
     } else {
-        F(u16, p, 0x64) += (u16)((s32 (*)(s32, s32))a5_alloc)(0x2d00, (u32)F(u8, p, 0x18) >> 1);
-        if (F(u16, p, 0x64) >= 0x4000) Ent_Free(p);
+        sprite->pathAngle += (u16)Flyoff_Divide(FLYOFF_FAST_ANGLE, (u32)sprite->duration >> 1);
+        if (sprite->pathAngle >= FLYOFF_END_ANGLE) Ent_Free(sprite);
     }
-    F(u16, p, 0x66) += (u16)((s32 (*)(s32, s32))a5_alloc)(0x8000, F(u8, p, 0x18));
-    if (F(u16, p, 0x66) >= 0x8000) F(u16, p, 0x66) = 0x8000;
-    F(u16, p, 0x68) += (u16)((s32 (*)(s32, s32))a5_alloc)(0x10000, F(u8, p, 0x18));
-    F(u16, p, 0x6a) += (u16)((s32 (*)(s32, s32))a5_alloc)(0x20000, F(u8, p, 0x18));
-    if (--F(u8, p, 0x17) == 0) {
-        F(u16, p, 0x68) = 0;
-        F(u16, p, 0x6a) = 0;
+    sprite->halfTurn += (u16)Flyoff_Divide(FLYOFF_HALF_TURN, sprite->duration);
+    if (sprite->halfTurn >= FLYOFF_HALF_TURN) sprite->halfTurn = FLYOFF_HALF_TURN;
+    sprite->fullTurn += (u16)Flyoff_Divide(0x10000, sprite->duration);
+    sprite->doubleTurn += (u16)Flyoff_Divide(0x20000, sprite->duration);
+    if (--sprite->framesLeft == 0) {
+        sprite->fullTurn = 0;
+        sprite->doubleTurn = 0;
     }
 }
 
@@ -618,15 +626,17 @@ static inline u8 s10Vote(u8 n, void* p, u32 mask, u32 off)
     }
     return n;
 }
-u8 func_020690a0(void* p)
+// GroupSwitch_CountPlayers: how many players weigh the switch down. s10Vote corrects the count for each player
+// on it: one less if they aren't on the floor, one more if they carry a player who isn't on the switch too.
+u8 func_020690a0(void* self)
 {
-    u8 mask = ((u8 (*)(void*))func_02084110)(p);
-    u8 n = ((u8 (*)(u32))Rand_Spread)(mask);
-    if (mask & 1) n = s10Vote(n, p, mask, 0x00);
-    if (mask & 2) n = s10Vote(n, p, mask, 0x94);
-    if (mask & 4) n = s10Vote(n, p, mask, 0x128);
-    if (mask & 8) n = s10Vote(n, p, mask, 0x1bc);
-    return n;
+    u8 playersOn = Actor_PlayersOn(self);
+    u8 count = CountBits(playersOn);
+    if (playersOn & 1) count = s10Vote(count, self, playersOn, 0 * PLAYER_RECORD_SIZE);
+    if (playersOn & 2) count = s10Vote(count, self, playersOn, 1 * PLAYER_RECORD_SIZE);
+    if (playersOn & 4) count = s10Vote(count, self, playersOn, 2 * PLAYER_RECORD_SIZE);
+    if (playersOn & 8) count = s10Vote(count, self, playersOn, 3 * PLAYER_RECORD_SIZE);
+    return count;
 }
 
 // rom: 0x02069270 func_02069270 (Dispatch_A_02069270)

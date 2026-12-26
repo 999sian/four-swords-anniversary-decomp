@@ -137,3 +137,11 @@ src/arm9i/native_calls.c	ARM9i_ReadFile	405	0x2188518	468	dsi/1.2p1
 src/arm9i/native_calls.c	ARM9i_WriteFile	406	0x21886ec	452	dsi/1.2p1
 src/arm9i/native_calls.c	ARM9i_RunAligned0200e76c	407	0x21888b0	220	dsi/1.2p1
 src/arm9i/native_calls.c	ARM9i_Svc22Copy20	408	0x2187720	92	2.0/sp2
+src/arm9i/static_autoload.c	ARM9i_InitCacheLayout	409	0x0218b0e4	684	dsi/1.2p1
+src/arm9i/static_autoload.c	ARM9i_Svc20	410	0x021876f4	4	dsi/1.2p1
+src/arm9i/static_autoload.c	ARM9i_Svc22	411	0x021876f8	4	dsi/1.2p1
+src/arm9i/static_autoload.c	ARM9i_Svc24	412	0x021876fc	12	dsi/1.2p1
+src/arm9i/static_autoload.c	ARM9i_Svc25	413	0x02187708	4	dsi/1.2p1
+src/arm9i/static_autoload.c	ARM9i_Svc26	414	0x0218770c	12	dsi/1.2p1
+src/arm9i/static_autoload.c	ARM9i_Svc27	415	0x02187718	4	dsi/1.2p1
+src/arm9i/static_autoload.c	ARM9i_Svc28	416	0x0218771c	4	dsi/1.2p1

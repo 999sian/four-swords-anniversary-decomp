@@ -8,6 +8,7 @@
 //   GXOamAttr             attr01 word at +0 (attr0 low, attr1 high), attr2 halfword at +4, 8 bytes
 #pragma once
 #include "nns_text.h"
+#include "nns_char_canvas.h"
 
 typedef unsigned char u8;
 typedef signed char s8;
@@ -33,7 +34,6 @@ extern u32 func_020c5268(const u8* pair);   // OBJ shape/size mask for a pair
 extern s32 func_020c4f74(NNSG2dFont* font, s32 hSpace, const void* str, const void** next);
 extern s32 func_020c5020(NNSG2dFont* font, s32 vSpace, const void* str);
 extern void func_020c50ec(s32* out, NNSG2dFont* font, s32 hSpace, s32 vSpace, const void* str);
-extern s32 a5_20c5e00(const void* canvas, NNSG2dFont* font, s32 x, s32 y, s32 cl, u32 ch);
 extern void* func_020c3058(void* file, u32 kind);
 extern void OSi_Panic_020c(void);   // 0x02019dd4
 

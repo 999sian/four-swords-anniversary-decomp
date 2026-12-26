@@ -17,7 +17,7 @@
 0x02093930	wifi_StartDataSharing	236	arm	MATCH	src/carve/c6_02090ecc.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x02099864	Link_MayCoexist	1160	arm	MATCH	src/regions/a1_rules.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x0209a6cc	func_0209a6cc	332	arm	MATCH	src/carve/c6d_02099f5c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x0209aa58	func_0209aa58	688	arm	MATCH	src/carve/c6d_02099f5c.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0209aa58	func_0209aa58	688	arm	MATCH	src/carve/c6d_02099f5c.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
 0x0209ad3c	func_0209ad3c	348	arm	MATCH	src/carve/c6d_02099f5c.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x0209b078	func_0209b078	360	arm	MATCH	src/carve/c6d_02099f5c.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x0209b1e0	func_0209b1e0	276	arm	MATCH	src/carve/c6d_02099f5c.cpp	asm transcription of the ROM; my_diff words_differ=0

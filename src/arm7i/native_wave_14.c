@@ -1,3 +1,4 @@
+#include "native_recovered_network.h"
 /* ARM7i partition 14 (build/agents/A7I_14.tsv), written from the ROM disassembly. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 typedef signed char s8; typedef signed short s16; typedef signed int s32;
@@ -1363,7 +1364,6 @@ void ARM7i_02FC336C(void) {
 extern void func_02fc6a40(u8* dst, u8* src, u32 n);
 extern void* func_02fc7764(void* a, u32* out, u32 n, void* p);
 extern u8* func_02fc6b74(void);
-extern int func_02fbefc0(int drive);
 extern void func_02fc7868(int drive);
 void ARM7i_02FC79B4(u8* p) {
     u32 idx;
@@ -1374,7 +1374,7 @@ void ARM7i_02FC79B4(u8* p) {
     c = func_02fc6b74()[idx * 0x54];
     if (c >= 'A' && c <= 'Z') c -= 'A';
     else if (c >= 'a' && c <= 'z') c -= 'a';
-    if (func_02fbefc0(c) == 0) {
+    if (ARM7I_02FBEFC0(c) == 0) {
         F32(p, 4) = 1;
         return;
     }

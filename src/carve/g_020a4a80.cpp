@@ -1,64 +1,47 @@
+#pragma RTTI off
+#include "../regions/s15_list.h"
+
 struct OamEntry {
  unsigned int first;
  union { unsigned int second; struct { unsigned int lower:10, priority:2, palette:4, upper:16; } bits; };
 };
-struct WidgetLifeState {
- unsigned char prefix[8]; unsigned char active; unsigned char pad09[3];
- unsigned char interpreter[0x3c]; void* buffer; unsigned int bufferSize;
- unsigned int slots[4]; void* canvas; unsigned int firstContext, secondContext;
- unsigned int rowOptions[8]; void* commands; unsigned int commandCount;
- unsigned char suppressed, measureOnly, pad96[2];
- unsigned int spacing, config9c, lineHeight, pada4, advance, fieldac;
-};
 struct WidgetMessageInput { unsigned char pad00[0x30]; void* messages; unsigned char pad34[12]; unsigned int messageBytes; };
-struct ListColour { unsigned char first, second; };
-struct ListColours { ListColour entries[4]; };
-struct ListItemFields {
- unsigned char prefix[0x1c]; unsigned char configured; unsigned char pad1d[3];
- unsigned int f20,f24,f28,f2c,f30,f34,f38,f3c,f40,f44;
- unsigned char f48,pad49[3]; unsigned int f4c,f50,f54,f58; short f5c, f5e; ListColours colours;
-};
-struct WidgetRenderState {
- unsigned char prefix[0x60]; unsigned char* canvas;
- unsigned char pad64[0x30]; unsigned char suppressed, measureOnly;
- unsigned char pad96[2]; int spacing; unsigned char pad9c[12];
- int advance; int padac; int x, y, style;
-};
-struct WidgetTextCursor { int encoding; const unsigned short* data; int byteLength; };
 struct WidgetSelectionState { unsigned char prefix[4]; unsigned char index; };
 extern "C" WidgetSelectionState g_02171df8;
 // Carved unit 0x020a4a80..0x020a5f14: list/row widget helpers and Cls_021249a4 vf00..vf04.
-// Every body is defined under its dsd symbol (C linkage) so the delinked neighbours resolve it.
+// Virtual methods use the shared native ListWidget model; helper ABI entries retain C linkage.
 #include "region.h"
 #include "r2_ent.h"
+#include "bg_control.h"
+#include "obj_control.h"
 
 typedef char oam_entry_size[(sizeof(OamEntry) == 8) ? 1 : -1];
 typedef char oam_second_offset[((unsigned int)&(((OamEntry*)0)->second) == 4) ? 1 : -1];
 
 // Typed ABI views for the message-buffer lifecycle and 104-byte list-item records.
 typedef char widget_pointer_width[(sizeof(void*) == 4) ? 1 : -1];
+typedef char char_canvas_size[(sizeof(SDKCharCanvas) == 0x18) ? 1 : -1];
+typedef char char_canvas_funcs_offset[((unsigned int)&(((SDKCharCanvas*)0)->funcs) == 0x14) ? 1 : -1];
 typedef char list_item_size[(sizeof(ListItemFields) == 0x68) ? 1 : -1];
+typedef char check_ListItemFields_canvas[((unsigned int)&(((ListItemFields*)0)->canvas) == 4) ? 1 : -1];
 typedef char check_ListItemFields_configured[((unsigned int)&(((ListItemFields*)0)->configured) == 0x1c) ? 1 : -1];
 typedef char check_ListItemFields_f28[((unsigned int)&(((ListItemFields*)0)->f28) == 0x28) ? 1 : -1];
 typedef char check_ListItemFields_f48[((unsigned int)&(((ListItemFields*)0)->f48) == 0x48) ? 1 : -1];
+typedef char check_ListItemFields_origin[((unsigned int)&(((ListItemFields*)0)->f5c) == 0x5c) ? 1 : -1];
 typedef char check_ListItemFields_colours[((unsigned int)&(((ListItemFields*)0)->colours) == 0x60) ? 1 : -1];
-typedef char check_WidgetLifeState_active[((unsigned int)&(((WidgetLifeState*)0)->active) == 0x8) ? 1 : -1];
-typedef char check_WidgetLifeState_interpreter[((unsigned int)&(((WidgetLifeState*)0)->interpreter) == 0xc) ? 1 : -1];
-typedef char check_WidgetLifeState_buffer[((unsigned int)&(((WidgetLifeState*)0)->buffer) == 0x48) ? 1 : -1];
-typedef char check_WidgetLifeState_bufferSize[((unsigned int)&(((WidgetLifeState*)0)->bufferSize) == 0x4c) ? 1 : -1];
-typedef char check_WidgetLifeState_slots[((unsigned int)&(((WidgetLifeState*)0)->slots) == 0x50) ? 1 : -1];
-typedef char check_WidgetLifeState_rowOptions[((unsigned int)&(((WidgetLifeState*)0)->rowOptions) == 0x6c) ? 1 : -1];
-typedef char check_WidgetLifeState_commands[((unsigned int)&(((WidgetLifeState*)0)->commands) == 0x8c) ? 1 : -1];
-typedef char check_WidgetLifeState_suppressed[((unsigned int)&(((WidgetLifeState*)0)->suppressed) == 0x94) ? 1 : -1];
-typedef char check_WidgetLifeState_advance[((unsigned int)&(((WidgetLifeState*)0)->advance) == 0xa8) ? 1 : -1];
+typedef char check_ListWidget_active[((unsigned int)&(((ListWidget*)0)->active) == 0x8) ? 1 : -1];
+typedef char check_ListWidget_interpreter[((unsigned int)&(((ListWidget*)0)->interpreter) == 0xc) ? 1 : -1];
+typedef char check_ListWidget_buffer[((unsigned int)&(((ListWidget*)0)->buffer) == 0x48) ? 1 : -1];
+typedef char check_ListWidget_bufferSize[((unsigned int)&(((ListWidget*)0)->bufferSize) == 0x4c) ? 1 : -1];
+typedef char check_ListWidget_slots[((unsigned int)&(((ListWidget*)0)->slots) == 0x50) ? 1 : -1];
+typedef char check_ListWidget_rowOptions[((unsigned int)&(((ListWidget*)0)->rowOptions) == 0x6c) ? 1 : -1];
+typedef char check_ListWidget_commands[((unsigned int)&(((ListWidget*)0)->commands) == 0x8c) ? 1 : -1];
+typedef char check_ListWidget_suppressed[((unsigned int)&(((ListWidget*)0)->suppressed) == 0x94) ? 1 : -1];
+typedef char check_ListWidget_advance[((unsigned int)&(((ListWidget*)0)->advance) == 0xa8) ? 1 : -1];
 typedef char check_WidgetMessageInput_messages[((unsigned int)&(((WidgetMessageInput*)0)->messages) == 0x30) ? 1 : -1];
 typedef char check_WidgetMessageInput_messageBytes[((unsigned int)&(((WidgetMessageInput*)0)->messageBytes) == 0x40) ? 1 : -1];
 
-struct MsgCmd;
-struct WidgetCommands {
- unsigned char pad00[0x2c]; MsgCmd** commands; int commandCount;
- unsigned char pad34[0x58]; MsgCmd** overrideCommands; int overrideCount;
-};
+
 
 extern "C" void Cls_0212497c__ct(void* self);
 extern "C" int ListItem_Configure(ListItemFields*, void*, int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, const ListColour*);
@@ -66,42 +49,27 @@ extern "C" int func_020a4cc4(ListItemFields*, void*, void*, int, u32, u32, u32, 
 extern "C" void func_020a4e8c(ListItemFields*);
 extern "C" void func_020a4f30(void* self, unsigned int first, unsigned int second);
 extern "C" void func_020a4f3c(void* self, unsigned int value);
-extern "C" void* Cls_021249a4__dt1(unsigned char* self);
-extern "C" void* Cls_021249a4__dt2(unsigned char* self);
-extern "C" int func_020a4ff0(WidgetLifeState*, unsigned int);
+extern "C" int func_020a4ff0(ListWidget*, unsigned int);
 extern "C" void func_020a507c(void* self);
 extern "C" void func_020a510c(void* self, unsigned int value);
 extern "C" void func_020a5114(void* self, unsigned int value);
-extern "C" int List_FillFromItems(u8*, int, MsgCmd**, int);
-extern "C" int func_020a5340(const WidgetCommands* self);
-extern "C" MsgCmd* func_020a5354(const WidgetCommands* self, int index);
+extern "C" int List_FillFromItems(u8*, const void*, MsgCmd**, int);
+extern "C" int func_020a5340(const ListWidget* self);
+extern "C" MsgCmd* func_020a5354(const ListWidget* self, int index);
 extern "C" void func_020a536c(void* self);
-struct ListHead { u32 head; };
-struct ListMsgCtx { u32 ctx; };
-struct ListOwner : ListHead, ListMsgCtx {
- unsigned char pad08[0x58]; ListItemFields* row; u32 tiles[2]; u32 rowOptions[8];
- MsgCmd** commands; int commandCount; unsigned char suppressed, measureOnly, pad96[2];
- int spacing, pad9c, passes, lineBreak, advance, maxAdvance, originX, originY;
-};
-typedef char list_owner_row[((unsigned int)&(((ListOwner*)0)->row) == 0x60) ? 1 : -1];
-typedef char list_owner_originY[((unsigned int)&(((ListOwner*)0)->originY) == 0xb4) ? 1 : -1];
-typedef void (*MsgCmdFn)(MsgCmd*, ListMsgCtx*, int);
 extern "C" void func_020a5384(u8*);
 extern "C" void func_020a5410(u8*, int);
-extern "C" int func_020a54bc(WidgetRenderState*, const WidgetTextCursor*);
-extern "C" int func_020a5570(ListOwner* self, int index);
-extern "C" int func_020a55d0(u8*, ListItemFields*);
+extern "C" int func_020a54bc(ListWidget*, const Cursor*);
+extern "C" int func_020a5570(ListWidget* self, int index);
+extern "C" int func_020a55d0(u8*, const ListItemFields*);
 extern "C" int func_020a5740(void*, const ListItemFields*);
-extern "C" int func_020a58ac(u8*, ListItemFields*);
-extern "C" void func_020a58b4(u8*, int);
+extern "C" int func_020a58ac(u8*, const ListItemFields*);
+extern "C" void func_020a58b4(u8*, unsigned int);
 extern "C" u32 func_020a58d0(int main);
 extern "C" char* func_020a590c(u8*, int, int, int, int, int);
 extern "C" char* func_020a59ac(u8*, int, int);
 extern "C" u32 func_020a5a44(int, int);
 extern "C" int func_020a5a58(int, int);
-extern "C" unsigned int Cls_021249a4_vf00(const void* self, unsigned int index);
-extern "C" void Cls_021249a4_vf01(void*, int, WidgetTextCursor*);
-extern "C" void Cls_021249a4_vf04(WidgetRenderState*, const WidgetTextCursor*);
 
 extern "C" char data_02124984[];
 extern "C" char data_020de6f8[];
@@ -124,10 +92,6 @@ extern "C" char* func_02013144(void);
 extern "C" char* func_02013198(void);
 extern "C" char* func_0201323c(void);
 extern "C" char* func_02013334(void);
-extern "C" void a5_20c5f1c(...);
-extern "C" int a5_20c5e00(void*, void*, int, int, unsigned int, unsigned short);
-extern "C" void NNS_G2dCharCanvasInitForOBJ1D(...);
-extern "C" void func_020c5fcc(...);
 extern "C" void func_020c6008(u16* dst, s32 w, s32 h, s32 x, s32 y, s32 scrW, s32 chr, u32 pal);
 extern "C" void func_020c60b8(u8* dst, s32 w, s32 h, s32 stride, s32 chr);
 extern "C" void func_020c6198(u16* dst, s32 w, s32 h, s32 stride, s32 chr, u32 pal);
@@ -145,7 +109,7 @@ extern "C" int _Z11Game_IsBusyv(void);
 extern "C" int _Z16getUtf16Encodingv(void);
 extern "C" unsigned int wcslen(const unsigned short*);
 extern "C" void* _ZN11GameContext7getFontEv(void*);
-extern "C" int _ZN6Cursor4nextEPi(WidgetTextCursor*, int*);
+extern "C" int _ZN6Cursor4nextEPi(Cursor*, int*);
 extern "C" u16 NNS_G2dFontGetGlyphIndex(void*, u16);
 extern "C" signed char* NNS_G2dFontGetCharWidthsFromIndex(void*, u16);
 extern "C" int _ZN10KmsgInterp4openEPvjS0_j(void*, void*, unsigned int, void*, unsigned int);
@@ -178,91 +142,98 @@ extern "C" void Cls_0212497c__ct(void* self)
     ((unsigned char*)self)[0x1c] = 0;
 }
 
-// rom: 0x20a4af0 ListItem_Configure
-extern "C" int ListItem_Configure(ListItemFields* self, void* overrideTiles, int main, unsigned int layer, unsigned int tileIndex, unsigned int f30, unsigned int f34, unsigned int width, unsigned int height, unsigned int f4c, const ListColour* colours)
+// Sets up `self` to draw text into the characters of background `layer` (0-3) of the main or sub screen:
+// at `characterPixels`, or if that is null at character `characterTileIndex` of the layer. Position and size
+// are in tiles. ListItem_ConfigureObj does the same for sprites. Always returns 1.
+extern "C" int ListItem_Configure(ListItemFields* self, void* characterPixels, int isMain, unsigned int layer, unsigned int characterTileIndex, unsigned int x, unsigned int y, unsigned int tilesWide, unsigned int tilesHigh, unsigned int paletteBank, const ListColour* colours)
 {
-    char* tiles = 0;
-    int wide;
-    func_020a4e8c(self);
-    self->f28 = layer;
-    if (!main) self->f28 = layer + 10;
-    switch (self->f28) {
-    case 0: tiles = func_020133a8(); wide = (*(volatile unsigned short*)0x04000008 & 0x80) != 0; break;
-    case 1: tiles = func_020133fc(); wide = (*(volatile unsigned short*)0x0400000a & 0x80) != 0; break;
-    case 2: tiles = func_02013450(); wide = (*(volatile unsigned short*)0x0400000c & 0x80) != 0; break;
-    case 3: tiles = func_020134e0(); wide = (*(volatile unsigned short*)0x0400000e & 0x80) != 0; break;
-    case 10: tiles = func_020133dc(); wide = (*(volatile unsigned short*)0x04001008 & 0x80) != 0; break;
-    case 11: tiles = func_02013430(); wide = (*(volatile unsigned short*)0x0400100a & 0x80) != 0; break;
-    case 12: tiles = func_020134a0(); wide = (*(volatile unsigned short*)0x0400100c & 0x80) != 0; break;
-    case 13: tiles = func_02013538(); wide = (*(volatile unsigned short*)0x0400100e & 0x80) != 0; break;
+    char* characters = 0;
+    int color256;
+    ListItem_Reset(self);
+    self->displayKind = layer;
+    if (!isMain) self->displayKind = layer + BG_SUB_SCREEN;
+    switch (self->displayKind) {
+    case 0: characters = G2_GetBG0CharPtr(); color256 = (REG_BG0CNT & BG_COLOR_256) != 0; break;
+    case 1: characters = G2_GetBG1CharPtr(); color256 = (REG_BG1CNT & BG_COLOR_256) != 0; break;
+    case 2: characters = G2_GetBG2CharPtr(); color256 = (REG_BG2CNT & BG_COLOR_256) != 0; break;
+    case 3: characters = G2_GetBG3CharPtr(); color256 = (REG_BG3CNT & BG_COLOR_256) != 0; break;
+    case BG_SUB_SCREEN + 0: characters = G2S_GetBG0CharPtr(); color256 = (REG_SUB_BG0CNT & BG_COLOR_256) != 0; break;
+    case BG_SUB_SCREEN + 1: characters = G2S_GetBG1CharPtr(); color256 = (REG_SUB_BG1CNT & BG_COLOR_256) != 0; break;
+    case BG_SUB_SCREEN + 2: characters = G2S_GetBG2CharPtr(); color256 = (REG_SUB_BG2CNT & BG_COLOR_256) != 0; break;
+    case BG_SUB_SCREEN + 3: characters = G2S_GetBG3CharPtr(); color256 = (REG_SUB_BG3CNT & BG_COLOR_256) != 0; break;
     default: break;
     }
-    tiles += tileIndex * (wide ? 64 : 32);
-    if (overrideTiles) tiles = (char*)overrideTiles;
-    a5_20c5f1c((char*)self + 4, tiles, width, height, wide ? 8 : 4);
-    self->f20 = (unsigned int)tiles;
-    self->f24 = 0;
-    self->f2c = tileIndex;
-    self->f30 = f30;
-    self->f34 = f34;
-    self->f38 = width;
-    self->f3c = height;
-    self->f40 = 0;
-    self->f44 = 0;
-    self->f48 = 0;
-    self->f4c = f4c;
+    characters += characterTileIndex * (color256 ? 64 : 32);
+    if (characterPixels) characters = (char*)characterPixels;
+    NNS_G2dCharCanvasInitForBG(&self->canvas, characters, tilesWide, tilesHigh, color256 ? 8 : 4);
+    self->characterPixels = (unsigned int)characters;
+    self->oamEntries = 0;
+    self->characterTileIndex = characterTileIndex;
+    self->x = x;
+    self->y = y;
+    self->tilesWide = tilesWide;
+    self->tilesHigh = tilesHigh;
+    self->priority = 0;
+    self->oamEntryBase = 0;
+    self->color256 = 0;
+    self->paletteBank = paletteBank;
     self->colours = *(const ListColours*)colours;
-    self->f50 = 0; self->f54 = 0; self->f58 = 0;
+    self->iconOffsetX = 0;
+    self->iconOffsetY = 0;
+    self->iconPriority = 0;
     self->configured = 1;
     return 1;
 }
+// ListItem_ConfigureObj: sets up `self` to draw text into the characters of sprites on the main or sub screen:
+// at `characterPixels`, or if that is null at character `characterTileIndex` of the screen's sprite VRAM. The
+// sprites go to `oamEntries`, or straight to the screen's OAM if that is null. The position is in pixels, the
+// size in tiles. ListItem_Configure does the same for backgrounds. Always returns 1.
 // rom: 0x20a4cc4 func_020a4cc4
-extern "C" int func_020a4cc4(ListItemFields* self, void* overrideTiles, void* scr, int main, u32 tileIndex, u32 f30, u32 f34, u32 width, u32 height, u32 f40, u32 f44, int wide, u32 f4c, const ListColour* colours)
+extern "C" int func_020a4cc4(ListItemFields* self, void* characterPixels, void* oamEntries, int isMain, u32 characterTileIndex, u32 x, u32 y, u32 tilesWide, u32 tilesHigh, u32 priority, u32 oamEntryBase, int color256, u32 paletteBank, const ListColour* colours)
 {
-    u32 cnt;
-    char* base;
-    int mode;
-    u32 size;
-    char* tiles;
-    func_020a4e8c(self);
-    self->f28 = main ? 4 : 14;
-    if (main) {
-        mode = *(volatile u32*)0x04000000 & 0x300010;
-        base = (char*)0x06400000;
+    char* objVram;
+    int mapping;
+    u32 characterBytes;
+    char* characters;
+    ListItem_Reset(self);
+    self->displayKind = isMain ? DISPLAY_KIND_OBJ : BG_SUB_SCREEN + DISPLAY_KIND_OBJ;
+    if (isMain) {
+        mapping = REG_DISPCNT & OBJ_MAPPING_MASK;
+        objVram = (char*)OBJ_VRAM_MAIN;
     } else {
-        mode = *(volatile u32*)0x04001000 & 0x300010;
-        base = (char*)0x06600000;
+        mapping = REG_DISPCNT_SUB & OBJ_MAPPING_MASK;
+        objVram = (char*)OBJ_VRAM_SUB;
     }
-    switch (mode) {
-    case 0: size = 0x20; break;
-    case 0x10: size = 0x20; break;
-    case 0x100010: size = 0x40; break;
-    case 0x200010: size = 0x80; break;
-    case 0x300010: size = 0x100; break;
+    switch (mapping) {
+    case OBJ_MAPPING_2D: characterBytes = 32; break;
+    case OBJ_MAPPING_1D_32K: characterBytes = 32; break;
+    case OBJ_MAPPING_1D_64K: characterBytes = 64; break;
+    case OBJ_MAPPING_1D_128K: characterBytes = 128; break;
+    case OBJ_MAPPING_1D_256K: characterBytes = 256; break;
     }
-    if (wide) size <<= 1;
-    tiles = base + tileIndex * size;
-    if (overrideTiles) tiles = (char*)overrideTiles;
-    if (mode != 0) NNS_G2dCharCanvasInitForOBJ1D((char*)self + 4, tiles, width, height, wide ? 8 : 4);
-    else func_020c5fcc((char*)self + 4, tiles, width, height, wide ? 8 : 4);
-    if (scr == 0) {
-        scr = (void*)(main ? 0x07000000 : 0x07000400);
+    if (color256) characterBytes <<= 1;
+    characters = objVram + characterTileIndex * characterBytes;
+    if (characterPixels) characters = (char*)characterPixels;
+    if (mapping != OBJ_MAPPING_2D) NNS_G2dCharCanvasInitForOBJ1D(&self->canvas, characters, tilesWide, tilesHigh, color256 ? 8 : 4);
+    else NNS_G2dCharCanvasInitForOBJ2DRect(&self->canvas, characters, tilesWide, tilesHigh, color256 ? 8 : 4);
+    if (oamEntries == 0) {
+        oamEntries = (void*)(isMain ? OAM_MAIN : OAM_SUB);
     }
-    self->f20 = (u32)tiles;
-    self->f24 = (u32)scr;
-    self->f2c = tileIndex;
-    self->f30 = f30;
-    self->f34 = f34;
-    self->f38 = width;
-    self->f3c = height;
-    self->f40 = f40;
-    self->f44 = f44;
-    self->f48 = wide;
-    self->f4c = f4c;
+    self->characterPixels = (u32)characters;
+    self->oamEntries = (u32)oamEntries;
+    self->characterTileIndex = characterTileIndex;
+    self->x = x;
+    self->y = y;
+    self->tilesWide = tilesWide;
+    self->tilesHigh = tilesHigh;
+    self->priority = priority;
+    self->oamEntryBase = oamEntryBase;
+    self->color256 = color256;
+    self->paletteBank = paletteBank;
     self->colours = *(const ListColours*)colours;
-    self->f50 = f30;
-    self->f54 = f34;
-    self->f58 = f40;
+    self->iconOffsetX = x;
+    self->iconOffsetY = y;
+    self->iconPriority = priority;
     self->configured = 1;
     return 1;
 }
@@ -294,42 +265,42 @@ extern "C" void func_020a4f30(void* self, unsigned int first, unsigned int secon
 extern "C" void func_020a4f3c(void* self, unsigned int value)
 { *(unsigned int*)((char*)self + 88) = value; }
 
-extern "C" char data_021249ac[];
-extern "C" char data_02124a0c[];
+// Preserve the matched C implementations of the three lifetime ABI entries.
+// Native out-of-line definitions also emit C2 and D2 copies absent from the ROM.
+extern "C" void* _ZTV10ListWidget[];
 extern "C" void _ZN10KmsgInterpC2Ev(void*);
-// rom: 0x020a4f44 Cls_021249a4__ct
-extern "C" void* Cls_021249a4__ct(u8* self) {
-    *(void**)self = data_021249ac;
-    *(void**)(self + 4) = data_02124a0c;
-    _ZN10KmsgInterpC2Ev(self + 0xc);
-    *(u32*)(self + 0x48) = 0;
-    *(u8*)(self + 8) = 0;
+// rom: 0x020a4f44 ListWidget constructor entry
+extern "C" ListWidget* _ZN10ListWidgetC1Ev(ListWidget* self)
+{
+    *(void**)self = _ZTV10ListWidget + 2;
+    *(void**)((char*)self + 4) = _ZTV10ListWidget + 26;
+    _ZN10KmsgInterpC2Ev(&self->interpreter);
+    self->buffer = 0;
+    self->active = 0;
     return self;
 }
-
-// rom: 0x020a4f80 Cls_021249a4__dt1
-extern "C" void* Cls_021249a4__dt1(unsigned char* self)
+// rom: 0x020a4f80 ListWidget complete destructor entry
+extern "C" ListWidget* _ZN10ListWidgetD1Ev(ListWidget* self)
 {
-    *(void**)self = data_021249ac;
-    *(void**)(self + 4) = data_02124a0c;
+    *(void**)self = _ZTV10ListWidget + 2;
+    *(void**)((char*)self + 4) = _ZTV10ListWidget + 26;
     func_020a507c(self);
-    _ZN10KmsgInterpD1Ev(self + 0xc);
+    _ZN10KmsgInterpD1Ev(&self->interpreter);
     return self;
 }
-
-// rom: 0x020a4fb4 Cls_021249a4__dt2
-extern "C" void* Cls_021249a4__dt2(unsigned char* self)
+// rom: 0x020a4fb4 ListWidget deleting destructor entry
+extern "C" ListWidget* _ZN10ListWidgetD0Ev(ListWidget* self)
 {
-    *(void**)self = data_021249ac;
-    *(void**)(self + 4) = data_02124a0c;
+    *(void**)self = _ZTV10ListWidget + 2;
+    *(void**)((char*)self + 4) = _ZTV10ListWidget + 26;
     func_020a507c(self);
-    _ZN10KmsgInterpD1Ev(self + 0xc);
+    _ZN10KmsgInterpD1Ev(&self->interpreter);
     _ZdaPv(self);
     return self;
 }
 
 // rom: 0x20a4ff0 func_020a4ff0
-extern "C" int func_020a4ff0(WidgetLifeState* self, unsigned int bytes)
+extern "C" int func_020a4ff0(ListWidget* self, unsigned int bytes)
 {
     func_020a507c(self);
     bytes &= ~31u;
@@ -341,7 +312,7 @@ extern "C" int func_020a4ff0(WidgetLifeState* self, unsigned int bytes)
     }
     self->bufferSize = bytes;
     WidgetMessageInput* input = (WidgetMessageInput*)GetGlobalContext();
-    if (_ZN10KmsgInterp4openEPvjS0_j(self->interpreter, input->messages, input->messageBytes, self->buffer, self->bufferSize)) {
+    if (_ZN10KmsgInterp4openEPvjS0_j(&self->interpreter, input->messages, input->messageBytes, self->buffer, self->bufferSize)) {
         self->active = 1;
         return 1;
     }
@@ -351,8 +322,8 @@ extern "C" int func_020a4ff0(WidgetLifeState* self, unsigned int bytes)
 // rom: 0x20a507c func_020a507c
 extern "C" void func_020a507c(void* opaque)
 {
-    WidgetLifeState* self = (WidgetLifeState*)opaque;
-    _ZN10KmsgInterp5clearEv(self->interpreter);
+    ListWidget* self = (ListWidget*)opaque;
+    _ZN10KmsgInterp5clearEv(&self->interpreter);
     if (self->buffer) {
         _Z9Main_FreePv(self->buffer);
         self->buffer = 0;
@@ -360,18 +331,18 @@ extern "C" void func_020a507c(void* opaque)
     self->bufferSize = 0;
     MI_CpuFill8(self->slots, 0, 16);
     MI_CpuFill8(self->rowOptions, 0, 32);
-    self->canvas = 0;
-    self->firstContext = 0;
-    self->secondContext = 0;
+    self->row = 0;
+    self->tiles[0] = 0;
+    self->tiles[1] = 0;
     self->spacing = 0;
-    self->config9c = 0;
+    self->lineSpacing = 0;
     self->commands = 0;
     self->commandCount = 0;
     self->suppressed = 0;
     self->measureOnly = 0;
-    self->lineHeight = 0;
+    self->passes = 0;
     self->advance = 0;
-    self->fieldac = 0;
+    self->maxAdvance = 0;
     func_020a536c(self);
     self->active = 0;
 }
@@ -389,9 +360,9 @@ extern "C" void func_020a511c(u8* self, u32 value, int primary, int index) {
     ((u32*)(self + 0x6c))[index + (primary ? 0 : 4)] = value;
 }
 extern "C" int _ZN10KmsgInterp3runEjiP6MsgCtx(void*, u32, int, void*);
-extern "C" int func_020a5220(u8*, int);
+extern "C" int func_020a5220(u8*, const void*);
 // rom: 0x020a5138 func_020a5138
-extern "C" int func_020a5138(u8* self, int row, u32 key, int lang) {
+extern "C" int func_020a5138(u8* self, const void* row, u32 key, int lang) {
     int result = 0;
     *(u32*)(self + 0x8c) = 0;
     *(u32*)(self + 0x90) = 0;
@@ -401,7 +372,7 @@ extern "C" int func_020a5138(u8* self, int row, u32 key, int lang) {
 extern "C" int buildFromWstr(void*, const u16*);
 extern "C" int buildFromText(void*, const void*);
 // rom: 0x020a5184 List_SetRowText
-extern "C" int List_SetRowText(u8* self, int row, const u16* text) {
+extern "C" int List_SetRowText(u8* self, const void* row, const u16* text) {
     int result = 0;
     *(u32*)(self + 0x8c) = 0;
     *(u32*)(self + 0x90) = 0;
@@ -409,7 +380,7 @@ extern "C" int List_SetRowText(u8* self, int row, const u16* text) {
     return result;
 }
 // rom: 0x020a51c8 func_020a51c8
-extern "C" int func_020a51c8(u8* self, int row, const void* text) {
+extern "C" int func_020a51c8(u8* self, const void* row, const void* text) {
     int result = 0;
     *(u32*)(self + 0x8c) = 0;
     *(u32*)(self + 0x90) = 0;
@@ -418,109 +389,66 @@ extern "C" int func_020a51c8(u8* self, int row, const void* text) {
 }
 
 // rom: 0x020a520c List_FillFromItems
-extern "C" int List_FillFromItems(u8* self, int row, MsgCmd** commands, int count)
+extern "C" int List_FillFromItems(u8* self, const void* row, MsgCmd** commands, int count)
 {
     *(MsgCmd***)(self + 0x8c) = commands;
     *(int*)(self + 0x90) = count;
     return func_020a5220(self, row);
 }
 
+#pragma opt_propagation off
 // rom: 0x20a5220 func_020a5220
-extern "C" asm int func_020a5220(u8* self, int row)
+extern "C" int func_020a5220(u8* arg, const void* rowArg)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    mov r6, #0
-    mov r7, r1
-    mov r8, r0
-    mov r1, r6
-    str r7, [r8, #0x60]
-    mvn r4, #0
-    bl func_020a58b4
-    mov r0, r8
-    bl func_020a5384
-    mov r0, r8
-    bl func_020a5340
-    mov r5, r0
-    mov r0, r8
-    bl func_020a536c
-    ldrsh r1, [r7, #0x5c]
-    ldrsh r0, [r7, #0x5e]
-    str r6, [r8, #0xac]
-    str r1, [r8, #0xb0]
-    str r0, [r8, #0xb4]
-    cmp r5, #0
-    ble _L20a52cc
-    mov sb, r6
-_L20a527c:
-    ldr r2, [r8, #0xa4]
-    cmp r4, r2
-    beq _L20a5298
-    mov r0, r8
-    mov r1, r6
-    mov r4, r2
-    bl func_020a5410
-_L20a5298:
-    mov r0, r8
-    mov r1, r6
-    bl func_020a5354
-    ldr r3, [r0]
-    mov r1, r8
-    cmp r8, #0
-    ldr r3, [r3, #0x14]
-    addne r1, r8, #4
-    mov r2, sb
-    blx r3
-    add r6, r6, #1
-    cmp r6, r5
-    blt _L20a527c
-_L20a52cc:
-    ldr r0, [r7, #0x28]
-    mov r1, #0
-    str r1, [r8, #0x60]
-    cmp r0, #0xe
-    bgt _L20a5304
-    bge _L20a5310
-    cmp r0, #5
-    bgt _L20a5330
-    cmp r0, #4
-    blt _L20a5330
-    beq _L20a5310
-    cmp r0, #5
-    beq _L20a5320
-    b _L20a5330
-_L20a5304:
-    cmp r0, #0xf
-    beq _L20a5320
-    b _L20a5330
-_L20a5310:
-    mov r0, r8
-    mov r1, r7
-    bl func_020a5740
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
-_L20a5320:
-    mov r0, r8
-    mov r1, r7
-    bl func_020a58ac
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
-_L20a5330:
-    mov r0, r8
-    mov r1, r7
-    bl func_020a55d0
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+    ListWidget* self = (ListWidget*)arg;
+    const ListItemFields* row = (const ListItemFields*)rowArg;
+    long last = -1;
+    long count;
+    long i;
+    self->row = row;
+    func_020a58b4((u8*)self, 0);
+    func_020a5384((u8*)self);
+    count = func_020a5340(self);
+    func_020a536c(self);
+    int ox = row->f5c;
+    int oy = row->f5e;
+    self->originX = ox;
+    self->originY = oy;
+    self->maxAdvance = 0;
+    for (i = 0; i < count; i++) {
+        MsgCmd* cmd;
+        if (last != self->lineBreak) {
+            last = self->lineBreak;
+            func_020a5410((u8*)self, i);
+        }
+        cmd = func_020a5354(self, i);
+        cmd->exec(static_cast<Visitor*>(self), 0);
+    }
+    const ListItemFields* noRow = 0;
+    int mode = row->f28;
+    self->row = noRow;
+    switch (mode) {
+    case 4: case 14: return func_020a5740(self, row);
+    case 5: case 15: return func_020a58ac((u8*)self, row);
+    default: return func_020a55d0((u8*)self, row);
+    }
 }
+#pragma opt_propagation reset
+
+#pragma opt_propagation reset
 
 // rom: 0x020a5340 func_020a5340
-extern "C" int func_020a5340(const WidgetCommands* self)
+extern "C" int func_020a5340(const ListWidget* self)
 {
-    if (self->overrideCommands) return self->overrideCount;
-    return self->commandCount;
+    if (self->commands) return self->commandCount;
+    return self->interpreter.cmdCount;
 }
 
 // rom: 0x020a5354 func_020a5354
-extern "C" MsgCmd* func_020a5354(const WidgetCommands* self, int index)
+extern "C" MsgCmd* func_020a5354(const ListWidget* self, int index)
 {
-    if (self->overrideCommands) return self->overrideCommands[index];
-    return self->commands[index];
+    if (self->commands) return self->commands[index];
+    return self->interpreter.cmds[index];
 }
 
 // rom: 0x020a536c func_020a536c
@@ -530,7 +458,7 @@ extern "C" void func_020a536c(void* self)
 // rom: 0x20a5384 func_020a5384
 extern "C" void func_020a5384(u8* self)
 {
-    int count = func_020a5340((const WidgetCommands*)self);
+    int count = func_020a5340((const ListWidget*)self);
     int i;
     func_020a536c(self);
     *(int*)(self + 0xa0) = 0;
@@ -539,8 +467,8 @@ extern "C" void func_020a5384(u8* self)
     self[0x94] = 1;
     self[0x95] = 0;
     for (i = 0; i < count; i++) {
-        MsgCmd* cmd = func_020a5354((const WidgetCommands*)self, i);
-        (*(MsgCmdFn*)(*(u8**)cmd + 0x14))(cmd, (ListOwner*)self, 0);
+        MsgCmd* cmd = func_020a5354((const ListWidget*)self, i);
+        cmd->exec(static_cast<Visitor*>((ListWidget*)self), 0);
     }
     *(int*)(self + 0xa0) += 1;
     self[0x94] = 0;
@@ -549,13 +477,13 @@ extern "C" void func_020a5384(u8* self)
 // rom: 0x20a5410 func_020a5410
 extern "C" void func_020a5410(u8* self, int start)
 {
-    int count = func_020a5340((const WidgetCommands*)self);
+    int count = func_020a5340((const ListWidget*)self);
     *(int*)(self + 0xa8) = *(int*)(self + 0xb0);
     self[0x94] = 0;
     self[0x95] = 1;
     for (; start < count; start++) {
-        MsgCmd* cmd = func_020a5354((const WidgetCommands*)self, start);
-        (*(MsgCmdFn*)(*(u8**)cmd + 0x14))(cmd, (ListOwner*)self, 0);
+        MsgCmd* cmd = func_020a5354((const ListWidget*)self, start);
+        cmd->exec(static_cast<Visitor*>((ListWidget*)self), 0);
         if (self[0x95] == 0) break;
     }
     if ((*(int*)(self + 0xa8) -= *(int*)(self + 0x98)) < 0) *(int*)(self + 0xa8) = 0;
@@ -564,13 +492,13 @@ extern "C" void func_020a5410(u8* self, int start)
 }
 
 // rom: 0x20a54bc func_020a54bc
-extern "C" int func_020a54bc(WidgetRenderState* self, const WidgetTextCursor* input)
+extern "C" int func_020a54bc(ListWidget* self, const Cursor* input)
 {
     void* font = _ZN11GameContext7getFontEv(GetGlobalContext());
-    WidgetTextCursor cursor = {input->encoding, input->data, input->byteLength};
+    Cursor cursor = {input->enc, input->ptr, input->len};
     int width = 0;
     int code;
-    for (code = _ZN6Cursor4nextEPi(&cursor, 0); code; code = _ZN6Cursor4nextEPi(&cursor, 0)) {
+    for (code = cursor.next(0); code; code = cursor.next(0)) {
         u16 glyph = NNS_G2dFontGetGlyphIndex(font, (u16)code);
         if (glyph == 0xffff) glyph = (*(u16**)font)[1];
         width += NNS_G2dFontGetCharWidthsFromIndex(font, glyph)[2];
@@ -582,9 +510,9 @@ extern "C" int func_020a54bc(WidgetRenderState* self, const WidgetTextCursor* in
 // rom: 0x20a5570 func_020a5570
 // Draw entry `index` of the OAM list selected by the row's layer (tiles[layer / 5]) at the row
 // origin plus the list origin; -1 when that list is not set.
-extern "C" int func_020a5570(ListOwner* self, int index)
+extern "C" int func_020a5570(ListWidget* self, int index)
 {
-    ListItemFields* row = self->row;
+    const ListItemFields* row = self->row;
     u32 list = self->tiles[(int)row->f28 / 5];
     if (list != 0)
         return func_020a49c4(list, index, row->f50 + self->originX, row->f54 + self->originY, row->f58);
@@ -592,7 +520,7 @@ extern "C" int func_020a5570(ListOwner* self, int index)
 }
 
 // rom: 0x20a55d0 func_020a55d0
-extern "C" int func_020a55d0(u8* self, ListItemFields* __restrict item)
+extern "C" int func_020a55d0(u8* self, const ListItemFields* __restrict item)
 {
     int value = item->f28;
     int main = value < 10;
@@ -659,14 +587,14 @@ extern "C" int func_020a5740(void* unused, const ListItemFields* config)
 }
 
 // rom: 0x020a58ac func_020a58ac
-extern "C" int func_020a58ac(u8*, ListItemFields*)
+extern "C" int func_020a58ac(u8*, const ListItemFields*)
 { return 0; }
 
 // rom: 0x020a58b4 func_020a58b4
-extern "C" void func_020a58b4(u8* self, int arg)
+extern "C" void func_020a58b4(u8* self, unsigned int arg)
 {
-    u8* row = *(u8**)(self + 0x60);
-    (*(void (**)(u8*, int))(*(u8**)(row + 0x18) + 4))(row + 4, arg);
+    const ListItemFields* row = ((const ListWidget*)self)->row;
+    row->canvas.funcs->clear(&row->canvas, arg);
 }
 
 struct DispCntMode { u32 bgMode : 3; u32 rest : 29; };
@@ -722,73 +650,74 @@ extern "C" u32 func_020a5a44(int column, int row)
 }
 
 // rom: 0x20a5a58 func_020a5a58
-// Read BG width from the main/sub control register and current BG display mode.
+// Returns the width in pixels of a background layer (0-3) of the main or sub screen, as its control register
+// has it. Layers 2 and 3 are text layers in BG mode 0 and are taken as affine ones in every other mode.
 extern "C" int func_020a5a58(int main, int layer)
 {
-    unsigned int mode = func_020a58d0(main);
-    switch ((main ? 0 : 10) + layer) {
+    unsigned int bgMode = func_020a58d0(main);
+    switch ((main ? 0 : BG_SUB_SCREEN) + layer) {
     case 0:
-        return (*(volatile unsigned short*)0x04000008 & 0x4000) ? 512 : 256;
+        return (REG_BG0CNT & BG_TEXT_WIDE) ? 512 : 256;
 
     case 1:
-        return (*(volatile unsigned short*)0x0400000a & 0x4000) ? 512 : 256;
+        return (REG_BG1CNT & BG_TEXT_WIDE) ? 512 : 256;
 
     case 2:
-        if (!mode) return (*(volatile unsigned short*)0x0400000c & 0x4000) ? 512 : 256;
-        switch (*(volatile unsigned short*)0x0400000c & 0xc000) {
-        case 0: return 128;
-        case 0x4000: return 256;
-        case 0x8000: return 512;
-        case 0xc000: return 1024;
+        if (!bgMode) return (REG_BG2CNT & BG_TEXT_WIDE) ? 512 : 256;
+        switch (REG_BG2CNT & BG_AFFINE_SIZE_MASK) {
+        case BG_AFFINE_128: return 128;
+        case BG_AFFINE_256: return 256;
+        case BG_AFFINE_512: return 512;
+        case BG_AFFINE_1024: return 1024;
         }
         break;
 
     case 3:
-        if (!mode) return (*(volatile unsigned short*)0x0400000e & 0x4000) ? 512 : 256;
-        switch (*(volatile unsigned short*)0x0400000e & 0xc000) {
-        case 0: return 128;
-        case 0x4000: return 256;
-        case 0x8000: return 512;
-        case 0xc000: return 1024;
+        if (!bgMode) return (REG_BG3CNT & BG_TEXT_WIDE) ? 512 : 256;
+        switch (REG_BG3CNT & BG_AFFINE_SIZE_MASK) {
+        case BG_AFFINE_128: return 128;
+        case BG_AFFINE_256: return 256;
+        case BG_AFFINE_512: return 512;
+        case BG_AFFINE_1024: return 1024;
         }
         break;
 
-    case 10:
-        return (*(volatile unsigned short*)0x04001008 & 0x4000) ? 512 : 256;
+    case BG_SUB_SCREEN + 0:
+        return (REG_SUB_BG0CNT & BG_TEXT_WIDE) ? 512 : 256;
 
-    case 11:
-        return (*(volatile unsigned short*)0x0400100a & 0x4000) ? 512 : 256;
+    case BG_SUB_SCREEN + 1:
+        return (REG_SUB_BG1CNT & BG_TEXT_WIDE) ? 512 : 256;
 
-    case 12:
-        if (!mode) return (*(volatile unsigned short*)0x0400100c & 0x4000) ? 512 : 256;
-        switch (*(volatile unsigned short*)0x0400100c & 0xc000) {
-        case 0: return 128;
-        case 0x4000: return 256;
-        case 0x8000: return 512;
-        case 0xc000: return 1024;
+    case BG_SUB_SCREEN + 2:
+        if (!bgMode) return (REG_SUB_BG2CNT & BG_TEXT_WIDE) ? 512 : 256;
+        switch (REG_SUB_BG2CNT & BG_AFFINE_SIZE_MASK) {
+        case BG_AFFINE_128: return 128;
+        case BG_AFFINE_256: return 256;
+        case BG_AFFINE_512: return 512;
+        case BG_AFFINE_1024: return 1024;
         }
         break;
 
-    case 13:
-        if (!mode) return (*(volatile unsigned short*)0x0400100e & 0x4000) ? 512 : 256;
-        switch (*(volatile unsigned short*)0x0400100e & 0xc000) {
-        case 0: return 128;
-        case 0x4000: return 256;
-        case 0x8000: return 512;
-        case 0xc000: return 1024;
+    case BG_SUB_SCREEN + 3:
+        if (!bgMode) return (REG_SUB_BG3CNT & BG_TEXT_WIDE) ? 512 : 256;
+        switch (REG_SUB_BG3CNT & BG_AFFINE_SIZE_MASK) {
+        case BG_AFFINE_128: return 128;
+        case BG_AFFINE_256: return 256;
+        case BG_AFFINE_512: return 512;
+        case BG_AFFINE_1024: return 1024;
         }
         break;
     }
-    func_02019dd4();
+    func_02019dd4(); // no such layer: stops the game
     return 0;
 }
 
 // rom: 0x020a5d38 Cls_021249a4_vf00
-extern "C" unsigned int Cls_021249a4_vf00(const void* self, unsigned int index)
-{ return ((const unsigned int*)((const char*)self + 80))[index]; }
+unsigned int ListWidget::vf00(unsigned int index) const
+{ return slots[index]; }
 
 // rom: 0x20a5d44 Cls_021249a4_vf01
-extern "C" void Cls_021249a4_vf01(void* unused, int index, WidgetTextCursor* out)
+void ListWidget::vf01(int index, Cursor* out)
 {
     GetGlobalContext();
     if (_Z11Game_IsBusyv()) {
@@ -798,35 +727,35 @@ extern "C" void Cls_021249a4_vf01(void* unused, int index, WidgetTextCursor* out
         if (mode == 8 || mode == 11) count = func_020922d0(session);
         if (index < count) {
             const unsigned short* name = (const unsigned short*)(g_stageSlots + index * 52 + 20);
-            out->encoding = _Z16getUtf16Encodingv();
-            out->data = name;
-            out->byteLength = wcslen(name) * 2;
+            out->enc = (Encoding*)_Z16getUtf16Encodingv();
+            out->ptr = (const char*)name;
+            out->len = wcslen(name) * 2;
             return;
         }
     } else if (index == 0) {
         const unsigned short* name = (const unsigned short*)(Slot50_table + g_02171df8.index * 80 + 8);
-        out->encoding = _Z16getUtf16Encodingv();
-        out->data = name;
-        out->byteLength = wcslen(name) * 2;
+        out->enc = (Encoding*)_Z16getUtf16Encodingv();
+        out->ptr = (const char*)name;
+        out->len = wcslen(name) * 2;
         return;
     }
-    out->encoding = _Z16getUtf16Encodingv();
-    out->data = (const unsigned short*)data_020de6f8;
-    out->byteLength = 0;
+    out->enc = (Encoding*)_Z16getUtf16Encodingv();
+    out->ptr = data_020de6f8;
+    out->len = 0;
 }
 
 // rom: 0x20a5e28 Cls_021249a4_vf04
-extern "C" void Cls_021249a4_vf04(WidgetRenderState* self, const WidgetTextCursor* input)
+void ListWidget::v0(const Cursor* input)
 {
-    if (self->suppressed) return;
-    if (self->measureOnly) {
-        self->advance += func_020a54bc(self, input);
+    if (suppressed) return;
+    if (measureOnly) {
+        advance += func_020a54bc(this, input);
         return;
     }
-    void* font = _ZN11GameContext7getFontEv(GetGlobalContext());
-    WidgetTextCursor cursor = {input->encoding, input->data, input->byteLength};
-    for (int code = _ZN6Cursor4nextEPi(&cursor, 0); code; code = _ZN6Cursor4nextEPi(&cursor, 0)) {
-        int width = a5_20c5e00(self->canvas + 4, font, self->x, self->y, self->canvas[self->style + 0x60], (unsigned short)code);
-        self->x += width + self->spacing;
+    NNSG2dFont* font = (NNSG2dFont*)_ZN11GameContext7getFontEv(GetGlobalContext());
+    Cursor cursor = {input->enc, input->ptr, input->len};
+    for (int code = cursor.next(0); code; code = cursor.next(0)) {
+        int width = a5_20c5e00(&row->canvas, font, originX, originY, ((const unsigned char*)&row->colours)[style], (unsigned short)code);
+        originX += width + spacing;
     }
 }

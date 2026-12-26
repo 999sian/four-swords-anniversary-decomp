@@ -200,7 +200,6 @@ void func_02021fb0(void);
 #define func_0204fd40 W6_G20_func_0204fd40
 #define func_0204c178 W6_G20_func_0204c178
 #define func_02076a20 W6_G20_func_02076a20
-#define func_02021a94 W6_G20_func_02021a94
 #define func_02021b78 W6_G20_func_02021b78
 #define func_02021c28 W6_G20_func_02021c28
 #include "regiona20.h"
@@ -226,7 +225,6 @@ struct WMDataSharingInfo {
 
 // --- glyph / canvas tiles ----------------------------------------------------------------------
 extern "C" int func_02021b78(...); // 0x02021b78
-void func_02021a94(u32, u32, int);
 extern "C" u16 data_020cd724[]; // 0x020cd724
 
 // (declarations found between functions in src/regions/w6_g20.cpp)
@@ -238,7 +236,6 @@ static inline u8 centre_of(u8 raw)
 #undef func_0204fd40
 #undef func_0204c178
 #undef func_02076a20
-#undef func_02021a94
 #undef func_02021b78
 #undef func_02021c28
 // (forward declarations: ROM order differs from the old file order)
@@ -647,7 +644,6 @@ extern "C" int func_02021b78(int a, int b)
     return thumb_02083d00(a, b) != 0x43;
 }
 
-#define func_02021a94 W6_G20_func_02021a94
 #define func_02021b78 W6_G20_func_02021b78
 // rom: 0x02021b90 func_02021b90
 void func_02021b90(int param_1, u32 param_2)
@@ -663,13 +659,13 @@ void func_02021b90(int param_1, u32 param_2)
     mask |= func_02021b78(param_1 - 1U & 0xffff, param_2) << 3;
     func_02021a94(data_020cd724[mask], param_1, param_2);
 }
-#undef func_02021a94
 #undef func_02021b78
 
 #define func_02021b90 W5_F2_func_02021b90
 extern "C" {
 // rom: 0x2021c28 func_02021c28
 extern "C" void _Z13func_02021b90ij(int, u32);
+#pragma optimize_for_size on
 extern "C" void TilePropagation::func_02021c28(unsigned int a, unsigned int b, int c)
 {
     if (a == 0x158) {
@@ -687,7 +683,7 @@ extern "C" void TilePropagation::func_02021c28(unsigned int a, unsigned int b, i
         if (mode == 6) {
             const StageState* const (*const* table)[2] = (const StageState* const (*const*)[2])g_tbl19;
             unsigned int kind = table[mode][ctx->pad28[0x20]][0]->kind;
-            if (kind == 11 || (unsigned long)kind == 12UL) {
+            if (kind == 11 || kind == 12) {
                 if (c & 0x8000) {
                     func_02021a94(a, b, c);
                     return;
@@ -713,6 +709,7 @@ extern "C" void TilePropagation::func_02021c28(unsigned int a, unsigned int b, i
     }
     func_02021a94(a, b, c);
 }
+#pragma optimize_for_size reset
 }
 #undef func_02021b90
 

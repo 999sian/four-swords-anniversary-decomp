@@ -1,9 +1,23 @@
+#include "fs_runtime_abi.h"
+#include "../arm9i/arm9_runtime_abi.h"
+// rom: 0x020bc588 _ZN4ntmv3m2d12ManualViewerC1Ev
+// rom: 0x020bec6c _ZN4ntmv3m2d11SoundPlayerC1Ev
+// rom: 0x020be470 _ZN4ntmv3m2d12PageScrollerC1Ev
+// rom: 0x020bea60 _ZN4ntmv3m2d17ManualTouchFilterC1Ev
+// rom: 0x020b7218 _ZN4ntmv3m2d19ArcResourceAccessorC1Ev
+// rom: 0x020b7100 _ZN4ntmv3m2d16ResourceAccessorC2Ev
 #define EXTERN_C_DECL extern "C"
 
 #include "region.h"
+#include "nns_text.h"
+#include "nns_char_canvas.h"
+#include "manual_asset.h"
+#include "draw_context.h"
+#include "page_scroller.h"
+#include "manual.h"
+#include "surface.h"
 #include "r7c_g2d.h"
 #include "../data/font_decoders.h"
-#include "g_020be244_oam.h"
 #include "g_020be244_oam_apply.h"
 #include "../regions/r7_nssnd.h"
 // Callback record embedded at +0x20 of the animation controller.
@@ -140,28 +154,9 @@ static inline u32 SDKPaletteBlockSize(u32 format)
 }
 
 // NFTR font and animation sequence payloads used by the SDK routines below.
-struct SDKWidths
-{
-    s8 left;
-    u8 glyphWidth;
-    s8 charWidth;
-};
-struct SDKFontInfo
-{
-    u8 type;
-    s8 linefeed;
-    u16 alterIndex;
-    SDKWidths defaultWidth;
-    u8 encoding;
-    void* glyph;
-    void* widths;
-    void* map;
-};
-struct SDKFont
-{
-    SDKFontInfo* info;
-    u32 (*nextChar)(const void**);
-};
+typedef NNSG2dCharWidths SDKWidths;
+typedef NNSG2dFontInformation SDKFontInfo;
+typedef NNSG2dFont SDKFont;
 struct SDKCMap
 {
     u16 firstCode, lastCode, mappingType, pad;
@@ -189,13 +184,8 @@ struct SDKSequence
     SDKFrame* frames;
 };
 
-struct SDKCharCanvas;
-struct SDKTextCanvas {
-    SDKCharCanvas* canvas;
-    SDKFont* font;
-    s32 hSpace, vSpace;
-};
-struct SDKTextDirection { s8 x, y; };
+typedef NNSG2dTextCanvas SDKTextCanvas;
+typedef NNSG2dTextDir SDKTextDirection;
 struct SDKBitReader {
     const u8* src;
     s8 bits;
@@ -250,25 +240,6 @@ struct SDKCellRecord
 {
     u16 oamCount, attributes;
     u8* oam;
-};
-struct SDKCharCanvas
-{
-    u32 vram, width, height;
-    u8 format, reserved[3];
-    u32 size;
-    const void* funcs;
-};
-struct SDKAllocator;
-struct SDKAllocatorFuncs
-{
-    void* (*alloc)(SDKAllocator*, u32);
-    void (*free)(SDKAllocator*, void*);
-};
-struct SDKAllocator
-{
-    const SDKAllocatorFuncs* funcs;
-    void* heap;
-    u32 data, reserved;
 };
 
 
@@ -385,12 +356,10 @@ extern "C" void GXS_BeginLoadBGExtPltt(void);
 extern "C" void func_02012e20(...);
 extern "C" void _ZN4ntmv3m2d18m2d_AlphaStateInitEPNS0_10AlphaStateE(...);
 extern "C" void _Z13R1c_WaitBit3aj(...);
-extern "C" void* func_020bc588(...);
 extern "C" void func_0201d678(...);
 extern "C" s32 _Z13func_0201b0f0v(s32 blocking);
 extern "C" void SND_SetMasterPan(...);
 extern "C" void func_0201af5c(...);
-extern "C" void _Z14R1g_CacheRangejj(...);
 extern "C" void _Z12R1c_PackArgsjjjjjjjjjj(...);
 extern "C" s32 SND_IsFinishedCommandTag(u32 tag);
 extern "C" void SND_SetPlayerVolume(...);
@@ -398,9 +367,7 @@ extern "C" void SND_SetTrackAllocatableChannel(...);
 extern "C" s32 _Z21SND_CalcChannelVolumei(...);
 extern "C" void func_0201d6f4(...);
 extern "C" s32 _Z7R1b_PopP7R1bNodePjj(void* queue, void* message, s32 flags);
-extern "C" s32 FS_SeekFile(SDKFSFile*, s32 offset, s32 origin);
 extern "C" void MI_CpuFill8(void* dst, u32 value, u32 size);
-extern "C" u32 _Z13func_02019704v(void);
 extern "C" void SND_InvalidateBankData(const void* begin, const void* end);
 extern "C" void* _Z11R1b_ResolvePhi(void* archive, u32 index);
 extern "C" u32 SND_GetWaveDataCount(u32 archive);
@@ -413,7 +380,7 @@ extern "C" void func_020138b8(...);
 extern "C" void func_02015588(...);
 extern "C" void func_02013930(...);
 extern "C" void func_0201476c(...);
-extern "C" void data_020df054(...);
+extern "C" const u16 data_020df054[][4]; // OBJ width by shape and size
 extern "C" void GXS_LoadBGExtPltt(const void*, u32, u32);
 extern "C" void func_020156b0(u32, const void*, void*, u32, u32);
 
@@ -426,8 +393,7 @@ extern "C" void _ZN4ntmv3m2d12m2d_pageDrawEPNS0_4PageEPv(...);
 extern "C" void blit(...);
 extern "C" void _Z13R1c_TestBit38j(...);
 extern "C" void _Z13func_0201c67cv(...);
-extern "C" void _ZN4ntmv3m2d12m2d_AppStartEPvPKcS3_S3_it(...);
-extern "C" void func_020bc6c4(...);
+extern "C" unsigned char* func_020bc6c4(unsigned char*);
 extern "C" void _ZN4ntmv3m2d15m2d_CheckHeaderEPKcj(...);
 extern "C" void func_0201d698(...);
 extern "C" void _Z13func_0201b2b0v(...);
@@ -453,7 +419,6 @@ extern "C" void func_02015af8(...);
 extern "C" s32 FS_ReadFile(SDKFSFile*, void*, s32 size);
 extern "C" void _Z15R1e_TableSplicePvjS_(void* bank, u32 slot, void* wave);
 extern "C" void _Z16R1h_DCFlushRangeii(void* data, u32 size);
-extern "C" void _Z13R1h_EnableIrqj(u32 state);
 extern "C" void SND_InvalidateSeqData(const void* begin, const void* end);
 extern "C" void _Z13func_0201bb48v(void* bank);
 extern "C" void _Z13R1i_DrainLinkP6R1iCtx(void* archive);
@@ -470,10 +435,10 @@ extern "C" void (* const data_020df02c[4])();
 extern "C" s32 abs(s32 value);
 extern "C" void func_02015ac8(const void* src, void* dst, u32 bytes);
 extern "C" void MIi_CpuClear16(u32 value, void* dst, u32 size);
-extern "C" void data_02127194(...);
+extern "C" SDKOamLoadFunc data_02127194[];
 extern "C" void func_020139b4(...);
 extern "C" void func_02014808(...);
-extern "C" void data_020df03c(...);
+extern "C" const u16 data_020df03c[][4]; // OBJ height by shape and size
 extern "C" void GXS_EndLoadBGExtPltt(void);
 extern "C" const u16 data_020df07c[];
 extern "C" void DC_FlushRange(const void*, u32);
@@ -481,9 +446,9 @@ extern "C" void func_02015d0c(const void* src, void* dst, u32 size);
 extern "C" const u8 data_020df144[4][4][2]; // OBJ shape/size by [log2 h][log2 w]
 extern "C" const u32 data_020df164[4][4];
 extern "C" void func_02015b10(...);
-extern "C" void (* const data_020df12c[3])();
-extern "C" void (* const data_020df138[3])();
-extern "C" void (* const data_020df120[3])();
+extern "C" const SDKCharCanvasFunctions data_020df12c;
+extern "C" const SDKCharCanvasFunctions data_020df138;
+extern "C" const SDKCharCanvasFunctions data_020df120;
 extern "C" void func_02019dd4(...);
 extern "C" const u32 data_020df1a4[8];
 #define REGW_DATA(addr) (REGW(addr, (addr) - 0x20, (addr) + 0xc0))
@@ -681,78 +646,27 @@ struct SDKSoundHandle {
 };
 
 // PageScroller / m2d draw views (ManualViewer helpers, see src/m2d/manual.h).
-struct M2dRect { s16 x, y, w, h; };
+typedef ntmv::m2d::SurfaceBounds M2dRect;
 namespace ntmv { namespace m2d {
 struct Page;
 struct LayoutSized;
-struct AlphaState {
-    M2dRect bounds;                 // +0x00
-    s16 clip[4];                    // +0x08
-    u16* bitmap;                    // +0x10
-    s16 bitmapW, bitmapH;           // +0x14
-    const void* const* palettes;    // +0x18
-    Page* page;                     // +0x1c
-    u32 unk20;                      // +0x20
-};
 M2dRect m2d_boundsFromHeader(const LayoutSized* h);
 void m2d_AlphaStateInit(AlphaState* st);
 void m2d_pageUpdateRoot(Page* page, void* st);
 void m2d_pageDraw(Page* page, void* st);
 } }
-struct PageScroller {
-    void* owner;                    // +0x00
-    ntmv::m2d::Page* page;          // +0x04
-    const void* const* palettes;    // +0x08
-    s16 viewW, viewH;               // +0x0c
-    u16* bitmap;                    // +0x10
-    s16 bitmapW, bitmapH;           // +0x14
-    const void* wallpaper;          // +0x18
-    s16 top, bottom;                // +0x1c
-    s16 blitTop, blitBottom;        // +0x20
-    s16 target, anchor;             // +0x24
-    u8 dirty;                       // +0x28
-};
+typedef ntmv::m2d::PageScroller PageScroller;
 extern "C" u8* data_02186fd0[];                   // OAM manager state; [2] = 0x30-byte entries
-// ManualViewer fields touched here (full layout: src/m2d/manual.h).
-struct M2dPoint { s16 x, y; };
-namespace ntmv { namespace m2d {
-struct ScrollIndicator {
-    void (**vtbl)(ScrollIndicator*, const M2dPoint*); // [2] = setPosition
-    s16 x;                          // +0x04
-    void layout(int height);
-};
-} }
-struct ManualViewer {
-    u8 heap[0x18];                  // +0x00
-    u8 narcM2M[0x68];               // +0x18 SDKFSArchive
-    u8 m2mMounted;                  // +0x80
-    u8 pad81[3];
-    u8 narcM2U[0x68];               // +0x84 SDKFSArchive
-    u8 m2uMounted;                  // +0xec
-    u8 padED[0x358 - 0xed];
-    u8* toc;                        // +0x358 ManualTocPanel*
-    u8 pad35c[0x364 - 0x35c];
-    ntmv::m2d::ScrollIndicator* indicator[2]; // +0x364
-    u8 pad36c[0x40616 - 0x36c];
-    s16 dragDelta[3];               // +0x40616
-    s16 flingVel;                   // +0x4061c
-    s16 inputState;                 // +0x4061e
-    u8 dragArea, exitRequested;     // +0x40620
-    u8 flag622, flag623, flag624;   // +0x40622
-};
+typedef ntmv::m2d::ManualViewer ManualViewer;
+typedef ntmv::m2d::Point M2dPoint;
 struct SDKSoundPlayerHeap {
     NNS_FND_LIST_OBJ link;          // +0x00
     SDKSoundHeap* heap;             // +0x08
     SDKSoundSequencePlayer* sequence; // +0x0c
     s32 playerNo;                   // +0x10
 };
-struct M2dTPData { u16 x, y, touch, validity; };
-// Touch debouncer over the 9-entry touch-panel auto-sampling ring.
-struct M2dTouchFilter {
-    M2dTPData samples[9];           // +0x00
-    u8 downCount, upCount, held;    // +0x48
-    u16 x, y;                       // +0x4c last position sampled while held
-};
+typedef ntmv::m2d::ManualTouchSample M2dTPData;
+typedef ntmv::m2d::ManualTouchFilter M2dTouchFilter;
 struct SDKOamManager {
     u32 type;
     u16 fromIdx, lastIdx, nextIdx;                   // +0x04
@@ -768,7 +682,6 @@ extern "C" void setFade(ManualViewer* mv, s32 level);
 extern "C" void setWindowSlide(ManualViewer* mv, s32 x);
 extern "C" void showScrollIndicators(ManualViewer* mv, s32 tall);
 extern "C" void func_020be434(M2dRect* out, ntmv::m2d::Page* page);
-extern "C" void func_020be470(PageScroller* s);
 extern "C" void func_020be4b8(void);
 extern "C" void setOwner(void* self, unsigned int value);
 extern "C" void func_020be4c4(PageScroller* s, ntmv::m2d::Page* page);
@@ -787,32 +700,13 @@ extern "C" void func_020be8e8(PageScroller* s, ntmv::m2d::AlphaState* st);
 extern "C" unsigned int func_020be9e4(const void* self);
 struct M2dPad { u16 trig, release, held; };
 extern "C" void func_020be9f0(M2dPad* pad);
-extern "C" void func_020bea60(M2dTouchFilter* t);
 extern "C" void func_020beaa4(void* dst);
 extern "C" const M2dTPData data_020df014; // default raw sample: touching, valid
 struct M2dTouch { u16 x, y; u8 held, trigger, release; };
 extern "C" u8 func_020beb00(M2dTouchFilter* t, M2dTouch* out);
-extern "C" void func_020bec6c(void* self);
 extern "C" void func_020bec7c(void);
-struct M2dSoundEntry {
-    SDKSoundSequencePlayer* handle; // +0x00 NNS sound handle
-    u32 id;                         // +0x04
-    u32 active;                     // +0x08
-    u32 touched;                    // +0x0c
-    u8 pad10[8];
-};
-struct M2dSoundPlayer {
-    u32 initialized;                // +0x00
-    u32 unk04;
-    s32 count;                      // +0x08
-    u32 unk0c;                      // +0x0c
-    u8 archive[0xb4 - 0x10];        // +0x10
-    M2dSoundEntry entries[16];      // +0xb4
-    SDKSoundSequencePlayer* extraHandle; // +0x234
-    u32 extraId;                    // +0x238
-    u32 extraActive;                // +0x23c
-    s32 cursor;                     // +0x240
-};
+typedef ntmv::m2d::ManualSoundEntry M2dSoundEntry;
+typedef ntmv::m2d::SoundPlayer M2dSoundPlayer;
 extern "C" void m2d_SoundInit(M2dSoundPlayer* sp, const void* sdat);
 extern "C" void m2d_SoundUpdate(M2dSoundPlayer* sp);
 extern "C" M2dSoundEntry* func_020beda0(M2dSoundPlayer* sp, u32 id, s32 pan);
@@ -821,12 +715,6 @@ extern "C" M2dSoundEntry* func_020beed4(M2dSoundPlayer* sp, s32 force);
 extern "C" s32 func_020bef68(void* self, s32 v, s32 lo, s32 hi);
 extern "C" s32 func_020bef98(void* self, s32 v, s32 lo, s32 hi);
 extern "C" s32 func_020befb4(void* self, s32 v, s32 lo, s32 hi);
-extern "C" void func_020befd0(void** slot, SDKAllocator* allocator, s32 b, s32 c, s32 d);
-extern "C" void func_020beff4(void** slot, SDKAllocator* allocator, s32 b, s32 c, s32 d, u16 e);
-extern "C" void func_020bf05c(void** handle);
-extern "C" void func_020bf06c(void** slot, SDKAllocator* allocator);
-struct SDKLangList; struct M2dResAccessor;
-extern "C" s32 func_020bf09c(SDKLangList* out, const char* name, M2dResAccessor* acc);
 extern "C" void func_020bf184(void);
 extern "C" void func_020bf200(void);
 extern "C" void NNS_Snd_unknown_020bf230(u32 value);
@@ -977,7 +865,7 @@ extern "C" SDKExpBlock* RemoveMBlock(SDKExpBlockList* list, SDKExpBlock* block);
 extern "C" SDKExpBlock* InsertMBlock(SDKExpBlockList* list, SDKExpBlock* block, SDKExpBlock* previous);
 extern "C" NNSi_FndHeapMBlock* InitMBlock(NNSi_FndHeapRegion* arena, u16 size);
 extern "C" SDKExpHeap* InitExpHeap(void* start, void* end, u16 flags);
-extern "C" void* func_020c22d4(SDKExpBlockList* list, SDKExpBlock* block, u8* addr, u32 size, s32 direction);
+extern "C" void* func_020c22d4(SDKExpBlockList* list, SDKExpBlock* block, u8* addr, u32 size, u16 direction);
 extern "C" void* AllocFromHead(void* heap, u32 size, u32 alignment);
 extern "C" void* AllocFromTail(void* heap, u32 size, u32 alignment);
 extern "C" s32 RecycleRegion(SDKExpBlockList* blocks, const NNSi_FndHeapRegion* region);
@@ -1014,7 +902,7 @@ extern "C" void NNS_FndInitAllocatorForExpHeap(SDKAllocator* a, void* heap, u32 
 extern "C" s32 NNS_G2dGetUnpackedAnimBank(R7CBinFile* file, void** out);
 extern "C" s32 parse_NANR(R7CBinFile* file, void** out);
 extern "C" void func_0201ae64(u32 value);
-extern "C" void func_020bce14(void* p);
+extern "C" void func_020bce14(unsigned char* p);
 // Unpacked ABNK payload: offsets are rebased to pointers in place.
 struct SDKAnimBankData {
     u16 sequenceCount, frameCount;  // +0x00
@@ -1063,7 +951,7 @@ extern "C" void func_020c34c0(const void* src, u32 offset, u32 bytes);
 extern "C" void func_020c34d0(void);
 extern "C" s32 NNSi_G2dOamManagerReserveRanges(SDKOamManager* m, u16 from, u16 count, u32 type);
 extern "C" s32 NNS_G2dEntryOamManagerOam(SDKOamManager* m, const SDKOamEntry* oams, u16 num);
-extern "C" void NNS_G2dApplyOamManagerToHW(void);
+extern "C" void NNS_G2dApplyOamManagerToHW(SDKOamManager* m);
 extern "C" void NNS_G2dResetOamManagerBuffer(SDKOamManager* m);
 extern "C" u16 NNS_G2dGetOamManagerOamCapacity(const SDKOamManager* m);
 extern "C" void NNSi_G2dInitPlttRefs(u32* refs);
@@ -1099,7 +987,6 @@ extern "C" void NNS_G2dInitCellAnimation(R7CCellAnim* self, void* seq, void* ban
 extern "C" void func_020c404c(R7CCellAnim* self, void* seq);
 extern "C" void NNS_G2dTickCellAnimation(R7CCellAnim* self, s32 frames);
 extern "C" void NNS_G2dSetCellAnimationCurrentFrame(R7CCellAnim* self, u32 index);
-extern "C" void NNSi_G2dMakeCellToOams(void);
 extern "C" u8* func_020c4408(s32 index);
 extern "C" void func_020c4420(s32 index, u32 a, u32 b);
 extern "C" void func_020c4444(s32 type, SDKCellPalette* plt, SDKCellPaletteSwap* swap);
@@ -1110,7 +997,6 @@ extern "C" void func_020c4704(s32 type, SDKCellPalette* plt, const u16* info, SD
 extern "C" void func_020c4774(s32 type, void* b, u32 c);
 extern "C" void func_020c4850(s32 type, void* b);
 struct SDKScreenData { u16 w, h; u16 colorMode, format; u32 size; u32 data[1]; };
-extern "C" void func_020c491c(void* dst, const SDKScreenData* scr, s32 srcX, s32 srcY, s32 dstX, s32 dstY, s32 dstW, s32 dstH, s32 w, s32 h);
 extern "C" void func_020c4b44(u8* dst, const SDKScreenData* scr, s32 srcX, s32 srcY, s32 dstX, s32 dstY, s32 dstW, s32 w, s32 h);
 extern "C" void func_020c4bac(u16* dst, const SDKScreenData* scr, s32 srcX, s32 srcY, s32 dstX, s32 dstY, s32 dstW, s32 w, s32 h);
 extern "C" void NNS_G2d_unknown_020c4c18(s32 type, const u16* info, void* c, SDKCellPalette* plt, u32 e, SDKCellPaletteSwap* swap);
@@ -1127,18 +1013,9 @@ extern "C" void func_020c50ec(SDKTextSize* out, SDKFont* font, s32 hSpace, s32 v
 extern "C" u32 func_020c5180(u32 x, u32 y, u32 w, u32 h, u32 lw, u32 lh);
 extern "C" u32 func_020c5268(const u8* pair);
 extern "C" void func_020c5284(u32* dst, u32 x, u32 y, u32 w, u32 h, u32 value, u32 bpp);
-extern "C" void func_020c53b4(void);
-extern "C" void func_020c55e8(void);
-extern "C" void func_020c577c(void);
 extern "C" void func_020c5984(const SDKCharCanvas* cc, u32 color);
 extern "C" void func_020c59d4(const SDKCharCanvas* cc, u32 color);
-extern "C" void func_020c5a54(void);
-extern "C" void func_020c5bec(void);
-extern "C" void func_020c5dd8(SDKCharCanvas* cc, u32 vram, u32 w, u32 h, u32 fmt, const void* funcs, u32 size);
-extern "C" s32 a5_20c5e00(const SDKCharCanvas* canvas, SDKFont* font, s32 x, s32 y, s32 color, u32 character);
-extern "C" void a5_20c5f1c(SDKCharCanvas* cc, u32 vram, u32 w, u32 h, u32 fmt);
-extern "C" void NNS_G2dCharCanvasInitForOBJ1D(SDKCharCanvas* cc, u32 vram, s32 w, s32 h, u32 fmt);
-extern "C" void func_020c5fcc(SDKCharCanvas* cc, u32 vram, u32 w, u32 h, u32 fmt);
+extern "C" void func_020c5dd8(SDKCharCanvas* cc, void* vram, u32 w, u32 h, u32 fmt, const SDKCharCanvasFunctions* funcs, u32 size);
 extern "C" void func_020c6008(u16* dst, s32 w, s32 h, s32 x, s32 y, s32 scrW, s32 chr, u32 pal);
 extern "C" void func_020c60b8(u8* dst, s32 w, s32 h, s32 stride, s32 chr);
 extern "C" void func_020c6198(u16* dst, s32 w, s32 h, s32 stride, s32 chr, u32 pal);
@@ -1153,8 +1030,6 @@ extern "C" s32 func_020c6250(SDKOamAttr* oam, s32 w, s32 h, s32 x, s32 y, s32 bp
 extern "C" s32 func_020c6550(SDKOamAttr* oam, s32 w, s32 h, s32 x, s32 y, s32 bpp8, s32 chr);
 extern "C" void func_020c6828(const SDKTextCanvas* tc, s32 x, s32 y, s32 color, const void* text, const void** next, SDKTextDirection dir);
 extern "C" void func_020c68dc(const SDKTextCanvas* tc, s32 x, s32 y, s32 width, s32 color, u32 flags, const void* text, SDKTextDirection dir);
-extern "C" void func_020c6a2c(const SDKTextCanvas* tc, s32 x, s32 y, s32 color, u32 flags, const void* text, SDKTextDirection dir);
-extern "C" void func_020c6b50(const SDKTextCanvas* tc, s32 x, s32 y, s32 width, s32 height, s32 color, u32 flags, const void* text, SDKTextDirection dir);
 extern "C" s32 NNS_G2dGetUnpackedFont(const void* file, SDKFontInfo** out);
 extern "C" void NNSi_G2dUnpackNFTR(R7CBinFile* file);
 extern "C" u32 func_020c6ecc(SDKBitReader* reader, s32 count);
@@ -1173,10 +1048,10 @@ extern "C" void shutdown(ManualViewer* mv)
     func_020bf25c();
     func_02012e68();
     *(volatile u32*)0x4001000 &= ~0x10000;
-    if (mv->flag622) func_02012fd8(-1);
+    if (mv->f622) func_02012fd8(-1);
     func_02012c40();
-    if (mv->flag623) func_02012e20(1);
-    if (!mv->flag624) func_0218a860(0);
+    if (mv->f623) func_02012e20(1);
+    if (!mv->f624) func_0218a860(0);
     if (mv->m2mMounted) func_020c2b10((SDKFSArchive*)mv->narcM2M);
     if (mv->m2uMounted) func_020c2b10((SDKFSArchive*)mv->narcM2U);
 }
@@ -1192,7 +1067,7 @@ extern "C" void resetDragHistory(ManualViewer* mv)
 // rom: 0x020be32c setFade
 extern "C" void setFade(ManualViewer* mv, s32 level)
 {
-    if (!mv->toc[0xad])
+    if (!mv->toc->arrowsOff)
         func_020130ec(0x4000050, 0x28, level);
     func_020130ec(0x4001050, 0x28, level);
 }
@@ -1204,7 +1079,7 @@ extern "C" void setWindowSlide(ManualViewer* mv, s32 x)
     s32 right = 0x100;
     if (x > 0) right = 0x100 - x;
     else left = -x;
-    if (!mv->toc[0xad]) {
+    if (!mv->toc->arrowsOff) {
         *(volatile u16*)0x4000040 = ((left << 8) & 0xff00) | (right & 0xff);
         *(volatile u16*)0x4000044 = 0x94;
     }
@@ -1221,7 +1096,7 @@ extern "C" void showScrollIndicators(ManualViewer* mv, s32 tall)
     M2dPoint pt;
     pt.y = height / 2 + 0x12;
     pt.x = x;
-    ind->vtbl[2](ind, &pt);
+    ind->setPos(pt);
     mv->indicator[0]->layout(height);
 }
 
@@ -1235,26 +1110,6 @@ extern "C" void func_020be434(M2dRect* out, ntmv::m2d::Page* page)
     out->h = r.h;
 }
 
-// rom: 0x020be470 func_020be470
-extern "C" void func_020be470(PageScroller* s)
-{
-    s->owner = 0;
-    s->page = 0;
-    s->palettes = 0;
-    s->viewW = 0;
-    s->viewH = 0;
-    s->bitmap = 0;
-    s->bitmapW = 0;
-    s->bitmapH = 0;
-    s->wallpaper = 0;
-    s->top = 0;
-    s->bottom = 0;
-    s->blitTop = 0;
-    s->blitBottom = 0;
-    s->target = 0;
-    s->anchor = 0;
-    s->dirty = 0;
-}
 
 // rom: 0x020be4b8 func_020be4b8
 extern "C" void func_020be4b8(void)
@@ -1362,11 +1217,11 @@ extern "C" s32 func_020be66c(PageScroller* s, u8* jumped)
 // rom: 0x020be70c func_020be70c
 extern "C" void func_020be70c(PageScroller* s, ntmv::m2d::AlphaState* st)
 {
-    func_020be434(&st->bounds, s->page);
-    st->bitmap = s->bitmap;
-    st->bitmapW = s->bitmapW;
-    st->bitmapH = s->bitmapH;
-    st->palettes = s->palettes;
+    func_020be434(&st->surface.bounds, s->page);
+    st->surface.pixels = s->bitmap;
+    st->surface.stride = s->bitmapW;
+    st->surface.height = s->bitmapH;
+    st->fonts = s->fonts;
     st->page = s->page;
 }
 
@@ -1380,11 +1235,7 @@ extern "C" void func_020be750(PageScroller* s)
     ntmv::m2d::m2d_pageUpdateRoot(s->page, &st);
 }
 
-struct M2dClipRect {
-    s16 x0, y0, x1, y1;
-    M2dClipRect() {}
-    M2dClipRect(s16 a, s16 b, s16 c, s16 d) { x0 = a; y0 = b; x1 = c; y1 = d; }
-};
+typedef ntmv::m2d::ClipRect M2dClipRect;
 // render() keeps 0x18 bytes of frame below its AlphaState that it never touches; the ROM's
 // `sub sp,#0x3c` / `add r5,sp,#0x18` pin this layout.
 struct M2dDrawEnv {
@@ -1406,7 +1257,7 @@ extern "C" void func_020be798(PageScroller* s)
     } else {
         r = M2dClipRect(0, s->top, s->viewW, s->blitTop);
     }
-    *(M2dClipRect*)env.st.clip = r;
+    env.st.surface.clip = r;
     ntmv::m2d::m2d_pageDraw(s->page, &env.st);
     func_020be8e8(s, &env.st);
 }
@@ -1448,10 +1299,10 @@ extern "C" void func_020be8e8(PageScroller* s, ntmv::m2d::AlphaState* st)
     s16 width;
     s16 y = bounds.h - bounds.y;
     if (y < 174) y = 174;
-    if (st->clip[3] < y) return;
+    if (st->surface.clip.y1 < y) return;
     tex = &s->wallpaper;
-    const volatile M2dPoint* size = (const volatile M2dPoint*)*(const void* volatile*)&s->wallpaper;
-    s16 clipTop = *(volatile s16*)&st->clip[1];
+    const volatile M2dPoint* size = (const volatile M2dPoint*)((const volatile PageScroller*)s)->wallpaper;
+    s16 clipTop = ((const volatile ntmv::m2d::AlphaState*)st)->surface.clip.y0;
     s16 height = size->y;
     width = size->x;
     if (clipTop > y) {
@@ -1459,11 +1310,11 @@ extern "C" void func_020be8e8(PageScroller* s, ntmv::m2d::AlphaState* st)
         delta &= ~15;
         y = delta + y;
     }
-    for (; y < st->clip[3]; y += height) {
+    for (; y < st->surface.clip.y1; y += height) {
         for (x = 0; x < s->viewW; x += width) {
             pos.x = x;
             pos.y = y;
-            blit(st, &pos, &tex);
+            blit(&st->surface, &pos, &tex);
         }
     }
 }
@@ -1482,21 +1333,6 @@ extern "C" void func_020be9f0(M2dPad* pad)
     pad->held = cur;
 }
 
-// rom: 0x020bea60 func_020bea60
-extern "C" void func_020bea60(M2dTouchFilter* t)
-{
-    t->downCount = 0;
-    t->upCount = 0;
-    t->held = 0;
-    t->x = 0;
-    t->y = 0;
-    for (s32 i = 0; i < 9; i++) {
-        t->samples[i].touch = 0;
-        t->samples[i].validity = 0;
-        t->samples[i].x = 0;
-        t->samples[i].y = 0;
-    }
-}
 
 // rom: 0x020beaa4 func_020beaa4
 extern "C" void func_020beaa4(void* dst)
@@ -1545,9 +1381,6 @@ extern "C" u8 func_020beb00(M2dTouchFilter* t, M2dTouch* out)
     return out->trigger;
 }
 
-// rom: 0x020bec6c func_020bec6c
-extern "C" void func_020bec6c(void* self)
-{ *(unsigned int*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 4) = 0; }
 
 // rom: 0x020bec7c func_020bec7c
 extern "C" void func_020bec7c(void)
@@ -1669,45 +1502,47 @@ extern "C" s32 func_020befb4(void* self, s32 v, s32 lo, s32 hi)
 }
 
 // rom: 0x020befd0 func_020befd0
-extern "C" void func_020befd0(void** slot, SDKAllocator* allocator, s32 b, s32 c, s32 d)
+extern "C" void func_020befd0(ntmv::m2d::ManualViewer** slot, SDKAllocator* allocator,
+                              const char* b, const char* c, NNSG2dFont* const* fonts)
 {
-    func_020beff4(slot, allocator, b, c, d, 0);
+    func_020beff4(slot, allocator, b, c, fonts, 0);
 }
 
 // rom: 0x020beff4 func_020beff4
-extern "C" void func_020beff4(void** slot, SDKAllocator* allocator, s32 b, s32 c, s32 d, u16 e)
+#pragma push
+#pragma use_simple_stdpnew on
+extern "C" void func_020beff4(ntmv::m2d::ManualViewer** slot, SDKAllocator* allocator,
+                              const char* b, const char* c, NNSG2dFont* const* fonts, u16 e)
 {
-    void* p = NNS_FndAllocFromAllocator(allocator, 0x40628);
-    if (p) p = func_020bc588(p);
-    _ZN4ntmv3m2d12m2d_AppStartEPvPKcS3_S3_it(p, allocator, b, c, d, e);
+    ntmv::m2d::ManualViewer* p = (ntmv::m2d::ManualViewer*)NNS_FndAllocFromAllocator(allocator, 0x40628);
+    if (p) p = new (p) ntmv::m2d::ManualViewer;
+    _ZN4ntmv3m2d12m2d_AppStartEPvPKcS3_S3_it(p, allocator, b, c, fonts, e);
     *slot = p;
 }
+#pragma pop
 
 // rom: 0x020bf05c func_020bf05c
-extern "C" void func_020bf05c(void** handle)
+extern "C" void func_020bf05c(ntmv::m2d::ManualViewer** handle)
 {
-    func_020bce14(*handle);
+    func_020bce14((unsigned char*)*handle);
 }
 
 // rom: 0x020bf06c func_020bf06c
-extern "C" void func_020bf06c(void** slot, SDKAllocator* allocator)
+extern "C" void func_020bf06c(ntmv::m2d::ManualViewer** slot, SDKAllocator* allocator)
 {
-    void* p = *slot;
-    func_020bc6c4(p);
+    ntmv::m2d::ManualViewer* p = *slot;
+    func_020bc6c4((unsigned char*)p);
     NNS_FndFreeToAllocator(allocator, p);
     *slot = 0;
 }
 
-// NTLI language list: the 'mtl1' block's count and u16 language ids.
-struct SDKLangList { u16 count; const u16* langs; };
-struct M2dResAccessor { const void* (* const* vtbl)(M2dResAccessor*, u32, const char*); };
 struct SDKNtHeader { u32 magic; u16 bom; u16 version; u32 size; u16 headerSize; u16 numBlocks; };
 struct SDKNtBlock { s8 kind[4]; u32 size; };
 
 // rom: 0x020bf09c func_020bf09c
-extern "C" s32 func_020bf09c(SDKLangList* out, const char* name, M2dResAccessor* acc)
+extern "C" s32 func_020bf09c(ManualLanguageList* out, const char* name, ntmv::m2d::ResourceAccessor* acc)
 {
-    const SDKNtHeader* hdr = (const SDKNtHeader*)acc->vtbl[2](acc, 'ntli', name);
+    const SDKNtHeader* hdr = (const SDKNtHeader*)acc->find('ntli', name);
     if (!hdr) return 0;
     if (!((bool (*)(const void*, u32))_ZN4ntmv3m2d15m2d_CheckHeaderEPKcj)(hdr, 'NTLI')) return 0;
     u16 ver = hdr->version;
@@ -1804,7 +1639,7 @@ extern "C" s32 func_020bf2b4(void)
         func_0201aeec(data_021819a0[data_02181964.cur]);
         data_02181964.commandTag = _Z11R1h_SndPickv();
         if (data_02181964.cur == 0) data_02181964.cur = 1; else data_02181964.cur = 0;
-        _Z14R1g_CacheRangejj(data_021819a0[data_02181964.cur], sizeof(data_021819a0[0]));
+        R1g_CacheRange(data_021819a0[data_02181964.cur], sizeof(data_021819a0[0]));
         _Z13func_0201b2b0v(0);
         return 1;
     }
@@ -2499,34 +2334,30 @@ extern "C" void func_020c048c(void)
 }
 
 // rom: 0x020c050c func_020c050c
-extern "C" void func_020c050c(void* archive,const void* sdat)
+extern "C" void func_020c050c(void* archive, const void* sdat)
 {
- NNS_SND_ARC* arc=(NNS_SND_ARC*)archive;
- u8* base=(u8*)sdat;
- func_02015af8(base,arc,0x30);
- void* none=0;
- u8* dir=(u8*)none;
- if(arc->dirOffset) dir=base+arc->dirOffset;
- arc->dir=dir;
- u8* fat=0;
- if(arc->fatOffset) fat=base+arc->fatOffset;
- arc->fat=fat;
- u8* sym;
- if(arc->sym2Offset==0) sym=0;
- else sym=base+arc->sym2Offset;
- arc->sym2=sym;
- arc->chunkSize=0;
- for(u32 i=0;i<((NNS_SND_ARC_FAT*)arc->fat)->count;i++) {
-   NNS_SND_ARC_FILE* f=&((NNS_SND_ARC_FAT*)arc->fat)->files[i];
-   void** loaded=&f->loaded;
-   u32 offset=*(u32*)((u8*)loaded-8);
-   void* p;
-   if(offset==0) p=none;
-   else p=base+offset;
-   *loaded=p;
- }
- arc->zeroed=(u32)none;
- sdkCurrentArchive=(SDKSoundArchive*)arc;
+    NNS_SND_ARC* arc = (NNS_SND_ARC*)archive;
+    u8* base = (u8*)sdat;
+    func_02015af8(base, arc, 0x30);
+    u8* none = 0;
+    u8* dir = none;
+    if (arc->dirOffset) dir = base + arc->dirOffset;
+    arc->dir = dir;
+    u8* fat = 0;
+    if (arc->fatOffset) fat = base + arc->fatOffset;
+    arc->fat = fat;
+    arc->sym2 = arc->sym2Offset == 0 ? 0 : base + arc->sym2Offset;
+    arc->chunkSize = 0;
+
+    // Each in-memory FAT entry points into this archive, unless its offset is zero.
+    for (u32 i = 0; i < ((NNS_SND_ARC_FAT*)arc->fat)->count; i++) {
+        NNS_SND_ARC_FILE* file = &((NNS_SND_ARC_FAT*)arc->fat)->files[i];
+        void** loaded = &file->loaded;
+        u32 offset = *(u32*)((u8*)loaded - 8);
+        *loaded = offset == 0 ? none : base + offset;
+    }
+    arc->zeroed = (u32)none;
+    SDKSoundCurrentArchive = (SDKSoundArchive*)arc;
 }
 
 // rom: 0x020c05c4 NNS_SndArcSetCurrent
@@ -3026,11 +2857,11 @@ extern "C" void func_020c1390(void* data, SDKSoundArchive* archive, u32 index)
     SDKSoundArchive* previous;
     u32 state;
     if (!archive) return;
-    state = _Z13func_02019704v();
+    state = func_02019704();
     previous = NNS_SndArcSetCurrent(archive);
     if (data == func_020c0994(index)) func_020c09bc(index, 0);
     NNS_SndArcSetCurrent(previous);
-    _Z13R1h_EnableIrqj(state);
+    R1h_EnableIrq(state);
 }
 
 // rom: 0x020c13e8 func_020c13e8
@@ -3310,7 +3141,7 @@ extern "C" void func_020c1d0c(SDKSoundStreamControl* stream)
 // rom: 0x020c1d30 func_020c1d30
 extern "C" void func_020c1d30(NNS_FND_LIST* list, void* stream)
 {
-    u32 state = _Z13func_02019704v();
+    u32 state = func_02019704();
     NNS_FND_LIST_OBJ* buffer = NNS_FndGetNextListObject(list, 0);
     while (buffer) {
         NNS_FND_LIST_OBJ* next = NNS_FndGetNextListObject(list, buffer);
@@ -3320,15 +3151,15 @@ extern "C" void func_020c1d30(NNS_FND_LIST* list, void* stream)
         }
         buffer = next;
     }
-    _Z13R1h_EnableIrqj(state);
+    R1h_EnableIrq(state);
 }
 
 // rom: 0x020c1da0 func_020c1da0
 extern "C" void func_020c1da0(NNS_FND_LIST_OBJ* buffer)
 {
-    u32 state = _Z13func_02019704v();
+    u32 state = func_02019704();
     func_020c1efc((NNS_FND_LIST*)(u32)(REGW_DATA(0x021848fc)), buffer);
-    _Z13R1h_EnableIrqj(state);
+    R1h_EnableIrq(state);
 }
 
 // rom: 0x020c1dcc func_020c1dcc
@@ -3630,101 +3461,51 @@ extern "C" SDKExpHeap* InitExpHeap(void* start, void* end, u16 flags)
     return heap;
 }
 
-// rom: 0x020c22d4 func_020c22d4
-extern "C" asm void* func_020c22d4(SDKExpBlockList* list, SDKExpBlock* block, u8* addr, u32 size, s32 direction)
+static inline u16 SDKExpBlockTag(u32 allocation, u32 group)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    sub sp, sp, #0x18
-    add r4, sp, #0x10
-    mov r8, r0
-    mov r0, r4
-    mov r5, r1
-    mov r7, r2
-    mov sb, r3
-    bl GetRegionOfMBlock
-    ldr r3, [sp, #0x14]
-    sub r6, r7, #0x10
-    add r2, sb, r7
-    mov r0, r8
-    mov r1, r5
-    str r6, [sp, #0x14]
-    str r3, [sp, #0xc]
-    str r2, [sp, #8]
-    bl RemoveMBlock
-    ldr r2, [sp, #0x10]
-    ldr r1, [sp, #0x14]
-    mov r5, r0
-    sub r0, r1, r2
-    cmp r0, #0x14
-    strlo r2, [sp, #0x14]
-    blo _L20c2358
-    ldr r1, =0x4652
-    mov r0, r4
-    bl InitMBlock
-    mov r1, r0
-    mov r0, r8
-    mov r2, r5
-    bl InsertMBlock
-    mov r5, r0
-_L20c2358:
-    ldr r1, [sp, #0xc]
-    ldr r0, [sp, #8]
-    sub r0, r1, r0
-    cmp r0, #0x14
-    strlo r1, [sp, #8]
-    blo _L20c238c
-    ldr r1, =0x4652
-    add r0, sp, #8
-    bl InitMBlock
-    mov r1, r0
-    mov r0, r8
-    mov r2, r5
-    bl InsertMBlock
-_L20c238c:
-    ldr r0, [r8, #-4]
-    ldr r1, [sp, #0x14]
-    ldr r2, [sp, #8]
-    and r0, r0, #0xff
-    tst r0, #1
-    sub r2, r2, r1
-    beq _L20c23b0
-    mov r0, #0
-    bl func_02015ae4
-_L20c23b0:
-    ldr r2, [sp, #8]
-    ldr r1, =0x5544
-    add r0, sp, #0
-    str r6, [sp]
-    str r2, [sp, #4]
-    bl InitMBlock
-    mov r1, r0
-    ldrh r3, [r1, #2]
-    ldrh r2, [sp, #0x38]
-    add r0, r8, #8
-    bic r3, r3, #0x8000
-    mov r2, r2, lsl #0x1f
-    orr r2, r3, r2, lsr #16
-    strh r2, [r1, #2]
-    ldr r3, [sp, #0x14]
-    bic r2, r2, #0x7f00
-    strh r2, [r1, #2]
-    sub r2, r1, r3
-    mov r2, r2, lsl #0x10
-    mov r2, r2, lsr #0x10
-    ldrh r3, [r1, #2]
-    mov r2, r2, lsl #0x19
-    orr r2, r3, r2, lsr #17
-    strh r2, [r1, #2]
-    ldrh r3, [r8, #0x10]
-    bic r2, r2, #0xff
-    and r3, r3, #0xff
-    orr r2, r2, r3
-    strh r2, [r1, #2]
-    ldr r2, [r8, #0xc]
-    bl InsertMBlock
-    mov r0, r7
-    add sp, sp, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+    return allocation | group;
+}
+
+// rom: 0x020c22d4 func_020c22d4
+extern "C" void* func_020c22d4(SDKExpBlockList* list, SDKExpBlock* block, u8* addr, u32 size, u16 direction)
+{
+    NNSi_FndHeapRegion before, after, used;
+    SDKExpBlock* previous;
+    GetRegionOfMBlock(&before, (NNSi_FndHeapMBlock*)block);
+    u8* header = addr - sizeof(SDKExpBlock);
+    after.end = before.end;
+    before.end = header;
+    after.begin = (u8*)(size + (u32)addr);
+    previous = RemoveMBlock(list, block);
+
+    // Leave a free fragment only if it can hold a header and one word.
+    if ((u32)(before.end - before.begin) < sizeof(SDKExpBlock) + 4)
+        before.end = before.begin;
+    else
+        previous = InsertMBlock(list, (SDKExpBlock*)InitMBlock(&before, 'FR'), previous);
+    if ((u32)(after.end - after.begin) < sizeof(SDKExpBlock) + 4)
+        after.begin = after.end;
+    else
+        InsertMBlock(list, (SDKExpBlock*)InitMBlock(&after, 'FR'), previous);
+
+    u32 length = after.begin - before.end;
+    u8 flags = ((SDKHeapHead*)list)[-1].attribute;
+    if (flags & 1)
+        func_02015ae4(0, before.end, length);
+
+    used.begin = header;
+    used.end = after.begin;
+    block = (SDKExpBlock*)InitMBlock(&used, 'UD');
+    u32 attr = (block->attributes & ~0x8000) | ((direction & 1) << 15);
+    block->attributes = attr;
+    u16 padding = (u8*)block - before.end;
+    block->attributes = attr & ~0x7f00;
+    u32 padded = block->attributes | ((padding & 0x7f) << 8);
+    block->attributes = padded;
+    block->attributes = SDKExpBlockTag(padded & ~0xff,
+        ((const volatile SDKExpHeap*)((u8*)list - sizeof(SDKHeapHead)))->groupID & 0xff);
+    InsertMBlock(list + 1, block, list[1].tail);
+    return addr;
 }
 
 // rom: 0x020c2440 AllocFromHead
@@ -4590,10 +4371,10 @@ extern "C" void NNS_G2dApplyOamManagerToHW(SDKOamManager* m)
         case 1: func_020138b8(oam + pos, offset, bytes); break;
         }
     } else {
-        SDKOamApplyAttrs(m, data_02186010, (SDKOamLoadFunc*)data_02127194);
+        SDKOamApplyAttrs(m, data_02186010, data_02127194);
         int ok = 0;
         if (m->affineNextIdx <= m->affineLastIdx + 1 && m->affineFromIdx <= m->affineLastIdx) ok = 1;
-        if (ok) SDKOamApplyAffines(m, data_02186010, (SDKOamLoadFunc*)data_02127194);
+        if (ok) SDKOamApplyAffines(m, data_02186010, data_02127194);
     }
 }
 
@@ -4614,7 +4395,7 @@ extern "C" void NNS_G2dResetOamManagerBuffer(SDKOamManager* m)
         u32 type = m->type;
         SDKOamEntry* dst = (SDKOamEntry*)tbl[type].oam + m->fromIdx;
         u32 dmaNo;
-        _Z14R1g_CacheRangejj(dst, size);
+        R1g_CacheRange(dst, size);
         dmaNo = data_020dfb80;
         if (dmaNo > 3) dmaNo = -1;
         if (dmaNo != (u32)-1)
@@ -4873,229 +4654,120 @@ extern "C" void NNS_G2dSetCellAnimationCurrentFrame(R7CCellAnim* self, u32 index
         func_020c3f34(self);
 }
 
-// rom: 0x020c40a4 NNSi_G2dMakeCellToOams
-extern "C" asm void NNSi_G2dMakeCellToOams(void)
+// Cell records omit the fourth halfword reserved for hardware affine parameters.
+struct SDKCellOam { u16 attr0, attr1, attr2; };
+struct SDKCellPoint { s32 x, y; };
+struct SDKCellMatrix { s32 xx, xy, yx, yy; };
+
+static inline s16 SDKCellX(const SDKOamAttr* oam)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x20
-    ldrh r5, [r2]
-    ldr r4, [sp, #0x50]
-    ldr r10, [sp, #0x48]
-    str r4, [sp, #0x50]
-    cmp r1, r5
-    movhs r1, r5
-    mov r4, #0
-    cmp r1, #0
-    str r4, [sp]
-    bls _L20c43e4
-    ldrh r4, [sp, #0x4c]
-    str r4, [sp, #4]
-_L20c40dc:
-    ldr r5, [sp]
-    ldr r4, [sp]
-    add r6, r0, r5, lsl #3
-    mov r7, r5
-    mov r5, #6
-    mul r5, r7, r5
-    ldr r8, [r2, #4]
-    mov r4, r4, lsl #3
-    add r7, r8, r5
-    ldrh r5, [r8, r5]
-    cmp r3, #0
-    strh r5, [r0, r4]
-    ldrh r4, [r7, #2]
-    strh r4, [r6, #2]
-    ldrh r4, [r7, #4]
-    strh r4, [r6, #4]
-    bne _L20c4128
-    cmp r10, #0
-    beq _L20c43c8
-_L20c4128:
-    ldr r5, [r6]
-    ldr r4, =0x1ff0000
-    and r4, r5, r4
-    mov r4, r4, lsr #0x10
-    mov r4, r4, lsl #0x10
-    mov r4, r4, asr #0x10
-    cmp r4, #0xff
-    orrgt r4, r4, #0xff00
-    movgt r4, r4, lsl #0x10
-    movgt r4, r4, asr #0x10
-    mov r4, r4, lsl #0xc
-    str r4, [sp, #0x18]
-    ldr r4, [r6]
-    and r4, r4, #0xff
-    cmp r4, #0x7f
-    orrgt r4, r4, #0xff00
-    movgt r4, r4, lsl #0x10
-    movgt r4, r4, asr #0x10
-    mov r4, r4, lsl #0xc
-    str r4, [sp, #0x1c]
-    cmp r3, #0
-    beq _L20c4368
-    ldr r7, [r6]
-    and r5, r7, #0x300
-    cmp r5, #0x100
-    cmpne r5, #0x300
-    andne r4, r7, #0x30000000
-    orrne r5, r5, r4
-    cmp r5, #0x300
-    bne _L20c41ec
-    ldr r4, =0xc000c000
-    ldr r8, =data_020df054
-    and r5, r7, r4
-    and r4, r5, #0xc000
-    mov r7, r4, asr #0xe
-    and r4, r5, #0xc0000000
-    mov r4, r4, lsr #0x1e
-    mov r4, r4, lsl #1
-    add r8, r8, r7, lsl #3
-    ldrh sb, [r4, r8]
-    ldr r8, =data_020df03c
-    ldr r5, [sp, #0x18]
-    add r7, r8, r7, lsl #3
-    add r5, r5, sb, lsl #11
-    str r5, [sp, #0x18]
-    ldrh r4, [r4, r7]
-    ldr r5, [sp, #0x1c]
-    add r4, r5, r4, lsl #11
-    str r4, [sp, #0x1c]
-_L20c41ec:
-    ldr r4, [sp, #0x50]
-    mov r8, #0x300
-    cmp r4, #0
-    moveq r8, #0x100
-    add r4, sp, #0x18
-    mov sb, #1
-    cmp r8, #0x300
-    movne sb, #0
-    cmp r4, r4
-    mov r7, r4
-    ldr r5, [r3, #8]
-    ldr r4, [sp, #0x1c]
-    ldr lr, [r3]
-    smull r11, r4, r5, r4
-    addeq r7, sp, #0x10
-    adds r5, r11, #0x1000
-    ldr ip, [sp, #0x18]
-    adc r4, r4, #0
-    smlal r5, r4, lr, ip
-    mov r5, r5, lsr #0xc
-    orr r5, r5, r4, lsl #20
-    str r5, [r7]
-    ldr r11, [r3, #0xc]
-    ldr r5, [sp, #0x1c]
-    ldr r4, [r3, #4]
-    smull ip, r5, r11, r5
-    adds r11, ip, #0x1000
-    add ip, sp, #0x10
-    adc r5, r5, #0
-    cmp r7, ip
-    ldr ip, [sp, #0x18]
-    smlal r11, r5, r4, ip
-    mov r4, r11, lsr #0xc
-    orr r4, r4, r5, lsl #20
-    str r4, [r7, #4]
-    ldreq r4, [sp, #0x14]
-    ldreq r5, [sp, #0x10]
-    streq r4, [sp, #0x1c]
-    streq r5, [sp, #0x18]
-    cmp r8, #0x100
-    cmpne r8, #0x300
-    ldr r5, [r6]
-    ldr r4, =0xc1fffcff
-    beq _L20c42a8
-    and r4, r5, r4
-    orr r4, r4, r8
-    b _L20c42b8
-_L20c42a8:
-    and r4, r5, r4
-    orr r5, r4, r8
-    ldr r4, [sp, #4]
-    orr r4, r5, r4, lsl #25
-_L20c42b8:
-    str r4, [r6]
-    ldr r7, [r6]
-    ldr r5, =0xc000c000
-    cmp sb, #0
-    and r8, r7, r5
-    and r5, r8, #0xc000
-    mov r7, r5, asr #0xe
-    and r5, r8, #0xc0000000
-    ldr r8, =data_020df054
-    mov r5, r5, lsr #0x1e
-    mov r5, r5, lsl #1
-    add r8, r8, r7, lsl #3
-    ldrh sb, [r5, r8]
-    ldr r8, =data_020df03c
-    ldr r4, [sp, #0x18]
-    add r7, r8, r7, lsl #3
-    mov r11, sb, asr #1
-    ldrh r5, [r5, r7]
-    mov r8, r11, lsl #0xc
-    ldr r7, [r3]
-    rsb ip, r8, #0
-    mov sb, r5, asr #1
-    mla ip, r7, r11, ip
-    ldr r5, [r3, #8]
-    mla r7, r5, sb, ip
-    add r7, r4, r7
-    ldr ip, [r3, #4]
-    mov r5, sb, lsl #0xc
-    str ip, [sp, #0xc]
-    ldr ip, [r3, #0xc]
-    str r7, [sp, #0x18]
-    str ip, [sp, #8]
-    subne r7, r7, r8
-    ldr ip, [sp, #0xc]
-    rsb lr, r5, #0
-    mla r11, ip, r11, lr
-    ldr ip, [sp, #8]
-    ldr r4, [sp, #0x1c]
-    mla sb, ip, sb, r11
-    add r4, r4, sb
-    str r4, [sp, #0x1c]
-    subne r4, r4, r5
-    strne r7, [sp, #0x18]
-    strne r4, [sp, #0x1c]
-_L20c4368:
-    cmp r10, #0
-    beq _L20c4390
-    ldr r7, [sp, #0x18]
-    ldr r4, [r10]
-    ldr r5, [sp, #0x1c]
-    add r4, r7, r4
-    str r4, [sp, #0x18]
-    ldr r4, [r10, #4]
-    add r4, r5, r4
-    str r4, [sp, #0x1c]
-_L20c4390:
-    ldr r7, [r6]
-    ldr r5, =0xfe00ff00
-    ldr r4, [sp, #0x18]
-    and r7, r7, r5
-    ldr r5, [sp, #0x1c]
-    add r4, r4, #0x800
-    add r5, r5, #0x800
-    mov r5, r5, asr #0xc
-    mov r4, r4, asr #0xc
-    and r5, r5, #0xff
-    mov r4, r4, lsl #0x17
-    orr r5, r7, r5
-    orr r4, r5, r4, lsr #7
-    str r4, [r6]
-_L20c43c8:
-    ldr r4, [sp]
-    add r4, r4, #1
-    mov r4, r4, lsl #0x10
-    cmp r1, r4, lsr #16
-    mov r4, r4, lsr #0x10
-    str r4, [sp]
-    bhi _L20c40dc
-_L20c43e4:
-    mov r0, r1
-    add sp, sp, #0x20
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    s16 x = (oam->attr01 & 0x1ff0000) >> 16;
+    if (x > 255) return (s16)((u32)x | 0xff00);
+    return x;
+}
+
+static inline s16 SDKCellY(const SDKOamAttr* oam)
+{
+    s16 y = oam->attr01 & 0xff;
+    if (y > 127) return (s16)((u32)y | 0xff00);
+    return y;
+}
+
+static inline u32 SDKCellEffect(const SDKOamAttr* oam)
+{
+    u32 flags = oam->attr01;
+    u32 effect = flags & 0x300;
+    if (effect != 0x100 && effect != 0x300)
+        effect |= flags & 0x30000000;
+    return effect;
+}
+
+static inline int SDKCellWidth(u32 shape)
+{
+    return data_020df054[(int)(shape & 0xc000) >> 14][(shape & 0xc0000000) >> 30];
+}
+
+static inline int SDKCellHeight(u32 shape)
+{
+    return data_020df03c[(int)(shape & 0xc000) >> 14][(shape & 0xc0000000) >> 30];
+}
+
+static inline void SDKCellTransform(const SDKCellPoint* p, const SDKCellMatrix* m, SDKCellPoint* dst)
+{
+    SDKCellPoint temp;
+    SDKCellPoint* out = dst;
+    if (p == dst) out = &temp;
+    out->x = ((long long)m->yx * p->y + 4096 + (long long)m->xx * p->x) >> 12;
+    out->y = ((long long)m->yy * p->y + 4096 + (long long)m->xy * p->x) >> 12;
+    if (out == &temp) *dst = temp;
+}
+
+static inline void SDKCellSetEffect(SDKOamAttr* oam, u32 effect, u16 index)
+{
+    if (effect != 0x100 && effect != 0x300)
+        oam->attr01 = (oam->attr01 & 0xc1fffcff) | effect;
+    else
+        oam->attr01 = (oam->attr01 & 0xc1fffcff) | effect | ((u32)index << 25);
+}
+
+// Account for the hardware pivot at the sprite center, in 20.12 coordinates.
+static inline void SDKCellAdjust(SDKCellPoint* p, const SDKCellMatrix* m, const SDKOamAttr* oam, s32 doubled)
+{
+    u32 shape = oam->attr01 & 0xc000c000;
+    int w = SDKCellWidth(shape) >> 1;
+    int h = SDKCellHeight(shape) >> 1;
+    s32 offsetX = w << 12;
+    p->x += (s32)-offsetX + m->xx * w + m->yx * h;
+    s32 offsetY = h << 12;
+    p->y += (s32)-offsetY + m->xy * w + m->yy * h;
+    if (doubled) {
+        p->x -= offsetX;
+        p->y -= offsetY;
+    }
+}
+
+static inline void SDKCellSetPosition(SDKOamAttr* oam, int x, int y)
+{
+    oam->attr01 = (oam->attr01 & 0xfe00ff00) | (y & 0xff) | ((x & 0x1ff) << 16);
+}
+
+// rom: 0x020c40a4 NNSi_G2dMakeCellToOams
+extern "C" u16 NNSi_G2dMakeCellToOams(SDKOamAttr* dst, u16 max, const SDKCellRecord* cell,
+                                      const SDKCellMatrix* m, const SDKCellPoint* translation,
+                                      u16 index, s32 doubleSize)
+{
+    u16 count = max < cell->oamCount ? max : cell->oamCount;
+    for (u16 i = 0; i < count; i++) {
+        SDKOamAttr* oam = &dst[i];
+        const SDKCellOam* src = (const SDKCellOam*)cell->oam + i;
+        ((u16*)oam)[0] = src->attr0;
+        ((u16*)oam)[1] = src->attr1;
+        oam->attr2 = src->attr2;
+        if (!m && !translation) continue;
+
+        SDKCellPoint pos;
+        pos.x = SDKCellX(oam) * 4096;
+        pos.y = SDKCellY(oam) * 4096;
+        if (m) {
+            u32 flags = *(const u32*)oam;
+            if (SDKCellEffect(oam) == 0x300) {
+                u32 shape = flags & 0xc000c000;
+                pos.x += SDKCellWidth(shape) << 11;
+                pos.y += SDKCellHeight(shape) << 11;
+            }
+            u32 effect = doubleSize ? 0x300 : 0x100;
+            s32 doubled = effect == 0x300;
+            SDKCellTransform(&pos, m, &pos);
+            SDKCellSetEffect(oam, effect, index);
+            SDKCellAdjust(&pos, m, oam, doubled);
+        }
+        if (translation) {
+            pos.x += translation->x;
+            pos.y += translation->y;
+        }
+        SDKCellSetPosition(oam, (pos.x + 0x800) >> 12, (pos.y + 0x800) >> 12);
+    }
+    return count;
 }
 
 // rom: 0x020c4408 func_020c4408
@@ -5299,150 +4971,37 @@ extern "C" void func_020c4850(s32 type, void* b)
     func_020c4c74(dst, scr, 0, 0, 0, 0, bgW, bgH, cols, rows);
 }
 
-// rom: 0x020c491c func_020c491c
-extern "C" asm void func_020c491c(void* dst, const SDKScreenData* scr, s32 srcX, s32 srcY, s32 dstX, s32 dstY, s32 dstW, s32 dstH, s32 w, s32 h)
+// Character index in a tiled screen of 32-by-32 blocks.
+static inline s32 SDKScreenIndex(s32 x, s32 y, s32 w, s32 h)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x40
-    ldrh r6, [r1]
-    ldrh r5, [r1, #2]
-    add r1, r1, #0xc
-    str r1, [sp, #0x28]
-    ldr r1, [sp, #0x68]
-    ldr r4, [sp, #0x7c]
-    ldr r7, [sp, #0x78]
-    add r4, r3, r4
-    str r1, [sp, #0x68]
-    ldr r1, [sp, #0x6c]
-    add ip, r2, r7
-    mov r7, r6, lsr #3
-    str r4, [sp, #0x2c]
-    cmp r3, r4
-    str r1, [sp, #0x24]
-    mov r6, r5, lsr #3
-    addge sp, sp, #0x40
-    ldmgefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r8, r6, asr #4
-    add r8, r6, r8, lsr #27
-    mov sb, r6, lsr #0x1f
-    rsb r6, sb, r6, lsl #27
-    add r6, sb, r6, ror #27
-    ldr r5, [sp, #0x74]
-    str r6, [sp, #0x14]
-    mov r6, r5, asr #4
-    add r6, r5, r6, lsr #27
-    str r6, [sp, #0x38]
-    mov r6, r7, asr #4
-    add r6, r7, r6, lsr #27
-    mov r1, r7, lsr #0x1f
-    str r6, [sp, #0x34]
-    rsb r6, r1, r7, lsl #27
-    add r1, r1, r6, ror #27
-    ldr r4, [sp, #0x70]
-    str r1, [sp, #0x18]
-    mov r1, r7, lsl #5
-    str r1, [sp, #0x10]
-    mov r1, r4, asr #4
-    add r1, r4, r1, lsr #27
-    mov r6, r4, lsr #0x1f
-    str r1, [sp, #0x30]
-    rsb r1, r6, r4, lsl #27
-    add r1, r6, r1, ror #27
-    str r1, [sp, #0xc]
-    mov r1, r4, lsl #5
-    mov r4, r5, lsr #0x1f
-    str r1, [sp, #4]
-    rsb r1, r4, r5, lsl #27
-    add r1, r4, r1, ror #27
-    str r8, [sp, #0x3c]
-    str r1, [sp, #8]
-_L20c49f4:
-    cmp r2, ip
-    mov lr, r2
-    ldr r4, [sp, #0x68]
-    bge _L20c4b20
-    mov r1, r3, asr #4
-    add r1, r3, r1, lsr #27
-    mov r6, r3, lsr #0x1f
-    mov r5, r1, asr #5
-    rsb r1, r6, r3, lsl #27
-    add r1, r6, r1, ror #27
-    str r1, [sp, #0x20]
-    ldr r1, [sp, #0x24]
-    cmp r2, ip
-    mov r6, r1, asr #4
-    add r1, r1, r6, lsr #27
-    mov r7, r1, asr #5
-    ldr r1, [sp, #0x24]
-    mov r6, r1, lsr #0x1f
-    rsb r1, r6, r1, lsl #27
-    add r1, r6, r1, ror #27
-    str r1, [sp, #0x1c]
-    bge _L20c4b20
-    ldr r1, [sp, #0x10]
-    mul r1, r5, r1
-    str r1, [sp]
-    ldr r1, [sp, #4]
-    mul r11, r7, r1
-_L20c4a60:
-    mov r1, lr, asr #4
-    add r1, lr, r1, lsr #27
-    mov sb, r1, asr #5
-    ldr r1, [sp, #0x34]
-    mov r6, lr, lsr #0x1f
-    cmp sb, r1, asr #5
-    rsb r1, r6, lr, lsl #27
-    add r8, r6, r1, ror #27
-    ldreq r10, [sp, #0x18]
-    ldr r1, [sp, #0x3c]
-    movne r10, #0x20
-    cmp r5, r1, asr #5
-    ldreq r1, [sp, #0x14]
-    add lr, lr, #1
-    movne r1, #0x20
-    mov r6, r1, lsl #5
-    ldr r1, [sp]
-    mla r1, sb, r6, r1
-    ldr r6, [sp, #0x20]
-    mov sb, r4, lsr #0x1f
-    mla r1, r10, r6, r1
-    add r6, r8, r1
-    ldr r1, [sp, #0x28]
-    ldr r10, [sp, #0x38]
-    add r1, r1, r6, lsl #1
-    mov r6, r4, asr #4
-    add r6, r4, r6, lsr #27
-    mov r8, r6, asr #5
-    ldr r6, [sp, #0x30]
-    ldrh r1, [r1]
-    cmp r8, r6, asr #5
-    rsb r6, sb, r4, lsl #27
-    add r6, sb, r6, ror #27
-    ldreq sb, [sp, #0xc]
-    add r4, r4, #1
-    movne sb, #0x20
-    cmp r7, r10, asr #5
-    ldreq r10, [sp, #8]
-    movne r10, #0x20
-    mov r10, r10, lsl #5
-    mla r10, r8, r10, r11
-    ldr r8, [sp, #0x1c]
-    cmp lr, ip
-    mla r8, sb, r8, r10
-    add r6, r6, r8
-    mov r6, r6, lsl #1
-    strh r1, [r0, r6]
-    blt _L20c4a60
-_L20c4b20:
-    ldr r1, [sp, #0x2c]
-    add r3, r3, #1
-    cmp r3, r1
-    ldr r1, [sp, #0x24]
-    add r1, r1, #1
-    str r1, [sp, #0x24]
-    blt _L20c49f4
-    add sp, sp, #0x40
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    s32 cx = x / 32;
+    s32 cy = y / 32;
+    s32 ox = x % 32;
+    s32 oy = y % 32;
+    s32 nx = w / 32;
+    s32 ny = h / 32;
+    s32 cellW = cx == nx ? w % 32 : 32;
+    s32 cellH = cy == ny ? h % 32 : 32;
+    return w * 32 * cy + 32 * cellH * cx + cellW * oy + ox;
+}
+
+// rom: 0x020c491c func_020c491c
+extern "C" void func_020c491c(void* dst, const SDKScreenData* scr, s32 srcX, s32 srcY, s32 dstX, s32 dstY, s32 dstW, s32 dstH, s32 w, s32 h)
+{
+    s32 endX = srcX + w;
+    s32 endY = srcY + h;
+    s32 srcW = (u32)scr->w >> 3;
+    s32 srcH = (u32)scr->h >> 3;
+    const u16* src = (const u16*)scr->data;
+    u16* out = (u16*)dst;
+    s32 sx, sy, dx, dy;
+    for (sy = srcY, dy = dstY; sy < endY; sy++, dy++) {
+        for (sx = srcX, dx = dstX; sx < endX; sx++, dx++) {
+            const u16* inCell = src + SDKScreenIndex(sx, sy, srcW, srcH);
+            u16* outCell = out + SDKScreenIndex(dx, dy, dstW, dstH);
+            *outCell = *inCell;
+        }
+    }
 }
 
 // Screen payload: size in pixels, then the raw screen entries at +12.
@@ -5834,404 +5393,220 @@ extern "C" void func_020c5284(u32* dst, u32 x, u32 y, u32 w, u32 h, u32 value, u
 }
 
 // rom: 0x020c53b4 func_020c53b4
-extern "C" asm void func_020c53b4(void)
+extern "C" void func_020c53b4(const SDKGlyphBlit* g)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x28
-    ldr r5, [r0, #8]
-    ldr r4, [r0, #0xc]
-    cmp r5, #0
-    strge r5, [sp]
-    movlt r1, #0
-    strlt r1, [sp]
-    ldr r1, [r0, #0x10]
-    mov r2, r4
-    add r10, r5, r1
-    ldr r1, [r0, #0x14]
-    cmp r4, #0
-    movlt r2, #0
-    cmp r10, #8
-    add r3, r4, r1
-    movge r10, #8
-    cmp r3, #8
-    movge r3, #8
-    cmp r4, #0
-    movgt r4, #0
-    cmp r5, #0
-    ldr r7, [r0, #0x20]
-    movgt r5, #0
-    rsb r1, r4, #0
-    mul r6, r10, r7
-    ldr r8, [r0, #0x1c]
-    rsb r4, r5, #0
-    mul sb, r8, r4
-    ldr r4, [r0, #0x18]
-    mov r10, r6
-    str r4, [sp, #0x10]
-    ldr r4, [sp]
-    cmp r7, #4
-    mul r5, r4, r7
-    ldr r4, [sp, #0x10]
-    str r5, [sp]
-    mla r4, r1, r4, sb
-    ldr r1, [r0, #4]
-    str r1, [sp, #0x14]
-    ldr r1, [r0]
-    bne _L20c5520
-    ldr r7, [r0, #0x24]
-    add r0, r1, r2, lsl #2
-    str r0, [sp, #0xc]
-    add r0, r1, r3, lsl #2
-    ldr r1, [sp, #0xc]
-    str r0, [sp, #8]
-    cmp r1, r0
-    addhs sp, sp, #0x28
-    ldmhsfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r11, #0xf
-    add r5, sp, #0x20
-_L20c5488:
-    ldr r0, [sp, #0xc]
-    mov r1, r4, lsr #0x1f
-    ldr sb, [r0]
-    ldr r0, [sp, #0x14]
-    rsb r2, r1, r4, lsl #29
-    add r0, r0, r4, lsr #3
-    str r0, [sp, #0x20]
-    mov r0, #0
-    strb r0, [sp, #0x24]
-    strb r0, [sp, #0x25]
-    mov r0, r5
-    add r1, r1, r2, ror #29
-    bl func_020c6ecc
-    ldr r6, [sp]
-    mov r0, r6
-    cmp r0, r10
-    bhs _L20c54f8
-_L20c54cc:
-    mov r0, r5
-    mov r1, r8
-    bl func_020c6ecc
-    cmp r0, #0
-    mvnne r1, r11, lsl r6
-    addne r0, r7, r0
-    andne r1, sb, r1
-    orrne sb, r1, r0, lsl r6
-    add r6, r6, #4
-    cmp r6, r10
-    blo _L20c54cc
-_L20c54f8:
-    ldr r1, [sp, #0xc]
-    ldr r0, [sp, #8]
-    str sb, [r1], #4
-    cmp r1, r0
-    ldr r0, [sp, #0x10]
-    str r1, [sp, #0xc]
-    add r4, r4, r0
-    blo _L20c5488
-    add sp, sp, #0x28
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20c5520:
-    ldr r5, [r0, #0x24]
-    add r0, r1, r3, lsl #3
-    add r11, r1, r2, lsl #3
-    str r0, [sp, #4]
-    cmp r11, r0
-    addhs sp, sp, #0x28
-    ldmhsfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20c553c:
-    mov r1, r4, lsr #0x1f
-    rsb r0, r1, r4, lsl #29
-    add r1, r1, r0, ror #29
-    ldmia r11, {r6, r7}
-    mov r0, #0
-    strb r0, [sp, #0x1c]
-    strb r0, [sp, #0x1d]
-    ldr r0, [sp, #0x14]
-    add r0, r0, r4, lsr #3
-    str r0, [sp, #0x18]
-    add r0, sp, #0x18
-    bl func_020c6ecc
-    ldr sb, [sp]
-    mov r0, sb
-    cmp r0, r10
-    bhs _L20c55c4
-_L20c557c:
-    add r0, sp, #0x18
-    mov r1, r8
-    bl func_020c6ecc
-    cmp r0, #0
-    beq _L20c55b8
-    add r1, r5, r0
-    cmp sb, #0x20
-    mov r0, #0xff
-    mvnlo r0, r0, lsl sb
-    andlo r0, r6, r0
-    subhs r2, sb, #0x20
-    orrlo r6, r0, r1, lsl sb
-    mvnhs r0, r0, lsl r2
-    andhs r0, r7, r0
-    orrhs r7, r0, r1, lsl r2
-_L20c55b8:
-    add sb, sb, #8
-    cmp sb, r10
-    blo _L20c557c
-_L20c55c4:
-    ldr r0, [sp, #4]
-    str r7, [r11, #4]
-    str r6, [r11], #8
-    cmp r11, r0
-    ldr r0, [sp, #0x10]
-    add r4, r4, r0
-    blo _L20c553c
-    add sp, sp, #0x28
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    s32 x = g->x;
+    s32 y = g->y;
+    u32 x0 = (x >= 0) ? x : 0;
+    u32 y0 = (y >= 0) ? y : 0;
+    u32 x1 = (x + g->w < 8) ? x + g->w : 8;
+    u32 y1 = (y + g->h < 8) ? y + g->h : 8;
+    u32 skipY = -(y <= 0 ? y : 0);
+    s32 bit = -(x <= 0 ? x : 0) * g->srcBits + skipY * g->stride;
+    const u8* src = g->src;
+    s32 stride = g->stride;
+    u32 srcBpp = g->srcBits;
+    s32 dstBpp = g->dstBits;
+    x0 *= dstBpp;
+    x1 *= dstBpp;
+    u32 sh;
+    if (dstBpp == 4) {
+        u32 color = g->color;
+        u32* row = g->dst + y0;
+        u32* rowEnd = g->dst + y1;
+        while (row < rowEnd) {
+            SDKBitReader br;
+            u32 word = *row;
+            br.bits = 0;
+            br.cur = 0;
+            br.src = src + ((u32)bit >> 3);
+            func_020c6ecc(&br, bit % 8);
+            sh = x0;
+            while (sh < x1) {
+                u32 c = func_020c6ecc(&br, srcBpp);
+                if (c != 0)
+                    word = (word & ~(0xfu << sh)) | ((color + c) << sh);
+                sh += 4;
+            }
+            *row = word;
+            row++;
+            bit += stride;
+        }
+    } else {
+        u32 color = g->color;
+        u32* row = g->dst + y0 * 2;
+        u32* rowEnd = g->dst + y1 * 2;
+        while (row < rowEnd) {
+            SDKBitReader br;
+            u32 lo = row[0];
+            u32 hi = row[1];
+            br.bits = 0;
+            br.cur = 0;
+            br.src = src + ((u32)bit >> 3);
+            func_020c6ecc(&br, bit % 8);
+            for (sh = x0; sh < x1; sh += 8) {
+                u32 c = func_020c6ecc(&br, srcBpp);
+                if (c != 0) {
+                    if (sh < 32)
+                        lo = (lo & ~(0xffu << sh)) | ((color + c) << sh);
+                    else
+                        hi = (hi & ~(0xffu << (sh - 32))) | ((color + c) << (sh - 32));
+                }
+            }
+            row[1] = hi;
+            row[0] = lo;
+            row += 2;
+            bit += stride;
+        }
+    }
 }
 
 // rom: 0x020c55e8 func_020c55e8
-extern "C" asm void func_020c55e8(void)
+extern "C" void func_020c55e8(const SDKCharCanvas* cc, const NNSG2dFont* font, s32 x, s32 y, s32 color, const SDKGlyphImage* glyphData)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x2c
-    ldr r4, [sp, #0x54]
-    ldrb r6, [r0, #0xc]
-    str r4, [sp, #0x54]
-    ldr r4, [r4]
-    ldr r5, [r1]
-    mov r7, r6, lsl #6
-    ldrb r4, [r4, #1]
-    mov r6, r7, asr #2
-    add r6, r7, r6, lsr #29
-    cmp r4, #0
-    ldr r5, [r5, #8]
-    mov r10, r2
-    mov sb, r3
-    mov r8, r6, asr #3
-    addeq sp, sp, #0x2c
-    ldmib r0, {r11, ip}
-    ldr lr, [r0]
-    ldrb r2, [r5, #1]
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    adds r7, r10, r4
-    addmi sp, sp, #0x2c
-    ldmmifd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    adds r3, sb, r2
-    addmi sp, sp, #0x2c
-    ldmmifd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r5, #0
-    cmp r10, #0
-    movgt r5, r10, lsr #3
-    mov r6, #0
-    cmp sb, #0
-    add r7, r7, #7
-    movgt r6, sb, lsr #3
-    cmp r11, r7, lsr #3
-    mov r7, r7, lsr #3
-    add r3, r3, #7
-    movls r7, r11
-    mov r11, r3, lsr #3
-    cmp ip, r3, lsr #3
-    movls r11, ip
-    subs r3, r7, r5
-    addmi sp, sp, #0x2c
-    sub ip, r11, r6
-    ldmmifd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    cmp ip, #0
-    addlt sp, sp, #0x2c
-    ldmltfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r7, [r0, #0x10]
-    cmp r10, #0
-    mla r6, r7, r6, r5
-    sub r5, r7, r3
-    mla r7, r8, r6, lr
-    ldr r6, [sp, #0x54]
-    mul r11, r8, r5
-    ldr r6, [r6, #4]
-    ldr r5, [sp, #0x50]
-    str r4, [sp, #0x14]
-    sub r5, r5, #1
-    andge r10, r10, #7
-    str r6, [sp, #8]
-    cmp sb, #0
-    ldr r1, [r1]
-    str r5, [sp, #0x28]
-    str r2, [sp, #0x18]
-    ldr r2, [r1, #8]
-    ldrb r4, [r0, #0xc]
-    ldrb r0, [r2, #6]
-    andge sb, sb, #7
-    sub r2, sb, ip, lsl #3
-    str r0, [sp, #0x20]
-    str r4, [sp, #0x24]
-    ldr r1, [r1, #8]
-    str r2, [sp]
-    ldrb r1, [r1]
-    cmp sb, r2
-    sub r6, r10, r3, lsl #3
-    smulbb r0, r0, r1
-    str r0, [sp, #0x1c]
-    addle sp, sp, #0x2c
-    ldmlefd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    add r4, sp, #4
-_L20c5730:
-    mov r5, r10
-    str sb, [sp, #0x10]
-    cmp r10, r6
-    ble _L20c5760
-_L20c5740:
-    mov r0, r4
-    str r7, [sp, #4]
-    str r5, [sp, #0xc]
-    bl func_020c53b4
-    sub r5, r5, #8
-    cmp r5, r6
-    add r7, r7, r8
-    bgt _L20c5740
-_L20c5760:
-    ldr r0, [sp]
-    sub sb, sb, #8
-    cmp sb, r0
-    add r7, r7, r11
-    bgt _L20c5730
-    add sp, sp, #0x2c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    const SDKGlyphImage* glyph = glyphData;
+    SDKGlyphBlit blit;
+    s32 ch, px, xEnd;
+    s32 charBytes = (cc->format << 6) / 8;
+    u32 areaW = cc->width;
+    u32 areaH = cc->height;
+    u8* vram = cc->vram;
+    s32 gh = font->info->glyph->cellHeight;
+    s32 gw = glyph->widths->glyphWidth;
+    if (gw == 0)
+        return;
+    s32 x1 = x + gw;
+    if (x1 < 0)
+        return;
+    s32 y1 = y + gh;
+    if (y1 < 0)
+        return;
+    u32 cx = (x <= 0) ? 0 : (u32)x >> 3;
+    u32 cy = (y <= 0) ? 0 : (u32)y >> 3;
+    u32 cx1 = (u32)(x1 + 7) >> 3;
+    if (areaW <= cx1)
+        cx1 = areaW;
+    u32 cy1 = (u32)(y1 + 7) >> 3;
+    if (areaH <= cy1)
+        cy1 = areaH;
+    s32 cw = cx1 - cx;
+    ch = cy1 - cy;
+    if (cw < 0)
+        return;
+    if (ch < 0)
+        return;
+
+    u8* dst = vram + charBytes * (cc->size * cy + cx);
+    s32 rowSkip = charBytes * (cc->size - cw);
+    if (x >= 0)
+        x &= 7;
+    if (y >= 0)
+        y &= 7;
+    blit.src = glyph->image;
+    blit.color = color - 1;
+    blit.w = gw;
+    blit.h = gh;
+    const SDKFontInfo* info = font->info;
+    s32 bpp = info->glyph->bpp;
+    blit.srcBits = bpp;
+    blit.dstBits = cc->format;
+    blit.stride = bpp * info->glyph->cellWidth;
+    s32 yEnd = y - ch * 8;
+    xEnd = x - cw * 8;
+    for (; y > yEnd; y -= 8) {
+        blit.y = y;
+        for (px = x; px > xEnd; px -= 8) {
+            blit.dst = (u32*)dst;
+            blit.x = px;
+            func_020c53b4(&blit);
+            dst += charBytes;
+        }
+        dst += rowSkip;
+    }
 }
 
 // rom: 0x020c577c func_020c577c
-extern "C" asm void func_020c577c(void)
+extern "C" void func_020c577c(const SDKCharCanvas* cc, const NNSG2dFont* font, s32 x, s32 y, s32 color, const SDKGlyphImage* glyphData)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x4c
-    ldr r4, [sp, #0x74]
-    ldrb r6, [r0, #0xc]
-    ldr r7, [r1]
-    ldr r5, [r4]
-    ldr r7, [r7, #8]
-    mov r8, r6, lsl #6
-    ldrb r6, [r5, #1]
-    mov r5, r8, asr #2
-    add r5, r8, r5, lsr #29
-    ldrb r7, [r7, #1]
-    str r2, [sp, #8]
-    str r3, [sp, #0xc]
-    cmp r6, #0
-    mov sb, r5, asr #3
-    addeq sp, sp, #0x4c
-    ldmib r0, {r2, r3}
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r5, [sp, #8]
-    adds r5, r5, r6
-    addmi sp, sp, #0x4c
-    ldmmifd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r8, [sp, #0xc]
-    adds r8, r8, r7
-    addmi sp, sp, #0x4c
-    ldmmifd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r10, [sp, #8]
-    add r5, r5, #7
-    cmp r10, #0
-    movle r10, #0
-    strle r10, [sp, #0x10]
-    movgt r10, r10, lsr #3
-    strgt r10, [sp, #0x10]
-    ldr r10, [sp, #0xc]
-    cmp r10, #0
-    movle r10, #0
-    movgt r10, r10, lsr #3
-    cmp r2, r5, lsr #3
-    mov r5, r5, lsr #3
-    movls r5, r2
-    add r2, r8, #7
-    cmp r3, r2, lsr #3
-    mov r8, r2, lsr #3
-    ldr r2, [sp, #0x10]
-    movls r8, r3
-    subs r3, r5, r2
-    sub r5, r8, r10
-    addmi sp, sp, #0x4c
-    ldmmifd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    cmp r5, #0
-    addlt sp, sp, #0x4c
-    ldmltfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r2, [sp, #8]
-    ldr r8, [r4, #4]
-    cmp r2, #0
-    andge r2, r2, #7
-    strge r2, [sp, #8]
-    ldr r2, [sp, #0xc]
-    str r6, [sp, #0x34]
-    cmp r2, #0
-    andge r2, r2, #7
-    strge r2, [sp, #0xc]
-    ldr r2, [sp, #0x70]
-    str r7, [sp, #0x38]
-    sub r4, r2, #1
-    str r4, [sp, #0x48]
-    ldr r2, [r1]
-    str r8, [sp, #0x28]
-    ldr r1, [r2, #8]
-    ldr r4, [sp, #0xc]
-    ldrb r1, [r1, #6]
-    ldrb r7, [r0, #0xc]
-    sub r4, r4, r5, lsl #3
-    str r1, [sp, #0x40]
-    str r7, [sp, #0x44]
-    ldr r2, [r2, #8]
-    ldr r6, [r0, #0x10]
-    ldrb r5, [r2]
-    str r4, [sp, #0x1c]
-    mov r7, r6, lsl #0x18
-    smulbb r1, r1, r5
-    str r1, [sp, #0x3c]
-    ldr r1, [sp, #8]
-    ldr r4, [sp, #0xc]
-    ldr r2, [sp, #0x1c]
-    sub r5, r1, r3, lsl #3
-    ldr r1, [r0, #4]
-    ldr r11, [r0]
-    ldr r0, [r0, #8]
-    mov r6, r6, lsl #0x10
-    mov r8, r7, lsr #0x18
-    cmp r4, r2
-    mov r7, r6, lsr #0x18
-    str r1, [sp, #0x14]
-    str r0, [sp, #0x18]
-    addle sp, sp, #0x4c
-    ldmlefd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20c5904:
-    ldr r0, [sp, #0xc]
-    ldr r6, [sp, #0x10]
-    str r0, [sp, #0x30]
-    ldr r0, [sp, #8]
-    cmp r0, r5
-    mov r4, r0
-    ble _L20c5960
-_L20c5920:
-    ldr r2, [sp, #0x14]
-    str r8, [sp]
-    ldr r3, [sp, #0x18]
-    mov r0, r6
-    mov r1, r10
-    str r7, [sp, #4]
-    bl func_020c5180
-    mla r1, r0, sb, r11
-    add r0, sp, #0x24
-    str r4, [sp, #0x2c]
-    str r1, [sp, #0x24]
-    bl func_020c53b4
-    sub r4, r4, #8
-    add r6, r6, #1
-    cmp r4, r5
-    bgt _L20c5920
-_L20c5960:
-    ldr r0, [sp, #0xc]
-    add r10, r10, #1
-    sub r1, r0, #8
-    ldr r0, [sp, #0x1c]
-    str r1, [sp, #0xc]
-    cmp r1, r0
-    bgt _L20c5904
-    add sp, sp, #0x4c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    const SDKGlyphImage* glyph = glyphData;
+    struct SizeBits { u32 lw : 8; u32 lh : 8; u32 rest : 16; };
+    SizeBits sz;
+    SDKGlyphBlit blit;
+    s32 yEnd;
+    u32 cx0;
+    s32 cw;
+    s32 ch;
+    u32 vram;
+    u32 cy1;
+    u32 areaW;
+    s32 px;
+    u32 drawH;
+    s32 xEnd;
+    s32 gw;
+    s32 charBytes;
+    u32 cx;
+    u32 lh;
+    u32 areaH;
+    charBytes = (cc->format << 6) / 8;
+    areaW = cc->width;
+    areaH = cc->height;
+    s32 gh = font->info->glyph->cellHeight;
+    gw = glyph->widths->glyphWidth;
+    if (gw == 0)
+        return;
+    s32 x1 = x + gw;
+    if (x1 < 0)
+        return;
+    s32 y1 = y + gh;
+    if (y1 < 0)
+        return;
+    cx0 = (x <= 0) ? 0 : (u32)x >> 3;
+    u32 cy = (y <= 0) ? 0 : (u32)y >> 3;
+    u32 cx1 = (u32)(x1 + 7) >> 3;
+    if (areaW <= cx1)
+        cx1 = areaW;
+    cy1 = (u32)(y1 + 7) >> 3;
+    if (areaH <= cy1)
+        cy1 = areaH;
+    cw = cx1 - cx0;
+    ch = cy1 - cy;
+    if (cw < 0)
+        return;
+    if (ch < 0)
+        return;
+    if (x >= 0)
+        x &= 7;
+    if (y >= 0)
+        y &= 7;
+    blit.src = glyph->image;
+    blit.color = color - 1;
+    blit.w = gw;
+    blit.h = gh;
+    const SDKFontInfo* info = font->info;
+    s32 bpp = info->glyph->bpp;
+    blit.srcBits = bpp;
+    blit.dstBits = cc->format;
+    blit.stride = bpp * info->glyph->cellWidth;
+    vram = (u32)cc->vram;
+    u32 drawW = cc->width;
+    yEnd = y - ch * 8;
+    drawH = cc->height;
+    xEnd = x - cw * 8;
+    sz = *(const SizeBits*)&cc->size;
+    u32 lw = sz.lw;
+    lh = sz.lh;
+    for (; y > yEnd; y -= 8) {
+        blit.y = y;
+        cx = cx0;
+        for (px = x; px > xEnd; px -= 8) {
+            u32 idx = func_020c5180(cx, cy, drawW, drawH, lw, lh);
+            blit.dst = (u32*)(vram + idx * charBytes);
+            blit.x = px;
+            func_020c53b4(&blit);
+            cx++;
+        }
+        cy++;
+    }
 }
 
 // rom: 0x020c5984 func_020c5984
@@ -6272,7 +5647,7 @@ extern "C" void func_020c59d4(const SDKCharCanvas* cc, u32 color)
 }
 
 // rom: 0x020c5a54 func_020c5a54
-extern "C" void func_020c5a54(void)
+extern "C" void func_020c5a54(const SDKCharCanvas* cc, u32 color, s32 x, s32 y, s32 w, s32 h)
 {
     s32 cy;
     s32 right;
@@ -6327,7 +5702,7 @@ extern "C" void func_020c5a54(void)
 }
 
 // rom: 0x020c5bec func_020c5bec
-extern "C" void func_020c5bec(args)
+extern "C" void func_020c5bec(const SDKCharCanvas* cc, u32 color, s32 x, s32 y, s32 w, s32 h)
 {
     s32 ty, x1, y1, ty1;
     u32 vram;
@@ -6384,12 +5759,12 @@ extern "C" void func_020c5bec(args)
 }
 
 // rom: 0x020c5dd8 func_020c5dd8
-extern "C" void func_020c5dd8(SDKCharCanvas* cc, u32 vram, u32 w, u32 h, u32 fmt, const void* funcs,
+extern "C" void func_020c5dd8(SDKCharCanvas* cc, void* vram, u32 w, u32 h, u32 fmt, const SDKCharCanvasFunctions* funcs,
                               u32 size)
 {
     cc->height = h;
     cc->format = (u8)fmt;
-    cc->vram = vram;
+    cc->vram = (u8*)vram;
     cc->width = w;
     cc->funcs = funcs;
     cc->size = size;
@@ -6398,12 +5773,7 @@ extern "C" void func_020c5dd8(SDKCharCanvas* cc, u32 vram, u32 w, u32 h, u32 fmt
 // rom: 0x020c5e00 a5_20c5e00
 extern "C" s32 a5_20c5e00(const SDKCharCanvas* canvas, SDKFont* font, s32 x, s32 y, s32 color, u32 character)
 {
-    struct GlyphDrawData {
-        const SDKWidths* widths;
-        const void* glyph;
-    };
-    typedef s32 (*GlyphDrawFn)(const SDKCharCanvas*, SDKFont*, s32, s32, s32, const GlyphDrawData*);
-    GlyphDrawData data;
+    SDKGlyphImage data;
     u16 code = *(const u16*)&character;
     u16 index = NNS_G2dFontGetGlyphIndex(font, code);
     if (index == 0xffff)
@@ -6413,7 +5783,7 @@ extern "C" s32 a5_20c5e00(const SDKCharCanvas* canvas, SDKFont* font, s32 x, s32
     const SDKFontInfo* info = font->info;
     data.widths = widths;
     const u8* glyphBlock = (const u8*)info->glyph;
-    data.glyph = glyphBlock + 8 + index * *(const u16*)(glyphBlock + 2);
+    data.image = glyphBlock + 8 + index * *(const u16*)(glyphBlock + 2);
     glyphBlock = (const u8*)info->glyph;
 
     switch (glyphBlock[7]) {
@@ -6437,34 +5807,34 @@ extern "C" s32 a5_20c5e00(const SDKCharCanvas* canvas, SDKFont* font, s32 x, s32
         break;
     }
 
-    ((GlyphDrawFn*)canvas->funcs)[0](canvas, font, x, y, color, &data);
+    canvas->funcs->drawGlyph(canvas, font, x, y, color, &data);
     return data.widths->charWidth;
 }
 
 // rom: 0x020c5f1c a5_20c5f1c
-extern "C" void a5_20c5f1c(SDKCharCanvas* cc, u32 vram, u32 w, u32 h, u32 fmt)
+extern "C" void a5_20c5f1c(SDKCharCanvas* cc, void* vram, u32 w, u32 h, u32 fmt)
 {
-    func_020c5dd8(cc, vram, w, h, fmt, data_020df12c, w);
+    func_020c5dd8(cc, vram, w, h, fmt, &data_020df12c, w);
 }
 
 // OBJ shape/size pair handed to the canvas as one word.
 union SDKObjCharParam { u32 raw; struct { u32 shape : 8; u32 size : 8; u32 : 16; } f; };
 
 // rom: 0x020c5f48 NNS_G2dCharCanvasInitForOBJ1D
-extern "C" void NNS_G2dCharCanvasInitForOBJ1D(SDKCharCanvas* cc, u32 vram, s32 w, s32 h, u32 fmt)
+extern "C" void NNS_G2dCharCanvasInitForOBJ1D(SDKCharCanvas* cc, void* vram, s32 w, s32 h, u32 fmt)
 {
     SDKObjCharParam param;
     s32 lw = SDKObjLog2(w), lh = SDKObjLog2(h);
     const u8* entry = data_020df144[lh][lw];
     param.f.shape = entry[0];
     param.f.size = entry[1];
-    func_020c5dd8(cc, vram, w, h, fmt, data_020df138, param.raw);
+    func_020c5dd8(cc, vram, w, h, fmt, &data_020df138, param.raw);
 }
 
 // rom: 0x020c5fcc func_020c5fcc
-extern "C" void func_020c5fcc(SDKCharCanvas* cc, u32 vram, u32 w, u32 h, u32 fmt)
+extern "C" void func_020c5fcc(SDKCharCanvas* cc, void* vram, u32 w, u32 h, u32 fmt)
 {
-    func_020c5dd8(cc, vram, w, h, fmt, data_020df120, (fmt == 4) ? 0x20 : 0x10);
+    func_020c5dd8(cc, vram, w, h, fmt, &data_020df120, (fmt == 4) ? 0x20 : 0x10);
 }
 
 // rom: 0x020c6008 func_020c6008
@@ -6791,7 +6161,7 @@ extern "C" void NNSi_G2dUnpackNFTR(R7CBinFile* file)
         switch (block->kind)
         {
         case 0x46494e46:
-            block->data.info.glyph = (u8*)block->data.info.glyph + (u32)file;
+            block->data.info.glyph = (NNSG2dFontGlyph*)((u8*)block->data.info.glyph + (u32)file);
             if (block->data.info.widths)
                 block->data.info.widths = (u8*)block->data.info.widths + (u32)file;
             if (block->data.info.map)

@@ -1,3 +1,5 @@
+#include "../arm7/network_config.h"
+#include "native_recovered_network.h"
 /* ARM7i autoload functions (wave 15 slice), written from the ROM disassembly. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 typedef signed char s8; typedef signed short s16; typedef signed int s32;
@@ -2718,7 +2720,6 @@ void ARM7i_02F8FB34(u32 flags)
 #endif
 
 #if ARM7I_FUNCTION == 0x02f93cf8
-struct Arg02F93CF8 { u32 a, b, c, d, e; };
 struct Cfg02F93CF8 { void* cb1; void* cb2; u32 w; u32 x, y, z; };
 extern u8 data_02fd0d30[];
 extern u8 data_02fced30[];
@@ -2728,7 +2729,7 @@ extern void func_02faae5c(void);
 extern int func_02fab1a0(u32 h);
 extern int func_037d8f8c(void);
 extern void func_037d82c4(void);
-extern int func_037d82d0(struct Arg02F93CF8 x, u32 v);
+extern int func_037d82d0(Arm7NetworkConfig x, unsigned int unused);
 extern int func_037d8e94(u32 a, u32 b);
 extern void func_02f94368(void);
 extern void func_02f941a8(void);
@@ -2746,7 +2747,7 @@ void ARM7i_02F93CF8(void)
     u32 h = F32(FPTR(data_02fd0d30, 724), 40);
     u16 err;
     u16* m;
-    struct Arg02F93CF8 x;
+    Arm7NetworkConfig x;
     struct Cfg02F93CF8 cfg;
     if (func_02face2c(h) != 0) {
         err = 9;
@@ -2763,11 +2764,11 @@ void ARM7i_02F93CF8(void)
     }
     func_037d82c4();
     err = 3;
-    x.a = F32(w, 0);
-    x.b = F32(w, 4);
-    x.e = F32(w, 8);
-    x.d = F32(w, 8);
-    x.c = F32(w, 8);
+    x.arena = F32(w, 0);
+    x.heap = F32(w, 4);
+    x.clock = F32(w, 8);
+    x.receiver_priority = F32(w, 8);
+    x.priority = F32(w, 8);
     if (func_037d82d0(x, err) != 1) {
         err = 10;
         goto fail;
@@ -2879,7 +2880,6 @@ extern u8* func_02fb28c0(int drv);
 extern int func_02fb7bf0(void* a, void* b, u32* cl, u8* path);
 extern void func_02fb6b28(int drv);
 extern void func_02fb5394(void* dst, const void* src, u32 n);
-extern u32 func_02fb8558(void* p);
 extern int func_02fb9698(u32 h);
 extern u8* func_02fb8780(int a, u32 h, void* name, u32* cl, int b);
 extern void func_02fbf51c(u8* ctx, u8* attr, u32 mode);
@@ -2906,7 +2906,7 @@ int ARM7i_02FBF248(u8* ctx, u8* attr, u8* path, u32 mode)
     func_02fb5394(ctx + 560, vol + 676, 512);
     func_02fb5394(ctx + 1072, &cl, 4);
     func_02fb5394(ctx + 1076, vol + 152, 524);
-    F32(ctx, 1604) = func_02fb8558(vol + 152);
+    FPTR(ctx, 1604) = ARM7I_02FB8558(vol + 152);
     if (F32(ctx, 1604) != 0) {
         if (func_02fb9698(F32(ctx, 1604)) != 0) {
             FPTR(ctx, 1600) = func_02fb8780(0, F32(ctx, 1604), vol + 676, &cl, 1);
@@ -2937,7 +2937,7 @@ int ARM7i_02FBF248(u8* ctx, u8* attr, u8* path, u32 mode)
 #if ARM7I_FUNCTION == 0x030412a4
 struct Buf030412A4 { struct Buf030412A4* next; struct Buf030412A4* link; u16 kind; u16 pad; u32 x0c; u32 flags; s32 lim20; s32 min24; s32 lim28; s32 used; s32 pend; s32 need; };
 struct Pool030412A4 { u32 x0; s32 free; struct Buf030412A4* list; };
-extern void func_02fb1f88(struct Pool030412A4* obj, struct Buf030412A4* n, s32 v);
+extern void ARM7i_Gap_02FB1F88(struct Pool030412A4* obj, struct Buf030412A4* n, s32 v);
 void ARM7i_030412A4(struct Pool030412A4* obj, struct Buf030412A4* item, u32 mode)
 {
     s32 want = 0;
@@ -2948,16 +2948,16 @@ void ARM7i_030412A4(struct Pool030412A4* obj, struct Buf030412A4* item, u32 mode
                 item->used += item->pend;
                 item->pend = 0;
                 if (item->used > item->lim28)
-                    func_02fb1f88(obj, item, item->lim28);
+                    ARM7i_Gap_02FB1F88(obj, item, item->lim28);
                 if (item->used > item->lim20)
-                    func_02fb1f88(obj, item, item->lim20);
+                    ARM7i_Gap_02FB1F88(obj, item, item->lim20);
             }
         }
         break;
     case 1:
         for (; item != 0; item = item->next) {
             if (item->kind != 256 && !(item->flags & 0x80000000))
-                func_02fb1f88(obj, item, want);
+                ARM7i_Gap_02FB1F88(obj, item, want);
         }
         break;
     case 2:
@@ -2975,7 +2975,7 @@ void ARM7i_030412A4(struct Pool030412A4* obj, struct Buf030412A4* item, u32 mode
                 for (n = obj->list; n != item; n = n->link) {
                     s32 v = n->lim28 - (need - free);
                     if (v >= n->min24) {
-                        func_02fb1f88(obj, n, v);
+                        ARM7i_Gap_02FB1F88(obj, n, v);
                         need = item->need;
                         free = obj->free;
                         if (free >= need)

@@ -1,3 +1,4 @@
+#include "fs_runtime_abi.h"
 // Reuse the native implementations from regions/w7_m2d_gap_x.cpp with the
 // modeled SDK symbols and original 84-byte owner-info ABI.
 struct FSFile { unsigned char raw[0x48]; };
@@ -5,7 +6,6 @@ struct SDKAllocator;
 extern "C" void FSi_InitCommandFile(FSFile*);
 extern "C" int FS_OpenFile(FSFile*, const char*);
 extern "C" unsigned int FS_GetLength(FSFile*);
-extern "C" int FS_SeekFile(FSFile*, int, int);
 extern "C" int FS_ReadFile(FSFile*, void*, int);
 extern "C" void* NNS_FndAllocFromAllocator(SDKAllocator*, unsigned int);
 extern "C" int MIi_UncompressBackwardChecked(void*, unsigned int, unsigned int);

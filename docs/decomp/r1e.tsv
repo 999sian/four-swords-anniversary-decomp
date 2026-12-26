@@ -2,7 +2,7 @@
 0x02018c78	Cp15_WriteTcmC1	8	arm	MATCH	src/carve/g_02018090.cpp	CP15 mcr via an __asm macro with a named C operand, so the register is the allocator's choice and the ROM has r0. abs32=0 br=0, strict_unmasked=0: plain byte equality. cmp.py; moved into carved unit g_02018090 (link-src byte-identical)
 0x02018cb8	Cp15_ReadTcmC1	8	arm	MATCH	src/carve/g_02018090.cpp	CP15 mrc, same macro form; the local is the return value so no copy is emitted. abs32=0 br=0, strict_unmasked=0: plain byte equality. cmp.py; moved into carved unit g_02018090 (link-src byte-identical)
 0x02018c44	Cp15_ClearA	16	arm	MATCH	src/carve/g_02018090.cpp	CP15 read/modify/write with v &= ~1u; the ROM's bic r0,r0,#1 is that expression. abs32=0 br=0, strict_unmasked=0: plain byte equality. cmp.py; moved into carved unit g_02018090 (link-src byte-identical)
-0x02016440	R1e_Swp	8	arm	MATCH	src/carve/g_02016440.cpp	Single swp v,v,[p] in an __asm block; dsi/1.2p1 has no atomic-exchange intrinsic, so the asm is the only route and the ROM is the same one instruction. abs32=0 br=0, strict_unmasked=0: plain byte equality. cmp.py
+0x02016440	func_02016440	8	arm	MATCH	src/carve/g_02016440.cpp	C control/masks with minimal architectural intrinsics; PAL/USA/JPN live compiled+linked function bytes exact, unmasked. Intrinsics are classified separately from ordinary C.
 0x020188f4	R1e_SetReg	20	arm	MATCH	src/carve/g_02018090.cpp	Address arithmetic then one str at +0xda0; the two separate adds in the ROM come from writing the base as (idx<<2)+0x2f00000+0xff000 rather than one folded constant. abs32=0 br=0, strict_unmasked=0: plain byte equality. cmp.py; moved into carved unit g_02018090 (link-src byte-identical)
 0x02012b64	R1e_WaitVBlank	44	arm	MATCH	src/carve/g_0201202c.cpp	NEAR->MATCH: a do/while over a hoisted `R1eBank* b` reproduces the ROM's `ldr r1,=X / ldrh r0,[r1] / tst / bne` spin. The while-loop form put the bank pointer in r0 and the loaded value in r1 (3 unmasked words at +0); naming the local as a pointer and the loaded value as a local swaps them. strict=2 masked_covered=2, so 0 unmasked code words differ; both are the two pool slots. pool_check.py: 2 slots, CHECKED, 0 disagree.
 0x02012b90	R1e_Vec3Add	48	arm	MATCH	src/carve/g_0201202c.cpp	Three-word vector add; mwcc pairs the first two stores into ldm/stm blocks on its own. abs32=0 br=0, strict_unmasked=0: plain byte equality. cmp.py
@@ -17,7 +17,7 @@
 0x02019a7c	R1e_Alloc	132	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x0201c2d8	R1e_SetupDma	264	arm	MATCH	src/carve/g_0201a948.cpp	generated ROM asm fallback (clean-room scrub)
 0x02012bc0	R1e_AccumDist	124	arm	MATCH	src/carve/g_0201202c.cpp	Asm transcription byte-exact in dsi/1.2p1: my_diff words_differ=0; codegen_matrix MATCH.
-0x02010c38	R1e_SendCmd0e	76	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02010c38	FS_SeekFile	76	arm	MATCH	src/carve/g_0201005c.cpp	Real C implementation; PAL/USA/JPN live compiled+linked function bytes exact, unmasked; live-sdk-proof/result.json.
 0x02010dcc	R1e_SendCmdTwenty	132	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x02010374	R1e_RecvCmd	108	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x02011534	R1e_Transfer	892	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
@@ -41,7 +41,7 @@
 0x0201f608	R1e_ChannelTag	148	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 39 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
 0x0201d9f0	R1e_CmpWords	184	arm	MATCH	src/carve/g_0201d804.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean; moved into carved unit g_0201d804 (link-src byte-identical)
 0x0201c1e8	R1e_LatchRects	240	arm	MATCH	src/carve/g_0201a948.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean; moved into carved unit g_0201a948 (link-src byte-identical)
-0x0201c490	R1e_BlitSetup	492	arm	MATCH	src/carve/g_0201c480.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x0201c490	R1e_BlitSetup	492	arm	MATCH	src/carve/g_0201c480.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
 0x0201ff40	R1e_SubmitFrame	384	arm	MATCH	src/carve/g_0201e4c4.cpp	generated ROM asm fallback (clean-room scrub)
 0x02016ed8	R1e_DescInsert	68	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x0201ba78	R1e_TableSplice	208	arm	MATCH	src/carve/g_0201a948.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean; moved into carved unit g_0201a948 (link-src byte-identical)

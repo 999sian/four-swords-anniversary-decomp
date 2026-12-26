@@ -40,13 +40,10 @@ extern DestructorChain* __global_destructor_chain;
 u8* func_0200b24c(u8*, u32*);
 void func_0200c3b4(void*);
 void func_0200c55c(void);
-void func_0200c4a8(void**);
 void _ZdlPv(...);
 void _ZdaPv(void*);
 void func_0200c8c4(void);
 int func_0200c8f8(int);
-void func_0200c75c(void*, void*, u32, void (*)(void*), u32);
-void func_0200cab0(void);
 }
 
 // rom: 0x0200c574 __register_global_object
@@ -57,68 +54,76 @@ extern "C" void func_0200c574(void* object, void (*destructor)(void*, int), Dest
     record->object = object;
     __global_destructor_chain = record;
 }
-// rom: 0x0200c594 __cweh_MatchTypeName
-extern "C" s32 func_0200c594(const u8* throwtype, const u8* catchtype, u32* offset_result)
+// CodeWarrior's __throw_catch_compare: does a catch clause of type `catchType` take a thrown object of
+// type `thrownType`? Types are mangled names: P pointer, R reference, K const, V volatile, v void.
+// A class ('!') or class pointer ('*') lists itself and its bases as "name!offset!" entries; the
+// matching entry's offset, in decimal, is stored in *baseOffset. No catch type means catch (...).
+extern "C" s32 func_0200c594(const u8* thrownType, const u8* catchType, u32* baseOffset)
 {
-    const u8* cptr1;
-    const u8* cptr2;
+    const u8* thrown;
+    const u8* caught;
 
-    *offset_result = 0;
-    if ((cptr2 = catchtype) == 0) {
+    *baseOffset = 0;
+    if ((caught = catchType) == 0) {
         return 1;
     }
-    cptr1 = throwtype;
+    thrown = thrownType;
 
-    if (*cptr2 == 'P') {
-        cptr2++;
-        if (*cptr2 == 'V') cptr2++;
-        if (*cptr2 == 'K') cptr2++;
-        if (*cptr2 == 'v') {
-            if (*cptr1 == 'P' || *cptr1 == '*') {
+    // A (volatile/const) void* catches any pointer.
+    if (*caught == 'P') {
+        caught++;
+        if (*caught == 'V') caught++;
+        if (*caught == 'K') caught++;
+        if (*caught == 'v') {
+            if (*thrown == 'P' || *thrown == '*') {
                 return 1;
             }
         }
-        cptr2 = catchtype;
+        caught = catchType;
     }
 
-    switch (*cptr1) {
+    // Classes: look for the caught class among the thrown class and its bases.
+    switch (*thrown) {
     case '*':
     case '!':
-        if (*cptr1++ != *cptr2++) return 0;
+        if (*thrown++ != *caught++) return 0;
         for (;;) {
-            if (*cptr1 == *cptr2++) {
-                if (*cptr1++ == '!') {
+            if (*thrown == *caught++) {
+                if (*thrown++ == '!') {
                     u32 offset;
-                    for (offset = 0; *cptr1 != '!';) offset = offset * 10 + *cptr1++ - '0';
-                    *offset_result = offset;
+                    for (offset = 0; *thrown != '!';) offset = offset * 10 + *thrown++ - '0';
+                    *baseOffset = offset;
                     return 1;
                 }
             } else {
-                while (*cptr1++ != '!') ;
-                while (*cptr1++ != '!') ;
-                if (*cptr1 == 0) return 0;
-                cptr2 = catchtype + 1;
+                // Skip the rest of this name and its offset, then try the next base.
+                while (*thrown++ != '!') ;
+                while (*thrown++ != '!') ;
+                if (*thrown == 0) return 0;
+                caught = catchType + 1;
             }
         }
     }
 
-    while ((*cptr1 == 'P' || *cptr1 == 'R') && *cptr1 == *cptr2) {
-        cptr1++;
-        cptr2++;
-        if (*cptr2 == 'K') {
-            if (*cptr1 == 'K') cptr1++;
-            cptr2++;
+    // Pointers and references: the catch type may add const or volatile, but not drop them.
+    while ((*thrown == 'P' || *thrown == 'R') && *thrown == *caught) {
+        thrown++;
+        caught++;
+        if (*caught == 'K') {
+            if (*thrown == 'K') thrown++;
+            caught++;
         }
-        if (*cptr1 == 'K') return 0;
-        if (*cptr2 == 'V') {
-            if (*cptr1 == 'V') cptr1++;
-            cptr2++;
+        if (*thrown == 'K') return 0;
+        if (*caught == 'V') {
+            if (*thrown == 'V') thrown++;
+            caught++;
         }
-        if (*cptr1 == 'V') return 0;
+        if (*thrown == 'V') return 0;
     }
 
-    for (; *cptr1 == *cptr2; cptr1++, cptr2++) {
-        if (*cptr1 == 0) return 1;
+    // What is left has to be the same type.
+    for (; *thrown == *caught; thrown++, caught++) {
+        if (*thrown == 0) return 1;
     }
     return 0;
 }
@@ -127,126 +132,64 @@ extern "C" void _ZdaPv(void* object)
 {
     if (object) _ZdlPv(object);
 }
-// rom: 0x0200c75c __destroy_arr_range
-// MATCH: exact 72-byte top-level asm transcription; my_diff words_differ=0.
-extern "C" asm void func_0200c75c(void* begin, void* end, u32 size, void (*dtor)(void*), u32 eh)
+// The array helpers are compiled with C++ exceptions on: each try block saves sp in the
+// 0x18-byte catch frame at r11, and each catch(...) handler follows its function body (the
+// 0x0200c7a4 and 0x0200c8b0 fragments are the handlers of the two destroy loops).  The emitted
+// .exceptix/.exception tables are not placed by the original linker script.
+#pragma exceptions on
+// rom: 0x0200c75c __destroy_arr_range (catch handler at 0x0200c7a4)
+extern "C" void func_0200c75c(char* begin, char* end, u32 size, void (*dtor)(void*))
 {
-    stmfd sp!, {r4, r5, r6, r7, r11, lr}
-    sub sp, sp, #0x18
-    mov r11, sp
-    mov r7, r0
-    mov r6, r1
-    mov r5, r2
-    mov r4, r3
-    str sp, [r11, #0x14]
-    cmp r6, r7
-    addls sp, r11, #0x18
-    ldmlsfd sp!, {r4, r5, r6, r7, r11, pc}
-_L200c788:
-    sub r6, r6, r5
-    mov r0, r6
-    blx r4
-    cmp r6, r7
-    bhi _L200c788
-    add sp, r11, #0x18
-    ldmia sp!, {r4, r5, r6, r7, r11, pc}
-}
-// rom: 0x0200c7a4 __destroy_arr_range_catch
-// MATCH: exact 20-byte top-level asm transcription; my_diff words_differ=0.
-extern "C" asm void func_0200c7a4(void* a, void* b, void* c, void* d)
-{
-    bl func_0200c55c
-    add r0, r11, #0
-    bl func_0200c4a8
-    add sp, r11, #0x18
-    ldmia sp!, {r4, r5, r6, r7, r11, pc}
+    try {
+        while (begin < end) {
+            end -= size;
+            dtor(end);
+        }
+    } catch (...) {
+        func_0200c55c();
+    }
 }
 // rom: 0x0200c7b8 __construct_array
-// MATCH: 176-byte top-level asm transcription (ledger status MATCH).
-extern "C" asm void func_0200c7b8(void* base, u32 count, u32 size, void (*ctor)(void*), void* eh)
+// A throwing constructor destroys the elements built so far and rethrows.
+extern "C" void func_0200c7b8(char* block, u32 n, u32 size, void (*ctor)(void*), void (*dtor)(void*))
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, r11, lr}
-    sub sp, sp, #0x18
-    mov r11, sp
-    movs r4, r3
-    mov r7, r0
-    mov r6, r1
-    mov r5, r2
-    addeq sp, r11, #0x18
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, r11, pc}
-    ldr r0, [r11, #0x38]
-    cmp r0, #0
-    beq _L200c840
-    mov r8, r7
-    str sp, [r11, #0x14]
-    cmp r6, #0
-    addeq sp, r11, #0x18
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, r11, pc}
-_L200c7fc:
-    mov r0, r8
-    blx r4
-    add r8, r8, r5
-    subs r6, r6, #1
-    bne _L200c7fc
-    add sp, r11, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, r11, pc}
-    ldr r3, [r11, #0x38]
-    mov r0, r7
-    mov r1, r8
-    mov r2, r5
-    bl func_0200c75c
-    bl func_0200cab0
-    add r0, r11, #0
-    bl func_0200c4a8
-    add sp, r11, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, r11, pc}
-_L200c840:
-    cmp r6, #0
-    addeq sp, r11, #0x18
-    ldmeqfd sp!, {r3, r4, r5, r6, r7, r8, r11, pc}
-_L200c84c:
-    mov r0, r7
-    blx r4
-    add r7, r7, r5
-    subs r6, r6, #1
-    bne _L200c84c
-    add sp, r11, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, r11, pc}
+    char* p;
+    if (ctor) {
+        if (dtor) {
+            p = block;
+            try {
+                for (; n > 0; n--) {
+                    ctor(p);
+                    p += size;
+                }
+            } catch (...) {
+                func_0200c75c(block, p, size, dtor);
+                throw;
+            }
+        } else {
+            for (; n > 0; n--) {
+                ctor(block);
+                block += size;
+            }
+        }
+    }
 }
-// rom: 0x0200c868 __destroy_arr
-// MATCH: exact 72-byte top-level asm transcription; my_diff words_differ=0.
-extern "C" asm void func_0200c868(void* base, u32 count, u32 size, void (*dtor)(void*))
+// rom: 0x0200c868 __destroy_arr (catch handler at 0x0200c8b0)
+extern "C" void func_0200c868(char* block, u32 n, u32 size, void (*dtor)(void*))
 {
-    stmfd sp!, {r4, r5, r6, r7, r11, lr}
-    sub sp, sp, #0x18
-    mov r11, sp
-    mov r7, r1
-    movs r5, r3
-    mov r6, r2
-    mlane r4, r7, r6, r0
-    strne sp, [r11, #0x14]
-    cmpne r7, #0
-    addeq sp, r11, #0x18
-    ldmeqfd sp!, {r4, r5, r6, r7, r11, pc}
-_L200c894:
-    sub r4, r4, r6
-    mov r0, r4
-    blx r5
-    subs r7, r7, #1
-    bne _L200c894
-    add sp, r11, #0x18
-    ldmia sp!, {r4, r5, r6, r7, r11, pc}
+    char* p;
+    if (dtor) {
+        try {
+            for (p = block + n * size; n > 0; n--) {
+                p -= size;
+                dtor(p);
+            }
+        } catch (...) {
+            func_0200c55c();
+        }
+    }
 }
-// rom: 0x0200c8b0 __destroy_arr_catch
-// MATCH: exact 20-byte top-level asm transcription; my_diff words_differ=0.
-extern "C" asm void func_0200c8b0(void* a, void* b, void* c, void* d)
-{
-    bl func_0200c55c
-    add r0, r11, #0
-    bl func_0200c4a8
-    add sp, r11, #0x18
-    ldmia sp!, {r4, r5, r6, r7, r11, pc}
-}
+#pragma exceptions reset
 // rom: 0x0200c8c4 std_type_info_dtor_base
 // MATCH: 4 bytes, `bx lr`, 0 differing words, 0 relocations.  An empty body is the whole
 // function; the five sibling thunks at 0x0200c8c8.. call it.
@@ -392,7 +335,8 @@ extern "C" asm void func_0200ca80(CwehCtx* c, u32 a, void (*handler)(u32))
 }
 // rom: 0x0200cab0 __rethrow
 // MATCH: exact 76-byte top-level asm transcription; my_diff words_differ=0.
-extern "C" asm void func_0200cab0(void)
+// Named __rethrow because that is the symbol mwcc emits for `throw;` (0x0200c7b8).
+extern "C" asm void __rethrow(void)
 {
     mov ip, sp
     sub sp, sp, #0x70

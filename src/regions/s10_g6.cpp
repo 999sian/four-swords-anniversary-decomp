@@ -324,27 +324,34 @@ extern "C" int func_0206d3fc(int r0)
 }
 
 // rom: 0x0206d418 func_0206d418
-void func_0206d418(u8* p)
+#pragma opt_propagation off
+void func_0206d418(void* p)
 {
-    u32 tile;
-    u32 mode;
-    ((u32*)p)[0x1C / 4] = (((u32*)p)[0x1C / 4] & ~3) | 1;
-    p[0x14] = 1;
-    p[0x17] = 0x3C;
-    tile = (((s32)*(s16*)(p + 0x36) - ((s32)((u16*)0x0212C648)[0x1A / 2])) >> 4) << 6;
-    tile |= ((s32)*(s16*)(p + 0x32) - ((s32)((u16*)0x0212C648)[0x18 / 2])) >> 4;
-    *(u16*)(p + 0x7C) = tile;
-    if ((*(u16*)(p + 0x50) >> 0xE) == 2) {
-        func_02021c28(0x58, *(u16*)(p + 0x7C), 0x8000);
-        A6_TileStore16(1, *(u16*)(p + 0x7C), 0x8000);
+    u16 mode;
+    int one = 1;
+    F(u8, p, 0x17) = 0x3c;
+    u32 control = F(u32, p, 0x1c);
+    control = (control & ~3u) | 1;
+    F(u32, p, 0x1c) = control;
+    F(u8, p, 0x14) = one;
+    mode = F(u16, g_0212c648, 0x18);
+    s32 x = F(s16, p, 0x32) - mode;
+    s32 y = F(s16, p, 0x36) - F(u16, g_0212c648, 0x1a);
+    s32 tile = (y >> 4) * 64 | (x >> 4);
+    F(u16, p, 0x7c) = tile;
+    int layer = F(u16, p, 0x50) >> 14;
+    if (layer != 2) {
+        mode = 0x4000;
+        func_02021c28(0x2f, F(u16, p, 0x7c), mode);
     } else {
-        func_02021c28(0x2F, *(u16*)(p + 0x7C), 0x4000);
-        A6_TileStore16(1, *(u16*)(p + 0x7C), 0x4000);
+        mode = 0x8000;
+        func_02021c28(0x58, F(u16, p, 0x7c), mode);
     }
-    Obj_SetTile(p, p[0xA] & 3);
+    A6_TileStore16(one, F(u16, p, 0x7c), mode);
+    Obj_SetTile(p, F(u8, p, 0xa) & 3);
     Ent_PlaySfx(0x88);
 }
-
+#pragma opt_propagation reset
 // rom: 0x0206d4d0 func_0206d4d0
 void func_0206d4d0(void* p)
 {

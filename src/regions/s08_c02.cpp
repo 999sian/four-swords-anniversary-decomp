@@ -1,5 +1,8 @@
 
 #include "../region.h"
+#include "s08_scenery.h"
+#include "s08_local_marker.h"
+#include "s08_player_aura.h"
 
 extern "C" void Func_0204bcc8(...);
 
@@ -621,75 +624,81 @@ extern "C" void func_0205a0d0(MsAct* a) {
 }
 
 // rom: 0x0205a1b0 func_0205a1b0 (Ms_Place)
-extern "C" void func_0205a1b0(MsAct* a) {
-    switch (a->f0A) {
-    case 0:
-        a->f30.s.x = 88 - g_212c75c.f16;
-        a->f34.s.y = 60 - g_212c75c.f18;
+// Moves a scenery actor for this frame, by its kind: some keep their place on a scrolling background (and are
+// freed once g_021349c0[0x14] is set), others drift to the right and start again from the left.
+// F_0204fd40 moves the actor by its speed (f0C), F_02085980 runs its animation, F_020859e0 starts one.
+extern "C" void func_0205a1b0(MsAct* actor) {
+    switch (actor->f0A) {
+    case SCENERY_ON_BG_A:
+        actor->f30.s.x = 88 - g_212c75c.f16;
+        actor->f34.s.y = 60 - g_212c75c.f18;
         if (g_021349c0[0x14] != 0) {
-            F_0204be88(a);
+            F_0204be88(actor);
         }
         return;
-    case 1:
-        a->f30.s.x = 88 - g_212c75c.f0A;
-        a->f34.s.y = 60 - g_212c75c.f0C;
-        if (g_21348d8 == 0) {
-            a->f30.s.x = a->f30.s.x + 3;
+    case SCENERY_ON_BG_B:
+        actor->f30.s.x = 88 - g_212c75c.f0A;
+        actor->f34.s.y = 60 - g_212c75c.f0C;
+        if (g_21348d8 == 0) {    // the language: the first one has it 3 pixels further right
+            actor->f30.s.x = actor->f30.s.x + 3;
         }
         if (g_021349c0[0x14] != 0) {
-            F_0204be88(a);
+            F_0204be88(actor);
         }
         return;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-        F_0204fd40(a);
-        if (a->f30.s.x > 0x130) {
-            a->f30.s.x = -64;
+    case SCENERY_DRIFT_1:
+    case SCENERY_DRIFT_2:
+    case SCENERY_DRIFT_3:
+    case SCENERY_DRIFT_4:
+    case SCENERY_DRIFT_5:
+        F_0204fd40(actor);
+        if (actor->f30.s.x > 0x130) {
+            actor->f30.s.x = -64;
         }
         return;
-    case 7:
-        F_0204fd40(a);
-        if (a->f30.s.x > 0x180) {
-            a->f30.s.x = -128;
+    case SCENERY_DRIFT_BIG:
+        F_0204fd40(actor);
+        if (actor->f30.s.x > 0x180) {
+            actor->f30.s.x = -128;
         }
         return;
-    case 8:
-    case 9:
-        F_02085980(a);
-        F_0204fd40(a);
-        if (a->f30.s.x > 0x100) {
-            a->f30.s.x = -(F_0208455c() & 63) - 16;
-            a->f34.s.y = (F_0208455c() & 31) + 0x70;
-            a->f18 = a->f34.s.y;
-            a->f0C = (F_0208455c() & 15) + 32;
-            a->f16 = 0;
-            a->f1C = (a->f1C & ~3u) | 2;
-            a->f17 = F_0208455c() & 15;
-            F_020859e0(a, a->f0A);
+    case SCENERY_BOB_A:
+    case SCENERY_BOB_B:
+        F_02085980(actor);
+        F_0204fd40(actor);
+        // Off the right side: come back from the left at a random height and speed
+        if (actor->f30.s.x > 0x100) {
+            actor->f30.s.x = -(F_0208455c() & 63) - 16;
+            actor->f34.s.y = (F_0208455c() & 31) + 0x70;
+            actor->f18 = actor->f34.s.y;             // the height it bobs around
+            actor->f0C = (F_0208455c() & 15) + 32;
+            actor->f16 = 0;                          // not vanishing
+            actor->f1C = (actor->f1C & ~MS_DISPLAY_MASK) | MS_DISPLAY_SCREEN;
+            actor->f17 = F_0208455c() & 15;          // where in the bob it starts
+            F_020859e0(actor, actor->f0A);
         }
-        if (a->f16 == 0) {
+        if (actor->f16 == 0) {
+            // A 1 in 1024 chance each frame to vanish
             if ((F_0208455c() & 0x3FF) == 13) {
-                F_020859e0(a, 21);
-                a->f16 = 1;
+                F_020859e0(actor, SCENERY_ANIM_VANISH);
+                actor->f16 = 1;
             }
-        } else if (a->f29 == 0x80) {
-            a->f1C = a->f1C & ~3u;
-            a->f30.s.x = 0x100;
+        } else if (actor->f29 == MS_ANIM_ENDED) {
+            // Gone: hide it at the right side, so that it soon comes back from the left
+            actor->f1C = actor->f1C & ~MS_DISPLAY_MASK;
+            actor->f30.s.x = 0x100;
         }
-        a->f34.s.y = a->f18 + g_21565c[a->f17 & 15];
+        actor->f34.s.y = actor->f18 + g_21565c[actor->f17 & 15];
         if ((g_212c594 & 31) == 0) {
-            a->f17 = a->f17 + 1;
+            actor->f17 = actor->f17 + 1;
         }
         return;
-    case 22:
+    case SCENERY_FIXED:
         if (g_21348d8 != 0) {
-            a->f34.s.y = 9;
+            actor->f34.s.y = 9;
         }
         if (g_021349c0[0x14] != 0) {
-            F_0204be88(a);
+            F_0204be88(actor);
         }
         return;
     }
@@ -765,67 +774,70 @@ extern "C" void func_0205a560(MsAct* a) {
 // rom: 0x0205a594 func_0205a594 (Ms_Pulse)
 struct MsR94h { u16 h; u8 pad[0x92]; };
 struct MsCtl2 { u32 b : 2; u32 rest : 30; };
-extern "C" void func_0205a594(MsAct* a) {
-    MsAct* p;
-    int d;
-    MsAct* n;
-    u16 t;
-    u8 s;
-    u8 c;
-    p = ((Rec94*)En_fxTable)[a->f0A].f00;
-    if (a->f14 != 0) {
-        t = a->f64.h;
-        a->f64.h = t - 1;
-        if (t != 0) {
-        p->f1C = (p->f1C & ~3u) | 1;
-        s = a->f17;
-        a->f17 = s - 1;
-        if (s == 0) {
-            ((MsCtl2*)&p->f1C)->b ^= 1;
-            a->f17 = 5;
-            if (a->f64.h < 300) {
-                a->f17 = 10;
-                if (a->f64.h < 180) {
-                    a->f17 = 20;
+// PlayerAura_Update: actor type 0x2b (playerSlot is the player's index). For ten seconds the player blinks and gives
+// off twinkles, can't be held by enemies and attacks with their own body; both effects slow down as framesLeft drops.
+extern "C" void func_0205a594(MsAct* actor) {
+    PlayerAuraActor* aura = (PlayerAuraActor*)actor;
+    PlayerAuraActor* player;
+    int offset;
+    PlayerAuraActor* twinkle;
+    u16 framesLeft;
+    u8 blinkTimer;
+    u8 twinkleTimer;
+    player = ((PlayerActorRec*)En_fxTable)[aura->playerSlot].actor;
+    if (aura->state != 0) {
+        framesLeft = aura->framesLeft;
+        aura->framesLeft = framesLeft - 1;
+        if (framesLeft != 0) {
+            player->displayFlags = (player->displayFlags & ~MS_DISPLAY_MASK) | MS_DISPLAY_NORMAL;
+            blinkTimer = aura->blinkTimer;
+            aura->blinkTimer = blinkTimer - 1;
+            if (blinkTimer == 0) {
+                ((MsDisplayBits*)&player->displayFlags)->display ^= MS_DISPLAY_NORMAL;
+                aura->blinkTimer = AURA_BLINK_FAST;
+                if (aura->framesLeft < AURA_FRAMES_ENDING) {
+                    aura->blinkTimer = AURA_RATE_ENDING;
+                    if (aura->framesLeft < AURA_FRAMES_LAST) {
+                        aura->blinkTimer = AURA_RATE_LAST;
+                    }
                 }
             }
-        }
-        c = a->f18;
-        a->f18 = c - 1;
-        if (c == 0) {
-            a->f18 = 3;
-            if (a->f64.h < 300) {
-                a->f18 = 10;
-                if (a->f64.h < 180) {
-                    a->f18 = 20;
+            twinkleTimer = aura->twinkleTimer;
+            aura->twinkleTimer = twinkleTimer - 1;
+            if (twinkleTimer == 0) {
+                aura->twinkleTimer = AURA_TWINKLE_FAST;
+                if (aura->framesLeft < AURA_FRAMES_ENDING) {
+                    aura->twinkleTimer = AURA_RATE_ENDING;
+                    if (aura->framesLeft < AURA_FRAMES_LAST) {
+                        aura->twinkleTimer = AURA_RATE_LAST;
+                    }
+                }
+                twinkle = (PlayerAuraActor*)Actor_Spawn(ACTOR_TYPE_EFFECT, EFFECT_TWINKLE, 0);
+                if (twinkle) {
+                    offset = Random32() & AURA_SPARKLE_SPREAD;
+                    if (Random32() & 1) {
+                        offset = -offset;
+                    }
+                    twinkle->posX = player->posX + offset;
+                    offset = Random32() & AURA_SPARKLE_SPREAD;
+                    if (Random32() & 1) {
+                        offset = -offset;
+                    }
+                    twinkle->posY = player->posY + offset;
                 }
             }
-            n = F_02076858(0xF, 7, 0);
-            if (n) {
-                d = F_0208455c() & 15;
-                if (F_0208455c() & 1) {
-                    d = -d;
-                }
-                n->f30.s.x = p->f30.s.x + d;
-                d = F_0208455c() & 15;
-                if (F_0208455c() & 1) {
-                    d = -d;
-                }
-                n->f34.s.y = p->f34.s.y + d;
-            }
-        }
-        ((MsR94h*)En_flags)[a->f0A].h |= 2;
-        p->f40 = 15;
-        p->f46 = 12;
+            ((PlayerFlagsRec*)En_flags)[aura->playerSlot].flags |= PLAYER_CANT_BE_HELD;
+            player->attackType = AURA_ATTACK_TYPE;
+            player->pushForce = AURA_PUSH_FORCE;
         } else {
-            p->f1C = (p->f1C & ~3u) | 1;
-            F_0204be88(a);
+            player->displayFlags = (player->displayFlags & ~MS_DISPLAY_MASK) | MS_DISPLAY_NORMAL;
+            Actor_Free(actor);
         }
     } else {
-        a->f14 = a->f14 + 1;
-        a->f17 = 10;
-        a->f18 = 20;
-        a->f64.h = 600;
+        aura->state = aura->state + 1;
+        aura->blinkTimer = AURA_RATE_ENDING;
+        aura->twinkleTimer = AURA_RATE_LAST;
+        aura->framesLeft = AURA_FRAMES;
     }
 }
 
@@ -957,47 +969,54 @@ extern "C" void func_0205aa14(MsAct* a) {
     func_0205aae8(a);
 }
 
-// rom: 0x0205aae8 func_0205aae8 (Ms_Drag)
-extern "C" void func_0205aae8(MsAct* a) {
-    MsAct* o = a->f4C;
-    a->f30.s.x = o->f30.s.x;
-    a->f34.s.y = o->f34.s.y;
-    a->f3A = o->f3A + data_020d8a34[a->f18 & 7];
-    if (a->f0A == 1) a->f3A -= 8;
-    if (*(u16*)g_frameCounter & 1) a->f18++;
-    void* ctx = ((void* (*)(void))GetGlobalContext)();
+// LocalMarker_Follow: keeps the marker bobbing over its player, and frees it when its time is up, when it's turned
+// off or when the player isn't this console's any more. f0B is how many frames it lasts (0 = until turned off),
+// f17 those left.
+extern "C" void func_0205aae8(MsAct* marker) {
+    MsAct* player = marker->f4C;
+    marker->f30.s.x = player->f30.s.x;
+    marker->f34.s.y = player->f34.s.y;
+    marker->f3A = player->f3A + gMarkerBobHeights[marker->f18 & 7];
+    if (marker->f0A == 1) marker->f3A -= 8;
+    if (*(u16*)g_frameCounter & 1) marker->f18++;
+
+    // Drawn only while the HUD is on
+    void* context = ((void* (*)(void))GetGlobalContext)();
     if (*(u8*)REGW(0x0212c618, 0x0212c5f8, 0x0212c6d8) != 0
-        && *(u16*)((u8*)En_animId + a->f4C->f0A * 0x94) != 0xa9
-        && !(g_212c7c8.f6D & 8)) {
-        a->f1C = (a->f1C & ~3u) | 1;
+        && *(u16*)((u8*)En_animId + marker->f4C->f0A * 0x94) != PLAYER_ANIM_NO_MARKER
+        && !(g_212c7c8.f6D & LOCAL_MARKER_HIDDEN)) {
+        marker->f1C = (marker->f1C & ~MS_DISPLAY_MASK) | MS_DISPLAY_NORMAL;
     } else {
-        a->f1C = a->f1C & ~3u;
+        marker->f1C = marker->f1C & ~MS_DISPLAY_MASK;
     }
-    if (((u32 (*)(void*))_Z11Game_IsBusyv)(ctx) == 0) {
-        if (a->f4C != ((Rec94*)En_fxTable)[*F_02093b5c()].f00
-            || (a->f0B != a->f17 && (F_02093b5c()[7] & 2))) {
-            ((void (*)(MsAct*))Ent_Free)(a);
+
+    if (((u32 (*)(void*))_Z11Game_IsBusyv)(context) == 0) {
+        if (marker->f4C != ((Rec94*)En_fxTable)[*F_02093b5c()].f00
+            || (marker->f0B != marker->f17 && (F_02093b5c()[7] & SESSION_MARKER_RESTART))) {
+            ((void (*)(MsAct*))Ent_Free)(marker);
             return;
         }
     }
-    if (a->f0B != 0) {
-        G648* g = (G648*)REGW(0x0212c648, 0x0212c628, 0x0212c708);
-        if (a->f4C == g->f00) {
-            s16 x = (s16)((s16)((int (*)(s32))func_02029a44)(a->f4C->f30.s.x - g->f20 - 0x80) * 2);
-            s16 y = (s16)((s16)((int (*)(s32))func_02029a44)(a->f4C->f34.s.y - g->f22 - 0x60) * 2);
-            if (x < 0x120 && y < 0xe0) a->f17--;
-        } else if (*(u8*)g_mainMode == 10) {
-            a->f17--;
+
+    if (marker->f0B != 0) {
+        // The time only runs while the player is in view
+        MarkerCamera* camera = (MarkerCamera*)REGW(0x0212c648, 0x0212c628, 0x0212c708);
+        if (marker->f4C == camera->target) {
+            s16 width = (s16)((s16)((int (*)(s32))Math_Abs)(marker->f4C->f30.s.x - camera->x - 0x80) * 2);
+            s16 height = (s16)((s16)((int (*)(s32))Math_Abs)(marker->f4C->f34.s.y - camera->y - 0x60) * 2);
+            if (width < 0x120 && height < 0xe0) marker->f17--;
+        } else if (*(u8*)g_mainMode == MAIN_MODE_10) {
+            marker->f17--;
         }
-        if (a->f17 == 0) {
-            ((void (*)(MsAct*))Ent_Free)(a);
-            g_212c7c8.f6D &= ~2;
+        if (marker->f17 == 0) {
+            ((void (*)(MsAct*))Ent_Free)(marker);
+            g_212c7c8.f6D &= ~LOCAL_MARKER_TIMED;
             return;
         }
-        if (!(g_212c7c8.f6D & 2)) ((void (*)(MsAct*))Ent_Free)(a);
+        if (!(g_212c7c8.f6D & LOCAL_MARKER_TIMED)) ((void (*)(MsAct*))Ent_Free)(marker);
         return;
     }
-    if (g_212c7c8.f6D & 1) ((void (*)(MsAct*))Ent_Free)(a);
+    if (g_212c7c8.f6D & LOCAL_MARKER_OFF) ((void (*)(MsAct*))Ent_Free)(marker);
 }
 
 // rom: 0x0205ad24 func_0205ad24 (Dispatch_A_0205ad24)

@@ -176,10 +176,13 @@ up:
     __dorounddecup(d, d->sig.length);
 }
 
+// result = 2^exp in decimal. The powers the conversions ask for most come from a digit table (the last
+// argument of __str2dec is the decimal exponent of the first digit); any other is the square of
+// 2^(exp / 2), times 2 or 1/2 when exp is odd.
 void __two_exp(decimal* result, int exp)
 {
+    decimal factor;     // 2^(exp / 2), then the 2 or 1/2 that an odd exp still needs
     decimal square;
-    decimal odd;
     switch (exp) {
     case -64: __str2dec(result, __two_exp_digits.m64, -20); return;
     case -53: __str2dec(result, __two_exp_digits.m53, -16); return;
@@ -203,15 +206,16 @@ void __two_exp(decimal* result, int exp)
     case 7: __str2dec(result, __two_exp_digits.p7, 2); return;
     case 8: __str2dec(result, __two_exp_digits.p8, 2); return;
     }
-    __two_exp(&square, (exp + (int)(((unsigned int)exp & 0x80000000u) / 0x80000000u)) >> 1);
-    __timesdec(result, &square, &square);
+    // exp / 2, rounded towards zero: the sign bit is added before the shift.
+    __two_exp(&factor, (exp + (int)(((unsigned int)exp & 0x80000000u) / 0x80000000u)) >> 1);
+    __timesdec(result, &factor, &factor);
     if (exp & 1) {
-        odd = *result;
+        square = *result;
         if (exp > 0)
-            __str2dec(&square, __two_exp_digits.p1, 0);
+            __str2dec(&factor, __two_exp_digits.p1, 0);
         else
-            __str2dec(&square, __two_exp_digits.m1, -1);
-        __timesdec(result, &odd, &square);
+            __str2dec(&factor, __two_exp_digits.m1, -1);
+        __timesdec(result, &square, &factor);
     }
 }
 

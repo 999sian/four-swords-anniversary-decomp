@@ -69,5 +69,12 @@ static inline void Mode2_HandlePlayers(Mode2Record* records, unsigned short* key
             if (records[0].bits.state && (keys[0] & 0x1000)) keys[0] &= 0x170c;
 }
 
+namespace m2f {
+extern "C" unsigned char* WmManager_instance(void);
+extern "C" int func_02028fe8(void);
+extern "C" int func_020296e8(int);
+extern "C" int func_02029a44(int);
+}
+
 #endif
 

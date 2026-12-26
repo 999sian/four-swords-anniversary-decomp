@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 struct OamAttribute { unsigned int flags, remainder; };
 // 12-byte sprite descriptor: tile number, 256-colour flag, palette.
 struct OamDescriptor { unsigned int tile; unsigned char is256; unsigned char pad5[3]; unsigned int palette; };
@@ -33,13 +34,10 @@ extern "C" void _Z17Dcache_CleanByMvav(...);
 extern "C" void _Z16R1h_DCFlushRangeii(...);
 
 extern "C" void _Z17R1c_CacheCleanAllv(...);
-extern "C" void _Z14R1g_CacheRangejj(...);
 
 extern "C" void _Z20R1b_DcacheCleanRangeii(...);
 extern "C" void _Z18R1b_DcacheCleanAllv(...);
 extern "C" u32 _Z16R1b_WriteDispCntjjjjj(...);
-extern "C" u32 _Z13func_02019704v(void);
-extern "C" void _Z13R1h_EnableIrqj(u32);
 extern "C" void _Z12R1b_SetBlendjj(...);
 extern "C" u32 _Z23CP15_ReadControlAndMaskv(void);
 
@@ -114,10 +112,8 @@ extern "C" void func_020a39cc(...);
 extern "C" void func_02015918(...);
 
 extern "C" void OS_WakeupThread(...);
-extern "C" void func_02019704(...);
 extern "C" void func_02017a5c(...);
 extern "C" void func_020184e8(...);
-extern "C" void func_02018480(...);
 extern "C" u32 func_02019044(void);
 extern "C" void OS_EnableIrqMask(...);
 extern "C" void func_02017434(...);
@@ -125,7 +121,6 @@ extern "C" void func_021894e4(...);
 extern "C" void func_0201a1dc(...);
 extern "C" unsigned char data_0212499c[];
 
-extern "C" void func_02019718(...);
 extern "C" u8* func_020a3950(void);
 extern "C" void func_0201a16c(...);
 extern "C" void data_020de6f0(...);
@@ -148,7 +143,7 @@ extern "C" {
 void func_020a3a60(u32 owner, u32 target)
 {
     u8* c = CARD_CMN;
-    u32 irq = _Z13func_02019704v();
+    u32 irq = func_02019704();
     if (W32(c, 0x14) != owner || W32(c, 0x18) == 0) {
         func_02019dd4();
     } else {
@@ -159,7 +154,7 @@ void func_020a3a60(u32 owner, u32 target)
             OS_WakeupThread(c + 0x1c);
         }
     }
-    _Z13R1h_EnableIrqj(irq);
+    R1h_EnableIrq(irq);
 }
 // rom: 0x020a3ae0 func_020a3ae0
 u32 func_020a3ae0(void)
@@ -219,12 +214,12 @@ void func_020a3be8(u32 a, u32 b)
     u32 irq;
     CardHook** link;
     CardHook* p;
-    irq = _Z13func_02019704v();
+    irq = func_02019704();
     for (p = data_0217e000, link = &CARD_HOOKS; p != 0; p = *link) {
         if (p->func) p->func(p->arg, a, b);
         if (*link == p) link = &(*link)->next;
     }
-    _Z13R1h_EnableIrqj(irq);
+    R1h_EnableIrq(irq);
 }
 // rom: 0x020a3c58 func_020a3c58
 u32 func_020a3c58(void (*func)(u8*), u32 async)
@@ -247,26 +242,26 @@ void func_020a3ccc(void)
 {
     u8* c = CARD_CMN;
     for (;;) {
-        u32 irq = _Z13func_02019704v();
+        u32 irq = func_02019704();
         for (;;) {
             if (W32(c, 4) & 8) break;
             func_02017a5c(0);
         }
-        _Z13R1h_EnableIrqj(irq);
+        R1h_EnableIrq(irq);
         func_020a3c58(*(void (**)(u8*))(c + 0x4e8), 0);
     }
 }
 // rom: 0x020a3d18 func_020a3d18
 u32 func_020a3d18(u8* c, u32 restart, void* cb, void* arg)
 {
-    u32 irq = _Z13func_02019704v();
+    u32 irq = func_02019704();
     while (W32(c, 4) & 4) func_02017a5c(c + 0x4f4);
     if (restart) {
         W32(c, 4) |= 4;
         *(void**)(c + 0x4ec) = cb;
         *(void**)(c + 0x4f0) = arg;
     }
-    _Z13R1h_EnableIrqj(irq);
+    R1h_EnableIrq(irq);
     return **(u32**)c == 0;
 }
 // rom: 0x020a3d90 func_020a3d90
@@ -274,10 +269,10 @@ void func_020a3d90(u8* c)
 {
     void (*cb)(void*) = *(void (**)(void*))(c + 0x4ec);
     void* arg = *(void**)(c + 0x4f0);
-    u32 irq = _Z13func_02019704v();
+    u32 irq = func_02019704();
     W32(c, 4) &= ~0x4c;
     OS_WakeupThread(c + 0x4f4);
-    _Z13R1h_EnableIrqj(irq);
+    R1h_EnableIrq(irq);
     if (cb) cb(arg);
 }
 // rom: 0x020a3ddc func_020a3ddc
@@ -313,7 +308,7 @@ void func_020a3e30(u32 p, u32 len, u32 limit)
         _Z16R1h_DCFlushRangeii(p + len, 0x20);
         len += 0x20;
     }
-    _Z14R1g_CacheRangejj(p, len);
+    R1g_CacheRange((const void*)p, len);
     _Z18R1b_DcacheCleanAllv();
 }
 // Card ROM interface registers and the TWL header copy word that holds the ROM control latency.
@@ -407,22 +402,22 @@ void func_020a40f8(void)
     }
 }
 // rom: 0x020a4144 func_020a4144
+#pragma push
 #pragma optimization_level 2
 #pragma opt_propagation off
-#pragma opt_common_subs off
 s32 func_020a4144(void* userdata, void* buffer, u32 offset, u32 length)
 {
-    struct CardCacheState { u32 initialized; u32 offset; };
     u32 originalLength;
     u32 cached;
     originalLength = length;
-    cached = ((CardCacheState*)data_0212498c)->offset;
+    cached = W32(data_0212498c, 4);
     u8* dst = (u8*)buffer;
     goto check;
     do {
         u32* out;
         u32 sector;
         s32 count;
+        u32 index;
         sector = offset & ~0x1ff;
         out = (u32*)dst;
         count = 0x200;
@@ -434,21 +429,21 @@ s32 func_020a4144(void* userdata, void* buffer, u32 offset, u32 length)
                 cached = sector;
             }
             func_020a3f80(sector);
-            u32 index = 0;
-            u32 status;
-            do {
-                status = CARD_ROMCTRL;
+            for (index = 0; ; ) {
+                u32 status = CARD_ROMCTRL;
                 if (status & 0x800000) {
                     u32 value = CARD_DATA;
-                    if (index < 0x80) out[index++] = value;
+                    if (index < 0x80) { out[index] = value; ++index; }
                 }
-            } while (status & 0x80000000);
+                if (!(status & 0x80000000)) break;
+            }
         }
         if (out == (u32*)REGW(0x217e0c0, 0x217e0a0, 0x217e180)) {
+            u8* src = (u8*)REGW(0x217e0c0, 0x217e0a0, 0x217e180);
             u32 within = offset - sector;
             count = 0x200 - within;
             if (length <= (u32)count) count = length;
-            func_02015d0c((u8*)(within + REGW(0x217e0c0, 0x217e0a0, 0x217e180)), dst, count);
+            func_02015d0c(src + within, dst, count);
         }
         dst += count;
         offset += count;
@@ -458,12 +453,10 @@ check:
     } while (length != 0);
     u32 id = func_020a3fc8();
     func_020a47e8(id);
-    ((CardCacheState*)data_0212498c)->offset = cached;
+    W32(data_0212498c, 4) = cached;
     return originalLength;
 }
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
-#pragma optimization_level reset
+#pragma pop
 // rom: 0x020a4260 func_020a4260
 void func_020a4260(void)
 {
@@ -488,12 +481,12 @@ void func_020a4260(void)
 // rom: 0x020a4300 func_020a4300
 void func_020a4300(u8* t)
 {
-    u32 irq = _Z13func_02019704v();
+    u32 irq = func_02019704();
     W32(CARD_RS, 0xc) = (u32)t;
     func_02016de0(0x80000, func_020a4260);
     func_02016fa8(0x80000);
     OS_EnableIrqMask(0x80000);
-    _Z13R1h_EnableIrqj(irq);
+    R1h_EnableIrq(irq);
     {
         u8* c = CARD_CMN;
         ((void (**)(u32, u32, u32, u32))W32(c, 0x50c))[0](W32(c, 0x508), 0x4100010, W32(t, 0x10), 0x200);
@@ -564,14 +557,14 @@ void func_020a44ac(u32 dma, u32 src, u32 dst, u32 len, void* cb, void* arg, u32 
     data_0217e004.task.len = len;
     data_0217e004.task.z = 0;
     if (data_0217e004.func == (u32)func_020a4144 && func_020a43ac(W32(c, 0x508), dst, src, len)) {
-        u32 irq = _Z13func_02019704v();
+        u32 irq = func_02019704();
         if (data_0217e004.flush) {
             func_020a3e14(W32(c, 0x500), W32(c, 0x504), W32(c, 0xc));
         }
         if (*(u32*)data_0212498c) {
             func_020a3e30(W32(c, 0x500), W32(c, 0x504), W32(c, 0x10));
         }
-        _Z13R1h_EnableIrqj(irq);
+        R1h_EnableIrq(irq);
         func_020a4300((u8*)&data_0217e004.task);
         if (!async) {
             func_020a46b0();
@@ -661,9 +654,9 @@ void func_020a47e8(u32 id)
 {
     volatile u32 cur = *(u32*)0x2fffc00;
     if (id != cur) {
-        u32 irq = _Z13func_02019704v();
+        u32 irq = func_02019704();
         func_020a4708(0xe, 0x11, 0);
-        _Z13R1h_EnableIrqj(irq);
+        R1h_EnableIrq(irq);
     }
 }
 // rom: 0x020a4838 func_020a4838

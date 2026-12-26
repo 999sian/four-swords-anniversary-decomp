@@ -154,7 +154,7 @@ struct Actor {
     u8   pad44[2];
     u8 a46;                            // +0x46
     u8   pad47[1];
-    u32 anim3;                         // +0x48
+    u32 anim3;                         // +0x48  the stamp actor keeps its hitbox pointer here
     u32 a4c;                           // +0x4c
     u16 id;                            // +0x50
     u8 slot;                           // +0x52
@@ -198,7 +198,7 @@ extern s8*    g_dirS8;   // 0x020cf91c
 extern s8*    g_off32;   // 0x020da10c
 extern s16*   g_dirS16;  // 0x020d9f98
 extern s16*   g_lim;     // 0x020d9f50
-extern u16*   g_pair;    // 0x020da0dc
+extern const u16 g_pair[]; // 0x020da0dc
 extern ActFn const g_disp21[4];  // 0x020da0e0
 extern ActFn const g_disp2a[3];  // 0x020da1f0
 extern ActFn const g_disp2b[5];  // 0x020da1fc
@@ -230,10 +230,31 @@ extern u16*  g_tick;      // 0x0212c5bc -> u16 tick counter
 extern u8    g_gate[2];    // 0x021349c0, +1 is the "only player 'r' may act" gate
 extern ActFn g_disp1[16];  // 0x020d91e4  state table indexed by Actor::state
 extern u16   g_off1[];     // 0x020d91f4  u16 pairs of spawn offsets
-extern u32   g_pal1[];     // 0x020d92a8  palette id per kind
+extern u32   g_pal1[];     // 0x020d92a8  hitbox pointer per StampSize (see gStampHitboxes)
 extern u16*  g_script[];   // 0x02103814  script streams, indexed by rand % 7
 extern u16*  g_pattern[];  // 0x02103834  spawn patterns, indexed by the stream word
 }
+
+// --- the stamp actor (0x020614b0) --------------------------------------------
+// Actor::a0a of a stamp: the side of its square, in map cells, less one.
+enum StampSize {
+    STAMP_1X1 = 0,
+    STAMP_2X2 = 1,
+    STAMP_3X3 = 2,
+    STAMP_4X4 = 3
+};
+
+// The map is 64 cells of 16x16 pixels wide; a cell index is (row << 6) | column, so + 0x40 is
+// the cell below and + 0x41 the one below and to the right.
+#define CELL_SHIFT     4
+#define MAP_ROW_SHIFT  6
+
+#define SFX_STAMP_LARGE 0x15    // any stamp above 1x1
+#define SFX_STAMP_SMALL 0x22c   // a 1x1 stamp
+
+#define gStageOrigin   data_0212c648   // ox/oy: the map's top-left corner, in pixels
+#define gStampHitboxes data_020d92a8   // per StampSize: { 0, 0, 0, half extents }, a little under the square
+#define Stamp_SetCell  func_02061b88   // (cell, actor): changes one map cell under the stamp
 
 // --- callees ----------------------------------------------------------------
 extern "C" {

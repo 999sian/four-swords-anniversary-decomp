@@ -11,6 +11,7 @@ extern "C" void* state_handlers_02115d58[];
 extern "C" void* state_handlers_02115d74[];
 extern "C" void* state_handlers_02115d84[];
 #include "region.h"
+#include "rupee_prop.h"
 
 typedef unsigned char u8;
 typedef signed char s8;
@@ -227,61 +228,64 @@ extern "C" u8 data_0212cebf[];
 extern "C" s8 data_02115d38[];
 extern "C" u8 data_0212c4f4[];
 
-// Updates hit detection, prize spawning, countdown timer, and hit-shake jitter for EntC.
-extern "C" void EntC_Tick(EntCActor* this_)
+// Every hit shakes the object, knocks the attacker back and, while it's full, drops a rupee: worth more the
+// longer it has been since the first hit. Its time counts down from that hit on, and then it's empty.
+extern "C" void EntC_Tick(EntCActor* self)
 {
-    if (this_->hitStatus & 0x80) {
-        EntCActor* o;
+    if (self->hitStatus & HIT_STATUS_HIT) {
+        EntCActor* hitter;
         GetGlobalContext();
-        if (((s32 (*)(void))_Z11Game_IsBusyv)() != 0 || (o = this_->collider)->category != 1
-            || !(data_0212c584[o->variant] & 0x1000) || data_0212cebf[o->variant * ENTC_PLAYER_STRIDE] != 0) {
-            this_->timer = ENTC_SHAKE_FRAMES;
-            EntCActor* p = this_->collider;
-            p->recoilDir = (p->recoilDir + data_02115d38[Rand32() & 7]) & 0x1f;
-            this_->recoilSpeed = -16 - (Rand32() & 7);
-            this_->hitFlashTimer = 0xfc;
-            if (!(data_0212c584[this_->collider->variant] & 0x1000) && this_->variant == 1 && data_0212c4f4[0] < 0x70) {
-                u32 t = this_->elapsedTicks;
-                s32 k;
-                this_->param = 1;
-                if (t < 300)
-                    k = 1;
-                else if (t < 480)
-                    k = 2;
+        // outside a wireless game, a player who is reading a message doesn't count
+        if (((s32 (*)(void))_Z11Game_IsBusyv)() != 0 || (hitter = self->collider)->category != ENT_KIND_PLAYER
+            || !(gPlayerStatus[hitter->variant] & PLAYER_READING) || data_0212cebf[hitter->variant * ENTC_PLAYER_STRIDE] != 0) {
+            self->timer = ENTC_SHAKE_FRAMES;
+            EntCActor* attacker = self->collider;
+            attacker->recoilDir = (attacker->recoilDir + gRecoilDirOffsets[Rand32() & 7]) & MOVE_DIR_MASK;
+            self->recoilSpeed = -16 - (Rand32() & 7);
+            self->hitFlashTimer = RUPEE_PROP_FLASH;
+            if (!(gPlayerStatus[self->collider->variant] & PLAYER_READING) && self->variant == RUPEE_PROP_FULL
+                && gPrimaryEntCount[0] < RUPEE_PROP_MAX_ENTITIES) {
+                u32 ticks = self->elapsedTicks;
+                s32 item;
+                self->param = 1;    // starts its time
+                if (ticks < RUPEE_PROP_5_TICKS)
+                    item = ITEM_RUPEE_1;
+                else if (ticks < RUPEE_PROP_20_TICKS)
+                    item = ITEM_RUPEE_5;
                 else {
-                    k = 3;
-                    if (t >= 900)
-                        k = 8;
+                    item = ITEM_RUPEE_20;
+                    if (ticks >= RUPEE_PROP_100_TICKS)
+                        item = ITEM_RUPEE_100;
                 }
-                EntCActor* n = F_02076858(0, (u8)k, 1);
-                if (n) {
-                    Ent_RecalcBox(this_, n);
-                    n->moveDir = (Rand32() & 0x1f) | 0x80;
+                EntCActor* rupee = Actor_SpawnObject(OBJECT_PICKUP, (u8)item, 1);
+                if (rupee) {
+                    Ent_CopyPosition(self, rupee);
+                    rupee->moveDir = (Rand32() & MOVE_DIR_MASK) | MOVE_DIR_LAUNCH;
                 }
             }
-            Ent_PlaySfx(0x8c);
+            Ent_PlaySfx(SFX_RUPEE_PROP_HIT);
         }
     }
-    if (this_->variant == 1 && this_->param != 0) {
-        if (--this_->secTimer == 0) {
-            this_->secTimer = ENTC_TICKS_PER_SEC;
-            this_->remainingSec--;
+    if (self->variant == RUPEE_PROP_FULL && self->param != 0) {
+        if (--self->secTimer == 0) {
+            self->secTimer = ENTC_TICKS_PER_SEC;
+            self->remainingSec--;
         }
-        this_->elapsedTicks++;
-        if (this_->remainingSec == 0) {
-            this_->variant = 0;
-            Obj_SetTile(this_, 0);
+        self->elapsedTicks++;
+        if (self->remainingSec == 0) {
+            self->variant = RUPEE_PROP_EMPTY;
+            Obj_SetTile(self, RUPEE_PROP_EMPTY);
         }
     }
-    if (this_->timer) {
-        this_->timer--;
+    if (self->timer) {
+        self->timer--;
         if (g_entTick[0] & 3)
             return;
-        this_->posX = this_->homeX + (Rand32() & 3) - 2;
-        this_->posY = this_->homeY + (Rand32() & 3) - 2;
+        self->posX = self->homeX + (Rand32() & 3) - 2;
+        self->posY = self->homeY + (Rand32() & 3) - 2;
     } else {
-        this_->posX = this_->homeX;
-        this_->posY = this_->homeY;
+        self->posX = self->homeX;
+        self->posY = self->homeY;
     }
 }
 

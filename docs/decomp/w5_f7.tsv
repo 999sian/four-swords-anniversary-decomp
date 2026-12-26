@@ -1,6 +1,6 @@
 0x020a0edc	Cls_0211ed28_vf17	72	arm	MATCH	src/carve/g_020a0dac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020a0f24	func_020a0f24	200	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription ROM; my_diff words_differ=0
-0x020a0fec	func_020a0fec	276	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription of ROM; my_diff words_differ=0
+0x020a0fec	func_020a0fec	276	arm	MATCH	src/carve/g_020a0dac.cpp	Real C/C++ implementation; PAL/USA/JPN compiled+linked function bytes exact, unmasked; parent source-swap receipts retained under build/byte-match-completion-2026-10-29/.
 0x020a1110	func_020a1110	236	arm	MATCH	src/carve/g_020a0dac.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020a1244	Cls_0211ed88_vf00	156	arm	MATCH	src/carve/g_020a0dac.cpp	asm transcription ROM; my_diff words_differ=0
 0x020a1394	Cls_0211ed88_vf08	220	arm	MATCH	src/carve/g_020a0dac.cpp	Native C/C++; installed complete regional bytes exact; focused/strict 9/9 per region, data186/186 and36 isolated links pass; main/fresh CI19/19 with exact complete links and ROM rebuilds
@@ -32,7 +32,7 @@
 0x020a4cc4	func_020a4cc4	456	arm	MATCH	src/carve/g_020a4a80.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020a4ff0	func_020a4ff0	140	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict9/9 per region, data201/201,39 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
 0x020a507c	func_020a507c	144	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict9/9 per region, data201/201,39 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
-0x020a5220	func_020a5220	288	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020a5220	func_020a5220	288	arm	MATCH	src/carve/g_020a4a80.cpp	Semantic C++ renderer with const descriptor, actual owner/Value/Visitor/SDK canvas types and mutable VRAM/OAM outputs; all four affected units make proof PAL/USA/JPN byte-identical images (2026-10-29).
 0x020a5384	func_020a5384	140	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020a5410	func_020a5410	172	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020a54bc	func_020a54bc	180	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
@@ -41,4 +41,4 @@
 0x020a5740	func_020a5740	364	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict6/6 per region, data207/207,21 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
 0x020a59ac	func_020a59ac	152	arm	MATCH	src/carve/g_020a4a80.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020a5a58	func_020a5a58	736	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict6/6 per region, data207/207,21 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
-0x020a5d44	Cls_021249a4_vf01	228	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 20/20 per region, data 174/174 and 36 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a5d44	_ZN10ListWidget4vf01EiP6Cursor	228	arm	MATCH	src/carve/g_020a4a80.cpp	Decompiled list-widget C/C++ implementation; PAL/USA/JPN complete source-swap images byte-identical.

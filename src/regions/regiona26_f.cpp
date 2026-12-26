@@ -246,36 +246,32 @@ extern "C" void func_0202f36c(Ent26F* e)
 // rom: 0x0202f3e4 EntF_Init
 #pragma scheduling on
 void EntF_Init(Ent26F* e) {
-    u32 cb;
-    u8 b5e;
-    Ent26F* partner;
-    u8 lr;
-    u8 tile;
-
-    if (e->kind == 1) {
-        cb = A26F_CB_0348;
-    } else {
-        cb = A26F_CB_032E;
-    }
     e->state = 1;
-    e->flags = (e->flags & ~3) | 1;
-    e->draw = cb;
-    b5e = e->f5e & ~3;
-    partner = e->partner;
-    e->f74[0] = 0x88;
-    e->f74[1] = 0x88;
-    e->f74[2] = 0x88;
-    e->f74[3] = 0x88;
-    e->f74[4] = 0x88;
-    e->f74[5] = 0x88;
-    e->f74[6] = 0x88;
-    e->f74[7] = 0x88;
-    e->f5e = b5e | 1;
-    lr = partner->f2a;
-    tile = (u8)((e->kind * 8) + lr);
-    e->u7c.f7c = lr | (lr << 4) | (lr << 8) | (lr << 12) | (lr << 16) | (lr << 20) | (lr << 24) | (lr << 28);
+    e->flags = (e->flags & ~3u) | 1;
+    e->draw = e->kind == 1 ? (u32)data_020d0348 : (u32)data_020d032e;
+    u32 b5e = e->f5e;
+    u8 base = e->kind * 8;
+    Ent26F* partner = e->partner;
+    u8* f74 = e->f74;
+    f74[0] = 0x88;
+    f74[1] = 0x88;
+    f74[2] = 0x88;
+    f74[3] = 0x88;
+    f74[4] = 0x88;
+    f74[5] = 0x88;
+    f74[6] = 0x88;
+    f74[7] = 0x88;
+    u32 dir = partner->f2a;
+    u32 packed = dir | (dir << 4) | (dir << 8) | (dir << 12);
+    packed |= dir << 16;
+    u32 tile = dir + base;
+    packed |= dir << 20;
+    packed |= dir << 24;
+    packed |= dir << 28;
+    e->f5e = (b5e & ~3u) | 1;
+    e->u7c.f7c = packed;
     e->f2a = tile;
-    Obj_SetTile(e, tile);
+    Obj_SetTile(e, (u8)tile);
 }
 // rom: 0x0202f498 EntF_Turn
 void EntF_Turn(Ent26F* e)
@@ -302,42 +298,18 @@ void EntF_Turn(Ent26F* e)
 }
 
 // rom: 0x0202f554 EntF_WriteBack
-asm void EntF_WriteBack(Ent26F* e)
+void EntF_WriteBack(Ent26F* e)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    ldr r1, [r0, #0x58]
-    cmp r1, #0
-    ldmeqfd sp!, {r3, r4, r5, pc}
-    ldr r2, =g_entTick
-    ldrsh r5, [r0, #0x32]
-    ldrh r4, [r0, #0x70]
-    ldrh r3, [r2]
-    ldrsh lr, [r0, #0x36]
-    ldrh ip, [r0, #0x72]
-    sub r4, r5, r4
-    add r4, r4, #8
-    sub ip, lr, ip
-    add ip, ip, #8
-    and r3, r3, #7
-    and r4, r4, #0xf
-    mov ip, ip, lsl #0x1c
-    add r4, r4, ip, lsr #24
-    add r1, r1, r3
-    strb r4, [r1, #0x74]
-    ldrh r1, [r2]
-    ldr r2, [r0, #0x58]
-    ldrb r0, [r0, #0x2a]
-    mov r1, r1, lsl #0x1d
-    mov r1, r1, lsr #0x1b
-    and ip, r1, #0xff
-    mov r1, #0xf
-    mvn r3, r1, lsl ip
-    ldr r1, [r2, #0x7c]
-    and r0, r0, #7
-    and r1, r3, r1
-    orr r0, r1, r0, lsl ip
-    str r0, [r2, #0x7c]
-    ldmia sp!, {r3, r4, r5, pc}
+    Ent26F* side = e->side;
+    if (side == 0)
+        return;
+    u32 dx = e->x - e->u70.f70 + 8;
+    u32 dy = e->y - e->f72 + 8;
+    side->f74[g_entTick & 7] = (dx & 15) + ((dy & 15) << 4);
+    u8 shift = (g_entTick & 7) * 4;
+    u32 packed = ~(15u << shift);
+    packed &= e->side->u7c.f7c;
+    e->side->u7c.f7c = packed | ((e->f2a & 7) << shift);
 }
 
 // rom: 0x0202f5e0 Tail_fn_02084a7c_0202f5e0

@@ -7,8 +7,7 @@
 // rom: 0x0208bda8 _ZN11DataManager8startSeqEii
 // rom: 0x0208bdec _ZN11DataManagerC2Ev
 // rom: 0x0208bdf8 _ZN11DataManager10setArchiveEP6SndArc
-// Note: ResBase::ResBase() lives at 0x0208bcd4 (size 0x10, incl. literal); symbols.txt splits it at 0x0208bcd8 (size 8),
-// so tools/data_check.py cannot address it. Verified byte-exact via codegen_matrix.rom_func(0x208bcd4, 0x10).
+// The 16-byte ResBase constructor follows the sprite literal pool in g_0208bc9c.cpp.
 #include "s1_DataMgr.h"
 
 // NNS_Snd* (inferred names) / SDK functions

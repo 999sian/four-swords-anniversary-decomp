@@ -1,3 +1,4 @@
+#include "../arm7/network_config.h"
 /* ARM7i partition 22 functions, written from the ROM disassembly. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 typedef signed char s8; typedef signed short s16; typedef signed int s32;
@@ -1556,7 +1557,6 @@ int ARM7i_02F946C4(u8* ind, u32 len)
 
 /* NEAR (not registered): 636/636 bytes, 10 words: scratch register order of the cfg block loads (ROM r1/r0/r3/r2/r1, mwcc picks r5 for the g->f8 temp) */
 #if ARM7I_FUNCTION == 0x02f91550
-struct Arg02F91550 { u32 a; u32 b; u32 c; u32 d; u32 e; };
 struct W02F91550 { u32 f0; u32 f4; u32 f8; u32 fc; u8 pad[0x2298 - 0x10]; u8 mutex[0x22c8 - 0x2298]; u32 f22c8; u32 f22cc; u8* f22d0; u8* f22d4; u8 pad1[0x23b4 - 0x22d8]; u8 queue[0x20]; u8 qbuf[0x40]; u8 pad2[0x3914 - 0x2414]; u32 f3914; };
 struct Cfg02F91550 { void* f0; void* f4; u32 f8; u32 fc; u32 f10; u32 f14; };
 extern u8 data_037fc5ac[];
@@ -1576,7 +1576,7 @@ extern void func_037c886c(int v);
 extern int ARM7i_02F91834(u32 v);
 extern u32 func_037c5134(u32 h);
 extern void func_037c5088(u32 h, u32 prio);
-extern int func_037d82d0(struct Arg02F91550 a, int v);
+extern int func_037d82d0(Arm7NetworkConfig a, unsigned int unused);
 extern int func_037d8e94(int v, u32 w);
 extern void ARM7i_02F94368(void);
 extern void ARM7i_02F941A8(void);
@@ -1592,7 +1592,7 @@ void ARM7i_02F91550(u8* req)
     u32 flag;
     u32 h = F32(data_037fc5ac, 4);
     u32 old;
-    struct Arg02F91550 arg;
+    Arm7NetworkConfig arg;
     struct Cfg02F91550 cfg;
     if (ARM7i_TailCall_02F90620() == 0) {
         func_037c5794(g->mutex);
@@ -1630,11 +1630,11 @@ void ARM7i_02F91550(u8* req)
     }
     old = func_037c5134(h);
     func_037c5088(h, g->fc);
-    arg.a = g->f0;
-    arg.b = g->f4;
-    arg.e = g->f8;
-    arg.d = g->f8;
-    arg.c = g->fc;
+    arg.arena = g->f0;
+    arg.heap = g->f4;
+    arg.clock = g->f8;
+    arg.receiver_priority = g->f8;
+    arg.priority = g->fc;
     if (func_037d82d0(arg, 3) == 1 && func_037d8e94(3, g->f22c8) == 1) {
         u8* d = data_02fffdfc;
         cfg.f8 = g->f8;

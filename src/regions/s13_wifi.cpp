@@ -170,14 +170,15 @@ extern "C" u32* Cls_0211b0cc_dt1(u32* p) {
 }
 
 // rom: 0x02090ea4 Game_MgrCheck
-extern "C" asm u32 Game_MgrCheck(register Wm* w) {
-    ldr r3, =0x04000208
-    add r0, r0, #0x1000
-    ldrh r2, [r3]
-    mov r1, #0
-    ldr r0, [r0, #0xcc4]
-    strh r1, [r3]
-    ldrh r1, [r3]
-    strh r2, [r3]
-    bx lr
+#pragma optimization_level 1
+extern "C" u32 Game_MgrCheck(Wm* w) {
+    volatile u16* ime = &IME;
+    WmSub* s = &w->sub;
+    u16 saved = *ime;
+    u16 zero = 0;
+    u32 st = s->fCC4;
+    *ime = zero;
+    u16 t = *ime;
+    *ime = saved;
+    return st;
 }

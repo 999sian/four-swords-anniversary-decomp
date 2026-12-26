@@ -17,6 +17,8 @@
 #include "mm5.h"
 #include "s3_Context.h"
 #include "../region.h"
+#include "icon_update_layouts.h"
+#include "map_screen.h"
 
 extern "C" void func_02029b38(...);
 extern "C" void func_02015c28(void*, int, int);
@@ -161,70 +163,28 @@ int FileIcon_LoadPalette(void)
     return 0;
 }
 // rom: 0x0207852c MainMode05
-asm void MainMode05(void)
+void MainMode05(void)
 {
- stmfd sp!, {r3, r4, r5, r6, r7, lr}
- ldr r4, =g_mode500
- ldr r0, =data_02116728
- ldrb r1, [r4]
- ldr r0, [r0, r1, lsl #2]
- blx r0
- ldrb r0, [r4]
- cmp r0, #6
- blo _L2078560
- cmp r0, #8
- ldrls r0, =REGW(0x0212c9a8, 0x0212c988, 0x0212ca68)
- movls r1, #1
- strls r1, [r0, #0x3c]
-_L2078560:
- ldr r0, =REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888)
- ldr r1, =REGW(0x02171e1c, 0x02171dfc, 0x02171edc)
- ldrb r0, [r0]
- ldr r3, =REGW(0x0212c9a8, 0x0212c988, 0x0212ca68)
- ldr r1, [r1]
- subs r2, r0, #2
- ldr r0, =data_020dc668
- ldr r4, [r3, #0xd0]
- ldrb r6, [r0]
- ldrb r5, [r0, #1]
- ldrb lr, [r0, #2]
- ldrb ip, [r0, #3]
- movmi r2, #0
- strb r5, [sp, #1]
- ldr r7, [r1, #0x1a8]
- strb r6, [sp]
- add r0, sp, #0
- strb lr, [sp, #2]
- strb ip, [sp, #3]
- mov r4, r4, lsl #0x1e
- ldrb r4, [r0, r4, lsr #30]
- add r6, r1, r7
- add r5, r2, #0x34
- ldr r5, [r6, r5, lsl #2]
- orr r4, r4, #0x80
- add r1, r1, r5
- strb r4, [r1, #0x14]
- cmp r2, #1
- ldreq r3, [r3, #0x104]
- moveq r3, r3, lsl #0x1e
- ldreqb r0, [r0, r3, lsr #30]
- orreq r0, r0, #0x80
- streqb r0, [r1, #0x2d]
- cmp r2, #2
- ldmnefd sp!, {r3, r4, r5, r6, r7, pc}
- ldr r0, =REGW(0x0212c9a8, 0x0212c988, 0x0212ca68)
- add r3, sp, #0
- ldr r2, [r0, #0x104]
- mov r2, r2, lsl #0x1e
- ldrb r2, [r3, r2, lsr #30]
- orr r2, r2, #0x80
- strb r2, [r1, #0x2d]
- ldr r0, [r0, #0x138]
- mov r0, r0, lsl #0x1e
- ldrb r0, [r3, r0, lsr #30]
- orr r0, r0, #0x80
- strb r0, [r1, #0x32]
- ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    MM5IconResource* resource;
+    int index;
+    MM5IconRecord* rec;
+    ((void(**)(void))&data_02116728)[g_mode500]();
+    if (g_mode500 >= 6 && g_mode500 <= 8)
+        ((MM5IconNameState*)g_0212c9a8)->active = 1;
+    resource = *(MM5IconResource**)REGW(0x02171e1c, 0x02171dfc, 0x02171edc);
+    index = *(u8*)REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888) - 2;
+    if (index < 0)
+        index = 0;
+    rec = (MM5IconRecord*)((u8*)resource + resource->tableOffset);
+    rec = (MM5IconRecord*)((u8*)resource + ((u32*)rec)[index + 0x34]);
+    MM5IconColors colors = *(MM5IconColors*)data_020dc668;
+    rec->c14 = ((u8*)&colors)[((MM5IconNameState*)g_0212c9a8)->d0] | 0x80;
+    if (index == 1)
+        rec->c2d = ((u8*)&colors)[((MM5IconNameState*)g_0212c9a8)->c104] | 0x80;
+    if (index == 2) {
+        rec->c2d = ((u8*)&colors)[((MM5IconNameState*)g_0212c9a8)->c104] | 0x80;
+        rec->c32 = ((u8*)&colors)[((MM5IconNameState*)g_0212c9a8)->c138] | 0x80;
+    }
 }
 
 // rom: 0x02078638 FileIcon_WriteBgCtrl
@@ -247,57 +207,59 @@ extern "C" Mm5Ui   data_02171d58;   // 0x02171D58  UI/widget block
 extern "C" Mm5Bg   data_021349c0[]; // 0x021349C0  BG/tile descriptor block
 extern "C" u8  g_0212c9a8[];     // 0x0212C9A8  name-entry state block
 extern "C" u8  g_0212C504;       // 0x0212C504  current file index
+// First state of the map screen: loads its graphics, waits until every console is there and, in a wireless game,
+// tells the others about a progress bit of each player. Then goes on to the screen's next state.
 void Mm5_PhaseStep(void)
 {
-    switch (g_0212C4DC) {
-    case 0:
-        func_0202a60c();
-        func_02029b38(0xf);
-        func_02029fe8(0x14);
-        data_02171d58.f10 = -1;
-        func_02078A90(*((u8*)GetGlobalContext() + 0xcb0));
-        func_02029d0c(0, 0x6739);
-        func_0204bb9c();
-        func_0204bbb8();
-        func_0204a048();
-        g_0212C4DC++;
-        data_02171d58.f14 = 0;
-        data_02171d58.f18 = 0;
-        data_021349c0[0].timer = 0xa;
+    switch (gMapStep) {
+    case MAP_STEP_SETUP:
+        Display_Reset();
+        Palettes_LoadSet(MAP_PALETTES);
+        Graphics_LoadSet(MAP_GRAPHICS);
+        gMapWidgets->unk10 = -1;
+        Map_LoadPicture(*((u8*)GetGlobalContext() + GLOBAL_CONTEXT_SELECTED_AREA));
+        BgPalette_SetColor(0, MAP_BACKDROP_COLOR);
+        EntPool_ClearMemory();
+        EntPool_InitLists();
+        MessageBoxes_Clear();
+        gMapStep++;
+        gMapWidgets->cursor = 0;
+        gMapWidgets->unk18 = 0;
+        data_021349c0[0].timer = 10;
         data_021349c0[0].step = 0;
-        data_02171d58.f1 = 0;
-        data_02171d58.f2 = 0;
-        Msg_ClearBank(4);
-        if (g_subMode != 5)
-            func_020827a8(5);
+        gMapWidgets->unk01 = 0;
+        gMapWidgets->unk02 = 0;
+        Link_StartMode(LINK_MODE_SYNC);
+        if (g_subMode != MAP_SUB_MODE)
+            SubMode_Set(MAP_SUB_MODE);
         break;
-    case 1:
-        if (((int (*)(void))func_020280d0)() != 1)
+    case MAP_STEP_SYNC:
+        if (Link_IsModeDone() != 1)
             break;
         GetGlobalContext();
-        if (Game_IsBusy()) {
+        if (Game_IsBusy()) {    // a wireless game
             data_021349c0[0].timer = 0;
-            g_0212C4DC++;
-            Msg_ClearBank(5);
+            gMapStep++;
+            Link_StartMode(LINK_MODE_KEYS);
         } else {
-            g_0212C4DC = 0;
-            g_mode500++;
+            gMapStep = MAP_STEP_SETUP;
+            gMapState++;
         }
         break;
-    case 2: {
-        int i;
-        if (((int (*)(void))func_02028fe8)() == 0)
+    case MAP_STEP_SHARE_PROGRESS: {
+        int player;
+        if (Keys_FrameReady() == 0)
             break;
-        if (data_0212c7f0[g_0212C504].lo & 0x1000)
-            *(u32*)(g_0212c9a8 + 0x3c) = 1;
-        for (i = 0; i < data_0212c7c8.count; i++) {
-            if (*(u32*)(g_0212c9a8 + i * 0x34 + 0xa4) == 1)
-                data_0212c7c8.file[i].lo |= 0x1000;
+        if (gPlayerProgress[gLocalPlayer].lo & PROGRESS_SHARED)
+            gLinkSendProgress = 1;
+        for (player = 0; player < data_0212c7c8.count; player++) {
+            if (LINK_RECEIVED_PROGRESS(player) == 1)
+                data_0212c7c8.file[player].lo |= PROGRESS_SHARED;
         }
-        if (data_021349c0[0].timer++ > 8) {
+        if (data_021349c0[0].timer++ > MAP_SHARE_FRAMES) {
             data_021349c0[0].timer = 0;
-            g_mode500++;
-            g_0212C4DC = 0;
+            gMapState++;
+            gMapStep = MAP_STEP_SETUP;
         }
         break;
     }
@@ -309,63 +271,65 @@ extern "C" u8 data_0212c4f8;   // 0x0212C4F8
 #define BU_BG ((u8*)data_021349c0)
 #define BU_CUR(off) (*(vs16*)((u8*)&g_0212C648 + (off)))
 #define BU_UI ((u8*)&data_02171d58)
+// Mm5_ScreenBringUp: sets up the map screen once the fade before it is over: its backgrounds, camera,
+// objects, music and message colours. Then goes on to the screen's next state.
 // rom: 0x02078878 Mm5_ScreenBringUp
 void Mm5_ScreenBringUp(void)
 {
-    vu16* desc;
-    u16 y;
+    vu16* bgPalette;
+    u16 scrollY;
 
-    if (g_0212C5AC != 0)
+    if (gScreenFade != 0)
         return;
-    func_0202a60c();
-    func_02029d0c(0, 0x6739);
-    BU_DISP(0x00) = 0x1d40;
-    BU_DISP(0x08) = 0x10;
-    BU_DISP(0x14) = 0x209;
-    BU_DISP(0x20) = 0x40a;
-    BU_DISP(0x2c) = 0x60b;
-    *(u16*)(BU_BG + 0x26) = 0x60;
-    *(vs16*)((u8*)&g_0212C75C + 0x16) = -*(u16*)(BU_BG + 0x26);
-    BU_DISP(0x0a) = 0;
-    BU_DISP(0x2e) = 0xfff8;
-    BU_DISP(0x22) = BU_DISP(0x2e);
-    BU_DISP(0x0c) = 0;
-    BU_DISP(0x30) = 0xfff8;
-    y = BU_DISP(0x30);
-    BU_DISP(0x24) = y;
-    BU_DISP(0x18) = y;
-    BU_CUR(0x22) = -8;
-    BU_CUR(0x20) = BU_CUR(0x22);
-    *(u32*)(BU_UI + 0x0c) = 0;
-    *(u32*)(BU_UI + 0x1c) = 0;
-    *(u32*)(BU_UI + 0x08) = 0;
-    BU_DISP(0x66) = 0x3fbf;
-    BU_DISP(0x68) = 0x70c;
-    Actor_SpawnSlot58(0, 1);
-    F_02076858(0x46, 0, 0);
-    F_02076858(0x46, 1, 0);
-    g_0212C564_v();
+    Display_Reset();
+    BgPalette_SetColor(0, MAP_BACKDROP_COLOR);
+    gMapDisplay->control = MAP_DISPCNT;
+    gMapDisplay->bg[0].control = MAP_BG0_CONTROL;
+    gMapDisplay->bg[1].control = MAP_BG1_CONTROL;
+    gMapDisplay->bg[2].control = MAP_BG2_CONTROL;
+    gMapDisplay->bg[3].control = MAP_BG3_CONTROL;
+    gMapScreen->bg1OffsetX = 0x60;
+    gMapDisplay->bg[1].scrollX = -gMapScreen->bg1OffsetX;
+    gMapDisplay->bg[0].scrollX = 0;
+    gMapDisplay->bg[3].scrollX = MAP_SCROLL_START;
+    gMapDisplay->bg[2].scrollX = gMapDisplay->bg[3].scrollX;
+    gMapDisplay->bg[0].scrollY = 0;
+    gMapDisplay->bg[3].scrollY = MAP_SCROLL_START;
+    scrollY = gMapDisplay->bg[3].scrollY;
+    gMapDisplay->bg[2].scrollY = scrollY;
+    gMapDisplay->bg[1].scrollY = scrollY;
+    gMapCamera->y = MAP_CAMERA_START;
+    gMapCamera->x = gMapCamera->y;
+    gMapWidgets->unk0c = 0;
+    gMapWidgets->unk1c = 0;
+    gMapWidgets->unk08 = 0;
+    gMapDisplay->blendControl = MAP_BLEND_CONTROL;
+    gMapDisplay->blendAlpha = MAP_BLEND_ALPHA;
+    Transition_Start(0, TRANSITION_OPEN);
+    Object_Spawn(OBJECT_MAP, 0, 0);
+    Object_Spawn(OBJECT_MAP, 1, 0);
+    gUpdateObjects();
     func_020830ec();
-    g_mode500++;
-    *(u16*)(BU_BG + 0x04) = 0x6a;
-    *(u32*)(BU_BG + 0x20) = 8;
+    *(vu8*)&gMapState = gMapState + 1;
+    gMapScreen->timer = MAP_FIRST_TIMER;
+    gMapScreen->inputDelay = MAP_INPUT_DELAY;
     *(vu8*)&g_frameCounter[5] = 1;
-    *(vu8*)&BU_UI[0] = 0;
-    BU_BG[0xa] = Mode2_FaceCount();
-    BU_BG[0xb] = BU_BG[0xa] ? 6 : 5;
+    gMapWidgets->unk00 = 0;
+    gMapScreen->bestKey = Players_GetBestKey();
+    gMapScreen->lastArea = gMapScreen->bestKey ? MAP_LAST_AREA_WITH_KEY : MAP_LAST_AREA;
     ((u8*)&data_0212c7c8)[3] = 0;
-    data_0212c4f8 = 0;
-    func_02076f40();
-    a5_sound(0x80010000);
-    a5_sound(0x58);
+    gSoundDisabled = 0;
+    Sound_ResetBgm();
+    a5_sound(SOUND_STOP_ALL);
+    a5_sound(SOUND_MAP);
     WmManager_instance();
-    Actor_Actor();
-    desc = (vu16*)0x05000000;
-    desc[0x22 / 2] = 0x4863;
-    desc[0x24 / 2] = 0x6524;
-    desc[0x26 / 2] = 0x7e44;
-    desc[0x28 / 2] = 0x7f25;
-    desc[0x2a / 2] = 0x7fb5;
-    desc[0x3c / 2] = 0x7fff;
-    desc[0x3e / 2] = 0xc63;
+    Actor_Actor();      // resets the object WmManager_instance returned
+    bgPalette = (vu16*)0x05000000;
+    bgPalette[MESSAGE_PALETTE(1)] = 0x4863;
+    bgPalette[MESSAGE_PALETTE(2)] = 0x6524;
+    bgPalette[MESSAGE_PALETTE(3)] = 0x7e44;
+    bgPalette[MESSAGE_PALETTE(4)] = 0x7f25;
+    bgPalette[MESSAGE_PALETTE(5)] = 0x7fb5;
+    bgPalette[MESSAGE_PALETTE(14)] = 0x7fff;
+    bgPalette[MESSAGE_PALETTE(15)] = 0xc63;
 }

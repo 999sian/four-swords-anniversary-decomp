@@ -3,7 +3,7 @@
 0x020709fc	Ac_transfer	960	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
 0x02070dd0	Ac_linkState	1488	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
 0x020713a0	Ac_blit	1616	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
-0x020719f0	Ac_reenter	128	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
+0x020719f0	Ac_reenter	128	arm	MATCH	src/regions/a8_actor.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
 0x02071a70	Ac_speedIndex	112	arm	MATCH	src/regions/a8_actor.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x02071b00	Ac_spawnKind84	108	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean
 0x02071b6c	Ac_kind84_1	128	arm	MATCH	src/regions/a8_actor.cpp	top-level asm transcription of the ROM body (asm_void_rewrite); my_diff words_differ=0, verify_strict clean

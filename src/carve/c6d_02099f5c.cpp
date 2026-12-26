@@ -1,5 +1,7 @@
 #include "../region.h"
 #include "c6d_02099f5c.h"
+#include "vram_flush.h"
+#include "position_trail.h"
 
 struct LongFormat { unsigned char text[5]; };
 struct ShortFormat { unsigned char text[4]; };
@@ -31,7 +33,7 @@ struct Record {
 // The ring contains 128 records; all three accumulators follow it at +0xc04.
 struct Solver {
     unsigned char oldest, newest, active, previous;
-    Record records[128];
+    Record records[TRAIL_POINTS];
     int distance, accumulatedX, accumulatedY;
 };
 struct Spawn { unsigned char bytes[4], f04, f05, f06, pad07; unsigned int f08; unsigned short f0c; unsigned char pad0e[10]; unsigned int f18; };
@@ -77,11 +79,17 @@ extern "C" void NNS_G2dResetOamManagerBuffer(void*);
 extern "C" void* memchr(const void*,int,unsigned int);
 extern "C" int NNSi_G2dOamManagerReserveRanges(void*,int,int,int);
 
-extern "C" void func_02099fb8(void* self);
+extern "C" void func_02099fb8(Record* point);
 extern "C" void func_0209a060(void* self);
-extern "C" Vec2 func_0209a3c4(void* self,int i);
-extern "C" void func_0209a598(Solver* s);
+extern "C" Vec2 func_0209a3c4(const Solver* trail, int index);
+extern "C" void func_0209a598(Solver* trail);
 extern "C" void func_0209a6a8(void* self);
+
+template <class View>
+static inline const View* TrailPoint_View(const Solver* trail, int index)
+{
+    return (const View*)((const unsigned char*)trail + TRAIL_POINT_SIZE * index);
+}
 
 // rom: 0x02099f5c func_02099f5c
 extern "C" void func_02099f5c(PositionView* self)
@@ -93,15 +101,20 @@ extern "C" void func_02099f5c(PositionView* self)
 }
 
 // rom: 0x02099fa4 func_02099fa4
-extern "C" void* func_02099fa4(void* self)
+extern "C" Record* func_02099fa4(Record* self)
 {
     func_02099fb8(self);
     return self;
 }
 
 // rom: 0x02099fb8 func_02099fb8
-extern "C" void func_02099fb8(void* self)
-{ *(unsigned short*)((char*)self + 0) = 0; *(unsigned int*)((char*)self + 8) = 0; *(unsigned int*)((char*)self + 4) = 0; *(unsigned int*)((char*)self + 12) = 0; *(unsigned int*)((char*)self + 20) = 0; *(unsigned int*)((char*)self + 16) = 0; }
+extern "C" void func_02099fb8(Record* point)
+{
+    point->kind = 0;
+    point->first = point->second = 0;
+    point->value = 0;
+    point->accumulatedX = point->accumulatedY = 0;
+}
 
 // rom: 0x02099fd8 func_02099fd8
 extern "C" void func_02099fd8(Record* self, const unsigned int* a, const unsigned int* b, int kind, int value, int accumulatedX, int accumulatedY)
@@ -121,54 +134,63 @@ extern "C" bool func_0209a008(const Record* self, const unsigned int* a, const u
 }
 
 // rom: 0x0209a02c func_0209a02c
-extern "C" void* func_0209a02c(void* self)
+extern "C" Solver* func_0209a02c(Solver* trail)
 {
-    Record* end = (Record*)((char*)self + 4 + 0xc00);
-    Record* p = (Record*)((char*)self + 4);
+    Record* end = trail->records + TRAIL_POINTS;
+    Record* point = trail->records;
     do {
-        func_02099fa4(p);
-        p = (Record*)((char*)p + 24);
-    } while (p < end);
-    func_0209a060(self);
-    return self;
+        func_02099fa4(point);
+        ++point;
+    } while (point < end);
+    func_0209a060(trail);
+    return trail;
 }
 
 // rom: 0x0209a060 func_0209a060
 extern "C" void func_0209a060(void* self)
-{ *(unsigned char*)((char*)self + 1) = 0; *(unsigned char*)((char*)self + 0) = 0; *(unsigned char*)((char*)self + 3) = 0; *(unsigned char*)((char*)self + 2) = 0; *(unsigned int*)((char*)self + 3076) = 0; *(unsigned int*)((char*)self + 3084) = 0; *(unsigned int*)((char*)self + 3080) = 0; }
+{
+    Solver* trail = (Solver*)self;
+    trail->oldest = trail->newest = 0;
+    trail->active = trail->previous = 0;
+    trail->distance = 0;
+    trail->accumulatedX = trail->accumulatedY = 0;
+}
 
 // rom: 0x0209a084 func_0209a084
-extern "C" int func_0209a084(Solver* s, const int* a, const int* b, unsigned int kind, int value, short limit, short dx, short dy)
+// Add the position x, y to a trail, unless the object hasn't moved since the newest point or was only
+// carried there (carriedX, carriedY: this frame's share of that). The trail's length is kept up to date
+// until it reaches maxLength pixels; a full trail loses its oldest point. Returns whether it was added.
+extern "C" int func_0209a084(Solver* trail, const int* x, const int* y, unsigned int kind, int value, short maxLength, short carriedX, short carriedY)
 {
-    if (s->active != 0) {
-        if (func_0209a008(&s->records[s->newest], (const unsigned int*)a, (const unsigned int*)b)) {
-            unsigned int pa = *a, pb = *b;
-            s->accumulatedX += dx;
-            s->accumulatedY += dy;
-            pa -= s->accumulatedX << 8;
-            pb -= s->accumulatedY << 8;
-            if (func_0209a008(&s->records[s->newest], (const unsigned int*)&pa, (const unsigned int*)&pb)) {
-                int prev = s->newest;
-                s->newest = (unsigned char)(s->newest + 1) % 128;
-                func_02099fd8(&s->records[s->newest], (const unsigned int*)a, (const unsigned int*)b, kind, value, s->accumulatedX, s->accumulatedY);
-                if (s->distance < (limit << 12)) {
-                    Pt p0 = {0, 0, 0};
-                    p0.x = (int)*a / 16 - (s->accumulatedX << 4);
-                    p0.y = (int)*b / 16 - (s->accumulatedY << 4);
-                    Pt p1 = {0, 0, 0};
-                    RecV* r = (RecV*)((unsigned char*)s + 24 * prev);
-                    p1.x = r->x / 16;
-                    p1.y = r->y / 16;
-                    s->distance += func_02012bc0(&p0, &p1);
+    if (trail->active != 0) {
+        if (TrailPoint_Differs(&trail->records[trail->newest], (const unsigned int*)x, (const unsigned int*)y)) {
+            unsigned int ownX = *x, ownY = *y;
+            trail->accumulatedX += carriedX;
+            trail->accumulatedY += carriedY;
+            ownX -= TRAIL_CARRY_TO_POS(trail->accumulatedX);
+            ownY -= TRAIL_CARRY_TO_POS(trail->accumulatedY);
+            if (TrailPoint_Differs(&trail->records[trail->newest], &ownX, &ownY)) {
+                int last = trail->newest;
+                trail->newest = (unsigned char)(trail->newest + 1) % TRAIL_POINTS;
+                TrailPoint_Set(&trail->records[trail->newest], (const unsigned int*)x, (const unsigned int*)y, kind, value, trail->accumulatedX, trail->accumulatedY);
+                if (trail->distance < (maxLength << 12)) {
+                    Pt newPos = {0, 0, 0};
+                    newPos.x = TRAIL_POS_TO_FX32((int)*x) - TRAIL_CARRY_TO_FX32(trail->accumulatedX);
+                    newPos.y = TRAIL_POS_TO_FX32((int)*y) - TRAIL_CARRY_TO_FX32(trail->accumulatedY);
+                    Pt lastPos = {0, 0, 0};
+                    const RecV* lastPoint = TrailPoint_View<RecV>(trail, last);
+                    lastPos.x = TRAIL_POS_TO_FX32(lastPoint->x);
+                    lastPos.y = TRAIL_POS_TO_FX32(lastPoint->y);
+                    trail->distance += VEC_Distance(&newPos, &lastPos);
                 }
-                s->active++;
-                if (s->active >= 128) {
-                    if (s->newest == *&s->oldest)
-                        s->previous = s->oldest = (unsigned char)(s->oldest + 1) % 128;
-                    s->active = 128;
+                trail->active++;
+                if (trail->active >= TRAIL_POINTS) {
+                    if (trail->newest == *&trail->oldest)
+                        trail->previous = trail->oldest = (unsigned char)(trail->oldest + 1) % TRAIL_POINTS;
+                    trail->active = TRAIL_POINTS;
                 }
-                s->accumulatedY = 0;
-                s->accumulatedX = 0;
+                trail->accumulatedY = 0;
+                trail->accumulatedX = 0;
             } else {
                 return 0;
             }
@@ -176,8 +198,8 @@ extern "C" int func_0209a084(Solver* s, const int* a, const int* b, unsigned int
             return 0;
         }
     } else {
-        func_02099fd8(&s->records[s->newest], (const unsigned int*)a, (const unsigned int*)b, kind, value, dx, dy);
-        s->active++;
+        TrailPoint_Set(&trail->records[trail->newest], (const unsigned int*)x, (const unsigned int*)y, kind, value, carriedX, carriedY);
+        trail->active++;
     }
     return 1;
 }
@@ -189,56 +211,60 @@ extern "C" int func_0209a2e0(Solver* s,unsigned int* a,unsigned int* b,short d,s
 }
 
 // rom: 0x0209a31c func_0209a31c
-extern "C" void* func_0209a31c(unsigned char* self)
+extern "C" Record* func_0209a31c(Solver* trail)
 {
-    return self + 4 + self[0] * 24;
+    return &trail->records[trail->oldest];
 }
 
 // rom: 0x0209a330 func_0209a330
-extern "C" Vec2 func_0209a330(unsigned char* self)
+extern "C" Vec2 func_0209a330(const Solver* trail)
 {
-    return func_0209a3c4(self, self[0]);
+    return func_0209a3c4(trail, trail->oldest);
 }
 
 // rom: 0x0209a358 func_0209a358
-extern "C" Vec2 func_0209a358(unsigned char* self)
+extern "C" Vec2 func_0209a358(const Solver* trail)
 {
-    int index = self[0];
-    if (self[1] != self[0]) index = ((index + 1) % 128) & 0xff;
-    return func_0209a3c4(self, index);
+    int index = trail->oldest;
+    if (trail->newest != trail->oldest)
+        index = (unsigned char)((index + 1) % TRAIL_POINTS);
+    return func_0209a3c4(trail, index);
 }
 
 // rom: 0x0209a39c func_0209a39c
-extern "C" Vec2 func_0209a39c(unsigned char* self)
+extern "C" Vec2 func_0209a39c(const Solver* trail)
 {
-    return func_0209a3c4(self, self[3]);
+    return func_0209a3c4(trail, trail->previous);
 }
 
 // rom: 0x0209a3c4 func_0209a3c4
-extern "C" Vec2 func_0209a3c4(void* self,int i)
+// Bring a stored position forward by all carry since that point was recorded.
+extern "C" Vec2 func_0209a3c4(const Solver* trail, int index)
 {
-    Solver* s=(Solver*)self;
-    RecW* r=(RecW*)((unsigned char*)s+24*i);
-    Vec2 v;
-    v.x=r->x;
-    v.y=r->y;
-    int ax=s->accumulatedX,ay=s->accumulatedY;
-    if(s->newest!=i) {
-        int j=((i+1)%128)&255;
-        for(;;) {
-            r=(RecW*)((unsigned char*)s+24*j);
-            ax+=r->ax;
-            ay+=r->ay;
-            if(j==s->newest) break;
-            j=((j+1)%128)&255;
+    const RecW* point = TrailPoint_View<RecW>(trail, index);
+    Vec2 pos;
+    pos.x = point->x;
+    pos.y = point->y;
+    int carriedX = trail->accumulatedX, carriedY = trail->accumulatedY;
+    if (trail->newest != index) {
+        int next = (unsigned char)((index + 1) % TRAIL_POINTS);
+        for (;;) {
+            point = TrailPoint_View<RecW>(trail, next);
+            carriedX += point->ax;
+            carriedY += point->ay;
+            if (next == trail->newest)
+                break;
+            next = (unsigned char)((next + 1) % TRAIL_POINTS);
         }
     }
-    v.x=(short)(v.x+(short)(ax/256));
-    v.y=(short)(v.y+(short)(ay/256));
-    return v;
+    pos.x += (short)(carriedX / 256);
+    pos.y += (short)(carriedY / 256);
+    return pos;
 }
 
 // rom: 0x0209a480 func_0209a480
+// Walk backward from newest until the trail spans the requested length (r1, pixels)
+// or reaches oldest. Each segment excludes the newer point's carried movement.
 extern "C" asm void func_0209a480(void)
 {
     stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
@@ -317,17 +343,17 @@ _L209a58c:
 }
 
 // rom: 0x0209a598 func_0209a598
-extern "C" void func_0209a598(Solver* s)
+extern "C" void func_0209a598(Solver* trail)
 {
-    Pt b={0,0,0};
-    RecV* p=(RecV*)((unsigned char*)s+24*s->oldest);
-    b.x=p->x/16;
-    b.y=p->y/16;
-    Pt a={0,0,0};
-    p=(RecV*)((unsigned char*)s+24*s->newest);
-    a.x=p->x/16;
-    a.y=p->y/16;
-    s->distance=func_02012bc0(&b,&a);
+    Pt oldest = {0, 0, 0};
+    const RecV* point = TrailPoint_View<RecV>(trail, trail->oldest);
+    oldest.x = TRAIL_POS_TO_FX32(point->x);
+    oldest.y = TRAIL_POS_TO_FX32(point->y);
+    Pt newest = {0, 0, 0};
+    point = TrailPoint_View<RecV>(trail, trail->newest);
+    newest.x = TRAIL_POS_TO_FX32(point->x);
+    newest.y = TRAIL_POS_TO_FX32(point->y);
+    trail->distance = VEC_Distance(&oldest, &newest);
 }
 
 // rom: 0x0209a63c Cls_0211c138__ct
@@ -494,85 +520,79 @@ extern "C" void func_0209aa2c(int enabled)
 extern "C" void (* const data_0211c148[4])();
 extern "C" void (* const data_0211c158[4])();
 extern "C" unsigned char data_0212c4a0[];
+#pragma opt_foldconstants off
+extern "C" unsigned char data_0212c4c8[];
+extern "C" unsigned char data_021348f4[];
+extern "C" unsigned char data_021244c0[];
+// Vram_FlushQueues: once per VBlank, writes the sub screen's brightness, blending and BG scroll
+// to the hardware, then performs every load queued by the Vram_Load* functions and empties the
+// queues.
 extern "C" void func_0209aa58(void)
 {
-    typedef void (*LoadFn)(unsigned int, unsigned int, unsigned int);
-    struct LoadFunctions { LoadFn fn[4]; };
-    struct Transfer { unsigned int size, offset, source; };
-    struct SubDisplay {
-        unsigned char pad[0xd8];
-        unsigned int scroll[4][2];
-        int brightness, plane1, plane2, alpha1, alpha2;
-    };
-    struct ChrCounts {
-        unsigned char pad[0x3014];
-        unsigned int count[4];
-    };
+    GXx_SetMasterBrightness_(SUB_MASTER_BRIGHT, gSubDisplay->brightness);
+    G2x_SetBlendAlpha_(SUB_BLEND_CONTROL, gSubDisplay->plane1, gSubDisplay->plane2, gSubDisplay->alpha1, gSubDisplay->alpha2);
+    SUB_BG0_OFFSET = BG_OFFSET(gSubDisplay->scroll[0]);
+    SUB_BG1_OFFSET = BG_OFFSET(gSubDisplay->scroll[1]);
+    SUB_BG2_OFFSET = BG_OFFSET(gSubDisplay->scroll[2]);
+    SUB_BG3_OFFSET = BG_OFFSET(gSubDisplay->scroll[3]);
 
-    GXx_SetMasterBrightness_((void*)0x0400106c, ((SubDisplay*)g_0217d23c)->brightness);
-    G2x_SetBlendAlpha_((void*)0x04001050, ((SubDisplay*)g_0217d23c)->plane1, ((SubDisplay*)g_0217d23c)->plane2, ((SubDisplay*)g_0217d23c)->alpha1, ((SubDisplay*)g_0217d23c)->alpha2);
-    *(volatile unsigned int*)0x04001010 = (((SubDisplay*)g_0217d23c)->scroll[0][0] & 0x1ff) | ((0x1ffu << 16) & (((SubDisplay*)g_0217d23c)->scroll[0][1] << 16));
-    *(volatile unsigned int*)0x04001014 = (((SubDisplay*)g_0217d23c)->scroll[1][0] & 0x1ff) | ((0x1ffu << 16) & (((SubDisplay*)g_0217d23c)->scroll[1][1] << 16));
-    *(volatile unsigned int*)0x04001018 = (((SubDisplay*)g_0217d23c)->scroll[2][0] & 0x1ff) | ((0x1ffu << 16) & (((SubDisplay*)g_0217d23c)->scroll[2][1] << 16));
-    *(volatile unsigned int*)0x0400101c = (((SubDisplay*)g_0217d23c)->scroll[3][0] & 0x1ff) | ((0x1ffu << 16) & (((SubDisplay*)g_0217d23c)->scroll[3][1] << 16));
+    unsigned int objPltt = 0;
+    unsigned int count = objPlttCount;
+    LoadFunctions loadScr = *(const LoadFunctions*)sLoadBgScr;
+    LoadFunctions loadChr = *(const LoadFunctions*)sLoadBgChr;
 
-    unsigned int mainIndex = 0;
-    unsigned int count = *(unsigned int*)(g_sub + 0x2fe0);
-    LoadFunctions single = *(const LoadFunctions*)data_0211c148;
-    LoadFunctions multi = *(const LoadFunctions*)data_0211c158;
+    if (objPltt < count) do {
+        Transfer* queue = objPlttQueue;
+        GXS_LoadOBJPltt(queue[objPltt].source, queue[objPltt].offset, queue[objPltt].size);
+        count = objPlttCount;
+        ++objPltt;
+    } while (objPltt < count);
 
-    if (mainIndex < count) do {
-        Transfer* t = (Transfer*)(g_sub + 0x2fe4);
-        func_02013780(t[mainIndex].source, t[mainIndex].offset, t[mainIndex].size);
-        count = *(unsigned int*)(g_sub + 0x2fe0);
-        ++mainIndex;
-    } while (mainIndex < count);
+    unsigned int bgPltt = 0;
+    count = bgPlttCount;
+    objPlttCount = 0;
+    if (bgPltt < count) do {
+        Transfer* queue = bgPlttQueue;
+        GXS_LoadBGPltt(queue[bgPltt].source, queue[bgPltt].offset, queue[bgPltt].size);
+        count = bgPlttCount;
+        ++bgPltt;
+    } while (bgPltt < count);
+    bgPlttCount = 0;
 
-    unsigned int i = 0;
-    count = *(unsigned int*)(g_sub + 0x2fac);
-    *(unsigned int*)(g_sub + 0x2fe0) = 0;
-    if (i < count) do {
-        Transfer* t = (Transfer*)(g_sub + 0x2fb0);
-        GXS_LoadBGPltt(t[i].source, t[i].offset, t[i].size);
-        count = *(unsigned int*)(g_sub + 0x2fac);
-        ++i;
-    } while (i < count);
-    *(unsigned int*)(g_sub + 0x2fac) = 0;
-
-    for (i = 0; i < 4; ++i) {
-        Transfer* r = (Transfer*)(g_sub + 0x2f7c) + i;
-        if (r->size) {
-            single.fn[i](r->source, r->offset, r->size);
-            r->size = 0;
+    for (unsigned long bg = 0; bg < SUB_BG_COUNT; ++bg) {
+        Transfer* scr = scrQueue + bg;
+        if (scr->size) {
+            loadScr.fn[bg](scr->source, scr->offset, scr->size);
+            scr->size = 0;
         }
-        unsigned int j = 0;
-        unsigned int chrCount = ((ChrCounts*)g_sub)->count[i];
-        if (j < chrCount) {
-            LoadFn fn = multi.fn[i];
-            Transfer* base = ((Transfer (*)[3])(g_sub + 0x3024))[i];
+        unsigned int i = 0;
+        unsigned int chrCount = chrCounts[bg];
+        if (i < chrCount) {
+            Transfer* queue = chrQueue[bg];
+            LoadFn load = loadChr.fn[bg];
             do {
-                Transfer* q = base + j;
-                fn(q->source, q->offset, q->size);
-                q->size = 0;
-                chrCount = ((ChrCounts*)g_sub)->count[i];
-                ++j;
-            } while (j < chrCount);
+                Transfer* chr = queue + i;
+                load(chr->source, chr->offset, chr->size);
+                chr->size = 0;
+                chrCount = chrCounts[bg];
+                ++i;
+            } while (i < chrCount);
         }
-        ((ChrCounts*)g_sub)->count[i] = 0;
+        chrCounts[bg] = 0;
     }
 
-    unsigned int k = 0;
-    unsigned int objN = *(unsigned int*)(g_sub + 0x30b4);
-    if (k < objN) do {
-        Transfer* t = (Transfer*)(g_sub + 0x30b8);
-        func_020139b4(t[k].source, t[k].offset, t[k].size);
-        objN = *(unsigned int*)(g_sub + 0x30b4);
-        ++k;
-    } while (k < objN);
-    *(unsigned int*)(g_sub + 0x30b4) = 0;
-    ++data_0212c4a0[0];
+    unsigned int objChr = 0;
+    unsigned int objCount = objChrCount;
+    if (objChr < objCount) do {
+        Transfer* queue = objChrQueue;
+        GXS_LoadOBJ(queue[objChr].source, queue[objChr].offset, queue[objChr].size);
+        objCount = objChrCount;
+        ++objChr;
+    } while (objChr < objCount);
+    objChrCount = 0;
+    ++gVBlankFlushCount;
 }
-
+#pragma opt_foldconstants reset
 // rom: 0x0209ad08 func_0209ad08
 extern "C" void func_0209ad08(void)
 {

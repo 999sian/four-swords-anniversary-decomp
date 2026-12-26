@@ -9,8 +9,8 @@ struct SceneLayerOwner {
 
 #include "region.h"
 #include "scene_canvas.h"
+#include "scene_node.h"
 
-extern "C" void Node_Reset(...);
 
 extern "C" void _Z15Main_AllocAlignji(...);
 
@@ -45,8 +45,6 @@ extern "C" void* func_02013198(void);
 extern "C" void MI_CpuFill8(void*, int, unsigned int);
 extern "C" void GetGlobalContext(...);
 extern "C" void func_02015b10(...);
-extern "C" void Cls_02124af0_vf05(void*, unsigned char**);
-extern "C" void Cls_02124af0_vf06(void*, unsigned char**);
 
 extern "C" void func_020acbf4(void*, unsigned char);
 extern "C" void Node_ClearChild(...);
@@ -54,8 +52,8 @@ extern "C" void* func_0201323c(void);
 extern "C" void Mem_Copy1(const void*, void*, unsigned int);
 
 extern "C" void func_020ad020(SceneLayerOwner* self);
-extern "C" void Cls_02124b38__vptr_user4(void);
-extern "C" void func_020ad528(void);
+extern "C" void Cls_02124b38__vptr_user4(unsigned char* receiver);
+extern "C" void func_020ad528(void* self);
 extern "C" void func_020ad668(SceneLayerOwner* self, unsigned char** cursor);
 extern "C" void func_020ad6bc(SceneLayerOwner* self, unsigned char** cursor);
 // rom: 0x020ad020 func_020ad020
@@ -66,117 +64,180 @@ extern "C" void func_020ad020(SceneLayerOwner* self)
     for (unsigned int i = 0; i < 96; ++i) func_020acbf4(&self->layers[i], (unsigned char)i);
 }
 
+inline void* operator new(unsigned long, void* p) { return p; }
+
 // rom: 0x020ad070 Cls_02124b38__vptr_user4
-extern "C" unsigned char data_020de964[], data_02124b40[], data_02124b88[], data_02124bb0[];
+extern "C" unsigned char data_020de964[];
 extern "C" unsigned char g_0217e684[], data_0217e604[], g_sub[], g_0217a2b8[], g_0217a258[], g_objB[], g_claim[], g_subTail[];
-#pragma push
-#pragma scheduling off
-extern "C" unsigned char g_0217e684[];
-#pragma scheduling off
-extern "C" void Cls_02124b38__vptr_user4(void)
+// Scene 7's enter (slot 0 of its vtable, data_021250ac): builds the two page singletons on first use,
+// loads the sub screen's backgrounds and sprites, fills the sprite entries and opens the first page.
+extern "C" void Cls_02124b38__vptr_user4(unsigned char* receiver)
 {
-    unsigned char* me;
-    unsigned char ids[52];
-    unsigned int i;
-    unsigned char* d;
-    unsigned char* s;
-    unsigned char* work;
+    // Asset ids for the loaders. ASSET_VARIANT is bit 31, which they split off; NO_ASSET skips a part.
+    enum { NO_ASSET = -1, ASSET_VARIANT = 0x80000000 };
+    enum { POINTER_ENTRIES = 3, SPRITE_ENTRIES = 51, CURSOR_ENTRIES = 4, FIRST_CURSOR_ENTRY = POINTER_ENTRIES + SPRITE_ENTRIES };
+    struct ScreenData { unsigned int pad00[2]; unsigned int size; };
+    // One background's files, each followed by the data unpacked from it.
+    struct BgAssets {
+        void* paletteFile;
+        void* palette;
+        void* characterFile;
+        void* character;
+        void* screenFile;
+        ScreenData* screen;
+        unsigned int pad18[2];
+    };
+    struct SubScreen {                  // g_sub
+        unsigned char pad00[0x7c];
+        BgAssets bg[4];
+    };
+    struct SpriteAssets {               // starts like SceneCanvasRef
+        unsigned char pad00[0x1c];
+        void* cellData;
+        unsigned char pad20[4];
+        void* animBank;
+    };
+    struct Entry {
+        unsigned char pad00[2];
+        unsigned char cursor;           // 1-4 on the cursor entries
+        unsigned char pad03[0x45];
+        unsigned short sequence;
+        unsigned short pad4A;
+        int slot;
+        unsigned int unk50;
+        void* animation;
+    };
+    struct Scene {
+        unsigned char node[0x430];      // starts with a LayerNode
+        void* unk430;
+        void* pageA;                    // LayerNode
+        void* pageB;                    // Cls_02124b80
+        Entry entries[96];
+        unsigned char entryCount;
+        unsigned char selection;
+        unsigned char pendingScreen;
+        unsigned char pad253F;
+        SubScreen* sub;
+        void* buffer200;
+        SpriteAssets sprites;
+        unsigned char pad2570[0x3c];
+        BgAssets bgA[4];
+        BgAssets bgB[4];
+        void* bg1ScreenCopy;
+        void* bg2ScreenCopy;
+        void* buffer8000;
+    };
+
+    Scene* scene;
+    unsigned char sequences[SPRITE_ENTRIES + 1];
+    unsigned int pairs;
+    unsigned char* dst;
+    unsigned char* src;
+    SubScreen* sub;
     unsigned int flags;
-    int n;
-    int a;
-    int b;
-    unsigned int c;
+    int entryIndex;
+    int pointer;
+    int sprite;
+    unsigned int cursor;
     SceneCanvasRef* canvas;
 
-    me = receiver;
-    s = data_020de964;
-    d = ids;
-    for (i = 0x19; i != 0; i--) {
-        unsigned char hi = s[1];
-        unsigned char lo = s[0];
-        d[1] = hi;
-        d[0] = lo;
-        d += 2;
-        s += 2;
+    scene = (Scene*)receiver;
+    // Copy the 51 sequence numbers.
+    src = data_020de964;
+    dst = sequences;
+    for (pairs = 25; pairs != 0; pairs--) {
+        unsigned char second = src[1];
+        unsigned char first = src[0];
+        dst[1] = second;
+        dst[0] = first;
+        dst += 2;
+        src += 2;
     }
-    *d = *s;
+    *dst = *src;
 
+    // Both singleton slots are fixed, word-aligned, non-null BSS in every region.
+    // Limit MWCC's placement-new null-check suppression to those two slots.
     flags = *(unsigned int*)(data_0217e604 + 0x14);
     if (!(flags & 1)) {
-        *(void**)(data_0217e604 + 0x18) = (void*)data_02124b40;
+#pragma push
+#pragma use_simple_stdpnew on
+        new ((void*)(data_0217e604 + 0x18)) LayerNode;
+#pragma pop
         *(unsigned int*)(data_0217e604 + 0x14) = flags | 1;
     }
     flags = *(unsigned int*)data_0217e604;
     if (!(flags & 1)) {
-        *(void**)g_0217e684 = (void*)data_02124b88;
-        *(void**)(g_0217e684 + 0x30) = (void*)data_02124bb0;
+#pragma push
+#pragma use_simple_stdpnew on
+        new ((void*)g_0217e684) Cls_02124b80;
+#pragma pop
         *(unsigned int*)data_0217e604 = flags | 1;
     }
 
-    ((void (*)(void*))Node_Reset)((void*)me);
-    *(unsigned char*)(me + 0x253e) = 0;
-    *(void**)(me + 0x2544) = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(0x200, 4);
-    *(void**)(me + 0x26b4) = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(0x8000, 0x20);
-    func_020ad020((SceneLayerOwner*)me);
-    MI_CpuFill8(g_0217a2b8, 0, 0x80);
-    MI_CpuFill8(me + 0x25ac, 0, 0x80);
-    MI_CpuFill8(me + 0x262c, 0, 0x80);
-    ((void (*)(void*))func_020ad528)((void*)me);
+    ((LayerNode*)scene)->LayerNode::vf00();
+    scene->pendingScreen = 0;
+    scene->buffer200 = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(0x200, 4);
+    scene->buffer8000 = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(0x8000, 0x20);
+    func_020ad020((SceneLayerOwner*)scene);
+    MI_CpuFill8(g_0217a2b8, 0, 0x80);   // g_sub's bg[4]
+    MI_CpuFill8(scene->bgA, 0, 0x80);
+    MI_CpuFill8(scene->bgB, 0, 0x80);
+    func_020ad528(scene);
 
-    work = g_sub;
-    *(void**)(me + 0x2540) = (void*)work;
-    func_020ac428((void*)(*(unsigned int*)(me + 0x2540) + 0x9c), 1, 0x12, 0x13, -1, 0);
-    func_020ac594(me + 0x264c, 1, 0x80000000, 0x2000, 0);
-    func_020ac428((void*)(*(unsigned int*)(me + 0x2540) + 0xbc), 2, -1, -1, -1, 0);
-    func_020ac64c((void*)(*(unsigned int*)(me + 0x2540) + 0x9c), 1, 0x21);
-    func_020ac64c((void*)(*(unsigned int*)(me + 0x2540) + 0xbc), 2, 0x22);
-    *(void**)(me + 0x26ac) = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(
-        *(unsigned int*)(*(unsigned int*)(work + 0xb0) + 8), 4);
-    *(void**)(me + 0x26b0) = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(
-        *(unsigned int*)(*(unsigned int*)(work + 0xd0) + 8), 4);
-    func_020ac64c(me + 0x25cc, 1, 0x80000005);
-    func_020ac64c(me + 0x25ec, 2, 0x29);
+    // Backgrounds: (assets, layer, characters, palette, screen, flags) and (assets, layer, screen).
+    sub = (SubScreen*)g_sub;
+    scene->sub = sub;
+    func_020ac428(&scene->sub->bg[1], 1, 0x12, 0x13, NO_ASSET, 0);
+    func_020ac594(&scene->bgB[1], 1, ASSET_VARIANT | 0, 0x2000, 0);
+    func_020ac428(&scene->sub->bg[2], 2, NO_ASSET, NO_ASSET, NO_ASSET, 0);
+    func_020ac64c(&scene->sub->bg[1], 1, 0x21);
+    func_020ac64c(&scene->sub->bg[2], 2, 0x22);
+    scene->bg1ScreenCopy = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(sub->bg[1].screen->size, 4);
+    scene->bg2ScreenCopy = ((void* (*)(unsigned int, int))_Z15Main_AllocAlignji)(sub->bg[2].screen->size, 4);
+    func_020ac64c(&scene->bgA[1], 1, ASSET_VARIANT | 5);
+    func_020ac64c(&scene->bgA[2], 2, 0x29);
 
+    // Sprites. 0x4001000 is the sub screen's DISPCNT: 2D character mapping, then only BG0, BG3 and OBJ on.
     *(unsigned int*)0x4001000 = *(unsigned int*)0x4001000 & 0xffcfffef;
-    func_020ac6b0((void*)SceneCanvas(), 0x80000002, -1, 0x1f, 0x1f4);
+    func_020ac6b0((void*)SceneCanvas(), ASSET_VARIANT | 2, NO_ASSET, 0x1f, 0x1f4);
     func_020ac7dc((void*)SceneCanvas(), 0x1d, 0x1e);
-    func_020ac6b0(me + 0x2548, 0x17, 0x2000, -1, 0);
-    func_020ac7dc(me + 0x2548, 0x1b, 0x1c);
+    func_020ac6b0(&scene->sprites, 0x17, 0x2000, NO_ASSET, 0);
+    func_020ac7dc(&scene->sprites, 0x1b, 0x1c);
     *(unsigned int*)0x4001000 = (*(unsigned int*)0x4001000 & ~0x1f00) | 0x1900;
     NNSi_G2dInitPlttRefs((void*)(0x28 + (unsigned int)SceneCanvas()));
     NNSi_G2dInitPlttRefs2((void*)(0x4c + (unsigned int)SceneCanvas()));
     canvas = SceneCanvas();
     _Z21Subtask_ClearSlotUsedv();
 
-    n = 0;
-    for (a = 0; a < 3; a++) {
-        unsigned char* p = me + 0x43c + (unsigned char)n * 0x58;
-        *(unsigned short*)(p + 0x48) = 0;
-        *(unsigned int*)(p + 0x50) = 0x1000;
-        *(void**)(p + 0x54) = ((void* (*)(int*))_Z17Subtask_AllocSlotPi)((int*)(p + 0x4c));
-        NNS_G2dInitCellAnimation(*(void**)(p + 0x54),
-            ((void* (*)(void*, unsigned int))NNSi_G2dGetAnimSequenceByIdx)(*(void**)(me + 0x256c), *(unsigned short*)(p + 0x48)),
-            *(void**)(me + 0x2564));
-        n++;
-        (*(volatile unsigned char*)(me + 0x253c))++;
+    entryIndex = 0;
+    for (pointer = 0; pointer < POINTER_ENTRIES; pointer++) {
+        Entry* entry = &scene->entries[(unsigned char)entryIndex];
+        entry->sequence = 0;
+        entry->unk50 = 0x1000;
+        entry->animation = ((void* (*)(int*))_Z17Subtask_AllocSlotPi)(&entry->slot);
+        NNS_G2dInitCellAnimation(entry->animation,
+            ((void* (*)(void*, unsigned int))NNSi_G2dGetAnimSequenceByIdx)(scene->sprites.animBank, entry->sequence),
+            scene->sprites.cellData);
+        entryIndex++;
+        (*(volatile unsigned char*)&scene->entryCount)++;
     }
 
-    for (b = 0; b < 0x33; b++) {
-        unsigned char* p = me + 0x43c + (unsigned char)n * 0x58;
-        *(unsigned short*)(p + 0x48) = ids[b];
-        *(unsigned int*)(p + 0x50) = 0x1000;
-        *(void**)(p + 0x54) = ((void* (*)(int*))_Z17Subtask_AllocSlotPi)((int*)(p + 0x4c));
-        NNS_G2dInitCellAnimation(*(void**)(p + 0x54),
-            ((void* (*)(void*, unsigned int))NNSi_G2dGetAnimSequenceByIdx)(
-                canvas->animBank, *(unsigned short*)(p + 0x48)),
+    for (sprite = 0; sprite < SPRITE_ENTRIES; sprite++) {
+        Entry* entry = &scene->entries[(unsigned char)entryIndex];
+        entry->sequence = sequences[sprite];
+        entry->unk50 = 0x1000;
+        entry->animation = ((void* (*)(int*))_Z17Subtask_AllocSlotPi)(&entry->slot);
+        NNS_G2dInitCellAnimation(entry->animation,
+            ((void* (*)(void*, unsigned int))NNSi_G2dGetAnimSequenceByIdx)(canvas->animBank, entry->sequence),
             canvas->cellData);
-        n++;
-        (*(volatile unsigned char*)(me + 0x253c))++;
+        entryIndex++;
+        (*(volatile unsigned char*)&scene->entryCount)++;
     }
 
-    for (c = 0; c < 4; c++) {
-        *(unsigned char*)((unsigned char)(c + 0x36) * 0x58 + (unsigned int)me + 0x43e) = (unsigned char)c + 1;
-        (*(unsigned char*)(me + 0x253c))++;
+    for (cursor = 0; cursor < CURSOR_ENTRIES; cursor++) {
+        // scene->entries[cursor + FIRST_CURSOR_ENTRY].cursor
+        *(unsigned char*)((unsigned char)(cursor + FIRST_CURSOR_ENTRY) * 0x58 + (unsigned int)scene + 0x43e) = (unsigned char)cursor + 1;
+        scene->entryCount++;
     }
 
     *(unsigned int*)(g_objB + 0x808) = 0x40000;
@@ -186,20 +247,20 @@ extern "C" void Cls_02124b38__vptr_user4(void)
         *(unsigned int*)(ctx + 0x10) = 0;
         *(unsigned int*)(ctx + 0x14) = 0;
     }
-    *(void**)(me + 0x434) = (void*)REGW(0x217e61c, 0x217e5fc, 0x217e6dc);
-    *(void**)(me + 0x438) = (void*)g_0217e684;
+    // Reset both pages (their vtable's slot 0), unless g_subTail+0xd0 is set and +0xd1 is 2, 3 or 4.
+    scene->pageA = (void*)REGW(0x217e61c, 0x217e5fc, 0x217e6dc);
+    scene->pageB = (void*)g_0217e684;
     if (g_subTail[0xd0] == 0 ||
         ((signed char)g_subTail[0xd1] != 3 && (signed char)g_subTail[0xd1] != 2 && (signed char)g_subTail[0xd1] != 4)) {
-        void* child = *(void**)(me + 0x434);
-        ((void (*)(void*))**(void***)child)(child);
-        child = *(void**)(me + 0x438);
-        ((void (*)(void*))**(void***)child)(child);
+        void* page = scene->pageA;
+        ((void (*)(void*))**(void***)page)(page);
+        page = scene->pageB;
+        ((void (*)(void*))**(void***)page)(page);
     }
-    ((void (*)(void*, void*))Node_ClearChild)((void*)me, *(void**)(me + 0x438));
-    *(void**)(me + 0x430) = (void*)(me + 0x2d);
+    ((void (*)(void*, void*))Node_ClearChild)((void*)scene, scene->pageB);
+    scene->unk430 = (void*)(scene->node + 0x2d);
     *(unsigned int*)g_claim = 0;
 }
-#pragma scheduling reset
 static inline void SetBgPriority(unsigned int addr, int priority)
 {
     *(volatile unsigned short*)addr = (*(volatile unsigned short*)addr & ~3) | priority;
@@ -207,94 +268,41 @@ static inline void SetBgPriority(unsigned int addr, int priority)
 extern "C" unsigned int g_0217d23c[];
 #pragma opt_propagation off
 // rom: 0x020ad528 func_020ad528
-extern "C" asm void func_020ad528(void)
+extern "C" void func_020ad528(void* self)
 {
- stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
- mov r10, #0
- mov r0, r10
- bl func_02012f54
- mov sb, #4
- mov r0, sb
- bl GX_SetBankForSubBG
- mov r0, #0x80
- bl GX_SetBankForSubBGExtPltt
- ldr r8, [pc, #0x10c]
- ldrh r0, [r8]
- sub r7, r8, #2
- sub r6, r8, #4
- and r0, r0, #0x43
- orr r0, r0, #0x90
- orr r0, r0, #0x1000
- strh r0, [r8]
- ldrh r0, [r7]
- sub r5, r8, #6
- and r0, r0, #0x43
- orr r0, r0, #0x5100
- strh r0, [r7]
- ldrh r0, [r6]
- and r0, r0, #0x43
- orr r0, r0, #0x5300
- strh r0, [r6]
- ldrh r0, [r5]
- and r0, r0, #0x43
- orr r0, r0, #0x10c
- orr r0, r0, #0x1400
- strh r0, [r5]
- bl func_02013198
- mov r4, #0x200
- add r1, r0, #0x600
- mov r0, r10
- mov r2, r4
- bl func_02015b10
- bl func_02013198
- mov r11, #0x800
- add r1, r0, #0x800
- mov r0, r10
- mov r2, r11
- bl func_02015b10
- bl func_0201323c
- add r1, r0, #0x600
- mov r2, r4
- mov r0, r10
- bl func_02015b10
- bl func_0201323c
- mov r1, r0
- mov r2, r11
- mov r0, r10
- add r1, r1, #0x800
- bl func_02015b10
- ldrh r0, [r5]
- bic r0, r0, #3
- strh r0, [r5]
- ldrh r0, [r6]
- bic r0, r0, #3
- orr r0, r0, #1
- strh r0, [r6]
- ldrh r0, [r7]
- bic r0, r0, #3
- orr r0, r0, #2
- strh r0, [r7]
- ldrh r2, [r8]
- ldr r0, [pc, #0x2c]
- mov r1, #8
- bic r2, r2, #3
- orr r2, r2, #3
- strh r2, [r8]
- str sb, [r0, #0xfc]
- str r1, [r0, #0x100]
- mov r1, #0xa
- str r1, [r0, #0x104]
- mov r1, #6
- str r1, [r0, #0x108]
- ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
- dcd 0x400100e
- dcd REGW(0x217d23c, 0x217d21c, 0x217d2fc)
+    int bg0Base;
+    func_02012f54(0);
+    GX_SetBankForSubBG(4);
+    GX_SetBankForSubBGExtPltt(0x80);
+    volatile unsigned short* bg0 = (volatile unsigned short*)0x0400100e;
+    bg0Base = 0x90;
+    volatile unsigned short* bg1 = (volatile unsigned short*)0x0400100c;
+    volatile unsigned short* bg2 = (volatile unsigned short*)0x0400100a;
+    volatile unsigned short* bg3 = (volatile unsigned short*)0x04001008;
+    *bg0 = (*bg0 & 0x43) | bg0Base | 0x1000;
+    *bg1 = (*bg1 & 0x43) | 0x5100;
+    *bg2 = (*bg2 & 0x43) | 0x5300;
+    *bg3 = (*bg3 & 0x43) | 0x10c | 0x1400;
+
+    func_02015b10(0, (unsigned char*)func_02013198() + 0x600, 0x200);
+    func_02015b10(0, (unsigned char*)func_02013198() + 0x800, 0x800);
+    func_02015b10(0, (unsigned char*)func_0201323c() + 0x600, 0x200);
+    func_02015b10(0, (unsigned char*)func_0201323c() + 0x800, 0x800);
+
+    SetBgPriority(0x04001008, 0);
+    SetBgPriority(0x0400100a, 1);
+    SetBgPriority(0x0400100c, 2);
+    *bg0 = (*bg0 & ~3) | 3;
+    g_0217d23c[0x3f] = 4;
+    g_0217d23c[0x40] = 8;
+    g_0217d23c[0x41] = 10;
+    g_0217d23c[0x42] = 6;
 }
 
 // rom: 0x020ad668 func_020ad668
 extern "C" void func_020ad668(SceneLayerOwner* self, unsigned char** cursor)
 {
-    Cls_02124af0_vf05(self, cursor);
+    ((LayerNode*)self)->LayerNode::vf05((unsigned int*)cursor);
     Mem_Copy1(&self->layerCount, *cursor, 1);
     ++*cursor;
     Mem_Copy1(&self->selection, *cursor, 1);
@@ -304,7 +312,7 @@ extern "C" void func_020ad668(SceneLayerOwner* self, unsigned char** cursor)
 // rom: 0x020ad6bc func_020ad6bc
 extern "C" void func_020ad6bc(SceneLayerOwner* self, unsigned char** cursor)
 {
-    Cls_02124af0_vf06(self, cursor);
+    ((LayerNode*)self)->LayerNode::vf06((unsigned int*)cursor);
     Mem_Copy1(*cursor, &self->layerCount, 1);
     ++*cursor;
     Mem_Copy1(*cursor, &self->selection, 1);

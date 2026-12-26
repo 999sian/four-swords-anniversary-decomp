@@ -9,29 +9,18 @@
 // define the class's key function (vf00) nor emit any data.  The m2d_newArray / m2d_freeArray
 // template instances are spelled out so they keep their ROM positions and names; the UIElement*
 // instance is the ROM's single copy at 0x020B80EC (func_020b80ec).  0x0200D948, the signed divide,
-// is "a5_alloc" in dsd (alias _s32_div_f): the C bodies reach it through `%`, the transcriptions by
-// name.  Still ROM transcriptions: fillPlain, hitTest (func_020b9d58) and scrollStep.
+// is "a5_alloc" in dsd (alias _s32_div_f): C bodies reach it through `%` or by name.
 #define EXTERN_C_DECL extern "C"
 
-// nns_text.h declares the two text-canvas renderers with C++ linkage; their ROM symbols are C names
-// and the transcriptions below call them by those.
-#define func_020c6a2c nns_text_func_020c6a2c
-#define func_020c6b50 nns_text_func_020c6b50
 #include "itemspanel.h"
 #include "../region.h"
 
 extern "C" int swprintf(unsigned short* buf, unsigned n, const unsigned short* fmt, ...);
-extern "C" void ObjTextCanvas(...);
-#undef func_020c6a2c
-#undef func_020c6b50
 
-// Callees of the transcriptions, under their dsd symbol names.
-extern "C" void func_020c6a2c(const NNSG2dTextCanvas* tc, int x, int y, int color, unsigned int flags, const void* text, NNSG2dTextDir dir);
-extern "C" void func_020c6b50(const NNSG2dTextCanvas* tc, int x, int y, int width, int height, int color, unsigned int flags, const void* text, NNSG2dTextDir dir);
-extern "C" void contains(...);
+// External callees, under their dsd symbol names.
+extern "C" bool contains(ntmv::m2d::UIElement*, ntmv::m2d::Point);
 extern "C" void _ZN4ntmv3m2d9UIElement13updatePressedENS0_5PointE(...);
 extern "C" void _ZN4ntmv3m2d12ManualButtonC2Ev(...);
-extern "C" void _ZN4ntmv3m2d12ManualButton7setKindEh(...);
 extern "C" void _ZN4ntmv3m2d6detail10ItemsPanel11setSelectedEi(...);
 extern "C" void _ZN4ntmv3m2d6detail10ItemsPanel12scrollToPageEi(...);
 
@@ -75,8 +64,8 @@ EXTERN_C_DECL void _ZN4ntmv3m2d13m2d_freeArrayIsEEvPNS0_9AllocatorEPT_(Allocator
 EXTERN_C_DECL void _ZN4ntmv3m2d13m2d_freeArrayIPNS0_12ManualButtonEEEvPNS0_9AllocatorEPT_(Allocator* a, void* p);
 EXTERN_C_DECL int  func_020b94ac(ItemsPanel* p, ntmv::m2d::InputResult* out, const ntmv::m2d::TouchInput* in);
 EXTERN_C_DECL void drawNumberedItem(ItemsPanel* p, const ntmv::m2d::ItemRec* rec, int index);
-EXTERN_C_DECL void fillPlain(ItemsPanel* p, const ntmv::m2d::ItemRec* recs, int n, int start);
-EXTERN_C_DECL int  func_020b9d58(ItemsPanel* p, Point* pt);
+EXTERN_C_DECL void fillPlain(ItemsPanel* p, const ntmv::m2d::ItemRec* recs, int n, short start);
+EXTERN_C_DECL int  func_020b9d58(const ItemsPanel* p, Point* pt);
 EXTERN_C_DECL int  scrollStep(ItemsPanel* p, ntmv::m2d::ItemGetter get, const void* user);
 namespace ntmv { namespace m2d { ManualButton* ManualButton_New(Allocator* a); }}
 
@@ -102,37 +91,39 @@ namespace ntmv { namespace m2d {
 namespace detail {
 
 // rom: 0x020b8f68 _ZN4ntmv3m2d6detail10ItemsPanel4initEPNS0_9AllocatorEPNS0_10ObjManagerEPKNS0_7TextEnvEPKNS0_14ItemsPanelDescE
-void ItemsPanel::init(Allocator* a, ObjManager* m, const TextEnv* e, const ItemsPanelDesc* d) {
-    Point p; p.x = d->x; p.y = d->y; x = p.x; y = p.y; w = 256; h = 192;
-    env = e;
-    unsigned short r = d->rows;
-    rows = r;
-    count = d->extraChildren + (unsigned short)((unsigned short)(r + 1) + 4);
-    children = func_020b80ec(a, (unsigned short)count);
-    buttons = func_020b92d0(a, (unsigned short)(rows + 1));
-    slotItem = _ZN4ntmv3m2d12m2d_newArrayIsEEPT_PNS0_9AllocatorEj(a, (unsigned short)(rows + 1));
+// Builds the panel described by desc: one button per visible row plus a spare for scrolling, the
+// two scroll buttons and their (initially hidden) shades. Extra child slots are left empty.
+void ItemsPanel::init(Allocator* allocator, ObjManager* objMgr, const TextEnv* textEnv, const ItemsPanelDesc* desc) {
+    Point origin; origin.x = desc->x; origin.y = desc->y; x = origin.x; y = origin.y; w = 256; h = 192;
+    env = textEnv;
+    unsigned short visibleRows = desc->rows;
+    rows = visibleRows;
+    count = desc->extraChildren + (unsigned short)((unsigned short)(visibleRows + 1) + ITEMS_CHILD_ROWS);
+    children = m2d_newUIElementArray(allocator, (unsigned short)count);
+    buttons = m2d_newManualButtonArray(allocator, (unsigned short)(rows + 1));
+    slotItem = m2d_newShortArray(allocator, (unsigned short)(rows + 1));
     for (int i = 0; i < (unsigned short)count; i++) children[i] = 0;
     for (unsigned short i = 0; i < (unsigned short)(rows + 1); i++) {
-        unsigned short itemId = d->firstItemId + i;
-        buttons[i] = ManualButton_New(a);
-        int extra = (d->extraId == 0xffff) ? -1 : ObjManager_AllocId(m, d->extraId);
-        Point pos; Point size; size.x = d->itemW; size.y = 20; pos.x = d->itemX; pos.y = (short)(i * 23);
-        func_020bba38(buttons[i], &pos, &size, ObjManager_AllocId(m, d->buttonId), extra, ObjManager_AllocId(m, itemId));
-        children[i + 4] = buttons[i];
+        unsigned short itemId = desc->firstItemId + i;
+        buttons[i] = ManualButton_New(allocator);
+        int extra = (desc->extraId == ITEMS_NO_EXTRA_ID) ? -1 : ObjManager_AllocId(objMgr, desc->extraId);
+        Point pos; Point size; size.x = desc->itemW; size.y = ITEMS_ROW_HEIGHT; pos.x = desc->itemX; pos.y = (short)(i * ITEMS_ROW_PITCH);
+        ManualButton_Init(buttons[i], &pos, &size, ObjManager_AllocId(objMgr, desc->buttonId), extra, ObjManager_AllocId(objMgr, itemId));
+        children[i + ITEMS_CHILD_ROWS] = buttons[i];
         slotItem[i] = -1;
     }
-    for (unsigned short i = 0; i < 2; i++) {
-        ObjButton* b = _ZN4ntmv3m2d12UIStatic_NewEPNS0_9AllocatorE(a);
-        Point pos; Point size; size.x = 51; size.y = 20; pos.x = d->itemX; pos.y = data_020def10[i].y;
-        b->init(&pos, &size, ObjManager_AllocId(m, data_020def10[i].id));
-        children[i] = b;
+    for (unsigned short i = 0; i < ITEMS_SCROLL_BUTTON_COUNT; i++) {
+        ObjButton* button = ScrollButton_New(allocator);
+        Point pos; Point size; size.x = 51; size.y = 20; pos.x = desc->itemX; pos.y = gItemsPanelScrollButtons[i].y;
+        button->init(&pos, &size, ObjManager_AllocId(objMgr, gItemsPanelScrollButtons[i].id));
+        children[i] = button;
     }
-    for (unsigned short i = 0; i < 2; i++) {
-        UIStatic* s = _ZN4ntmv3m2d13ObjButton_NewEPNS0_9AllocatorE(a);
-        Point pos; Point size; size.x = 192; size.y = 32; pos.x = -27; pos.y = data_02126e64[i];
-        s->init(&pos, &size, ObjManager_AllocId(m, 39));
-        s->setVisible(0);
-        children[i + 2] = s;
+    for (unsigned short i = 0; i < ITEMS_SHADE_COUNT; i++) {
+        UIStatic* shade = Shade_New(allocator);
+        Point pos; Point size; size.x = 192; size.y = 32; pos.x = -27; pos.y = gItemsPanelShadeY[i];
+        shade->init(&pos, &size, ObjManager_AllocId(objMgr, ITEMS_SHADE_OBJ_ID));
+        shade->setVisible(0);
+        children[i + ITEMS_CHILD_SHADES] = shade;
     }
 }
 
@@ -225,58 +216,64 @@ int ItemsPanel::scrollToSelected() {
 }}}
 
 // rom: 0x020b94ac func_020b94ac (ItemsPanel::handleInput)
-extern "C" int func_020b94ac(ItemsPanel* p, ntmv::m2d::InputResult* out, const ntmv::m2d::TouchInput* in)
+// Handles the stylus: a touch presses the button under it, and lifting the stylus while the button is still
+// pressed scrolls by a page or selects the row's item. Ignored while the list is scrolling. Returns 1 if the
+// touch belongs to the panel; `out` says what happened.
+extern "C" int func_020b94ac(ItemsPanel* panel, ntmv::m2d::InputResult* out, const ntmv::m2d::TouchInput* in)
 {
-    int result = 0;
+    using namespace ntmv::m2d;
+    int handled = 0;
     out->pageChanged = 0;
     out->selChanged = 0;
     out->selPressed = 0;
     out->touchUsed = 0;
     out->buttonHit = 0;
-    if (p->flags.b.hidden || p->scrollPx != p->scrollTarget) return 0;
+    if (panel->flags.b.hidden || panel->scrollPx != panel->scrollTarget) return 0;
     if (in->touching) {
         if (in->first) {
-            Point pt;
-            pt.x = in->x;
-            pt.y = in->y;
-            int hit = func_020b9d58(p, &pt);
+            Point touch;
+            touch.x = in->x;
+            touch.y = in->y;
+            int hit = ItemsPanel_HitTest(panel, &touch);
             if (hit != -1) {
-                result = 1;
-                if (!p->children[hit]->flags.b.disabled) {
-                    p->pressed = hit;
+                handled = 1;
+                if (!panel->children[hit]->flags.b.disabled) {
+                    panel->pressed = hit;
                     out->buttonHit = 1;
                     out->touchUsed = 1;
-                } else if (hit < 2 || hit >= 4) {
-                    out->touchUsed = 1;
+                } else if (hit < ITEMS_CHILD_SHADES || hit >= ITEMS_CHILD_ROWS) {
+                    out->touchUsed = 1;     // a disabled button, not a shade
                 }
             }
         }
-        if (p->pressed != -1) {
-            result = 1;
-            p->children[p->pressed]->updatePressed(*(const Point*)in);
+        if (panel->pressed != -1) {
+            handled = 1;
+            panel->children[panel->pressed]->updatePressed(*(const Point*)in);
         }
     } else if (in->released) {
-        short old = p->pressed;
-        if (old != -1) {
-            p->pressed = -1;
-            UIElement* c = p->children[old];
-            result = 1;
-            if (((volatile UIElement*)c)->flags.b.pressed) {
-                c->flags.b.pressed = 0;
-                if (old < 2) {
-                    short pg;
-                    if (old == 0) pg = p->page - 1; else pg = p->page + 1;
-                    out->pageChanged = p->scrollToPage(pg);
-                } else if (old >= 4) {
-                    int n = (unsigned short)(p->rows + 1);
-                    short top = p->topIndex;
+        short released = panel->pressed;
+        if (released != -1) {
+            panel->pressed = -1;
+            UIElement* button = panel->children[released];
+            handled = 1;
+            if (((volatile UIElement*)button)->flags.b.pressed) {
+                button->flags.b.pressed = 0;
+                if (released < ITEMS_CHILD_SHADES) {
+                    short newPage;
+                    if (released == ITEMS_CHILD_SCROLL_BUTTONS) newPage = panel->page - 1; else newPage = panel->page + 1;
+                    out->pageChanged = panel->scrollToPage(newPage);
+                } else if (released >= ITEMS_CHILD_ROWS) {
+                    // Item i is shown by slot i % slotCount, so count the slots from the top item's to this one.
+                    int slotCount = (unsigned short)(panel->rows + 1);
+                    short top = panel->topIndex;
                     out->selPressed = 1;
-                    out->selChanged = p->setSelected((short)(top + (old - 4 + n - top % n) % n));
+                    out->selChanged = panel->setSelected(
+                        (short)(top + (released - ITEMS_CHILD_ROWS + slotCount - top % slotCount) % slotCount));
                 }
             }
         }
     }
-    return result;
+    return handled;
 }
 
 namespace ntmv { namespace m2d { namespace detail {
@@ -340,184 +337,108 @@ void ItemsPanel::fillNumbered(const ItemRec* recs, int n, int start) {
 }}}
 
 // rom: 0x020b98f8 drawNumberedItem (ItemsPanel::drawNumberedItem)
-extern "C" void drawNumberedItem(ItemsPanel* p, const ntmv::m2d::ItemRec* rec, int index)
+// Shows item `index` in its row: prints its number (from 1) and its text into the row's sprite tiles
+// and makes the row's button visible. The rows are reused in turn while the list scrolls.
+extern "C" void drawNumberedItem(ItemsPanel* panel, const ntmv::m2d::ItemRec* item, int index)
 {
-    int slot = index % (unsigned short)(p->rows + 1);
-    short y = slot * 3;
-    Point pos;
-    Point size;
-    size.x = 4;
-    size.y = 4;
-    pos.x = 0;
-    pos.y = y;
-    ntmv::m2d::ObjTextCanvas nc(0, &pos, &size, p->env->font, 0);
-    unsigned short buf[10];
-    swprintf(buf, 10, data_02126ef4, index + 1);
-    NNSG2dTextDir d;
-    signed char* dp = (signed char*)&d;
-    dp[0] = 0;
-    dp[1] = 0;
-    switch (nc.text.font->info->glyph->rotate) {
-    case 0: case 7: d.x = 1; break;
-    case 1: case 2: d.y = 1; break;
-    case 3: case 4: d.x = -1; break;
-    case 5: case 6: d.y = -1; break;
-    }
-    func_020c6b50(&nc.text, 0, 0, 32, 32, 1, 0x480, buf, d);
+    using namespace ntmv::m2d;
+    int slot = index % (unsigned short)(panel->rows + 1);
+    short tileY = slot * ITEMS_TEXT_ROW_PITCH;
 
-    Point pos2;
-    Point size2;
-    size2.x = 20;
-    size2.y = 4;
-    pos2.x = 16;
-    pos2.y = y;
-    ntmv::m2d::ObjTextCanvas nc2(0, &pos2, &size2, p->env->font, 0);
-    const unsigned short* txt = rec->text;
-    NNSG2dTextDir d2;
-    signed char* dp2 = (signed char*)&d2;
-    dp2[0] = 0;
-    dp2[1] = 0;
-    switch (nc2.text.font->info->glyph->rotate) {
-    case 0: case 7: d2.x = 1; break;
-    case 1: case 2: d2.y = 1; break;
-    case 3: case 4: d2.x = -1; break;
-    case 5: case 6: d2.y = -1; break;
+    Point numberPos;
+    Point numberSize;
+    numberSize.x = ITEMS_NUMBER_WIDTH;
+    numberSize.y = ITEMS_TEXT_HEIGHT;
+    numberPos.x = 0;
+    numberPos.y = tileY;
+    ObjTextCanvas numberCanvas;
+    ObjTextCanvas_Init(&numberCanvas, 0, numberPos, numberSize, panel->env->fonts[FONT_ROW_TEXT], 0);
+    unsigned short number[10];
+    swprintf(number, 10, gItemNumberFormat, index + 1);
+    // The direction the text runs in, from how the font's glyphs are rotated
+    NNSG2dTextDir numberDir;
+    signed char* numberDirBytes = (signed char*)&numberDir;
+    numberDirBytes[0] = 0;
+    numberDirBytes[1] = 0;
+    switch (numberCanvas.text.font->info->glyph->rotate) {
+    case 0: case 7: numberDir.x = 1; break;
+    case 1: case 2: numberDir.y = 1; break;
+    case 3: case 4: numberDir.x = -1; break;
+    case 5: case 6: numberDir.y = -1; break;
     }
-    func_020c6a2c(&nc2.text, 0, 16, 1, 0x20a, txt, d2);
-    p->buttons[slot]->setKind(rec->kind);
-    p->buttons[slot]->setVisible(1);
-    p->slotItem[slot] = index;
+    NNSi_G2dTextCanvasDrawTextRect(&numberCanvas.text, 0, 0, ITEMS_NUMBER_WIDTH * 8, ITEMS_TEXT_HEIGHT * 8, TEXT_COLOR_NORMAL,
+                                   NNS_G2D_HORIZONTALALIGN_CENTER | NNS_G2D_VERTICALALIGN_MIDDLE, number, numberDir);
+
+    Point titlePos;
+    Point titleSize;
+    titleSize.x = ITEMS_TITLE_WIDTH;
+    titleSize.y = ITEMS_TEXT_HEIGHT;
+    titlePos.x = ITEMS_TITLE_X;
+    titlePos.y = tileY;
+    ObjTextCanvas titleCanvas;
+    ObjTextCanvas_Init(&titleCanvas, 0, titlePos, titleSize, panel->env->fonts[FONT_ROW_TEXT], 0);
+    const unsigned short* title = item->text;
+    NNSG2dTextDir titleDir;
+    signed char* titleDirBytes = (signed char*)&titleDir;
+    titleDirBytes[0] = 0;
+    titleDirBytes[1] = 0;
+    switch (titleCanvas.text.font->info->glyph->rotate) {
+    case 0: case 7: titleDir.x = 1; break;
+    case 1: case 2: titleDir.y = 1; break;
+    case 3: case 4: titleDir.x = -1; break;
+    case 5: case 6: titleDir.y = -1; break;
+    }
+    NNSi_G2dTextCanvasDrawText(&titleCanvas.text, 0, ITEMS_TEXT_HEIGHT * 8 / 2, TEXT_COLOR_NORMAL,
+                               NNS_G2D_HORIZONTALALIGN_LEFT | NNS_G2D_HORIZONTALORIGIN_LEFT | NNS_G2D_VERTICALORIGIN_MIDDLE,
+                               title, titleDir);
+
+    panel->buttons[slot]->setKind(item->kind);
+    panel->buttons[slot]->setVisible(1);
+    panel->slotItem[slot] = index;
 }
 
 // rom: 0x020b9b58 fillPlain (ItemsPanel::fillPlain)
-extern "C" asm void fillPlain(register ItemsPanel* p, register const ntmv::m2d::ItemRec* recs, register int n, register int start)
-{
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x44
-    mov sb, r0
-    ldrh r0, [sb, #0x24]
-    mov r11, r2
-    mov r8, r1
-    str r3, [sp, #0xc]
-    cmp r0, r11
-    movls r11, r0
-    ldrh r0, [sb, #0x24]
-    mov r6, #0
-    add r0, r0, #1
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    cmp r0, #0
-    addle sp, sp, #0x44
-    ldmlefd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mvn r4, #0
-    mov r5, r6
-_L20b9ba4:
-    ldr r0, [sp, #0xc]
-    ldrh r1, [sb, #0x24]
-    add r0, r0, r6
-    mov r0, r0, lsl #0x10
-    add r1, r1, #1
-    mov r10, r0, asr #0x10
-    mov r1, r1, lsl #0x10
-    mov r0, r10
-    mov r1, r1, lsr #0x10
-    bl a5_alloc
-    mov r7, r1
-    cmp r6, r11
-    bge _L20b9cf4
-    mov r0, #0x18
-    strh r0, [sp, #0x12]
-    mov r0, #4
-    strh r0, [sp, #0x14]
-    add r0, r7, r7, lsl #1
-    add r0, r0, #0x12
-    strh r0, [sp, #0x18]
-    strh r5, [sp, #0x16]
-    ldr r1, [sb, #0x1c]
-    add r0, sp, #0x1c
-    ldr r2, [r1, #4]
-    mov r1, r5
-    stmia sp, {r2, r5}
-    add r2, sp, #0x16
-    add r3, sp, #0x12
-    bl ObjTextCanvas
-    add r0, sp, #0x10
-    ldr r1, [sp, #0x38]
-    strb r5, [r0]
-    ldr r1, [r1]
-    strb r5, [r0, #1]
-    ldr r1, [r1, #8]
-    ldr r0, [r8, r6, lsl #3]
-    ldrb r1, [r1, #7]
-    cmp r1, #7
-    addls pc, pc, r1, lsl #2
-    b _L20b9c88
-    b _L20b9c64
-    b _L20b9c70
-    b _L20b9c70
-    b _L20b9c7c
-    b _L20b9c7c
-    b _L20b9c84
-    b _L20b9c84
-    b _L20b9c64
-_L20b9c64:
-    mov r1, #1
-    strb r1, [sp, #0x10]
-    b _L20b9c88
-_L20b9c70:
-    mov r1, #1
-    strb r1, [sp, #0x11]
-    b _L20b9c88
-_L20b9c7c:
-    strb r4, [sp, #0x10]
-    b _L20b9c88
-_L20b9c84:
-    strb r4, [sp, #0x11]
-_L20b9c88:
-    ldr r1, [pc, #0x9c]
-    ldrb r2, [sp, #0x10]
-    str r1, [sp]
-    str r0, [sp, #4]
-    strb r2, [sp, #8]
-    ldrb r1, [sp, #0x11]
-    add r0, sp, #0x34
-    mov r2, #0x10
-    strb r1, [sp, #9]
-    mov r1, #0
-    mov r3, #1
-    bl func_020c6a2c
-    ldr r0, [sb, #0x30]
-    add r1, r8, r6, lsl #3
-    ldrb r1, [r1, #4]
-    ldr r0, [r0, r7, lsl #2]
-    bl _ZN4ntmv3m2d12ManualButton7setKindEh
-    ldr r0, [sb, #0x30]
-    mov r1, #1
-    ldr r0, [r0, r7, lsl #2]
-    ldr r2, [r0]
-    ldr r2, [r2, #0x10]
-    blx r2
-    ldr r1, [sb, #0x34]
-    mov r0, r7, lsl #1
-    strh r10, [r1, r0]
-    b _L20b9d0c
-_L20b9cf4:
-    ldr r0, [sb, #0x30]
-    mov r1, #0
-    ldr r0, [r0, r7, lsl #2]
-    ldr r2, [r0]
-    ldr r2, [r2, #0x10]
-    blx r2
-_L20b9d0c:
-    add r6, r6, #1
-    ldrh r0, [sb, #0x24]
-    add r0, r0, #1
-    mov r0, r0, lsl #0x10
-    cmp r6, r0, lsr #16
-    blt _L20b9ba4
-    add sp, sp, #0x44
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    dcd 0x20a
+// Shows `count` items, the first of them item `start`, in the panel's rows without numbering them: prints each
+// one's text into its row's sprite tiles and makes the row's button visible. The rows left over are hidden.
+extern "C" void fillPlain(ItemsPanel* panel, const ntmv::m2d::ItemRec* items, int count, short start) {
+    using namespace ntmv::m2d;
+    if (panel->rows <= (unsigned)count)
+        count = panel->rows;
+    const ItemsPanel* view = panel;
+    for (int i = 0; i < (unsigned short)(view->rows + 1); ++i) {
+        short index = (short)(start + i);
+        int slot = index % (unsigned short)(view->rows + 1);
+        if (i < count) {
+            Point pos;
+            Point size;
+            size.x = ITEMS_PLAIN_WIDTH;
+            size.y = ITEMS_TEXT_HEIGHT;
+            pos.x = 0;
+            pos.y = slot * ITEMS_TEXT_ROW_PITCH + ITEMS_PLAIN_FIRST_Y;
+            ObjTextCanvas canvas;
+            ObjTextCanvas_Init(&canvas, 0, pos, size, panel->env->fonts[FONT_ROW_TEXT], 0);
+            const unsigned short* text = items[i].text;
+            // The direction the text runs in, from how the font's glyphs are rotated
+            NNSG2dTextDir dir;
+            signed char* dirBytes = (signed char*)&dir;
+            dirBytes[0] = 0;
+            dirBytes[1] = 0;
+            switch (canvas.text.font->info->glyph->rotate) {
+            case 0: case 7: dir.x = 1; break;
+            case 1: case 2: dir.y = 1; break;
+            case 3: case 4: dir.x = -1; break;
+            case 5: case 6: dir.y = -1; break;
+            }
+            NNSi_G2dTextCanvasDrawText(&canvas.text, 0, ITEMS_TEXT_HEIGHT * 8 / 2, TEXT_COLOR_NORMAL,
+                                       NNS_G2D_HORIZONTALALIGN_LEFT | NNS_G2D_HORIZONTALORIGIN_LEFT | NNS_G2D_VERTICALORIGIN_MIDDLE,
+                                       text, dir);
+            panel->buttons[slot]->setKind(items[i].kind);
+            panel->buttons[slot]->setVisible(1);
+            panel->slotItem[slot] = index;
+        } else {
+            panel->buttons[slot]->setVisible(0);
+        }
+    }
 }
 
 namespace ntmv { namespace m2d { namespace detail {
@@ -530,94 +451,61 @@ void ItemsPanel::setExtraChild(int i, UIElement* e) {
 }}}
 
 // rom: 0x020b9d58 func_020b9d58 (ItemsPanel::hitTest)
-extern "C" asm int func_020b9d58(register ItemsPanel* p, register Point* pt)
+extern "C" int func_020b9d58(const ItemsPanel* p, Point* pt)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    mov r7, r0
-    ldrh r0, [r7, #0x24]
-    mov r6, r1
-    mov r5, #0
-    add r0, r0, #1
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    add r0, r0, #4
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    cmp r0, #0
-    ble _L20b9de8
-    add r4, sp, #0
-_L20b9d90:
-    ldrsh r2, [r6]
-    ldr r0, [r7, #0x14]
-    mov r1, r4
-    strh r2, [sp]
-    ldrsh r2, [r6, #2]
-    strh r2, [sp, #2]
-    ldr r0, [r0, r5, lsl #2]
-    bl contains
-    cmp r0, #0
-    movne r0, r5
-    ldmnefd sp!, {r3, r4, r5, r6, r7, pc}
-    ldrh r1, [r7, #0x24]
-    add r0, r5, #1
-    mov r0, r0, lsl #0x10
-    add r1, r1, #1
-    mov r1, r1, lsl #0x10
-    mov r1, r1, lsr #0x10
-    add r1, r1, #4
-    mov r5, r0, asr #0x10
-    mov r0, r1, lsl #0x10
-    cmp r5, r0, lsr #16
-    blt _L20b9d90
-_L20b9de8:
-    mvn r0, #0
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    for (short i = 0; i < (unsigned short)((unsigned short)(p->rows + 1) + 4); i++) {
+        if (::contains(p->children[i], *pt)) return i;
+    }
+    return -1;
 }
 
 // rom: 0x020b9df0 scrollStep (ItemsPanel::scrollStep)
 #pragma push
 #pragma opt_propagation off
-extern "C" int scrollStep(ItemsPanel* p, ntmv::m2d::ItemGetter get, const void* user)
+// One frame of the list's scrolling towards scrollTarget: moves the rows, highlights the selected item's, and
+// draws the items that come into view into the rows that left it. `getItem` looks an item up in `items`.
+// Returns 0 if the list wasn't scrolling.
+extern "C" int scrollStep(ItemsPanel* panel, ntmv::m2d::ItemGetter getItem, const void* items)
 {
-    if (p->scrollPx == p->scrollTarget) return 0;
-    if (p->scrollPx < p->scrollTarget) {
-        short next = p->scrollPx + 12;
-        p->scrollPx = p->scrollTarget < next ? p->scrollTarget : next;
+    if (panel->scrollPx == panel->scrollTarget) return 0;
+    if (panel->scrollPx < panel->scrollTarget) {
+        short next = panel->scrollPx + ntmv::m2d::ITEMS_SCROLL_STEP;
+        panel->scrollPx = panel->scrollTarget < next ? panel->scrollTarget : next;
     } else {
-        short next = p->scrollPx - 12;
-        p->scrollPx = p->scrollTarget > next ? p->scrollTarget : next;
+        short next = panel->scrollPx - ntmv::m2d::ITEMS_SCROLL_STEP;
+        panel->scrollPx = panel->scrollTarget > next ? panel->scrollTarget : next;
     }
-    int scroll = p->scrollPx;
-    int rows;
-    int first = scroll / 23;
-    int i = 0;
-    if ((rows = p->slotCount()) > 0) {
+    int scroll = panel->scrollPx;
+    int slotCount;
+    int firstItem = scroll / ntmv::m2d::ITEMS_ROW_PITCH;
+    int row = 0;
+    if ((slotCount = panel->slotCount()) > 0) {
         do {
-            short idx = first + i;
-            int on = idx < p->itemCount;
-            int slot = idx % ntmv::m2d::detail::ItemsPanel_SlotCount(p);
-            int valid = on;
-            p->buttons[slot]->setVisible(on);
-            if (valid) {
-                ManualButton** buttons = p->buttons;
+            short index = firstItem + row;
+            int exists = index < panel->itemCount;
+            int slot = index % ntmv::m2d::detail::ItemsPanel_SlotCount(panel);
+            int shown = exists;
+            panel->buttons[slot]->setVisible(exists);
+            if (shown) {
+                ManualButton** buttons = panel->buttons;
                 ManualButton* button = buttons[slot];
-                int pixelY = idx * 23;
+                int itemY = index * ntmv::m2d::ITEMS_ROW_PITCH;
                 Point pos;
-                pos.y = pixelY - p->scrollPx;
+                pos.y = itemY - panel->scrollPx;
                 pos.x = button->x;
-                p->buttons[slot]->setPos(pos);
-                int hl = 0;
-                int active = p->selected != -1 && p->selValid != 0;
-                if (active) {
-                    if (idx == p->selected) hl = 1;
+                panel->buttons[slot]->setPos(pos);
+                int highlighted = 0;
+                int hasSelection = panel->selected != -1 && panel->selValid != 0;
+                if (hasSelection) {
+                    if (index == panel->selected) highlighted = 1;
                 }
-                p->buttons[slot]->highlighted = hl;
-                if (idx != p->slotItem[slot]) {
-                    drawNumberedItem(p, &(const ntmv::m2d::ItemRec&)get(user, idx), idx);
+                panel->buttons[slot]->highlighted = highlighted;
+                if (index != panel->slotItem[slot]) {
+                    drawNumberedItem(panel, &(const ntmv::m2d::ItemRec&)getItem(items, index), index);
                 }
             }
-            i++;
-        } while (i < ntmv::m2d::detail::ItemsPanel_SlotCount(p));
+            row++;
+        } while (row < ntmv::m2d::detail::ItemsPanel_SlotCount(panel));
     }
     return 1;
 }

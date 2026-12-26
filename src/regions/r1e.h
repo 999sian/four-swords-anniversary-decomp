@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Slice r1, unit E - private types and externs.  Includes the shared r1.h.
 #ifndef R1E_H
 #define R1E_H
@@ -227,10 +228,7 @@ EXTERN_C_DECL void L_02018d18(void);
 EXTERN_C_DECL void L_020166c8(void);
 EXTERN_C_DECL void L_020192f4(void);
 EXTERN_C_DECL void L_02017714(void);
-EXTERN_C_DECL u32 L_02019704(void);
-EXTERN_C_DECL void L_02019718(u32 lock);
 EXTERN_C_DECL u32 L_02019730(void);       // OS_DisableInterrupts_IrqAndFiq
-EXTERN_C_DECL u32 L_02019744(u32 lock);   // OS_RestoreInterrupts_IrqAndFiq
 EXTERN_C_DECL void L_02017aac(void* p);
 EXTERN_C_DECL void L_020197f4(void);
 EXTERN_C_DECL s32 L_0201849c(void* p, u32 n);
@@ -269,7 +267,6 @@ EXTERN_C_DECL u32 L_0201f348(void);
 EXTERN_C_DECL void* L_0201eddc(void);
 EXTERN_C_DECL s32 L_0201edec(void);
 EXTERN_C_DECL s32 L_0201ecc0(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g);
-EXTERN_C_DECL u32 L_02018480(void* p, u32 n);
 EXTERN_C_DECL s32 L_02019980(u32 v);
 EXTERN_C_DECL u32 L_02013538(void);
 EXTERN_C_DECL void L_02015af8(void* d, void* s, u32 n);

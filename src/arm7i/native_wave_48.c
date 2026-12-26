@@ -471,7 +471,7 @@ struct Ent030435F0* ARM7i_030435F0(u8* obj, u32 index)
 #if ARM7I_FUNCTION == 0x030412a4
 struct Buf030412A4 { struct Buf030412A4* next; struct Buf030412A4* link; u16 kind; u16 pad; u32 x0c; u32 flags; s32 lim20; s32 min24; s32 lim28; s32 used; s32 pend; s32 need; };
 struct Pool030412A4 { u32 x0; s32 free; struct Buf030412A4* list; };
-extern void func_02fb1f88(struct Pool030412A4* pool, struct Buf030412A4* buf, s32 limit);
+extern void ARM7i_Gap_02FB1F88(struct Pool030412A4* pool, struct Buf030412A4* buf, s32 limit);
 void ARM7i_030412A4(struct Pool030412A4* pool, struct Buf030412A4* item, u32 mode)
 {
     s32 want;
@@ -483,9 +483,9 @@ void ARM7i_030412A4(struct Pool030412A4* pool, struct Buf030412A4* item, u32 mod
                 p->used += p->pend;
                 p->pend = 0;
                 if (p->used > p->lim28)
-                    func_02fb1f88(pool, p, p->lim28);
+                    ARM7i_Gap_02FB1F88(pool, p, p->lim28);
                 if (p->used > p->lim20)
-                    func_02fb1f88(pool, p, p->lim20);
+                    ARM7i_Gap_02FB1F88(pool, p, p->lim20);
             }
         }
         break;
@@ -493,7 +493,7 @@ void ARM7i_030412A4(struct Pool030412A4* pool, struct Buf030412A4* item, u32 mod
     case 1:
         for (; item != 0; item = item->next) {
             if (item->kind != 256 && !(item->flags & 0x80000000))
-                func_02fb1f88(pool, item, 0);
+                ARM7i_Gap_02FB1F88(pool, item, 0);
         }
         break;
     case 2:
@@ -514,7 +514,7 @@ void ARM7i_030412A4(struct Pool030412A4* pool, struct Buf030412A4* item, u32 mod
                 for (n = pool->list; n != item; n = n->link) {
                     s32 v = n->lim28 - (need - free);
                     if (v >= n->min24) {
-                        func_02fb1f88(pool, n, v);
+                        ARM7i_Gap_02FB1F88(pool, n, v);
                         need = item->need;
                         free = pool->free;
                         if (free >= need)

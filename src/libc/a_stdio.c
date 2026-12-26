@@ -27,21 +27,24 @@ int __flush_buffer(FILE* file, size_t* bytes_flushed) {
 }
 
 
+// fwrite without the stream's lock: writes num_memb items of memb_size bytes, through the stream's buffer or,
+// when a binary stream has none, straight from ptr. Returns how many whole items were written.
 size_t __fwrite(const void* ptr, size_t memb_size, size_t num_memb, FILE* file) {
-    const unsigned char* p = (const unsigned char*)ptr;
-    size_t nbytes;
-    size_t written;
+    const unsigned char* src = (const unsigned char*)ptr;
+    size_t bytes_left;
+    size_t bytes_written;
     size_t chunk;
-    int buffered;
+    int always_buffer;
 
+    // A stream without an orientation becomes a byte stream
     if (fwide(file, 0) == 0)
         fwide(file, -1);
 
-    nbytes = memb_size * num_memb;
-    if (nbytes == 0 || file->state.error || file->mode.file_kind == __closed_file)
+    bytes_left = memb_size * num_memb;
+    if (bytes_left == 0 || file->state.error || file->mode.file_kind == __closed_file)
         return 0;
 
-    buffered = (!file->mode.binary_io || file->mode.buffer_mode == _IOFBF || file->mode.buffer_mode == _IOLBF);
+    always_buffer = (!file->mode.binary_io || file->mode.buffer_mode == _IOFBF || file->mode.buffer_mode == _IOLBF);
 
     if (file->state.io_state == __neutral && (file->mode.io_mode & __write_only)) {
         file->state.io_state = __writing;
@@ -53,53 +56,56 @@ size_t __fwrite(const void* ptr, size_t memb_size, size_t num_memb, FILE* file) 
         return 0;
     }
 
-    written = 0;
-    if (nbytes) {
-        if (file->buffer_ptr != file->buffer || buffered) {
+    bytes_written = 0;
+    if (bytes_left) {
+        // Unbuffered: one pass at most, to empty what the buffer still holds
+        if (file->buffer_ptr != file->buffer || always_buffer) {
             file->buffer_len = file->buffer_size - (file->buffer_ptr - file->buffer);
             do {
-                const unsigned char* nl = 0;
+                const unsigned char* newline = 0;
                 chunk = file->buffer_len;
-                if (chunk > nbytes)
-                    chunk = nbytes;
+                if (chunk > bytes_left)
+                    chunk = bytes_left;
+                // Line buffered: stop after the last newline, and flush there
                 if (file->mode.buffer_mode == _IOLBF && chunk) {
-                    nl = (const unsigned char*)__memrchr(p, '\n', chunk);
-                    if (nl)
-                        chunk = nl + 1 - p;
+                    newline = (const unsigned char*)__memrchr(src, '\n', chunk);
+                    if (newline)
+                        chunk = newline + 1 - src;
                 }
                 if (chunk) {
-                    memcpy(file->buffer_ptr, p, chunk);
-                    p += chunk;
-                    nbytes -= chunk;
+                    memcpy(file->buffer_ptr, src, chunk);
+                    src += chunk;
+                    bytes_left -= chunk;
                     file->buffer_ptr += chunk;
                     file->buffer_len -= chunk;
                 }
-                if (file->buffer_len == 0 || nl || file->mode.buffer_mode == _IONBF) {
+                if (file->buffer_len == 0 || newline || file->mode.buffer_mode == _IONBF) {
                     if (__flush_buffer(file, 0)) {
                         file->state.error = 1;
                         file->buffer_len = 0;
-                        nbytes = 0;
+                        bytes_left = 0;
                         break;
                     }
                 }
-                written += chunk;
-            } while (nbytes && buffered);
+                bytes_written += chunk;
+            } while (bytes_left && always_buffer);
         }
     }
 
-    if (nbytes && !buffered) {
-        unsigned char* saved_buf = file->buffer;
+    // Unbuffered: the caller's memory stands in for the buffer while the rest is written
+    if (bytes_left && !always_buffer) {
+        unsigned char* saved_buffer = file->buffer;
         size_t saved_size = file->buffer_size;
-        file->buffer = (unsigned char*)p;
-        file->buffer_size = nbytes;
-        file->buffer_ptr = (unsigned char*)p + nbytes;
+        file->buffer = (unsigned char*)src;
+        file->buffer_size = bytes_left;
+        file->buffer_ptr = (unsigned char*)src + bytes_left;
         if (__flush_buffer(file, &chunk)) {
             file->state.error = 1;
             file->buffer_len = 0;
         } else {
-            written += chunk;
+            bytes_written += chunk;
         }
-        file->buffer = saved_buf;
+        file->buffer = saved_buffer;
         file->buffer_size = saved_size;
         __prep_buffer(file);
         file->buffer_len = 0;
@@ -107,7 +113,7 @@ size_t __fwrite(const void* ptr, size_t memb_size, size_t num_memb, FILE* file) 
 
     if (file->mode.buffer_mode != _IOFBF)
         file->buffer_len = 0;
-    return written / memb_size;
+    return bytes_written / memb_size;
 }
 
 int fflush(FILE* file) {

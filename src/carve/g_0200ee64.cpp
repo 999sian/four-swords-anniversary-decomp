@@ -1,3 +1,5 @@
+#include "fs_runtime_abi.h"
+#include "../arm9i/arm9_runtime_abi.h"
 #include "../region.h"
 typedef unsigned char u8;
 typedef signed char s8;
@@ -7,7 +9,14 @@ typedef unsigned int u32;
 typedef int s32;
 #define F(T, p, o) (*(T *)((char *)(p) + (o)))
 
-struct CPContext;
+// The scheduler embeds this 28-byte arithmetic-unit snapshot at thread + 0x48.
+struct CPContext {
+    u32 numerator[2];
+    u32 denominator[2];
+    u32 sqrtParam[2];
+    u16 divMode;
+    u16 sqrtMode;
+};
 // File/command handle: archive list link, command in stat bits 8-15, waiters at +0x18.
 struct FSFile {
     FSFile* next;
@@ -54,14 +63,11 @@ extern "C" int func_0200ef44(int);
 extern "C" u32 func_0200f010(FSFile*, u32);
 extern "C" void func_0200ef6c(FSFile*, u32);
 extern "C" int func_0200f9fc(int, int, int);
-extern "C" s32 func_0200f69c(FSiCommand*, u32, s32);
 extern "C" s32 func_0200f99c(s8*, s32, const s8*, s32, s32*);
 extern "C" FSARCHIVE* func_0200f7d4(const char*, s32);
 extern "C" char data_020dfb44[]; // "/"
 extern "C" s32 func_0201025c(const char* path, s32 pos);
 extern "C" void func_02010290(char* path);
-extern "C" int func_02019704(...);
-extern "C" int func_02019718(...);
 extern "C" void func_02017a5c(...);
 extern "C" u32 func_0200f068(FSiCmdFile*, u32);
 extern "C" FSiCommand* func_0200f3e8(FSiQueue*, s32);
@@ -108,24 +114,46 @@ int func_0200ee64(u32 handle, struct FATFS_Info_0200ee64* out)
 }
 
 // rom: 0x0200eec8 CP_SaveContext
-extern "C" void func_0200eec8(CPContext* context) {
-    struct Q4 { u32 w[4]; };
-    struct Q2 { u32 w[2]; };
-    *(Q4*)((u8*)context) = *(Q4*)0x04000290;
-    *(Q2*)((u8*)context + 0x10) = *(Q2*)0x040002b8;
-    F(u16, context, 0x18) = *(volatile u16*)0x04000280 & 0x3;
-    F(u16, context, 0x1a) = *(volatile u16*)0x040002b0 & 0x1;
+// Save DIV_NUMER and DIV_DENOM in one transfer. Read DIVCNT before
+// moving to SQRT_PARAM; keep only the mode bits, not the busy flags.
+extern "C" asm void func_0200eec8(register CPContext* context)
+{
+    ldr r1, =0x04000290
+    stmfd sp!, {r4}
+    ldmia r1, {r2, r3, r4, ip}
+    stmia r0!, {r2, r3, r4, ip}
+    ldrh ip, [r1, #-0x10]
+    add r1, r1, #0x28
+    ldmia r1, {r2, r3}
+    stmia r0!, {r2, r3}
+    and ip, ip, #3
+    ldrh r2, [r1, #-8]
+    strh ip, [r0]
+    and r2, r2, #1
+    strh r2, [r0, #2]
+    ldmia sp!, {r4}
+    bx lr
 }
 
 // rom: 0x0200ef08 CPi_RestoreContext
-extern "C" void func_0200ef08(const CPContext* context)
+// Restore the division operands first, then DIVCNT and SQRTCNT. Write
+// SQRT_PARAM last; the thread restore path waits for DIVCNT at 0x02017f48.
+extern "C" asm void func_0200ef08(register const CPContext* context)
 {
-    typedef struct { u32 w[4]; } CPQuad;
-    *(CPQuad*)0x04000290 = *(const CPQuad*)context;
-    *(u16*)(0x04000280) = *(const u16*)((const u8*)context + 0x18);
-    *(u16*)(0x040002B0) = *(const u16*)((const u8*)context + 0x1A);
-    *(u32*)0x040002B8 = *(const u32*)((const u8*)context + 0x10);
-    *(u32*)0x040002BC = *(const u32*)((const u8*)context + 0x14);
+    stmfd sp!, {r4}
+    ldr r1, =0x04000290
+    ldmia r0, {r2, r3, r4, ip}
+    stmia r1, {r2, r3, r4, ip}
+    ldrh r2, [r0, #0x18]
+    ldrh r3, [r0, #0x1a]
+    strh r2, [r1, #-0x10]
+    strh r3, [r1, #0x20]
+    add r0, r0, #0x10
+    add r1, r1, #0x28
+    ldmia r0, {r2, r3}
+    stmia r1, {r2, r3}
+    ldmia sp!, {r4}
+    bx lr
 }
 
 int func_0200ef44(int r0)
@@ -170,7 +198,7 @@ void func_0200ef6c(FSFile* p_file, u32 ret)
     p_file->error = ret;
     p_file->stat &= ~0xcf;
     OS_WakeupThread(&p_file->queue);
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
 }
 
 // rom: 0x0200f010 FSi_WaitAsyncCommandResult
@@ -180,7 +208,7 @@ u32 func_0200f010(FSFile* p_file, u32 ret)
         u32 irq = func_02019704();
         while (!(p_file->stat & 8))
             func_02017a5c(&p_file->queue);
-        func_02019718(irq);
+        R1h_EnableIrq(irq);
         ret = p_file->error;
         p_file->stat &= ~8;
     }
@@ -194,7 +222,6 @@ typedef u32 (*FSProcF)(FSArchive*, FSiCmdFile*);
 typedef u32 (*FSProcFA)(FSArchive*, FSiCmdFile*, void*);
 typedef u32 (*FSProcFV1)(FSArchive*, FSiCmdFile*, u32);
 typedef u32 (*FSProcFV2)(FSArchive*, FSiCmdFile*, u32, u32);
-typedef u32 (*FSProcFA2)(FSArchive*, FSiCmdFile*, u32, u32*);
 typedef u32 (*FSProcFAV)(FSArchive*, FSiCmdFile*, u32*, u32);
 typedef u32 (*FSProcFV3)(FSArchive*, FSiCmdFile*, u32, u32, u32);
 typedef u32 (*FSProcFV2A)(FSArchive*, FSiCmdFile*, u32, u32, u32*);
@@ -221,11 +248,11 @@ u32 func_0200f068(FSiCmdFile* file, u32 command)
         switch (command) {
         case 0:
             arg = (u32*)file->arg;
-            result = ((FSProcFA2)procs[0])(arc, file, arg[0], &arg[1]);
+            result = ((FSiRomReadWriteProc)procs[0])(arc, file, (void*)arg[0], &arg[1]);
             break;
         case 1:
             arg = (u32*)file->arg;
-            result = ((FSProcFA2)procs[1])(arc, file, arg[0], &arg[1]);
+            result = ((FSiRomReadWriteProc)procs[1])(arc, file, (void*)arg[0], &arg[1]);
             break;
         case 2:
             arg = (u32*)file->arg;
@@ -245,7 +272,7 @@ u32 func_0200f068(FSiCmdFile* file, u32 command)
             break;
         case 6:
             arg = (u32*)file->arg;
-            result = ((FSProcFV2)procs[6])(arc, file, arg[0], arg[1]);
+            result = ((FSiRomOpenFastProc)procs[6])(arc, file, arg[0], arg[1]);
             break;
         case 7:
             arg = (u32*)file->arg;
@@ -381,7 +408,7 @@ FSiCommand* func_0200f3e8(FSiQueue* q, s32 owner)
             p = q2;
         }
     }
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
     bak = func_02019704();
     if (!(arc->state & 0x40) && !(arc->state & 8) && arc->infos != 0) {
         if (owner && !(arc->state & 0x10))
@@ -390,7 +417,7 @@ FSiCommand* func_0200f3e8(FSiQueue* q, s32 owner)
             start = 0;
         if (start)
             arc->state |= 0x10;
-        func_02019718(bak);
+        R1h_EnableIrq(bak);
         if (start)
             func_0200f068((FSiCmdFile*)arc->infos, 9);
         bak = func_02019704();
@@ -403,7 +430,7 @@ FSiCommand* func_0200f3e8(FSiQueue* q, s32 owner)
             OS_WakeupThread(next->queue);
             next = 0;
         }
-        func_02019718(bak);
+        R1h_EnableIrq(bak);
     } else {
         if (owner) {
             if (arc->state & 0x10) {
@@ -418,7 +445,7 @@ FSiCommand* func_0200f3e8(FSiQueue* q, s32 owner)
                 OS_WakeupThread(arc->queue);
             }
         }
-        func_02019718(bak);
+        R1h_EnableIrq(bak);
     }
     return (FSiCommand*)next;
 }
@@ -435,7 +462,7 @@ void func_0200f594(FSiCommand* cmd)
             OS_WakeupThread(file + 0x18);
             file = 0;
         }
-        func_02019718(bak);
+        R1h_EnableIrq(bak);
         if (!file)
             return;
         if (func_0200f068((FSiCmdFile*)file, (F(u32, file, 0xc) >> 8) & 0xff) == 0x100)
@@ -451,7 +478,7 @@ void func_0200f618(FSiCommand* cmd)
     u32 irq = func_02019704();
     while (!(file->stat & 0x40) && (file->stat & 1))
         func_02017a5c(&file->queue);
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
     // Fresh read: the command may have been started or cancelled from an interrupt.
     if (*(volatile u32*)&file->stat & 0x40) {
         FSiQueue* arc = (FSiQueue*)file->arc;
@@ -497,7 +524,7 @@ s32 func_0200f69c(FSiCommand* cmd, u32 id, s32 sync)
     start = 0;
     if ((FSFile*)arc->infos == file && !(arc->state & 0x10))
         start = 1;
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
     if (file->error != 3) {
         cmd = func_0200f3e8((FSiQueue*)arc, start);
         if (sync) {
@@ -526,7 +553,7 @@ FSARCHIVE* func_0200f7d4(const char* name, s32 len)
                 break;
         }
     }
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
     return (FSARCHIVE*)arc;
 }
 
@@ -553,7 +580,7 @@ L_200f890:;
     r5 = (r0);
 L_200f8ac:;
     r0 = r4;
-    r0 = func_02019718(r0);
+    r0 = R1h_EnableIrq(r0);
     if ((r5) != 0) {
         r0 = F(int, r5, 28);
     } else {
@@ -756,7 +783,7 @@ s32 func_0200fd08(FSArchive* archive, const char* name, u32 nameLen)
         archive->state |= 1;
         result = 1;
     }
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
     return result;
 }
 
@@ -787,7 +814,7 @@ void func_0200fe08(FSArchive* archive)
     archive->state &= ~1;
     if (data_02128924.arc == archive)
         data_02128924.arc = 0;
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
 }
 
 int func_0200feb4(int r0)
@@ -841,7 +868,7 @@ s32 func_0200ff0c(FSArchive* archive)
         }
         archive->state &= ~0xa2;
     }
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
     return 1;
 }
 
@@ -859,9 +886,9 @@ s32 func_0200ffcc(FSArchive* archive)
             irq2 = func_02019704();
             while (archive->state & 0x40)
                 func_02017a5c(archive->queue);
-            func_02019718(irq2);
+            R1h_EnableIrq(irq2);
         }
     }
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
     return wasRunning;
 }

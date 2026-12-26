@@ -11,6 +11,7 @@ import struct
 from collections import defaultdict
 from pathlib import Path
 from region_port import load_data_boundaries
+from source_layout import read_routes
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 0x02004000
@@ -212,7 +213,10 @@ def emit_region(model, lo, hi, other_models, bounds, pointer_offsets):
     return out, len(relocs), sum(offset not in relocs for offset in pointer_offsets)
 
 
-def generate(lo, hi, unit):
+def generate(lo, hi, unit, routes=None):
+    routes = read_routes(ROOT / "dsd/arm9/source_layout.json") if routes is None else routes
+    if any(r["owner"] == unit and r["section"] == ".data" for r in routes):
+        raise ValueError(f"{unit}: registered compiled source owns this span; refusing duplicate raw ADS")
     models = [load_model(region) for region in REGIONS]
     pal = models[0]
     if lo >= hi:
@@ -367,6 +371,8 @@ def main():
     if args.source or args.region != "pal":
         parser.error("--source and --region require --trim-object")
 
+    routes = read_routes(ROOT / "dsd/arm9/source_layout.json")
+    routed = {(r["owner"], r["section"]) for r in routes}
     if args.all:
         if any(value is not None for value in (args.lo, args.hi, args.unit)) or args.out:
             parser.error("--all does not accept LO, HI, UNIT, or --out")
@@ -374,6 +380,7 @@ def main():
             (path, sections[".data"])
             for path, sections in parse_units(ROOT / "dsd/arm9/delinks.txt").items()
             if path.startswith("src/carve_data/") and set(sections) == {".data"}
+            and (path, ".data") not in routed
         ]
         if not selected:
             parser.error("no data-only src/carve_data units found in dsd/arm9/delinks.txt")
@@ -389,7 +396,7 @@ def main():
                 output = ROOT / output
             if output.exists() and not args.force:
                 raise ValueError(f"refusing overwrite {output}; pass --force")
-            source, bounds, counts = generate(lo, hi, unit)
+            source, bounds, counts = generate(lo, hi, unit, routes)
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(source)
             ranges = ", ".join(

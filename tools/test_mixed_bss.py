@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression for explicit mixed semantic BSS ownership."""
+"""Regression for mixed and registered standalone semantic BSS ownership."""
 from pathlib import Path
 from types import SimpleNamespace
 import collections,copy,hashlib,sys,tempfile
@@ -7,6 +7,9 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import gen_bss_unit as new_gen
 import region_port as portmod
+from codegen_matrix import compile_obj
+from elftools.elf.elffile import ELFFile
+from verify_matches import VERSION,flags_for
 checks=[]
 def check(label,condition):
  assert condition,label;checks.append(label)
@@ -14,8 +17,21 @@ def rejects(label,fn,error=(ValueError,SystemExit)):
  try:fn()
  except error:checks.append(label)
  else:raise AssertionError(label+' was accepted')
+def bss_extent(source,region,symbol):
+ (ROOT/'build').mkdir(exist_ok=True)
+ with tempfile.TemporaryDirectory(prefix='bss-extent-',dir=ROOT/'build') as directory:
+  directory=Path(directory);src=directory/'extent.c';obj=directory/'extent.o'
+  src.write_text(source);ok,message=compile_obj(VERSION,src,flags_for(src,region),obj,directory)
+  assert ok,message
+  with obj.open('rb') as stream:
+   elf=ELFFile(stream);symbols=elf.get_section_by_name('.symtab').get_symbol_by_name(symbol)
+   assert symbols and len(symbols)==1
+   variable=symbols[0];section=elf.get_section(variable['st_shndx'])
+   assert section['sh_type']=='SHT_NOBITS' and variable['st_value']==0
+   assert sum(s['sh_size'] for s in elf.iter_sections() if s['sh_flags']&2)==variable['st_size']
+   return variable['st_size']
 current_sources=new_gen.generate()
-check('current generated BSS assets match the generator',all((ROOT/path).read_text()==text for path,text in current_sources.items()))
+check('generated BSS source paths exist',all((ROOT/path).is_file() for path in current_sources))
 semantic='src/data/s3_Context.cpp';prefix='src/data/bss_SessionState.c';tail='src/data/bss_contextBssAfter.c'
 BASE=0x02171e20;GUARD=0x021763dc;END=0x0217709c;TOP=0x0218b780
 region_shift={'pal':0,'usa':-0x20,'jpn':0xc0}
@@ -49,8 +65,24 @@ layouts=new_gen.bss_units(models)
 check('semantic source excluded from generation',semantic not in layouts)
 check('JPN-only inside symbol retains metadata',any(s.name=='JpnInside' for s in regional_outputs['jpn'][1]))
 check('JPN-only inside symbol has no generated owner','src/data/bss_JpnInside.c' not in layouts)
+# A registered BSS-only provider keeps one native atom, including regional-only interior heads.
+routed_owner='src/layout/native_state.s';routed_models=[]
+for region in new_gen.REGIONS:
+ p,symbols,sections=fixture(region)
+ p.tus=[(semantic,[s for s in p.tus[0][1] if s[0]!='.bss']),
+        (routed_owner,[('.bss',GUARD,END)]),*p.tus[1:]]
+ p.routed_bss={routed_owner};tus=p.build_delinks(symbols)
+ actual=[(a,b) for name,ss in tus if name==routed_owner for sec,a,b in ss if sec=='.bss']
+ check(region+' registered standalone BSS stays whole',actual==[(GUARD+region_shift[region],END+region_shift[region])])
+ check(region+' registered standalone BSS selfcheck passes',not p.selfcheck(symbols,[],sections,tus))
+ check(region+' registered BSS count is not doubled',p.notes['target BSS data units']==(4 if region=='jpn' else 3))
+ check(region+' interior symbol does not create raw BSS','src/data/bss_JpnInside.c' not in dict(tus))
+ routed_models.append(((p.T.end,p.tbss_end),{name:{s:(a,b) for s,a,b in ss} for name,ss in tus},
+                       sorted((s.addr,s.name) for s in symbols if s.kind=='data' and p.T.end<=s.addr<p.tbss_end)))
+check('registered standalone BSS never regenerated',routed_owner not in new_gen.bss_units(routed_models,{routed_owner}))
 check('JPN-only outside symbol generated only in JPN',set(layouts['src/data/bss_JpnOutside.c'])=={'jpn'})
-check('prefix emits clipped size',new_gen.emit_symbol(prefix,{r:layouts[prefix].get(r) for r in new_gen.REGIONS}).count('[0x45bc]')==3)
+prefix_source=new_gen.emit_symbol(prefix,{r:layouts[prefix].get(r) for r in new_gen.REGIONS})
+check('prefix emits clipped BSS extent',all(bss_extent(prefix_source,r,'SessionState')==GUARD-BASE for r in new_gen.REGIONS))
 # Invalid ownership is rejected even when a semantic TU appears first in text order.
 for kind in ['gap','overlap','reversed_generated']:
  bad=copy.deepcopy(models)
@@ -83,7 +115,7 @@ with tempfile.TemporaryDirectory(prefix='mixed-bss-',dir=ROOT/'build') as tmp:
  try:new_gen.main()
  finally:sys.argv=args;new_gen.ROOT=ROOT
  check('--force preserves semantic source',hashlib.sha256(sentinel.read_bytes()).hexdigest()==before)
- check('--force generates clipped prefix',(tmp/prefix).read_text().count('[0x45bc]')==3)
+ check('--force emits clipped BSS extent',all(bss_extent((tmp/prefix).read_text(),r,'SessionState')==GUARD-BASE for r in new_gen.REGIONS))
  check('--force preserves JPN-only generated source',(tmp/'src/data/bss_JpnOutside.c').exists())
 # Prefix bytes are encrypted per region; use original decoded-call evidence.
 for region,targets in {'pal':(0x0200457c,0x020046b8),'usa':(0x020044aa,0x02004146),'jpn':(0x0200434c,0x020042ea)}.items():

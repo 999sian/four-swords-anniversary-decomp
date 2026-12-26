@@ -21,6 +21,7 @@ import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from source_layout import read_routes
 
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
@@ -44,9 +45,16 @@ def source_of(name):
     return None
 
 
+routes = read_routes(ROOT / "dsd/arm9/source_layout.json")
+routed_names = {Path(path).with_suffix("").as_posix() for row in routes
+                for path in [row["owner"], *(item["source"] for item in row["inputs"])]}
 cfg = json.loads(CFG.read_text())
-units, no_obj = [], []
+units, no_obj, routed = [], [], []
 for u in cfg["units"]:
+    if u["name"] in routed_names:
+        # A physical twin is not the whole multi-span source object.
+        routed.append(u["name"])
+        continue
     src = source_of(u["name"])
     if not src or Path(u["target_path"]).name.startswith("_dsd_gap"):
         continue
@@ -97,7 +105,8 @@ out = {
         "combineDataSections": True,
         "functionRelocDiffs": "none",
     },
-    "watch_patterns": [rel(ROOT / "src") + "/**/*", rel(ROOT / MODEL) + "/*.txt", rel(ROOT / "Makefile")],
+    "watch_patterns": [rel(ROOT / "src") + "/**/*", rel(ROOT / MODEL) + "/*.txt",
+                       rel(ROOT / "dsd/arm9/source_layout.json"), rel(ROOT / "Makefile")],
     "ignore_patterns": [rel(ROOT / BUILD) + "/**/*"],
     "progress_categories": [
         {"name": "Matched", "statuses": ["Match", "MatchIgnore"]},
@@ -107,6 +116,7 @@ out = {
 }
 # `target_path` must survive objdiff's ..-normalisation; keep it root-relative and unnormalised.
 CFG.write_text(json.dumps(out, indent=2) + "\n")
-print(f"objdiff.json: {len(units)} unit(s), {len(cfg['units']) - len(units) - len(no_obj)} dropped "
+print(f"objdiff.json: {len(units)} unit(s), {len(cfg['units']) - len(units) - len(no_obj) - len(routed)} dropped "
       f"(gap / no source)"
+      + (f"; {len(routed)} routed physical units/emitter twins excluded: use make link-src for placement proof" if routed else "")
       + (f", {len(no_obj)} have no compiled object: {', '.join(no_obj)}" if no_obj else ""))

@@ -7,6 +7,7 @@ namespace ntmv { namespace m2d {
 // Layout-file section header carrying pane geometry: x@+8, y@+10, w@+12, h@+14 (s16).
 // Opaque to callers; subclasses/factories reinterpret the section bytes.
 struct PaneDesc;
+namespace detail { struct Texture; }
 
 // Allocator + Heap + m2d_heapAlloc/m2d_heapFree come from m2d.h.
 
@@ -26,7 +27,7 @@ struct Pane {
     Pane* parent;          // +4
     Pane** kids;           // +8
     short x, y;            // +12,+14  local position
-    short ax, ay;          // +16,+18  absolute position
+    Point absPosition;     // +16,+18  absolute position
     short w, h;            // +20,+22  size
     unsigned short nkids;  // +24
     unsigned short cap;    // +26
@@ -52,7 +53,7 @@ struct Page {
     unsigned short bgColor;  // +12
     const unsigned short* title; // +16  title string
     unsigned short texCount; // +20  '1pxt' entry count
-    void* texTable;          // +24  '1pxt' texture table
+    detail::Texture** texTable;          // +24  '1pxt' texture table
     short y;                 // +28
 };
 

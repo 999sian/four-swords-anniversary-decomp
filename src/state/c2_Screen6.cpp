@@ -13,51 +13,51 @@
 
 #include "state.h"
 #include "../region.h"
+#include "c2_Screen6_map.h"
 
-extern "C" void MI_CpuFill8(...);
+extern "C" void MI_CpuFill8(void* dst, int value, u32 size);
 
-extern "C" void func_0209a974(...);
+extern "C" void func_0209a974(int);
 
-extern "C" void _Z17Subtask_InitBgSubi(...);
+extern "C" void _Z17Subtask_InitBgSubi(int);
 
-extern "C" void _Z19Subtask_LoadGfxSetCiii(...);
+extern "C" void _Z19Subtask_LoadGfxSetCiii(int, int, int);
 
-extern "C" void _Z19Subtask_LoadGfxSetBiii(...);
+extern "C" void _Z19Subtask_LoadGfxSetBiii(int, int, int);
 
-extern "C" void _Z19Subtask_LoadVarGfxBii(...);
+extern "C" void _Z19Subtask_LoadVarGfxBii(int, int);
 
-extern "C" void _Z15Main_AllocAlignji(...);
+extern "C" void* _Z15Main_AllocAlignji(u32 size, int align);
 
-extern "C" void func_02015d0c(...);
+extern "C" void func_02015d0c(const void*, void*, u32);
 
-extern "C" void DC_FlushRange(...);
+extern "C" void DC_FlushRange(const void*, u32);
 
-extern "C" void NNS_G2dGetUnpackedScreenData(...);
+extern "C" s32 NNS_G2dGetUnpackedScreenData(void* raw, void** screen);
 
 extern "C" void GXS_LoadBG2Scr(const void* src, u32 offset, u32 size);   // 0x02013BB0
 
-extern "C" void data_020dfb80(...);
+extern "C" u32 data_020dfb80;
 
-extern "C" void _Z19Subtask_LoadGfxSetAiiii(...);
+extern "C" void _Z19Subtask_LoadGfxSetAiiii(int, int, int, int);
 
-extern "C" void _Z19Subtask_LoadVarGfxAii(...);
+extern "C" void _Z19Subtask_LoadVarGfxAii(int, int);
 
-extern "C" void func_020a3778(...);
+extern "C" void func_020a3778(unsigned int);
 
-extern "C" void func_0209dd44(...);
+extern "C" void func_0209dd44(u32);
 
-extern "C" void func_0209b90c(...);
+extern "C" void func_0209b90c(s32);
 
 // --- library helpers (addresses from dsd/arm9/symbols.txt) ----------------------------------
 EXTERN_C_DECL void  Mem_Fill(void* dst, int v, u32 n);                     // 0x02015B94
 EXTERN_C_DECL void  Mem_Copy(const void* src, void* dst, u32 n);           // 0x02015D0C
 EXTERN_C_DECL void  Cache_Flush(const void* p, u32 n);                     // 0x020184B8
-EXTERN_C_DECL void* Main_AllocAlign(u32 size, int align);                  // 0x0208E164
 EXTERN_C_DECL u32   Pack_Offset(int i);                                    // 0x0209B700
 EXTERN_C_DECL u32   Pack_Size(int i);                                      // 0x0209B714
 EXTERN_C_DECL void  parse_NSCR(void* raw, void* out);                      // 0x020C3028
 EXTERN_C_DECL void  SubTask_InitBgSub0(int flag);                          // 0x0209A974
-EXTERN_C_DECL void  func_02015854(int chan);                               // 0x02015854
+EXTERN_C_DECL void  func_02015854(u32 chan);                               // 0x02015854
 EXTERN_C_DECL void  func_020a3570(void* objs);                             // 0x020A3570 ids -> objs
 EXTERN_C_DECL void  func_020a6480(int id, void* map);                      // 0x020A6480
 EXTERN_C_DECL void  func_020a64c8(int id, void* map);                      // 0x020A64C8
@@ -77,7 +77,7 @@ EXTERN_C_DECL u8  g_s6State618[];     // 0x0212C618  set once the animation is a
 EXTERN_C_DECL u8  g_s6ExitFlag5BC[];  // 0x0212C5BC  +0x11 makes the exit skip its Dl_Op3
 EXTERN_C_DECL u8  g_s6Result7C8[];    // 0x0212C7C8  +0x8C makes the exit skip its Dl_Op3
 EXTERN_C_DECL s32 g_s6Anim[2];        // 0x0217E2CC  slot cursor / 24-frame animation counter
-EXTERN_C_DECL u8  g_s6Dfb80[];        // 0x020DFB80  low word = the DMA channel func_02015854 waits on
+EXTERN_C_DECL u32 g_s6Dfb80;          // 0x020DFB80  DMA channel func_02015854 waits on
 
 // --- structures -----------------------------------------------------------------------------
 // The layer-B gfx set: its own symbol at 0x0217A2F8 (== g_sub + 0xBC = SubState::b in
@@ -99,7 +99,7 @@ EXTERN_C_DECL u8 g_gfxB[];        // 0x0217A2F8  the layer-B gfx set
 
 // The screen-6 object block: WORK+0x4B4, 0x68 bytes, ending at WorkArea::phase.
 struct Screen6Objs {
-    u32 id[7];         // +0x00  gfx-object ids, rebuilt by func_020a3570
+    s32 id[7];         // +0x00  screen status values, rebuilt by func_020a3570
     s32 traced;        // +0x1C  slot func_020a6a50 is told to trace, -1 when none
     s32 life[4];       // +0x20  per-slot lifetime in frames, -1 = slot idle
     s32 pos[4][2];     // +0x30  per-slot pair handed to func_020a6a50
@@ -108,154 +108,74 @@ struct Screen6Objs {
     s32 f64;           // +0x64
 };
 
-// The parts of the work area this screen uses besides WorkArea::phase/timer.
-struct Screen6WorkTail {
-    u8    pad0[0x934];
-    void* map;         // +0x934  layer B's screen-map data
+// Screen 6's fields in the 0x948-byte work area.
+struct Screen6WorkView {
+    u8 pad0[0x4b4];
+    Screen6Objs objects; // +0x4b4
+    s32 phase;           // +0x51c
+    u8 pad520[0x934 - 0x520];
+    void* map;           // +0x934
+    u8 pad938[0x10];
 };
-#define WORK_TAIL6 (*(Screen6WorkTail*)(u8*)WORK)
+#define WORK_TAIL6 (*(Screen6WorkView*)(u8*)WORK)
+#define S6_WORK (*(Screen6WorkView**)REGW(0x217d348, 0x217d328, 0x217d408))
+#define S6_MAP (S6_WORK->map)
 
-// SubMode28_v2 @0x020A6D68 (enter): reset the object block, load the BG/OBJ gfx sets and the
-// layer-B screen map (pack entry 36), build the seven objects, then turn the sub screen on.
+// Opens the map screen on the sub screen: loads its backgrounds and sprites, draws the title, time, levels and
+// rupee shards on BG 2's tilemap, puts the wireless icon at the bottom left and fades in from black.
 // rom: 0x020a6d68 Screen6_Enter
-asm void Screen6_Enter(void)
+void Screen6_Enter(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    ldr r10, =REGW(0x217d348, 0x217d328, 0x217d408)
-    mov r11, #0
-    ldr r3, [r10]
-    mov r5, #0x68
-    str r11, [r3, #0x51c]
-    ldr r0, [r10]
-    mov r1, r11
-    add r0, r0, #0xb4
-    mov r2, r5
-    add r0, r0, #0x400
-    add r4, r3, #0xb4
-    bl MI_CpuFill8
-    sub sb, r5, #0x69
-    str sb, [r4, #0x42c]
-    str sb, [r4, #0x428]
-    str sb, [r4, #0x424]
-    mov r0, r11
-    str sb, [r4, #0x420]
-    bl func_0209a974
-    mov r0, #1
-    bl _Z17Subtask_InitBgSubi
-    ldr r8, =0x400100e
-    mov r0, #0x26
-    ldrh r3, [r8]
-    add r2, r8, #0xfc000002
-    mov r1, sb
-    and r3, r3, #0x43
-    orr r2, r3, r2
-    strh r2, [r8]
-    mov r2, #0x25
-    bl _Z19Subtask_LoadGfxSetCiii
-    mov r0, sb
-    mov r1, #0x27
-    mov r2, sb
-    bl _Z19Subtask_LoadGfxSetBiii
-    mov r0, #3
-    mov r1, r11
-    bl _Z19Subtask_LoadVarGfxBii
-    ldr r7, =REGW(0x217a2f8, 0x217a2d8, 0x217a3b8)
-    mov r5, #0x24
-    mov r0, r5
-    bl Pack_Offset
-    ldr r1, =g_subtaskPack
-    ldr r1, [r1]
-    add r0, r1, r0
-    str r0, [r7, #0x10]
-    mov r0, r5
-    bl Pack_Size
-    mov r6, r0
-    mov r1, #0x20
-    bl _Z15Main_AllocAlignji
-    mov r5, r0
-    ldr r0, [r7, #0x10]
-    mov r1, r5
-    mov r2, r6
-    bl func_02015d0c
-    mov r1, r6
-    str r5, [r7, #0x10]
-    mov r0, r5
-    bl DC_FlushRange
-    ldr r0, [r7, #0x10]
-    add r1, r7, #0x14
-    bl NNS_G2dGetUnpackedScreenData
-    ldr r1, [r7, #0x14]
-    ldr r0, [r10]
-    add r1, r1, #0xc
-    str r1, [r0, #0x934]
-    add r0, r4, #0x400
-    bl func_020a3570
-    ldr r1, [r10]
-    ldr r0, [r4, #0x400]
-    ldr r1, [r1, #0x934]
-    bl func_020a6480
-    ldr r1, [r10]
-    ldr r0, [r4, #0x404]
-    ldr r1, [r1, #0x934]
-    bl func_020a64c8
-    ldr r0, [r4, #0x408]
-    ldr r1, [r10]
-    ldr r1, [r1, #0x934]
-    bl func_020a650c
-    ldr r0, [r4, #0x40c]
-    ldr r1, [r10]
-    ldr r1, [r1, #0x934]
-    bl func_020a6658
-    ldr r0, [r4, #0x410]
-    ldr r1, [r10]
-    ldr r1, [r1, #0x934]
-    bl func_020a66f0
-    ldr r0, [r4, #0x414]
-    ldr r1, [r10]
-    ldr r1, [r1, #0x934]
-    bl func_020a6788
-    ldr r0, [r4, #0x418]
-    ldr r1, [r10]
-    ldr r1, [r1, #0x934]
-    bl func_020a6830
-    ldr r1, [r7, #0x14]
-    add r0, r1, #0xc
-    ldr r1, [r1, #8]
-    bl DC_FlushRange
-    ldr r2, [r7, #0x14]
-    mov r1, r11
-    add r0, r2, #0xc
-    ldr r2, [r2, #8]
-    bl GXS_LoadBG2Scr
-    ldr r0, =data_020dfb80
-    ldr r0, [r0]
-    bl func_02015854
-    mov r0, sb
-    mov r1, #0x28
-    mov r2, sb
-    mov r3, sb
-    bl _Z19Subtask_LoadGfxSetAiiii
-    mov r0, #4
-    mov r1, r11
-    bl _Z19Subtask_LoadVarGfxAii
-    mov r0, #8
-    bl func_020a3778
-    bl GetGlobalContext
-    mov r1, #0x18
-    str r1, [r0, #0x10]
-    mov r4, #0xa8
-    str r4, [r0, #0x14]
-    mov r0, r11
-    bl func_0209dd44
-    sub r2, r8, #0xe
-    add r0, r4, #0x7e0
-    ldr r1, [r2]
-    bic r1, r1, #0x1f00
-    orr r1, r1, #0x1c00
-    str r1, [r2]
-    bl func_0209b90c
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    Screen6WorkView* work = S6_WORK;
+    work->phase = 0;
+    MapScreenState* state = (MapScreenState*)&work->objects;
+    MI_CpuFill8(&S6_WORK->objects, 0, sizeof(MapScreenState));
+    state->pingTimer[3] = -1;
+    state->pingTimer[2] = -1;
+    state->pingTimer[1] = -1;
+    state->pingTimer[0] = -1;
+    LineScroll_SetEnabled(0);
+    Subtask_InitBgSub(1);
+    REG_BG3CNT_SUB = (REG_BG3CNT_SUB & BGCNT_KEEP_MASK) | MAP_BG3CNT;
+    Subtask_LoadGfxSetC(PACK_MAP_BG3_CHR, PACK_NONE, PACK_MAP_BG3_SCR);
+    Subtask_LoadGfxSetB(PACK_NONE, PACK_MAP_BG2_PAL, PACK_NONE);
+    Subtask_LoadVarGfxB(LANG_PACK_MAP_BG2_CHR, 0);
+
+    // BG 2's tilemap is loaded by hand, to be drawn on before it goes to VRAM
+    LayerB* layer = LAYER_B;
+    layer->raw = g_subtaskPack + Pack_Offset(PACK_MAP_BG2_SCR);
+    u32 size = Pack_Size(PACK_MAP_BG2_SCR);
+    u8* copy = (u8*)Main_AllocAlign(size, 0x20);
+    MI_CpuCopy8(layer->raw, copy, size);
+    layer->raw = copy;
+    DC_FlushRange(copy, size);
+    NNS_G2dGetUnpackedScreenData(layer->raw, (void**)&layer->scr);
+    S6_MAP = layer->scr->data;
+    Screen6_ReadGameState(state);
+    Screen6_DrawTitle(state->titleIndex, S6_MAP);
+    Screen6_DrawSubtitle(state->subtitleIndex, S6_MAP);
+    Screen6_DrawTime(state->seconds, S6_MAP);
+    Screen6_DrawLevelRow0(state->levels[0], S6_MAP);
+    Screen6_DrawLevelRow1(state->levels[1], S6_MAP);
+    Screen6_DrawLevelRow2(state->levels[2], S6_MAP);
+    Screen6_DrawRupeeShards(state->rupeeShards, S6_MAP);
+    Cache_Flush(layer->scr->data, layer->scr->size);
+    GXS_LoadBG2Scr(layer->scr->data, 0, layer->scr->size);
+    MI_WaitDma(data_020dfb80);
+
+    Subtask_LoadGfxSetA(PACK_NONE, PACK_MAP_OBJ_CHR, PACK_NONE, PACK_NONE);
+    Subtask_LoadVarGfxA(LANG_PACK_MAP_OBJ_CHR, 0);
+    WirelessIcon_SetTile(WIRELESS_ICON_TILE);
+    Screen6ContextView* context = (Screen6ContextView*)GetGlobalContext();
+    context->x = WIRELESS_ICON_X;
+    context->y = WIRELESS_ICON_Y;
+    SubBg_ClearMap(0);
+    u32 display = REG_DISPCNT_SUB;
+    display = (display & ~SUB_LAYERS_MASK) | SUB_LAYERS_BG2_BG3_OBJ;
+    REG_DISPCNT_SUB = display;
+    Fade_In(MAP_FADE_SPEED);
 }
+
 
 // SubMode17_v1 @0x020A6F98 (exit): drop the four screen-object slots and the layer-A gfx set,
 // and queue the display-list op unless the stage result still owns the display.
@@ -265,44 +185,44 @@ void Screen6_Exit(void) {
     if (g_s6Result7C8[0x8c] == 0 && g_s6ExitFlag5BC[0x11] == 0) Dl_Op3(0x1000);
 }
 
-// SubMode06_v0 @0x020A6FF0 (update): refresh the five per-frame objects from the layer-B map,
-// then - only in main mode 2 while that mode sits in sub-state 9 or 10 - run the four slots and
-// advance the two cursors.
+// Per-frame update of the map screen: redraws the time, levels and rupee shards on its tilemap and, while the
+// stage is being played, draws the players' markers. The marker drawn first changes every frame, so that
+// overlapping ones take turns on top.
 void Screen6_Update(void) {
-    Screen6Objs* objs = (Screen6Objs*)((u8*)WORK + 0x4b4);
-    LayerB* lb = LAYER_B;
-    func_020a3570(objs);
-    WORK_TAIL6.map = lb->scr->data;
-    func_020a650c(objs->id[2], WORK_TAIL6.map);
-    func_020a6658(objs->id[3], WORK_TAIL6.map);
-    func_020a66f0(objs->id[4], WORK_TAIL6.map);
-    func_020a6788(objs->id[5], WORK_TAIL6.map);
-    func_020a6830(objs->id[6], WORK_TAIL6.map);
-    Cache_Flush(WORK_TAIL6.map, lb->scr->size);
-    GXS_LoadBG2Scr(WORK_TAIL6.map, 0, lb->scr->size);
-    func_02015854(*(s32*)g_s6Dfb80);
-    if (g_mainMode != 2) return;
-    if ((u8)(g_mode500 + 0xf7) > 1) return;              // g_mode500 must be 9 or 10
-    if (g_s6State618[0] == 0) return;
-    for (s32 i = 0; i < 4; i++) {
-        s32 idx = (g_s6Anim[0] + i) % 4;
-        if (objs->slot[idx] == 0) continue;
-        s32 px = objs->pos[idx][0];
-        s32 py = objs->pos[idx][1];
-        if (px != 0 || py != 0)
-            func_020a6a50(idx, px, py, objs->life[idx], objs->traced == idx);
-        if (objs->life[idx] >= 0) {
-            objs->life[idx]++;
-            if (objs->life[idx] >= 0x30) objs->life[idx] = -1;
+    MapScreenState* state = (MapScreenState*)((u8*)WORK + 0x4b4);
+    LayerB* layer = LAYER_B;
+    Screen6_ReadGameState(state);
+    WORK_TAIL6.map = layer->scr->data;
+    Screen6_DrawTime(state->seconds, WORK_TAIL6.map);
+    Screen6_DrawLevelRow0(state->levels[0], WORK_TAIL6.map);
+    Screen6_DrawLevelRow1(state->levels[1], WORK_TAIL6.map);
+    Screen6_DrawLevelRow2(state->levels[2], WORK_TAIL6.map);
+    Screen6_DrawRupeeShards(state->rupeeShards, WORK_TAIL6.map);
+    Cache_Flush(WORK_TAIL6.map, layer->scr->size);
+    GXS_LoadBG2Scr(WORK_TAIL6.map, 0, layer->scr->size);
+    MI_WaitDma(gGXDefaultDma);
+    if (g_mainMode != MAIN_MODE_IN_GAME) return;
+    if ((u8)(gGameplayStep + 0xf7) > 1) return;          // only in steps 9 and 10
+    if (gHudActive == 0) return;
+    for (s32 i = 0; i < MAP_PLAYER_COUNT; i++) {
+        s32 player = (gFirstMarker + i) % MAP_PLAYER_COUNT;
+        if (state->isPlaying[player] == 0) continue;
+        s32 x = state->pos[player][0];
+        s32 y = state->pos[player][1];
+        if (x != 0 || y != 0)
+            Screen6_DrawPlayerMarker(player, x, y, state->pingTimer[player], state->localPlayer == player);
+        if (state->pingTimer[player] >= 0) {
+            state->pingTimer[player]++;
+            if (state->pingTimer[player] >= MAP_PING_FRAMES) state->pingTimer[player] = -1;
         }
     }
-    // Park the slot cursor on the next used slot, then tick the 24-frame animation counter.
-    s32 idx = g_s6Anim[0];
-    for (s32 i = 0; i < 4; i++) {
-        idx = (idx + 1) % 4;
-        g_s6Anim[0] = idx;
-        if (objs->slot[idx] != 0) break;
+    // The next player in the game goes first next frame
+    s32 player = gFirstMarker;
+    for (s32 i = 0; i < MAP_PLAYER_COUNT; i++) {
+        player = (player + 1) % MAP_PLAYER_COUNT;
+        gFirstMarker = player;
+        if (state->isPlaying[player] != 0) break;
     }
-    if (objs->f60 != 0 || objs->f64 != 0) func_020a6cc0(objs->f60, objs->f64);
-    g_s6Anim[1] = (g_s6Anim[1] + 1) % 24;
+    if (state->placeX != 0 || state->placeY != 0) Screen6_DrawPlaceMarker(state->placeX, state->placeY);
+    gMarkerFrame = (gMarkerFrame + 1) % MAP_MARKER_FRAMES;
 }

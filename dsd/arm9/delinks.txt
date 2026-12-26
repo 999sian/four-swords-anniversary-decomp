@@ -1192,7 +1192,13 @@ src/carve/g_020a74cc.cpp:
     .text       start:0x020a74cc end:0x020a8198
 
 src/carve_data/auto_data_24.s:
-    .data       start:0x0211c748 end:0x02124b1c
+    .data start:0x0211c748 end:0x021249a4
+
+src/layout/list_widget_metadata.s:
+    .data start:0x021249a4 end:0x02124a54
+
+src/carve_data/auto_data_24_after_list_widget.s:
+    .data start:0x02124a54 end:0x02124b1c
 
 src/regions/a3_class_02124b80.cpp:
     .text       start:0x020a8198 end:0x020ab4c4
@@ -1210,8 +1216,14 @@ src/carve/g_020ad020.cpp:
 src/regions/s16_b1.cpp:
     .text       start:0x020ad710 end:0x020ad954
 
+src/layout/layer_node_metadata.s:
+    .data start:0x02124b38 end:0x02124b5c
+
 src/carve_data/auto_data_25.s:
-    .data       start:0x02124b38 end:0x02124bb4
+    .data start:0x02124b5c end:0x02124b80
+
+src/layout/card_node_metadata.s:
+    .data start:0x02124b80 end:0x02124bb4
 
 src/data/slot_bg_text_display_records.c:
     .data       start:0x02124bb4 end:0x02124c50
@@ -1260,7 +1272,19 @@ src/m2d/window.cpp:
     .text       start:0x020b5ba4 end:0x020b7080
 
 src/m2d/resource.cpp:
-    .text       start:0x020b7080 end:0x020b7378
+    .text       start:0x020b7080 end:0x020b7100
+
+src/layout/source_layout_resource_020b7100.s:
+    .text       start:0x020b7100 end:0x020b7110
+
+src/layout/source_layout_resource_020b7110.s:
+    .text       start:0x020b7110 end:0x020b7218
+
+src/layout/source_layout_resource_020b7218.s:
+    .text       start:0x020b7218 end:0x020b7248
+
+src/layout/source_layout_resource_020b7248.s:
+    .text       start:0x020b7248 end:0x020b7378
 
 src/m2d/texelpicker.cpp:
     .text       start:0x020b7378 end:0x020b7b00
@@ -1296,7 +1320,43 @@ src/data/provider_obj_text_display_descriptor.c:
     .data       start:0x021265e0 end:0x02126a34
 
 src/carve_data/auto_data_26_after_provider_obj_text_descriptor.s:
-    .data       start:0x02126a34 end:0x02126e88
+    .data       start:0x02126a34 end:0x02126c08
+
+src/layout/source_layout_picker_02126c08.s:
+    .data       start:0x02126c08 end:0x02126c10
+
+src/layout/source_layout_picker_02126c10.s:
+    .data       start:0x02126c10 end:0x02126c1c
+
+src/layout/source_layout_picker_02126c1c.s:
+    .data       start:0x02126c1c end:0x02126c28
+
+src/layout/source_layout_picker_02126c28.s:
+    .data       start:0x02126c28 end:0x02126c34
+
+src/layout/source_layout_picker_02126c34.s:
+    .data       start:0x02126c34 end:0x02126c40
+
+src/layout/source_layout_picker_02126c40.s:
+    .data       start:0x02126c40 end:0x02126c4c
+
+src/carve_data/source_layout_picker_gap_02126c4c.s:
+    .data       start:0x02126c4c end:0x02126c6c
+
+src/layout/source_layout_picker_02126c6c.s:
+    .data       start:0x02126c6c end:0x02126c8c
+
+src/layout/source_layout_picker_02126c8c.s:
+    .data       start:0x02126c8c end:0x02126cb2
+
+src/carve_data/source_layout_picker_gap_02126cb2.s:
+    .data       start:0x02126cb2 end:0x02126cb4
+
+src/layout/source_layout_picker_02126cb4.s:
+    .data       start:0x02126cb4 end:0x02126cde
+
+src/carve_data/source_layout_picker_gap_02126cde.s:
+    .data       start:0x02126cde end:0x02126e88
 
 src/m2d/manualtoc.cpp:
     .text       start:0x020ba004 end:0x020bba00
@@ -1306,7 +1366,13 @@ src/m2d/manualbutton.cpp:
     .text       start:0x020bba00 end:0x020bbf20
 
 src/m2d/loader.cpp:
-    .text       start:0x020bbf20 end:0x020bce14
+    .text       start:0x020bbf20 end:0x020bc588
+
+src/layout/source_layout_loader_020bc588.s:
+    .text       start:0x020bc588 end:0x020bc6c4
+
+src/layout/source_layout_loader_020bc6c4.s:
+    .text       start:0x020bc6c4 end:0x020bce14
 
 src/carve/g_020bce14.cpp:
     .text       start:0x020bce14 end:0x020bd00c
@@ -1315,7 +1381,25 @@ src/m2d/manual.cpp:
     .text       start:0x020bd00c end:0x020be244
 
 src/carve/g_020be244.cpp:
-    .text       start:0x020be244 end:0x020c70ac
+    .text       start:0x020be244 end:0x020be470
+
+src/layout/source_layout_g_020be244_020be470.s:
+    .text       start:0x020be470 end:0x020be4b8
+
+src/layout/source_layout_g_020be244_020be4b8.s:
+    .text       start:0x020be4b8 end:0x020bea60
+
+src/layout/source_layout_g_020be244_020bea60.s:
+    .text       start:0x020bea60 end:0x020beaa4
+
+src/layout/source_layout_g_020be244_020beaa4.s:
+    .text       start:0x020beaa4 end:0x020bec6c
+
+src/layout/source_layout_g_020be244_020bec6c.s:
+    .text       start:0x020bec6c end:0x020bec7c
+
+src/layout/source_layout_g_020be244_020bec7c.s:
+    .text       start:0x020bec7c end:0x020c70ac
 
 src/carve_data/auto_data_27.s:
     .data       start:0x02126e9c end:0x021271a8
@@ -1433,4 +1517,10 @@ src/data/bss_SessionState.c:
  .bss start:0x02171e20 end:0x021763dc
 
 src/data/bss_contextBssAfter.c:
- .bss start:0x0217709c end:0x0218b780
+    .bss        start:0x0217709c end:0x0218704c
+
+src/data/manual_asset_state.c:
+    .bss        start:0x0218704c end:0x0218708c
+
+src/data/bss_contextBssAfterManualAssets.c:
+    .bss        start:0x0218708c end:0x0218b780

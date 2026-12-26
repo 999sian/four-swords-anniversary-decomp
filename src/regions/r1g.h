@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Slice r1, unit G: private types + externs.
 //
 // This chunk is the SDK / runtime side of the image almost end to end: string and
@@ -47,8 +48,6 @@ EXTERN_C_DECL s32 R1g_0201cccc(s32 a, void* tbl, s32* out);
 EXTERN_C_DECL void R1g_0201c7c4(void);
 EXTERN_C_DECL s32 R1g_020196b4(u32 n);
 EXTERN_C_DECL s32 R1g_0201cc94(u32 a, u32 b, R1gU16* out);
-EXTERN_C_DECL u32 R1g_02019704(void);
-EXTERN_C_DECL void R1g_02019718(u32 h);
 EXTERN_C_DECL s32 R1g_02019dd4(void);
 EXTERN_C_DECL u32 R1g_02016f48(u32 n);
 EXTERN_C_DECL s32 R1g_0201ec48(u32 n, R1Obj* self);
@@ -56,7 +55,6 @@ EXTERN_C_DECL s32 R1g_0201ed6c(R1gU8* p, u32 n);
 EXTERN_C_DECL s32 R1g_0201eddc(void);
 EXTERN_C_DECL s32 R1g_0201ee4c(u32 a, u32 b, u32 c);
 EXTERN_C_DECL s32 R1g_0201f39c(void);
-EXTERN_C_DECL s32 R1g_02018480(R1Obj* p, u32 n);
 EXTERN_C_DECL s32 R1g_0201768c(u32 a);
 EXTERN_C_DECL void R1g_020188e0(u32 a, u32 b);
 EXTERN_C_DECL s32 R1g_02018840(u32 a);

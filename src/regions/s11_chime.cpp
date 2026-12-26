@@ -1,4 +1,6 @@
  #include "../region.h"
+#include "s11_chime_const.h"
+#include "charge_spark.h"
 
 extern "C" void data_020db588(...);
 
@@ -173,22 +175,11 @@ extern "C" void func_0207005c(Rec* p)
 }
 
 // rom: 0x02070098 Chime_EnterP
-asm void Chime_EnterP(Rec* p)
+void Chime_EnterP(Rec* p)
 {
- mov r2, #0x3c
- mov r3, #1
- strb r2, [r0, #0x17]
- ldr r1, =REGW(0x21348d8, 0x21348b8, 0x2134998)
- strb r3, [r0, #0x14]
- ldrb r3, [r1]
- ldr r2, =data_020db4e0
- ldr r1, =data_020db4da
- ldrb r3, [r2, r3]
- mov r2, r3, lsl #1
- ldrh r1, [r1, r2]
- strb r3, [r0, #0x7d]
- strb r1, [r0, #0x7c]
- bx lr
+    p->f14 = 1;
+    p->f17 = 0x3c;
+    p->f7C.b.cell = chime::data_020db4da[p->f7C.b.row = chime::data_020db4e0[*(u8*)REGW(0x21348d8, 0x21348b8, 0x2134998)]];
 }
 
 // rom: 0x020700dc Chime_TickP
@@ -263,97 +254,99 @@ extern "C" void func_020701d4(u8* e)
 // rom: 0x020702c8 func_020702c8
 extern "C" u8 data_0212ceb4[];
 extern "C" u8 data_0212ced1[];
-extern "C" void func_020702c8(unsigned char* e)
+// Updates the spark of a charging weapon: it follows the player, slides along the weapon as the charge
+// builds up, flashes once when full and then twinkles. It goes away when the player stops charging.
+extern "C" void func_020702c8(unsigned char* spark)
 {
-    int off = e[0x0a] * 0x94;
-    u8* src = *(u8**)(En_fxTable + off);
-    const s8* tbl;
-    u8 v;
-    if (data_0212ceb4[off] == 0) {
-        Ent_Free(e);
+    int record = SPARK_PLAYER(spark) * PLAYER_RECORD_SIZE;
+    u8* player = *(u8**)(player_actor + record);
+    const s8* offsets;
+    u8 charging;
+    if (player_weapon_state[record] == 0) {
+        Ent_Free(spark);
         return;
     }
-    *(s16*)(e + 0x3a) = *(s16*)(src + 0x3a);
-    if (e[0x0b] != 0) {
-        u8* cnt = data_0212ced1;
-        if (cnt[off] >= 0x14) {
-            CTL(e)->lo = 1;
-            tbl = (const s8*)data_020db588;
-            v = cnt[off];
+    SPARK_Z(spark) = SPARK_Z(player);
+    if (SPARK_IS_BOW(spark) != 0) {
+        u8* bowCharge = player_bow_charge;
+        if (bowCharge[record] >= BOW_CHARGE_VISIBLE) {
+            CTL(spark)->lo = 1;
+            offsets = bow_spark_offsets;
+            charging = bowCharge[record];
         } else {
-            if (cnt[off] != 0) {
-                CTL(e)->lo = 0;
+            if (bowCharge[record] != 0) {
+                CTL(spark)->lo = 0;
                 return;
             }
-            Ent_Free(e);
+            Ent_Free(spark);
             return;
         }
     } else {
-        v = data_0212cecb[off];
-        if (v & 1) {
-            tbl = (const s8*)data_020db580;
+        charging = player_weapon_flags[record];
+        if (charging & WEAPON_FLAG_CHARGING) {
+            offsets = weapon_spark_offsets;
         } else {
-            Ent_Free(e);
+            Ent_Free(spark);
             return;
         }
     }
-    if (v == 0)
-        goto free_;
-    Obj_Commit(e);
-    if (e[0x17] != 0) {
-        e[0x17]--;
-        if (e[0x0b] != 0)
-            *(s16*)(e + 0x64) = (0x46 - e[0x17]) * 10 / 70;
-        else if ((e[0x17] & 3) == 0)
-            (*(u16*)(e + 0x64))++;
+    if (charging == 0)
+        goto remove;
+    Obj_Commit(spark);
+    if (SPARK_CHARGE_TIMER(spark) != 0) {
+        SPARK_CHARGE_TIMER(spark)--;
+        if (SPARK_IS_BOW(spark) != 0)
+            SPARK_DISTANCE(spark) = (BOW_SPARK_FRAMES - SPARK_CHARGE_TIMER(spark)) * SPARK_MAX_DISTANCE / BOW_SPARK_FRAMES;
+        else if ((SPARK_CHARGE_TIMER(spark) & 3) == 0)
+            SPARK_DISTANCE_U(spark)++;
     } else {
-        u8* o;
-        if (e[0x0b] != 0)
-            *(s16*)(e + 0x64) = 10;
-        if (*(u16*)(e + 0x6a) != 0) {
+        u8* effect;
+        if (SPARK_IS_BOW(spark) != 0)
+            SPARK_DISTANCE(spark) = SPARK_MAX_DISTANCE;
+        if (SPARK_CHARGED(spark) != 0) {
             if ((g_entTick & 0x1f) == 0) {
-                o = ((u8* (*)(u8*, int, int))func_02076a20)(e, 7, 0);
-                if (o != 0)
-                    *(u16*)(o + 0x50) = *(u16*)(e + 0x50);
+                effect = Ent_SpawnEffect(spark, EFFECT_CHARGE_TWINKLE, 0);
+                if (effect != 0)
+                    SPARK_LAYER(effect) = SPARK_LAYER(spark);
             }
         } else {
-            Ent_PlaySfx(0x1b);
-            o = ((u8* (*)(u8*, int, int))func_02076a20)(e, 0x12, 0);
-            if (o != 0)
-                *(u16*)(o + 0x50) = *(u16*)(e + 0x50);
-            (*(u16*)(e + 0x6a))++;
+            Ent_PlaySfx(SFX_CHARGE_FULL);
+            effect = Ent_SpawnEffect(spark, EFFECT_CHARGE_FLASH, 0);
+            if (effect != 0)
+                SPARK_LAYER(effect) = SPARK_LAYER(spark);
+            SPARK_CHARGED(spark)++;
         }
     }
-    ((FL*)(e + 0x1c))->b.b14 = ((FL*)(src + 0x1c))->b.b14;
+    ((FL*)(spark + 0x1c))->b.b14 = ((FL*)(player + 0x1c))->b.b14;
     {
-        *(s16*)(e + 0x32) = *(s16*)(src + 0x32) + tbl[e[0x2a] * 2];
-        *(s16*)(e + 0x36) = *(s16*)(src + 0x36) + tbl[e[0x2a] * 2 + 1];
-        *(u16*)(e + 0x50) = *(u16*)(src + 0x50);
-        switch (e[0x2a]) {
-        case 0:
-            *(s16*)(e + 0x36) = *(s16*)(e + 0x36) - *(s16*)(e + 0x64);
+        SPARK_X(spark) = SPARK_X(player) + offsets[SPARK_FACING(spark) * 2];
+        SPARK_Y(spark) = SPARK_Y(player) + offsets[SPARK_FACING(spark) * 2 + 1];
+        SPARK_LAYER(spark) = SPARK_LAYER(player);
+        switch (SPARK_FACING(spark)) {
+        case SPARK_UP:
+            SPARK_Y(spark) = SPARK_Y(spark) - SPARK_DISTANCE(spark);
             break;
-        case 1:
-            *(s16*)(e + 0x32) = *(s16*)(e + 0x32) + *(s16*)(e + 0x64);
+        case SPARK_RIGHT:
+            SPARK_X(spark) = SPARK_X(spark) + SPARK_DISTANCE(spark);
             break;
-        case 2:
-            *(s16*)(e + 0x36) = *(s16*)(e + 0x36) + *(s16*)(e + 0x64);
+        case SPARK_DOWN:
+            SPARK_Y(spark) = SPARK_Y(spark) + SPARK_DISTANCE(spark);
             break;
-        case 3:
-            *(s16*)(e + 0x32) = *(s16*)(e + 0x32) - *(s16*)(e + 0x64);
+        case SPARK_LEFT:
+            SPARK_X(spark) = SPARK_X(spark) - SPARK_DISTANCE(spark);
             break;
         }
     }
-    if (e[0x18]-- == 0) {
-        e[0x18] = 6;
-        e[0x2b] ^= 0x10;
+    if (SPARK_WOBBLE_TIMER(spark)-- == 0) {
+        SPARK_WOBBLE_TIMER(spark) = SPARK_WOBBLE_FRAMES;
+        SPARK_ANGLE(spark) ^= SPARK_HALF_TURN;
     }
-    func_0204fd40(e);
-    if (e[0x0b] == 0 && (data_0212cecb[e[0x0a] * 0x94] & 0x40))
-        e[0x14]++;
+    Ent_MoveByAngle(spark);
+    if (SPARK_IS_BOW(spark) == 0 && (player_weapon_flags[SPARK_PLAYER(spark) * PLAYER_RECORD_SIZE] & WEAPON_FLAG_NEXT_STATE))
+        SPARK_STATE(spark)++;
     return;
-free_:
-    Ent_Free(e);
+remove:
+    Ent_Free(spark);
 }
 
 // rom: 0x02070598 Chime_PairPull

@@ -36,7 +36,7 @@ def source_include_flags(region='pal'):
     if region not in ('pal', 'usa', 'jpn'):
         raise ValueError(f"unsupported region: {region}")
     dirs = [link] + sorted(link.glob("*/"))
-    dirs.append(paths['root'] / 'build' / 'romasm' / region)
+    dirs.append(paths["root"] / "build/private" / region)
     return " ".join(f"-i {d}" for d in dirs)
 
 CCBIN = aliases(ROOT)["bin"]
@@ -113,8 +113,8 @@ def compile_obj(ver, src, flags, out, cwd):
     src = Path(src)
     if src.suffix == ".s":
         region = next((r for r in ('usa', 'jpn') if f'-DREGION_{r.upper()}=1' in flags), 'pal')
-        includes = wire(ROOT)['root'] / 'build' / 'romasm' / region
         defines = [f'-DREGION_{r.upper()}={int(r == region)}' for r in ('pal', 'usa', 'jpn')]
+        includes = wire(ROOT)['root'] / 'build' / 'romasm' / region
         cmd = [str(CCBIN / "wibo"), str(CCBIN / "mwccarm" / ver / "mwasmarm.exe"),
                "-c", "-16", "-ads", "-proc", "arm5TE", *defines, "-i", str(includes),
                "-o", str(out), str(src)]
@@ -123,8 +123,14 @@ def compile_obj(ver, src, flags, out, cwd):
         cmd = [str(CCBIN / "wibo"), str(CCBIN / "mwccarm" / ver / "mwccarm.exe"),
                *flags.split(), *lang, "-w", "off", "-msgstyle", "gcc",
                "-o", str(out), str(src)]
+    Path(out).unlink(missing_ok=True)
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors='replace')
-    return r.returncode == 0 and Path(out).is_file(), (r.stdout + r.stderr).strip()
+    message = (r.stdout + r.stderr).strip()
+    if r.returncode:
+        return False, f"{Path(cmd[1]).name} exited with status {r.returncode}: {message}"
+    if not Path(out).is_file():
+        return False, f"{Path(cmd[1]).name} returned success without emitting {out}: {message}"
+    return True, message
 
 
 def asm_label(info, size, sec_flags):

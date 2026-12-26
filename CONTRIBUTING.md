@@ -58,21 +58,15 @@ BSS-only units have no file-backed bytes for the ROM comparator; `coverage_repor
 
 For broader architecture and tool ownership, see [ARCHITECTURE.md](ARCHITECTURE.md). Build prerequisites and local ROM handling are in [BUILDING.md](BUILDING.md).
 
-## Generated assembly fallback
+## Matching assembly and scratch generation
 
-After a real C/C++ matching attempt, keep the signature, linkage, pragmas,
-`// rom:` directive and best C candidate as a comment. Replace the instruction
-body with `#include "romasm/<unit>/<function>.inc"`. Record its exact address,
-size and mode in each region in `tools/romasm_recipes.tsv`; this file contains
-metadata only. Record the unresolved conversion in `docs/ROMASM_BACKLOG.md`.
+Every compiler-generated function needs a decompiled C/C++ implementation that
+matches its regional bytes. An assembly transcription is useful as a reference,
+but is not completion of that function. Retain assembly only where original
+handwritten assembly is positively established; difficulty matching C/C++ is not
+an exception. Compiler-generated thunks require their originating C++ constructs.
 
-`make assets` runs `tools/gen_romasm.py` for all regions. Make regenerates the
-selected region's includes when recipes or the extracted ARM9 change. Outputs,
-hash manifests and stamps are ignored under `build/romasm/<region>/`; Make,
-`verify_matches.py` and `codegen_matrix.py` select that region's include directory.
-Generated fallback remains nonsemantic in `audit_public.py`.
-
-MWCC supports DCD and single-byte DCB in these includes, but not DCW or exported
-inline labels. External interior entry points need checked LCF aliases. ADS
-includes support exported labels and explicit ARM/Thumb/data transitions; use
-DCI for code words to preserve Thumb mapping. Never track generated includes.
+The public build keeps the five `ads` files in `tools/generated_units.txt`
+and the `Asm2` instruction includes local. Do not commit these outputs or
+add new generated fallbacks to make a match pass. Non-executable data and
+assets also remain local inputs.

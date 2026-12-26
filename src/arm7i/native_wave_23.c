@@ -1,3 +1,4 @@
+#include "native_recovered_network.h"
 /* ARM7i partition 23 functions, written from the ROM disassembly. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 typedef signed char s8; typedef signed short s16; typedef signed int s32;
@@ -1705,8 +1706,8 @@ extern int ARM7i_03040410(void* q, struct Pkt030407E4* p, u32 len);
 extern int func_030404bc(u8* obj, struct Pkt030407E4* p, struct Hdr030407E4* next);
 extern void func_03040abc(u8* obj, struct Pkt030407E4* p);
 extern void ARM7i_02FB0DDC(void* q, int f);
-extern void func_02faad18(u32 size, void (*fn)(void), u8* obj);
-extern void ARM7i_02FAFF64(void);
+extern void ARM7i_Gap_02FAAD18(u32 size, void (*fn)(void*), void* obj);
+extern void ARM7i_02FAFF64(void* arg);
 int ARM7i_030407E4(u8* obj, struct Hdr030407E4 hdr, u32* outFlag)
 {
     u32 size;
@@ -1795,7 +1796,7 @@ int ARM7i_030407E4(u8* obj, struct Hdr030407E4 hdr, u32* outFlag)
     if (result == 2) {
         ARM7i_02FB0DDC(obj + 0xe40, flag != 0 ? 1 : 0);
         if (e->alloc != 0)
-            func_02faad18(size, ARM7i_02FAFF64, obj);
+            ARM7i_Gap_02FAAD18(size, ARM7i_02FAFF64, obj);
         result = 0;
     } else if (result != 0 && p != 0) {
         if (e->alloc != 0) {
@@ -2580,7 +2581,6 @@ struct It02FB3CEC { u32 f0; u8* ent; };
 extern struct Log02FB3CEC data_02fd410c;
 extern u8 data_02fd63a4[];
 extern u8 data_02fd63be[];
-extern void* func_02fb8558(const u8* path);
 extern void func_02fb5200(int code, const u8* path, int a);
 extern int func_02fb96c4(void* dir);
 extern int ARM7i_02FB3FAC(void* dir, const u8* path);
@@ -2596,7 +2596,7 @@ int ARM7i_02FB3CEC(const u8* path)
     void* dir;
     struct It02FB3CEC* it;
     struct Log02FB3CEC* g = &data_02fd410c;
-    dir = func_02fb8558(path);
+    dir = ARM7I_02FB8558(path);
     if (dir == 0) {
         if (g->on)
             func_02fb5200(255, path, 1);
@@ -2632,7 +2632,7 @@ int ARM7i_02FB3CEC(const u8* path)
         func_02fb95e0(it);
     }
     func_02fb95e0(dir);
-    dir = func_02fb8558(path);
+    dir = ARM7I_02FB8558(path);
     if (dir == 0) {
         if (g->on)
             func_02fb5200(0x103, path, 1);

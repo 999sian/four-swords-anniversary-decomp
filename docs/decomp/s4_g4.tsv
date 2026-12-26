@@ -21,7 +21,7 @@
 0x0203c9e0	func_0203c9e0	64	arm	MATCH	src/regions/s4_g4.cpp	Exact size, 10 of 13 code words match. Routing the f14 store through the volatile lvalue `B(e,0x14)` and hoisting the constants and the masked control word into locals declared before it fixes both orders at once - the load order becomes +0x74 then +0x1C and the store order f14, +0x76, +0x1C, which is the ROM's. All three remaining words are the same instructions with r0/r1/r2 permuted (ROM ctrl=r0, timer=r1, 7=r2; build 7=r0, ctrl=r1, timer=r2). Swapping the two local declarations is inert. [was NEAR; verified MATCH by tools/near_sweep.py]
 0x0203ca20	func_0203ca20	32	arm	MATCH	src/regions/s4_g4.cpp	32 bytes, 0 relocs masked
 0x0203ca40	func_0203ca40	420	arm	MATCH	src/regions/s4_g4.cpp	asm transcription of the ROM; my_diff words_differ=0
-0x0203cbe4	func_0203cbe4	228	arm	MATCH	src/regions/s4_g4.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x0203cbe4	func_0203cbe4	228	arm	MATCH	src/regions/s4_g4.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
 0x0203ccc8	func_0203ccc8	36	arm	MATCH	src/regions/s4_g4.cpp	36 bytes, 2 relocs masked
 0x0203ccec	func_0203ccec	28	arm	MATCH	src/regions/s4_g4.cpp	28 bytes, 1 relocs masked
 0x0203cd08	func_0203cd08	20	arm	MATCH	src/regions/s4_g4.cpp	20 bytes, 2 relocs masked
@@ -41,7 +41,7 @@
 0x0203d088	func_0203d088	68	arm	MATCH	src/regions/s4_g4.cpp	Exact size, 8 of 17 code words differ and all are register choice plus one schedule: the ROM loads the control word into r1 and the +0x48 block address into r0 before the mask, the build loads the control word into r0 (the incoming parameter register) and the block address after the `orr`. [was NEAR; verified MATCH by tools/near_sweep.py]
 0x0203d0cc	func_0203d0cc	188	arm	MATCH	src/regions/s4_g4.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x0203d188	func_0203d188	28	arm	MATCH	src/regions/s4_g4.cpp	28 bytes, 0 relocs masked
-0x0203d1a4	func_0203d1a4	116	arm	MATCH	src/regions/s4_g4.cpp	Build 112 B, one word short: the ROM's `and r0,r0,#0x18 / mov r1,r0 / asr r2,r1,#3` copies the cell into r1 before shifting, the build shifts ip in place and never emits the copy. The `(u8)d + 8` masking, the two `bl` arms and the store order all match. [was NEAR; verified MATCH by tools/near_sweep.py]
+0x0203d1a4	func_0203d1a4	116	arm	MATCH	src/regions/s4_g4.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
 0x0203d218	func_0203d218	132	arm	MATCH	src/regions/s4_g4.cpp	Exact size, identical instruction stream, 11 differing words that are all scratch registers: the ROM computes `rand & 0x18` into r3 and reloads +0x2B into r0, the build into r0 and r1. The `(u8)d + 8` double mask and the `popeq` on the cell test now match. [was NEAR; verified MATCH by tools/near_sweep.py]
 0x0203d29c	func_0203d29c	128	arm	MATCH	src/regions/s4_g4.cpp	128 bytes, 3 relocs masked
 0x0203d31c	func_0203d31c	144	arm	MATCH	src/regions/s4_g4.cpp	144 bytes, 4 relocs masked, 2 blx sites

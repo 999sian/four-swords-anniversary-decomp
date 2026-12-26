@@ -9,10 +9,7 @@
 // rom: 0x0209c88c Screen2_Update
 #include "state.h"
 
-struct DlQueueArena {
-    u8  pad00[0xF50];
-    s32 pendingCount; // +0xF50
-};
+
 
 struct SubStateArena {
     u8  pad00[0xFC];
@@ -29,7 +26,7 @@ struct GlobalScrollContext {
 // SubMode00_v0 @0x0209C6C8: idle; as soon as the display-list arena is empty, (re)run the
 // transition into the requested sub-mode.
 void Screen0_Update(void) {
-    if (((DlQueueArena*)g_dl)->pendingCount > 0) return;
+    if (g_dl.pendingCount > 0) return;
     func_020827a8(g_subModeReq);
 }
 
@@ -90,37 +87,38 @@ void Screen2_Exit(void) {
     Obj_FreeGfx(g_sub + 0x1c);
 }
 
-// SubMode02_v0 @0x0209C88C (update): title screen. Blinks the DISPCNT luminance bits every
-// 45 frames, and after 30 frames either a key or func_020510F0() starts the 5-step fade-out.
+// SubMode02_v0 @0x0209C88C (update): the title's touch screen. Blinks its picture (BG2) every 45 frames.
+// Once A or Start is pressed, or the title is already leaving, it flashes quickly for 40 frames and moves
+// on to screen 3, the menu. Shows nothing during boot and the save error screen.
 void Screen2_Update(void) {
-    if (g_mainMode == 0 || g_mainMode == 11) {
-        REG_DISPCNT_SUB &= ~0x1f00;
+    if (g_mainMode == TITLE_MAIN_MODE_BOOT || g_mainMode == TITLE_MAIN_MODE_SAVE_ERROR) {
+        REG_DISPCNT_SUB &= ~SUB_LAYERS_MASK;
         return;
     }
     if (WORK->phase == 0) {
-        if (WORK->timer % 45 == 0) {
+        if (WORK->timer % TITLE_BLINK_FRAMES == 0) {
             WORK->blink++;
-            if (WORK->blink & 1) REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00) | 0x400;
-            else REG_DISPCNT_SUB &= ~0x1f00;
+            if (WORK->blink & 1) REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~SUB_LAYERS_MASK) | SUB_LAYERS_BG2;
+            else REG_DISPCNT_SUB &= ~SUB_LAYERS_MASK;
         }
-        if (WORK->timer > 30) {
-            if ((g_keyInput & 9) != 0 || func_020510F0() != 0) {
+        if (WORK->timer > TITLE_INPUT_DELAY) {
+            if ((g_keyInput & TITLE_KEYS_START) != 0 || Title_IsLeaving() != 0) {
                 WORK->phase = 1;
-                if ((g_keyInput & 9) != 0) func_02076FE0(0x3e);
+                if ((g_keyInput & TITLE_KEYS_START) != 0) Sound_Play(TITLE_SFX_START);
             }
         }
     } else {
         WORK->phase++;
-        s32 p = WORK->phase;
-        if (p < 5) REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00) | 0x400;
-        else if (p < 10) REG_DISPCNT_SUB &= ~0x1f00;
-        else if (p < 15) REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00) | 0x400;
-        else if (p < 20) REG_DISPCNT_SUB &= ~0x1f00;
-        else if (p < 40) REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00) | 0x400;
+        s32 flashFrame = WORK->phase;
+        if (flashFrame < 5) REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~SUB_LAYERS_MASK) | SUB_LAYERS_BG2;
+        else if (flashFrame < 10) REG_DISPCNT_SUB &= ~SUB_LAYERS_MASK;
+        else if (flashFrame < 15) REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~SUB_LAYERS_MASK) | SUB_LAYERS_BG2;
+        else if (flashFrame < 20) REG_DISPCNT_SUB &= ~SUB_LAYERS_MASK;
+        else if (flashFrame < 40) REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~SUB_LAYERS_MASK) | SUB_LAYERS_BG2;
         else {
-            REG_DISPCNT_SUB &= ~0x1f00;
-            func_020827a8(3);
-            func_02051070();
+            REG_DISPCNT_SUB &= ~SUB_LAYERS_MASK;
+            SubMode_Set(3);
+            Title_StartLeaving();
         }
     }
     WORK->timer++;

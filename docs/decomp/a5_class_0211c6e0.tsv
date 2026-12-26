@@ -20,9 +20,9 @@
 0x0209ede0	Cls_0211c6e0::updateSubs	276	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
 0x0209eef4	Cls_0211c6e0::drawSub0	640	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
 0x0209f174	Cls_0211c6e0::drawSub1	372	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
-0x0209f2e8	Cls_0211c6e0::updateItems	728	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
-0x0209f5c0	Cls_0211c6e0::drawItems	628	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
-0x0209f834	Cls_0211c6e0::runEnts	572	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x0209f2e8	_ZN12Cls_0211c6e011updateItemsEi	728	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	Semantic C++ item interpolation and OAM emission; scoped optimizer controls and real paired index; make proof: byte-identical PAL/USA/JPN images (2026-10-29), all 10 targets and 59 siblings preserved.
+0x0209f5c0	_ZN12Cls_0211c6e09drawItemsEi	628	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	Semantic C++: screen-edge indicators, alternating OBJ pairs and frame expiry. PAL/USA/JPN objects exact; all 8 relocation targets verified.
+0x0209f834	_ZN12Cls_0211c6e07runEntsEi	572	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	Semantic C++: staggered GAME OVER glyph bounce and 30-frame banner cycle. PAL/USA/JPN objects exact; all 12 relocation targets verified.
 0x0209fa70	lerpScrollY	124	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x0209faec	Cls_0211c6f0_vf01	20	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 39 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical
 0x0209fb00	lerpScalar	64	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 41/41 per region, data 156/156 and 30 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
@@ -37,7 +37,7 @@
 0x0209ffec	a5_bits	96	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	verified byte-exact (words_differ=0, dsi/1.2p1); recursive buffer refill/bit extraction restored from ROM.
 0x020a004c	Cls_0211ed28::blit4	596	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
 0x020a02a0	a5_addr	216	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x020a0378	Cls_0211ed28::blit	400	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020a0378	_ZN12Cls_0211ed284blitEPiiiS0_iii	400	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	semantic C++; six-argument glyph callback under original carved symbol, not a class member; 2026-10-29 make proof: byte-identical PAL, USA and JPN source-swap images; callee targets audited
 0x020a0508	Cls_0211ed28::fill	92	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020a0564	func_020a0564	8	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	asm transcription of ROM (moved from trivial lift SetU8_35, src/trivial/gen/t0_021.c, so the carved TU spans its .text extent)
 0x020a056c	func_020a056c	8	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	asm transcription of ROM (moved from trivial lift SetU8_34, src/trivial/gen/t0_021.c, so the carved TU spans its .text extent)
@@ -54,7 +54,7 @@
 0x020a0898	Cls_0211ed28_vf05	4	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	empty body (bx lr), asm (moved from src/regions/w3_b20a0.cpp so the carved TU spans its .text extent)
 0x020a089c	Cls_0211ed28::vf06	84	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	asm transcription with explicit dcd literal pool (ROM repeats a literal slot); my_diff words_differ=0
 0x020a08f0	Cls_0211ed28::vf07	40	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	Native C/C++; Accept font host modes0..3 and store mode in host byte13; other values leave it unchanged. Complete unmasked relocated bytes exact in PAL/USA/JPN; batch17. Installed symbol: _ZN12Cls_0211ed284vf07Ei.
-0x020a0918	a5_expand	256	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	MATCH: top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x020a0918	_Z9a5_expandiii	256	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	Semantic C++ transparent nibble expansion across adjacent tiles; complete unmasked function exact in all regions; 2026-10-29 make proof SWAP=src/regions/a5_class_0211c6e0.cpp: byte-identical PAL/USA/JPN images.
 0x020a0a18	blitPattern	332	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020a0b64	Cls_0211ed28::vf08	300	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020a0c90	Cls_0211ed28::vf09	284	arm	MATCH	src/regions/a5_class_0211c6e0.cpp	C decompilation; link-src pal/usa/jpn byte-identical

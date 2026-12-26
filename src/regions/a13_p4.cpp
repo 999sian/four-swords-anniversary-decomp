@@ -193,11 +193,20 @@ void A13_Enter(Actor* self)
     self->f6e = 0;
 }
 
+// The boss's entrance, and its change to the next form once the current one has no health left. It falls to
+// the ground, puffs appear around it for a while, then it flickers into the new form and picks its first
+// move. During the entrance the players are held still until the boss starts to change.
 // rom: 0x02036314 A13_Tick
 void A13_Tick(Actor* self)
 {
-    Actor* o;
-    u8 n;
+    // Fields of Actor used here: phase the form (0 before the first one, 4 the last), f10 upward speed, f17
+    // frames of flicker left, f18 frames to wait before the entrance, f45 health, f78.s.b78 frames of puffs left,
+    // f78.s.b79 the form it changes to, f78.s.b7a puffs made. On a puff, flag0b is its variant.
+    enum { LAST_FORM = 4 };
+    enum { PUFF_KIND = 0xf, PUFF_VARIANT = 4, FRAMES_PER_PUFF = 4 };
+    enum { FLICKER_FRAMES = 0x5a, TILE_BLANK = 0 };
+    Actor* puff;
+    u8 puffs;
     if (self->phase == 0) {
         MM06_SlotInitAll();
         if (self->f18 != 0) {
@@ -206,17 +215,18 @@ void A13_Tick(Actor* self)
         }
     }
     if (self->f45 == 0) {
+        // g_0212c7c8[6]: how many forms it has before the last one
         if (g_0212c7c8[6] == self->phase)
-            self->f78.s.b79 = 4;
+            self->f78.s.b79 = LAST_FORM;
         else
             self->f78.s.b79 = self->phase + 1;
     } else {
         self->f78.s.b79 = self->phase;
     }
-    if (self->f78.s.b79 >= 4)
-        self->f78.s.b79 = 4;
-    if (self->phase >= 4)
-        self->phase = 4;
+    if (self->f78.s.b79 >= LAST_FORM)
+        self->f78.s.b79 = LAST_FORM;
+    if (self->phase >= LAST_FORM)
+        self->phase = LAST_FORM;
     if (self->f10 != 0) {
         Obj_Commit(self);
         L_020856cc(self, 0x2000);
@@ -224,65 +234,76 @@ void A13_Tick(Actor* self)
         return;
     }
     if (self->f78.s.b78 != 0) {
-        if (--self->f78.s.b78 % 4 != 0)
+        if (--self->f78.s.b78 % FRAMES_PER_PUFF != 0)
             return;
-        o = func_0204bdb8(0xf);
-        if (o == 0)
+        puff = func_0204bdb8(PUFF_KIND);
+        if (puff == 0)
             return;
+        // Up to 15 pixels away in both directions
         if (Rand32() & 1)
-            o->f30.s.x = self->f30.s.x + (Rand32() & 0xf);
+            puff->f30.s.x = self->f30.s.x + (Rand32() & 0xf);
         else
-            o->f30.s.x = self->f30.s.x - (Rand32() & 0xf);
+            puff->f30.s.x = self->f30.s.x - (Rand32() & 0xf);
         if (Rand32() & 1)
-            o->f34.s.y = self->f34.s.y + (Rand32() & 0xf);
+            puff->f34.s.y = self->f34.s.y + (Rand32() & 0xf);
         else
-            o->f34.s.y = self->f34.s.y - (Rand32() & 0xf);
-        o->flag0b = 4;
-        o->parent = self;
-        n = self->f78.s.b7a++;
-        if (n & 3)
+            puff->f34.s.y = self->f34.s.y - (Rand32() & 0xf);
+        puff->flag0b = PUFF_VARIANT;
+        puff->parent = self;
+        puffs = self->f78.s.b7a++;
+        if (puffs & 3)
             return;
         Ent_PlaySfx(0xbb);
         return;
     }
     if (self->f17 != 0) {
-        if (self->f17 == 0x5a && self->phase != 4)
+        if (self->f17 == FLICKER_FRAMES && self->phase != LAST_FORM)
             Ent_PlaySfx(0xbc);
         if (--self->f17 & 1) {
-            Obj_SetTile(self, 0);
+            Obj_SetTile(self, TILE_BLANK);
             return;
         }
-        if (self->f78.s.b79 == 4)
+        if (self->f78.s.b79 == LAST_FORM)
             return;
         Obj_SetTile(self, (u8)(self->f78.s.b79 & 0xff));
         return;
     }
     if (self->phase == 0) {
+        // The entrance is over
         g_0212c648 = self->prev;
         a5_sound(0x19c);
         Msg_StartBank();
     }
     self->f45 = 1;
     self->phase = self->f78.s.b79;
-    if (self->phase == 4) {
-        Obj_SetTile(self, 0);
+    if (self->phase == LAST_FORM) {
+        Obj_SetTile(self, TILE_BLANK);
     } else {
         Obj_SetTile(self, (u8)(self->phase & 0xff));
         self->f1c = (self->f1c & ~0x30) | 0x20;
-        self->f3c |= 0x80;
+        self->f3c |= 0x80;      // it can be hit
     }
     F_02036bd0(self);
 }
 
+// The boss's wind-up before a move, then the move itself (F_02036bd0 picked which): it trembles in place or
+// bounces until the time is up (MOVE_CIRCLE has no wind-up, only one step), goes back to the x it stood at and
+// starts hopping (Actor_TickChase) or sends out objects. After sending objects it picks its next move.
 // rom: 0x02036580 A13_RowUpdate
 void A13_RowUpdate(Actor* self)
 {
-    Actor* o;
-    u32 a;
+    // Fields of Actor used here: phase the boss's form, f0c speed, f10 upward speed, f14 state, f17 frames of
+    // wind-up left, then the number of hops, f18 how far it trembles, f38 height, f70.b the move, f70.s.b71 set
+    // once MOVE_SEND_ONE's object is out, +0x72 the x it stood at. On an object, f17 is a player and flag0b its
+    // variant.
+    enum { MOVE_HOP_RANDOM = 0, MOVE_HOP_TO_PLAYER = 1, MOVE_SEND_ONE = 2, MOVE_CIRCLE = 3, MOVE_BOUNCE = 4 };
+    enum { STATE_HOPPING = 3, OBJECT_KIND = 0xf, PLAYER_STRIDE = 0x94 };
+    Actor* object;
+    u32 x;
     Obj_Commit(self);
     L_020856cc(self, 0x2000);
     switch (self->f70.b) {
-    case 4:
+    case MOVE_BOUNCE:
         if (self->f38.w != 0)
             return;
         if ((self->f17 -= 10) != 0) {
@@ -290,64 +311,65 @@ void A13_RowUpdate(Actor* self)
             return;
         }
         break;
-    case 0:
-    case 1:
-    case 2:
+    case MOVE_HOP_RANDOM:
+    case MOVE_HOP_TO_PLAYER:
+    case MOVE_SEND_ONE:
         self->f30.s.x = F16(self, 0x72) + (s8)self->f18;
         self->f18 = -self->f18;
         if (--self->f17 != 0)
             return;
         break;
-    case 3:
+    case MOVE_CIRCLE:
         func_0204fd40(self);
         self->f28.s.dir = (self->f28.s.dir + 1) & 0x1f;
         break;
     }
-    F16(self, 0x32) = F16(self, 0x72);
+    F16(self, 0x32) = F16(self, 0x72);      // x
     switch (self->f70.b) {
-    case 4:
+    case MOVE_BOUNCE:
+        // Up to four objects for each player (each has an even chance), at random places of a 16-pixel grid
         for (self->f17 = g_0212c7c8[0] << 2; self->f17 != 0; self->f17--) {
-            u32 b;
-            a = ((Rand32() << 27) >> 23) + 0x76;
-            b = ((Rand32() << 27) >> 23) + 0xa8;
-            F_02036c64(self, (u16)a, (u16)b);
+            u32 y;
+            x = ((Rand32() << 27) >> 23) + 0x76;
+            y = ((Rand32() << 27) >> 23) + 0xa8;
+            F_02036c64(self, (u16)x, (u16)y);
         }
         F_02036bd0(self);
         return;
-    case 0:
+    case MOVE_HOP_RANDOM:
         self->f28.s.dir = Rand32() & 0x1f;
         self->f0c.w = 0x100;
-        self->f14 = 3;
+        self->f14 = STATE_HOPPING;
         self->f10 = 0x20000;
         self->f17 = 5;
-        F_02036c64(self, F16(self, 0x32), F16(self, 0x36));
+        F_02036c64(self, F16(self, 0x32), F16(self, 0x36));     // at its own x, y
         return;
-    case 1:
-        self->f28.s.dir = ((A13DirFn)F_02086078)(self, *(Actor**)(En_fxTable + ((A13RandFn)F_02085608)() * 0x94));
+    case MOVE_HOP_TO_PLAYER:
+        self->f28.s.dir = ((A13DirFn)F_02086078)(self, *(Actor**)(En_fxTable + ((A13RandFn)F_02085608)() * PLAYER_STRIDE));
         self->f17 = self->phase + 3;
         self->f0c.w = 0x100;
-        self->f14 = 3;
+        self->f14 = STATE_HOPPING;
         self->f10 = 0x20000;
         return;
-    case 2:
-        o = func_0204bdb8(0xf);
-        if (o) {
-            o->f30.s.x = self->f30.s.x;
-            o->f34.s.y = self->f34.s.y;
-            o->f17 = ((A13RandFn)F_02085608)();
-            o->parent = self;
+    case MOVE_SEND_ONE:
+        object = func_0204bdb8(OBJECT_KIND);
+        if (object) {
+            object->f30.s.x = self->f30.s.x;
+            object->f34.s.y = self->f34.s.y;
+            object->f17 = ((A13RandFn)F_02085608)();
+            object->parent = self;
             self->f70.s.b71 = 1;
         }
         F_02036bd0(self);
         return;
-    case 3:
-        o = func_0204bdb8(0xf);
-        if (o) {
-            o->f17 = ((A13RandFn)F_02085608)();
-            o->f30.s.x = self->f30.s.x;
-            o->f34.s.y = self->f34.s.y;
-            o->flag0b = 1;
-            o->parent = self;
+    case MOVE_CIRCLE:
+        object = func_0204bdb8(OBJECT_KIND);
+        if (object) {
+            object->f17 = ((A13RandFn)F_02085608)();
+            object->f30.s.x = self->f30.s.x;
+            object->f34.s.y = self->f34.s.y;
+            object->flag0b = 1;
+            object->parent = self;
         }
         F_02036bd0(self);
         return;

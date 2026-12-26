@@ -850,27 +850,16 @@ extern "C" asm void func_0208a390(void)
 }
 
 // rom: 0x0208a3c8 Sprite_SyncFrame
-extern "C" asm void Sprite_SyncFrame(void)
+extern "C" void Sprite_Of(void);
+extern "C" void Sprite_SyncFrame(void)
 {
-    dcd REGW(0x211a3d2, 0x211a3b2, 0x211a492)
-    dcd REGW(0x211a3d4, 0x211a3b4, 0x211a494)
-    push {lr}
-    dcb 0x0
-    dcb 0xf0
-    dcb 0x2b
-    dcb 0xf8  // bl Sprite_Of
-    ldrb r3, [r1, #0xd]
-    mov r2, #0x80
-    tst r2, r3
-    beq _L208a3e6
-    mov r2, #0x2a
-    ldrb r3, [r0, r2]
-    lsr r3, r3, #1
-    lsl r3, r3, #3
-_L208a3e6:
-    mov r2, #0x2b
-    strb r3, [r0, r2]
-    pop {pc}
+    unsigned char* obj = 0;
+    unsigned char* spr = ((unsigned char* (*)(unsigned char*))Sprite_Of)(obj);
+    unsigned char v = 0;
+    if (spr[0xd] & 0x80) {
+        v = (unsigned char)((obj[0x2a] >> 1) << 3);
+    }
+    obj[0x2b] = v;
 }
 
 // rom: 0x0208a3ec Sprite_TryAttach
@@ -1629,19 +1618,12 @@ extern "C" asm void Obj_ClearAnim(void)
 }
 
 // rom: 0x0208a95c Obj_BumpY
-extern "C" asm void Obj_BumpY(void)
+extern "C" unsigned char* lbl_0208ab14(unsigned char* dst, unsigned char* src);
+extern "C" void Obj_BumpY(unsigned char* obj)
 {
-    push {lr}
-    add r1, r0, #0
-    ldr r0, [r1, #0x58]
-    dcb 0x0
-    dcb 0xf0
-    dcb 0xd7
-    dcb 0xf8  // bl .L_0208ab14
-    ldr r2, [r0, #0x34]
-    add r2, #0xa
-    str r2, [r0, #0x34]
-    pop {pc}
+    unsigned char* p = lbl_0208ab14(*(unsigned char**)(obj + 0x58), obj);
+    int y = *(int*)(p + 0x34);
+    *(int*)(p + 0x34) = y + 10;
 }
 
 // rom: 0x0208a970 Sprite_ResetFrame
@@ -2972,6 +2954,7 @@ _L208b7da:
 }
 
 // rom: 0x0208b7dc Sprite_TickTimer2
+// Dispatched by bx with the return address already stacked. Sprite_Of returns in r1.
 extern "C" asm void Sprite_TickTimer2(void)
 {
     ldrb r2, [r1, #4]
@@ -2990,27 +2973,33 @@ extern "C" asm void Sprite_TickTimer2(void)
     sub r2, #1
     strb r2, [r0, #0x17]
     bne _L208b808
-    dcb 0xfe
-    dcb 0xf7
-    dcb 0x15
-    dcb 0xfe  // bl Sprite_Of
+    bl Sprite_Of
     eor r2, r2
     strb r2, [r1, #4]
 _L208b806:
-    dcb 0x9d
+    // mwcc short branches require local labels; both destinations cross bodies.
+    dcb ((0x0208b944 - (0x0208b806 + 4)) >> 1)
     dcb 0xe0  // b Sprite_Update4+0x12c
 _L208b808:
     pop {pc}
-    dcb 0x0
-    dcb 0x0
-    dcd 0x526b82
-    dcd 0xb500d201
+}
+
+// rom: 0x0208b80c func_0208b80c
+extern "C" asm void func_0208b80c(void)
+{
+    ldr r2, [r0, #0x38]
+    lsl r2, r2, #1
+    dcb ((0x0208b816 - (0x0208b810 + 4)) >> 1)
+    dcb 0xd2  // bhs Sprite_Noop+2
+    push {lr}
 }
 
 // rom: 0x0208b814 Sprite_Noop
+// The alternate path enters at +2 and falls through into Sprite_Update4.
 extern "C" asm void Sprite_Noop(void)
 {
-    dcd 0x2242bd00
+    pop {pc}
+    mov r2, #0x42
 }
 
 // rom: 0x0208b818 Sprite_Update4

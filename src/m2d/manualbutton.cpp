@@ -18,30 +18,20 @@
 // See manualbutton.h, itemspanel.h.
 #define EXTERN_C_DECL extern "C"
 
-// nns_text.h declares the two text-canvas renderers with C++ linkage; their ROM symbols are C names.
-#define func_020c6a2c nns_text_func_020c6a2c
-#define func_020c6b50 nns_text_func_020c6b50
 #include "manualbutton.h"
 #include "itemspanel.h"
 #include "manual.h"
-#undef func_020c6a2c
-#undef func_020c6b50
 
 using namespace ntmv::m2d;
 
 // ---- ROM symbols outside this unit, under the names the image defines them by ----
 extern "C" {
-void func_020c6a2c(const NNSG2dTextCanvas* tc, int x, int y, int color, unsigned int flags,
-                   const void* text, NNSG2dTextDir dir);                  // 0x020c6a2c
-void func_020c6b50(const NNSG2dTextCanvas* tc, int x, int y, int width, int height,
-                   int color, unsigned int flags, const void* text, NNSG2dTextDir dir);   // 0x020c6b50
 int  swprintf(unsigned short* buf, unsigned n, const unsigned short* fmt, ...);   // 0x0200a324
 const void* FS_ImageFromPath(const char* path);                   // 0x020c2b38
 int  NNS_G2dGetUnpackedCellBank(void* raw, void* out);            // 0x020c2e44 'KBEC' cell bank
 int  parse_NANR(void* raw, void* out);                            // 0x020c2cb4 -> NNS_G2dGetUnpackedAnimBank
 int  NNS_G2dGetUnpackedBGCharacterData(void* raw, void* out);     // 0x020c2f44 'RAHC' character bank
 int  NNS_G2dGetUnpackedPaletteData(void* raw, void* out);         // 0x020c2fdc 'TTLP' palette
-void NNS_G2dCharCanvasInitForOBJ1D(...); // 0x020c5f48
 void _ZN4ntmv3m2d9ObjButton4initEPNS0_5PointES3_i(...);           // ObjButton::init
 ObjButton* _ZN4ntmv3m2d9ObjButtonC2Ev(ObjButton* b);              // ObjButton::ObjButton()
 UIStatic*  _ZN4ntmv3m2d8UIStaticC2Ev(UIStatic* s);                // UIStatic::UIStatic()
@@ -129,100 +119,83 @@ namespace ntmv { namespace m2d {
 // text environment the header draws with.  `textEnv` (+28) holds the TextEnv*; `title` (+32) holds the
 // UTF-16 title; +36 is never touched by any PageHeaderPanel method.
 // rom: 0x020bbba0 _ZN4ntmv3m2d15PageHeaderPanel4initEPvS2_
-void PageHeaderPanel::init(void* canvas, void* accessor) {
+extern "C" void _ZN4ntmv3m2d15PageHeaderPanel4initEPvS2_(
+    PageHeaderPanel* self, ObjManager* manager, const TextEnv* env) {
     Point pos;
     Point size;
     size.x = 0x100;
     size.y = 0x12;
     pos.x = 0x80;
     pos.y = 9;
-    int id = ObjManager_AllocId((ObjManager*)canvas, 0);
-    UIStatic::init(&pos, &size, id);
-    textEnv = (TextEnv*)accessor;
+    int id = ObjManager_AllocId(manager, 0);
+    self->UIStatic::init(&pos, &size, id);
+    self->textEnv = env;
 }
 
-// 0x020bbbfc: print "page+1" in the header's left cell and the title next to it.  A page of 0xffff has
-// no number (cover/guide pages), the title then starts at x = 0 instead of 22.
-void m2d_HeaderSetTitle(PageHeaderPanel* h, const unsigned short* title, unsigned short page) {
-    h->title = title;       // +32 holds the UTF-16 title string
+// 0x020bbbfc: draws the header's text: the page number, counted from 1, and the title next to it. With
+// HEADER_NO_PAGE_NUMBER (cover and guide pages) the title starts at the left edge.
+void m2d_HeaderSetTitle(PageHeaderPanel* header, const unsigned short* title, unsigned short page) {
+    header->title = title;
     Point pos;
     pos.x = 0;
     pos.y = 0;
     Point size;
-    size.x = 0x20;
-    size.y = 2;
-    ObjTextCanvas nc(1, &pos, &size, h->textEnv->font, 0);
+    size.x = HEADER_TEXT_TILES_X;
+    size.y = HEADER_TEXT_TILES_Y;
+    ObjTextCanvas canvas;
+    ObjTextCanvas_Init(&canvas, 1, pos, size, header->textEnv->fonts[FONT_ROW_TEXT], 0);
 
-    unsigned short buf[10];
-    int x = 0;
-    if (page != 0xffff) {
-        swprintf(buf, 10, data_02126f94, page + 1);
-        NNSG2dTextDir d;
-        signed char* dp = (signed char*)&d;
-        dp[0] = 0;
-        dp[1] = 0;
-        switch (nc.text.font->info->glyph->rotate) {
-        case 0: case 7: d.x = 1; break;
-        case 1: case 2: d.y = 1; break;
-        case 3: case 4: d.x = -1; break;
-        case 5: case 6: d.y = -1; break;
+    unsigned short number[10];
+    int titleX = 0;
+    if (page != HEADER_NO_PAGE_NUMBER) {
+        swprintf(number, 10, gPageNumberFormat, page + 1);
+        // The direction the text runs in, from how the font's glyphs are rotated
+        NNSG2dTextDir numberDir;
+        signed char* numberDirBytes = (signed char*)&numberDir;
+        numberDirBytes[0] = 0;
+        numberDirBytes[1] = 0;
+        switch (canvas.text.font->info->glyph->rotate) {
+        case 0: case 7: numberDir.x = 1; break;
+        case 1: case 2: numberDir.y = 1; break;
+        case 3: case 4: numberDir.x = -1; break;
+        case 5: case 6: numberDir.y = -1; break;
         }
-        func_020c6b50(&nc.text, 0, 0, 18, 16, 1, 0x480, buf, d);
-        x = 22;
+        NNSi_G2dTextCanvasDrawTextRect(&canvas.text, 0, 0, HEADER_NUMBER_WIDTH, HEADER_TEXT_TILES_Y * 8, TEXT_COLOR_NORMAL,
+                                       NNS_G2D_HORIZONTALALIGN_CENTER | NNS_G2D_VERTICALALIGN_MIDDLE, number, numberDir);
+        titleX = HEADER_TITLE_X;
     }
 
-    const unsigned short* txt = h->title;
-    NNSG2dTextDir d2;
-    signed char* dp2 = (signed char*)&d2;
-    dp2[0] = 0;
-    dp2[1] = 0;
-    switch (nc.text.font->info->glyph->rotate) {
-    case 0: case 7: d2.x = 1; break;
-    case 1: case 2: d2.y = 1; break;
-    case 3: case 4: d2.x = -1; break;
-    case 5: case 6: d2.y = -1; break;
+    const unsigned short* text = header->title;
+    NNSG2dTextDir titleDir;
+    signed char* titleDirBytes = (signed char*)&titleDir;
+    titleDirBytes[0] = 0;
+    titleDirBytes[1] = 0;
+    switch (canvas.text.font->info->glyph->rotate) {
+    case 0: case 7: titleDir.x = 1; break;
+    case 1: case 2: titleDir.y = 1; break;
+    case 3: case 4: titleDir.x = -1; break;
+    case 5: case 6: titleDir.y = -1; break;
     }
-    func_020c6a2c(&nc.text, x, 8, 1, 0x20a, txt, d2);
+    NNSi_G2dTextCanvasDrawText(&canvas.text, titleX, HEADER_TEXT_TILES_Y * 8 / 2, TEXT_COLOR_NORMAL,
+                               NNS_G2D_HORIZONTALALIGN_LEFT | NNS_G2D_HORIZONTALORIGIN_LEFT | NNS_G2D_VERTICALORIGIN_MIDDLE,
+                               text, titleDir);
 }
 
 }}
 
-// Build the image char canvas (24 bytes of canvas + the 16-byte NNS text canvas); `sub` picks
-// the VRAM bank (0 = sub screen). Constructors ICE as `asm`, so this is the C1 symbol spelled
-// directly; no C2 body is emitted.
+// Build the 24-byte image canvas and 16-byte text canvas; sub == 0 selects main-screen VRAM.
+// The existing C1-shaped linker label is analyst-assigned, not recovered C++ symbol evidence.
 // rom: 0x020bbdd8 _ZN4ntmv3m2d13ObjTextCanvasC1EiPKNS0_5PointES4_P10NNSG2dFonts
-extern "C" asm void _ZN4ntmv3m2d13ObjTextCanvasC1EiPKNS0_5PointES4_P10NNSG2dFonts(register void* self, int sub, const Point* pos, const Point* size)
+extern "C" ntmv::m2d::ObjTextCanvas* _ZN4ntmv3m2d13ObjTextCanvasC1EiPKNS0_5PointES4_P10NNSG2dFonts(
+    ntmv::m2d::ObjTextCanvas* self, int sub, Point pos, Point size, NNSG2dFont* font, short hSpace)
 {
- stmfd sp!, {r3, r4, lr}
- sub sp, sp, #4
- mov r4, r0
- mov r0, #4
- str r0, [sp]
- cmp r1, #0
- mov ip, #0x6600000
- ldrsh r0, [r2, #2]
- ldrsh r1, [r2]
- moveq ip, #0x6400000
- add ip, ip, r0, lsl #10
- ldrsh r2, [r3]
- ldrsh r3, [r3, #2]
- mov r0, r4
- add r1, ip, r1, lsl #5
- bl NNS_G2dCharCanvasInitForOBJ1D
- ldrsh r2, [sp, #0x14]
- ldr r3, [sp, #0x10]
- mov r1, #0
- ldr r0, [r4, #0x14]
- str r4, [r4, #0x18]
- str r3, [r4, #0x1c]
- str r1, [r4, #0x24]
- str r2, [r4, #0x20]
- ldr r2, [r0, #4]
- mov r0, r4
- blx r2
- mov r0, r4
- add sp, sp, #4
- ldmia sp!, {r3, r4, pc}
+    NNS_G2dCharCanvasInitForOBJ1D(&self->charCanvas, ((unsigned char*)(sub ? 0x06600000 : 0x06400000) + pos.y * 1024 + pos.x * 32), size.x, size.y, 4);
+    self->text.canvas = &self->charCanvas;
+    self->text.font = font;
+    self->text.vSpace = 0;
+    self->text.hSpace = hSpace;
+    self->charCanvas.funcs->clear(&self->charCanvas, 0);
+    return self;
 }
 
 namespace ntmv { namespace m2d {

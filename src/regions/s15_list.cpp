@@ -1,170 +1,162 @@
-// Carved unit 0x020a5f14..0x020a6158: Cls_021249a4's virtuals vf05..vf21 (the window/list item
-// widget, layout in s15_list.h).  dsd names each body Cls_021249a4_vfNN and the vtable and the
-// -4 thunks at 0x020a6158.. reference those names, so the bodies are C-linkage free functions
-// taking the object as their first argument (the `this` register of the member they implement).
+#pragma RTTI off
 #include "s15_list.h"
-
-extern "C" {
-
-s32   GetGlobalContext();                           // 0x0208DA4C  result discarded
-void* _ZN11GameContext7getFontEv();                 // 0x0208DFC0  GameContext::getFont, this still in r0
-s32   func_020a5570(Cls_021249a4* self, s32 n);     // 0x020A5570  row find
+struct Font { unsigned int pad00, pad04; unsigned char* row; };
+extern "C" void* GetGlobalContext();
+extern "C" void* _ZN11GameContext7getFontEv(void*);
+extern "C" int func_020a5570(ListWidget*, int);
 
 // rom: 0x020a5f14 Cls_021249a4_vf05
-void Cls_021249a4_vf05(Cls_021249a4* self)
+void ListWidget::v1()
 {
-    if (self->m94) {
-        self->ma0++;
+    if (suppressed) {
+        passes++;
         return;
     }
-    if (self->m95) {
-        self->m95 = 0;
+    if (measureOnly) {
+        measureOnly = 0;
         return;
     }
-    GetGlobalContext();
-    Font** fonts = (Font**)_ZN11GameContext7getFontEv();
-    self->mb0 = *(s16*)((u8*)self->m60 + 0x5c);
+    Font** fonts = (Font**)_ZN11GameContext7getFontEv(GetGlobalContext());
+    originX = *(const short*)((const unsigned char*)row + 0x5c);
     Font* font = fonts[0];
-    self->mb4 = self->mb4 + (self->m9c + font->row[1]);
-    self->ma4++;
+    originY = originY + (lineSpacing + font->row[1]);
+    lineBreak++;
 }
 
 // rom: 0x020a5f8c Cls_021249a4_vf06
-void Cls_021249a4_vf06(Cls_021249a4* self)
+void ListWidget::v2(int)
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
 }
 // rom: 0x020a5f98 Cls_021249a4_vf07
-void Cls_021249a4_vf07(Cls_021249a4* self)
+void ListWidget::v3(int)
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
 }
 // rom: 0x020a5fa4 Cls_021249a4_vf08
-void Cls_021249a4_vf08(Cls_021249a4* self)
+void ListWidget::v4()
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
 }
 // rom: 0x020a5fb0 Cls_021249a4_vf09
-void Cls_021249a4_vf09(Cls_021249a4* self)
+void ListWidget::v5(int)
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
 }
 // rom: 0x020a5fbc Cls_021249a4_vf10
-void Cls_021249a4_vf10(Cls_021249a4* self)
+void ListWidget::v6()
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
 }
 // rom: 0x020a5fc8 Cls_021249a4_vf11
-void Cls_021249a4_vf11(Cls_021249a4* self)
+void ListWidget::v7(int)
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
 }
 
 // rom: 0x020a5fd4 Cls_021249a4_vf12
-void Cls_021249a4_vf12(Cls_021249a4* self, s32 n)
+void ListWidget::v8(int n)
 {
-    if (!self->m94) {
-        if (self->m95) {
-            self->ma8 += self->m98 + 16;
+    if (!suppressed) {
+        if (measureOnly) {
+            advance += spacing + 16;
         } else {
-            func_020a5570(self, n - 1);
-            self->mb0 += self->m98 + 16;
+            func_020a5570(this, n - 1);
+            originX += spacing + 16;
         }
     }
 }
 
 // rom: 0x020a602c Cls_021249a4_vf13
-void Cls_021249a4_vf13(Cls_021249a4* self, s32 n)
+void ListWidget::v9(int n)
 {
-    if (!self->m94) {
-        if (self->m95) {
-            self->ma8 += self->m98 + 16;
+    if (!suppressed) {
+        if (measureOnly) {
+            advance += spacing + 16;
         } else {
-            func_020a5570(self, n + 27);
-            self->mb0 += self->m98 + 16;
+            func_020a5570(this, n + 27);
+            originX += spacing + 16;
         }
     }
 }
 
 // rom: 0x020a6084 Cls_021249a4_vf14
-void Cls_021249a4_vf14(Cls_021249a4* self, s32 n)
+void ListWidget::v10(int n)
 {
-    if (self->m94) {
+    if (suppressed) {
         return;
     }
-    if (self->m95) {
-        self->ma8 += n;
+    if (measureOnly) {
+        advance += n;
     } else {
-        self->mb0 += n;
+        originX += n;
     }
 }
 
 // rom: 0x020a60b4 Cls_021249a4_vf15
-void Cls_021249a4_vf15(Cls_021249a4* self, s32 n)
+void ListWidget::v11()
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
-    self->mb0 = ((((s32*)self->m60)[14] << 3) - self->ma8) / 2;
+    originX = ((((const int*)row)[14] << 3) - advance) / 2;
 }
 
 // rom: 0x020a60e8 Cls_021249a4_vf16
-void Cls_021249a4_vf16(Cls_021249a4* self, s32 n)
+void ListWidget::v12()
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
-    self->mb0 = (((s32*)self->m60)[14] << 3) - self->ma8;
+    originX = (((const int*)row)[14] << 3) - advance;
 }
 
 // rom: 0x020a6110 Cls_021249a4_vf17
-void Cls_021249a4_vf17(Cls_021249a4* self)
+void ListWidget::v13(int)
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
 }
 
 // rom: 0x020a611c Cls_021249a4_vf18
-void Cls_021249a4_vf18(Cls_021249a4* self, s32 v)
+void ListWidget::v14(int v)
 {
-    if (!self->m94 && !self->m95) {
-        self->mb8 = v;
+    if (!suppressed && !measureOnly) {
+        style = v;
     }
 }
 
 // rom: 0x020a6134 Cls_021249a4_vf19
-void Cls_021249a4_vf19(Cls_021249a4* self)
+void ListWidget::v15(Cursor*)
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
 }
 // rom: 0x020a6140 Cls_021249a4_vf20
-void Cls_021249a4_vf20(Cls_021249a4* self)
+void ListWidget::v16()
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
 }
 // rom: 0x020a614c Cls_021249a4_vf21
-void Cls_021249a4_vf21(Cls_021249a4* self)
+void ListWidget::v17()
 {
-    if (self->m94 || self->m95) {
+    if (suppressed || measureOnly) {
         return;
     }
-}
-
 }

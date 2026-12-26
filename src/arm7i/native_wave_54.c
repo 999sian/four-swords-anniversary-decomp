@@ -1,3 +1,4 @@
+#include "native_recovered_network.h"
 /* ARM7i slice 54 functions, derived from ROM disassembly. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 typedef signed char s8; typedef signed short s16; typedef signed int s32;
@@ -173,7 +174,6 @@ extern int func_02fb6a34(u8* path);
 extern void func_02fbe3f0(int code);
 extern u8* func_02fb28c0(int drive);
 extern int func_02fb7bf0(u8* a, u8* b, u32* name, u8* path);
-extern u8* func_02fb8558(u8* path);
 extern int func_02fb9698(u8* d);
 extern u8* func_02fb8780(int a, u8* d, u8* name, u32* info, int b);
 extern int func_02fb96c4(u8* e);
@@ -221,7 +221,7 @@ int ARM7i_02FBFB94(u8* src, u8* dst)
             err = 10;
             break;
         }
-        srcDir = func_02fb8558(dev + 0x98);
+        srcDir = ARM7I_02FB8558(dev + 0x98);
         if (srcDir == 0)
             break;
         if (!func_02fb9698(srcDir)) {
@@ -235,7 +235,7 @@ int ARM7i_02FBFB94(u8* src, u8* dst)
             err = 1;
             break;
         }
-        newEnt = func_02fb8558(dst);
+        newEnt = ARM7I_02FB8558(dst);
         if (newEnt != 0) {
             err = 3;
             break;
@@ -245,7 +245,7 @@ int ARM7i_02FBFB94(u8* src, u8* dst)
             err = 10;
             break;
         }
-        dstDir = func_02fb8558(dev + 0x98);
+        dstDir = ARM7I_02FB8558(dev + 0x98);
         if (dstDir == 0 || !func_02fb9698(dstDir) || func_02fb9680(dstDir)) {
             err = 10;
             break;
@@ -565,7 +565,7 @@ extern u32 data_02fdd2b0;
 extern u32 data_037fc4b8;
 extern u16 data_02fcc1c4;
 extern void func_037c6eac(void);
-extern u16 func_02fc3a14(void);
+extern u16 ARM7i_Gap_02FC3A14(void);
 extern u16 func_02fc2f10(void);
 extern u16 func_02fc2f8c(u32 reg, u32 mask);
 extern int func_02fc4bc8(u16 v, u32 mask);
@@ -582,7 +582,7 @@ void ARM7i_03043354(void)
     u16 status;
     u16 ime;
     func_037c6eac();
-    func_02fc3a14();
+    ARM7i_Gap_02FC3A14();
     for (;;) {
         data_02fe15f4.counter++;
         func_037c55cc(data_02fdd324, &msg, 1);
@@ -609,7 +609,7 @@ void ARM7i_03043354(void)
                 func_02fc3a2c(status, 1);
         }
         data_02fe15f4.status = status;
-        func_02fc3a14();
+        ARM7i_Gap_02FC3A14();
         if (data_02fdd2b0 != 0) {
             ime = func_02fc2f10();
             func_02fc3208(0);

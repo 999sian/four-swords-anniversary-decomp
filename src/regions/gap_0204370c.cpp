@@ -115,87 +115,49 @@ extern "C" void func_02043760(void)
 }
 
 // rom: 0x20438b4 Spawn_try
-asm void Spawn_try(void)
+extern "C" u16 data_0213492c[][2];
+extern "C" int func_020438b4(int pass)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, lr}
-    ldr r2, =REGW_DATA(0x2134b48)
-    mov r1, #4
-    ldr r5, [r2, #0x10]
-    mov r7, r0
-    bl GetEntryField
-    movs r4, r0
-    moveq r0, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L2043904
-    ldrb r1, [r5, #0xa]
-    ldr r0, =REGW_DATA(0x212c584)
-    mov r1, r1, lsl #1
-    ldrh r0, [r0, r1]
-    tst r0, #0x1000
-    movne r0, #0
-    ldmnefd sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-_L2043904:
-    ldrb r6, [r4]
-    cmp r6, #0xff
-    beq _L20439d8
-    ldr r0, =REGW_DATA(0x213492c)
-    ldr ip, =g_0212c7c8
-    add r1, r0, r7, lsl #2
-    mov r2, r7, lsl #2
-    ldrb r7, [ip, #6]
-    ldrh r0, [r0, r2]
-    ldrh r1, [r1, #2]
-    ldrsh r2, [r5, #0x32]
-    ldrsh r3, [r5, #0x36]
-    ldrb r5, [ip, #1]
-    ldrb ip, [ip, #3]
-    sub lr, r7, #1
-_L2043940:
-    ldrb r7, [r4, #1]
-    add r6, r0, r6, lsl #4
-    mov r6, r6, lsl #0x10
-    add r7, r1, r7, lsl #4
-    mov r6, r6, lsr #0x10
-    mov r7, r7, lsl #0x10
-    mov r6, r6, lsl #0x10
-    mov r7, r7, lsr #0x10
-    sub r6, r2, r6, asr #16
-    mov r7, r7, lsl #0x10
-    mov r6, r6, lsl #0x10
-    sub r7, r3, r7, asr #16
-    mov r7, r7, lsl #0x10
-    ldrb r8, [r4, #2]
-    mov r10, r6, lsr #0x10
-    ldrb sb, [r4, #3]
-    mov r6, r8, lsl #0x14
-    cmp r10, r6, lsr #16
-    mov r7, r7, lsr #0x10
-    mov r6, sb, lsl #0x14
-    cmplo r7, r6, lsr #16
-    bhs _L20439cc
-    mov r6, ip
-    cmp r5, #2
-    movne r6, lr
-    add r6, r4, r6
-    ldrb r6, [r6, #4]
-    cmp r6, #0
-    beq _L20439cc
-    ldr r1, =data_020f279c
-    ldr r0, =REGW_DATA(0x2134b48)
-    add r1, r1, r6, lsl #4
-    str r1, [r0, #0x14]
-    mov r0, #1
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
-_L20439cc:
-    ldrb r6, [r4, #8]!
-    cmp r6, #0xff
-    bne _L2043940
-_L20439d8:
-    mov r0, #0
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, pc}
+    struct Seed { u8 tx; u8 ty; u8 w; u8 h; u8 shape[4]; };
+    struct Target { u8 pad0[0xa]; u8 player; u8 padB[0x27]; s16 x; u8 pad34[2]; s16 y; };
+    struct Origin { u16 x; u16 y; };
+    struct Coordinates {
+        static inline bool inside(u16 ax, u16 ay, u16 w, u16 h) {
+            return ax < w && ay < h;
+        }
+    };
+    Seed* p;
+    Target* obj = (Target*)g_02134b48.target;
+    u8 cnt;
+    u32 ox; u32 oy; s32 x; s32 y;
+    u16 ax; u16 ay; u16 dx; u16 dy;
+    u8 shape;
+    p = (Seed*)GetEntryField(pass, 4);
+    if (p == 0) return 0;
+    GetGlobalContext();
+    if (!_Z11Game_IsBusyv()) {
+        if (g_0212c584[obj->player] & 0x1000) return 0;
+    }
+    if (p->tx != 0xff) {
+        cnt = g_0212c7c8[6];
+        ox = data_0213492c[pass][0]; oy = ((Origin*)data_0213492c)[pass].y;
+        x = obj->x; y = obj->y;
+        do {
+            ax = (u16)(ox + p->tx * 16);
+            ay = (u16)(oy + p->ty * 16);
+            ax = (u16)(x - (s16)ax);
+            ay = (u16)(y - (s16)ay);
+            if (Coordinates::inside(ax, ay, (u16)(p->w * 16), (u16)(p->h * 16))) {
+                shape = p->shape[g_0212c7c8[1] == 2 ? g_0212c7c8[3] : cnt - 1];
+                if (shape != 0) {
+                    g_02134b48.table = (u16*)&data_020f279c[shape];
+                    return 1;
+                }
+            }
+            p++;
+        } while (p->tx != 0xff);
+    }
+    return 0;
 }
 
 // rom: 0x20439f4 Spawn_shape

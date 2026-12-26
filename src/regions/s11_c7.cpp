@@ -35,6 +35,7 @@
 
 #include "s11_rec.h"
 #include "../region.h"
+#include "s11_shield.h"
 
 extern "C" void _ZN9SoundData7stopAllEv(...);
 
@@ -88,7 +89,8 @@ extern "C" const u8 data_020dc63b[];
 extern "C" void En_table(...);
 extern "C" void func_020280d0(...);
 extern "C" u8* WmManager_instance(...);
-extern "C" u8 data_02171d44[];
+// Cursor and kind are adjacent ROM bytes; integer offsets preserve their shared base.
+extern "C" u8 data_02171d44;
 extern "C" u8 data_02171d46[];
 extern "C" u32 _Z11Game_IsBusyv(...);
 
@@ -264,63 +266,69 @@ extern "C" void a5_sound(u32 cmd);
 // Per-frame commit of one effect record against its per-player lead record.  The 0x94 byte
 // stride indexing of 0x0212CED8 / 0x0212CEB3 is what the ROM does; it is not a typo.
 #define RB(r, o) (((u8*)(r))[o])
-extern "C" void func_02076cd4(Rec* p)
+// Shield_Update: a push against the shield goes on to the player holding it, a blocked hit makes a sound and may stop
+// the attacker, and the shield is freed once it's put away. Its frame follows the player's.
+// Fields used here: f1B the sprite sheet, f21 the frame, f3C what it can touch, f3D frames of recoil, spd its hit box.
+extern "C" void func_02076cd4(Rec* shield)
 {
-    Rec* lead = *(Rec**)(En_fxTable + (s16)p->id * (s16)0x94);
-    if (lead->f3D == 0 || lead->f3D == 0x81) {
-        lead->f3D = p->f3D;
-        RB(lead, 0x3e) = RB(p, 0x3e);
-        RB(lead, 0x42) = RB(p, 0x42);
-        RB(p, 0x42) = 0;
-        RB(p, 0x3e) = 0;
-        p->f3D = 0;
+    Rec* player = *(Rec**)(En_fxTable + PLAYER_OFFSET(shield->id));
+    if (player->f3D == 0 || player->f3D == 0x81) {
+        player->f3D = shield->f3D;
+        RB(player, REC_RECOIL) = RB(shield, REC_RECOIL);
+        RB(player, REC_RECOIL_DIR) = RB(shield, REC_RECOIL_DIR);
+        RB(shield, REC_RECOIL_DIR) = 0;
+        RB(shield, REC_RECOIL) = 0;
+        shield->f3D = 0;
     }
-    u32 off = (s16)p->id * (s16)0x94;
-    u8 f = data_0212ceb3[off];
-    if (f != 0 && p == *(Rec**)(data_0212cedc + off)) {
-        if (f & 0x80) {
-            p->spd = data_021166f8[RB(lead, 0x2a) >> 1];
-            data_0212ceb3[off] &= 0x7f;
-            p->f3C = (lead->f3C + 1) | 0x20;
-            List_InsertHead(p);
-        } else if ((p->f41 & 0x80) && p->mate->f1B != 0x2e) {
-            if (RB(p, 0x65) == 0) {
-                L_02085f98(lead, 0x1e);
-                RB(p, 0x65) = 8;
+
+    u32 offset = PLAYER_OFFSET(shield->id);
+    u8 state = gPlayerShieldState[offset];
+    if (state != 0 && shield == *(Rec**)(gPlayerHeldObjects + offset)) {
+        if (state & SHIELD_TURNED) {
+            shield->spd = gShieldHitboxes[RB(player, REC_FACING) >> 1];
+            gPlayerShieldState[offset] &= ~SHIELD_TURNED;
+            shield->f3C = (player->f3C + 1) | 0x20;
+            List_InsertHead(shield);
+        } else if ((shield->f41 & SHIELD_HIT) && shield->mate->f1B != 0x2e) {
+            if (RB(shield, REC_SFX_DELAY) == 0) {
+                L_02085f98(player, SHIELD_SFX_BLOCK);
+                RB(shield, REC_SFX_DELAY) = SHIELD_SFX_DELAY;
             }
-            if (!(p->f41 & 0x7f)) {
-                u32 o = (s16)p->mate->id * (s16)0x94;
-                if (data_0212cece[o] != 0) {
-                    data_0212cece[o] = 0;
-                    p->mate->f3D = 0;
+            if (!(shield->f41 & SHIELD_HIT_KIND)) {
+                // Hit by another player
+                u32 attackerOffset = PLAYER_OFFSET(shield->mate->id);
+                if (gPlayerActionState[attackerOffset] != 0) {
+                    gPlayerActionState[attackerOffset] = 0;
+                    shield->mate->f3D = 0;
                 }
-
-
             }
         }
     } else {
-        p->f17 = 0;
-        data_0212ceb3[(s16)p->id * (s16)0x94] = 0;
-        p->f1C.raw = (p->f1C.raw & ~0xf0000) | 0x30000;
-        SDK_020841b0(p);
-        p->f3C = 0;
-        off = (s16)p->id * (s16)0x94;
-        if (*(Rec**)(data_0212cedc + off) == p) *(Rec**)(data_0212cedc + off) = 0;
-        Ent_Free(p);
+        // Put away
+        shield->f17 = 0;
+        gPlayerShieldState[PLAYER_OFFSET(shield->id)] = 0;
+        shield->f1C.raw = (shield->f1C.raw & ~SHIELD_PALETTE_MASK) | SHIELD_PALETTE;
+        HitList_Remove(shield);
+        shield->f3C = 0;
+        offset = PLAYER_OFFSET(shield->id);
+        if (*(Rec**)(gPlayerHeldObjects + offset) == shield) *(Rec**)(gPlayerHeldObjects + offset) = 0;
+        Ent_Free(shield);
         return;
     }
-    if (lead->f1B == 0) {
-        if (lead->f21 >= 0xd0 || lead->f21 < 0xa9) {
-            p->f21 = 0xff;
+
+    if (player->f1B == 0) {
+        if (player->f21 >= PLAYER_FRAME_SHIELD_END || player->f21 < PLAYER_FRAME_SHIELD_FIRST) {
+            shield->f21 = SHIELD_FRAME_NONE;
             return;
         }
-        ((FLb*)&p->f1C)->b.b02 = ((FLb*)&lead->f1C)->b.b02;
-        ((FLb*)&p->f1C)->b.b03 = ((FLb*)&lead->f1C)->b.b03;
-        p->f21 = lead->f21 - 0xa9;
-        p->f28.v.f29 = lead->f28.v.f29;
-        p->f2F = lead->f2F;
+        // Flipped like the player
+        ((FLb*)&shield->f1C)->b.b02 = ((FLb*)&player->f1C)->b.b02;
+        ((FLb*)&shield->f1C)->b.b03 = ((FLb*)&player->f1C)->b.b03;
+        shield->f21 = player->f21 - PLAYER_FRAME_SHIELD_FIRST;
+        shield->f28.v.f29 = player->f28.v.f29;
+        shield->f2F = player->f2F;
     } else {
-        p->f21 = 0xff;
+        shield->f21 = SHIELD_FRAME_NONE;
     }
 }
 #undef RB
@@ -357,77 +365,97 @@ extern "C" void func_02076f6c(Rec* p, u32 delay)
     a5_sound(delay);
 }
 
-// rom: 0x02076fe0 a5_sound
-// The record-kind sound command dispatcher.  The low 16 bits are a plain sound id; the high
-// 16 bits select one of thirteen BGM sub-commands in 0x80010000..0x800D0000.
+// Play a sound, or control the background music (BGM). A plain `cmd` is a sound id; 0x190-0x1f3 are
+// BGM and become the current one. With bit 31 set, the high half of `cmd` is one of the commands
+// below, on the current BGM, and the low half its argument. Does nothing while sound is switched off.
 extern "C" void a5_sound(u32 cmd)
 {
-    struct SndBlock* s = &data_02176270;
+    enum {
+        CMD_STOP_ALL = 0x80010000,
+        CMD_BGM_STOP = 0x80020000,
+        CMD_NONE = 0x80030000,
+        CMD_BGM_FADE_OUT = 0x80040000,      // argument: length, 0 for the default
+        CMD_BGM_FADE_IN = 0x80050000,       // the same
+        CMD_BGM_SET_PARAM = 0x80060000,
+        CMD_PAUSE_ALL = 0x80070000,
+        CMD_BGM_CUT = 0x80080000,           // fade out at once
+        CMD_RESUME_ALL = 0x80090000,
+        CMD_BGM_RESUME = 0x800a0000,
+        CMD_BGM_START = 0x800b0000,         // argument: BGM id; from its beginning
+        CMD_BGM_CONTINUE = 0x800c0000,      // argument: BGM id; goes on if it's already playing
+        CMD_PLAY = 0x800d0000               // argument: sound id; doesn't become the current BGM
+    };
+    enum { DEFAULT_FADE = 4, ALL_TRACKS = 0xffff, FIRST_BGM = 0x190, LAST_BGM = 0x1f3 };
+    // `mode` set: sounds play at the fixed volume v0, which func_02076f0c applies, and don't fade.
+    // Sound_Stop really sets a volume: (id, tracks, volume).
+    struct SndBlock* sound = &data_02176270;
     if (data_0212c4f8[0]) return;
     if (cmd & 0x80000000) {
         switch (cmd & 0xffff0000) {
-        case 0x80010000:
-            s->bgm = 0;
+        case CMD_STOP_ALL:
+            sound->bgm = 0;
             _ZN9SoundData7stopAllEv();
             break;
-        case 0x80020000:
-            _ZN9SoundData4stopEj(s->bgm);
+        case CMD_BGM_STOP:
+            _ZN9SoundData4stopEj(sound->bgm);
             break;
-        case 0x80030000:
+        case CMD_NONE:
             break;
-        case 0x80040000: {
-            u16 d = cmd;
-            if (d == 0) d = 4;
-            if (s->mode) {
-                _Z10Sound_Stopjii(s->bgm, 0xffff, 0);
+        case CMD_BGM_FADE_OUT: {
+            u16 fade = cmd;
+            if (fade == 0) fade = DEFAULT_FADE;
+            if (sound->mode) {
+                _Z10Sound_Stopjii(sound->bgm, ALL_TRACKS, 0);
             } else {
-                _ZN9SoundData7fadeOutEji(s->bgm, d);
+                _ZN9SoundData7fadeOutEji(sound->bgm, fade);
             }
             break;
         }
-        case 0x80050000: {
-            u16 d = cmd;
-            if (d == 0) d = 4;
-            _ZN9SoundData6fadeInEji(s->bgm, d);
+        case CMD_BGM_FADE_IN: {
+            u16 fade = cmd;
+            if (fade == 0) fade = DEFAULT_FADE;
+            _ZN9SoundData6fadeInEji(sound->bgm, fade);
             break;
         }
-        case 0x80060000:
-            _ZN9SoundData8setParamEji(s->bgm, (u16)cmd);
+        case CMD_BGM_SET_PARAM:
+            _ZN9SoundData8setParamEji(sound->bgm, (u16)cmd);
             break;
-        case 0x80070000:
+        case CMD_PAUSE_ALL:
             _ZN9SoundData8pauseAllEv();
             break;
-        case 0x80080000:
-            _ZN9SoundData7fadeOutEji(s->bgm, 0);
+        case CMD_BGM_CUT:
+            _ZN9SoundData7fadeOutEji(sound->bgm, 0);
             break;
-        case 0x80090000:
+        case CMD_RESUME_ALL:
             _ZN9SoundData9resumeAllEv();
-        case 0x800a0000:
-            if (s->bgm) _ZN9SoundData7playBgmEj(s->bgm);
+            // fall through
+        case CMD_BGM_RESUME:
+            if (sound->bgm) _ZN9SoundData7playBgmEj(sound->bgm);
             break;
-        case 0x800b0000:
-            s->bgm = cmd;
-            func_0208d260(s->bgm);
-            if (s->mode) {
+        case CMD_BGM_START:
+            sound->bgm = cmd;
+            func_0208d260(sound->bgm);
+            if (sound->mode) {
                 ((void (*)(u32))func_02076f0c)(cmd);
             } else {
-                _ZN9SoundData4nop1Ev(*(void**)(data_020dd9a0 + *(u16*)(data_020dd99c + s->bgm * 8) * 12));
-                _Z10Sound_Stopjii(s->bgm, 0xffff, 0);
-                _ZN9SoundData6fadeInEji(s->bgm, 4);
+                // nop1 is empty: what's left of a lookup in the sound tables, all zero here.
+                _ZN9SoundData4nop1Ev(*(void**)(data_020dd9a0 + *(u16*)(data_020dd99c + sound->bgm * 8) * 12));
+                _Z10Sound_Stopjii(sound->bgm, ALL_TRACKS, 0);
+                _ZN9SoundData6fadeInEji(sound->bgm, DEFAULT_FADE);
             }
             break;
-        case 0x800c0000:
-            s->bgm = cmd;
-            _ZN9SoundData7playBgmEj(s->bgm);
-            if (s->mode) {
+        case CMD_BGM_CONTINUE:
+            sound->bgm = cmd;
+            _ZN9SoundData7playBgmEj(sound->bgm);
+            if (sound->mode) {
                 ((void (*)(u32))func_02076f0c)(cmd);
             } else {
-                _ZN9SoundData4nop1Ev(*(void**)(data_020dd9a0 + *(u16*)(data_020dd99c + s->bgm * 8) * 12));
-                _Z10Sound_Stopjii(s->bgm, 0xffff, 0);
-                _ZN9SoundData6fadeInEji(s->bgm, 4);
+                _ZN9SoundData4nop1Ev(*(void**)(data_020dd9a0 + *(u16*)(data_020dd99c + sound->bgm * 8) * 12));
+                _Z10Sound_Stopjii(sound->bgm, ALL_TRACKS, 0);
+                _ZN9SoundData6fadeInEji(sound->bgm, DEFAULT_FADE);
             }
             break;
-        case 0x800d0000:
+        case CMD_PLAY:
             _ZN9SoundData4playEj((u16)cmd);
             ((void (*)(u32))func_02076f0c)(cmd);
             break;
@@ -435,8 +463,8 @@ extern "C" void a5_sound(u32 cmd)
         return;
     }
     if (cmd == 0) return;
-    if (cmd >= 0x190 && cmd <= 0x1f3) {
-        s->bgm = cmd;
+    if (cmd >= FIRST_BGM && cmd <= LAST_BGM) {
+        sound->bgm = cmd;
         func_0208d260((u16)cmd);
     } else {
         _ZN9SoundData4playEj((u16)cmd);
@@ -547,8 +575,8 @@ struct ListNode* List_Find_0207752c(u32 k0, u32 k1) {
 // rom: 0x0207758c Deck_Reseed_0207758c
 void Deck_Reseed_0207758c(u8 kind)
 {
-    u8* c = data_02171d44;
-    c[1] = kind;
+    u8* c = &data_02171d44;
+    *(u8*)((u32)c + 1) = kind;
     c[0] = Rand32() % 15;
 }
 
@@ -572,20 +600,14 @@ void Deck_Shuffle_020775c4(void)
 }
 
 // rom: 0x02077650 Deck_Pick_02077650
-struct DeckCur { u8 pos; u8 kind; u8 deck[15]; };
-asm u8 Deck_Pick_02077650(void)
+u8 Deck_Pick_02077650(void)
 {
-    ldr r2, =REGW(0x02171d44, 0x02171d24, 0x02171e04)
-    ldr r3, =REGW(0x02171d46, 0x02171d26, 0x02171e06)
-    ldrb ip, [r2]
-    add r1, ip, #1
-    and r0, r1, #0xff
-    cmp r0, #0xf
-    strb r1, [r2]
-    movhs r1, #0
-    ldrb r0, [r3, ip]
-    strhsb r1, [r2]
-    bx lr
+    u8 cur = data_02171d44;
+    data_02171d44 = cur + 1;
+    u8 result = data_02171d46[cur];
+    if (data_02171d44 >= 15)
+        data_02171d44 = 0;
+    return result;
 }
 
 // The record view the deck spawner touches: list link, byte kind keys and signed tile coords.
@@ -613,9 +635,9 @@ void Spawn_FromDeck_02077684(u32 forceNull)
     if (forceNull != 0 && func_020774cc(3, 9) <= g_0212c7c8[0] * 2 + 1) {
         r = (DeckRec*)func_0204bd80(9);
         if (r != 0)
-            r->id = data_02171d44[1];
+            r->id = *(u8*)((u32)&data_02171d44 + 1);
     } else {
-        r = (DeckRec*)F_02076858(0, data_020dc620[data_02171d44[1]], 0);
+        r = (DeckRec*)F_02076858(0, data_020dc620[*(u8*)((u32)&data_02171d44 + 1)], 0);
     }
     if (r == 0)
         return;
@@ -649,55 +671,37 @@ void Spawn_FromDeck_02077684(u32 forceNull)
 
 // rom: 0x02077810 MainMode10
 extern "C" void MainMode10(void) { data_02116708[g_mode500[0]](); }
+extern "C" u8 data_0212caf0[];
+extern "C" u32 data_0212c558;
+extern "C" u16 data_0212c540;
 // rom: 0x02077834 MainMode_Enter_02077834
 // The mode enter: one-shot guarded, clears every per-mode global and advances the mode index.
-asm void MainMode_Enter_02077834(void)
+void MainMode_Enter_02077834(void)
 {
-    stmfd sp!, {r4, lr}
-    ldr r0, =REGW(0x0212c5ac, 0x0212c58c, 0x0212c66c)
-    ldrb r0, [r0]
-    cmp r0, #0
-    ldmnefd sp!, {r4, pc}
-    bl func_0202a60c
-    mov r4, #0
-    mov r1, #0x5000000
-    ldr r0, =REGW(0x021355a0, 0x02135580, 0x02135660)
-    strh r4, [r1]
-    strh r4, [r0]
-    bl func_0204bbb8
-    bl func_0204bb9c
-    bl func_020247b8
-    bl Pool_Reset
-    bl func_02080e58
-    bl Msg_ClearCounters
-    bl func_0204e58c
-    bl func_0202a5f4
-    bl func_0204a048
-    bl func_0204a0b4
-    ldr r0, =REGW(0x0212caf0, 0x0212cad0, 0x0212cbb0)
-    mov r1, #0x1c0
-    bl func_02029a50
-    bl MM06_ResetAll
-    ldr r0, =En_table
-    ldr r1, =REGW(0x0212c558, 0x0212c538, 0x0212c618)
-    strb r4, [r0, #0x1d8]
-    strb r4, [r0, #0x144]
-    strb r4, [r0, #0xb0]
-    strb r4, [r0, #0x1c]
-    ldr r0, =REGW(0x0212c540, 0x0212c520, 0x0212c600)
-    str r4, [r1]
-    strh r4, [r0]
-    ldr r0, =g_entTick
-    ldr r1, =REGW(0x0212c75c, 0x0212c73c, 0x0212c81c)
-    strb r4, [r0, #0x12]
-    ldrh r2, [r1]
-    ldr r0, =g_mode500
-    orr r2, r2, #0x1000
-    strh r2, [r1]
-    ldrb r1, [r0]
-    add r1, r1, #1
-    strb r1, [r0]
-    ldmia sp!, {r4, pc}
+    if (g_0212c5ac[0])
+        return;
+    func_0202a60c();
+    *(volatile u16*)0x05000000 = 0;
+    g_021355a0 = 0;
+    func_0204bbb8();
+    func_0204bb9c();
+    func_020247b8();
+    Pool_Reset();
+    func_02080e58();
+    Msg_ClearCounters();
+    func_0204e58c();
+    func_0202a5f4();
+    func_0204a048();
+    func_0204a0b4();
+    func_02029a50(data_0212caf0, 0x1c0);
+    MM06_ResetAll();
+    u8* actors = (u8*)En_table;
+    actors[0x1c] = actors[0xb0] = actors[0x144] = actors[0x1d8] = 0;
+    data_0212c558 = 0;
+    data_0212c540 = 0;
+    ((u8*)g_entTick)[0x12] = 0;
+    g_0212c75c |= 0x1000;
+    g_mode500[0]++;
 }
 
 // rom: 0x0207790c MainMode_Tick_0207790c

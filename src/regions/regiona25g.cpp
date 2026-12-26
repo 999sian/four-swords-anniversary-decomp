@@ -4,6 +4,7 @@
 
 #include "regiona25g.h"
  #include "../region.h"
+#include "regiona25g_item.h"
 
 extern "C" void _Z11Game_IsBusyv(...);
 extern "C" u8 data_02115b04[];
@@ -200,57 +201,60 @@ extern "C" void func_02065a28(Actor* a)
 extern "C" void func_02065a78(void* self)
 { typedef void (*StateHandler)(void*); ((StateHandler*)data_02115ad0)[((unsigned char*)self)[20]](self); }
 
-// rom: 0x02065a94 Actor_EnterCarry
-void Actor_EnterCarry(Actor* a)
+// Sets up an item object: either the icon shown for a second above the player who has just taken it, or an
+// item on the ground. ITEM_UNIQUE isn't put down when a player holds it or another one lies in the stage.
+// rom: 0x02065a94 func_02065a94
+extern "C" void func_02065a94(Actor* self)
 {
-    a->flags = (a->flags & ~3u) | 1;
-    a->a1b = 0xb;
-    a->anim3 = (u32)data_02115ad8;
-    a->flags = (a->flags & ~0xf0000u) | ((((u32 (*)(u8))func_02025d8c)(a->a0a) << 28) >> 12);
-    if (a->a0b != 0) {
-        if (a->a0a == 0xff) {
-            a->flags = (a->flags & ~0xc0u) | 0x80;
-            a->a20 = 0xe8;
+    GroundItem* ground = (GroundItem*)self;
+    self->flags = (self->flags & ~SPRITE_VISIBLE_MASK) | SPRITE_VISIBLE;
+    self->a1b = 0xb;
+    self->anim3 = (u32)gItemHitbox;
+    self->flags = (self->flags & ~SPRITE_PALETTE_MASK) | ((((u32 (*)(u8))ItemIcon_GetPalette)(ground->item) << 28) >> 12);
+    if (ground->shownByPlayer != 0) {
+        if (ground->item == ITEM_FIXED_ICON) {
+            self->flags = (self->flags & ~SPRITE_TILE_HIGH_MASK) | SPRITE_TILE_200;
+            ground->tile = ITEM_FIXED_ICON_TILE;
         } else {
-            a->flags = (a->flags & ~0xc0u) | 0x80;
-            a->a20 = ((u8 (*)(u8))Pad_AllocSound)(a->a0a);
+            self->flags = (self->flags & ~SPRITE_TILE_HIGH_MASK) | SPRITE_TILE_200;
+            ground->tile = ((u8 (*)(u8))ItemIcon_Load)(ground->item);
         }
-        a->flags = (((a->flags & ~0xc000u) | 0x4000) & ~0xc0000000u) | 0x40000000;
-        a->timer = 0x3c;
-        Obj_SetTile(a, 0);
+        self->flags = (((self->flags & ~SPRITE_PRIORITY_MASK) | SPRITE_PRIORITY_1) & ~SPRITE_LAYER_MASK) | SPRITE_LAYER_1;
+        ground->timer = ITEM_SHOWN_FRAMES;
+        Obj_SetTile(self, ITEM_FRAME_SHOWN);
     } else {
-        if (a->a0a == 0x10) {
+        if (ground->item == ITEM_UNIQUE) {
             u8 i;
-            Actor* e;
-            for (i = 0; i < g_ctx->live; i++) {
-                if (g_party[i].f1c == 0x10) {
-                    ((void (*)(Actor*))Ent_Free)(a);
+            Actor* other;
+            for (i = 0; i < gItemPlayerCount; i++) {
+                if (PLAYER_HELD_ITEM(i) == ITEM_UNIQUE) {
+                    ((void (*)(Actor*))Ent_Free)(self);
                     return;
                 }
             }
-            e = ((Actor* (*)(int, int))func_0204c250)(0x21, 6);
-            if (e != 0) {
-                if (e->a0a == 0x10 && a != e) {
-                    ((void (*)(Actor*))Ent_Free)(a);
+            other = EntList_FindKind(OBJECT_GROUND_ITEM, ITEM_OBJECT_LIST);
+            if (other != 0) {
+                if (((GroundItem*)other)->item == ITEM_UNIQUE && self != other) {
+                    ((void (*)(Actor*))Ent_Free)(self);
                     return;
                 }
                 for (;;) {
-                    e = ((Actor* (*)(Actor*, int))func_0204c28c)(e, 6);
-                    if (e == 0)
+                    other = EntList_FindNextSame(other, ITEM_OBJECT_LIST);
+                    if (other == 0)
                         break;
-                    if (e->a0a == 0x10 && a != e) {
-                        ((void (*)(Actor*))Ent_Free)(a);
+                    if (((GroundItem*)other)->item == ITEM_UNIQUE && self != other) {
+                        ((void (*)(Actor*))Ent_Free)(self);
                         return;
                     }
                 }
             }
         }
-        a->flags = (a->flags & ~0xc0u) | 0x80;
-        ((void (*)(Actor*))L_02085fac)(a);
-        Obj_SetTile(a, 3);
+        self->flags = (self->flags & ~SPRITE_TILE_HIGH_MASK) | SPRITE_TILE_200;
+        ((void (*)(Actor*))L_02085fac)(self);
+        Obj_SetTile(self, ITEM_FRAME_GROUND);
     }
-    a->state = a->state + 1;
-    ((void (*)(Actor*))func_02065c40)(a);
+    self->state = self->state + 1;
+    ((void (*)(Actor*))func_02065c40)(self);
 }
 
 // rom: 0x02065c40 Actor_CarryStep

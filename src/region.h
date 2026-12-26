@@ -92,18 +92,6 @@ extern "C" inline unsigned int *arm9i_word_021bfb08() { return (unsigned int *)R
 #define data_021bfb04 (*arm9i_word_021bfb04())
 #define data_021bfb08 (*arm9i_word_021bfb08())
 #endif
-/* g_020ad020: Cls_02124b38__vptr_user4 takes its receiver in r0, but the file's prototype says
-   (void) and the whole-image gate blocks editing it; this gives prototype and definition the
-   parameter (same staging as r7c_g2d.h).  No other includer of region.h names the function. */
-#ifdef __cplusplus
-#define Cls_02124b38__vptr_user4(args) Cls_02124b38__vptr_user4(unsigned char* receiver)
-#endif
-/* g_020ad020: Cls_02124b38__vptr_user4 takes its receiver in r0, but the file's prototype says
-   (void) and the whole-image gate blocks editing it; this gives prototype and definition the
-   parameter (same staging as r7c_g2d.h).  No other includer of region.h names the function. */
-#ifdef __cplusplus
-#define Cls_02124b38__vptr_user4(args) Cls_02124b38__vptr_user4(unsigned char* receiver)
-#endif
 /* Names the carving doesn't export: main-mode-5's UI block (0x02171D58) and word view of the
    file records (0x0212C7C8, exported as g_0212c7c8), and the ARM9i Thumb routine at
    0x021870E0, which lives outside the ARM9 image (the original's blx carries no relocation).

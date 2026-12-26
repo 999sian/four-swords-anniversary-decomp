@@ -6,6 +6,7 @@
 #define EXTERN_C_DECL extern "C"
 
 #include "regiona21.h"
+#include "regiona21_tables.h"
 #include "../region.h"
 
 // Linker names for the header's descriptive names (dsd symbols / arm9 lcf aliases).
@@ -105,21 +106,17 @@ extern "C" void data_020cfe60(...);
 
 extern "C" void En_fxTable(...);
 
-extern "C" void GetGlobalContext(...);
+extern "C" u32 Pad_BitMask(u32);
+extern "C" void Func_020852f8(Ent*, int speed, int direction);
 
-extern "C" void Pad_BitMask(...);
-extern "C" void Func_020852f8(...);
-
-extern "C" void data_020cfe0c(...);
-extern "C" void Ent_PlaySfx(...);
+extern "C" void Ent_PlaySfx(int);
 
 extern "C" void Func_0204d634(...);
-extern "C" void data_020cfe40(...);
+extern "C" const u8 data_020cfe40[8];
 
-extern "C" void L_0208ae30(...);
+extern "C" void L_0208ae30(Ent*);
 extern "C" void L_020849f4(...);
 extern "C" void Obj_SetTile(...);
-extern "C" void _Z11Game_IsBusyv(...);
 
 // Defined out of the top so Ent_Aim / Ent_Spawn / Ent_Fight can reach them; all are in this file.
 s32 Ent_TestHit(Ent* e);
@@ -412,51 +409,51 @@ extern "C" void func_0202c5c0(Ent* e)
     data_020cfe10[e->state](e);
 }
 
-// rom: 0x0202c5fc Ent_Place
 extern "C" u16 data_0213492c[];
-extern "C" u8* GetEntryField(u8, s32);
-#define g_tab_1492c ((u16(*)[2])data_0213492c)
-#pragma opt_propagation off
+extern "C" u16 data_0213492e[];
+extern "C" u32 GetEntryField(s32 slot, s32 field);
+
+// rom: 0x0202c5fc Ent_Place
 void Ent_Place(Ent* e)
 {
-    u8 t;
-    u8 kind;
-    u8 tm;
-    u8 f2b;
-    s32 row;
-    u8* rec;
-    e->f78 = ((u32 (*)(u8))Pad_BitMask)(e->kind);
-    e->u74.f74 = ((u32 (*)(u8))Pad_BitMask)(e->slot);
-    t = e->timer;
-    kind = (t >> 4) & 0xf;
-    tm = ((u8*)data_020cfe0c)[t & 0xf];
-    f2b = e->x & 0x3f;
-    row = (e->u34.h.y >> 6) & 0x3f;
+    e->f78 = Pad_BitMask(e->kind);
+    u32 mask = Pad_BitMask(e->slot);
+
+    // The spawn record packs the shot settings and placement indices into timer, x and y.
+    u8 kind = (e->timer >> 4) & 0xf;
+    s16 group = (e->u34.h.y >> 6) & 0x3f;
+    e->u74.f74 = mask;
     e->kind = kind;
-    e->timer = tm;
-    e->f2b = f2b;
-    rec = GetEntryField(e->f52, row);
-    rec += (e->u34.h.y & 0x3f) * 6;
-    e->x = (rec[0] << 4) + 8 + g_tab_1492c[e->f52][0];
-    e->u34.h.y = (rec[1] << 4) + 8 + g_tab_1492c[e->f52][1];
-    ((void (*)(Ent*))L_0208ae30)(e);
-    e->u70.f70 = g_tab_1492c[e->f52][0] + (rec[2] << 4);
-    e->f72 = g_tab_1492c[e->f52][1] + (rec[3] << 4);
-    e->u7c.h.lo = (rec[4] << 4) + 0x10;
-    e->u7c.h.hi = (rec[5] << 4) + 0x10;
-    if (!(e->kind & 1)) {
+    e->shotInterval = EntTables::data_020cfe0c[e->timer & 0xf];
+    e->dir = e->x & 0x3f;
+
+    // The muzzle and trigger rectangle are in tiles relative to the slot origin.
+    struct Placement { u8 x, y, left, top, width, height; };
+    const Placement* placements = (const Placement*)GetEntryField(e->f52, group);
+    s32 index = e->u34.h.y & 0x3f;
+    const Placement* rec = &placements[index];
+    e->x = rec->x * 16 + 8 + data_0213492c[e->f52 * 2];
+    e->u34.h.y = rec->y * 16 + 8 + data_0213492e[e->f52 * 2];
+    L_0208ae30(e);
+
+    e->u70.zoneX = data_0213492c[e->f52 * 2] + rec->left * 16;
+    e->zoneY = rec->top * 16 + data_0213492e[e->f52 * 2];
+    e->u7c.zone.w = rec->width * 16 + 16;
+    e->u7c.zone.h = rec->height * 16 + 16;
+
+    if ((e->kind & 1) == 0) {
         e->state = 2;
     } else {
         e->state = 1;
-        e->timer2 = e->timer + (Rand32() & 3);
+        e->shotCooldown = e->shotInterval + (Rand32() & SHOOTER_COOLDOWN_JITTER_MASK);
     }
-    if (!(e->f2b & 0x20)) {
-        e->timer2 = e->timer;
+    if ((e->dir & SHOOTER_AIM_AT_PLAYER) == 0) {
+        e->shotCooldown = e->shotInterval;
         return;
     }
-    e->timer2 = e->timer + (Rand32() & 3);
+    e->shotCooldown = e->shotInterval + (Rand32() & SHOOTER_COOLDOWN_JITTER_MASK);
 }
-#pragma opt_propagation reset
+
 // rom: 0x0202c768 Ent_CheckMask
 void Ent_CheckMask(Ent* e)
 {
@@ -995,241 +992,182 @@ void Ent_Follow(Ent* e)
     func_0204be88(e);
 }
 
-// rom: 0x0202d5bc Ent_FightStep
-s32 Game_IsBusy(void);
-#pragma push
-#pragma opt_propagation off
-#pragma opt_lifetimes off
-void Ent_FightStep(Ent* e) {
-    Ent* a;
-    Ent* b;
-    s32 bitsB;
-    s32 bitsA;
-    s16 stride;
-    s16 rightPos;
-    s16 leftPos;
-    s32 leftDir;
-    s32 rightDir;
-    s32 aloneDir;
-    s16 leftDelta;
-    s16 rightDelta;
-    s16 bothOldRight;
-    s16 rightOnlyOldX;
-    s16 separateOldRight;
-    s16 leftChainOldX;
-    s16 leftOnlyOldX;
-    s16 rightChainOldX;
-    s16 dist;
-    s16 rightOldX;
-    s16 separateOldLeft;
-    s16 leftOldX;
-    s32 offsetA;
-    s32 offsetB;
-    u8 flags;
-    u32 sum;
-    u8 selectors;
-    u8 mode;
-    u8 speedA;
-    u8* state;
-    const u8* speeds;
-    u8 speedB;
-    Ent* separateLeft;
-    Ent* separateRight;
-    Ent* leftChain;
-    Ent* rightChain;
-    Ent* leftFirst;
-    Ent* leftSecond;
-    Ent* rightFirst;
-    Ent* rightSecond;
-    Ent* bothRight;
-    Ent* bothLeft;
-    void* ctx;
-
-    selectors = e->u74.h.f75;
-    bitsB = selectors & 0x30;
-    rightPos = ((Ent*)e->u7c.f7c)->x;
-    bitsA = selectors & 3;
-    stride = 0x94;
-    offsetA = (s16)bitsA * stride;
-    leftPos = ((Ent*)e->f78)->x;
-    bitsB = bitsB >> 4;
-    bitsB = (u8)bitsB;
-    dist = rightPos - leftPos;
-    offsetB = (s16)bitsB * stride;
-    a = *(Ent**)((u8*)En_fxTable + offsetA);
-    b = *(Ent**)((u8*)En_fxTable + offsetB);
-    ctx = ((void* (*)(void))GetGlobalContext)();
-    mode = e->u74.h.f75 & 0xCC;
-    if ((s32)mode > 0x4c) goto high;
-    if ((s32)mode >= 0x4c) { leftDir = 0x18; goto left; }
-    if ((s32)mode > 0xc) goto mid;
-    aloneDir = 0x18;
-    if ((s32)mode >= 0xc) goto leftOnly;
-    if (mode == 4) goto leftSeparate;
-    return;
-mid:
-    if ((s32)mode > 0x44) return;
-    if ((s32)mode < 0x40) return;
-    if (mode == 0x40) goto rightSeparate;
-    if (mode == 0x44) goto separate;
-    return;
-high:
-    rightDir = 8;
-    if ((s32)mode > 0xc4) goto highest;
-    if ((s32)mode >= 0xc4) goto right;
-    if (mode == 0xc0) goto rightOnly;
-    return;
-highest:
-    if (mode == 0xcc) goto both;
-    return;
-leftOnly:
-        if (dist == 0) {
-            leftOnlyOldX = a->x;
-            Func_020852f8(a, 0x40, aloneDir);
-            e->x = (s16) (e->x + (s16) (a->x - leftOnlyOldX));
-            if (e->u70.b.lo == 0) {
-                return;
-            }
-            e->u70.b.lo = 0U;
-            Ent_PlaySfx(0x96);
-            return;
-        }
-leftSeparate:
-        if (dist == 0) {
-            return;
-        }
-        state=(&g_rec94[0].rstate)+offsetA;
-        speeds=(const u8*)data_020cfe40;
-        speedA=speeds[dist >> 2];
-        *state=0;
-        a->f3e = aloneDir;
-        a->f42 = speedA;
-        a->f3d = (s8) (0 - speedA);
-        e->x = (s16) ((Ent*)e->f78)->x;
-        if ((((s32 (*)(void*))Game_IsBusy)(ctx) == 0) && (mode != 4)) {
-            a->f42 = 0U;
-        }
-        if (e->u70.b.lo == 0) {
-            return;
-        }
-        e->u70.b.lo = 0U;
+static inline void Ent_StopPull(Ent* e)
+{
+    if (e->u70.b.lo != 0) {
+        e->u70.b.lo = 0;
         Ent_PlaySfx(0x96);
-        return;
-rightOnly:
-        if (dist == 0) {
-            rightOnlyOldX = b->x;
-            Func_020852f8(b, 0x40, rightDir);
-            e->x = (s16) (e->x + (s16) (b->x - rightOnlyOldX));
-            if (e->u70.b.lo == 0) {
-                return;
-            }
-            e->u70.b.lo = 0U;
-            Ent_PlaySfx(0x96);
-            return;
-        }
-rightSeparate:
-        if (dist == 0) {
-            return;
-        }
-        speedB = ((u8*)data_020cfe40)[dist >> 2];
-        b->f3e = 8;
-        (&g_rec94[0].rstate)[offsetB] = 0;
-        b->f42 = speedB;
-        b->f3d = (s8) (0 - speedB);
-        e->x = (s16) ((Ent*)e->u7c.f7c)->x;
-        if ((((s32 (*)(void*))Game_IsBusy)(ctx) == 0) && (mode != 0x40)) {
-            b->f42 = 0U;
-        }
-        if (e->u70.b.lo == 0) {
-            return;
-        }
-        e->u70.b.lo = 0U;
-        Ent_PlaySfx(0x96);
-        return;
-separate:
-        if (dist == 0) {
-            return;
-        }
-        separateLeft = ((Ent*)e->f78);
-        separateOldLeft = separateLeft->x;
-        Func_020852f8(separateLeft, 0x20, 8);
-        a->x = (s16) (a->x + (s16) (((Ent*)e->f78)->x - separateOldLeft));
-        separateRight = ((Ent*)e->u7c.f7c);
-        separateOldRight = separateRight->x;
-        Func_020852f8(separateRight, 0x20, 0x18);
-        b->x = (s16) (b->x + (s16) (((Ent*)e->u7c.f7c)->x - separateOldRight));
-        if (e->u70.b.lo == 0) {
-            return;
-        }
-        e->u70.b.lo = 0U;
-        Ent_PlaySfx(0x96);
-        return;
-left:
-        leftOldX = a->x;
-        Func_020852f8(a, 0x40, 0x18);
-        leftDelta = a->x - leftOldX;
-        b->x = (s16) (b->x + leftDelta);
-        leftFirst = ((Ent*)e->f78);
-        e->x = (s16) (e->x + leftDelta);
-        leftFirst->x = (s16) (leftFirst->x + leftDelta);
-        leftSecond = ((Ent*)e->u7c.f7c);
-        leftSecond->x = (s16) (leftSecond->x + leftDelta);
-        leftChain = ((Ent*)e->u7c.f7c);
-        leftChainOldX = leftChain->x;
-        if ((leftChainOldX - ((Ent*)e->f78)->x) != 0) {
-            Func_020852f8(leftChain, 0x20, leftDir);
-            b->x = (s16) (b->x + (s16) (((Ent*)e->u7c.f7c)->x - leftChainOldX));
-            e->x = (s16) ((s32) (((Ent*)e->u7c.f7c)->x + ((Ent*)e->f78)->x) >> 1);
-        }
-        if (e->u70.b.lo == 0) {
-            return;
-        }
-        e->u70.b.lo = 0U;
-        Ent_PlaySfx(0x96);
-        return;
-right:
-        rightOldX = b->x;
-        Func_020852f8(b, 0x40, rightDir);
-        rightDelta = b->x - rightOldX;
-        a->x = (s16) (a->x + rightDelta);
-        rightFirst = ((Ent*)e->f78);
-        e->x = (s16) (e->x + rightDelta);
-        rightFirst->x = (s16) (rightFirst->x + rightDelta);
-        rightSecond = ((Ent*)e->u7c.f7c);
-        rightSecond->x = (s16) (rightSecond->x + rightDelta);
-        rightChain = ((Ent*)e->f78);
-        rightChainOldX = rightChain->x;
-        if ((((Ent*)e->u7c.f7c)->x - rightChainOldX) != 0) {
-            Func_020852f8(rightChain, 0x20, rightDir);
-            a->x = (s16) (a->x + (s16) (((Ent*)e->f78)->x - rightChainOldX));
-            e->x = (s16) ((s32) (((Ent*)e->u7c.f7c)->x + ((Ent*)e->f78)->x) >> 1);
-        }
-        if (e->u70.b.lo == 0) {
-            return;
-        }
-        e->u70.b.lo = 0U;
-        Ent_PlaySfx(0x96);
-        return;
-both:
-    leftDir = 0x18;
-        dist = a->x;
-        Func_020852f8(a, 0x40, 0x18);
-        leftDelta = a->x - dist;
-        bothLeft = ((Ent*)e->f78);
-        bothLeft->x = (s16) (bothLeft->x + leftDelta);
-        bothOldRight = b->x;
-        Func_020852f8(b, 0x40, rightDir);
-        rightDelta = b->x - bothOldRight;
-        bothRight = ((Ent*)e->u7c.f7c);
-        bothRight->x = (s16) (bothRight->x + rightDelta);
-        sum = ((Ent*)e->f78)->x + ((Ent*)e->u7c.f7c)->x;
-        flags = e->u70.b.lo;
-        e->x = (s16) ((s32) (sum + (sum >> 0x1F)) >> 1);
-        if (flags & 4) {
-            return;
-        }
-        e->u70.b.lo = (u8) (flags | 4);
-        Ent_PlaySfx(0x55);
-        return;
+    }
 }
-#pragma pop
+
+// rom: 0x0202d5bc Ent_FightStep
+#pragma opt_propagation on
+void Ent_FightStep(Ent* e)
+{
+    enum {
+        LEFT_PULL = PULL_LEFT_GRIP | PULL_LEFT_DRAG,
+        RIGHT_PULL = PULL_RIGHT_GRIP | PULL_RIGHT_DRAG,
+        BOTH_GRIP = PULL_LEFT_GRIP | PULL_RIGHT_GRIP,
+        DRAG_LEFT = BOTH_GRIP | PULL_LEFT_DRAG,
+        DRAG_RIGHT = BOTH_GRIP | PULL_RIGHT_DRAG,
+        BOTH_PULL = LEFT_PULL | RIGHT_PULL
+    };
+
+    Ent* leftPlayer;
+    Ent* rightPlayer;
+    s16 dist = e->u7c.rightHandle->x - e->leftHandle->x;
+    u8 left = e->u74.h.f75 & PULL_LEFT_PLAYER;
+    u8 right = (e->u74.h.f75 & PULL_RIGHT_PLAYER) >> 4;
+    leftPlayer = g_rec94[left].owner;
+    rightPlayer = g_rec94[right].owner;
+    void* ctx = Game_GetContext();
+    s32 mode = (u8)(e->u74.h.f75 & BOTH_PULL);
+    s16 old;
+    s16 moved;
+    u8 speed;
+
+    if (mode > DRAG_LEFT)
+        goto rightPull;
+
+    // Dragging left no longer needs the original gap: both moves use the same direction.
+    if (mode >= DRAG_LEFT)
+        dist = DIR_LEFT;
+    if (mode >= DRAG_LEFT)
+        goto leftDrags;
+    if (mode > LEFT_PULL)
+        goto gripOnly;
+    if (mode >= LEFT_PULL)
+        goto leftPulls;
+    if (mode == PULL_LEFT_GRIP)
+        goto releaseLeft;
+    return;
+
+gripOnly:
+    if (mode > BOTH_GRIP || mode < PULL_RIGHT_GRIP)
+        return;
+    if (mode == PULL_RIGHT_GRIP)
+        goto releaseRight;
+    if (mode == BOTH_GRIP)
+        goto closeGap;
+    return;
+
+rightPull:
+    if (mode > DRAG_RIGHT)
+        goto checkBothPull;
+    if (mode >= DRAG_RIGHT)
+        goto rightDrags;
+    if (mode == RIGHT_PULL)
+        goto rightPulls;
+    return;
+
+checkBothPull:
+    if (mode == BOTH_PULL)
+        goto pullApart;
+    return;
+
+leftPulls:
+    if (dist == 0) {
+        old = leftPlayer->x;
+        Func_020852f8(leftPlayer, 0x40, DIR_LEFT);
+        e->x += (s16)(leftPlayer->x - old);
+        Ent_StopPull(e);
+        return;
+    }
+releaseLeft:
+    if (dist != 0) {
+        g_rec94[left].rstate = 0;
+        leftPlayer->f3e = DIR_LEFT;
+        speed = data_020cfe40[dist >> 2];
+        leftPlayer->f42 = speed;
+        leftPlayer->f3d = -speed;
+        e->x = e->leftHandle->x;
+        if (!Game_IsWireless(ctx) && mode != PULL_LEFT_GRIP)
+            leftPlayer->f42 = 0;
+        Ent_StopPull(e);
+    }
+    return;
+
+rightPulls:
+    if (dist == 0) {
+        old = rightPlayer->x;
+        Func_020852f8(rightPlayer, 0x40, DIR_RIGHT);
+        e->x += (s16)(rightPlayer->x - old);
+        Ent_StopPull(e);
+        return;
+    }
+releaseRight:
+    if (dist != 0) {
+        g_rec94[right].rstate = 0;
+        rightPlayer->f3e = DIR_RIGHT;
+        speed = data_020cfe40[dist >> 2];
+        rightPlayer->f42 = speed;
+        rightPlayer->f3d = -speed;
+        e->x = e->u7c.rightHandle->x;
+        if (!Game_IsWireless(ctx) && mode != PULL_RIGHT_GRIP)
+            rightPlayer->f42 = 0;
+        Ent_StopPull(e);
+    }
+    return;
+
+closeGap:
+    if (dist != 0) {
+        old = e->leftHandle->x;
+        Func_020852f8(e->leftHandle, 0x20, DIR_RIGHT);
+        leftPlayer->x += (s16)(e->leftHandle->x - old);
+        old = e->u7c.rightHandle->x;
+        Func_020852f8(e->u7c.rightHandle, 0x20, DIR_LEFT);
+        rightPlayer->x += (s16)(e->u7c.rightHandle->x - old);
+        Ent_StopPull(e);
+    }
+    return;
+
+leftDrags:
+    old = leftPlayer->x;
+    Func_020852f8(leftPlayer, 0x40, dist);
+    moved = leftPlayer->x - old;
+    rightPlayer->x += moved;
+    e->x += moved;
+    e->leftHandle->x += moved;
+    e->u7c.rightHandle->x += moved;
+    old = e->u7c.rightHandle->x;
+    if (old - e->leftHandle->x != 0) {
+        Func_020852f8(e->u7c.rightHandle, 0x20, dist);
+        rightPlayer->x += (s16)(e->u7c.rightHandle->x - old);
+        e->x = (e->u7c.rightHandle->x + e->leftHandle->x) >> 1;
+    }
+    Ent_StopPull(e);
+    return;
+
+rightDrags:
+    old = rightPlayer->x;
+    Func_020852f8(rightPlayer, 0x40, DIR_RIGHT);
+    moved = rightPlayer->x - old;
+    leftPlayer->x += moved;
+    e->x += moved;
+    e->leftHandle->x += moved;
+    e->u7c.rightHandle->x += moved;
+    old = e->leftHandle->x;
+    if (e->u7c.rightHandle->x - old != 0) {
+        Func_020852f8(e->leftHandle, 0x20, DIR_RIGHT);
+        leftPlayer->x += (s16)(e->leftHandle->x - old);
+        e->x = (e->u7c.rightHandle->x + e->leftHandle->x) >> 1;
+    }
+    Ent_StopPull(e);
+    return;
+
+pullApart:
+    old = leftPlayer->x;
+    Func_020852f8(leftPlayer, 0x40, DIR_LEFT);
+    moved = leftPlayer->x - old;
+    e->leftHandle->x += moved;
+    old = rightPlayer->x;
+    Func_020852f8(rightPlayer, 0x40, DIR_RIGHT);
+    moved = rightPlayer->x - old;
+    e->u7c.rightHandle->x += moved;
+    moved = (e->leftHandle->x + e->u7c.rightHandle->x) / 2;
+    e->x = moved;
+    if ((e->u70.b.lo & 4) == 0) {
+        e->u70.b.lo |= 4;
+        Ent_PlaySfx(0x55);
+    }
+}

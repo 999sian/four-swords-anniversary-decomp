@@ -58,6 +58,9 @@
 
 #include "regiona10.h"
 #include "../region.h"
+#include "regiona10_results.h"
+#include "regiona10_climb.h"
+#include "regiona10_save.h"
 
 extern "C" void GetWirelessSession(...);
 extern "C" void func_02029d0c(...);
@@ -484,56 +487,59 @@ extern "C" void MM06_SlotDecay(void) {
 // when the slot is live, and folds the selected direction into the key mask.
 struct MM06KeyTblA { u8 b[4]; };
 struct MM06KeyTblB { u8 b[3]; };
+// 0x02053f14: one frame of the pause menu.  The player who paused picks a row and answers its
+// confirmation prompt.  Once the timer has run out and the slot's 0x1000 flag is clear, the chosen
+// action goes into the key mask and the mode moves on to MM06_RollPhase, which decodes it.
 extern "C" void MM06_InputStep(void)
 {
-    MM06KeyTblA a;
-    MM06KeyTblB b;
-    u8* tbls[2];
+    MM06LocalPauseActions localActions;
+    MM06LinkPauseActions linkActions;
+    u8* actionTables[2];
     MM06_ClearInput();
-    a = *(const MM06KeyTblA*)data_020d8138;
-    b = *(const MM06KeyTblB*)data_020d8134;
-    tbls[0] = a.b;
-    tbls[1] = b.b;
+    localActions = gMM06LocalPauseActions;
+    linkActions = gMM06LinkPauseActions;
+    actionTables[0] = localActions.actions;
+    actionTables[1] = linkActions.actions;
     if ((CAM_SLOT & 3) == g_0212C504) {
         MM06_BlitCopy();
-        if (GBE == 0) {
-            if (func_020a1d20(g_02171C84) == 2) {
-                GBA = 0;
-            } else if (func_020a1d20(g_02171C84) == 1) {
-                GBA = ((MM06SceneObj*)g_02171C84)->selection;
+        if (g_02134980->subActive == 0) {
+            if (Scene_GetResult(g_02171C84) == SCENE_RESULT_CANCELLED) {
+                g_02134980->subSelA = 0;
+            } else if (Scene_GetResult(g_02171C84) == SCENE_RESULT_ACCEPTED) {
+                g_02134980->subSelA = MM06_SCENE->selection;
                 GetGlobalContext();
                 if (Game_IsBusy() != 0) {
-                    switch (((MM06SceneObj*)g_02171C84)->selection) {
-                    case 1: GB8 = 0x8fc; GBB = 0; GBD = 4; break;
-                    case 2: GB8 = 0x8fd; GBB = 0; GBD = 3; break;
-                    default: GB8 = 0; break;
+                    switch (MM06_SCENE->selection) {
+                    case 1: g_02134980->msgIdB = 0x8fc; g_02134980->subSelB = 0; g_02134980->subRowB = 4; break;
+                    case 2: g_02134980->msgIdB = 0x8fd; g_02134980->subSelB = 0; g_02134980->subRowB = 3; break;
+                    default: g_02134980->msgIdB = 0; break;
                     }
                 } else {
-                    switch (((MM06SceneObj*)g_02171C84)->selection) {
-                    case 1: GB8 = 0x902; GBB = 0; GBD = 3; break;
-                    case 2: GB8 = 0x8fc; GBB = 0; GBD = 4; break;
-                    case 3: GB8 = 0x8fe; GBB = 0; GBD = 4; break;
-                    default: GB8 = 0; break;
+                    switch (MM06_SCENE->selection) {
+                    case 1: g_02134980->msgIdB = 0x902; g_02134980->subSelB = 0; g_02134980->subRowB = 3; break;
+                    case 2: g_02134980->msgIdB = 0x8fc; g_02134980->subSelB = 0; g_02134980->subRowB = 4; break;
+                    case 3: g_02134980->msgIdB = 0x8fe; g_02134980->subSelB = 0; g_02134980->subRowB = 4; break;
+                    default: g_02134980->msgIdB = 0; break;
                     }
                 }
-                if (GB8 != 0) {
-                    MM06_BlitSetup(GB8, GBD, GBB);
-                    GBE++;
-                    GB2 = 3;
+                if (g_02134980->msgIdB != 0) {
+                    MM06_BlitSetup(g_02134980->msgIdB, g_02134980->subRowB, g_02134980->subSelB);
+                    g_02134980->subActive++;
+                    g_02134980->timer = 3;
                 }
             }
-        } else if (func_020a1d20(g_02171C84) == 2) {
-            GBE--;
-            MM06_BlitSetup(GB6, GBC, GBA);
-            GB2 = 3;
-        } else if (func_020a1d20(g_02171C84) == 1 && ((MM06SceneObj*)g_02171C84)->selection == 0) {
-            GBE--;
-            MM06_BlitSetup(GB6, GBC, GBA);
-            GB2 = 3;
+        } else if (Scene_GetResult(g_02171C84) == SCENE_RESULT_CANCELLED) {
+            g_02134980->subActive--;
+            MM06_BlitSetup(g_02134980->msgIdA, g_02134980->subRowA, g_02134980->subSelA);
+            g_02134980->timer = 3;
+        } else if (Scene_GetResult(g_02171C84) == SCENE_RESULT_ACCEPTED && MM06_SCENE->selection == 0) {
+            g_02134980->subActive--;
+            MM06_BlitSetup(g_02134980->msgIdA, g_02134980->subRowA, g_02134980->subSelA);
+            g_02134980->timer = 3;
         }
     }
-    if (GB2 != 0) {
-        GB2--;
+    if (g_02134980->timer != 0) {
+        g_02134980->timer--;
         return;
     }
     u8 slot = CAM_SLOT & 3;
@@ -542,16 +548,16 @@ extern "C" void MM06_InputStep(void)
     if (g_pflagA[slot] & 0x1000) return;
     if ((CAM_SLOT & 3) == g_0212C504) {
         GetGlobalContext();
-        u8 v = tbls[Game_IsBusy() & 1][GBA];
-        if (v == 1) g_0212C514 |= 0xd0;
-        else if (v == 2) g_0212C514 |= 0xe0;
-        else if (v == 3) g_0212C514 |= 0x70;
+        u8 action = actionTables[Game_IsBusy() & 1][g_02134980->subSelA];
+        if (action == MM06_PAUSE_ACTION_MODE5) g_0212C514 |= MM06_PAUSE_KEYS_MODE5;
+        else if (action == MM06_PAUSE_ACTION_LEAVE) g_0212C514 |= MM06_PAUSE_KEYS_LEAVE;
+        else if (action == MM06_PAUSE_ACTION_RESTART) g_0212C514 |= MM06_PAUSE_KEYS_RESTART;
     } else if ((CAM_SLOT & 3) != g_0212C504) {
         func_02049ed8();
         a5_sound(0x3e);
     }
-    GB2 = 8;
-    GB++;
+    g_02134980->timer = 8;
+    g_02134980->phase++;
 }
 
 // 0x0205420c: pick which of the three motion palettes is live, then roll the entry animation.
@@ -1174,59 +1180,60 @@ extern "C" void MM06_ScrollTick(void)
     ((MM06DispRegs*)g_212c75c)->bg1OfsY = ((MM06DispRegs*)g_212c75c)->bg2OfsY;
 }
 
-// 0x020556c0: the four-phase scroll/wait driver: drop every player that has walked off, then hand
-// the room over to the next sub-state once they have all gone.
+// The screen before the results: lets the players rise, one pixel a frame, each as high as their share of the rupees
+// takes them. When all have arrived it waits a while, fades out and goes on to the mode's next step.
 // rom: 0x020556c0 MM06_ScrollUpdate
 extern "C" void MM06_ScrollUpdate(void)
 {
-    int phase;
+    int step;
     u8 i;
-    u16* bounds = data_021349d8;
-    u32 m;
-    ((void (*)(void))g_0212C564)();
-    MM06_ScrollTick();
+    u16* heights = gClimbHeights;
+    u32 arrived;
+    Objects_Update();
+    Climb_FollowPlayer();
     func_020830ec();
-    phase = g_0212C4DC;
-    switch (phase) {
-    case 0:
-        if (g_0212C5AC[0] != 0) return;
-        g_0212C4DC = phase + 1;
-        MM06_BLK->mask = 0;
-        MM06_BLK->count = 0;
-        a5_sound(0x195);
-    case 1:
-        if ((*(u16*)g_frameCounter & 0xf) == 0) a5_sound(8);
+    step = gClimbStep;
+    switch (step) {
+    case CLIMB_STEP_FADE_IN:
+        if (gFadeRunning != 0) return;
+        gClimbStep = step + 1;
+        MM06_BLK->mask = 0;         // the players who arrived, a bit each
+        MM06_BLK->count = 0;        // and how many they are
+        a5_sound(SOUND_CLIMB_BGM);
+        // the first frame of the next step
+    case CLIMB_STEP_RISE:
+        if ((gFrameCounter & 0xf) == 0) a5_sound(SFX_CLIMB);
         for (i = 0; i < g_playerCount[0]; i++) {
-            if (bounds[i] != 0) {
-                Ent* e = ((Plr*)En_table)[i].e28;
-                if (e->u34.b.h36 <= -16) {
-                    bounds[i] = 0;
+            if (heights[i] != 0) {
+                Ent* player = gClimbPlayers[i].e28;
+                if (player->u34.b.h36 <= CLIMB_TOP_Y) {
+                    heights[i] = 0;
                 } else {
-                    e->u34.b.h36 -= 1;
-                    bounds[i]--;
+                    player->u34.b.h36 -= 1;
+                    heights[i]--;
                 }
-            } else if (!((m = MM06_BLK->mask) & (1 << i))) {
-                MM06_BLK->mask = m | (1 << i);
+            } else if (!((arrived = MM06_BLK->mask) & (1 << i))) {
+                MM06_BLK->mask = arrived | (1 << i);
                 MM06_BLK->count += 1;
-                a5_sound(9);
-                ((Plr*)En_table)[i].b00C = 2;
+                a5_sound(SFX_CLIMB_ARRIVED);
+                gClimbPlayers[i].action = CLIMB_ACTION_ARRIVED;
             }
         }
         if (MM06_BLK->count != g_playerCount[0]) return;
-        g_0212C4DC++;
-        MM06_BLK->timer = 0xb4;
-        a5_sound(0x196);
+        gClimbStep++;
+        MM06_BLK->timer = CLIMB_WAIT_FRAMES;
+        a5_sound(SOUND_CLIMB_END_BGM);
         return;
-    case 2:
+    case CLIMB_STEP_WAIT:
         MM06_BLK->timer = MM06_BLK->timer - 1;
         if (MM06_BLK->timer != 0) return;
-        g_0212C4DC = phase + 1;
-        Pad_SetBlend(1, 8);
+        gClimbStep = step + 1;
+        Fade_Start(FADE_OUT_TO_BLACK, 8);
         return;
-    case 3:
-        if (g_0212C5AC[0] != 0) return;
-        g_mode500[0]++;
-        g_0212C4DC = 0;
+    case CLIMB_STEP_FADE_OUT:
+        if (gFadeRunning != 0) return;
+        gModeStep++;
+        gClimbStep = 0;
         return;
     }
 }
@@ -1238,225 +1245,236 @@ extern "C" MM06Sort data_02171d00[4];
 // 0x021351A0: a second 16-entry record table; MM06_SortBuild clears entries 8..15.
 extern "C" MM06Sort data_021351a0[16];
 
-// 0x020558c0: clear the upper half of 0x021351A0, insertion-sort the four records by group, then
-// place every player's entity: the busy (wireless) branch stacks them by group height from
-// data_02115278, the local branch parks them at y 0x178.
+// 0x020558c0: line the players up for the results screen, by rank (see MM06_RankPlayers). In wireless
+// play the best stand at the top and the others further down, each with their rank shown; in local
+// play all stand side by side, with a pose that depends on the party's rupees (ROOM_CFG->score).
 extern "C" void MM06_SortBuild(void)
 {
     s8 i;
     s8 j;
-    s8 top;
-    u8 id;
-    u8 grp;
-    u16 h;
-    MM06Sort* r = data_02171d00;
+    s8 lastRank;
+    u8 playerId;
+    u8 rank;
+    u16 rupees;
+    MM06PlayerRank* ranks = (MM06PlayerRank*)gMM06PlayerRanks;
 
-    for (i = 8; i < 16; i++) {
-        data_021351a0[i].id = 0xff;
-        data_021351a0[i].grp = 0xff;
+    for (i = RESULTS_FIRST_RESERVED_SLOT; i < RESULTS_END_RESERVED_SLOT; i++) {
+        ((SpriteTileSlot*)gSpriteTileSlots)[i].slot = SPRITE_SLOT_RESERVED;
+        ((SpriteTileSlot*)gSpriteTileSlots)[i].users = SPRITE_SLOT_RESERVED;
     }
+
+    // Insertion sort, best rank first
     for (i = 1; i < g_playerCount[0]; i++) {
         j = i - 1;
-        id = r[i].id;
-        grp = r[i].grp;
-        h = r[i].h;
-        while (j >= 0 && r[j].grp > grp) {
-            r[j + 1] = r[j];
+        playerId = ranks[i].playerId;
+        rank = ranks[i].rank;
+        rupees = ranks[i].rupees;
+        while (j >= 0 && ranks[j].rank > rank) {
+            ranks[j + 1] = ranks[j];
             j--;
         }
-        r[j + 1].id = id;
-        r[j + 1].grp = grp;
-        r[j + 1].h = h;
+        ranks[j + 1].playerId = playerId;
+        ranks[j + 1].rank = rank;
+        ranks[j + 1].rupees = rupees;
     }
-    top = r[g_playerCount[0] - 1].grp;
+
+    lastRank = ranks[g_playerCount[0] - 1].rank;
     for (i = 0; i < g_playerCount[0]; i++) {
         GetGlobalContext();
         if (Game_IsBusy() != 0) {
-            if (r[i].grp == 0) {
-                En_setKindFlags(r[i].id, 0xff, 0);
-                g_players[r[i].id].e28->u34.b.h36 = 0x178;
-                if (ROOM_CFG->score != 0 && ROOM_CFG->flag02 == 0) F_02076858(0xd, 8, r[i].id);
-            } else if (top == r[i].grp) {
-                g_players[r[i].id].b00C = 7;
-                g_players[r[i].id].e28->u34.b.h36 = data_02115278[g_playerCount[0] * 3 + 2] + 0x178;
+            if (ranks[i].rank == 0) {
+                En_setKindFlags(ranks[i].playerId, 0xff, 0);
+                g_players[ranks[i].playerId].e28->u34.b.h36 = RESULTS_BASE_Y;
+                if (ROOM_CFG->score != 0 && ROOM_CFG->flag02 == 0)
+                    Actor_Spawn(RESULTS_ACTOR_CLASS, RESULTS_ACTOR_WINNER, ranks[i].playerId);
+            } else if (lastRank == ranks[i].rank) {
+                g_players[ranks[i].playerId].action = RESULT_ACTION_POOR;
+                g_players[ranks[i].playerId].e28->u34.b.h36 = gMM06RankYOffsets[g_playerCount[0] * 3 + 2] + RESULTS_BASE_Y;
             } else {
-                g_players[r[i].id].e28->u34.b.h36 = data_02115278[g_playerCount[0] * 3 + r[i].grp - 1] + 0x178;
+                g_players[ranks[i].playerId].e28->u34.b.h36 = gMM06RankYOffsets[g_playerCount[0] * 3 + ranks[i].rank - 1] + RESULTS_BASE_Y;
             }
-            F_02076858(0xd, 9, (u8)(r[i].id | (r[i].grp << 4)));
+            Actor_Spawn(RESULTS_ACTOR_CLASS, RESULTS_ACTOR_RANK, (u8)(ranks[i].playerId | (ranks[i].rank << 4)));
         } else {
-            u8 t = 4;
-            if (ROOM_CFG->score < 1000) t = 7;
-            g_players[r[i].id].b00C = t;
-            g_players[r[i].id].b038 = 0xff;
-            g_players[r[i].id].b039 = 0;
-            g_players[r[i].id].e28->u34.b.h36 = 0x178;
+            u8 action = RESULT_ACTION_GOOD;
+            if (ROOM_CFG->score < RESULTS_GOOD_RUPEES) action = RESULT_ACTION_POOR;
+            g_players[ranks[i].playerId].action = action;
+            g_players[ranks[i].playerId].b038 = 0xff;
+            g_players[ranks[i].playerId].b039 = 0;
+            g_players[ranks[i].playerId].e28->u34.b.h36 = RESULTS_BASE_Y;
         }
     }
 }
 
-// 0x02055b20: the four-phase sprite-placement driver: build the list, wait for the room, then
-// hand over to the next sub-state.
+// The results screen: places the players by rank, keeps them on screen for a while and fades out. Then the mode's
+// next step follows, or, with flag02 set, the next stage right away.
 // rom: 0x02055b20 MM06_SortRun
 extern "C" void MM06_SortRun(void)
 {
-    switch (g_0212C4DC) {
-    case 0:
-        if (g_0212C5AC[0] != 0) return;
-        MM06_SortBuild();
+    switch (gResultsStep) {
+    case RESULTS_STEP_START:
+        if (gFadeRunning != 0) return;
+        MM06_PlacePlayersByRank();
         MM06_BLK->flag27 = 1;
-        ((MM06DispRegs*)&g_0212C75C)->flags = 0x1c40;
-        ((MM06DispRegs*)&g_0212C75C)->bg1OfsX = 0;
-        ((MM06DispRegs*)&g_0212C75C)->bg1OfsY = 0x130;
-        ((MM06DispRegs*)&g_0212C75C)->bg2OfsX = 0;
-        ((MM06DispRegs*)&g_0212C75C)->bg2OfsY = 0x130;
-        ((MM06ScrollFollow*)g_0212C648)->u20 = 0;
-        ((MM06ScrollFollow*)g_0212C648)->u22 = 0x130;
-        g_0212C4DC++;
+        gResultsDisplay->flags = RESULTS_DISPCNT;
+        gResultsDisplay->bg1OfsX = 0;
+        gResultsDisplay->bg1OfsY = RESULTS_SCROLL_Y;
+        gResultsDisplay->bg2OfsX = 0;
+        gResultsDisplay->bg2OfsY = RESULTS_SCROLL_Y;
+        gResultsScroll->u20 = 0;
+        gResultsScroll->u22 = RESULTS_SCROLL_Y;
+        gResultsStep++;
         GetGlobalContext();
         if (Game_IsBusy() != 0) {
-            u16 t;
-            if (ROOM_CFG->flag02 != 0 || ROOM_CFG->score == 0) t = 0x12c;
-            else t = 0x294;
-            g_entTick[1] = t;
+            u16 frames;
+            if (ROOM_CFG->flag02 != 0 || ROOM_CFG->score == 0) frames = RESULTS_FRAMES_NO_WINNER;
+            else frames = RESULTS_FRAMES_WINNER;
+            gResultsTimer = frames;
         } else {
-            g_entTick[1] = 0xb4;
+            gResultsTimer = RESULTS_FRAMES_LOCAL;
         }
-        Pad_SetBlend(0, 4);
+        Fade_Start(FADE_IN_FROM_BLACK, 4);
         break;
-    case 1:
-        if (g_0212C5AC[0] != 0) return;
-        g_0212C4DC++;
+    case RESULTS_STEP_FADE_IN:
+        if (gFadeRunning != 0) return;
+        gResultsStep++;
         break;
-    case 2:
-        g_entTick[1]--;
-        if (g_entTick[1] != 0) break;
-        g_0212C4DC++;
-        a5_sound(0x80040000);
-        Pad_SetBlend(1, 8);
+    case RESULTS_STEP_SHOW:
+        gResultsTimer--;
+        if (gResultsTimer != 0) break;
+        gResultsStep++;
+        a5_sound(SOUND_BGM_FADE_OUT);
+        Fade_Start(FADE_OUT_TO_BLACK, 8);
         break;
-    case 3:
-        if (g_0212C5AC[0] != 0) return;
-        a5_sound(0x80010000);
-        func_0204bb9c();
-        func_0204bbb8();
-        func_02080e58();
-        func_0202a60c();
-        *(vu16*)0x5000000 = 0;
-        *(u16*)g_021355A0 = 0;
-        func_02015b10(0, 0x6000000, 0x20000);
-        MM06RoomParam* pc = ROOM_CFG;
-        if (pc->flag02 != 0) {
-            func_02082ee0(2);
-            g_mode500[0] = 1;
-            pc->f4F = 0x28;
-            Mode2_ActorState7();
+    case RESULTS_STEP_FADE_OUT:
+        if (gFadeRunning != 0) return;
+        a5_sound(SOUND_STOP_ALL);
+        EntPool_ClearMemory();
+        EntPool_InitLists();
+        SpriteGraphics_FreeAll();
+        Display_Reset();
+        REG_BACKDROP_COLOR = 0;
+        gBackdropColor = 0;
+        MIi_CpuClearFast(0, BG_VRAM, BG_VRAM_SIZE);
+        MM06RoomParam* stage = ROOM_CFG;
+        if (stage->flag02 != 0) {
+            MainMode_Set(MAIN_MODE_GAME);
+            gModeStep = 1;
+            stage->f4F = RESULTS_NEXT_STAGE_FLAGS;
+            Stage_PickNext();
         } else {
-            g_0212C4DC = 0;
-            g_mode500[0]++;
+            gResultsStep = 0;
+            gModeStep++;
         }
         break;
     }
     func_020830ec(((void* (*)(void))g_0212C564)());
 }
 
-// 0x02055d28: the four-phase room-entry driver: load the map, wait out the fade, then start the
-// scroll phase.
+// Saves the players' progress after the results screen, shows for two seconds whether that worked, and goes on to
+// the map. When the save file itself is unusable, the save error screen comes instead.
+// rom: 0x02055d28 MM06_PhaseRun
 extern "C" void MM06_PhaseRun(void)
 {
     MM06MessageBoxTemplate box;
-    u16 lines;
-    switch (g_0212C4DC) {
-    case 0: {
-        int hp;
-        func_02029b38(0x15);
-        func_02029d0c(0, 0);
-        ((MM06DataSectionView*)data_02115268)->msgTemplate.messageInterpreter = &((MM06GlobalCtx*)GetGlobalContext())->msgLarge;
-        func_02015af8(&gMM06MessageBoxTemplate, &box, 0x38);
-        hp = ((int (*)(int))Mode2_UpdateHp)(g_0212C504);
-        if (hp == 0) {
-            box.frameFlags = 0x23;
-            lines = ((u32 (*)(int, MM06MessageBoxTemplate*))func_0204c4bc)(0x7ee, &box);
-        } else if ((u32)(hp - 3) <= 1) {
-            func_02082ee0(0xb);
+    u16 rows;
+    switch (gSaveStep) {
+    case SAVE_STEP_START: {
+        int status;
+        Palettes_LoadSet(SAVE_MESSAGE_PALETTES);
+        BgPalette_SetColor(0, 0);
+        gSaveMessageFile = &((MM06GlobalCtx*)GetGlobalContext())->msgLarge;
+        MI_CpuCopy(&gMM06MessageBoxTemplate, &box, sizeof(MM06MessageBoxTemplate));
+        status = Progress_Save(gLocalPlayer);
+        if (status == SAVE_STATUS_OK) {
+            box.frameFlags = SAVED_FRAME;
+            rows = MsgBox_Render(SAVE_MESSAGE_SAVED, &box);
+        } else if ((u32)(status - SAVE_STATUS_FATAL_3) <= SAVE_STATUS_FATAL_4 - SAVE_STATUS_FATAL_3) {
+            MainMode_Set(MAIN_MODE_SAVE_ERROR);     // rows isn't set here, and is used below all the same
         } else {
-            box.frameFlags = 3;
-            lines = ((u32 (*)(int, MM06MessageBoxTemplate*))func_0204c4bc)(0x7dc, &box);
+            box.frameFlags = SAVE_FAILED_FRAME;
+            rows = MsgBox_Render(SAVE_MESSAGE_FAILED, &box);
         }
-        a5_sound(0x79);
-        ((MM06DispRegs*)&g_0212C75C)->bg0OfsX = 0;
-        ((MM06DispRegs*)&g_0212C75C)->bg0OfsY = -(0xc0 - (lines + 2) * 8) / 2;
-        ((MM06DispRegs*)&g_0212C75C)->win0H = data_020ce4d0[18];
-        ((MM06DispRegs*)&g_0212C75C)->flags |= 0x100;
-        Pad_SetBlend(0, 8);
-        MM06_BLK->timer = 0x78;
-        g_0212C4DC++;
+        a5_sound(SFX_SAVE_MESSAGE);
+        gResultsDisplay->bg0OfsX = 0;
+        gResultsDisplay->bg0OfsY = -(SCREEN_HEIGHT - (rows + MESSAGE_FRAME_ROWS) * TILE_SIZE) / 2;
+        gResultsDisplay->win0H = gBgControlValues[SAVE_MESSAGE_BG_CONTROL];     // really BG 0's control
+        gResultsDisplay->flags |= DISPCNT_BG0;
+        Fade_Start(FADE_IN_FROM_BLACK, 8);
+        MM06_BLK->timer = SAVE_MESSAGE_FRAMES;
+        gSaveStep++;
         break;
     }
-    case 1:
-        if (g_0212C5AC[0] != 0) return;
+    case SAVE_STEP_SHOW_MESSAGE:
+        if (gFadeRunning != 0) return;
         MM06_BLK->timer = MM06_BLK->timer - 1;
         if (MM06_BLK->timer != 0) return;
-        Pad_SetBlend(3, 8);
-        g_0212C4DC++;
+        Fade_Start(FADE_OUT_TO_GRAY, 8);
+        gSaveStep++;
         break;
-    case 2:
-        if (g_0212C5AC[0] != 0) return;
-        func_0202a60c();
-        *(vu16*)0x5000000 = 0x6739;
-        *(u16*)g_021355A0 = 0x6739;
-        func_02082ee0(5);
+    case SAVE_STEP_FADE_OUT:
+        if (gFadeRunning != 0) return;
+        Display_Reset();
+        REG_BACKDROP_COLOR = GRAY;
+        gBackdropColor = GRAY;
+        MainMode_Set(MAIN_MODE_MAP);
         break;
     }
 }
 
-// 0x02055f18: build the sort records, insertion-sort them by height (tallest first), give equal
-// heights the same group number, then insertion-sort them back by player id.
+// 0x02055f18: MM06_RankPlayers: fill gMM06PlayerRanks, in player order, with each player's rank by rupees
+// collected. Players with as many share a rank, and the next one's rank counts them all (0, 1, 1, 3). In local
+// play everyone has the party's rupees, so all are first.
 extern "C" void MM06_SortInsert(void)
 {
     s8 i;
     s8 j;
-    u8 id;
-    u8 grp;
-    u16 h;
-    u16 g;
+    u8 playerId;
+    u8 rank;
+    u16 rupees;
+    u16 nextRank;
 
     func_0205611c();
-    MM06Sort* r = data_02171d00;
-    for (i = 0; i < g_playerCount[0]; i++) {
-        r[i].id = i;
-        r[i].grp = 0;
+    MM06PlayerRank* ranks = (MM06PlayerRank*)gMM06PlayerRanks;
+    for (i = 0; i < gPlayerCount; i++) {
+        ranks[i].playerId = i;
+        ranks[i].rank = 0;
         GetGlobalContext();
-        if (Game_IsBusy() != 0) r[i].h = ROOM_CFG->roomBounds[i];
-        else r[i].h = ROOM_CFG->score;
+        if (Game_IsBusy() != 0) ranks[i].rupees = gStageRupees.byPlayer[i];
+        else ranks[i].rupees = gStageRupees.party;
     }
-    for (i = 1; i < g_playerCount[0]; i++) {
+
+    // Insertion sort, most rupees first
+    for (i = 1; i < gPlayerCount; i++) {
         j = i - 1;
-        id = r[i].id;
-        grp = r[i].grp;
-        h = r[i].h;
-        while (j >= 0 && r[j].h < h) {
-            r[j + 1] = r[j];
+        playerId = ranks[i].playerId;
+        rank = ranks[i].rank;
+        rupees = ranks[i].rupees;
+        while (j >= 0 && ranks[j].rupees < rupees) {
+            ranks[j + 1] = ranks[j];
             j--;
         }
-        r[j + 1].id = id;
-        r[j + 1].grp = grp;
-        r[j + 1].h = h;
+        ranks[j + 1].playerId = playerId;
+        ranks[j + 1].rank = rank;
+        ranks[j + 1].rupees = rupees;
     }
-    for (g = 1, i = 1; i < g_playerCount[0]; i++, g++) {
-        if (r[i].h == r[i - 1].h) r[i].grp = r[i - 1].grp;
-        else r[i].grp = g;
+
+    for (nextRank = 1, i = 1; i < gPlayerCount; i++, nextRank++) {
+        if (ranks[i].rupees == ranks[i - 1].rupees) ranks[i].rank = ranks[i - 1].rank;
+        else ranks[i].rank = nextRank;
     }
-    for (i = 1; i < g_playerCount[0]; i++) {
+
+    // Insertion sort, back into player order
+    for (i = 1; i < gPlayerCount; i++) {
         j = i - 1;
-        id = r[i].id;
-        grp = r[i].grp;
-        h = r[i].h;
-        while (j >= 0 && r[j].id > id) {
-            r[j + 1] = r[j];
+        playerId = ranks[i].playerId;
+        rank = ranks[i].rank;
+        rupees = ranks[i].rupees;
+        while (j >= 0 && ranks[j].playerId > playerId) {
+            ranks[j + 1] = ranks[j];
             j--;
         }
-        r[j + 1].id = id;
-        r[j + 1].grp = grp;
-        r[j + 1].h = h;
+        ranks[j + 1].playerId = playerId;
+        ranks[j + 1].rank = rank;
+        ranks[j + 1].rupees = rupees;
     }
 }

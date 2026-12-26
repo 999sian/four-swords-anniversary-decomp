@@ -2,6 +2,7 @@
 
 #include "region.h"
 #include "pane.h"
+#include "../state/state.h"
 using ntmv::m2d::Allocator;
 using ntmv::m2d::Pane;
 using ntmv::m2d::Page;
@@ -32,7 +33,6 @@ extern "C" int func_020b4d68(void)
 }
 
 struct Vec2_020b4db0 { int x, y; };
-extern "C" unsigned char g_sceneMgr[];
 extern "C" unsigned char g_subTail[];
 extern "C" Vec2_020b4db0 data_020ded8c;
 
@@ -41,12 +41,12 @@ extern "C" void func_020b4db0(int slot)
 {
     unsigned char i = slot + 0x17;
     Vec2_020b4db0 v = data_020ded8c;
-    *(int*)(*(unsigned char**)(*(unsigned char**)(g_sceneMgr + 4) + 0x34) + i * 0x58 + 0x28) = 0;
-    *(int*)(*(unsigned char**)(*(unsigned char**)(g_sceneMgr + 4) + 0x34) + i * 0x58 + 0x30) = v.x << 12;
-    *(int*)(*(unsigned char**)(*(unsigned char**)(g_sceneMgr + 4) + 0x34) + i * 0x58 + 0x34) = v.y << 12;
-    *(unsigned char*)(*(unsigned char**)(*(unsigned char**)(g_sceneMgr + 4) + 0x34) + i * 0x58 + 0x01) = 0;
+    *(int*)(*(unsigned char**)((unsigned char*)g_sceneMgr.scene + 0x34) + i * 0x58 + 0x28) = 0;
+    *(int*)(*(unsigned char**)((unsigned char*)g_sceneMgr.scene + 0x34) + i * 0x58 + 0x30) = v.x << 12;
+    *(int*)(*(unsigned char**)((unsigned char*)g_sceneMgr.scene + 0x34) + i * 0x58 + 0x34) = v.y << 12;
+    *(unsigned char*)(*(unsigned char**)((unsigned char*)g_sceneMgr.scene + 0x34) + i * 0x58 + 0x01) = 0;
     func_020ac8b4(*(unsigned char**)(g_subTail + 0x10c) + 0x3e0, 0x10,
-                  *(unsigned char**)(*(unsigned char**)(g_sceneMgr + 4) + 0x34) + i * 0x58);
+                  *(unsigned char**)((unsigned char*)g_sceneMgr.scene + 0x34) + i * 0x58);
 }
 
 // rom: 0x020b4e60 m2d_PageCtor

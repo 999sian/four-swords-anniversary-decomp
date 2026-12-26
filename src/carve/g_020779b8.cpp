@@ -112,95 +112,74 @@ struct Gfx02116720 {
 };
 struct WlMsg { u16 pal; u16 gfx; u16 sfx; };
 extern "C" const WlMsg data_020dc6bc[];
+struct FrameTick {
+    u16 elapsed, remaining;
+    u8 pad[14];
+    u8 selection;
+};
+extern "C" FrameTick g_0212c5bc;
+extern "C" u32 data_0212c554;
+extern "C" u32 data_0212c550;
+extern "C" u8 data_0212c7c8[];
+extern "C" u8 g_021361a0[];
+extern "C" u16 data_0212c514;
+extern "C" u16 data_0212c510;
+extern "C" u16 data_0212c584[4];
+extern "C" u16 data_0212c58c[4];
+extern "C" u8 data_0212c4f8;
+extern "C" u8 data_0212c4b8;
+extern "C" u16 data_0212c520;
+extern "C" u8 g_021349c0[];
+struct DisplayShadow {
+    u16 flags;
+    u8 pad02[6];
+    u16 bg;
+    u8 pad0a[0x5e];
+    u16 blend;
+    u16 brightness;
+};
+extern "C" DisplayShadow g_mainStartupWork;
+extern "C" u8 data_0212c4dc;
+
 // rom: 0x020779b8 func_020779b8
-extern "C" asm void func_020779b8(void)
+extern "C" void func_020779b8(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    ldr r0, =REGW(0x0212c554, 0x0212c534, 0x0212c614)
-    ldr r1, =REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888)
-    mov r4, #2
-    strb r4, [r1, #7]
-    ldr r2, [r0]
-    ldr r0, =REGW(0x0212c550, 0x0212c530, 0x0212c610)
-    strb r4, [r1, #1]
-    mov r6, #1
-    strb r6, [r1, #5]
-    str r2, [r0]
-    bl func_02021a10
-    bl _Z19ResetLayerTable_Hdrv
-    bl func_0204e5d4
-    bl Msg_Init
-    bl func_02024880
-    mov r5, #0
-    ldr r1, =REGW(0x021361a0, 0x02136180, 0x02136260)
-    mov r0, r5
-    mov r2, #0x1000
-    bl func_02015b10
-    mov r0, r4
-    bl func_02029b38
-    mov r4, #8
-    mov r0, r4
-    bl func_02029b38
-    mov r7, #9
-    mov r0, r7
-    bl func_02029fe8
-    mov r0, r7
-    bl func_020827a8
-    ldr r0, =REGW(0x0212c514, 0x0212c4f4, 0x0212c5d4)
-    ldr r1, =REGW(0x0212c510, 0x0212c4f0, 0x0212c5d0)
-    strh r5, [r0]
-    strh r5, [r1]
-    ldr r0, =REGW(0x0212c584, 0x0212c564, 0x0212c644)
-    ldr r1, =g_entTick
-    strh r5, [r0, #6]
-    strh r5, [r0, #4]
-    strh r5, [r0, #2]
-    strh r5, [r0]
-    ldr r0, =REGW(0x0212c58c, 0x0212c56c, 0x0212c64c)
-    mov r2, #0x1e
-    strh r5, [r0, #6]
-    strh r5, [r0, #4]
-    strh r5, [r0, #2]
-    strh r2, [r1, #2]
-    strh r5, [r0]
-    ldr r0, =REGW(0x0212c4f8, 0x0212c4d8, 0x0212c5b8)
-    strh r5, [r1]
-    ldr r1, =REGW(0x0212c4b8, 0x0212c498, 0x0212c578)
-    strb r5, [r0]
-    ldr r0, =REGW(0x0212c520, 0x0212c500, 0x0212c5e0)
-    strb r6, [r1]
-    ldr r1, =REGW(0x021349c0, 0x021349a0, 0x02134a80)
-    strh r6, [r0]
-    strb r5, [r1, #2]
-    mov r0, r5
-    mov r1, r5
-    bl func_02029d0c
-    ldr r3, =REGW(0x0212c75c, 0x0212c73c, 0x0212c81c)
-    rsb r0, r6, #0xfe00
-    ldrh r1, [r3]
-    ldr ip, =0x1f04
-    mov r6, #0x10
-    orr r1, r1, #0x1640
-    strh r1, [r3]
-    ldrh lr, [r3]
-    ldr r2, =g_mode500
-    ldr r1, =REGW(0x0212c4dc, 0x0212c4bc, 0x0212c59c)
-    and r0, lr, r0
-    strh r0, [r3]
-    strh ip, [r3, #8]
-    strh r6, [r3, #0x68]
-    ldrb r0, [r2]
-    strb r5, [r1]
-    add r0, r0, #1
-    strb r0, [r2]
-    bl func_02077368
-    bl func_020775c4
-    mov r0, r5
-    mov r1, r4
-    bl Pad_SetBlend
-    bl WmManager_instance
-    bl Actor_Actor
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    data_0212c7c8[7] = 2;
+    data_0212c7c8[1] = 2;
+    data_0212c7c8[5] = 1;
+    data_0212c550 = data_0212c554;
+    func_02021a10();
+    _Z19ResetLayerTable_Hdrv();
+    func_0204e5d4();
+    Msg_Init();
+    func_02024880();
+    func_02015b10(0, g_021361a0, 0x1000);
+    func_02029b38(2);
+    func_02029b38(8);
+    func_02029fe8(9);
+    func_020827a8(9);
+    data_0212c510 = 0;
+    data_0212c514 = 0;
+    data_0212c584[0] = data_0212c584[1] = data_0212c584[2] = data_0212c584[3] = 0;
+    data_0212c58c[0] = data_0212c58c[1] = data_0212c58c[2] = data_0212c58c[3] = 0;
+    g_0212c5bc.remaining = 0x1e;
+    g_0212c5bc.elapsed = 0;
+    data_0212c4f8 = 0;
+    data_0212c4b8 = 1;
+    data_0212c520 = 1;
+    g_021349c0[2] = 0;
+    func_02029d0c(0, 0);
+    g_mainStartupWork.flags |= 0x1640;
+    g_mainStartupWork.flags &= ~0x200;
+    g_mainStartupWork.bg = 0x1f04;
+    g_mainStartupWork.blend = 0x10;
+    g_mode500++;
+    data_0212c4dc = 0;
+    func_02077368();
+    func_020775c4();
+    Pad_SetBlend(0, 8);
+    WmManager_instance();
+    Actor_Actor();
 }
 // rom: 0x02077b54 func_02077b54
 struct St_02077ce8;
@@ -220,7 +199,7 @@ extern "C" struct St_02077ce8 data_021349c0;
 extern "C" void func_02077b54(void)
 {
     extern u16 g_0212c58c[4];
-    extern u16 g_0212c584[2];
+    extern u16 g_0212c584[4];
     extern u8 data_0212c4dc;
     extern void (*g_0212c564)(void);
     u8 i;
@@ -229,26 +208,27 @@ extern "C" void func_02077b54(void)
         g_0212c58c[i] = 0;
         g_0212c584[i] = g_0212c58c[i];
     }
-    volatile StageTickState* tick = (volatile StageTickState*)g_entTick;
-    tick->elapsed++;
-    tick->remaining--;
+    g_0212c5bc.elapsed++;
+    g_0212c5bc.remaining--;
     g_0212c510 = 0;
     g_0212c514 = 0;
     g_02134cb0[g_0212c504][g_0212c538 & 15] = 0;
-    if (tick->remaining == 0) {
-        g_0212c9a8.a10 = 0;
-        tick->elapsed = 0;
+    if (g_0212c5bc.remaining == 0) {
+        Ctl* ctl = &g_0212c9a8;
+        int flagAddress = (int)&g_0212c4b8;
+        int fieldAddress = (int)&g_0212c520;
+        ctl->a10 = 0;
+        g_0212c5bc.elapsed = 0;
         *(u32*)(g_0212c7c8 + 0x1c) = 0;
-        g_0212c4b8 = 0;
-        g_0212c520 = 0;
-        g_0212c9a8.a44 = 0;
+        *(u8*)flagAddress = 0;
+        *(u16*)fieldAddress = 0;
+        ctl->a44 = 0;
         Heap_Commit();
         func_0204a0b4();
         func_02029a50(&data_021349c0, 0x28);
         g_mode500++;
         data_0212c4dc = 0;
-        GetGlobalContext();
-        if (_Z11Game_IsBusyv() == 0) {
+        if (((int (*)(void*))_Z11Game_IsBusyv)(GetGlobalContext()) == 0) {
             g_0212c7c8[0x6d] |= 2;
             F_02076858(0x10, 0, 0);
             Func_02076898(0x2e, 0, 0xf0);
@@ -285,7 +265,7 @@ struct Rec_02077ce8 { u8 pad00[0x28]; Node_02077ce8* link; u8 pad2c[0x5f]; u8 f8
 extern "C" St_02077ce8 data_021349c0;
 extern "C" Cnt_02077ce8 g_count_0212c7c8;
 extern "C" u16 g_0212c58c[4];
-extern "C" u16 g_0212c584[2];
+extern "C" u16 g_0212c584[4];
 extern "C" Rec_02077ce8 En_table[];
 struct Fx_02077ce8 { u8* actor; u8 pad[0x90]; };
 extern "C" Fx_02077ce8 En_fxTable[];
@@ -298,21 +278,37 @@ extern "C" List_02077ce8 data_0212c6b0[];
 extern "C" u8 data_0212c4dc;
 extern "C" u32 Rand32(void);
 extern "C" void func_02083fb8(void);
+// Per-frame update of main mode 10: spawns items on a timer while the text list scrolls, runs the
+// actors, then fades the screen out once the list has ended and moves on to the next sub-mode.
 extern "C" void func_02077ce8(void)
 {
+    enum {
+        KEY_READING = 0x1000,      // not a button: the player has a message box open and must stand still
+        REMOTE_PLAYER = 0x80,      // Rec f8B: Mode2SlotBits.remote
+        PHASE_KEYS_OFF = 2,        // data_021349c0.f1: players' keys are ignored from here on
+        PHASE_FADE_OUT = 3,        // data_021349c0.f1: the list has ended
+        STATE_DONE = 3,            // data_021349c0.f0: the fade is over
+        SPAWN_END = 5400,          // frames
+        FLAGS_START = SPAWN_END + 4080,
+        FLAGS_END = SPAWN_END + 7680,
+        DISPCNT_OBJ_OFF = 0xefff,
+        BLEND_SPRITES = 0x3e50,    // BLDCNT: alpha blend, sprites on top
+        BLEND_BG1_BG2 = 0x3e56,    // BLDCNT: the same with BG1 and BG2
+        BLEND_FADED = 0x1000       // BLDALPHA: top layer 0/16, layers below 16/16
+    };
     u8* ctx;
-    u16 k;
+    u16 player;
     int i;
 
     ctx = (u8*)GetGlobalContext();
     WmManager_instance();
     if (func_02028fe8()) {
         func_02029650();
-        for (k = 0; g_count_0212c7c8.n > k; k++) {
-            En_table[k].link->f45 = 0x28;
-            if (data_021349c0.f1 >= 2) {
-                g_0212c58c[k] = 0;
-                g_0212c584[k] = g_0212c58c[k];
+        for (player = 0; g_count_0212c7c8.n > player; player++) {
+            En_table[player].link->f45 = 0x28;
+            if (data_021349c0.f1 >= PHASE_KEYS_OFF) {
+                g_0212c58c[player] = 0;
+                g_0212c584[player] = g_0212c58c[player];
             }
         }
         func_0209e788(ctx + 0x1f8, 0, 0xff);
@@ -320,38 +316,39 @@ extern "C" void func_02077ce8(void)
         g_entTick[0]++;
         GetGlobalContext();
         if (!_Z11Game_IsBusyv()) {
-            if (g_0212c584[0] & 0x1000) MM06_SlotInit(0);
-            if (g_0212c584[1] & 0x1000) MM06_SlotInit(1);
-            En_table[0].f8B = En_table[0].f8B & ~0x80;
-            En_table[1].f8B = En_table[1].f8B & ~0x80;
+            if (g_0212c584[0] & KEY_READING) MM06_SlotInit(0);
+            if (g_0212c584[1] & KEY_READING) MM06_SlotInit(1);
+            En_table[0].f8B = En_table[0].f8B & ~REMOTE_PLAYER;
+            En_table[1].f8B = En_table[1].f8B & ~REMOTE_PLAYER;
             if (WmManager_instance()[1] != 0) {
-                u32 idx = (u8)(WmManager_instance()[0] ^ 1);
-                g_0212c584[idx] |= 0x1000;
-                En_fxTable[idx].actor[0x3d] = 0xfe;
+                u32 other = (u8)(WmManager_instance()[0] ^ 1);
+                g_0212c584[other] |= KEY_READING;
+                En_fxTable[other].actor[0x3d] = 0xfe;
                 {
-                    Rec_02077ce8* e = &En_table[idx];
-                    e->f8B |= 0x80;
+                    Rec_02077ce8* record = &En_table[other];
+                    record->f8B |= REMOTE_PLAYER;
                 }
             }
         }
-        if (data_021349c0.f1 < 3) {
-            u16 t = g_entTick[0];
-            if (t < 0x1518) {
-                if (t % 300 == 0) {
-                    _Z20Deck_Reseed_0207758ch((t / 1800) & 0xff);
+        if (data_021349c0.f1 < PHASE_FADE_OUT) {
+            u16 frame = g_entTick[0];
+            if (frame < SPAWN_END) {
+                if (frame % 300 == 0) {
+                    _Z20Deck_Reseed_0207758ch((frame / 1800) & 0xff);
                     for (i = 0; i < g_count_0212c7c8.n; i++)
                         _Z23Spawn_FromDeck_02077684j(0);
                     _Z23Spawn_FromDeck_02077684j(Rand32() & 1);
                 }
-            } else if (t < 0x1518 + 0xff0) {
-                if (t == 0x1518 + 0x258) {
-                    u8* f = _Z18List_Find_0207752cjj(6, 0x6a);
-                    if (f) f[0x14] = 1;
+            } else if (frame < FLAGS_START) {
+                if (frame == SPAWN_END + 600) {
+                    u8* node = _Z18List_Find_0207752cjj(6, 0x6a);
+                    if (node) node[0x14] = 1;
                 }
-            } else if (t >= 0x1518 + 0x1e00) {
+            } else if (frame >= FLAGS_END) {
                 g_02134954 = 0;
             } else {
-                g_02134954 = 1u << ((t - (0x1518 + 0xff0)) / 600);
+                // One flag at a time, 600 frames each.
+                g_02134954 = 1u << ((frame - FLAGS_START) / 600);
             }
         }
         Msg_Collect();
@@ -366,58 +363,61 @@ extern "C" void func_02077ce8(void)
         {
             u32 phase = *(volatile u8*)&data_021349c0.f1;
             g_0212c618[2] = 0;
-            if (phase >= 3) {
+            if (phase >= PHASE_FADE_OUT) {
                 if (data_021349c0.f2 == 0) {
-                    u16 h;
-                    g_0212c75c.f66 = 0x3e50;
+                    // Fade the sprites out first, one step every 4 frames.
+                    u16 blend;
+                    g_0212c75c.f66 = BLEND_SPRITES;
                     if (!(g_entTick[0] & 3)) {
-                        h = g_0212c75c.f68;
-                        if (h != 0x1000) {
-                            u16 v = (h & 0xff) - 1;
-                            g_0212c75c.f68 = v | ((0x10 - v) << 8);
+                        blend = g_0212c75c.f68;
+                        if (blend != BLEND_FADED) {
+                            u16 alpha = (blend & 0xff) - 1;
+                            g_0212c75c.f68 = alpha | ((0x10 - alpha) << 8);
                         } else {
-                            g_0212c75c.f00 &= 0xefff;
+                            g_0212c75c.f00 &= DISPCNT_OBJ_OFF;
                             g_0212c75c.f68 = 0x10;
-                            g_0212c75c.f66 = 0x3e56;
+                            g_0212c75c.f66 = BLEND_BG1_BG2;
                             data_021349c0.f2 = 1;
                         }
                     }
                 } else {
-                    g_0212c75c.f00 &= 0xefff;
+                    // Then the backgrounds.
+                    g_0212c75c.f00 &= DISPCNT_OBJ_OFF;
                     if (!(g_entTick[0] & 3)) {
-                        if (g_0212c75c.f68 != 0x1000) {
-                            u16 v = (g_0212c75c.f68 & 0xff) - 1;
-                            g_0212c75c.f68 = v | ((0x10 - v) << 8);
+                        if (g_0212c75c.f68 != BLEND_FADED) {
+                            u16 alpha = (g_0212c75c.f68 & 0xff) - 1;
+                            g_0212c75c.f68 = alpha | ((0x10 - alpha) << 8);
                         } else {
-                            if (data_021349c0.f0 != 3) {
+                            if (data_021349c0.f0 != STATE_DONE) {
                                 _Z16Screen9_SpinBackv();
                                 a5_sound(0x80040005);
                             }
-                            data_021349c0.f0 = 3;
+                            data_021349c0.f0 = STATE_DONE;
                         }
                     }
                 }
             } else {
-                Node_02077ce8* n;
+                Node_02077ce8* node;
                 if (!_Z16Screen9_IsActivev()) {
-                    for (n = data_0212c6b0[2].next; n != (Node_02077ce8*)&data_0212c6b0[2]; n = n->next) {
-                        if (n->kind == 3 && n->id == 9) {
-                            func_0203ab30(n);
-                            n->f45 = 0;
+                    // The list has ended: clear away what was spawned and start the fade.
+                    for (node = data_0212c6b0[2].next; node != (Node_02077ce8*)&data_0212c6b0[2]; node = node->next) {
+                        if (node->kind == 3 && node->id == 9) {
+                            func_0203ab30(node);
+                            node->f45 = 0;
                         }
                     }
-                    for (n = data_0212c6b0[3].next; n != (Node_02077ce8*)&data_0212c6b0[3]; n = n->next) {
-                        if (n->kind == 6 && n->id == 0x3d)
-                            func_0205d9c8(n);
+                    for (node = data_0212c6b0[3].next; node != (Node_02077ce8*)&data_0212c6b0[3]; node = node->next) {
+                        if (node->kind == 6 && node->id == 0x3d)
+                            func_0205d9c8(node);
                     }
-                    data_021349c0.f1 = 3;
+                    data_021349c0.f1 = PHASE_FADE_OUT;
                 }
             }
         }
-        if (data_021349c0.f0 == 3) {
-            u32 n = g_count_0212c7c8.f1C + 1;
-            g_count_0212c7c8.f1C = n;
-            if (n > 0x3c) {
+        if (data_021349c0.f0 == STATE_DONE) {
+            u32 doneFrames = g_count_0212c7c8.f1C + 1;
+            g_count_0212c7c8.f1C = doneFrames;
+            if (doneFrames > 60) {
                 g_mode500++;
                 data_0212c4dc = 0;
                 Pad_SetBlend(1, 2);
@@ -426,12 +426,12 @@ extern "C" void func_02077ce8(void)
         }
         func_0202903c();
     } else {
-        u16 z = 0;
-        g_0212c58c[3] = z;
-        z = g_0212c58c[3];
-        g_0212c58c[2] = z;
-        g_0212c58c[1] = z;
-        g_0212c58c[0] = z;
+        u16 none = 0;
+        g_0212c58c[3] = none;
+        none = g_0212c58c[3];
+        g_0212c58c[2] = none;
+        g_0212c58c[1] = none;
+        g_0212c58c[0] = none;
     }
 }
 // rom: 0x020781e8 func_020781e8

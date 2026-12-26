@@ -9,6 +9,7 @@ CodeWarrior's global reordering.
 import argparse
 import re
 from pathlib import Path
+from source_layout import read_routes
 
 ROOT = Path(__file__).resolve().parent.parent
 REGIONS = ("pal", "usa", "jpn")
@@ -60,11 +61,11 @@ def load_model(region):
     return bss, units, symbols
 
 
-def bss_units(models):
+def bss_units(models, routed=()):
     layouts = {}
     for region, (bss, all_units, symbols) in zip(REGIONS, models):
         units = {path: sections[".bss"] for path, sections in all_units.items() if ".bss" in sections}
-        semantic = {path for path in units if set(all_units[path]) != {".bss"}}
+        semantic = {path for path in units if set(all_units[path]) != {".bss"}} | set(routed)
         if not units:
             raise ValueError(f"{region}: no source-owned BSS units")
 
@@ -138,7 +139,8 @@ def emit_symbol(path, region_layouts):
 
 def generate():
     models = [load_model(region) for region in REGIONS]
-    layouts = bss_units(models)
+    routed = {r["owner"] for r in read_routes(ROOT / "dsd/arm9/source_layout.json") if r["section"] == ".bss"}
+    layouts = bss_units(models, routed)
     paths = set(layouts)
     result = {}
     for path in paths:

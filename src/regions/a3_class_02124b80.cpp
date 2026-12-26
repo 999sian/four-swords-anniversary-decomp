@@ -7,6 +7,10 @@
 
 #include "a3_class_02124b80.h"
 #include "../region.h"
+#include "mode_menu.h"
+#include "a3_choice.h"
+#include "a3_scroll.h"
+#include "a3_file_menu.h"
 
 #define REGW_DATA(addr) (REGW(addr, (addr) - 0x20, (addr) + 0xc0))
 
@@ -35,7 +39,7 @@ extern "C" void func_020a8168(...);
 extern "C" void data_020de890(...);
 
 extern "C" const W7Pair data_020de854[];
-extern "C" char data_02124b40[];
+extern "C" unsigned char _ZTV9LayerNode[];
 
 extern "C" void Field_LeaveField(...);
 
@@ -314,77 +318,85 @@ extern "C" u8 g_sub[];
 // 0x0217D348 = g_sub + 0x310C (state.h); the offset is too large to fold, so every use reloads it
 #define A3GFX (*(A3Gfx**)(g_sub + 0x310c))
 
-// rom: 0x020a8904 func_020a8904
+// Draws the save slot page: three rows of six tiles each, one per slot of g_021350b0. A used slot shows
+// its numbers, medals and the best key it holds for each stage; an empty one shows dashes. The tilemaps
+// are only redrawn when the page is dirty, the slots' sprites are added every frame.
 void func_020a8904(LayerNode* p_)
 {
-    A3Page* p = (A3Page*)p_;
-    DrawTbl tbl = PageDrawTable;
-    u32 vals[10];
-    u32 i0;
-    void* scr; u32 i; u32 j; int row; void* dst; u32 k; int y;
-    for (i0 = 0; i0 < 3; i0++) {
-        if (((int (*)(u8))func_020a7324)(i0)) ((void (*)(void*, u8))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, i0);
+    enum { SLOTS = 3, SLOT_ROWS = 6, VALUES = 10, SCREEN_SIZE = 0x600, NAME_TILES = 0x6400, NAME_TILES_SIZE = 0xa80 };
+    enum { PAL_UNSELECTED = 3, PAL_SELECTED = 4 };
+    A3Page* page = (A3Page*)p_;
+    DrawTbl painters = PageDrawTable;
+    u32 values[VALUES];                 // what each painter of PageDrawTable draws
+    u32 entry;
+    void* backScreen; u32 slot; u32 col; int row; void* frontScreen; u32 k; int top;
+    for (entry = 0; entry < SLOTS; entry++) {
+        if (((int (*)(u8))func_020a7324)(entry)) ((void (*)(void*, u8))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, entry);
     }
-    if (p->dirty == 0) return;
-    u8* w = g_sub;
-    p->dirty = 0;
-    func_02015d0c(*(u8**)(w + 0xb0) + 0xc, *(void**)g_02180d9c, 0x600);
-    func_02015d0c(*(u8**)(w + 0xd0) + 0xc, *(void**)g_02180da0, 0x600);
+    if (page->dirty == 0) return;
+    u8* sub = g_sub;
+    page->dirty = 0;
+    // Start from the clean tilemaps: BG1 in front (A3GFX->scr), BG2 behind it.
+    func_02015d0c(*(u8**)(sub + 0xb0) + 0xc, *(void**)g_02180d9c, SCREEN_SIZE);
+    func_02015d0c(*(u8**)(sub + 0xd0) + 0xc, *(void**)g_02180da0, SCREEN_SIZE);
     A3GFX->scr = *(void**)g_02180d9c;
-    scr = *(void**)g_02180da0;
-    for (i = 0; i < 3; i++) {
-        MI_CpuFill8(vals, 0, sizeof(vals));
-        if (((int (*)(u8))func_020a7324)(i)) {
-            data_02124bb4[i].id = i + 0x2328;
-            row = i * 6;
-            y = row + 4;
-            func_0209b3d8(A3GFX->scr, 0x13, y, 3, 0x78);
+    backScreen = *(void**)g_02180da0;
+    for (slot = 0; slot < SLOTS; slot++) {
+        MI_CpuFill8(values, 0, sizeof(values));
+        // func_020a7324: is this slot in use?
+        if (((int (*)(u8))func_020a7324)(slot)) {
+            data_02124bb4[slot].id = slot + 0x2328;     // vf07 turns this id into the slot's name
+            row = slot * SLOT_ROWS;
+            top = row + 4;
+            func_0209b3d8(A3GFX->scr, 0x13, top, 3, 0x78);
             func_0209b394(A3GFX->scr, 0x15, row + 5, 1, 0x55);
-            Slot50* s = &g_021350b0[i];
-            vals[0] = s->a;
-            vals[1] = *(u16*)&s->xlo;
-            if (s->flags & 2) vals[2] = 1;
-            if (s->flags & 1) vals[3] = 1;
-            if (s->flags & 0x200) vals[4] = 1;
-            if (s->flags & 0x400) vals[5] = 1;
-            if (s->flags & 0x1000) vals[6] = 1;
-            if ((s->attr >> 2) & 3) vals[7] = (s->attr >> 2) & 3;
-            if (s->attr & 3) vals[8] = s->attr & 3;
-            if ((s->attr >> 4) & 3) vals[9] = (s->attr >> 4) & 3;
-            dst = A3GFX->scr;
-            for (k = 0; k < 10; k++) {
-                DrawRec* r = &tbl.r[k];
-                r->fn(r->a, r->b + row, vals[k], dst);
+            Slot50* save = &g_021350b0[slot];
+            values[0] = save->a;
+            values[1] = *(u16*)&save->xlo;
+            if (save->flags & 2) values[2] = 1;
+            if (save->flags & 1) values[3] = 1;
+            if (save->flags & 0x200) values[4] = 1;
+            if (save->flags & 0x400) values[5] = 1;
+            if (save->flags & 0x1000) values[6] = 1;
+            // attr: two bits per stage, the best key held for it (see Mode2_ApplyFaceDir).
+            if ((save->attr >> 2) & 3) values[7] = (save->attr >> 2) & 3;
+            if (save->attr & 3) values[8] = save->attr & 3;
+            if ((save->attr >> 4) & 3) values[9] = (save->attr >> 4) & 3;
+            frontScreen = A3GFX->scr;
+            for (k = 0; k < VALUES; k++) {
+                DrawRec* painter = &painters.r[k];
+                painter->fn(painter->a, painter->b + row, values[k], frontScreen);
             }
         } else {
-            row = i * 6;
-            for (j = 0; j < 10; j++) {
-                func_0209b394(scr, j + 8, row + 6, 4, 0x22);
-                func_0209b394(scr, j + 8, row + 7, 4, 0x42);
+            row = slot * SLOT_ROWS;
+            for (col = 0; col < 10; col++) {
+                func_0209b394(backScreen, col + 8, row + 6, 4, 0x22);
+                func_0209b394(backScreen, col + 8, row + 7, 4, 0x42);
             }
-            y = row + 4;
+            top = row + 4;
             for (k = 0; k < 3; k++) {
-                func_0209b394(scr, k + 0x1a, y, 4, 2);
-                func_0209b394(scr, k + 0x1a, row + 5, 4, 0x22);
+                func_0209b394(backScreen, k + 0x1a, top, 4, 2);
+                func_0209b394(backScreen, k + 0x1a, row + 5, 4, 0x22);
             }
         }
-        if (p->sel == i) {
-            func_0209b508(scr, 2, y, 0x1c, 4, 4);
-        } else if (p->child[p->childCount]->kind == 1) {
-            func_0209b4c0(scr, 2, i * 6 + 4, 0x1c, 4);
-            func_0209b4c0(A3GFX->scr, 2, i * 6 + 4, 0x1c, 4);
+        // Highlight the selected row. While the node of kind 1 is open, the other rows are blanked.
+        if (page->sel == slot) {
+            func_0209b508(backScreen, 2, top, 0x1c, 4, PAL_SELECTED);
+        } else if (page->child[page->childCount]->kind == 1) {
+            func_0209b4c0(backScreen, 2, slot * SLOT_ROWS + 4, 0x1c, 4);
+            func_0209b4c0(A3GFX->scr, 2, slot * SLOT_ROWS + 4, 0x1c, 4);
         } else {
-            func_0209b508(scr, 2, y, 0x1c, 4, 3);
+            func_0209b508(backScreen, 2, top, 0x1c, 4, PAL_UNSELECTED);
         }
-        if (p->sel == i || p->child[p->childCount]->kind != 1) _Z11Panel_Reseti(i);
+        if (page->sel == slot || page->child[page->childCount]->kind != 1) _Z11Panel_Reseti(slot);
     }
-    DC_FlushRange(A3GFX->scr, 0x600);
-    DC_FlushRange(scr, 0x600);
-    Vram_LoadScr(1, A3GFX->scr, 0, 0x600);
-    Vram_LoadScr(2, scr, 0, 0x600);
-    u8** chr = (u8**)g_02180da4;
-    DC_FlushRange(*chr + 0x6400, 0xa80);
-    Vram_LoadChr(1, *chr + 0x6400, 0x6400, 0xa80);
+    DC_FlushRange(A3GFX->scr, SCREEN_SIZE);
+    DC_FlushRange(backScreen, SCREEN_SIZE);
+    Vram_LoadScr(1, A3GFX->scr, 0, SCREEN_SIZE);
+    Vram_LoadScr(2, backScreen, 0, SCREEN_SIZE);
+    u8** tiles = (u8**)g_02180da4;
+    DC_FlushRange(*tiles + NAME_TILES, NAME_TILES_SIZE);
+    Vram_LoadChr(1, *tiles + NAME_TILES, NAME_TILES, NAME_TILES_SIZE);
 }
 
 // rom: 0x020a8d78 Cls_02124b80::vf07
@@ -404,8 +416,8 @@ void Cls_02124b80::vf05(u32* cur) {
     Mem_Copy1(&f41, (void*)*cur, 1); (*cur)++;
     Mem_Copy1(&f42, (void*)*cur, 1); (*cur)++;
     Mem_Copy1(&f43, (void*)*cur, 1); (*cur)++;
-    Mem_Copy1(&f48, (void*)*cur, 4); (*cur) += 4;
-    Mem_Copy1(&f4c, (void*)*cur, 32); (*cur) += 32;
+    Mem_Copy1(&history.count, (void*)*cur, 4); (*cur) += 4;
+    Mem_Copy1(&history.values, (void*)*cur, 32); (*cur) += 32;
 }
 
 // rom: 0x020a8e9c Cls_02124b80::vf06
@@ -417,8 +429,8 @@ void Cls_02124b80::vf06(u32* cur) {
     Mem_Copy1((void*)*cur, &f41, 1); (*cur)++;
     Mem_Copy1((void*)*cur, &f42, 1); (*cur)++;
     Mem_Copy1((void*)*cur, &f43, 1); (*cur)++;
-    Mem_Copy1((void*)*cur, &f48, 4); (*cur) += 4;
-    Mem_Copy1((void*)*cur, &f4c, 32); (*cur) += 32;
+    Mem_Copy1((void*)*cur, &history.count, 4); (*cur) += 4;
+    Mem_Copy1((void*)*cur, &history.values, 32); (*cur) += 32;
 }
 
 // rom: 0x020a8f7c Cls_02124b80::vf02
@@ -432,11 +444,11 @@ void Cls_02124b80::vf02() {}
 extern "C" void _ZN12Cls_02124b5c4vf00Ev(LayerNode* self)
 {
     if ((g_0217e2d4[3] & 1) == 0) {
-        *(void**)&g_0217e3d4 = data_02124b40;
+        *(void**)&g_0217e3d4 = (_ZTV9LayerNode + 8);
         *(void**)&g_0217e3d4 = data_02124af8;
         g_0217e2d4[3] |= 1;
     }
-    ((void (*)(LayerNode*))Node_Reset)(self);
+    self->LayerNode::vf00();
     Cls_02124b5c* p = (Cls_02124b5c*)self;
     p->f54 = &g_0217e3d4;
     p->f5b = 0;
@@ -474,84 +486,95 @@ int func_020a9054(LayerNode* p) {
 // layer to drain and shows them; then the three selector entries are re-added.
 extern "C" char data_0217fe14[], data_0217fe6c[], data_0217eef4[];
 struct A3Pick { u8 pad00[8]; u8* lay; u8 pad0c[0x4f]; s8 cur; u8 pad5c; u8 state; };
-int func_020a9064(LayerNode* p_)
+// Leaves a file's menu for the list of files: slides the menu out and the list back in, then shows all three
+// files again and takes the menu off its page. Draws the menu's entries meanwhile. Always returns 0 (stay on
+// this screen).
+int func_020a9064(LayerNode* node)
 {
-    A3Pick* p = (A3Pick*)p_;
-    W7Idx6 sel = data_020de788;
-    W7Idx6 chr = data_020de7c0;
+    A3Pick* menu = (A3Pick*)node;
+    W7Idx6 entryLayers = data_020de788;    // each menu entry's layers: {highlighted, normal}
+    W7Idx6 fileLayers = data_020de7c0;     // the two layers each file has besides its own (0-2)
     u32 i;
-    switch (p->state) {
+    switch (menu->state) {
     case 0: {
-        func_020a94a4(p_);
-        s32 y2, x2;
-        u32 k = *(u32*)data_020de848;
+        func_020a94a4(node);    // slides the menu's entries out
+        s32 fileY, fileX;
+        u32 frames = *(u32*)data_020de848;
         s32 y = data_020de85c.y << 12;
         s32 x = data_020de85c.x << 12;
-        Vram_Blit(data_0217fe14, x, y, k, 1);
-        Vram_Blit(data_0217fe6c, x, y, k, 1);
-        for (i = 0; i < 3; i++) {
-            Vram_Blit(&g_layers[(u8)i], data_020de8fc[i].x << 12, data_020de8fc[i].y << 12, k, 1);
-            y2 = data_020de92c[i].y << 12;
-            x2 = data_020de92c[i].x << 12;
-            Vram_Blit(&g_layers[chr.v[i][0]], x2, y2, k, 1);
-            Vram_Blit(&g_layers[chr.v[i][1]], x2, y2, k, 1);
+        Vram_Blit(data_0217fe14, x, y, frames, LAYER_MOVE_TABLE_SUB);
+        Vram_Blit(data_0217fe6c, x, y, frames, LAYER_MOVE_TABLE_SUB);
+        for (i = 0; i < FILE_COUNT; i++) {
+            Vram_Blit(&g_layers[(u8)i], data_020de8fc[i].x << 12, data_020de8fc[i].y << 12, frames, LAYER_MOVE_TABLE_SUB);
+            fileY = data_020de92c[i].y << 12;
+            fileX = data_020de92c[i].x << 12;
+            Vram_Blit(&g_layers[fileLayers.v[i][0]], fileX, fileY, frames, LAYER_MOVE_TABLE_SUB);
+            Vram_Blit(&g_layers[fileLayers.v[i][1]], fileX, fileY, frames, LAYER_MOVE_TABLE_SUB);
         }
-        p->state++;
+        menu->state++;
         break;
     }
     case 1:
-        if (((int (*)(void*))Vram_LayerFree)(data_0217eef4) == 0x1000) {
-            for (i = 0; i < 3; i++) {
+        // data_0217eef4 is g_layers[11], the first menu entry
+        if (((int (*)(void*))Vram_LayerFree)(data_0217eef4) == LAYER_MOVE_DONE) {
+            for (i = 0; i < FILE_COUNT; i++) {
                 g_layers[(u8)i].visible = 1;
-                g_layers[chr.v[i][0]].visible = 1;
-                g_layers[chr.v[i][1]].visible = 1;
+                g_layers[fileLayers.v[i][0]].visible = 1;
+                g_layers[fileLayers.v[i][1]].visible = 1;
             }
-            p->lay[0x43] = 1;
-            func_020ace40(p->lay);
+            menu->lay[0x43] = 1;    // as when the page's cursor moves
+            func_020ace40(menu->lay);
             func_02053258(0x834);
         }
         break;
     }
-    for (int j = 0; j < 3; j++) {
-        if (p->cur == j) ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, sel.v[j][0]);
-        else ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, sel.v[j][1]);
+    for (int entry = 0; entry < FILE_MENU_ENTRIES; entry++) {
+        if (menu->cur == entry) ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, entryLayers.v[entry][0]);
+        else ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, entryLayers.v[entry][1]);
     }
     return 0;
 }
 
-// rom: 0x020a92e0 func_020a92e0
-void func_020a92e0(LayerNode* p_, int mode)
+// Slides the three file-action menu buttons (Start, Copy, Erase) vertically in from
+// or out to below the screen. Each button has a {selected, normal} layer pair in
+// g_layers; FILE_MENU_SLIDE_IN (mode 0) shows both layers FILE_MENU_OFFSCREEN_DY px
+// below their resting positions and eases them up, while FILE_MENU_SLIDE_OUT (mode 1)
+// eases them back down off-screen.
+void func_020a92e0(LayerNode* unused, int mode)
 {
-    W7Idx6 idx = *(W7Idx6*)data_020de790;
+    W7Idx6 entryLayers = gFileMenuEntryLayers;
     u32 i;
     switch (mode) {
-    case 0: {
-        u32 k = *(u32*)data_020de838;
-        for (i = 0; i < 3; i++) {
-            TileBlock* a = &g_layers[idx.v[i][0]];
-            TileBlock* b = &g_layers[idx.v[i][1]];
-            s32 x, y, y2;
-            a->visible = 1;
-            b->visible = 1;
-            a->src = 0;
-            a->bankA = x = data_020de8cc[i].x << 12;
-            a->bankB = y2 = (data_020de8cc[i].y + 0x90) << 12;
-            y = data_020de8cc[i].y << 12;
-            b->src = 0; b->bankA = x; b->bankB = y2;
-            Vram_Blit(a, x, y, k, 2);
-            Vram_Blit(b, x, y, k, 2);
+    case FILE_MENU_SLIDE_IN: {
+        u32 frames = gFileMenuSlideInFrames;
+        for (i = 0; i < FILE_MENU_ENTRIES; i++) {
+            TileBlock* selectedLayer = &g_layers[entryLayers.v[i][ENTRY_LAYER_SELECTED]];
+            TileBlock* normalLayer = &g_layers[entryLayers.v[i][ENTRY_LAYER_NORMAL]];
+            s32 x, targetY, offscreenY;
+            selectedLayer->visible = 1;
+            normalLayer->visible = 1;
+            selectedLayer->src = 0;
+            selectedLayer->bankA = x = gFileMenuEntryPos[i].x << FX_BITS;
+            selectedLayer->bankB = offscreenY = (gFileMenuEntryPos[i].y + FILE_MENU_OFFSCREEN_DY) << FX_BITS;
+            targetY = gFileMenuEntryPos[i].y << FX_BITS;
+            normalLayer->src = 0;
+            normalLayer->bankA = x;
+            normalLayer->bankB = offscreenY;
+            Layer_StartMove(selectedLayer, x, targetY, frames, LAYER_MOVE_TABLE_ADD);
+            Layer_StartMove(normalLayer, x, targetY, frames, LAYER_MOVE_TABLE_ADD);
         }
         break;
     }
-    case 1: {
-        u32 j;
-        u32 k = *(u32*)data_020de848;
-        for (j = 0; j < 3; j++) {
-            i = j; // ponytail: second counter only for mwcc's register choice (i in r7, k in r8)
-            s32 y = (data_020de8cc[i].y + 0x90) << 12;
-            s32 x = data_020de8cc[i].x << 12;
-            Vram_Blit(&g_layers[idx.v[i][0]], x, y, k, 1);
-            Vram_Blit(&g_layers[idx.v[i][1]], x, y, k, 1);
+    case FILE_MENU_SLIDE_OUT: {
+        u32 slot;
+        u32 frames = gFileMenuSlideOutFrames;
+        for (slot = 0; slot < FILE_MENU_ENTRIES; slot++) {
+            // Second counter preserves mwcc's register choice (i in r7, frames in r8).
+            i = slot;
+            s32 offscreenY = (gFileMenuEntryPos[i].y + FILE_MENU_OFFSCREEN_DY) << FX_BITS;
+            s32 x = gFileMenuEntryPos[i].x << FX_BITS;
+            Layer_StartMove(&g_layers[entryLayers.v[i][ENTRY_LAYER_SELECTED]], x, offscreenY, frames, LAYER_MOVE_TABLE_SUB);
+            Layer_StartMove(&g_layers[entryLayers.v[i][ENTRY_LAYER_NORMAL]], x, offscreenY, frames, LAYER_MOVE_TABLE_SUB);
         }
         break;
     }
@@ -566,6 +589,10 @@ void func_020a94a4(LayerNode* p) { func_020a92e0(p, 1); }
 
 
 // rom: 0x020a94b4 func_020a94b4
+// Character-select screen state machine. State 0 shows the three character slots and lets the
+// player move/confirm the cursor (the cursor tables come from the two 6-entry tables and the
+// per-slot pick table); the other states wait for the scroll to finish before moving to the
+// next screen. Returns the next scene id (0 keeps the current screen).
 int func_020a94b4(LayerNode* p_)
 {
     A3Sel* p = (A3Sel*)p_;
@@ -688,39 +715,49 @@ int func_020a94b4(LayerNode* p_)
 struct A3Pan { u8 pad[0x5a]; u8 count; s8 cur; u8 pad5c[3]; u8 dirty; };
 
 // rom: 0x020a9aa0 func_020a9aa0
-void func_020a9aa0(LayerNode* p_)
+// Draws the panels of the list of empty files that a file can be copied to, with the selected one highlighted
+// and the places left over blank. Does nothing unless the list is marked dirty.
+void func_020a9aa0(LayerNode* node)
 {
-    A3Pan* p = (A3Pan*)p_;
-    void* scr; u32 i; u32 j; u32 row; u32 n;
-    if (p->dirty == 0) return;
-    u8* w = g_sub;
-    n = 0;
-    p->dirty = 0;
-    void** bg0 = (void**)g_02180d9c;
-    MIi_CpuCopyFast(*(u8**)(w + 0xb0) + 0xc, *bg0, 0x600);
-    MIi_CpuCopyFast(*(u8**)(w + 0xd0) + 0xc, *(void**)g_02180da0, 0x600);
-    A3GFX->scr = *bg0;
-    scr = *(void**)g_02180da0;
-    for (i = 0; i < p->count; i++) {
-        row = i * 6;
-        for (j = 0; j < 10; j++) {
-            func_0209b394(scr, j + 8, row + 6, 0xd, 0x22);
-            func_0209b394(scr, j + 8, row + 7, 0xd, 0x42);
+    A3ChoiceNode* list = A3_CHOICE(node);
+    void* backScreen; u32 i; u32 col; u32 row; u32 panel;
+    if (list->dirty == 0) return;
+    u8* sub = g_sub;
+    panel = 0;
+    list->dirty = 0;
+    // Start from the clean tilemaps: BG1 in front (A3GFX->scr), BG2 behind it
+    void** frontScreen = (void**)gFrontScreenBuf;
+    MIi_CpuCopyFast(*(u8**)(sub + 0xb0) + SCREEN_FILE_HEADER, *frontScreen, FILE_SCREEN_SIZE);
+    MIi_CpuCopyFast(*(u8**)(sub + 0xd0) + SCREEN_FILE_HEADER, *(void**)gBackScreenBuf, FILE_SCREEN_SIZE);
+    A3GFX->scr = *frontScreen;
+    backScreen = *(void**)gBackScreenBuf;
+    for (i = 0; i < list->count; i++) {
+        row = i * FILE_PANEL_STEP;
+        // An empty file has no numbers or medals: plain tiles go where they would be
+        for (col = 0; col < 10; col++) {
+            Screen_SetTile(backScreen, col + 8, row + 6, 0xd, 0x22);
+            Screen_SetTile(backScreen, col + 8, row + 7, 0xd, 0x42);
         }
-        for (j = 0; j < 3; j++) {
-            func_0209b394(scr, j + 0x1a, row + 4, 4, 2);
-            func_0209b394(scr, j + 0x1a, row + 5, 4, 0x22);
+        for (col = 0; col < 3; col++) {
+            Screen_SetTile(backScreen, col + 0x1a, row + 4, 4, 2);
+            Screen_SetTile(backScreen, col + 0x1a, row + 5, 4, 0x22);
         }
-        if (p->cur == i) func_0209b508(scr, 2, row + 4, 0x1c, 4, 4);
-        else func_0209b508(scr, 2, row + 4, 0x1c, 4, 3);
-        _Z11Panel_Reseti(n);
-        n++;
+        if (list->cur == i)
+            Screen_SetPalette(backScreen, FILE_PANEL_X, row + FILE_PANEL_TOP, FILE_PANEL_WIDTH, FILE_PANEL_HEIGHT,
+                              FILE_PANEL_PAL_SELECTED);
+        else
+            Screen_SetPalette(backScreen, FILE_PANEL_X, row + FILE_PANEL_TOP, FILE_PANEL_WIDTH, FILE_PANEL_HEIGHT,
+                              FILE_PANEL_PAL);
+        Panel_Restart(panel);
+        panel++;
     }
-    for (i = p->count; i < 3; i++) func_0209b4c0(scr, 2, i * 6 + 4, 0x1c, 4);
-    DC_FlushRange(A3GFX->scr, 0x600);
-    Vram_LoadScr(1, A3GFX->scr, 0, 0x600);
-    DC_FlushRange(scr, 0x600);
-    Vram_LoadScr(2, scr, 0, 0x600);
+    for (i = list->count; i < FILE_COUNT; i++)
+        Screen_ClearRect(backScreen, FILE_PANEL_X, i * FILE_PANEL_STEP + FILE_PANEL_TOP, FILE_PANEL_WIDTH,
+                         FILE_PANEL_HEIGHT);
+    DC_FlushRange(A3GFX->scr, FILE_SCREEN_SIZE);
+    Vram_LoadScr(1, A3GFX->scr, 0, FILE_SCREEN_SIZE);
+    DC_FlushRange(backScreen, FILE_SCREEN_SIZE);
+    Vram_LoadScr(2, backScreen, 0, FILE_SCREEN_SIZE);
 }
 
 // rom: 0x020a9ce0 func_020a9ce0
@@ -758,844 +795,326 @@ extern "C" void func_020a9ce0(void* self)
 }
 
 // rom: 0x020a9e0c func_020a9e0c
-asm int func_020a9e0c(LayerNode* p_)
+extern "C" void g_objB(...);
+int func_020a9e0c(LayerNode* p_)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0xc
-    ldr r1, =data_020de7a8
-    mov r10, r0
-    ldrb r6, [r1]
-    ldrb r5, [r1, #1]
-    ldrb r4, [r1, #2]
-    ldrb r3, [r1, #3]
-    ldrb r2, [r1, #4]
-    ldrb r1, [r1, #5]
-    ldrb r0, [r10, #0x5d]
-    strb r6, [sp, #4]
-    strb r5, [sp, #5]
-    strb r4, [sp, #6]
-    strb r3, [sp, #7]
-    strb r2, [sp, #8]
-    strb r1, [sp, #9]
-    cmp r0, #0xa
-    ldrsb sb, [r10, #0x5b]
-    mov r4, #0x58
-    mov r8, #1
-    ldr r6, =REGW_DATA(0x217e6f0)
-    mov r5, #0
-    add r7, sp, #4
-    bgt _L20a9e94
-    cmp r0, #0xa
-    bge _L20aa248
-    cmp r0, #0
-    bgt _L20a9e88
-    beq _L20a9ea4
-    b _L20aa3d0
-_L20a9e88:
-    cmp r0, #5
-    beq _L20aa048
-    b _L20aa3d0
-_L20a9e94:
-    cmp r0, #0xf
-    bgt _L20aa3d0
-    beq _L20aa300
-    b _L20aa3d0
-_L20a9ea4:
-    ldr r0, [r10, #8]
-    ldr sb, =REGW_DATA(0x217fe48)
-    strb r8, [r0, #0x42]
-    ldr r0, [r10, #0x30]
-    ldr r2, [sb]
-    add r1, r0, #1
-    add r0, r10, r0, lsl #2
-    str r1, [r10, #0x30]
-    str r2, [r0, #0x34]
-    ldr r4, =REGW_DATA(0x217fea0)
-    ldr r0, [r10, #0x30]
-    ldr r2, [r4]
-    add r1, r0, #1
-    str r1, [r10, #0x30]
-    add r0, r10, r0, lsl #2
-    str r2, [r0, #0x34]
-    strb r8, [r6, #0xe8f]
-    ldr r0, =REGW_DATA(0x217f6f0)
-    mov r8, r5
-    ldr r1, =data_020de85c
-    str r8, [r0, #0x74c]
-    ldr r2, [r1]
-    ldr ip, =data_020de864
-    mov r2, r2, lsl #0xc
-    str r2, [r0, #0x754]
-    ldr r3, [r1, #4]
-    ldr r1, [ip]
-    mov r3, r3, lsl #0xc
-    str r3, [sb]
-    ldr r11, =data_020de834
-    str r8, [r0, #0x7a4]
-    str r2, [r0, #0x7ac]
-    str r3, [r4]
-    ldr r0, =data_020de83c
-    ldr r2, [ip, #4]
-    ldr sb, [r11]
-    ldr r4, [r0]
-    add r3, r2, sb
-    mov sb, r3, lsl #0xc
-    str r8, [r6, #0xeb4]
-    mov r1, r1, lsl #0xc
-    str r1, [r6, #0xebc]
-    str sb, [r6, #0xec0]
-    mov r6, #2
-    ldr r0, =REGW_DATA(0x217f57c)
-    mov r3, r4
-    mov r2, r2, lsl #0xc
-    str r6, [sp]
-    bl Vram_Blit
-    ldr r1, =data_020de84c
-    ldr r0, =REGW_DATA(0x217f314)
-    ldr r2, [r1, #4]
-    ldr sb, [r1]
-    mov r3, r4
-    str r6, [sp]
-    mov r1, sb, lsl #0xc
-    mov r2, r2, lsl #0xc
-    bl Vram_Blit
-    strb r8, [r10, #0x5b]
-    bl func_020a72f0
-    rsb r0, r0, #3
-    ldr r6, =REGW_DATA(0x217eb2c)
-    ldr r4, =data_020de92c
-    mov sb, r8
-    strb r0, [r10, #0x5a]
-    mov r11, #1
-_L20a9fac:
-    and r0, r8, #0xff
-    bl func_020a7324
-    cmp r0, #0
-    bne _L20aa018
-    ldrb r2, [r7, r8, lsl #1]
-    add r0, r7, r8, lsl #1
-    mov r1, #0x58
-    mla r3, r2, r1, r6
-    add r2, r10, sb
-    strb r8, [r2, #0x58]
-    add r1, r4, sb, lsl #3
-    ldr r2, [r4, sb, lsl #3]
-    ldr r1, [r1, #4]
-    ldrb r0, [r0, #1]
-    mov ip, #0x58
-    mov r2, r2, lsl #0xc
-    str r5, [r3, #0x28]
-    mla ip, r0, ip, r6
-    mov r1, r1, lsl #0xc
-    str r2, [r3, #0x30]
-    str r1, [r3, #0x34]
-    str r5, [ip, #0x28]
-    str r2, [ip, #0x30]
-    str r1, [ip, #0x34]
-    strb r11, [r3, #3]
-    strb r11, [ip, #3]
-    add sb, sb, #1
-_L20aa018:
-    add r8, r8, #1
-    cmp r8, #3
-    blt _L20a9fac
-    ldr r0, =0x836
-    mov r1, #5
-    strb r1, [r10, #0x5d]
-    bl func_02053258
-    mov r0, r10
-    bl func_020a9ce0
-    mov r0, #1
-    strb r0, [r10, #0x5f]
-    b _L20aa3d0
-_L20aa048:
-    ldr r11, =REGW_DATA(0x217f57c)
-    mov r0, r11
-    bl Vram_LayerFree
-    cmp r0, #0x1000
-    bne _L20aa3d0
-    ldr r0, =REGW_DATA(0x212c510)
-    ldrh r0, [r0]
-    cmp r0, #0x40
-    bgt _L20aa090
-    bge _L20aa0a4
-    cmp r0, #2
-    bgt _L20aa1d4
-    cmp r0, #1
-    blt _L20aa1d4
-    beq _L20aa164
-    cmp r0, #2
-    beq _L20aa0b4
-    b _L20aa1d4
-_L20aa090:
-    cmp r0, #0x80
-    ldreqsb r0, [r10, #0x5b]
-    addeq r0, r0, #1
-    streqb r0, [r10, #0x5b]
-    b _L20aa1d4
-_L20aa0a4:
-    ldrsb r0, [r10, #0x5b]
-    sub r0, r0, #1
-    strb r0, [r10, #0x5b]
-    b _L20aa1d4
-_L20aa0b4:
-    mov r0, #0x44
-    bl a5_sound
-    ldr r3, =data_020de864
-    ldr r2, =data_020de834
-    ldr r1, [r3]
-    ldr r0, =data_020de844
-    ldr r3, [r3, #4]
-    ldr r2, [r2]
-    ldr r4, [r0]
-    add r2, r3, r2
-    mov r0, r11
-    mov r1, r1, lsl #0xc
-    mov r3, r4
-    mov r2, r2, lsl #0xc
-    str r8, [sp]
-    bl Vram_Blit
-    ldr r1, =data_020de84c
-    mov r3, r4
-    ldmia r1, {r2, r4}
-    mov r1, r2, lsl #0xc
-    ldr r2, =data_020de840
-    ldr r0, =REGW_DATA(0x217f314)
-    ldr r2, [r2]
-    str r8, [sp]
-    add r2, r4, r2
-    mov r2, r2, lsl #0xc
-    bl Vram_Blit
-    mov r0, #0x58
-    ldr r6, =REGW_DATA(0x217eb2c)
-    mov r11, r5
-    mov r1, r0
-_L20aa130:
-    add r2, r7, r11, lsl #1
-    ldrb r8, [r7, r11, lsl #1]
-    ldrb r3, [r2, #1]
-    add r11, r11, #1
-    mla r4, r8, r0, r6
-    mla r2, r3, r1, r6
-    strb r5, [r4, #3]
-    strb r5, [r2, #3]
-    cmp r11, #3
-    blt _L20aa130
-    mov r0, #0xf
-    strb r0, [r10, #0x5d]
-    b _L20aa1d4
-_L20aa164:
-    mov r8, r5
-    mov ip, #0xa
-    mov r11, #0x3c
-    mov r1, r8
-    mov r2, r8
-    mov r3, r8
-    mov r0, #3
-    strb ip, [r10, #0x5d]
-    strb r11, [r10, #0x5e]
-    bl Node_Scroll
-    ldr r1, =0x4001000
-    ldr r0, [r1]
-    bic r0, r0, #0x1f00
-    orr r0, r0, #0x1900
-    str r0, [r1]
-    strb r8, [r6, #0xe8f]
-    ldr r6, =REGW_DATA(0x217eb2c)
-    mov r0, r4
-_L20aa1ac:
-    add r1, r7, r8, lsl #1
-    ldrb r11, [r7, r8, lsl #1]
-    ldrb r2, [r1, #1]
-    add r8, r8, #1
-    mla r3, r11, r0, r6
-    mla r1, r2, r4, r6
-    strb r5, [r3, #3]
-    strb r5, [r1, #3]
-    cmp r8, #3
-    blt _L20aa1ac
-_L20aa1d4:
-    ldrb r2, [r10, #0x5a]
-    mov r1, #0
-    add r0, r10, #0x5b
-    sub r2, r2, #1
-    mov r2, r2, lsl #0x18
-    mov r2, r2, asr #0x18
-    mov r5, #1
-    mov r4, r1
-    bl Node_Sync2
-    ldrsb r0, [r10, #0x5b]
-    cmp r0, sb
-    beq _L20aa210
-    mov r0, #0x3d
-    strb r5, [r10, #0x5f]
-    bl a5_sound
-_L20aa210:
-    ldr r0, =REGW_DATA(0x217e6f0)
-    ldr r2, =data_020de914
-    str r4, [r0, #0x56c]
-    ldrsb r3, [r10, #0x5b]
-    ldr r1, =data_020de918
-    ldr r2, [r2, r3, lsl #3]
-    ldr r1, [r1, r3, lsl #3]
-    mov r2, r2, lsl #0xc
-    str r2, [r0, #0x574]
-    mov r2, r1, lsl #0xc
-    mov r1, #3
-    str r2, [r0, #0x578]
-    bl _Z15Scene7_AddEntryP9SceneWorki
-    b _L20aa3d0
-_L20aa248:
-    strb r5, [r6, #0xc27]
-    ldrb r0, [r10, #0x5e]
-    cmp r0, #0x1e
-    bne _L20aa26c
-    ldr r0, =REGW_DATA(0x21806f0)
-    add r1, r10, sb
-    ldrb r0, [r0, #0x53d]
-    ldrb r1, [r1, #0x58]
-    bl func_020a7370
-_L20aa26c:
-    ldrb r0, [r10, #0x5e]
-    sub r0, r0, #1
-    strb r0, [r10, #0x5e]
-    tst r0, #0xff
-    bne _L20aa3d0
-    ldr r0, [r10, #0x30]
-    ldr r1, =REGW_DATA(0x217f6f0)
-    sub r0, r0, #1
-    sub r0, r0, #1
-    str r0, [r10, #0x30]
-    strb r8, [r6, #0xc27]
-    ldr r0, =data_020de85c
-    str r5, [r1, #0x74c]
-    ldr r2, [r0]
-    mov r2, r2, lsl #0xc
-    str r2, [r1, #0x754]
-    ldr r0, [r0, #4]
-    mov r0, r0, lsl #0xc
-    str r0, [r1, #0x758]
-    str r5, [r1, #0x7a4]
-    str r2, [r1, #0x7ac]
-    str r0, [r1, #0x7b0]
-    ldr r4, [r10, #8]
-    mov r0, r4
-    bl func_020ace40
-    strb r5, [r4, #0x42]
-    strb r8, [r4, #0x43]
-    mov r0, r4
-    strb r5, [r4, #0x40]
-    ldr r1, [r0]
-    ldr r1, [r1, #0xc]
-    blx r1
-    strb r5, [r10, #0x5b]
-    bl func_020ac308
-    add sp, sp, #0xc
-    mov r0, r5
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20aa300:
-    ldr r0, =REGW_DATA(0x217f57c)
-    bl Vram_LayerFree
-    cmp r0, #0x1000
-    bne _L20aa3d0
-    ldr r1, =data_020de84c
-    ldr r0, =data_020de83c
-    ldr r2, [r1, #4]
-    ldr r6, [r1]
-    mov r4, #2
-    ldr r3, [r0]
-    ldr r0, =REGW_DATA(0x217f314)
-    str r4, [sp]
-    mov r1, r6, lsl #0xc
-    mov r2, r2, lsl #0xc
-    bl Vram_Blit
-    ldr r0, [r10, #0x30]
-    ldr r3, =REGW_DATA(0x217fea0)
-    sub r0, r0, #1
-    sub r1, r0, #1
-    str r0, [r10, #0x30]
-    add r0, r10, r0, lsl #2
-    ldr r2, [r0, #0x34]
-    add r0, r10, r1, lsl #2
-    str r2, [r3]
-    str r1, [r10, #0x30]
-    ldr r2, [r0, #0x34]
-    ldr r0, =REGW_DATA(0x217f6f0)
-    mov r1, r5
-    str r2, [r0, #0x758]
-    ldr r2, [r3]
-    ldr r0, [r10, #8]
-    rsb r2, r2, #0
-    strb r5, [r0, #0x42]
-    mov r6, r2, asr #0xc
-    ldr r0, [r10, #8]
-    mov r2, r6
-    bl func_020a7918
-    ldr r0, [r10, #8]
-    mov r1, r5
-    mov r2, r6
-    bl func_020a79d8
-    ldr r0, [r10, #8]
-    strb r8, [r0, #0x43]
-    ldr r0, [r10, #8]
-    bl func_020a777c
-    mov r0, r10
-    bl func_020a9494
-    ldr r1, =0x835
-    add sp, sp, #0xc
-    mov r0, r4
-    strh r1, [r10, #0x60]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20aa3d0:
-    mov r0, r10
-    ldr r6, =REGW_DATA(0x217e6f0)
-    bl func_020a9aa0
-    ldrb r0, [r10, #0x5a]
-    mov r4, #0
-    cmp r0, #0
-    ble _L20aa42c
-    add r5, sp, #4
-_L20aa3f0:
-    ldrsb r0, [r10, #0x5b]
-    add r1, r10, r4
-    ldrb r1, [r1, #0x58]
-    cmp r0, r4
-    bne _L20aa40c
-    ldrb r1, [r5, r1, lsl #1]
-    b _L20aa414
-_L20aa40c:
-    add r0, r5, r1, lsl #1
-    ldrb r1, [r0, #1]
-_L20aa414:
-    mov r0, r6
-    bl _Z15Scene7_AddEntryP9SceneWorki
-    ldrb r0, [r10, #0x5a]
-    add r4, r4, #1
-    cmp r4, r0
-    blt _L20aa3f0
-_L20aa42c:
-    mov r0, r6
-    mov r1, #0x1e
-    bl _Z15Scene7_AddEntryP9SceneWorki
-    mov r0, r6
-    mov r1, #0x17
-    bl _Z15Scene7_AddEntryP9SceneWorki
-    mov r0, #0
-    add sp, sp, #0xc
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    W7Idx6 idx = *(const W7Idx6*)data_020de7a8;
+    A3ChoiceNode* p = A3_CHOICE(p_);
+    int result = 0;
+    s8 old = p->cur;
+    int i;
+    int n;
+    switch (p->state) {
+    case 0: {
+        const volatile W7Pair* home = &data_020de85c;
+        volatile s32* scrollY = (volatile s32*)&a3scroll::data_0217fe14.bankB;
+        s32* scrollY2 = (s32*)REGW_DATA(0x217fea0);
+        s32 homeX, homeY, titleX;
+        ((Cls_02124b80*)p_->lay)->f42 = 1;
+        p->push(*scrollY);
+        p->push(*scrollY2);
+        A3_SCENE.layer[30].visible = 1;
+        i = 0;
+        ((A3ChoiceWork*)g_objB)->src = i;
+        homeX = home->x << 12;
+        ((A3ChoiceWork*)g_objB)->x = homeX;
+        homeY = home->y << 12;
+        titleX = data_020de864[0].x;
+        *scrollY = homeY;
+        ((A3ChoiceWork*)g_objB)->src2 = i;
+        ((A3ChoiceWork*)g_objB)->x2 = homeX;
+        *scrollY2 = homeY;
+        A3_SCENE.layer[30].src = i;
+        A3_SCENE.layer[30].bankA = titleX << 12;
+        A3_SCENE.layer[30].bankB = (data_020de864[0].y + data_020de834[0]) << 12;
+        u32 k = data_020de83c[0];
+        Vram_Blit(&g_layers[30], data_020de864[0].x << 12, data_020de864[0].y << 12, k, 2);
+        Vram_Blit(data_0217f314, data_020de84c[0].x << 12, data_020de84c[0].y << 12, k, 2);
+        p->cur = i;
+        p->count = FILE_COUNT - func_020a72f0();
+        for (n = i; i < FILE_COUNT; i++) {
+            if (((int (*)(u8))func_020a7324)(i) == 0) {
+                TileBlock* a = &g_layers[idx.v[i][0]];
+                p->choice[n] = i;
+                s32 px = data_020de92c[n].x << 12;
+                s32 py = data_020de92c[n].y << 12;
+                a->src = result;
+                a->bankA = px;
+                a->bankB = py;
+                TileBlock* b = &g_layers[idx.v[i][1]];
+                b->src = result;
+                b->bankA = px;
+                b->bankB = py;
+                a->visible = 1;
+                b->visible = 1;
+                n++;
+            }
+        }
+        p->state = 5;
+        func_02053258(0x836);
+        func_020a9ce0(p_);
+        p->dirty = 1;
+        break;
+    }
+    case 5:
+        if (((int (*)(void*))Vram_LayerFree)(&g_layers[30]) == LAYER_MOVE_DONE) {
+            switch (*(u16*)REGW_DATA(0x212c510)) {
+            case 0x80: p->cur++; break;
+            case 0x40: p->cur--; break;
+            case 2: {
+                a5_sound(0x44);
+                u32 k = data_020de844[0];
+                Vram_Blit(&g_layers[30], data_020de864[0].x << 12, (data_020de864[0].y + data_020de834[0]) << 12, k, 1);
+                Vram_Blit(data_0217f314, data_020de84c[0].x << 12, (data_020de84c[0].y + data_020de840[0]) << 12, k, 1);
+                for (i = result; i < FILE_COUNT; i++) {
+                    g_layers[idx.v[i][0]].visible = 0;
+                    g_layers[idx.v[i][1]].visible = 0;
+                }
+                p->state = 0xf;
+                break;
+            }
+            case 1:
+                i = result;
+                p->state = 10;
+                p->timer = 0x3c;
+                Node_Scroll(3, i, i, i);
+                *(vu32*)0x04001000 = (*(vu32*)0x04001000 & ~0x1f00) | 0x1900;
+                A3_SCENE.layer[30].visible = i;
+                for (; i < FILE_COUNT; i++) {
+                    g_layers[idx.v[i][0]].visible = 0;
+                    g_layers[idx.v[i][1]].visible = 0;
+                }
+                break;
+            }
+            Node_Sync2(&p->cur, 0, (s8)(p->count - 1));
+            if (p->cur != old) {
+                p->dirty = 1;
+                a5_sound(0x3d);
+            }
+            A3_SCENE.layer[3].src = 0;
+            A3_SCENE.layer[3].bankA = data_020de914[p->cur].x << 12;
+            A3_SCENE.layer[3].bankB = data_020de914[p->cur].y << 12;
+            A3_AddEntry(3);
+        }
+        break;
+    case 10:
+        A3_SCENE.layer[23].visible = 0;
+        if (p->timer == 0x1e)
+            func_020a7370(((A3ChoiceSettings*)g_namebase)->slot, p->choice[old]);
+        if (--p->timer == 0) {
+            const volatile W7Pair* home = &data_020de85c;
+            s32 homeY, homeX;
+            p->pop();
+            p->pop();
+            A3_SCENE.layer[23].visible = 1;
+            ((A3ChoiceWork*)g_objB)->src = 0;
+            homeX = home->x << 12;
+            ((A3ChoiceWork*)g_objB)->x = homeX;
+            homeY = home->y << 12;
+            ((A3ChoiceWork*)g_objB)->y = homeY;
+            ((A3ChoiceWork*)g_objB)->src2 = 0;
+            ((A3ChoiceWork*)g_objB)->x2 = homeX;
+            ((A3ChoiceWork*)g_objB)->y2 = homeY;
+            Cls_02124b80* page = (Cls_02124b80*)p_->lay;
+            func_020ace40(page);
+            page->f42 = 0;
+            page->f43 = 1;
+            page->f40 = 0;
+            ((LayerNode*)page)->vf03();
+            p->cur = 0;
+            func_020ac308();
+            return result;
+        }
+        break;
+    case 0xf:
+        if (((int (*)(void*))Vram_LayerFree)(&g_layers[30]) == LAYER_MOVE_DONE) {
+            Vram_Blit(data_0217f314, data_020de84c[0].x << 12, data_020de84c[0].y << 12, data_020de83c[0], 2);
+            s32 saved;
+            int top = p->n - 1;
+            s32* scrollY2 = (s32*)REGW_DATA(0x217fea0);
+            p->n = top;
+            saved = p->v[top--];
+            *scrollY2 = saved;
+            p->n = top;
+            saved = p->v[top];
+            ((A3ChoiceWork*)g_objB)->y = saved;
+            s32 scroll = -*scrollY2;
+            ((Cls_02124b80*)p_->lay)->f42 = 0;
+            scroll >>= 12;
+            func_020a7918(p_->lay, 0, scroll);
+            func_020a79d8(p_->lay, 0, scroll);
+            ((Cls_02124b80*)p_->lay)->f43 = 1;
+            func_020a777c(p_->lay);
+            func_020a9494(p_);
+            p->sound = 0x835;
+            return 2;
+        }
+        break;
+    case 0x14:
+        break;
+    }
+    func_020a9aa0(p_);
+    for (i = 0; i < p->count; i++) {
+        s8 cur = p->cur;
+        u8 pick = p->choice[i];
+        if (cur == i)
+            A3_AddEntry(idx.v[pick][0]);
+        else
+            A3_AddEntry(idx.v[pick][1]);
+    }
+    A3_AddEntry(30);
+    A3_AddEntry(23);
+    return 0;
 }
 
 // rom: 0x020aa4ac func_020aa4ac
-asm int func_020aa4ac(LayerNode* p_)
+#pragma opt_common_subs off
+int func_020aa4ac(LayerNode* p_)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x1c
-    ldr r4, =data_020de784
-    ldr r3, =data_020de7b0
-    mov r10, r0
-    ldrb r0, [r4, #2]
-    ldrb r2, [r4]
-    ldrb r1, [r4, #1]
-    ldrb r11, [r4, #3]
-    ldrb sb, [r3]
-    ldrb r8, [r3, #1]
-    ldrb r7, [r3, #2]
-    ldrb r6, [r3, #3]
-    ldrb r5, [r3, #4]
-    ldrb r4, [r3, #5]
-    ldrb r3, [r10, #0x5d]
-    strb r0, [sp, #0x18]
-    ldrsb r0, [r10, #0x5b]
-    strb r6, [sp, #0x13]
-    strb r5, [sp, #0x14]
-    str r0, [sp, #8]
-    mov r0, #0
-    strb r4, [sp, #0x15]
-    strb r2, [sp, #0x16]
-    strb r1, [sp, #0x17]
-    strb r11, [sp, #0x19]
-    strb sb, [sp, #0x10]
-    strb r8, [sp, #0x11]
-    strb r7, [sp, #0x12]
-    cmp r3, #5
-    mov r5, #1
-    mov r4, #0x58
-    add r6, sp, #0x16
-    str r0, [sp, #0xc]
-    bgt _L20aa550
-    cmp r3, #5
-    ldrge r5, =REGW_DATA(0x217eb2c)
-    bge _L20aa6cc
-    cmp r3, #0
-    beq _L20aa584
-    b _L20aaa54
-_L20aa550:
-    cmp r3, #0x14
-    bgt _L20aa578
-    cmp r3, #0xf
-    blt _L20aaa54
-    beq _L20aa880
-    cmp r3, #0x10
-    beq _L20aa8c4
-    cmp r3, #0x14
-    beq _L20aa910
-    b _L20aaa54
-_L20aa578:
-    cmp r3, #0x19
-    beq _L20aaa00
-    b _L20aaa54
-_L20aa584:
-    ldr r0, =data_020de83c
-    ldr r7, [sp, #0xc]
-    ldr r11, [r0]
-_L20aa590:
-    ldr r0, =data_020de8bc
-    ldrb r2, [r6, r7, lsl #1]
-    add r0, r0, r7, lsl #3
-    ldr r1, [r0, #4]
-    ldr r0, =REGW_DATA(0x217eb2c)
-    mla r0, r2, r4, r0
-    strb r5, [r0, #3]
-    mov r2, #0
-    str r2, [r0, #0x28]
-    ldr r2, =data_020de8bc
-    ldr r3, [r2, r7, lsl #3]
-    add r2, r1, #0x40
-    mov r8, r3, lsl #0xc
-    mov r1, r1, lsl #0xc
-    str r1, [sp, #4]
-    mov sb, r2, lsl #0xc
-    str r8, [r0, #0x30]
-    str sb, [r0, #0x34]
-    mov r1, #2
-    str r1, [sp]
-    ldr r2, [sp, #4]
-    mov r1, r8
-    mov r3, r11
-    bl Vram_Blit
-    add r0, r6, r7, lsl #1
-    ldrb ip, [r0, #1]
-    ldr r0, =REGW_DATA(0x217eb2c)
-    ldr r2, [sp, #4]
-    mla r0, ip, r4, r0
-    strb r5, [r0, #3]
-    mov ip, #0
-    str ip, [r0, #0x28]
-    str r8, [r0, #0x30]
-    mov r1, r8
-    mov r3, r11
-    str sb, [r0, #0x34]
-    mov r8, #2
-    str r8, [sp]
-    bl Vram_Blit
-    add r7, r7, #1
-    cmp r7, #2
-    blo _L20aa590
-    ldr r1, =data_020de864
-    ldr r0, =data_020de834
-    ldr r2, =REGW_DATA(0x217e6f0)
-    ldr r4, [r1, #4]
-    ldr r0, [r0]
-    ldr r6, [r1]
-    add r3, r4, r0
-    strb r5, [r2, #0xee7]
-    mov r0, #0
-    str r0, [r2, #0xf0c]
-    mov r1, r6, lsl #0xc
-    mov r0, r3, lsl #0xc
-    str r1, [r2, #0xf14]
-    str r0, [r2, #0xf18]
-    mov r2, r4, lsl #0xc
-    mov r4, r8
-    ldr r0, =REGW_DATA(0x217f5d4)
-    mov r3, r11
-    str r4, [sp]
-    bl Vram_Blit
-    ldr r1, =data_020de84c
-    ldr r0, =REGW_DATA(0x217f314)
-    ldr r2, [r1, #4]
-    ldr r4, [r1]
-    mov r3, r11
-    mov r1, r4, lsl #0xc
-    mov r4, r8
-    mov r2, r2, lsl #0xc
-    str r4, [sp]
-    bl Vram_Blit
-    ldr r0, =0x838
-    bl func_02053258
-    mov r0, #5
-    strb r0, [r10, #0x5d]
-    mov r0, #0
-_L20aa6c4:
-    strb r0, [r10, #0x5b]
-    b _L20aaa54
-_L20aa6cc:
-    and r1, r2, #0xff
-    mla r0, r1, r4, r5
-    bl Vram_LayerFree
-    cmp r0, #0x1000
-    bne _L20aaa54
-    ldr r0, =REGW_DATA(0x212c510)
-    ldrh r0, [r0]
-    cmp r0, #0x10
-    bgt _L20aa718
-    bge _L20aa72c
-    cmp r0, #2
-    bgt _L20aa81c
-    cmp r0, #1
-    blt _L20aa81c
-    beq _L20aa73c
-    cmp r0, #2
-    moveq r0, #0x14
-    streqb r0, [r10, #0x5d]
-    b _L20aa81c
-_L20aa718:
-    cmp r0, #0x20
-    ldreqsb r0, [r10, #0x5b]
-    subeq r0, r0, #1
-    streqb r0, [r10, #0x5b]
-    b _L20aa81c
-_L20aa72c:
-    ldrsb r0, [r10, #0x5b]
-    add r0, r0, #1
-    strb r0, [r10, #0x5b]
-    b _L20aa81c
-_L20aa73c:
-    ldrsb r0, [r10, #0x5b]
-    cmp r0, #0
-    moveq r0, #0x14
-    streqb r0, [r10, #0x5d]
-    beq _L20aa81c
-    cmp r0, #1
-    bne _L20aa81c
-    ldr r7, =0x4001000
-    ldr r1, [sp, #0xc]
-    ldr r0, [r7]
-    mov r2, r1
-    bic r0, r0, #0x1f00
-    orr r0, r0, #0x1900
-    str r0, [r7]
-    mov r8, #0xf
-    mov r7, #0x3c
-    mov r3, r1
-    mov r0, #7
-    strb r8, [r10, #0x5d]
-    strb r7, [r10, #0x5e]
-    bl Node_Scroll
-    ldr sb, [sp, #0xc]
-    mov r3, #0
-    mov r0, r4
-_L20aa79c:
-    add r1, r6, sb, lsl #1
-    ldrb r8, [r6, sb, lsl #1]
-    ldrb r2, [r1, #1]
-    add sb, sb, #1
-    mla r7, r8, r0, r5
-    mla r1, r2, r4, r5
-    strb r3, [r7, #3]
-    strb r3, [r1, #3]
-    cmp sb, #2
-    blt _L20aa79c
-    mov r4, #0x58
-    ldr r0, =REGW_DATA(0x217eb2c)
-    mov r2, #0
-    add r1, sp, #0x10
-    mov r5, r4
-    mov r6, r4
-_L20aa7dc:
-    add r7, r1, r3, lsl #1
-    ldrb r11, [r1, r3, lsl #1]
-    ldrb r7, [r7, #1]
-    and r8, r3, #0xff
-    mla sb, r11, r4, r0
-    add r3, r3, #1
-    strb r2, [sb, #3]
-    mla sb, r7, r5, r0
-    mla r7, r8, r6, r0
-    strb r2, [sb, #3]
-    strb r2, [r7, #3]
-    cmp r3, #3
-    blt _L20aa7dc
-    ldr r0, =REGW_DATA(0x217e6f0)
-    strb r2, [r0, #0xee7]
-    strb r2, [r0, #0xc27]
-_L20aa81c:
-    mov r1, #0
-    add r0, r10, #0x5b
-    mov r2, #1
-    mov r4, r1
-    bl Node_Sync2
-    ldrsb r1, [r10, #0x5b]
-    ldr r0, [sp, #8]
-    cmp r0, r1
-    beq _L20aa848
-    mov r0, #0x3d
-    bl a5_sound
-_L20aa848:
-    ldr r0, =REGW_DATA(0x217e6f0)
-    ldr r2, =data_020de86c
-    str r4, [r0, #0x56c]
-    ldrsb r3, [r10, #0x5b]
-    ldr r1, =data_020de870
-    ldr r2, [r2, r3, lsl #3]
-    ldr r1, [r1, r3, lsl #3]
-    mov r2, r2, lsl #0xc
-    str r2, [r0, #0x574]
-    mov r2, r1, lsl #0xc
-    mov r1, #3
-    str r2, [r0, #0x578]
-    bl _Z15Scene7_AddEntryP9SceneWorki
-    b _L20aaa54
-_L20aa880:
-    ldrb r0, [r10, #0x5e]
-    cmp r0, #0x1e
-    bne _L20aa898
-    ldr r0, =REGW_DATA(0x21806f0)
-    ldrb r0, [r0, #0x53d]
-    bl func_020a73ec
-_L20aa898:
-    ldrb r0, [r10, #0x5e]
-    sub r0, r0, #1
-    strb r0, [r10, #0x5e]
-    tst r0, #0xff
-    bne _L20aaa54
-    mov r1, #2
-    mov r0, #0x10
-    strb r1, [r10, #0x5e]
-    strb r0, [r10, #0x5d]
-    bl func_020ac308
-    b _L20aaa54
-_L20aa8c4:
-    ldrb r0, [r10, #0x5e]
-    sub r0, r0, #1
-    strb r0, [r10, #0x5e]
-    tst r0, #0xff
-    bne _L20aaa54
-    ldr r4, [r10, #8]
-    mov r0, r4
-    bl func_020ace40
-    ldr r0, [sp, #0xc]
-    ldr r1, [sp, #0xc]
-    strb r0, [r4, #0x42]
-    strb r5, [r4, #0x43]
-    mov r0, r4
-    strb r1, [r4, #0x40]
-    ldr r1, [r0]
-    ldr r1, [r1, #0xc]
-    blx r1
-    ldr r0, [sp, #0xc]
-    b _L20aa6c4
-_L20aa910:
-    ldr r0, =data_020de844
-    ldr r7, [sp, #0xc]
-    ldr sb, [r0]
-_L20aa91c:
-    ldr r0, =data_020de8bc
-    ldrb r1, [r6, r7, lsl #1]
-    add r0, r0, r7, lsl #3
-    ldr r2, [r0, #4]
-    ldr r0, =REGW_DATA(0x217eb2c)
-    add r2, r2, #0x40
-    mla r0, r1, r4, r0
-    ldr r1, =data_020de8bc
-    mov r8, r2, lsl #0xc
-    ldr r1, [r1, r7, lsl #3]
-    mov r2, r8
-    mov r11, r1, lsl #0xc
-    mov r1, r11
-    mov r3, sb
-    str r5, [sp]
-    bl Vram_Blit
-    add r0, r6, r7, lsl #1
-    mov r2, r8
-    ldrb r8, [r0, #1]
-    ldr r0, =REGW_DATA(0x217eb2c)
-    mov r1, r11
-    mla r0, r8, r4, r0
-    mov r3, sb
-    str r5, [sp]
-    bl Vram_Blit
-    add r7, r7, #1
-    cmp r7, #2
-    blo _L20aa91c
-    ldr r1, =data_020de864
-    ldr r0, =data_020de834
-    ldr r2, [r1, #4]
-    ldr r0, [r0]
-    ldr r1, [r1]
-    add r2, r2, r0
-    ldr r0, =REGW_DATA(0x217f5d4)
-    mov r3, sb
-    mov r1, r1, lsl #0xc
-    mov r2, r2, lsl #0xc
-    str r5, [sp]
-    bl Vram_Blit
-    ldr r1, =data_020de84c
-    ldr r0, =data_020de840
-    ldr r4, [r1]
-    ldr r2, [r1, #4]
-    ldr r1, [r0]
-    ldr r0, =REGW_DATA(0x217f314)
-    add r2, r2, r1
-    mov r3, sb
-    mov r1, r4, lsl #0xc
-    mov r2, r2, lsl #0xc
-    str r5, [sp]
-    bl Vram_Blit
-    mov r0, #0x44
-    bl a5_sound
-    mov r0, #0x19
-    strb r0, [r10, #0x5d]
-    b _L20aaa54
-_L20aaa00:
-    ldr r0, =REGW_DATA(0x217eb2c)
-    and r1, r2, #0xff
-    mla r0, r1, r4, r0
-    bl Vram_LayerFree
-    cmp r0, #0x1000
-    bne _L20aaa54
-    ldr r1, =data_020de84c
-    ldr r0, =data_020de83c
-    ldr r2, [r1, #4]
-    ldr r4, [r1]
-    ldr r1, =0x835
-    ldr r3, [r0]
-    strh r1, [r10, #0x60]
-    mov r5, #2
-    mov r1, r4, lsl #0xc
-    mov r4, #1
-    ldr r0, =REGW_DATA(0x217f314)
-    mov r2, r2, lsl #0xc
-    str r5, [sp]
-    str r4, [sp, #0xc]
-    bl Vram_Blit
-_L20aaa54:
-    ldr r5, =REGW_DATA(0x217e6f0)
-    mov r6, #0
-    add r4, sp, #0x16
-_L20aaa60:
-    ldrsb r0, [r10, #0x5b]
-    cmp r0, r6
-    bne _L20aaa74
-    ldrb r1, [r4, r6, lsl #1]
-    b _L20aaa7c
-_L20aaa74:
-    add r0, r4, r6, lsl #1
-    ldrb r1, [r0, #1]
-_L20aaa7c:
-    mov r0, r5
-    bl _Z15Scene7_AddEntryP9SceneWorki
-    add r6, r6, #1
-    cmp r6, #2
-    blt _L20aaa60
-    ldr r0, =REGW_DATA(0x217e6f0)
-    mov r1, #0x1f
-    bl _Z15Scene7_AddEntryP9SceneWorki
-    ldr r0, [sp, #0xc]
-    add sp, sp, #0x1c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-}
+    struct A3Tail { u8 pad00[0x5b]; s8 cur; u8 pad5c; u8 state; u8 timer; u8 pad5f; u16 id; };
+    A3Tail* p = (A3Tail*)p_;
+    A3Menu menu = data_020de784;
+    W7Idx6 hidden = data_020de7b0;
+    int result;
+    s8 old = p->cur;
+    u32 i;
+    result = 0;
 
+    switch (p->state) {
+    case 0: {
+        u32 k = data_020de83c[0];
+        for (i = result; i < 2; i++) {
+            TileBlock* t = &g_layers[menu.v[i][0]];
+            s32 y, x, y2;
+            t->visible = 1;
+            t->src = 0;
+            t->bankA = x = data_020de8bc[i].x << 12;
+            y = data_020de8bc[i].y;
+            t->bankB = y2 = (y + 0x40) << 12;
+            y <<= 12;
+            Vram_Blit(t, x, y, k, 2);
+            t = &g_layers[menu.v[i][1]];
+            t->visible = 1;
+            t->src = 0;
+            t->bankA = x;
+            t->bankB = y2;
+            Vram_Blit(t, x, y, k, 2);
+        }
+        A3_SCENE.layer[31].visible = 1;
+        A3_SCENE.layer[31].src = 0;
+        A3_SCENE.layer[31].bankA = data_020de864[0].x << 12;
+        A3_SCENE.layer[31].bankB = (data_020de864[0].y + data_020de834[0]) << 12;
+        Vram_Blit(&g_layers[31], data_020de864[0].x << 12, data_020de864[0].y << 12, k, 2);
+        Vram_Blit(data_0217f314, data_020de84c[0].x << 12, data_020de84c[0].y << 12, k, 2);
+        func_02053258(0x838);
+        p->state = 5;
+        p->cur = 0;
+        break;
+    }
+    case 5: {
+        TileBlock* lay = g_layers;
+        if (((int (*)(void*))Vram_LayerFree)(&lay[menu.v[0][0]]) != 0x1000)
+            break;
+        switch (*(u16*)REGW_DATA(0x212c510)) {
+        case 2:
+            p->state = 0x14;
+            break;
+        case 0x20:
+            p->cur--;
+            break;
+        case 0x10:
+            p->cur++;
+            break;
+        case 1:
+            if (p->cur == 0) {
+                p->state = 0x14;
+            } else if (p->cur == 1) {
+                int j;
+                *(vu32*)0x04001000 = (*(vu32*)0x04001000 & ~0x1f00) | 0x1900;
+                p->state = 0xf;
+                p->timer = 0x3c;
+                Node_Scroll(7, result, result, result);
+                for (j = result; j < 2; j++) {
+                    lay[menu.v[j][0]].visible = 0;
+                    lay[menu.v[j][1]].visible = 0;
+                }
+                for (j = 0; j < 3; j++) {
+                    g_layers[hidden.v[j][0]].visible = 0;
+                    g_layers[hidden.v[j][1]].visible = 0;
+                    g_layers[(u8)j].visible = 0;
+                }
+                A3_SCENE.layer[31].visible = 0;
+                A3_SCENE.layer[23].visible = 0;
+            }
+            break;
+        }
+        Node_Sync2(&p->cur, 0, 1);
+        if (old != p->cur)
+            a5_sound(0x3d);
+        A3_SCENE.layer[3].src = 0;
+        {
+            s8 c = p->cur;
+            s32 cx = data_020de86c[c].x;
+            s32 cy = data_020de86c[c].y;
+            A3_SCENE.layer[3].bankA = cx << 12;
+            A3_SCENE.layer[3].bankB = cy << 12;
+        }
+        ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, 3);
+        break;
+    }
+    case 0xf:
+        if (p->timer == 0x1e)
+            func_020a73ec(g_namebase[0x53d]);
+        if (--p->timer == 0) {
+            p->timer = 2;
+            p->state = 0x10;
+            func_020ac308();
+        }
+        break;
+    case 0x10:
+        if (--p->timer == 0) {
+            Cls_02124b80* page = (Cls_02124b80*)p_->lay;
+            func_020ace40(page);
+            page->f42 = result;
+            page->f43 = 1;
+            page->f40 = result;
+            page->vf03();
+            p->cur = result;
+        }
+        break;
+    case 0x14: {
+        u32 j;
+        s32 y, x;
+        u32 k;
+        k = data_020de844[0];
+        for (j = result; j < 2; j++) {
+            y = (data_020de8bc[j].y + 0x40) << 12;
+            x = data_020de8bc[j].x << 12;
+            Vram_Blit(&g_layers[menu.v[j][0]], x, y, k, 1);
+            Vram_Blit(&g_layers[menu.v[j][1]], x, y, k, 1);
+        }
+        Vram_Blit(&g_layers[31], data_020de864[0].x << 12, (data_020de864[0].y + data_020de834[0]) << 12, k, 1);
+        Vram_Blit(data_0217f314, data_020de84c[0].x << 12, (data_020de84c[0].y + data_020de840[0]) << 12, k, 1);
+        a5_sound(0x44);
+        p->state = 0x19;
+        break;
+    }
+    case 0x19:
+        if (((int (*)(void*))Vram_LayerFree)(&g_layers[menu.v[0][0]]) == 0x1000) {
+            p->id = 0x835;
+            result = 1;
+            Vram_Blit(data_0217f314, data_020de84c[0].x << 12, data_020de84c[0].y << 12, data_020de83c[0], 2);
+        }
+        break;
+    }
+    for (int j = 0; j < 2; j++) {
+        if (p->cur == j) ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, menu.v[j][0]);
+        else ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, menu.v[j][1]);
+    }
+    ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, 0x1f);
+    return result;
+}
+#pragma opt_common_subs reset
 // rom: 0x020aaaf8 Cls_02124b5c::vf01
 void Cls_02124b5c::vf01()
 {
@@ -1623,10 +1142,10 @@ void Cls_02124b5c::vf02() {}
 // 0x02124B1C: the seven slots of Cls_02124b14's vtable (its two zero header words belong to
 // the preceding gap); vf00 below installs this address point into g_0217e498.
 extern "C" void Cls_02124b14_vf00(), Cls_02124b14_vf01(), Cls_02124b14_vf02(), Cls_02124b14_vf03(),
-    Cls_02124b14_vf04(), Cls_02124af0_vf05(), Cls_02124af0_vf06();
+    Cls_02124b14_vf04(), _ZN9LayerNode4vf05EPj(), _ZN9LayerNode4vf06EPj();
 extern "C" void (*data_02124b1c[7])() = {
     Cls_02124b14_vf00, Cls_02124b14_vf01, Cls_02124b14_vf02, Cls_02124b14_vf03,
-    Cls_02124b14_vf04, Cls_02124af0_vf05, Cls_02124af0_vf06,
+    Cls_02124b14_vf04, _ZN9LayerNode4vf05EPj, _ZN9LayerNode4vf06EPj,
 };
 
 // Itanium name for the same reason as Cls_02124b5c::vf00: keeps the vtable in the gap.
@@ -1636,15 +1155,15 @@ extern "C" void (*data_02124b1c[7])() = {
 extern "C" void _ZN12Cls_02124af04vf00Ev(LayerNode* self)
 {
     if ((g_0217e2d4[2] & 1) == 0) {
-        g_0217e2d4[32] = (u32)data_02124b40;
+        g_0217e2d4[32] = (u32)(_ZTV9LayerNode + 8);
         g_0217e2d4[2] |= 1;
     }
     if ((g_0217e2d4[4] & 1) == 0) {
-        *(void**)g_0217e498 = data_02124b40;
+        *(void**)g_0217e498 = (_ZTV9LayerNode + 8);
         *(void**)g_0217e498 = data_02124b1c;
         g_0217e2d4[4] |= 1;
     }
-    ((void (*)(LayerNode*))Node_Reset)(self);
+    self->LayerNode::vf00();
     Cls_02124af0* p = (Cls_02124af0*)self;
     p->kind = 2;
     p->f30 = g_0217e354;
@@ -1773,103 +1292,104 @@ void func_020ab098(void)
     Vram_Blit(data_0217f314, data_020de84c[0].x << 12, (data_020de84c[0].y + data_020de840[0]) << 12, k, 1);
 }
 
-// AF fields used here: +0x34 next node, +0x38 undo depth, +0x3c int undo stack[],
-// +0x5c u8 timer, +0x5d s8 cursor, +0x5e u8 state.
-// rom: 0x020ab190 Cls_02124af0::vf01
+// Runs the mode menu for one frame: moves the cursor between wireless and local play and acts on
+// A and B, waiting for the items to slide in or out around that. Wireless play turns the radio on
+// and opens the wireless menu; local play opens a lobby and starts the game once it is ready.
 void Cls_02124af0::vf01()
 {
-    A3Menu menu = *(const A3Menu*)data_020de780;
+    A3Menu itemLayers = *(const A3Menu*)gModeMenuLayers;
     int session = ((int (*)(void))GetWirelessSession)();
-    int state = ((int (*)(void))Game_MgrCheck)();
-    switch (AF(u8, 0x5e)) {
-    case 0:
-        func_020ab4c4(this);
-        ((void (*)(void*))func_020aad08)(this);
-        AF(u8, 0x5e) = 2;
+    int wireless = ((int (*)(void))Wireless_GetState)();
+    switch (MODE_MENU(this)->state) {
+    case MODE_ENTER_FROM_RIGHT:
+        Menu_ClearBackgrounds(this);
+        ((void (*)(void*))ModeMenu_SlideInFromRight)(this);
+        MODE_MENU(this)->state = MODE_CHOOSE;
         break;
-    case 1:
-        ((void (*)(void*))func_020aaf4c)(this);
-        AF(u8, 0x5e) = 2;
+    case MODE_ENTER_FROM_LEFT:
+        ((void (*)(void*))ModeMenu_SlideInFromLeft)(this);
+        MODE_MENU(this)->state = MODE_CHOOSE;
         break;
-    case 2: {
-        *(vu32*)0x04001000 = (*(vu32*)0x04001000 & ~0x1f00) | 0x1900;
-        if (((int (*)(void*))Vram_LayerFree)(data_0217f1b4) != 0x1000)
+    case MODE_CHOOSE: {
+        REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~DISPCNT_PLANES) | DISPCNT_BG0_BG3_OBJ;
+        if (((int (*)(void*))Layer_GetProgress)(gModeItemLayer) != FX_ONE)
             break;
-        s8 sel = AF(s8, 0x5d);
+        s8 item = MODE_MENU(this)->cursor;
         switch (*(u16*)REGW_DATA(0x212c510)) {
-        case 0x80:
-            AF(s8, 0x5d) = sel + 1;
+        case INPUT_DOWN:
+            MODE_MENU(this)->cursor = item + 1;
             break;
-        case 0x40:
-            AF(s8, 0x5d) = sel - 1;
+        case INPUT_UP:
+            MODE_MENU(this)->cursor = item - 1;
             break;
-        case 2:
-            AF(u8, 0x5e) = 3;
-            ((void (*)(void*))func_020ab098)(this);
-            a5_sound(0x44);
+        case INPUT_B:
+            MODE_MENU(this)->state = MODE_CANCEL;
+            ((void (*)(void*))ModeMenu_SlideOutRight)(this);
+            a5_sound(MENU_SFX_CANCEL);
             break;
-        case 1:
-            if (sel == 0) {
-                if (state == 0) {
+        case INPUT_A:
+            if (item == MODE_ITEM_WIRELESS) {
+                if (wireless == WIRELESS_OFF) {
                     wifi_Enable(session, 0);
-                    AF(u8, 0x5e) = 4;
-                    { s8 v = AF(s8, 0x5d); int n = AF(int, 0x38)++; (&AF(int, 0x3c))[n] = v; }
-                    ((void (*)(void*))func_020aae54)(this);
-                    a5_sound(0x3e);
+                    MODE_MENU(this)->state = MODE_OPEN_WIRELESS;
+                    { s8 cursor = MODE_MENU(this)->cursor; int n = MODE_MENU(this)->historyCount++; MODE_MENU(this)->history[n] = cursor; }
+                    ((void (*)(void*))ModeMenu_SlideOutLeft)(this);
+                    a5_sound(MENU_SFX_CONFIRM);
                 }
-            } else if (sel == 1) {
-                AF(u8, 0x5e) = 5;
-                func_020280f0(5);
-                { s8 v = AF(s8, 0x5d); int n = AF(int, 0x38)++; (&AF(int, 0x3c))[n] = v; }
-                ((void (*)(void*))func_020aae54)(this);
-                a5_sound(0x3e);
+            } else if (item == MODE_ITEM_LOCAL) {
+                MODE_MENU(this)->state = MODE_LOCAL_WAIT;
+                Lobby_Open(5);
+                { s8 cursor = MODE_MENU(this)->cursor; int n = MODE_MENU(this)->historyCount++; MODE_MENU(this)->history[n] = cursor; }
+                ((void (*)(void*))ModeMenu_SlideOutLeft)(this);
+                a5_sound(MENU_SFX_CONFIRM);
             }
             break;
         }
-        if (((int (*)(void))Vram_TryLock)())
-            Node_Sync2(&AF(u8, 0x5d), 0, 1);
+        // Without wireless the cursor can't leave the local item.
+        if (((int (*)(void))Wireless_IsAvailable)())
+            ClampS8(&MODE_MENU(this)->cursor, MODE_ITEM_WIRELESS, MODE_ITEM_LOCAL);
         else
-            Node_Sync2(&AF(u8, 0x5d), 1, 1);
-        if (sel != AF(s8, 0x5d))
-            a5_sound(0x3d);
-        A3_SCENE.layer[3].src = 0;
-        A3_SCENE.layer[3].bankA = data_020de88c[AF(s8, 0x5d)].x << 12;
-        A3_SCENE.layer[3].bankB = data_020de88c[AF(s8, 0x5d)].y << 12;
-        ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, 3);
+            ClampS8(&MODE_MENU(this)->cursor, MODE_ITEM_LOCAL, MODE_ITEM_LOCAL);
+        if (item != MODE_MENU(this)->cursor)
+            a5_sound(MENU_SFX_CURSOR);
+        A3_SCENE.layer[LAYER_CURSOR].src = 0;
+        A3_SCENE.layer[LAYER_CURSOR].bankA = gModeCursorPos[MODE_MENU(this)->cursor].x << FX_BITS;
+        A3_SCENE.layer[LAYER_CURSOR].bankB = gModeCursorPos[MODE_MENU(this)->cursor].y << FX_BITS;
+        ((void (*)(void*, int))Scene_DrawEntry)(g_0217e6f0, LAYER_CURSOR);
         break;
     }
-    case 3:
-        if (((int (*)(void*))Vram_LayerFree)(data_0217f1b4) == 0x1000)
-            func_020ace40(g_0217e6f0);
+    case MODE_CANCEL:
+        if (((int (*)(void*))Layer_GetProgress)(gModeItemLayer) == FX_ONE)
+            Node_DetachTop(g_0217e6f0);
         break;
-    case 4:
-        if (((int (*)(void*))Vram_LayerFree)(data_0217f1b4) == 0x1000 && state == 2)
-            Node_Attach(g_0217e6f0, AF(void*, 0x34));
+    case MODE_OPEN_WIRELESS:
+        if (((int (*)(void*))Layer_GetProgress)(gModeItemLayer) == FX_ONE && wireless == WIRELESS_IDLE)
+            Node_Attach(g_0217e6f0, MODE_MENU(this)->wirelessMenu);
         break;
-    case 5:
-        if (func_020280e0() & 0x40) {
-            g_0212c7c8[0] = L_02084600(func_020280e0() & 0xf);
+    case MODE_LOCAL_WAIT:
+        if (Lobby_GetStatus() & LOBBY_IS_READY) {
+            gPlayerCount = CountPlayers(Lobby_GetStatus() & LOBBY_PLAYERS);
             Field_LeaveField();
-            AF(u8, 0x5e) = 6;
+            MODE_MENU(this)->state = MODE_LOCAL_LEAVE;
         }
         break;
-    case 6:
+    case MODE_LOCAL_LEAVE:
         if (((int (*)(void))Field_IsBusy)()) {
-            func_0202809c();
-            AF(u8, 0x5c) = 1;
-            AF(u8, 0x5e) = 7;
+            Lobby_Reset();
+            MODE_MENU(this)->leaveTimer = 1;
+            MODE_MENU(this)->state = MODE_LOCAL_START;
         }
         break;
-    case 7:
-        if (--AF(u8, 0x5c) == 0)
-            g_namebase[0x53e] = 0x84;
+    case MODE_LOCAL_START:
+        if (--MODE_MENU(this)->leaveTimer == 0)
+            gNextScreen = SCREEN_GAME;
         break;
     }
-    for (int i = 0; i < 2; i++) {
-        if (AF(s8, 0x5d) == i)
-            ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, menu.v[i][0]);
+    for (int i = 0; i < MODE_ITEMS; i++) {
+        if (MODE_MENU(this)->cursor == i)
+            ((void (*)(void*, int))Scene_DrawEntry)(g_0217e6f0, itemLayers.v[i][0]);
         else
-            ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, menu.v[i][1]);
+            ((void (*)(void*, int))Scene_DrawEntry)(g_0217e6f0, itemLayers.v[i][1]);
     }
-    ((void (*)(void*, int))_Z15Scene7_AddEntryP9SceneWorki)(g_0217e6f0, 0x17);
+    ((void (*)(void*, int))Scene_DrawEntry)(g_0217e6f0, LAYER_BACK_BUTTON);
 }

@@ -23,6 +23,13 @@ tools/bin/mwccarm/dsi/1.2p1/mwasmarm.exe
 tools/bin/mwccarm/dsi/1.2p1/mwldarm.exe
 ```
 
+Rebuilding secure-area instructions also requires your own Nintendo DS ARM7 BIOS,
+selected with `ARM7_BIOS`. Known dump identities are checked by
+`tools/decrypt_secure.py`; the BIOS is private and is not supplied by setup.
+The build assembles the maintained SVC stubs and KEY1-encrypts them together with
+inventoried non-executable data, rather than copying executable bytes from a ROM.
+The BIOS is checked when this source is regenerated, not by `make doctor`.
+
 The build selects `arm-none-eabi-objcopy`, `arm-linux-gnueabi-objcopy`, or `llvm-objcopy` in that order; set `OBJCOPY` to override. `arm-none-eabi-objdump` or `arm-linux-gnueabi-objdump` is optional (override with `ARM_OBJDUMP`); `tools/bin/objdiff` is optional and only needed for `make report`. `make doctor` checks required prerequisites and reports optional tools and ROMs without modifying the checkout:
 
 ```sh
@@ -45,6 +52,7 @@ Override the paths with environment variables or Make assignments. Quote paths t
 export ROM_PAL='/path/to/PAL.nds'
 export ROM_USA='/path/to/USA.nds'
 export ROM_JPN='/path/to/JPN.nds'
+export ARM7_BIOS='/path/to/private/ARM7 BIOS.bin'
 make assets
 ```
 
@@ -52,9 +60,9 @@ Equivalent command-line overrides are `make assets ROM_PAL='/path/to/PAL.nds' RO
 
 `make assets` extracts regional inputs, generates local ROM-derived data sources, and refreshes the USA/JPN DSD models. It never downloads a game image. Generated assets, extraction trees, and generated source files stay ignored by Git.
 
-`tools/gen_sound_channel_amplitudes.py` calculates the sound channel volume
-table described in [the data notes](SEMANTIC_DATA_BATCH3.md) and verifies
-its digest before writing the local include file.
+`tools/gen_sound_channel_amplitudes.py` computes the sound channel volume table
+described in [the data notes](SEMANTIC_DATA_BATCH3.md) and checks its digest
+before writing an ignored local include file.
 
 It also runs `tools/gen_fx_sincos.py` to reproduce the signed Q12 sine/cosine
 initializer from its mathematical formula, without ROM input. The ignored
@@ -62,10 +70,11 @@ initializer from its mathematical formula, without ROM input. The ignored
 `python3 tools/gen_fx_sincos.py --check` verifies its mathematical invariants,
 payload digest and current contents.
 
-It also generates metadata-described assembly fallbacks under
-`build/romasm/{pal,usa,jpn}/`. The recipes in `tools/romasm_recipes.tsv` contain
-addresses and sizes, not ROM instructions. Re-run `make assets` after a fresh
-checkout before claim checks.
+`make assets` generates five local `src/asm/g_*.s` files and regional `Asm2`
+includes from your own ARM9 images. These are not counted as C/C++.
+It also extracts the non-code Screen10 tail into `build/private/<region>/`
+and checks the digest before writing. The ARM7, ARM7i and ARM9i wrappers
+combine maintained instructions with local data and reject uncovered bytes.
 
 ## Build and verify
 
@@ -77,7 +86,7 @@ make link-src REGION=pal
 make claims REGION=pal
 ```
 
-Repeat them with `REGION=usa` and `REGION=jpn`. `verify` checks the DSD model's delinked-object baseline; `link-src` substitutes the available source units (use `SWAP=src/path/unit.cpp` to isolate one unit); `claims` recompiles the function claims in `docs/decomp/*.tsv`.
+Repeat them with `REGION=usa` and `REGION=jpn`. `verify` checks the DSD model's delinked-object baseline; `link-src` substitutes available source providers (use `SWAP=src/path/unit.cpp` to isolate one source, or quote a space-separated list); `claims` recompiles the function claims in `docs/decomp/*.tsv`. For native constructors and metadata, the optional PAL `dsd/arm9/source_layout.json` maps whole compiler sections to their original spans. Source swaps print their expanded compiled/physical scope and verify complete allocation coverage and linked placement before the full-image comparison. See [WORKFLOW.md](WORKFLOW.md#native-constructor-and-metadata-placement).
 
 `ROM_ORIG` defaults to a nonempty original-ROM filename for the selected region, so `make rom-rebuild` compares against that path. If you supplied custom ROM paths above, pass the matching path as `ROM_ORIG`; set `ROM_ORIG=` explicitly only when you want to skip the full-ROM comparison. For example:
 
@@ -99,10 +108,32 @@ To run source-swap links for every modeled unit in all three regions, use `pytho
 tools/ci_check.sh
 ```
 
+## Native compilation contexts
+
+`dsd/<module>/native_profiles.tsv` optionally selects a pinned compilation
+context by source file. Without a row, the module's existing compiler flags
+remain unchanged. The ARM7 heap-sort source uses `dsi12-armv5-performance`
+because that context reproduces its original 312 bytes, including callback
+instructions; this is byte-compatibility evidence, not a hardware-performance
+or historical compiler-provenance claim.
+
+Profile rows use `source` and `profile` columns. Unknown contexts, duplicate
+source rows, sources outside their module, and escaping symlinks are rejected.
+The profile metadata and selected compiler binaries are included in image
+freshness receipts.
+
+Keep native interface headers under `src/<module>/`, where both the native
+compiler's include path and dependency collection cover them. Moving a shared
+header outside that directory requires updating both mechanisms. The
+ARM9/ARM9i runtime contract is `src/arm9i/arm9_runtime_abi.h`.
+
+Byte-identical output is not itself C/C++ completion: the source-language
+acceptance criteria are in [WORKFLOW.md](WORKFLOW.md).
+
 ## Checkout-specific paths and locking
 
 The Makefile creates space-free compiler aliases under `${TMPDIR:-the system temporary directory}/four-swords-<checkout-hash>/`; the hash distinguishes checkouts. Set `TMPDIR` to a path without whitespace if the system temporary directory contains spaces. All Make recipes are serialized automatically by the process-bound lock at `build/.make.lock`; do not wrap Make commands in a separate `flock`.
 
 ## Distribution boundary
 
-Bring your own legally obtained ROMs. This project does not distribute ROMs or game asset payloads. Do not commit or redistribute ROM files, `rom_assets/`, extracted images, generated ROM-word assets, build outputs, or proprietary CodeWarrior binaries. Keep the local inputs and generated files in their ignored paths.
+Bring your own legally obtained ROMs and BIOS. This project does not distribute ROMs or game asset payloads. Do not commit or redistribute ROM files, BIOS dumps, `rom_assets/`, extracted images, generated ROM-word assets, build outputs, or proprietary CodeWarrior binaries. Keep the local inputs and generated files in their ignored paths.

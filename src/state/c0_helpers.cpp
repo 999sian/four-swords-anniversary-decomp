@@ -261,121 +261,147 @@ struct C0ObjTick {
 
 // 0x0209D128: update four animated panes, flush both screen maps, and queue them.
 #pragma opt_lifetimes off
-extern "C" int func_0209d128(int mode, int screen)
+// Update and draw the four player panels, one per player, and return how many are shown. Each panel's
+// state is refreshed, new panels slide in from the right, the local player's cursor blinks, and on
+// SCREEN_PLAYERS the players' cell animations are drawn too. Both screen maps are then queued for VRAM.
+// `layout` 0 also rebuilds the panel tiles.
+extern "C" int func_0209d128(int layout, int screen)
 {
+    enum {
+        PLAYERS = 4,
+        SCREEN_PLAYERS = 2,         // the screen that shows the players' animations (Screen5)
+        MAP_HEADER = 0xc,           // bytes before the tiles of a screen map
+        MAP_BYTES = 0x600,          // 32 x 24 tiles
+        PANEL_X = 2,                // in tiles
+        PANEL_WIDTH = 28,
+        PANEL_ROWS = 4,
+        SLIDE_START = 240,          // pixels
+        BLINK_FRAMES = 30,
+        SINGLE_PLAYER_PALETTE = 3,
+        FIRST_PLAYER_PALETTE = 5,
+        FIRST_ICON_PALETTE = 7,
+        OTHER_ICON_PALETTE = 11,
+        FIRST_ICON_TILE = 260,
+        OAM_BUFFER = 0x3e0,         // C0RenderWork::oam
+        PANE_STATES = 0x464,        // C0RenderWork::paneStates
+        CELL_ANIMS = 0x1e0          // four C0ObjTick in g_sub
+    };
     u8* map2;
-    int count;
-    int idle;
+    int shown;
+    int singlePlayer;
     C0Pane* pane;
     long i;
-    s32* slide;
+    s32* slide;     // first the panel's "was shown" word, then its horizontal offset
     u8** work = (u8**)&g_work;
-    ((C0RenderWork*)*work)->map = ((C0RenderSub*)g_sub)->map + 0xc;
-    count = 0;
-    idle = 0;
+    ((C0RenderWork*)*work)->map = ((C0RenderSub*)g_sub)->map + MAP_HEADER;
+    shown = 0;
+    singlePlayer = 0;
     map2 = ((C0RenderSub*)g_sub)->map2;
     GetGlobalContext();
-    if (((int(*)(void))_Z11Game_IsBusyv)() == 0) idle = 1;
-    for (i = 0; i < 4; i++) {
-        pane = &((C0Pane*)(g_dl + 0xeb0))[i];
-        C0PaneState* st = (C0PaneState*)(*work + 0x464 + i * 0x14);
-        C0ObjTick* tick = (C0ObjTick*)(g_sub + 0x1e0 + pane->stateIndex * 16);
-        ((void(*)(long, void*))func_020a31ac)(i, st);
+    if (((int(*)(void))_Z11Game_IsBusyv)() == 0) singlePlayer = 1;
+    for (i = 0; i < PLAYERS; i++) {
+        pane = &((C0Pane*)(g_dl.bytes0000 + 0xeb0))[i];
+        C0PaneState* state = (C0PaneState*)(*work + PANE_STATES + i * 0x14);
+        C0ObjTick* anim = (C0ObjTick*)(g_sub + CELL_ANIMS + pane->stateIndex * 16);
+        ((void(*)(long, void*))func_020a31ac)(i, state);
         GetGlobalContext();
         if (((int(*)(void))_Z11Game_IsBusyv)() == 0) {
-            if (i > 0) st->active = 0;
+            if (i > 0) state->active = 0;
         }
-        if (!st->active) {
+        if (!state->active) {
             if ((&((s32*)g_sub)[i])[0x2f2c / 4] == 0)
-                (&((s32*)g_sub)[i])[0x2f3c / 4] = 0xf0;
-            (&((s32*)g_sub)[i])[0x2f28 / 4] = st->active;
-            func_0209b4c0((int)((C0RenderWork*)*work)->map, 2, (int)(i * 4 + 4), 0x1c, 4);
-            func_0209b4c0((int)(map2 + 0xc), 2, (int)(i * 4 + 4), 0x1c, 4);
+                (&((s32*)g_sub)[i])[0x2f3c / 4] = SLIDE_START;
+            (&((s32*)g_sub)[i])[0x2f28 / 4] = state->active;
+            func_0209b4c0((int)((C0RenderWork*)*work)->map, PANEL_X, (int)(i * PANEL_ROWS + 4), PANEL_WIDTH, PANEL_ROWS);
+            func_0209b4c0((int)(map2 + MAP_HEADER), PANEL_X, (int)(i * PANEL_ROWS + 4), PANEL_WIDTH, PANEL_ROWS);
             continue;
         }
-        pane->stateIndex = st->kind;
-        count++;
-        int row = i * 4;
-        u8* ps = g_sub + row;
-        slide = (s32*)(ps + 0x2f28);
-        if (((s32*)(ps + 0x2f28))[0] == 0) Panel_Reset(i);
-        *slide = st->active;
-        slide = (s32*)(ps + 0x2f3c);
+        pane->stateIndex = state->kind;
+        shown++;
+        int row = i * PANEL_ROWS;
+        u8* sub = g_sub + row;
+        slide = (s32*)(sub + 0x2f28);
+        if (((s32*)(sub + 0x2f28))[0] == 0) Panel_Reset(i);
+        *slide = state->active;
+        slide = (s32*)(sub + 0x2f3c);
         {
-            s32 v = *slide;
-            if (v > 0) {
-                if (v > 0x40) *slide = v - 8;
-                else if (v > 0x20) *slide = v - 4;
-                else if (v > 0x10) *slide = v - 2;
-                else if (v > 0) *slide = v - 1;
+            // Slide in, slowing down towards the resting place.
+            s32 offset = *slide;
+            if (offset > 0) {
+                if (offset > 0x40) *slide = offset - 8;
+                else if (offset > 0x20) *slide = offset - 4;
+                else if (offset > 0x10) *slide = offset - 2;
+                else if (offset > 0) *slide = offset - 1;
             }
         }
-        if (mode == 0 && st->active) {
-            if (idle)
-                Panel_Build((int)((C0RenderWork*)*work)->map, (int)(((C0RenderSub*)g_sub)->map2 + 0xc), (PanelCfg*)st, row, 3);
+        if (layout == 0 && state->active) {
+            if (singlePlayer)
+                Panel_Build((int)((C0RenderWork*)*work)->map, (int)(((C0RenderSub*)g_sub)->map2 + MAP_HEADER), (PanelCfg*)state, row, SINGLE_PLAYER_PALETTE);
             else
-                Panel_Build((int)((C0RenderWork*)*work)->map, (int)(((C0RenderSub*)g_sub)->map2 + 0xc), (PanelCfg*)st, row, (u16)(st->kind + 5));
+                Panel_Build((int)((C0RenderWork*)*work)->map, (int)(((C0RenderSub*)g_sub)->map2 + MAP_HEADER), (PanelCfg*)state, row, (u16)(state->kind + FIRST_PLAYER_PALETTE));
         }
-        if (st->pulse) {
+        // `pulse` is set for the local player of a wireless game.
+        if (state->pulse) {
             pane->frame++;
-            if (pane->frame % 30 == 0) pane->pulse++;
+            if (pane->frame % BLINK_FRAMES == 0) pane->pulse++;
             if (!(pane->pulse & 1)) {
                 int x = (pane->dst >> 12) + *slide - 12;
                 int y = *(volatile s32*)&pane->off >> 12;
-                int size = *(u16*)tick + 7;
-                if (mode != 0 && i != 0) x += 0x20;
-                else if (screen != 2) {
+                int palette = *(u16*)anim + FIRST_ICON_PALETTE;
+                if (layout != 0 && i != 0) x += 0x20;
+                else if (screen != SCREEN_PLAYERS) {
                     x -= 2;
                     y -= 6;
-                    if (i > 0) size = 0xb;
+                    if (i > 0) palette = OTHER_ICON_PALETTE;
                 }
-                int n80 = Dl_MakeCmd80(x, y, size, *work + 0x3e0);
-                C0_EmitOam(work, n80);
+                int cursorOams = Dl_MakeCmd80(x, y, palette, *work + OAM_BUFFER);
+                C0_EmitOam(work, cursorOams);
             }
         }
-        if (!idle) {
-            u16 size = *(u16*)tick;
+        if (!singlePlayer) {
+            u16 id = *(u16*)anim;
             int x = *slide + 17;
             int y = i * 32 + 33;
-            int icon = i * 2 + 260;
-            int kind = size + 7;
-            if (screen != 2 && i > 0) kind = 11;
-            int nCmd = Dl_MakeCmd(x, y, icon, kind, 0x4000, *work + 0x3e0);
-            C0_EmitOam(work, nCmd);
+            int tile = i * 2 + FIRST_ICON_TILE;
+            int palette = id + FIRST_ICON_PALETTE;
+            if (screen != SCREEN_PLAYERS && i > 0) palette = OTHER_ICON_PALETTE;
+            int iconOams = Dl_MakeCmd(x, y, tile, palette, 0x4000, *work + OAM_BUFFER);
+            C0_EmitOam(work, iconOams);
         }
-        if (screen == 2) {
-            int x = *slide;
-            s32 d = pane->dst;
+        if (screen == SCREEN_PLAYERS) {
+            int slideX = *slide;
+            s32 x = pane->dst;
             s32 y = *(volatile s32*)&pane->off;
-            if (idle) x -= 6;
-            d += x << 12;
-            int n;
-            { n = func_0209cee4(d, y, (TextSrc*)tick->anim, *work + 0x3e0, 0); }
-            C0_EmitOam(work, n);
-            if (idle) {
-                ((void(*)(long, void*))func_020a31ac)(1, st);
+            if (singlePlayer) slideX -= 6;
+            x += slideX << 12;
+            int cellOams;
+            { cellOams = func_0209cee4(x, y, (TextSrc*)anim->anim, *work + OAM_BUFFER, 0); }
+            C0_EmitOam(work, cellOams);
+            if (singlePlayer) {
+                // The second character is drawn beside the first, in the same panel.
+                ((void(*)(long, void*))func_020a31ac)(1, state);
                 #pragma opt_propagation off
-                C0Pane* secondary = (C0Pane*)REGW(0x0217d104, 0x0217d0e4, 0x0217d1c4);
-                secondary->stateIndex = st->kind;
-                int n2 = func_0209cee4(pane->dst + 0xa000, 0x30000, (TextSrc*)((C0ObjTick*)g_sub)[secondary->stateIndex + 0x1e].anim, *work + 0x3e0, 0);
+                C0Pane* secondPane = (C0Pane*)REGW(0x0217d104, 0x0217d0e4, 0x0217d1c4);
+                secondPane->stateIndex = state->kind;
+                int secondOams = func_0209cee4(pane->dst + 0xa000, 0x30000, (TextSrc*)((C0ObjTick*)g_sub)[secondPane->stateIndex + 0x1e].anim, *work + OAM_BUFFER, 0);
                 #pragma opt_propagation reset
-                C0_EmitOam(work, n2);
+                C0_EmitOam(work, secondOams);
             }
         }
     }
-    if (screen == 2) {
-        C0ObjTick* ticks = (C0ObjTick*)(g_sub + 0x1e0);
+    if (screen == SCREEN_PLAYERS) {
+        C0ObjTick* anims = (C0ObjTick*)(g_sub + CELL_ANIMS);
         int j;
-        for (j = 0; j < 4; j++) {
-            C0ObjTick* t = &ticks[j];
-            NNS_G2dTickCellAnimation((TextSrc*)t->anim, t->size);
+        for (j = 0; j < PLAYERS; j++) {
+            C0ObjTick* anim = &anims[j];
+            NNS_G2dTickCellAnimation((TextSrc*)anim->anim, anim->size);
         }
     }
-    DC_FlushRange(((C0RenderWork*)*work)->map, 0x600);
-    Vram_LoadScr(1, ((C0RenderWork*)*work)->map, 0, 0x600);
-    DC_FlushRange(map2 + 0xc, 0x600);
-    Vram_LoadScr(2, map2 + 0xc, 0, 0x600);
-    return count;
+    DC_FlushRange(((C0RenderWork*)*work)->map, MAP_BYTES);
+    Vram_LoadScr(1, ((C0RenderWork*)*work)->map, 0, MAP_BYTES);
+    DC_FlushRange(map2 + MAP_HEADER, MAP_BYTES);
+    Vram_LoadScr(2, map2 + MAP_HEADER, 0, MAP_BYTES);
+    return shown;
 }
 #pragma opt_lifetimes on
 // ---- per-object-slot teardown (shared by every screen; the two functions live in the

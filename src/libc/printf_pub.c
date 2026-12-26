@@ -2,6 +2,7 @@
    (file put-callback, string put-callback, printf, vsnprintf, sprintf).
    Owner: libc slice.  The engine (`__pformatter`, 0x02007638) lives in b_printf.c.
    Symbol names are the ones dsd/arm9/symbols.txt gives the rest of the image. */
+#include "b_printf.h"
 #include "msl_stdio.h"
 #include "msl_runtime.h"
 
@@ -9,28 +10,16 @@ typedef char* va_list;
 #define va_start(ap, last) ((ap) = (char*)(((unsigned int)&(last) & ~3u) + sizeof(last)))
 #define va_end(ap) ((void)0)
 
-/* The format engine __pformatter (0x02007638), unprototyped: printf passes a fifth argument
-   (the literal 0 flags word), vsnprintf passes four. */
-extern int func_02007638();
 extern int __fwrite(const void* ptr, size_t memb_size, size_t num_memb, FILE* file); /* 0x02005798 */
 extern FILE data_020df628; /* stdout, &__files[1] */
 
-/* write-callback that appends a run of narrow characters to a FILE */
-void* __FileWrite(void* ref, const unsigned char* buf, size_t n) {
-    return __fwrite(buf, 1, n, (FILE*)ref) == n ? ref : 0;
+/* The file writer's success word is the stream address on ARM9. */
+unsigned int __FileWrite(void* ref, const unsigned char* buf, size_t n) {
+    return __fwrite(buf, 1, n, (FILE*)ref) == n ? (unsigned int)ref : 0;
 }
 
-/* Output state handed to the engine as `ref`.  The ROM keeps a leading zeroed
-   `mode` word and passes &state.buf, so the callback still sees {buf,cap,len}. */
-typedef struct {
-    size_t mode;
-    char* buf;
-    size_t cap;
-    size_t len;
-} __out_state;
-
 /* write-callback that appends to a bounded char buffer: {buf, capacity, length} */
-int __StringWrite(void* ref, const unsigned char* buf, size_t n) {
+unsigned int __StringWrite(void* ref, const unsigned char* buf, size_t n) {
     __mem_state* st = (__mem_state*)ref;
     if (st->len + n > st->cap)
         n = st->cap - st->len;
@@ -62,7 +51,7 @@ int printf(const char* format, ...) {
     }
 
     va_start(arg, format);
-    result = func_02007638((void*)__FileWrite, &data_020df628, format, arg, 0);
+    result = func_02007638(__FileWrite, &data_020df628, format, arg, 0);
     va_end(arg);
 
     if (--__cs_count[3] == 0)
@@ -71,14 +60,13 @@ int printf(const char* format, ...) {
 }
 
 int vsnprintf(char* s, size_t n, const char* format, va_list arg) {
-    __out_state st;
+    __mem_state st;
     int result;
 
     st.buf = s;
     st.cap = n;
     st.len = 0;
-    st.mode = 0;
-    result = func_02007638((void*)__StringWrite, &st.buf, format, arg);
+    result = func_02007638(__StringWrite, &st, format, arg, 0);
     if (s == 0)
         return result;
     if (result < n)

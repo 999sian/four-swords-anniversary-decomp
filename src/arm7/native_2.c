@@ -42,7 +42,7 @@ extern u32 OS_DisableIrq(void);
 extern u32 OS_DisableIrqFiq(void);
 extern u32 OS_RestoreIrq(u32 state);
 extern u32 OS_RestoreIrqFiq(u32 state);
-extern int FUN_037c77c4(u16 id, LockWord* lock);
+extern u32 FUN_037c77c4(u32 value, volatile u32* address);
 extern void FUN_037c469c(u16 id, LockWord* lock, void (*f)(void));
 extern int OSi_DoUnlockByWord(u16 id, LockWord* lock, void (*f)(void), int fiq);
 extern int OSi_DoTryLockByWord(u16 id, LockWord* lock, void (*f)(void), int fiq);
@@ -399,7 +399,7 @@ u16 OS_ResetRequestIrqMaskEx(u16 mask)
 
 #if ARM7_FUNCTION == 18
 // rom: 0x037c44e8 OSi_CommonCallback
-void OSi_CommonCallback(u32 tag, u32 data)
+void OSi_CommonCallback(int tag, u32 data, int error)
 {
     u16 command = (u16)((data & 0x7f00) >> 8);
     if (command == 0x10) {
@@ -505,7 +505,7 @@ int OSi_DoTryLockByWord(u16 id, LockWord* lock, void (*f)(void), int fiq)
         state = OS_DisableIrqFiq();
     else
         state = OS_DisableIrq();
-    result = FUN_037c77c4(id, lock);
+    result = FUN_037c77c4(id, &lock->lock);
     if (result == 0) {
         if (f)
             f();

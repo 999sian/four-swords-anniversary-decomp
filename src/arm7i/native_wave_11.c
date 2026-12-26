@@ -214,15 +214,15 @@ void ARM7i_02FC2FC8(void)
 
 #if ARM7I_FUNCTION == 0x02f8b2fc
 extern u16* func_037dd618(void);
-extern int func_037dd5cc(u16* msg);
-int ARM7i_02F8B2FC(u16 a, u16 b)
+extern void func_037dd5cc(u16* msg);
+void ARM7i_02F8B2FC(u16 a, u16 b)
 {
     u16* msg = func_037dd618();
     msg[0] = 9;
     msg[1] = 1;
     msg[2] = a;
     msg[3] = b;
-    return func_037dd5cc(msg);
+    func_037dd5cc(msg);
 }
 #endif
 
@@ -366,8 +366,8 @@ void ARM7i_02FCD5F4(int a, u32 b, u32 c)
 
 #if ARM7I_FUNCTION == 0x02f8c8b0
 extern u16* func_037dd618(void);
-extern int func_037dd5cc(u16* msg);
-int ARM7i_02F8C8B0(u16 a, u16 b, u16 c, u16 d)
+extern void func_037dd5cc(u16* msg);
+void ARM7i_02F8C8B0(u16 a, u16 b, u16 c, u16 d)
 {
     u16* msg = func_037dd618();
     msg[0] = 0x25;
@@ -376,7 +376,7 @@ int ARM7i_02F8C8B0(u16 a, u16 b, u16 c, u16 d)
     msg[3] = b;
     msg[4] = c;
     msg[5] = d;
-    return func_037dd5cc(msg);
+    func_037dd5cc(msg);
 }
 #endif
 
@@ -555,7 +555,7 @@ void ARM7i_02FB9458(u32 key)
 #if ARM7I_FUNCTION == 0x02f8d75c
 extern u8* func_02f8a858(u8* buf);
 extern u16* func_037dd618(void);
-extern int func_037dd5cc(u16* msg);
+extern void func_037dd5cc(u16* msg);
 void ARM7i_02F8D75C(void)
 {
     u8 buf[512];
@@ -707,7 +707,7 @@ struct G_02FCD79C { u8 pad[0x1590]; u32 f1590; };
 extern struct G_02FCD79C data_02fcd79c;
 extern void func_037cd8a0(int a);
 extern u16* func_037dd618(void);
-extern int func_037dd5cc(u16* msg);
+extern void func_037dd5cc(u16* msg);
 void ARM7i_02F8FCD4(void)
 {
     struct G_02FCD79C* g = &data_02fcd79c;
@@ -1272,7 +1272,7 @@ extern u8* func_02f8a7fc(u8* buf);
 extern void func_037c886c(int a);
 extern void func_037c513c(int a);
 extern u16* func_037dd618(void);
-extern int func_037dd5cc(u16* msg);
+extern void func_037dd5cc(u16* msg);
 void ARM7i_02F8FFD0(void)
 {
     u8 buf[512];
@@ -2104,7 +2104,7 @@ extern u8* func_02f8a348(u8* buf, int a);
 extern void func_02f8ced4(u32 cmd, u16 result);
 extern void func_02f8f4c4(u32 a);
 extern u16* func_037dd618(void);
-extern int func_037dd5cc(u16* msg);
+extern void func_037dd5cc(u16* msg);
 void ARM7i_02F8CDB8(void)
 {
     u8 buf[512];
@@ -2160,7 +2160,7 @@ extern u8 data_02fce79c[];
 extern u8* func_02f8a56c(u8* buf, u16 a, u16 b, u16 c);
 extern u64 func_037c6408(void);
 extern u16* func_037dd618(void);
-extern int func_037dd5cc(u16* msg);
+extern void func_037dd5cc(u16* msg);
 void ARM7i_02F8D46C(u32* req)
 {
     u8 buf[512];

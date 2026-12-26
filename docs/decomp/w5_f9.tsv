@@ -1,5 +1,5 @@
 0x020c1ca4	func_020c1ca4	104	arm	MATCH	src/carve/g_020be244.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
-0x020c22d4	func_020c22d4	364	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020c22d4	func_020c22d4	364	arm	MATCH	src/carve/g_020be244.cpp	C++ free-block allocation; byte-identical PAL/USA/JPN.
 0x020c2440	AllocFromHead	180	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
 0x020c24f4	AllocFromTail	176	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
 0x020c25a4	RecycleRegion	240	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
@@ -12,16 +12,15 @@
 0x020c34d0	func_020c34d0	212	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
 0x020c35a4	NNSi_G2dOamManagerReserveRanges	344	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c36fc	NNS_G2dEntryOamManagerOam	204	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
-0x020c37c8	NNS_G2dApplyOamManagerToHW	508	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020c37c8	NNS_G2dApplyOamManagerToHW	508	arm	MATCH	src/carve/g_020be244.cpp	C++ OAM upload; byte-identical PAL/USA/JPN.
 0x020c39c4	NNS_G2dResetOamManagerBuffer	320	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c3b94	NNS_G2dLoadImageCore	536	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c3dac	NNS_G2dLoadPaletteCore	248	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
 0x020c3f34	func_020c3f34	220	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
-0x020c40a4	NNSi_G2dMakeCellToOams	868	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020c40a4	NNSi_G2dMakeCellToOams	868	arm	MATCH	src/carve/g_020be244.cpp	C++ cell-to-OAM conversion; byte-identical PAL/USA/JPN.
 0x020c4704	func_020c4704	112	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c4774	func_020c4774	220	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
 0x020c4850	func_020c4850	204	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
-0x020c491c	func_020c491c	552	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c4b44	func_020c4b44	104	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c4bac	func_020c4bac	108	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c4c18	NNS_G2d_unknown_020c4c18	92	arm	MATCH	src/carve/g_020be244.cpp	generated ROM asm fallback (clean-room scrub)
@@ -29,7 +28,7 @@
 0x020c6250	func_020c6250	768	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c6550	func_020c6550	728	arm	MATCH	src/carve/g_020be244.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c83dc	func_020c83dc	208	arm	MATCH	src/carve/g_020c7da0.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x020c84ac	Cls_021271bc_vf02	632	arm	MATCH	src/carve/g_020c7da0.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x020c84ac	Cls_021271bc_vf02	632	arm	MATCH	src/carve/g_020c7da0.cpp	Semantic C++ wireless mode initialization; typed message-box descriptor uses existing assembler interior alias; 2026-10-29 make proof SWAP=src/carve/g_020c7da0.cpp: PAL/USA/JPN complete ARM9 images byte-identical; all 41 targets and 25 siblings audited.
 0x020c8724	Cls_021271bc_vf03	628	arm	MATCH	src/carve/g_020c7da0.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c89bc	Cls_02127204_vf00	368	arm	MATCH	src/carve/g_020c7da0.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x020c8b2c	Cls_02127204_vf01	308	arm	MATCH	src/carve/g_020c7da0.cpp	C decompilation; link-src pal/usa/jpn byte-identical

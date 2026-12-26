@@ -62,6 +62,7 @@ extern "C" void func_02082ee0(...);
 
 extern "C" void func_0207822c(...);
 
+
 // ---- externals not declared in mm5.h -------------------------------------------------
 extern "C" u8  MM5_NAME[];     // 0x0212C9A8  name-entry state block
 extern "C" void func_02076858(int, int, int);                // 0x02076858  (objectId, param, value)
@@ -95,7 +96,7 @@ extern "C" int Wireless_StartScan(void);
 
 // ---- views of the globals this slice indexes -----------------------------------------
 #define CTX_SEL() (((u8*)GetGlobalContext())[0xCB0])   // global context + 0xCB0
-#define BG_D   MM5_BG
+#define BG_D   (*(Name5BgState*)MM5_BG)
 #define PHASE  g_0212C4DC                               // 0x0212C4DC main-mode-5 phase byte
 #define FLAGS0 MM5_REC32[10]                           // 0x0212C7F0 == fileRecords + 0x28
 #define UI_REC (*(u32*)(MM5_UI + 16))                  // 0x02171D58 + 0x10
@@ -110,29 +111,26 @@ extern "C" void _Z13Actor_Cleanupv(void);
 extern "C" void _Z11Actor_EnterP3Acti(...);
 extern "C" u32 data_0212c7f0[];
 extern "C" u8 data_0212c9a8[];
+#pragma opt_lifetimes on
+extern "C" u8 data_0212c504;
 void Name5_Update(void)
 {
-    Name5BgState* bg = (Name5BgState*)MM5_BG;
-    Name5BgState* busyBg;
-    long i;
-    Name5FileFlag* flags = (Name5FileFlag*)data_0212c7f0;
-    u8* records = (u8*)MM5_REC32;
     int direction;
-    s8 oldSelection;
     u32 bits;
-    int index;
+    u8 index;
+    s8 oldSelection;
+    long i;
     if (((int (*)(void))func_02028fe8)() == 0) return;
     func_02029650();
     GetGlobalContext();
     if (((int (*)(void))_Z11Game_IsBusyv)()) {
-        int count = records[0];
+        int count = ((u8*)MM5_REC32)[0];
         i = 0;
         if (count > 0) {
-            busyBg = bg;
             u32 countdown = 8;
             do {
                 if (((Name5Status*)(data_0212c9a8 + i * 0x34))->state == 1) {
-                    busyBg->countdown = countdown;
+                    BG_D.countdown = countdown;
                     func_02079008();
                     func_0207ad60();
                     ((void (*)(void))g_0212C564)();
@@ -143,7 +141,7 @@ void Name5_Update(void)
                 ++i;
             } while (i < count);
         }
-        if (g_fileFlagsIdx == 0) func_02079068();
+        if (data_0212c504 == 0) func_02079068();
     }
     if (g_0212C58C & 8) {
         a5_sound(0x3e);
@@ -157,74 +155,68 @@ void Name5_Update(void)
         func_02078A90(CTX_SEL());
         return;
     }
-    index = g_fileFlagsIdx;
-    bits = flags[index].lo;
+    index = data_0212c504;
+    bits = ((Name5FileFlag*)data_0212c7f0)[index].lo;
     if (!(bits & 1048576) && (bits & 262144)) {
-        bg->timer = 0;
-        
+        BG_D.timer = 0;
         PHASE = 0;
-        bg->step = 3;
+        BG_D.step = 3;
         g_mode500 = 8;
-        flags[index].lo = bits | 1048576;
+        ((Name5FileFlag*)data_0212c7f0)[index].lo = bits | 1048576;
         func_0202903c();
         return;
     }
     if (!(bits & 2097152) && (bits & 524288)) {
-        bg->timer = 0;
+        BG_D.timer = 0;
         ((Name5FileFlag*)data_0212c7f0)[index].lo |= 2097152;
         PHASE = 0;
-        bg->step = 3;
+        BG_D.step = 3;
         g_mode500 = 8;
-        
         func_0202903c();
         return;
     }
     if (!(bits & 65536) && (bits & 8192)) {
-        bg->timer = 0;
+        BG_D.timer = 0;
         ((Name5FileFlag*)data_0212c7f0)[index].lo |= 65536;
         PHASE = 0;
-        bg->step = 4;
+        BG_D.step = 4;
         g_mode500 = 8;
-        
         func_0202903c();
         return;
     }
     if (!(bits & 131072) && (bits & 16384)) {
-        bg->timer = 0;
+        BG_D.timer = 0;
         ((Name5FileFlag*)data_0212c7f0)[index].lo |= 131072;
         PHASE = 0;
-        bg->step = 4;
+        BG_D.step = 4;
         g_mode500 = 8;
-        
         func_0202903c();
         return;
     }
     if (!(bits & 16) && (bits & 1)) {
-        bg->timer = 0;
+        BG_D.timer = 0;
         ((Name5FileFlag*)data_0212c7f0)[index].lo |= 16;
         PHASE = 0;
-        bg->step = 6;
+        BG_D.step = 6;
         g_mode500 = 8;
-        
         func_0202903c();
         return;
     }
     if (!(bits & 32) && (bits & 2)) {
-        bg->timer = 0;
+        BG_D.timer = 0;
         ((Name5FileFlag*)data_0212c7f0)[index].lo |= 32;
         PHASE = 0;
-        bg->step = 7;
+        BG_D.step = 7;
         g_mode500 = 8;
-        
         func_0202903c();
         return;
     }
     if (!(bits & 0x800) && (bits & 0x400)) {
         func_0204bbb8(); func_0204bb9c();
-        bg->timer = 0;
-        index = g_fileFlagsIdx;
+        BG_D.timer = 0;
+        index = data_0212c504;
         PHASE = 0;
-        bg->step = 0;
+        BG_D.step = 0;
         g_mode500 = 6;
         ((Name5FileFlag*)data_0212c7f0)[index].lo |= 0xc00;
         L_020845b0(0x06404000, MM5_FA0, 0x4000);
@@ -232,17 +224,18 @@ void Name5_Update(void)
     }
     if (!(bits & 0x8000) && (bits & 0x1000)) {
         func_0204bbb8(); func_0204bb9c();
-        bg->timer = 0;
+        BG_D.timer = 0;
         g_mode500 = 7;
         PHASE = 0;
-        bg->step = 0;
+        BG_D.step = 0;
         L_020845b0(0x06404000, MM5_FA0 + 0x4000, 0x4000);
-        index = g_fileFlagsIdx;
+        index = data_0212c504;
         ((Name5FileFlag*)data_0212c7f0)[index].lo |= 0x9000;
         func_0202903c(); return;
     }
-    if (bg->countdown != 0) {
-        --bg->countdown;
+    u32 delay = BG_D.countdown;
+    if (delay != 0) {
+        BG_D.countdown = delay - 1;
     } else {
         if ((int)UI_REC != -1) {
             if (++UI_REC == 12) {
@@ -268,7 +261,7 @@ void Name5_Update(void)
             switch (direction) {
             case 0:
                 if (FLAGS0 & 0x1000) CTX_SEL() = 5;
-                else if (bg->flag) CTX_SEL() = 6;
+                else if (BG_D.flag) CTX_SEL() = 6;
                 else CTX_SEL() = 1;
                 break;
             case 6: case 7: CTX_SEL() = 1; break;
@@ -283,7 +276,7 @@ void Name5_Update(void)
                 break;
             case 1:
                 if (FLAGS0 & 0x1000) CTX_SEL() = 5;
-                else if (bg->flag) CTX_SEL() = 6;
+                else if (BG_D.flag) CTX_SEL() = 6;
                 break;
             case 2:
                 if (FLAGS0 & 0x1000) CTX_SEL() = 5;
@@ -304,7 +297,7 @@ void Name5_Update(void)
         case 3:
             switch (direction) {
             case 2:
-                if (bg->flag) CTX_SEL() = 6;
+                if (BG_D.flag) CTX_SEL() = 6;
                 else if (FLAGS0 & 0x400) CTX_SEL() = 4;
                 else CTX_SEL() = 1;
                 break;
@@ -318,26 +311,26 @@ void Name5_Update(void)
         case 4:
             switch (direction) {
             case 0: CTX_SEL() = 3; break;
-            case 1: if (bg->flag) CTX_SEL() = 6; break;
+            case 1: if (BG_D.flag) CTX_SEL() = 6; break;
             case 2: case 3: case 4: CTX_SEL() = 1; break;
             case 6: CTX_SEL() = 2; break;
             }
             break;
         case 5:
             switch (direction) {
-            case 0: if (bg->flag) CTX_SEL() = 6; else CTX_SEL() = 3; break;
+            case 0: if (BG_D.flag) CTX_SEL() = 6; else CTX_SEL() = 3; break;
             case 4: CTX_SEL() = 0; break;
             case 6: CTX_SEL() = 1; break;
             }
             break;
         case 6:
             switch (direction) {
+            case 6: CTX_SEL() = 3; break;
             case 4:
                 if (FLAGS0 & 0x1000) CTX_SEL() = 5;
                 else CTX_SEL() = 0;
                 break;
             case 5: CTX_SEL() = 1; break;
-            case 6: CTX_SEL() = 3; break;
             }
             break;
         }
@@ -462,15 +455,13 @@ void MainMode_SwitchAway(void)
 // screen).  Every case ticks one or two frame counters in 0x021349C0 and, on overflow,
 // fires a burst of object commands through func_02076858 before advancing PHASE.
 // ------------------------------------------------------------------------------------------
-#pragma opt_lifetimes on
+#pragma opt_global_regalloc off
 // rom: 0x02079dcc Name5_PhaseMachine
 void Name5_PhaseMachine(void)
 {
     AnimationState* state = (AnimationState*)data_021349c0;
     int object = 70;
     int zero = 0;
-    u8* phaseAddress;
-    unsigned nextPhase;
     if (((int (*)(void))func_02028fe8)() == 0) return;
     func_02029650();
     ((EntryState*)MM5_NAME)->active = 1;
@@ -479,7 +470,7 @@ void Name5_PhaseMachine(void)
     switch (phase) {
     case 0:
         if (state->timer == 0) { a5_sound(0x80020000); a5_sound(0x22b); }
-        if (((Mm5Flag*)(g_fileFlagsIdx * sizeof(Mm5Flag) + (u32)&MM5_REC32[10]))->lo & 0x8000)
+        if (((Mm5Flag*)data_0212c7f0)[data_0212c504].lo & 0x8000)
             func_02078638(0x1c7,0x2000);
         else
             func_02078638(0x1c4,0x2000);
@@ -487,14 +478,7 @@ void Name5_PhaseMachine(void)
         if ((u32)state->step > 2) { state->step = zero; state->timer++; }
         if ((u32)state->timer > 7) {
             ((void (*)(int,int,int))F_02076858)(70,26,zero);
-            phaseAddress = &PHASE;
-            state->timer = zero;
-            nextPhase = *phaseAddress;
-            state->step = zero;
-incrementPhase:
-            nextPhase++;
-writePhase:
-            *phaseAddress = nextPhase;
+            state->timer = zero; state->step = zero; PHASE++;
         }
         break;
     case 1:
@@ -572,8 +556,7 @@ writePhase:
             ((void (*)(int,int,int))F_02076858)(object,29,4);
             ((void (*)(int,int,int))F_02076858)(object,30,1);
             state->timer = zero; state->step = zero;
-            phaseAddress = &PHASE; nextPhase = *phaseAddress;
-            goto incrementPhase;
+            PHASE++;
         }
         break;
     case 9:
@@ -597,14 +580,10 @@ writePhase:
         ((void (*)(int,int,int))F_02076858)(object,29,2);
         state->step++;
         if ((u32)state->step > 30) {
-            int flags = ((Mm5Flag*)(g_fileFlagsIdx * sizeof(Mm5Flag) + (u32)&MM5_REC32[10]))->lo & 0x8000;
+            u16 flags = ((Mm5Flag*)data_0212c7f0)[data_0212c504].lo & 0x8000;
             if (flags == 0) func_02078638(0x1c5,0x2000);
             else if (flags != 0) func_02078638(0x1c8,0x2000);
-            u8* const latePhaseAddress = &PHASE;
-            state->timer = zero;
-            unsigned long latePhase = *latePhaseAddress;
-            state->step = zero;
-            *latePhaseAddress = latePhase + 1;
+            state->timer = zero; state->step = zero; PHASE++;
         }
         break;
     }
@@ -617,7 +596,7 @@ writePhase:
         }
         break;
     case 12:
-        ((void (*)(u32, unsigned short, unsigned short, unsigned short, unsigned short))G2x_SetBlendAlpha_)(0x04000050,16,14,zero,16);
+        G2x_SetBlendAlpha_(0x04000050,16,14,zero,16);
         state->step++;
         if ((u32)state->step >= 60) {
             state->timer = zero; state->step = zero; PHASE++;
@@ -641,5 +620,5 @@ writePhase:
     func_020830ec();
     func_0202903c();
 }
-#pragma opt_lifetimes reset
+#pragma opt_global_regalloc reset
 

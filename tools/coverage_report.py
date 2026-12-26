@@ -11,12 +11,12 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from source_layout import Layout
 
 ROOT = Path(__file__).resolve().parent.parent
 REGIONS = ("pal", "usa", "jpn")
 MODELS = {"pal": "arm9", "usa": "arm9_usa", "jpn": "arm9_jpn"}
 FILE_RE = re.compile(r"^([^\s#][^:]*):\s*$")
-SECTION_RE = re.compile(r"^\s+(\.\w+)\s+start:(0x[0-9a-fA-F]+)\s+end:(0x[0-9a-fA-F]+)")
 
 
 def load_ads_registry():
@@ -29,33 +29,12 @@ def load_ads_registry():
 
 
 def load_model(region):
-    path = ROOT / "dsd" / MODELS[region] / "delinks.txt"
-    if not path.is_file():
-        raise FileNotFoundError(f"missing {path}; generate regional models with tools/region_port.py")
-
-    units = {}
-    current = None
-    for line in path.read_text().splitlines():
-        header = FILE_RE.match(line)
-        if header:
-            current = header.group(1)
-            if current in units:
-                raise ValueError(f"{path}: duplicate unit {current}")
-            units[current] = {"text": 0, "data": 0, "bss": 0}
-            continue
-
-        section = SECTION_RE.match(line)
-        if section and current:
-            name, start, end = section.groups()
-            lo, hi = int(start, 16), int(end, 16)
-            if hi < lo:
-                raise ValueError(f"{path}: reversed {name} range in {current}")
-            if name in (".text", ".data", ".bss"):
-                units[current][name[1:]] += hi - lo
-
-    if not units:
-        raise ValueError(f"{path}: no translation units found")
-    return units
+    model = ROOT / "dsd" / MODELS[region]
+    if not (model / "delinks.txt").is_file():
+        raise FileNotFoundError(f"missing {model}; generate regional models with tools/region_port.py")
+    layout = Layout(model, ROOT / "dsd/arm9/source_layout.json", ROOT / "dsd/arm9")
+    return {source: {name: spans.get("." + name, 0) for name in ("text", "data", "bss")}
+            for source, spans in layout.source_sizes().items()}
 
 
 def classify(unit, generated):
@@ -154,7 +133,7 @@ def main():
                 for unit in units
             }
 
-    print(f"ARM9 units: {len(units)} across PAL/USA/JPN")
+    print(f"ARM9 source providers: {len(units)} across PAL/USA/JPN (ownership, not semantic progress)")
     for region in REGIONS:
         source_units = [unit for unit in models[region] if kinds[unit] != "no source"]
         c_units = sum(kinds[unit] in ("C compiled", "C++ compiled") for unit in source_units)
@@ -164,9 +143,12 @@ def main():
         data_bytes = sum(size(models[region][unit], "data") for unit in source_units)
         counts = {status: sum(value == status for value in links[region].values())
                   for status in ("PASS", "BSS ONLY", "NO ROM BYTES", "FAIL", "ERROR", "NO SOURCE", "NOT RUN")}
-        print(f"{region.upper()}: {len(models[region])} units; {len(source_units)} with source "
+        physical = sum(bool(FILE_RE.match(line)) for line in
+                       (ROOT / "dsd" / MODELS[region] / "delinks.txt").read_text().splitlines())
+        print(f"{region.upper()}: {physical} physical units; {len(models[region])} source providers; "
+              f"{len(source_units)} with source "
               f"(C/C++ {c_units}, ASM transcription {asm_units}, generated ADS {ads_units}); "
-              f"source-backed DSD ranges .text={text_bytes:,} B .data={data_bytes:,} B; "
+              f"source-owned physical .text={text_bytes:,} B .data={data_bytes:,} B; "
               f"link status PASS={counts['PASS']} BSS_ONLY={counts['BSS ONLY']} "
               f"NO_ROM_BYTES={counts['NO ROM BYTES']} FAIL={counts['FAIL']} ERROR={counts['ERROR']} "
               f"NO_SOURCE={counts['NO SOURCE']} NOT_RUN={counts['NOT RUN']}")

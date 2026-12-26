@@ -7,6 +7,7 @@ namespace ntmv { namespace m2d {
 // copy and returns it via hidden pointer, matching the ROM ABI. Use `Point p; p.x=..`
 // (brace-init `Point p={a,b}` no longer compiles).
 struct Point { short x, y; Point() {} Point(const Point& o) { x = o.x; y = o.y; } };
+static inline Point BlitPoint(short x, short y) { Point p; p.x = x; p.y = y; return p; }
 
 // Shared allocator handle threaded through build/destroy (arg of Pane::destroy,
 // UIElement::vf00, init fns). First word points at the real allocator object; the

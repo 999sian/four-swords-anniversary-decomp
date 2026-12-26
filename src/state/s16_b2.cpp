@@ -1,3 +1,4 @@
+#include "scene_node.h"
 // Slice 16b2: 0x020AE318..0x020AFB4C -- the name-plate (Cls_021250d8) helper family:
 // the packed group-word accessors, five virtual slots of the 0x021250D8 vtable (vf00/01/03/04/07),
 // the two big plate state machines, and the glyph/string-encoding table walks.
@@ -5,6 +6,8 @@
 
 #include "state.h"
 #include "../region.h"
+#include "name_entry.h"
+#include "s16_b2_rowpal.h"
 
 // The shared data region moves by -0x20 in USA and +0xc0 in JPN.
 #define REGW_DATA(addr) (REGW(addr, (addr) - 0x20, (addr) + 0xc0))
@@ -66,7 +69,6 @@ EXTERN_C_DECL void L_020af140(void* self);
 EXTERN_C_DECL const u32 data_02125560[4]; // 0x02125560
 EXTERN_C_DECL u8 Slot50_table[]; // 0x021350b0
 
-EXTERN_C_DECL void Node_Reset(void* self); // 0x020acd98
 EXTERN_C_DECL void Node_Scroll(s32 x, s32 y, s32 dx, s32 dy); // 0x020ac038
 EXTERN_C_DECL u8* NNS_G2dFontGetCharWidthsFromIndex(void* font, u32 idx); // 0x020c4f2c
 EXTERN_C_DECL u32 NNS_G2dFontGetGlyphIndex(void* font, u32 code); // 0x020c4ee4
@@ -364,7 +366,7 @@ void Cls_021250d8_vf00(Cls_021250d8* self)
     u32 t;
     u32 i;
     u32 base;
-    Node_Reset(self);
+    ((LayerNode*)self)->LayerNode::vf00();
     self->kind = 5;
     self->f49 = 0;
     self->f4a = 0;
@@ -547,18 +549,23 @@ extern "C" u8 g_scene[];
 #define PLATE_SETS 2
 #endif
 // rom: 0x020aea40 Plate_Input
+// Per-frame input/state machine for the name-entry plate. While the plate is idle (f44 == 0)
+// it applies the held D-pad/A/B button to the 6x6 glyph grid, clamps the cursor, looks the
+// cursor up in the glyph table, and re-blits the plate layer. Then it recomputes the grid
+// index, advances the slide-in/out animation (f44), keeps the scene's plate quad in sync with
+// the current size, and ticks the 0x3c-frame refresh timer (f45).
 void Plate_Input(Cls_021250d8* self)
 {
-    s8 oldMode;
-    s8 oldCol;
-    s8 oldRow;
+    s8 prevMode;
+    s8 prevCol;
+    s8 prevRow;
 
     self->f4c = self->f4a % 5;
     self->f4d = self->f4a / 5;
-    oldMode = self->f46;
+    prevMode = self->f46;
     func_0202a2a0();
-    oldCol = self->f4c;
-    oldRow = self->f4d;
+    prevCol = self->f4c;
+    prevRow = self->f4d;
     if (self->f44 == 0) {
         switch (g_keyInput) {
         case 8:
@@ -611,12 +618,12 @@ void Plate_Input(Cls_021250d8* self)
                 self->f46 = 0;
                 a5_sound(0x3d);
             } else {
-                self->f4c = oldCol - 1;
+                self->f4c = prevCol - 1;
             }
             break;
         case 0x80:
             if (self->f46 == 0) {
-                self->f4c = oldCol + 1;
+                self->f4c = prevCol + 1;
                 break;
             }
             Plate_Clamp(self, (u8*)&self->f4d);
@@ -629,7 +636,7 @@ void Plate_Input(Cls_021250d8* self)
                 else
                     a5_sound(0x3d);
             } else {
-                self->f4d = oldRow + 1;
+                self->f4d = prevRow + 1;
             }
             break;
         case 0x20:
@@ -640,7 +647,7 @@ void Plate_Input(Cls_021250d8* self)
                 else
                     a5_sound(0x3d);
             } else {
-                self->f4d = oldRow - 1;
+                self->f4d = prevRow - 1;
             }
             break;
         }
@@ -653,9 +660,9 @@ void Plate_Input(Cls_021250d8* self)
                 self->f4c = 5;
             if (self->f4c < 0)
                 self->f4c = 0;
-            if (oldCol != self->f4c)
+            if (prevCol != self->f4c)
                 a5_sound(0x3d);
-            if (oldRow != self->f4d)
+            if (prevRow != self->f4d)
                 a5_sound(0x3d);
             self->f46 = func_020af050(self, self->f4c, self->f4d);
             if (self->f46 != 0)
@@ -702,7 +709,7 @@ void Plate_Input(Cls_021250d8* self)
             *(s32*)(g_scene + 0x1180) = pos.b << 12;
         }
     }
-    if (oldMode != self->f46 && Vram_LayerFree(data_0217f3c4) == 0x1000)
+    if (prevMode != self->f46 && Vram_LayerFree(data_0217f3c4) == 0x1000)
         Plate_VramTiles(self, 1);
     if (self->f46 != 0) {
         if (self->f44 == 2)
@@ -991,146 +998,108 @@ void Plate_Anim(Cls_021250d8* self) {
 
 // rom: 0x020af548 Cls_021250d8_vf01
 extern "C" u32* g_objB;
+// Per-frame update of the name entry screen: slides its panel and bars in, runs the letter grid, then
+// stores and saves the name, or leaves it. Draws both bars and uploads the letters' tiles every frame.
 void Cls_021250d8_vf01(Cls_021250d8* self)
 {
     switch (self->f49) {
-    case 0:
-        func_020af8c8();
-        func_020ae72c(self);
-        func_02053258(0x839);
-        self->f49 = 1;
+    case NAME_ENTRY_LOAD:
+        NameEntry_LoadPanel();
+        NameEntry_DrawLetters(self);
+        func_02053258(NAME_ENTRY_BG_SET);
+        self->f49 = NAME_ENTRY_SLIDE_IN;
         break;
-    case 1:
+    case NAME_ENTRY_SLIDE_IN:
     {
-        *(volatile s32*)((u8*)&g_objB + 0x74c) = 0;
-        s32 a = ((volatile V2*)data_020de85c)->a;
-        s32 x = (a - 0x100) << 12;
-        *(volatile s32*)((u8*)&g_objB + 0x754) = x;
-        s32 b = ((volatile V2*)data_020de85c)->b;
-        s32 y = b;
-        u32 tex = data_020de838[0];
-        y <<= 12;
-        *(volatile s32*)((u8*)&g_objB + 0x758) = y;
-        *(volatile s32*)((u8*)&g_objB + 0x7a4) = 0;
-        *(volatile s32*)((u8*)&g_objB + 0x7ac) = x;
-        *(volatile s32*)((u8*)&g_objB + 0x7b0) = y;
-        Vram_Blit(data_0217fe14, a << 12, y, tex, 2);
-        Vram_Blit(data_0217fe6c, a << 12, y, tex, 2);
-        *(s32*)(g_scene + 0xca4) = 0;
-        *(s32*)(g_scene + 0xcac) = data_020de864[0] << 12;
-        *(s32*)(g_scene + 0xcb0) = (data_020de864[1] - 0x20) << 12;
-        Vram_Blit(data_0217f36c, data_020de864[0] << 12,
-                  data_020de864[1] << 12, data_020de83c[0], 2);
-        *(s32*)(g_scene + 0xc4c) = 0;
-        *(s32*)(g_scene + 0xc54) = data_020de84c[0] << 12;
-        *(s32*)(g_scene + 0xc58) = (data_020de84c[1] + data_020de840[0]) << 12;
-        Vram_Blit(data_0217f314, data_020de84c[0] << 12,
-                  data_020de84c[1] << 12, data_020de83c[0], 2);
-        self->f49 = 2;
+        // The panel comes in from the left
+        gNamePanelLayers[0].slideLength = 0;
+        s32 panelX = ((volatile V2*)gNamePanelPos)->a;
+        s32 startX = (panelX - NAME_PANEL_WIDTH) << FX_BITS;
+        gNamePanelLayers[0].x = startX;
+        s32 panelY = ((volatile V2*)gNamePanelPos)->b;
+        s32 y = panelY;
+        u32 frames = gPanelSlideFrames[0];
+        y <<= FX_BITS;
+        gNamePanelLayers[0].y = y;
+        gNamePanelLayers[1].slideLength = 0;
+        gNamePanelLayers[1].x = startX;
+        gNamePanelLayers[1].y = y;
+        Layer_SlideTo(gNamePanelA, panelX << FX_BITS, y, frames, SLIDE_IN);
+        Layer_SlideTo(gNamePanelB, panelX << FX_BITS, y, frames, SLIDE_IN);
+
+        // The bars come in from above and below the screen
+        SCENE_LAYER(SCENE_ENTRY_TOP_BAR).slideLength = 0;
+        SCENE_LAYER(SCENE_ENTRY_TOP_BAR).x = gTopBarPos[0] << FX_BITS;
+        SCENE_LAYER(SCENE_ENTRY_TOP_BAR).y = (gTopBarPos[1] - TOP_BAR_HEIGHT) << FX_BITS;
+        Layer_SlideTo(gTopBar, gTopBarPos[0] << FX_BITS,
+                      gTopBarPos[1] << FX_BITS, gBarSlideFrames[0], SLIDE_IN);
+        SCENE_LAYER(SCENE_ENTRY_BOTTOM_BAR).slideLength = 0;
+        SCENE_LAYER(SCENE_ENTRY_BOTTOM_BAR).x = gBottomBarPos[0] << FX_BITS;
+        SCENE_LAYER(SCENE_ENTRY_BOTTOM_BAR).y = (gBottomBarPos[1] + gBottomBarHeight[0]) << FX_BITS;
+        Layer_SlideTo(gBottomBar, gBottomBarPos[0] << FX_BITS,
+                      gBottomBarPos[1] << FX_BITS, gBarSlideFrames[0], SLIDE_IN);
+        self->f49 = NAME_ENTRY_EDIT;
         break;
     }
-    case 2:
+    case NAME_ENTRY_EDIT:
         REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00u) | 0x1f00;
-        if (Vram_LayerFree(data_0217fe6c) == 0x1000)
+        if (Layer_GetProgress(gNamePanelB) == FX_ONE)
             Plate_Input(self);
         break;
-    case 3:
-        if (Vram_LayerFree(data_0217f36c) == 0x1000) {
-            func_020ace40(g_scene);
+    case NAME_ENTRY_CANCEL:
+        if (Layer_GetProgress(gTopBar) == FX_ONE) {
+            Node_DetachTop(g_scene);
             return;
         }
         break;
-    case 4:
+    case NAME_ENTRY_STORE:
         Plate_Flush(self);
         break;
-    case 5:
+    case NAME_ENTRY_SAVE:
         Plate_Anim(self);
         break;
-    case 6:
+    case NAME_ENTRY_SAVE_FAILED:
         if (self->f4e == 0) {
-            if (g_keyInput & 1) {
-                func_020ac308();
-                self->f49 = 2;
+            if (g_keyInput & INPUT_A) {
+                MessageBox_Close();
+                self->f49 = NAME_ENTRY_EDIT;
             }
         } else {
             --self->f4e;
         }
         break;
-    case 7:
-        if (Vram_LayerFree(data_0217f36c) == 0x1000) {
-            *((u8*)g_namebase + 0x53d) = 0;
-            func_020ace40(g_scene);
+    case NAME_ENTRY_DONE:
+        if (Layer_GetProgress(gTopBar) == FX_ONE) {
+            *((u8*)g_namebase + FILE_INDEX_OFFSET) = 0;
+            Node_DetachTop(g_scene);
         }
         break;
     }
-    _Z15Scene7_AddEntryP9SceneWorki(g_scene, 0x18);
-    _Z15Scene7_AddEntryP9SceneWorki(g_scene, 0x17);
-    DC_FlushRange((*(u8**)REGW_DATA(0x2180da4)) + 0x4800, 0x2800);
-    Vram_LoadChr(1, (*(u8**)REGW_DATA(0x2180da4)) + 0x4800, 0x4800, 0x2800);
+    Scene_DrawEntry(g_scene, SCENE_ENTRY_TOP_BAR);
+    Scene_DrawEntry(g_scene, SCENE_ENTRY_BOTTOM_BAR);
+    DC_FlushRange((*(u8**)REGW_DATA(0x2180da4)) + NAME_CHR_OFFSET, NAME_CHR_SIZE);
+    Vram_LoadChr(1, (*(u8**)REGW_DATA(0x2180da4)) + NAME_CHR_OFFSET, NAME_CHR_OFFSET, NAME_CHR_SIZE);
 }
 
 #if defined(REGION_JPN)
 // rom: 0x020af808 Plate_VramTiles
-asm void Plate_VramTiles(Cls_021250d8* self, s32 a)
+#pragma opt_propagation off
+void Plate_VramTiles(Cls_021250d8* self, s32 a)
 {
- stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
- sub sp, sp, #0xc
- mov r6, #1
- mov r5, #2
- ldr r8, [pc, #0xbc]
- ldr r4, [pc, #0xbc]
- mov r10, r0
- str r1, [sp, #8]
- mov sb, #0
- mov r11, r6
- mov r7, r5
-_L20af834:
- ldrsb r0, [r10, #0x46]
- mov r1, r7
- sub r0, r0, #1
- cmp r0, sb
- ldrnesb r0, [r10, #0x47]
- cmpne r0, sb
- moveq r1, r6
- cmp sb, #3
- bne _L20af864
- ldrsb r0, [r10, #0x48]
- cmp r0, #0
- movne r1, r11
-_L20af864:
- add r2, r4, sb, lsl #3
- str r5, [sp]
- ldmia r2, {r0, r3}
- str r1, [sp, #4]
- mov r1, r0, asr #2
- add r1, r0, r1, lsr #29
- mov r2, r3, asr #2
- add r2, r3, r2, lsr #29
- ldr r0, [r8, #0x14]
- mov r3, #4
- add r0, r0, #0xc
- mov r1, r1, asr #3
- mov r2, r2, asr #3
- bl func_0209b508
- add sb, sb, #1
- cmp sb, #5
- blo _L20af834
- ldr r0, [sp, #8]
- cmp r0, #0
- addeq sp, sp, #0xc
- ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
- ldr r1, [r8, #0x14]
- mov r0, #1
- add r1, r1, #0xc
- add r1, r1, #0x480
- mov r2, #0x480
- mov r3, #0x80
- bl Vram_LoadScr
- add sp, sp, #0xc
- ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
- dcd 0x2180d7c
- dcd 0x20debc4
+    struct ScreenFile { u32 head[3]; u16 tiles[1]; };
+    struct Staging { u32 pad00[5]; ScreenFile* screen; };
+    DlCtx* ctx = &g_dlCtx;
+    u32 i = 0;
+    do {
+        func_0209b508(((Staging*)ctx)->screen->tiles, plate_rodata::data_020deba8[i].x / 8, plate_rodata::data_020deba8[i].y / 8,
+                      PLATE_TILE_W, 2, Plate_RowPal(self, i));
+        i++;
+    } while (i < PLATE_TILE_ROWS);
+    if (a != 0) {
+        Vram_LoadScr(1, (u8*)((Staging*)ctx)->screen->tiles + 0x480, 0x480, 0x80);
+    }
 }
+#pragma opt_propagation reset
 #else
 // rom: 0x020af7ec Plate_VramTiles
 asm void Plate_VramTiles(Cls_021250d8* self, s32 a)

@@ -12,6 +12,7 @@
 // second time to decide whether to claim the word.
 #include "regiona26.h"
 #include "../region.h"
+#include "regiona26_boss.h"
 
 // The 0x94-byte record.  Only the members this band touches are named; the rest is padding so the
 // offsets stay honest.  +0x70 is a u16 here: 0x0202E0EC counts it down and compares it against 0,
@@ -235,61 +236,63 @@ void func_0202ddb8(Ent26C* e)
     }
 }
 
-// rom: 0x0202de80 func_0202de80 (Ent_Landed)
-// A switch on the decremented timer, cases 0x30, 0x18, 0 in body order; the two spawn arms share
-// their trailing `f58 = k; f7c++` block.
-void func_0202de80(Ent26C* e)
+// FloatBoss_GrowParts, the end of the boss's entrance: its three parts grow one after the other, then the fight
+// starts: the camera goes back to the local player, the HUD comes on and the boss music plays. The players are held
+// still (MM06_SlotInitAll) for as long as the camera isn't on one of them.
+// Fields used here: f54 the boss's first part, f58 its latest, f7c how many it has. On a part: ka its number,
+// kb set on the first, f54 the boss, f58 the part that comes after it.
+void func_0202de80(Ent26C* boss)
 {
-    Kid26C* k;
-    void* ctx = GetGlobalContext();
-    if (ENT26C_NOT_OURS(ctx)) {
+    Kid26C* part;
+    void* context = GetGlobalContext();
+    if (ENT26C_NOT_OURS(context)) {
         MM06_SlotInitAll();
     }
-    switch (--e->timer) {
-    case 0x30:
-        k = func_0204bd80(0x29);
-        if (k) {
-            k->kb = 1;
-            Ent_RecalcBox(e, k);
-            k->f54 = (u32)e;
-            e->f54 = (u32)k;
-            e->f58 = (u32)k;
-            e->f7c++;
+    switch (--boss->timer) {
+    case FLOAT_BOSS_PART_1_TIME:
+        part = func_0204bd80(ENTITY_BOSS_PART);
+        if (part) {
+            part->kb = 1;
+            Ent_RecalcBox(boss, part);      // puts it where the boss is
+            part->f54 = (u32)boss;
+            boss->f54 = (u32)part;
+            boss->f58 = (u32)part;
+            boss->f7c++;
         }
         break;
-    case 0x18:
-        k = func_0204bd80(0x29);
-        if (k) {
-            k->ka = 1;
-            Ent_RecalcBox(e, k);
-            k->f54 = (u32)e;
-            ((Kid26C*)e->f58)->f58 = (u32)k;
-            e->f58 = (u32)k;
-            e->f7c++;
+    case FLOAT_BOSS_PART_2_TIME:
+        part = func_0204bd80(ENTITY_BOSS_PART);
+        if (part) {
+            part->ka = 1;
+            Ent_RecalcBox(boss, part);
+            part->f54 = (u32)boss;
+            ((Kid26C*)boss->f58)->f58 = (u32)part;
+            boss->f58 = (u32)part;
+            boss->f7c++;
         }
         break;
-    case 0:
-        k = func_0204bd80(0x29);
-        if (k) {
-            k->ka = 2;
-            Ent_RecalcBox(e, k);
-            k->f54 = (u32)e;
-            ((Kid26C*)e->f58)->f58 = (u32)k;
-            e->f7c++;
+    case FLOAT_BOSS_PART_3_TIME:
+        part = func_0204bd80(ENTITY_BOSS_PART);
+        if (part) {
+            part->ka = 2;
+            Ent_RecalcBox(boss, part);
+            part->f54 = (u32)boss;
+            ((Kid26C*)boss->f58)->f58 = (u32)part;
+            boss->f7c++;
         }
-        e->state = 5;
-        e->timer = 0x3c;
-        ctx = GetGlobalContext();
-        if (ENT26C_NOT_OURS(ctx)) {
-            if (_Z11Game_IsBusyv(ctx)) g_0212c648 = g_0212ced8[g_0212c504].ent; else g_0212c648 = g_0212ced8[*WmManager_instance()].ent;
+        boss->state = FLOAT_BOSS_READY;
+        boss->timer = FLOAT_BOSS_READY_TIME;
+        context = GetGlobalContext();
+        if (ENT26C_NOT_OURS(context)) {
+            if (_Z11Game_IsBusyv(context)) g_0212c648 = g_0212ced8[g_0212c504].ent; else g_0212c648 = g_0212ced8[*WmManager_instance()].ent;
             g_0212c618 = 1;
             func_0205396c();
             Msg_StartBank();
-            a5_sound(0x19c);
+            a5_sound(FLOAT_BOSS_MUSIC);
         }
         break;
     }
-    L_02085980(e);
+    L_02085980(boss);
 }
 
 // rom: 0x0202e0b8 func_0202e0b8 (Calls_fn_0202e6b4)

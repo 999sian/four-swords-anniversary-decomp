@@ -5,14 +5,14 @@
 #include "uielement.h"
 #include "manualbutton.h"
 #include "nns_text.h"
+#include "nns_char_canvas.h"
 namespace ntmv { namespace m2d {
 
-// TextEnv holds the shared NFTR font; canvas layout is defined in nns_text.h.
-struct TextEnv { int unk0; NNSG2dFont* font; }; // ItemsPanel::env (+28); font at +4
+// Three font objects selected by text size; UI captions use the 16-pixel font.
+struct TextEnv { NNSG2dFont* fonts[3]; };
 struct ObjTextCanvas {                               // 40 bytes: CharCanvas (24) + TextCanvas (16)
-    unsigned char charCanvas[24];
+    SDKCharCanvas charCanvas;
     NNSG2dTextCanvas text;
-    ObjTextCanvas(int sub, const Point* pos, const Point* size, NNSG2dFont* font, short hSpace); // 0x020bbdd8
 };
 int m2d_swprintf(unsigned short* buf, unsigned n, const unsigned short* fmt, ...);   // 0x0200a324
 
@@ -32,6 +32,47 @@ struct ItemsPanelDesc {                              // 18 bytes, ROM tables at 
     unsigned short rows;                             // +14     visible rows (rows+1 buttons)
     unsigned short extraChildren;                    // +16     extra children slots after the fixed ones
 };
+
+// Order of ItemsPanel's children: scroll up/down, the shades behind them, then the item rows.
+enum ItemsPanelChild {
+    ITEMS_CHILD_SCROLL_BUTTONS = 0,
+    ITEMS_CHILD_SHADES = 2,
+    ITEMS_CHILD_ROWS = 4
+};
+enum ItemsPanelMetrics {
+    ITEMS_SCROLL_BUTTON_COUNT = 2,
+    ITEMS_SHADE_COUNT = 2,
+    ITEMS_ROW_HEIGHT = 20,
+    ITEMS_ROW_PITCH = 23,                            // row height plus the gap to the next row
+    ITEMS_SHADE_OBJ_ID = 39,
+    ITEMS_SCROLL_STEP = 12                           // at most, in pixels per frame
+};
+// Where a row's texts are drawn in the sprite tiles, in tiles of 8 pixels: the number, then the title.
+enum ItemsPanelTextTiles {
+    ITEMS_TEXT_ROW_PITCH = 3,
+    ITEMS_TEXT_HEIGHT = 4,
+    ITEMS_NUMBER_WIDTH = 4,
+    ITEMS_TITLE_X = 16,
+    ITEMS_TITLE_WIDTH = 20,
+    ITEMS_PLAIN_FIRST_Y = 18,                        // rows without a number: below the numbered list's
+    ITEMS_PLAIN_WIDTH = 24
+};
+enum { FONT_ROW_TEXT = 1, TEXT_COLOR_NORMAL = 1 };   // index into TextEnv::fonts; palette color
+enum { ITEMS_NO_EXTRA_ID = 0xffff };                 // ItemsPanelDesc::extraId when a row has none
+
+// Readable names for the ROM symbols ItemsPanel::init uses.
+#define gItemsPanelScrollButtons data_020def10       // object id and y of each scroll button
+#define gItemsPanelShadeY data_02126e64
+#define gItemNumberFormat data_02126ef4             // L"%u"
+#define ObjTextCanvas_Init _ZN4ntmv3m2d13ObjTextCanvasC1EiPKNS0_5PointES4_P10NNSG2dFonts
+#define m2d_newUIElementArray func_020b80ec
+#define m2d_newManualButtonArray func_020b92d0
+#define m2d_newShortArray _ZN4ntmv3m2d12m2d_newArrayIsEEPT_PNS0_9AllocatorEj
+#define ManualButton_Init func_020bba38
+#define ItemsPanel_HitTest func_020b9d58             // (panel, point): child index or -1
+// dsd names these two the other way round from what they construct.
+#define ScrollButton_New _ZN4ntmv3m2d12UIStatic_NewEPNS0_9AllocatorE
+#define Shade_New _ZN4ntmv3m2d13ObjButton_NewEPNS0_9AllocatorE
 
 struct InputResult { unsigned char pageChanged, selChanged, selPressed, touchUsed, buttonHit; };  // 5 bytes
 struct TouchInput  { short x, y; unsigned char touching, first, released; };
@@ -55,7 +96,7 @@ public:
     void updateScrollButtons();                      // 0x020b97d4
     void fillNumbered(const ItemRec* recs, int n, int start);   // 0x020b9844
     void drawNumberedItem(const ItemRec* rec, int index);       // 0x020b98f8
-    void fillPlain(const ItemRec* recs, int n, int start);      // 0x020b9b58
+    void fillPlain(const ItemRec* recs, int n, short start);    // 0x020b9b58
     void setExtraChild(int i, UIElement* e);         // 0x020b9d30
     int hitTest(Point p);                            // 0x020b9d58 -> child index or -1
     int scrollStep(ItemGetter get, const void* user);      // 0x020b9df0
@@ -93,3 +134,8 @@ struct TocTable { TocEntry* entries; };
 ItemRec m2d_TocItemGetter(const TocTable* t, short index);
 
 }}
+
+// The linker label is provisional; this is a C initializer with by-value Point arguments.
+extern "C" ntmv::m2d::ObjTextCanvas*
+_ZN4ntmv3m2d13ObjTextCanvasC1EiPKNS0_5PointES4_P10NNSG2dFonts(
+    ntmv::m2d::ObjTextCanvas*, int, ntmv::m2d::Point, ntmv::m2d::Point, NNSG2dFont*, short);

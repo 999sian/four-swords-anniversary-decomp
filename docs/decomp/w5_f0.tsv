@@ -37,10 +37,10 @@
 0x0201612c	func_0201612c	788	arm	MATCH	src/carve/g_0201612c.cpp	ROM asm transcription; full-unit PAL link-src byte-identical
 0x020166e4	func_020166e4	164	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
 0x02016788	func_02016788	376	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
-0x02016900	func_02016900	388	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x02016a84	func_02016a84	116	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02016900	func_02016900	388	arm	MATCH	src/carve/g_02016440.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
+0x02016a84	func_02016a84	116	arm	MATCH	src/carve/g_02016440.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
 0x02016c00	func_02016c00	124	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
-0x02016c80	func_02016c80	136	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02016c80	func_02016c80	136	arm	MATCH	src/carve/g_02016440.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
 0x02016de0	func_02016de0	164	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x02016e84	func_02016e84	72	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x02017160	func_02017160	140	arm	MATCH	src/carve/g_02016440.cpp	generated ROM asm fallback (clean-room scrub)

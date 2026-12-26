@@ -128,6 +128,8 @@ extern "C" void Obj_Commit(...);
 
 #define EXTERN_C_DECL extern "C"
 #include "../region.h"
+#include "a16_players.h"
+#include "a16_slider.h"
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -1113,34 +1115,35 @@ void Actor_TickR(Act* a) {
 #define TS_CELL(x, y) ((u16)(((u32)(((x) >> 16) - *(u16*)(g_0212C648 + 0x18)) >> 4) | (((u32)(((y) >> 16) - *(u16*)(g_0212C648 + 0x1a)) >> 4) << 6)))
 #pragma opt_common_subs off
 #pragma opt_propagation off
-// rom: 0x0205ccf8 Actor_TickS
-s32 Actor_TickS(Act* a)
+// Checks the tile the sliding object has run into, first to the side, then above or below. If that tile waits for a
+// hit, marks it as hit, sets the object's switch and removes the object. Returns whether it did.
+s32 Actor_TickS(Act* actor)
 {
-    if (a->f2C & 0xee00) {
-        u16 dir = (a->f2C & 0xe000) ? 0x40 : 0xc0;
-        u32 xo = dir << 1;
-        const s16* t = (const s16*)data_020d7e58;
-        s32 y = *(s32*)&a->f34 - (t[dir + 0x40] << 11);
-        s32 x = *(s32*)&a->f30 + (*(s16*)((u8*)t + xo) << 11);
-        if (((u32 (*)(u16, u16))MapTileAt2)(TS_CELL(x, y), a->f50) == 0x4000) {
-            ((void (*)(u16, u16, u16))A6_TileStore16)(0x4008, TS_CELL(x, y), a->f50);
-            if (a->f0B != 0xff)
-                g_02134954[a->f52] |= g_020CF9B8[a->f0B];
-            ((void (*)(Act*))Ent_Free)(a);
+    if (actor->f2C & (WALL_LEFT | WALL_RIGHT)) {
+        u16 angle = (actor->f2C & WALL_RIGHT) ? ANGLE_RIGHT : ANGLE_LEFT;
+        u32 sineOffset = angle << 1;
+        const s16* sine = (const s16*)gSineTable;
+        s32 y = ACT_Y_FIXED(actor) - (sine[angle + 0x40] << HALF_TILE_SHIFT);
+        s32 x = ACT_X_FIXED(actor) + (*(s16*)((u8*)sine + sineOffset) << HALF_TILE_SHIFT);
+        if (Map_GetTile(TS_CELL(x, y), actor->f50) == TILE_AWAITS_HIT) {
+            Map_SetTile(TILE_HIT, TS_CELL(x, y), actor->f50);
+            if (actor->f0B != SLIDER_NO_SWITCH)
+                gRoomSwitches[actor->f52] |= gSwitchMasks[actor->f0B];
+            ((void (*)(Act*))Ent_Free)(actor);
             return 1;
         }
     }
-    if (a->f2C & 0xee) {
-        u16 dir = (a->f2C & 0xe) ? 0 : 0x80;
-        u32 xo = dir << 1;
-        const s16* t = (const s16*)data_020d7e58;
-        s32 y = *(s32*)&a->f34 - (t[dir + 0x40] << 11);
-        s32 x = *(s32*)&a->f30 + (*(s16*)((u8*)t + xo) << 11);
-        if (((u32 (*)(u16, u16))MapTileAt2)(TS_CELL(x, y), a->f50) == 0x4000) {
-            ((void (*)(u16, u16, u16))A6_TileStore16)(0x4008, TS_CELL(x, y), a->f50);
-            if (a->f0B != 0xff)
-                g_02134954[a->f52] |= g_020CF9B8[a->f0B];
-            ((void (*)(Act*))Ent_Free)(a);
+    if (actor->f2C & (WALL_ABOVE | WALL_BELOW)) {
+        u16 angle = (actor->f2C & WALL_ABOVE) ? ANGLE_UP : ANGLE_DOWN;
+        u32 sineOffset = angle << 1;
+        const s16* sine = (const s16*)gSineTable;
+        s32 y = ACT_Y_FIXED(actor) - (sine[angle + 0x40] << HALF_TILE_SHIFT);
+        s32 x = ACT_X_FIXED(actor) + (*(s16*)((u8*)sine + sineOffset) << HALF_TILE_SHIFT);
+        if (Map_GetTile(TS_CELL(x, y), actor->f50) == TILE_AWAITS_HIT) {
+            Map_SetTile(TILE_HIT, TS_CELL(x, y), actor->f50);
+            if (actor->f0B != SLIDER_NO_SWITCH)
+                gRoomSwitches[actor->f52] |= gSwitchMasks[actor->f0B];
+            ((void (*)(Act*))Ent_Free)(actor);
             return 1;
         }
     }
@@ -1262,120 +1265,134 @@ void Actor_TickV(Act* a)
 }
 
 // rom: 0x0205d2f8 Actor_TickW
-void Actor_TickW(Act* a)
+void Actor_TickW(Act* self)
 {
-    struct Slot { u8 pad00[0x28]; Act* actor; u8 pad2c[0x10]; u8 disabled; u8 pad3d[0x4e]; u8 flags; u8 pad8c[8]; };
-    struct State { u8 count; u8 pad01[11]; u32 values[4]; u8 pad1c[0x52]; u8 mode; };
+    // Fields of Act used here: f0B haunted player, f14 state, f64 countdown of the next state, f68
+    // frames left to live, f6C frames to the next drain, f74 drains so far, f75 drains in a row that
+    // found too few rupees, +0x2B direction (0..31), +0x41 0x80 | hit code; +0x45 of a player: health.
+    enum {
+        LIFETIME = 0xa8c,           // 45 seconds
+        DRAIN_5_AFTER = 1800,       // 30 seconds
+        DRAIN_20_AFTER = 2400,      // 40 seconds
+        DRAIN_INTERVAL = 90,
+        SWITCH_FRAMES = 120,
+        SWITCH_SOUND = 95,
+        SWITCH_MESSAGE = 0x44f
+    };
     u32 ctx = ((u32(*)(void))GetGlobalContext)();
-    if (((State*)g_0212C7C8)->mode < 2) {
-        if (--a->f6C == 0) {
-            u32 k = a->f0B;
-            if (g_0212CEEC[k * 0x94] == 0 && U8F(*(Act**)((u8*)En_fxTable + k * 0x94), 0x45) != 0) {
-                u16 time = 0xa8c - a->f68;
+    if (wraith::g_0212C7C8.mode < 2) {
+        if (--self->f6C == 0) {
+            u32 player = self->f0B;
+            if (wraith::En_table[player].disabled == 0 && U8F(wraith::En_table[player].actor, 0x45) != 0) {
+                u16 age = LIFETIME - self->f68;
                 u32 amount;
-                if (time < 1800) amount = 1;
-                else { amount = 5; if (time >= 2400) amount = 20; }
-                if (g_0212C7D4[k] < amount) a->f75++;
-                else a->f75 = 0;
-                u32 random = ((u32(*)(void))Rand32)() & 31;
-                ((void(*)(u8,u32,u32))func_020503d0)(a->f0B, amount, random);
-                a->f6C = 90;
-                a->f74++;
+                if (age < DRAIN_5_AFTER) amount = 1;
+                else { amount = 5; if (age >= DRAIN_20_AFTER) amount = 20; }
+                if (wraith::g_0212C7C8.rupees[player] < amount) self->f75++;
+                else self->f75 = 0;
+                u32 scatterDir = ((u32(*)(void))Rand32)() & 31;
+                ((void(*)(u8,u32,u32))func_020503d0)(self->f0B, amount, scatterDir);
+                self->f6C = DRAIN_INTERVAL;
+                self->f74++;
                 if (!((u32(*)(u32))_Z11Game_IsBusyv)(ctx)) {
-                    if (a->f74 >= 3) a->f68 = 0;
+                    if (self->f74 >= 3) self->f68 = 0;
                 }
-            } else a->f6C = 90;
+            } else self->f6C = DRAIN_INTERVAL;
         }
     }
-    Act* p = ((Act*(*)(Act*))func_0205d8e4)(a);
-    if (p && g_0212C504[0] != a->f0B) {
+    // In a wireless game only the haunted player sees the actor and its trail.
+    Act* trail = ((Act*(*)(Act*))func_0205d8e4)(self);
+    if (trail && g_0212C504[0] != self->f0B) {
         if (((u32(*)(u32))_Z11Game_IsBusyv)(ctx)) {
-            *(s32*)&p->f30 = 0;
-            *(s32*)&p->f34 = 0;
+            *(s32*)&trail->f30 = 0;
+            *(s32*)&trail->f34 = 0;
         }
     }
-    if (g_0212C504[0] == a->f0B || !((u32(*)(u32))_Z11Game_IsBusyv)(ctx))
-        a->f1C = (a->f1C & ~3u) | 1;
-    else a->f1C &= ~3u;
-    a->f50 = (*(Act**)((u8*)En_fxTable + a->f0B * 0x94))->f50;
-    func_0204fd40(a);
-    u32 dir = ((u32(*)(Act*,Act*))F_02086078)(a, *(Act**)((u8*)En_fxTable + a->f0B * 0x94));
-    if (((dir - F2B(a)) & 31) >= 16) F2B(a)--;
-    else F2B(a)++;
-    F2B(a) &= 31;
-    u32 k = a->f0B;
+    if (g_0212C504[0] == self->f0B || !((u32(*)(u32))_Z11Game_IsBusyv)(ctx))
+        self->f1C = (self->f1C & ~3u) | 1;
+    else self->f1C &= ~3u;
+    self->f50 = wraith::En_table[self->f0B].actor->f50;
+    func_0204fd40(self);
+    // Turn one step towards the player, the shorter way round.
+    u32 dir = ((u32(*)(Act*,Act*))F_02086078)(self, wraith::En_table[self->f0B].actor);
+    if (((dir - F2B(self)) & 31) >= 16) F2B(self)--;
+    else F2B(self)++;
+    F2B(self) &= 31;
+    // The haunted player is out of play: move to a random player who still has health.
+    u8 haunted = self->f0B;
     Act* target;
-    if (g_0212CEEC[k * 0x94] || U8F((target = *(Act**)((u8*)En_fxTable + k * 0x94)), 0x45) == 0) {
-        u8 list[4] = {k,k,k,k};
-        u32 n = 0;
-        for (u32 i = 0; i < ((State*)g_0212C7C8)->count; i++) {
-            Slot* s = &((Slot*)En_table)[i];
-            if (!s->disabled && U8F(s->actor,0x45)) list[n++] = i;
+    if (wraith::En_table[haunted].disabled || U8F((target = wraith::En_table[haunted].actor), 0x45) == 0) {
+        u8 candidates[4] = {haunted,haunted,haunted,haunted};
+        u32 count = 0;
+        for (u32 i = 0; i < wraith::g_0212C7C8.playerCount; i++) {
+            if (!wraith::En_table[i].disabled && U8F(wraith::En_table[i].actor,0x45)) candidates[count++] = i;
         }
-        if (!n) return;
-        a->f14++;
-        a->f1C = (a->f1C & ~3u) | 1;
-        a->f0B = list[((u32(*)(void))Rand32)() % n];
-        a->f3C = 0;
-        a->f0C = 0xaa;
-        *(u16*)&a->f64 = 120;
-        a5_sound(95);
-        func_02049f38(0x44f);
-        a->f75 = 0;
+        if (!count) return;
+        self->f14++;
+        self->f1C = (self->f1C & ~3u) | 1;
+        self->f0B = candidates[((u32(*)(void))Rand32)() % count];
+        self->f3C = 0;
+        self->f0C = 0xaa;
+        *(u16*)&self->f64 = SWITCH_FRAMES;
+        a5_sound(SWITCH_SOUND);
+        func_02049f38(SWITCH_MESSAGE);
+        self->f75 = 0;
         return;
     }
+    // Hit with code 0 (wireless only) or 4: move to the player behind the hit.
     if (U8F(target,0x23) != 0xae) {
-        u32 flags = U8F(a,0x41);
-        if (!(flags & 128)) return;
-        flags &= 127;
-        if (flags != 0 && flags != 4) return;
-        if (!((u32(*)(u32))_Z11Game_IsBusyv)(ctx) && !(U8F(a,0x41) & 127)) return;
-        a->f14++;
-        a->f1C = (a->f1C & ~3u) | 1;
-        a->f0B = ((Act*)a->f4C)->f0A;
-        a->f3C = 0;
-        a->f0C = 0xaa;
-        a->f75 = 0;
-        *(u16*)&a->f64 = 120;
-        a5_sound(95);
-        func_02049f38(0x44f);
+        u32 hit = U8F(self,0x41);
+        if (!(hit & 128)) return;
+        hit &= 127;
+        if (hit != 0 && hit != 4) return;
+        if (!((u32(*)(u32))_Z11Game_IsBusyv)(ctx) && !(U8F(self,0x41) & 127)) return;
+        self->f14++;
+        self->f1C = (self->f1C & ~3u) | 1;
+        self->f0B = ((Act*)self->f4C)->f0A;
+        self->f3C = 0;
+        self->f0C = 0xaa;
+        self->f75 = 0;
+        *(u16*)&self->f64 = SWITCH_FRAMES;
+        a5_sound(SWITCH_SOUND);
+        func_02049f38(SWITCH_MESSAGE);
         return;
     }
-    if (a->f14 == 3 && ((u32(*)(u32))_Z11Game_IsBusyv)(ctx) && a->f75 >= 3) {
-        u16 time = 0xa8c - a->f68;
-        u8 list[4] = {a->f0B,a->f0B,a->f0B,a->f0B};
-        a->f75 = 3;
-        u32 n = 0;
-        u32 amount;
-        if (time < 1800) amount = 1;
-        else { amount = 5; if (time >= 2400) amount = 20; }
-        for (u32 i = 0; i < ((State*)g_0212C7C8)->count; i++) {
-            if (((State*)g_0212C7C8)->values[i] >= amount) {
-                Slot* s = &((Slot*)En_table)[i];
-                if (!s->disabled && U8F(s->actor,0x45)) list[n++] = i;
+    // Nothing left to take: move to a random player who can pay the current amount.
+    if (self->f14 == 3 && ((u32(*)(u32))_Z11Game_IsBusyv)(ctx) && self->f75 >= 3) {
+        u16 age = LIFETIME - self->f68;
+        u8 candidates[4] = {self->f0B,self->f0B,self->f0B,self->f0B};
+        self->f75 = 3;
+        u32 count = 0;
+        u16 amount;
+        if (age < DRAIN_5_AFTER) amount = 1;
+        else { amount = 5; if (age >= DRAIN_20_AFTER) amount = 20; }
+        for (u32 i = 0, playerCount = wraith::g_0212C7C8.playerCount; i < playerCount; i++) {
+            if (wraith::g_0212C7C8.rupees[i] >= amount) {
+                if (!wraith::En_table[i].disabled && U8F(wraith::En_table[i].actor,0x45)) candidates[count++] = i;
             }
         }
-        if (!n) return;
-        a->f14++;
-        a->f1C = (a->f1C & ~3u) | 1;
-        a->f0B = list[((u32(*)(void))Rand32)() % n];
-        a->f3C = 0;
-        a->f0C = 0xaa;
-        *(u16*)&a->f64 = 120;
-        a5_sound(95);
-        func_02049f38(0x44f);
-        a->f75 = 0;
+        if (!count) return;
+        self->f14++;
+        self->f1C = (self->f1C & ~3u) | 1;
+        self->f0B = candidates[((u32(*)(void))Rand32)() % count];
+        self->f3C = 0;
+        self->f0C = 0xaa;
+        *(u16*)&self->f64 = SWITCH_FRAMES;
+        a5_sound(SWITCH_SOUND);
+        func_02049f38(SWITCH_MESSAGE);
+        self->f75 = 0;
         return;
     }
     if (((u32(*)(u32))_Z11Game_IsBusyv)(ctx)) return;
-    if (!((ActB7*)&((Slot*)En_table)[a->f0B].flags)->b7) return;
-    a->f14++;
-    a->f1C = (a->f1C & ~3u) | 1;
-    a->f0B ^= 1;
-    a->f3C = 0;
-    a->f0C = 0xaa;
-    *(u16*)&a->f64 = 120;
-    a5_sound(95);
-    func_02049f38(0x44f);
-    a->f75 = 0;
+    // Outside wireless games, bit 7 of the player's +0x8B sends it to the other of the two players.
+    if (!wraith::En_table[self->f0B].switchPlayer) return;
+    self->f14++;
+    self->f1C = (self->f1C & ~3u) | 1;
+    self->f0B ^= 1;
+    self->f3C = 0;
+    self->f0C = 0xaa;
+    *(u16*)&self->f64 = SWITCH_FRAMES;
+    a5_sound(SWITCH_SOUND);
+    func_02049f38(SWITCH_MESSAGE);
+    self->f75 = 0;
 }

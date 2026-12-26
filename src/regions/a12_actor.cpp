@@ -1,4 +1,5 @@
 #include "../region.h"
+#include "ent_pool.h"
 
 extern "C" void data_020d0a4a(...);
 extern "C" unsigned char Scroll_FindNearest(void* self, int a, int b);
@@ -368,29 +369,50 @@ void Actor_MarkKind6(int i)
     }
 }
 
-// rom: 0x02030b70 Actor_Update
+// Update of the boss and of the objects sharing its record: a player-coloured copy (flag0b bit 7), a
+// split-off part of the second form (flag0b bit 6) or the boss itself. A push from a player facing
+// right knocks the boss back to the right; any other hit makes it flinch. Then the current state's
+// handler runs.
 void Actor_Update(Actor* self)
 {
-    if (self->flag0b & 0x80) {
+    // Fields of Actor used here: phase the boss's form (1-3, then 4 and up for the last one), or the
+    // number of a player; f0c speed, f10 upward speed, f14 state, f1c bits 0-1 visible, f2a facing,
+    // f38 height, f3c bit 7 can be hit, f3d frames of invulnerability, f41 0x80 | hit code, f45 health,
+    // f70.s.b72 state to return to after flinching, f74.b.lo pushes in a row, f74.b.hi frames left
+    // for the next push to count, f7c frames left in which pushes shake something loose.
+    enum { IS_PLAYER_COPY = 0x80, IS_SPLIT_PART = 0x40 };   // flag0b
+    enum {
+        STATE_FLINCH = 5,
+        STATE_KNOCKED_BACK = 6,
+        STATE_KNOCKBACK_END = 7,
+        STATE_AT_WALL = 8
+    };
+    enum { HIT_PENDING = 0x80, HIT_CODE = 0x7f, HIT_PUSH = 16 };
+    enum { PLAYER_STRIDE = 0x94, FACING_RIGHT = 2, DIR_RIGHT = 8 };
+    enum { FORM_TILES = 10, TILE_KNOCKED_BACK = 4, TILE_FLINCH = 5 };   // each form has ten animations
+    enum { COMBO_FRAMES = 30 };
+    if (self->flag0b & IS_PLAYER_COPY) {
         Actor_HitReact(self);
         return;
     }
-    if (self->flag0b & 0x40) {
+    if (self->flag0b & IS_SPLIT_PART) {
         ((Handler*)(void*)data_020d0a7c)[self->f14](self);
+        // Only one of the parts has f17 set: it is the real boss, the others can't be pushed.
         if (self->f17 == 0)
             return;
         if (self->f38.p != 0)
             return;
-        if (!(self->f41 & 0x80))
+        if (!(self->f41 & HIT_PENDING))
             return;
-        if ((self->f41 & 0x7f) != 16)
+        if ((self->f41 & HIT_CODE) != HIT_PUSH)
             return;
-        Actor* o = self->owner;
-        ((u8*)(void*)En_dirtyByte)[o->phase * 0x94] = 6;
-        ((u8*)(void*)En_slotA)[o->phase * 0x94] = 1;
+        Actor* attacker = self->owner;
+        ((u8*)(void*)En_dirtyByte)[attacker->phase * PLAYER_STRIDE] = 6;
+        ((u8*)(void*)En_slotA)[attacker->phase * PLAYER_STRIDE] = 1;
         self->f3d = 0xfe;
-        if (o->f2a != 2)
+        if (attacker->f2a != FACING_RIGHT)
             return;
+        // The boss reappears in this part's place, already knocked back.
         self->parent->f30.w = self->f30.w;
         self->parent->f34.w = self->f34.w;
         self->parent->f38.p = 0;
@@ -398,11 +420,11 @@ void Actor_Update(Actor* self)
         self->parent->f1c = (self->parent->f1c & ~3u) | 1u;
         self->parent->f0c.w = 0x200;
         self->parent->f10 = 0x18000;
-        self->parent->dir = 8;
-        Obj_SetTile(self->parent, 14);
-        self->parent->f14 = 6;
+        self->parent->dir = DIR_RIGHT;
+        Obj_SetTile(self->parent, FORM_TILES + TILE_KNOCKED_BACK);
+        self->parent->f14 = STATE_KNOCKED_BACK;
         self->parent->f74.b.lo = 0;
-        self->parent->f74.b.hi = 30;
+        self->parent->f74.b.hi = COMBO_FRAMES;
         Actor_HitRow(self->parent);
         a5_sound(0xa6);
         a5_sound(0xa3);
@@ -418,39 +440,40 @@ void Actor_Update(Actor* self)
     } else {
         if (self->f7c.w != 0)
             self->f7c.w--;
-        if (self->f14 != 8 && self->f38.p == 0) {
-            // phase is read once here; the ROM keeps it in a register for both tile picks.
-            u8 phase = self->phase;
-            if (phase != 0 && (self->f41 & 0x80)) {
-                int code = self->f41 & 0x7f;
+        if (self->f14 != STATE_AT_WALL && self->f38.p == 0) {
+            // The form is read once here; the ROM keeps it in a register for both tile picks.
+            u8 form = self->phase;
+            if (form != 0 && (self->f41 & HIT_PENDING)) {
+                int code = self->f41 & HIT_CODE;
                 if (code != 0) {
-                    if (code == 16) {
-                        Actor* o = self->owner;
-                        ((u8*)(void*)En_dirtyByte)[o->phase * 0x94] = 6;
-                        ((u8*)(void*)En_slotA)[o->phase * 0x94] = 1;
+                    if (code == HIT_PUSH) {
+                        Actor* attacker = self->owner;
+                        ((u8*)(void*)En_dirtyByte)[attacker->phase * PLAYER_STRIDE] = 6;
+                        ((u8*)(void*)En_slotA)[attacker->phase * PLAYER_STRIDE] = 1;
                         self->f3d = 0xfe;
-                        if (o->f2a == 2) {
+                        if (attacker->f2a == FACING_RIGHT) {
                             self->f1c = (self->f1c & ~3u) | 1u;
                             self->f0c.w = 0x200;
                             self->f10 = 0x18000;
-                            self->dir = 8;
-                            Obj_SetTile(self, (phase - 1) * 10 + 4);
+                            self->dir = DIR_RIGHT;
+                            Obj_SetTile(self, (form - 1) * FORM_TILES + TILE_KNOCKED_BACK);
                             if (self->f74.b.hi != 0)
                                 self->f74.b.lo++;
                             else
                                 self->f74.b.lo = 0;
-                            self->f74.b.hi = 30;
+                            self->f74.b.hi = COMBO_FRAMES;
                             Actor_HitRow(self);
-                            self->f14 = 6;
+                            self->f14 = STATE_KNOCKED_BACK;
                             a5_sound(0xa6);
                         }
-                        if (self->phase == 3 && self->f14 != 2 && self->f14 != 6 && self->f14 != 7)
+                        if (self->phase == 3 && self->f14 != 2 && self->f14 != STATE_KNOCKED_BACK
+                            && self->f14 != STATE_KNOCKBACK_END)
                             a5_sound(0xa3);
                     } else {
                         self->f3d = 0xd8;
-                        Obj_SetTile(self, (phase - 1) * 10 + 5);
+                        Obj_SetTile(self, (form - 1) * FORM_TILES + TILE_FLINCH);
                         self->f70.s.b72 = self->f14;
-                        self->f14 = 5;
+                        self->f14 = STATE_FLINCH;
                     }
                 }
             }
@@ -761,33 +784,45 @@ void F_020317b0(Actor* self)
         Actor_EnterDeath2(self);
 }
 
+// The boss's state after it was knocked into the wall: for a while, weapons can hurt it. Once a form has no
+// health left the next one starts, with its own graphics, palette and hit box; after the last one the boss
+// disappears, to split into its copies. If the time runs out first, it goes back to fighting.
 // rom: 0x020317ec Actor_UpdateG
 void Actor_UpdateG(Actor* self)
 {
+    // Fields of Actor used here: phase the boss's form (1-3, then 4), or the number of a player; f14 state,
+    // f1c bits 0-1 visible, 4-5 always set together with the graphics, 16-19 palette shown, 20-23 the form's
+    // own palette; f38 height, f3c bit 7 can be hit, f3d frames of invulnerability, f41 0x80 | hit code,
+    // f45 health, f70.s.lo frames left in this state, cb hit box.
+    enum { HIT_PENDING = 0x80, HIT_CODE = 0x7f, HIT_PUSH = 16 };
+    enum { LAST_FORM = 4, STATE_LAST_FORM = 15 };
+    enum { PALETTE_SHOWN = 16, PALETTE_OWN = 20 };
+    enum { GRAPHICS_FORM2 = 8, GRAPHICS_FORM3 = 9, GRAPHICS_LAST_FORM = 7 };
+    enum { PALETTE_FORM1 = 0x13, PALETTE_FORM2 = 0x15, PALETTE_FORM3 = 0x16, PALETTE_LAST_FORM = 0x17 };
     L_020856cc(self, 0x2000);
-    if (self->f41 & 0x80) {
-        // Codes 4/8/12/16/24 decrement the phase timer; 16 first marks the owner (Actor_MarkKind6).
-        int code = self->f41 & 0x7f;
+    if (self->f41 & HIT_PENDING) {
+        // Only hits 4, 8, 12, 16 and 24 hurt it.
+        int code = self->f41 & HIT_CODE;
         if (code > 12)
             goto high;
         if (code >= 12)
-            goto accepted;
+            goto hurt;
         if (code > 8 || code < 4 || (code != 4 && code != 8))
             goto done;
-        goto accepted;
+        goto hurt;
     high:
-        if (code > 16)
+        if (code > HIT_PUSH)
             goto higher;
-        if (code == 16)
-            goto mark;
+        if (code == HIT_PUSH)
+            goto push;
         goto done;
     higher:
         if (code == 24)
-            goto accepted;
+            goto hurt;
         goto done;
-    mark:
+    push:
         Actor_MarkKind6(self->owner->phase);
-    accepted:
+    hurt:
         self->f45--;
         self->f3d = 0xd0;
         Actor_SpawnExtras(self);
@@ -796,34 +831,34 @@ void Actor_UpdateG(Actor* self)
         self->f41 = 0;
         if (self->f45 == 0) {
             self->phase++;
-            F_02081160(self);
+            Sprite_ReleaseGraphics(self);
+            // g_0212c7c8[6]: how many forms it has before the last one
             if (g_0212c7c8[6] + 1 == self->phase)
-                self->phase = 4;
+                self->phase = LAST_FORM;
             Actor_LoadPhaseTimer(self);
-            if (self->phase < 4) {
+            if (self->phase < LAST_FORM) {
                 if (self->phase == 2) {
-                    Msg_AgeAll(0x13);
-                    F_02081088(self, 8);
-                    self->f1c = gs4(self->f1c, 20, ((s32 (*)(u8))Msg_Select)(0x15));
-                    self->f1c = gs4(self->f1c, 16, (self->f1c << 8) >> 28);
+                    Sprite_ReleasePalette(PALETTE_FORM1);
+                    Sprite_LoadGraphics(self, GRAPHICS_FORM2);
+                    self->f1c = gs4(self->f1c, PALETTE_OWN, ((s32 (*)(u8))Sprite_LoadPalette)(PALETTE_FORM2));
+                    self->f1c = gs4(self->f1c, PALETTE_SHOWN, (self->f1c << 8) >> 28);
                     self->f1c = (self->f1c & ~0x30u) | 0x20u;
                     self->cb = (void*)data_020d0a72;
                 } else {
-                    Msg_AgeAll(0x15);
-                    F_02081088(self, 9);
-                    self->f1c = gs4(self->f1c, 20, ((s32 (*)(u8))Msg_Select)(0x16));
-                    self->f1c = gs4(self->f1c, 16, (self->f1c << 8) >> 28);
+                    Sprite_ReleasePalette(PALETTE_FORM2);
+                    Sprite_LoadGraphics(self, GRAPHICS_FORM3);
+                    self->f1c = gs4(self->f1c, PALETTE_OWN, ((s32 (*)(u8))Sprite_LoadPalette)(PALETTE_FORM3));
+                    self->f1c = gs4(self->f1c, PALETTE_SHOWN, (self->f1c << 8) >> 28);
                     self->f1c &= ~0x30u;
                     self->cb = (void*)data_020d0a52;
                 }
                 Actor_EnterDeath2(self);
             } else {
-                Msg_AgeAll(0x16);
-                F_02081088(self, 7);
-                self->f1c = gs4(self->f1c, 20, ((s32 (*)(u8))Msg_Select)(0x17));
-                self->f1c = gs4(self->f1c, 16, (self->f1c << 8) >> 28);
-                // f14/f3c are stored before the single merged +0x1C store, as in the ROM.
-                self->f14 = 15;
+                Sprite_ReleasePalette(PALETTE_FORM3);
+                Sprite_LoadGraphics(self, GRAPHICS_LAST_FORM);
+                self->f1c = gs4(self->f1c, PALETTE_OWN, ((s32 (*)(u8))Sprite_LoadPalette)(PALETTE_LAST_FORM));
+                self->f1c = gs4(self->f1c, PALETTE_SHOWN, (self->f1c << 8) >> 28);
+                self->f14 = STATE_LAST_FORM;
                 self->f3c &= 0x7f;
                 self->f1c &= ~3u;
                 self->f38.p = 0;
@@ -833,8 +868,9 @@ void Actor_UpdateG(Actor* self)
     }
     self->f70.s.lo--;
     if (self->f70.s.lo == 0) {
-        self->f1c = gs4(self->f1c, 16, ((self->f1c << 8) >> 28) - 1);
-        self->f1c = gs4(self->f1c, 20, (self->f1c << 12) >> 28);
+        // Actor_UpdateF moved both palettes one up when the boss hit the wall: move them back.
+        self->f1c = gs4(self->f1c, PALETTE_SHOWN, ((self->f1c << 8) >> 28) - 1);
+        self->f1c = gs4(self->f1c, PALETTE_OWN, (self->f1c << 12) >> 28);
         Actor_EnterDeath2(self);
     }
 }
@@ -932,8 +968,14 @@ void Actor_UpdateL(Actor* self)
 }
 
 // rom: 0x02031cb0 Actor_HitReact
+// Update of a player-coloured copy (flag0b bit 7) of the boss in self->parent. A hit from the player
+// whose number is in flag0b's low nibble damages the boss; a hit from anyone else hurts that player
+// and stuns the boss. The copy then picks its palette (only the local player's own copy shows its
+// colour) and follows the boss's position.
 void Actor_HitReact(Actor* self)
 {
+    // Fields of Actor used here: f14 state, f17 state timer (the copy's index on a copy), f3d frames of
+    // invulnerability left, f41 0x80 | hit code, f44 attack damage, f45 health.
     struct Control {
         u32 selector : 2;
         u32 : 4;
@@ -944,156 +986,173 @@ void Actor_HitReact(Actor* self)
         u32 : 10;
         u32 pair30 : 2;
     };
-    u8 who;
-    if (self->f14 == 2) {
+    enum { PALETTE = 16, PALETTE_COPY = 20 };   // nibbles of f1c
+    enum {
+        COPY_ACTIVE = 2,
+        BOSS_STATE_9 = 9,
+        BOSS_STUNNED = 14,
+        BOSS_STATE_16 = 16
+    };
+    enum {
+        HIT_PENDING = 0x80,
+        PLAYER_STRIDE = 0x94,
+        HURT_FRAMES = 24,
+        STUN_FRAMES = 120,
+        SPARK_KIND = 0x60
+    };
+    u8 localPlayer;
+    if (self->f14 == COPY_ACTIVE) {
         u8 hit = self->f41;
-        if (hit & 0x80) {
-            Actor* o = self->owner;
+        if (hit & HIT_PENDING) {
+            Actor* attacker = self->owner;
             self->f3d = 0xf0;
             int code = hit & 0x7f;
             // Both code trees are explicit gotos: a switch pivots at 8 and merges the
             // separate `< 0` / `== 0` tests the ROM keeps.
-            if (o->phase == (self->flag0b & 0xf)) {
-                // Our own owner hit us: codes 4/8/12/16/24 count, 16 also marks the owner.
+            if (attacker->phase == (self->flag0b & 0xf)) {
+                // The matching player hit us: codes 4/8/12/16/24 count, 16 also marks the player.
                 if (code > 12)
-                    goto t1_high;
+                    goto own_high;
                 if (code >= 12)
-                    goto t1_hit;
+                    goto own_hit;
                 if (code > 4)
-                    goto t1_eight;
+                    goto own_eight;
                 if (code < 0)
                     goto done;
                 if (code == 0)
                     goto done;
                 if (code == 4)
-                    goto t1_hit;
+                    goto own_hit;
                 goto done;
-            t1_eight:
+            own_eight:
                 if (code == 8)
-                    goto t1_hit;
+                    goto own_hit;
                 goto done;
-            t1_high:
+            own_high:
                 if (code > 16)
-                    goto t1_higher;
+                    goto own_higher;
                 if (code == 16)
-                    goto t1_mark;
+                    goto own_mark;
                 goto done;
-            t1_higher:
+            own_higher:
                 if (code == 24)
-                    goto t1_hit;
+                    goto own_hit;
                 goto done;
-            t1_mark:
-                ((u8*)(void*)En_dirtyByte)[o->phase * 0x94] = 6;
-                ((u8*)(void*)En_slotA)[o->phase * 0x94] = 1;
-            t1_hit:
-                self->parent->f3d = 0x18;
-                self->f3d = 0x18;
+            own_mark:
+                ((u8*)(void*)En_dirtyByte)[attacker->phase * PLAYER_STRIDE] = 6;
+                ((u8*)(void*)En_slotA)[attacker->phase * PLAYER_STRIDE] = 1;
+            own_hit:
+                self->parent->f3d = HURT_FRAMES;
+                self->f3d = HURT_FRAMES;
                 {
-                    s32 v = self->parent->f45 - self->owner->f44;
-                    self->parent->f45 = v > 0 ? v : 0;
+                    s32 health = self->parent->f45 - self->owner->f44;
+                    self->parent->f45 = health > 0 ? health : 0;
                 }
-                self->f1c = gs4(self->f1c, 16, (self->flag0b & 0xf) + 7);
-                self->f1c = gs4(self->f1c, 20, (self->f1c << 12) >> 28);
+                self->f1c = gs4(self->f1c, PALETTE, (self->flag0b & 0xf) + 7);
+                self->f1c = gs4(self->f1c, PALETTE_COPY, (self->f1c << 12) >> 28);
                 a5_sound(0x2d);
                 goto done;
             }
-            // Another owner hit us: codes 4/8/12/16 knock its fx back and spawn a spark;
-            // code 0 only stuns the parent.
+            // Another player hit us: codes 4/8/12/16 hurt that player and spawn a spark;
+            // code 0 only stuns the boss.
             if (code > 8)
-                goto t2_high;
+                goto other_high;
             if (code >= 8)
-                goto t2_hit;
+                goto other_hit;
             if (code > 4)
                 goto done;
             if (code < 0)
                 goto done;
             if (code == 0)
-                goto t2_stun;
+                goto other_stun;
             if (code == 4)
-                goto t2_hit;
+                goto other_hit;
             goto done;
-        t2_high:
+        other_high:
             if (code > 12)
-                goto t2_higher;
+                goto other_higher;
             if (code == 12)
-                goto t2_hit;
+                goto other_hit;
             goto done;
-        t2_higher:
+        other_higher:
             if (code != 16)
                 goto done;
-        t2_hit:
-            if (self->parent->f14 == 0x10)
+        other_hit:
+            if (self->parent->f14 == BOSS_STATE_16)
                 goto done;
             {
-                u32 off = o->phase * 0x94;
-                Actor* fx = *(Actor**)(En_fxTable + off);
-                if (fx->f3d == 0) {
-                    s32 n = 4 - (((u32)((u8*)(void*)En_table + off)[0x3e] << 28) >> 30);
-                    if (n <= 1)
-                        n = 1;
-                    ((void (*)(Actor*, s16))func_02025d9c)(fx, -n);
+                u32 playerOffset = attacker->phase * PLAYER_STRIDE;
+                Actor* player = *(Actor**)(En_fxTable + playerOffset);
+                if (player->f3d == 0) {
+                    // 4 damage, less the two-bit value in bits 2-3 of the player's +0x3E; at least 1.
+                    s32 damage = 4 - (((u32)((u8*)(void*)En_table + playerOffset)[0x3e] << 28) >> 30);
+                    if (damage <= 1)
+                        damage = 1;
+                    ((void (*)(Actor*, s16))func_02025d9c)(player, -damage);
                 }
             }
-            self->owner->f3d = 0x18;
-            if (self->parent->f14 != 0xe) {
-                Actor* s = F_02076858(0x60, 0, 0);
-                if (s != 0) {
-                    s->f1b = 0x81;
-                    s->f23 = 0x21;
-                    s->f30.s.x = self->parent->f30.s.x;
-                    s->f34.s.y = self->parent->f34.s.y + 1;
-                    s->f1c = gs4(s->f1c, 16, ((self->parent->f1c << 8) >> 28) + 1);
-                    s->f1c = gs4(s->f1c, 20, (s->f1c << 12) >> 28);
-                    s->f1c = gs2(s->f1c, 14, ((Control*)&self->parent->f1c)->pair14);
-                    s->f1c = gs2(s->f1c, 30, ((Control*)&self->parent->f1c)->pair30);
-                    s->f1c = gs2(s->f1c, 6, ((Control*)&self->parent->f1c)->pair6);
-                    s->f20 = self->parent->f20;
-                    s->f17 = 0x78;
+            self->owner->f3d = HURT_FRAMES;
+            if (self->parent->f14 != BOSS_STUNNED) {
+                Actor* spark = F_02076858(SPARK_KIND, 0, 0);
+                if (spark != 0) {
+                    spark->f1b = 0x81;
+                    spark->f23 = 0x21;
+                    spark->f30.s.x = self->parent->f30.s.x;
+                    spark->f34.s.y = self->parent->f34.s.y + 1;
+                    spark->f1c = gs4(spark->f1c, PALETTE, ((self->parent->f1c << 8) >> 28) + 1);
+                    spark->f1c = gs4(spark->f1c, PALETTE_COPY, (spark->f1c << 12) >> 28);
+                    spark->f1c = gs2(spark->f1c, 14, ((Control*)&self->parent->f1c)->pair14);
+                    spark->f1c = gs2(spark->f1c, 30, ((Control*)&self->parent->f1c)->pair30);
+                    spark->f1c = gs2(spark->f1c, 6, ((Control*)&self->parent->f1c)->pair6);
+                    spark->f20 = self->parent->f20;
+                    spark->f17 = STUN_FRAMES;
                 }
             }
-        t2_stun:
-            if (self->parent->f14 != 0xe) {
-                if (self->parent->f14 == 0x10)
+        other_stun:
+            if (self->parent->f14 != BOSS_STUNNED) {
+                if (self->parent->f14 == BOSS_STATE_16)
                     goto done;
-                self->parent->f17 = 0x78;
-                self->parent->f14 = 0xe;
+                self->parent->f17 = STUN_FRAMES;
+                self->parent->f14 = BOSS_STUNNED;
             }
             {
-                Actor* fx = *(Actor**)(En_fxTable + self->owner->phase * 0x94);
-                if (fx->f3d == 0) {
-                    fx->f3d = 0x18;
+                Actor* player = *(Actor**)(En_fxTable + self->owner->phase * PLAYER_STRIDE);
+                if (player->f3d == 0) {
+                    player->f3d = HURT_FRAMES;
                     ((void (*)(Actor*))L_0208ab50)(self->owner);
                 }
             }
         }
     done:
         if (self->f3d == 0) {
-            who = g_0212c504[0];
+            localPlayer = g_0212c504[0];
             F_0208da4c(g_0212c504);
+            // Without a wireless game, the player in control comes from the WmManager instance.
             if (F_0208de54() == 0)
-                who = *(u8*)F_02093b5c();
+                localPlayer = *(u8*)F_02093b5c();
             // Both nibble updates sit in each arm; a shared second update adds a copy.
-            if (who == self->f70.s.b73) {
-                self->f1c = gs4(self->f1c, 16, (self->flag0b & 0xf) + 7);
-                self->f1c = gs4(self->f1c, 20, (self->f1c << 12) >> 28);
+            if (localPlayer == self->f70.s.b73) {
+                self->f1c = gs4(self->f1c, PALETTE, (self->flag0b & 0xf) + 7);
+                self->f1c = gs4(self->f1c, PALETTE_COPY, (self->f1c << 12) >> 28);
             } else {
-                self->f1c = gs4(self->f1c, 16, ((self->parent->f1c << 12) >> 28) + 1);
-                self->f1c = gs4(self->f1c, 20, (self->f1c << 12) >> 28);
+                self->f1c = gs4(self->f1c, PALETTE, ((self->parent->f1c << 12) >> 28) + 1);
+                self->f1c = gs4(self->f1c, PALETTE_COPY, (self->f1c << 12) >> 28);
             }
         }
         if (self->parent->f45 == 0)
             func_02045ac0(self);
     } else {
-        Actor* pp = self->parent;
-        if (pp->f14 == 9) {
-            // Parent is in state 9: re-arm as state 1 and step the phase when f18 runs out.
+        Actor* boss = self->parent;
+        if (boss->f14 == BOSS_STATE_9) {
+            // Back to state 1, cycling through the four player colours each time f18 runs out;
+            // f74.b.lo is the shrinking delay between steps.
             self->f14 = 1;
             self->f3c &= 0x7f;
             self->f1c = (self->f1c & ~3u) | 1u;
-            self->f50 = pp->f50;
-            self->f1c = gs4(self->f1c, 16, (self->f17 & 0xf) + 7 + self->phase);
+            self->f50 = boss->f50;
+            self->f1c = gs4(self->f1c, PALETTE, (self->f17 & 0xf) + 7 + self->phase);
             if (((self->f1c << 12) >> 28) > 10)
-                self->f1c = gs4(self->f1c, 16, ((self->f1c << 12) >> 28) - 4);
+                self->f1c = gs4(self->f1c, PALETTE, ((self->f1c << 12) >> 28) - 4);
             if (self->f18-- == 0) {
                 if (self->f74.b.lo != 0)
                     self->f18 = --self->f74.b.lo;
@@ -1102,29 +1161,29 @@ void Actor_HitReact(Actor* self)
                 self->phase = (self->phase + 1) & 3;
             }
         } else {
-            self->f14 = 2;
+            self->f14 = COPY_ACTIVE;
             self->f3c |= 0x80;
-            who = g_0212c504[0];
+            localPlayer = g_0212c504[0];
             F_0208da4c(g_0212c504);
             if (F_0208de54() == 0)
-                who = *(u8*)F_02093b5c();
-            if (who == self->f70.s.b73) {
-                self->f1c = gs4(self->f1c, 16, (self->flag0b & 0xf) + 7);
-                self->f1c = gs4(self->f1c, 20, (self->f1c << 12) >> 28);
+                localPlayer = *(u8*)F_02093b5c();
+            if (localPlayer == self->f70.s.b73) {
+                self->f1c = gs4(self->f1c, PALETTE, (self->flag0b & 0xf) + 7);
+                self->f1c = gs4(self->f1c, PALETTE_COPY, (self->f1c << 12) >> 28);
             } else {
-                self->f1c = gs4(self->f1c, 16, ((self->parent->f1c << 12) >> 28) + 1);
-                self->f1c = gs4(self->f1c, 20, (self->f1c << 12) >> 28);
+                self->f1c = gs4(self->f1c, PALETTE, ((self->parent->f1c << 12) >> 28) + 1);
+                self->f1c = gs4(self->f1c, PALETTE_COPY, (self->f1c << 12) >> 28);
             }
             self->cb = ((void**)(void*)data_020f2648)[self->f17];
         }
     }
     {
-        Actor* p = self->parent;
+        Actor* boss = self->parent;
         u32 y;
-        self->f30.w = p->f30.w;
-        y = p->f34.w;
+        self->f30.w = boss->f30.w;
+        y = boss->f34.w;
         self->f34.w = y;
-        if (p->flag29 & (1 << (self->f17 & 0xf)))
+        if (boss->flag29 & (1 << (self->f17 & 0xf)))
             self->f34.w = y + 1;
         else
             self->f5e = (self->f5e & ~3) | 1;
@@ -1181,8 +1240,14 @@ void Actor_Split(Actor* self)
 }
 
 // rom: 0x02032388 Actor_Chase
+// Update of a split-off part (flag0b bit 6) of the boss's second form. The four parts hop from point to point
+// around the boss's position (Actor_Split picks the next point), and wait for each other after every hop. When
+// the boss comes back they are freed, and it appears where the real one of them was.
 void Actor_Chase(Actor* self)
 {
+    // Fields of Actor used here: f0c speed, f10 upward speed, f17 set on the part that is the real boss, f18 which
+    // coordinates have reached the target, f28 which picture of the hop, flag29 the animation's flags, f70.s.b72
+    // the point of the eight, f74.xy its position. On the boss: f14 state, f78.b.hi a bit per part that landed.
     struct Control {
         u32 : 6;
         u32 pair6 : 2;
@@ -1192,7 +1257,11 @@ void Actor_Chase(Actor* self)
         u32 : 10;
         u32 pair30 : 2;
     };
-    if (self->parent->f14 == 6 || self->parent->f14 == 2) {
+    enum { BOSS_STATE_2 = 2, BOSS_KNOCKED_BACK = 6 };
+    enum { REACHED_X = 1, REACHED_Y = 2, REACHED_BOTH = 3, REACH = 3 };
+    enum { PALETTE = 16, DIR_NONE = 0xff, PART_NUMBER = 0xf, HOP_POINTS = 8 };
+    enum { ANIM_ENDED = 0x80, DUST_KIND = 0x60 };
+    if (self->parent->f14 == BOSS_KNOCKED_BACK || self->parent->f14 == BOSS_STATE_2) {
         if (self->f17 != 0) {
             self->parent->f30.w = self->f30.w;
             self->parent->f34.w = self->f34.w;
@@ -1202,48 +1271,52 @@ void Actor_Chase(Actor* self)
     }
     Obj_Commit(self);
     if (self->flag29 == 0) {
+        // In the air: move, and snap to the target once close to it
         s16 dx, dy;
         func_0204fd40(self);
         dx = self->f30.s.x - self->f74.xy.x;
         dy = self->f34.s.y - self->f74.xy.y;
-        if (dx <= 3 && dx >= -3) {
+        if (dx <= REACH && dx >= -REACH) {
             self->f30.s.x = self->f74.xy.x;
-            self->f18 |= 1;
+            self->f18 |= REACHED_X;
         }
-        if (dy <= 3 && dy >= -3) {
+        if (dy <= REACH && dy >= -REACH) {
             *(u16*)&self->f34.s.y = *(u16*)&self->f74.xy.y;
-            self->f18 |= 2;
+            self->f18 |= REACHED_Y;
         }
-        if (self->f18 == 3) {
-            self->dir = 0xff;
+        if (self->f18 == REACHED_BOTH) {
+            self->dir = DIR_NONE;
+            // L_020856cc makes it fall; 0 once it is on the ground
             if (L_020856cc(self, 0x2000) == 0) {
                 self->f28 = 1;
                 if (self->f17 != 0) {
-                    Actor* o = F_02076858(0x60, 0, 0);
-                    if (o != 0) {
-                        o->f1b = 0x81;
-                        o->f23 = 0xd;
-                        o->f30.s.x = self->f30.s.x;
-                        o->f34.s.y = self->f34.s.y;
-                        o->f1c = gs4(o->f1c, 16, ((Control*)&self->f1c)->count16 + 1);
-                        o->f1c = gs2(o->f1c, 14, ((Control*)&self->f1c)->pair14);
-                        o->f1c = gs2(o->f1c, 30, ((Control*)&self->f1c)->pair30);
-                        o->f1c = gs2(o->f1c, 6, ((Control*)&self->f1c)->pair6);
-                        o->f20 = self->f20;
-                        o->f5e = o->f5e & ~3;
+                    // Only the real one raises dust and makes a sound
+                    Actor* dust = F_02076858(DUST_KIND, 0, 0);
+                    if (dust != 0) {
+                        dust->f1b = 0x81;
+                        dust->f23 = 0xd;
+                        dust->f30.s.x = self->f30.s.x;
+                        dust->f34.s.y = self->f34.s.y;
+                        dust->f1c = gs4(dust->f1c, PALETTE, ((Control*)&self->f1c)->count16 + 1);
+                        dust->f1c = gs2(dust->f1c, 14, ((Control*)&self->f1c)->pair14);
+                        dust->f1c = gs2(dust->f1c, 30, ((Control*)&self->f1c)->pair30);
+                        dust->f1c = gs2(dust->f1c, 6, ((Control*)&self->f1c)->pair6);
+                        dust->f20 = self->f20;
+                        dust->f5e = dust->f5e & ~3;
                     }
                     a5_sound(0xa7);
                 }
-                self->parent->f78.b.hi |= (u8)(1 << (self->flag0b & 0xf));
+                self->parent->f78.b.hi |= (u8)(1 << (self->flag0b & PART_NUMBER));
             }
         } else {
             self->dir = F_02086080(self->f30.s.x, self->f34.s.y, self->f74.xy.x, self->f74.xy.y);
             if (self->f10 == 0) self->f28 = 2;
             else L_020856cc(self, 0x1000);
         }
-    } else if (self->flag29 & 0x80) {
+    } else if (self->flag29 & ANIM_ENDED) {
+        // The boss clears the bits once all four have landed: hop to the next point
         if (self->parent->f78.b.hi == 0) {
-            self->f70.s.b72 = (self->f70.s.b72 + 1) & 7;
+            self->f70.s.b72 = (self->f70.s.b72 + 1) & (HOP_POINTS - 1);
             Actor_Split(self);
         }
     }
@@ -1259,46 +1332,56 @@ void Actor_ShiftChildren(Actor* self) {
 }
 
 // rom: 0x0203263c Actor_SpawnChildren
+// Splits the last form of the boss into four player-coloured copies (updated by Actor_HitReact). The colours are
+// dealt out at random, then each copy gets the player whose screen shows its colour: with two or more players
+// that is never the player who has to hit it.
 void Actor_SpawnChildren(Actor* self)
 {
+    // Fields of Actor used here: on the boss, f64/f74/f78/f7c the four copies; on a copy, phase the colour its
+    // flicker starts at, f17 its index, f18 frames to the next colour, f74.b.lo the (shrinking) delay between
+    // colours, flag0b 0x80 | number of the player who can hurt it, f70.s.b73 the player who sees its colour.
     struct Control {
         u32 : 6;
         u32 pair6 : 2;
     };
-    // The four children live at +0x64/+0x74/+0x78/+0x7C; every field write re-reads the
-    // parent's pointer, as the ROM does.
-#define KID(f) ((Actor*)self->f.p)
-#define SPAWN_KID(f, t)                                                              \
-    self->f.p = func_0204bd80(0x2a);                                                 \
-    if (self->f.p != 0) {                                                            \
-        KID(f)->parent = self;                                                       \
-        KID(f)->phase = 1;                                                           \
-        KID(f)->f17 = t;                                                             \
-        KID(f)->f74.b.lo = 0xf;                                                      \
-        KID(f)->f18 = KID(f)->f74.b.lo;                                              \
-        KID(f)->f1c = gs2(KID(f)->f1c, 6, ((Control*)&self->f1c)->pair6);            \
-        KID(f)->f20 = self->f20;                                                     \
+    enum { COPY_KIND = 0x2a, FLICKER_DELAY = 15, IS_PLAYER_COPY = 0x80, PLAYER_NUMBER = 0xf };
+    // Every write re-reads the boss's pointer to the copy, as the ROM does.
+#define COPY(field) ((Actor*)self->field.p)
+#define SPAWN_COPY(field, index)                                                     \
+    self->field.p = func_0204bd80(COPY_KIND);                                        \
+    if (self->field.p != 0) {                                                        \
+        COPY(field)->parent = self;                                                  \
+        COPY(field)->phase = 1;                                                      \
+        COPY(field)->f17 = index;                                                    \
+        COPY(field)->f74.b.lo = FLICKER_DELAY;                                       \
+        COPY(field)->f18 = COPY(field)->f74.b.lo;                                    \
+        COPY(field)->f1c = gs2(COPY(field)->f1c, 6, ((Control*)&self->f1c)->pair6);  \
+        COPY(field)->f20 = self->f20;                                                \
     }
-    u8 r;
-    u8 k;
-    SPAWN_KID(f64, 0)
-    SPAWN_KID(f74, 1)
-    SPAWN_KID(f78, 2)
-    SPAWN_KID(f7c, 3)
-    r = Rand32() & 0xf;
-    KID(f64)->flag0b = data_020d0d40[r][0] | 0x80;
-    KID(f74)->flag0b = data_020d0d41[r][0] | 0x80;
-    KID(f78)->flag0b = data_020d0d42[r][0] | 0x80;
-    KID(f7c)->flag0b = data_020d0d43[r][0] | 0x80;
-    r = Rand32() & 3;
-    k = r + (g_0212c7c8[0] - 1) * 4;
-    KID(f64)->f70.s.b73 = data_020d0d80[k][KID(f64)->flag0b & 0xf];
-    KID(f74)->f70.s.b73 = data_020d0d80[k][KID(f74)->flag0b & 0xf];
-    KID(f78)->f70.s.b73 = data_020d0d80[k][KID(f78)->flag0b & 0xf];
-    KID(f7c)->f70.s.b73 = data_020d0d80[k][KID(f7c)->flag0b & 0xf];
+    u8 random;
+    u8 viewerRow;
+    SPAWN_COPY(f64, 0)
+    SPAWN_COPY(f74, 1)
+    SPAWN_COPY(f78, 2)
+    SPAWN_COPY(f7c, 3)
+
+    // One of 16 orders of the four players (0x020D0D40, a column per copy)
+    random = Rand32() & 0xf;
+    COPY(f64)->flag0b = data_020d0d40[random][0] | IS_PLAYER_COPY;
+    COPY(f74)->flag0b = data_020d0d41[random][0] | IS_PLAYER_COPY;
+    COPY(f78)->flag0b = data_020d0d42[random][0] | IS_PLAYER_COPY;
+    COPY(f7c)->flag0b = data_020d0d43[random][0] | IS_PLAYER_COPY;
+
+    // Who sees which player's colour: four rows for each number of players, 0xff for a missing player's
+    random = Rand32() & 3;
+    viewerRow = random + (g_0212c7c8[0] - 1) * 4;
+    COPY(f64)->f70.s.b73 = data_020d0d80[viewerRow][COPY(f64)->flag0b & PLAYER_NUMBER];
+    COPY(f74)->f70.s.b73 = data_020d0d80[viewerRow][COPY(f74)->flag0b & PLAYER_NUMBER];
+    COPY(f78)->f70.s.b73 = data_020d0d80[viewerRow][COPY(f78)->flag0b & PLAYER_NUMBER];
+    COPY(f7c)->f70.s.b73 = data_020d0d80[viewerRow][COPY(f7c)->flag0b & PLAYER_NUMBER];
     a5_sound(0xa3);
-#undef SPAWN_KID
-#undef KID
+#undef SPAWN_COPY
+#undef COPY
 }
 
 // rom: 0x02032910 Actor_SpawnRandoms

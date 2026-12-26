@@ -29,7 +29,9 @@
 #define EXTERN_C_DECL extern "C"
 
 #include "state.h"
+#include "s5_Values.h"
 #include "../region.h"
+#include "screen9.h"
 
 extern "C" void func_02012f54(...);
 
@@ -53,43 +55,45 @@ extern "C" void GXS_LoadBG0Scr(...);
 
 extern "C" void GXS_LoadBG1Scr(...);
 
-extern "C" u32 data_020dfb80;   // 0x020DFB80 screen-9 gfx id
+extern "C" u32 data_020dfb80;   // 0x020DFB80 DMA channel
 
 extern "C" void func_0209dd44(...);
 
-extern "C" void func_020a4ff0(...);
+extern "C" int func_020a4ff0(void* list, u32 size);
 
-// .data 0x021250C8..0x021250D8, read only by the screen-9 asm bodies.  One object: mwcc pools
+// .data 0x021250C8..0x021250D8, read only by the screen-9 code.  One object: mwcc pools
 // separately defined globals sorted by size, which would put the 8-byte table after the strings.
 struct Screen9Data {
-    u8   itemTab[8];   // 0x021250C8 every list item gets it as ListItem_Configure's 7th argument
+    u8   itemTab[8];   // 0x021250C8 colour table, ListItem_Configure's 11th argument
     char blankRow[4];  // 0x021250D0 " ", List_SetRowText in Screen9_Enter
     char blankSel[4];  // 0x021250D4 " ", List_SetRowText in Screen9_Frame
 };
 extern "C" Screen9Data data_021250c8 = { { 8, 9, 10, 11, 12, 13, 14, 15 }, " ", " " };
 
-extern "C" void ListItem_Configure(...);
+struct ListItem;
+struct ListColour;
+extern "C" int ListItem_Configure(ListItem*, void*, int, u32, u32, u32, u32, u32, u32, u32, const ListColour*);
 
 
-extern "C" void _Z10Main_Allocj(...);
+extern "C" void* _Z10Main_Allocj(u32 size);
 
-extern "C" void func_0208e670(...);
+extern "C" void func_0208e670(void* interp, void* buffer, u32 size);
 
-extern "C" void _ZN11GameContext11getLanguageEv(...);
+extern "C" int _ZN11GameContext11getLanguageEv(void* context);
 
-extern "C" void _ZN10KmsgInterp3runEjiP6MsgCtx(...);
+extern "C" bool _ZN10KmsgInterp3runEjiP6MsgCtx(void* interp, u32 id, int language, void* context);
 
 extern "C" void _Z19Subtask_LoadGfxSetAiiii(...);
 extern "C" void MIi_CpuCopyFast(...);
 
 extern "C" void func_020a3778(...);
-extern "C" void List_FillFromItems(...);
+extern "C" int List_FillFromItems(u8*, const void*, Value**, int);
 
 void Screen9_Frame(void);   // 0x020ADFF0, the per-frame callback Screen9_Enter registers
 
 extern "C" void NNS_G2dEntryOamManagerOam(...);
 extern "C" void func_02082c54(...);
-extern "C" void List_SetRowText(...);
+extern "C" int List_SetRowText(u8* list, const void* item, const u16* text);
 extern "C" void _Z11Game_IsBusyv(...);
 
 // --- globals outside state.h's scope ---------------------------------------------------------
@@ -121,11 +125,11 @@ extern "C" const s16 FX_SinCosTable_[];  // 0x020C91FC  interleaved (sin, cos) p
 
 // Screen-9 state object.
 struct Screen9State {
-    s8  angle;      // +0x00 fixed-point rotation, written as (angle >> 2) to the BG scroll reg
-    s8  spin;       // +0x01 per-frame angle delta (-1/0/+1)
+    s8  angle;      // +0x00 brightness accumulator; angle >> 2 drives sub master brightness
+    s8  spin;       // +0x01 per-frame brightness step (-1/0/+1)
     u8  pad0[2];
-    u32 bufA;       // +0x04 saved from ctx+0x5C
-    u32 bufB;       // +0x08 saved from ctx+0x58
+    u32 bufA;       // +0x04 saved buffer capacity from ctx+0x5C
+    void* bufB;     // +0x08 saved buffer pointer from ctx+0x58
     u32 flag;       // +0x0C pending input list
     u32 cursor;     // +0x10 index into ctx->list(+0x64)
     u32 active;     // +0x14
@@ -140,7 +144,7 @@ extern "C" u16 g_paletteBuf[128];     // 0x02180EE0  16 palettes x 8 colours
 extern "C" u16 g_itemCfg[];           // 0x021250C8  row configuration for a list item
 extern "C" u16 g_strBlankA[];         // 0x021250D0  " " - filler row used by Screen9_Enter
 extern "C" u16 g_strBlankB[];         // 0x021250D4  " " - filler row used by Screen9_Frame
-extern "C" u32 g_scr9GfxId;           // 0x020DFB80
+extern "C" u32 g_scr9GfxId;           // 0x020DFB80 DMA channel
 
 // Screen-state tail at g_sub+0x3000 (0x0217D23C): the fields this cluster drives.
 struct SubTailState {
@@ -148,14 +152,14 @@ struct SubTailState {
     u8  unkD0;      // +0xD0
     s8  unkD1;      // +0xD1
     u8  pad1[0xe];
-    u32 unkE0;      // +0xE0
-    u32 unkE4;      // +0xE4
+    u32 unkE0;      // +0xE0  sub BG1 horizontal scroll
+    u32 unkE4;      // +0xE4  sub BG1 vertical scroll
     u8  pad2[0x10];
-    s32 bgRot;      // +0xF8  BG rotation, driven from g_screen9.angle
-    u32 unkFC;      // +0xFC
-    u32 unk100;     // +0x100
-    u32 unk104;     // +0x104
-    u32 unk108;     // +0x108
+    s32 bgRot;      // +0xF8  sub master brightness, driven from g_screen9.angle
+    u32 unkFC;      // +0xFC  first blend plane mask
+    u32 unk100;     // +0x100 second blend plane mask
+    u32 unk104;     // +0x104 first blend coefficient
+    u32 unk108;     // +0x108 second blend coefficient
 };
 // The ROM reaches the tail through a plain object at 0x0217D23C (a struct-typed symbol
 // reproduces mwcc's addressing there; the g_subTail byte view in state.h does not).
@@ -192,7 +196,7 @@ EXTERN_C_DECL int  func_0209CE48(int x, int y, int a, int b, u32 c, void* dst); 
 EXTERN_C_DECL void m2d_G2dFlushOam(u8* gfx, void* oam, u16 n);   // 0x020C36FC
 EXTERN_C_DECL void* Main_Alloc(u32 n);           // 0x0208E148
 EXTERN_C_DECL void Main_Free(void* p);           // 0x0208E188
-EXTERN_C_DECL void func_0208E670(void* a, u32 b, u32 c);         // 0x0208E670
+EXTERN_C_DECL void func_0208E670(void* a, void* b, u32 c);       // 0x0208E670
 EXTERN_C_DECL int  GameContext_getLanguage(void* ctx);           // 0x0208DFA4
 EXTERN_C_DECL void KmsgInterp_run(void* interp, u32 id, int lang, void* ctx);  // 0x0208E4E0
 EXTERN_C_DECL void func_02082C54(void* fn);      // 0x02082C54 frame-callback setter
@@ -332,176 +336,85 @@ void Screen8_Update(void) {
 }
 
 // ============================================================================================
-// screen 9: "save-slot detail" - rotates the slot list in and out
+// screen 9: "save-slot detail" - scrolls the slot list and fades the sub screen
 // ============================================================================================
 
 void Screen9_Frame(void);  // registered by Screen9_Enter
 
-// Interface of the objects queued through ctx+0x64; only the third virtual slot is used here.
-struct QueuedObj {
-    virtual int vf00();
-    virtual int vf01();
-    virtual int vf02();
-    virtual int vf03();   // +0xC
-};
+// Values queued through ctx+0x64.
 
 // 0x020ADCFC: SubMode31_v2_s09 (enter).
 // rom: 0x020adcfc Screen9_Enter
-asm void Screen9_Enter(void)
+// Preserve the shared row offset across both calls.
+#pragma opt_common_subs off
+// Set up the scrolling text screen (it looks like the staff roll): 16 blank text rows on sub BG1, the
+// message whose pieces Screen9_Frame puts in them, and the background graphics.
+void Screen9_Enter(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x1c
-    sub sp, sp, #0x800
-    mov sb, #0
-    mov r0, sb
-    bl func_02012f54
-    mov r0, #4
-    bl GX_SetBankForSubBG
-    mov r4, #0x80
-    mov r0, r4
-    bl GX_SetBankForSubBGExtPltt
-    ldr r0, =0x400100a
-    add r1, r4, #0x38c
-    ldrh r2, [r0]
-    sub r3, r0, #2
-    and r2, r2, #0x43
-    orr r2, r2, #4
-    strh r2, [r0]
-    ldrh r2, [r3]
-    and r2, r2, #0x43
-    orr r1, r2, r1
-    strh r1, [r3]
-    ldrh r1, [r3]
-    bic r1, r1, #3
-    strh r1, [r3]
-    ldrh r1, [r0]
-    bic r1, r1, #3
-    orr r1, r1, #1
-    strh r1, [r0]
-    ldrh r1, [r0, #2]
-    bic r1, r1, #3
-    orr r1, r1, #2
-    strh r1, [r0, #2]
-    ldrh r1, [r0, #4]
-    bic r1, r1, #3
-    orr r1, r1, #3
-    strh r1, [r0, #4]
-    bl func_0209dc24
-    bl func_0209dc6c
-    bl func_0209dcb4
-    bl func_0209dcfc
-    ldr r0, =REGW(0x217d23c, 0x217d21c, 0x217d2fc)
-    mov r4, #0x800
-    str sb, [r0, #0xfc]
-    mov r1, #0x1f
-    str sb, [r0, #0x100]
-    str r1, [r0, #0x104]
-    str r1, [r0, #0x108]
-    add r5, sp, #0x1c
-    mov r1, sb
-    mov r0, r5
-    mov r2, r4
-    bl func_02015c28
-    mov r0, r5
-    mov r1, r4
-    bl DC_FlushRange
-    mov r0, r5
-    mov r1, sb
-    mov r2, r4
-    bl GXS_LoadBG0Scr
-    mov r0, r5
-    mov r2, r4
-    mov r1, sb
-    bl GXS_LoadBG1Scr
-    ldr r0, =data_020dfb80
-    ldr r0, [r0]
-    bl func_02015854
-    mov r0, sb
-    bl func_0209dd44
-    ldr r0, =REGW(0x2180e24, 0x2180e04, 0x2180ee4)
-    mov r1, #0x400
-    bl func_020a4ff0
-    ldr r0, =REGW(0x2180e24, 0x2180e04, 0x2180ee4)
-    ldr r5, =data_021250c8
-    str sb, [r0, #0x98]
-    ldr r4, =REGW(0x2180fe0, 0x2180fc0, 0x21810a0)
-    str sb, [r0, #0x9c]
-    mov r8, sb
-    mov r7, #0x20
-    mov r6, #2
-    mov r11, #1
-_L20ade40:
-    mov r0, #0x68
-    mul r10, sb, r0
-    mov r0, sb, lsl #6
-    stmia sp, {r0, r8}
-    mov r0, sb, lsl #1
-    str r0, [sp, #8]
-    str r7, [sp, #0xc]
-    str r6, [sp, #0x10]
-    str sb, [sp, #0x14]
-    mov r1, r8
-    mov r2, r8
-    mov r3, r11
-    add r0, r4, r10
-    str r5, [sp, #0x18]
-    bl ListItem_Configure
-    ldr r0, =REGW(0x2180e24, 0x2180e04, 0x2180ee4)
-    ldr r2, =data_021250c8+8
-    add r1, r4, r10
-    bl List_SetRowText
-    add sb, sb, #1
-    cmp sb, #0x10
-    blt _L20ade40
-    bl GetGlobalContext
-    mov r6, r0
-    mov r5, #0x8000
-    ldr r1, [r6, #0x5c]
-    ldr r4, =REGW(0x2180da8, 0x2180d88, 0x2180e68)
-    mov r0, r5
-    str r1, [r4, #4]
-    ldr r1, [r6, #0x58]
-    str r1, [r4, #8]
-    bl _Z10Main_Allocj
-    mov r1, r0
-    mov r2, r5
-    add r0, r6, #0x44
-    bl func_0208e670
-    bl GetGlobalContext
-    bl _ZN11GameContext11getLanguageEv
-    mov r2, r0
-    add r0, r6, #0x44
-    ldr r1, =0xbb9
-    mov r3, r8
-    bl _ZN10KmsgInterp3runEjiP6MsgCtx
-    str r8, [r4, #0x10]
-    mov r0, #0x2b
-    mov r1, #0x2a
-    sub r2, r1, #0x2b
-    mov r3, r2
-    bl _Z19Subtask_LoadGfxSetAiiii
-    mov r0, #4
-    bl func_020a3778
-    bl GetGlobalContext
-    str r8, [r0, #0x10]
-    str r8, [r0, #0x14]
-    ldr r3, =0x4001000
-    ldr r1, =REGW(0x217d23c, 0x217d21c, 0x217d2fc)
-    ldr r2, [r3]
-    ldr r0, =Screen9_Frame
-    bic r2, r2, #0x1f00
-    orr r2, r2, #0x1200
-    str r2, [r3]
-    str r11, [r4, #0xc]
-    str r11, [r4, #0x14]
-    strb r8, [r4, #1]
-    strb r8, [r4]
-    str r8, [r1, #0xf8]
-    bl func_02082c54
-    add sp, sp, #0x1c
-    add sp, sp, #0x800
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    u16 emptyMap[0x400];
+    s32 row;
+
+    // Sub engine: BG0 with tiles at 0xC000 and its map at 0x2000, BG1 with tiles at 0x4000 and its map
+    // at 0, each BG with its number as priority.
+    GXS_SetGraphicsMode(0);
+    GX_SetBankForSubBG(VRAM_BANK_C);
+    GX_SetBankForSubBGExtPltt(VRAM_BANK_H);
+    REG_BG1CNT_SUB = (REG_BG1CNT_SUB & BGCNT_KEEP_MASK) | (1 << BGCNT_TILES_SHIFT);
+    REG_BG0CNT_SUB = (REG_BG0CNT_SUB & BGCNT_KEEP_MASK) | ((4 << BGCNT_MAP_SHIFT) | (3 << BGCNT_TILES_SHIFT));
+    REG_BG0CNT_SUB = REG_BG0CNT_SUB & ~BGCNT_PRIORITY_MASK;
+    REG_BG1CNT_SUB = (REG_BG1CNT_SUB & ~BGCNT_PRIORITY_MASK) | 1;
+    REG_BG2CNT_SUB = (REG_BG2CNT_SUB & ~BGCNT_PRIORITY_MASK) | 2;
+    REG_BG3CNT_SUB = (REG_BG3CNT_SUB & ~BGCNT_PRIORITY_MASK) | 3;
+    SubBg0_ResetScroll();
+    SubBg1_ResetScroll();
+    SubBg2_ResetScroll();
+    SubBg3_ResetScroll();
+    TAIL->unkFC = 0;     // no blending
+    TAIL->unk100 = 0;
+    TAIL->unk104 = 0x1f;
+    TAIL->unk108 = 0x1f;
+    Mem_Fill(emptyMap, 0, sizeof(emptyMap));
+    DC_FlushRange(emptyMap, sizeof(emptyMap));
+    GXS_LoadBG0Scr(emptyMap, 0, sizeof(emptyMap));
+    GXS_LoadBG1Scr(emptyMap, 0, sizeof(emptyMap));
+    MI_WaitDma(g_gxDmaNo);
+    SubBg_ClearMap(0);
+
+    ListWidget_Open(g_list, SCREEN9_LIST_BUFFER_SIZE);
+    *(u32*)(g_list + 0x98) = 0;  // letter spacing
+    *(u32*)(g_list + 0x9c) = 0;  // line spacing
+
+    // One row every two tiles down BG1, each with a palette of its own so that it can fade by itself.
+    for (row = 0; row < SCREEN9_ROWS; row++) {
+        u32 rowOffset = row * sizeof(ListItem);
+        ListItem_Configure((ListItem*)((u8*)g_listItems + rowOffset), 0, 0, 1, row << 6, 0, row << 1,
+                           SCREEN9_ROW_TILES_X, SCREEN9_ROW_TILES_Y, row, (const ListColour*)g_screen9Data.itemTab);
+        List_SetRowText(g_list, (ListItem*)((u8*)g_listItems + rowOffset), (const u16*)g_screen9Data.blankRow);
+    }
+
+    // The message is long: give the interpreter a bigger pool until Screen9_Cleanup.
+    Screen9ContextView* context = (Screen9ContextView*)GetGlobalContext();
+    g_screen9.bufA = context->messagePoolSize;
+    g_screen9.bufB = context->messagePool;
+    KmsgInterp_SetPool(context->message, _Z10Main_Allocj(SCREEN9_MESSAGE_POOL_SIZE), SCREEN9_MESSAGE_POOL_SIZE);
+    _ZN10KmsgInterp3runEjiP6MsgCtx(context->message, SCREEN9_MESSAGE_ID, _ZN11GameContext11getLanguageEv(GetGlobalContext()), 0);
+    g_screen9.cursor = 0;
+
+    _Z19Subtask_LoadGfxSetAiiii(0x2b, 0x2a, -1, -1);
+    ScreenObj_SetId(4);
+    Screen9ContextView* origin = (Screen9ContextView*)GetGlobalContext();
+    origin->x = 0;
+    origin->y = 0;
+    REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~SUB_LAYERS_MASK) | SUB_LAYERS_BG1_OBJ;
+
+    g_screen9.flag = 1;  // fill the first row
+    g_screen9.active = 1;
+    g_screen9.spin = 0;
+    g_screen9.angle = 0;
+    TAIL->bgRot = 0;     // normal brightness
+    Session_SetFrameCallback(Screen9_Frame);
 }
+#pragma opt_common_subs reset
 
 // 0x020ADF84: tear the screen-9 list down again (also called from Screen9_Exit).
 void Screen9_Cleanup(void) {
@@ -525,7 +438,7 @@ void Screen9_Exit(void) {
 // rom: 0x020adff0 Screen9_Frame
 void Screen9_Frame(void)
 {
-        QueuedObj* buf[32];
+        Value* buf[32];
     int i;
     for (i = 0; i < 16; i++)
         MIi_CpuCopyFast(&g_paletteBuf[i * 8], (void*)(0x05000000 + ((i << 5) + 0x410)), 16);
@@ -540,20 +453,20 @@ void Screen9_Frame(void)
     ctx = (u8*)GetGlobalContext();
     if (g_screen9.cursor < *(u32*)((u8*)ctx + 0x68)) {
         for (; i < 32; i++) {
-            buf[i] = (*(QueuedObj***)((u8*)ctx + 0x64))[g_screen9.cursor];
+            buf[i] = (*(Value***)((u8*)ctx + 0x64))[g_screen9.cursor];
             g_screen9.cursor++;
             if (buf[i]->vf03() != 0) break;
             
         }
         List_FillFromItems(g_list, &g_listItems[row], buf, i);
     } else {
-        List_SetRowText(g_list, &g_listItems[row], data_021250c8.blankSel);
+        List_SetRowText(g_list, &g_listItems[row], (const u16*)data_021250c8.blankSel);
         g_screen9.active = 0;
     }
     g_screen9.flag = 0;
 }
 
-// 0x020AE130: SubMode09_v0_s09 (update) - advance the rotation, drive the BG scroll and
+// 0x020AE130: SubMode09_v0_s09 (update) - advance the brightness transition and
 // refresh the 16x8 palette ring from the stage table.
 // rom: 0x020ae130 Screen9_Update
 void Screen9_Update(void)
@@ -589,18 +502,18 @@ void Screen9_Update(void)
     }
 }
 
-// 0x020AE280: spin the list backwards (-1/frame).
+// 0x020AE280: step brightness down (-1/frame).
 void Screen9_SpinBack(void) {
     g_screen9.spin = -1;
 }
 
-// 0x020AE294: stop the spin and reset the scroll.
+// 0x020AE294: stop the brightness transition and set brightness to -16.
 void Screen9_SpinStop(void) {
     g_screen9.spin = 0;
     TAIL->bgRot = -16;
 }
 
-// 0x020AE2B8: spin the list forwards (+1/frame) and dim the sub screen.
+// 0x020AE2B8: step brightness up (+1/frame) and leave only sub OBJ enabled.
 void Screen9_SpinFwd(void) {
     g_screen9.spin = 1;
     REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00) | 0x1000;

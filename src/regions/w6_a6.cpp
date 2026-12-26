@@ -9,7 +9,7 @@ extern "C" void data_020de84c(...);
 extern "C" void _Z13Vram_LoadPalBPKvjj(...);
 
 extern "C" void _ZN11GameContext11getLanguageEv(...);
-extern "C" void data_020de840(...);
+extern "C" const int data_020de840[1];
 extern "C" void data_02117e60(...);
 extern "C" void _Z9Main_FreePv(...);
 #define EXTERN_C_DECL extern "C"

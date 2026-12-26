@@ -43,7 +43,7 @@ struct Main {
     u8  f00;      // +0x00  "window active"
     u8  f01;      // +0x01
     u8  dirty;    // +0x02
-    u8  f03;      // +0x03  tile-map bank (0/1)
+    union { u8 f03; u8 drawBank; };          // +0x03  tile-map bank (0/1) being drawn; the other one is on screen
     u8  f04;      // +0x04  per-bank pending bit
     u8  f05;      // +0x05  window animation phase
     u8  f06;      // +0x06
@@ -52,45 +52,45 @@ struct Main {
     u8  f09;      // +0x09  bar count
     u8  f0A;      // +0x0A
     u8  f0B;      // +0x0B
-    u8  f0C;      // +0x0C
+    union { u8 f0C; u8 item; };              // +0x0C  this player's item icon
     u8  f0D;      // +0x0D
-    u8  f0E;      // +0x0E
+    union { u8 f0E; u8 itemFlag; };          // +0x0E  picks the other palette for item 7
     u8  f0F;
-    u32 f10;      // +0x10  the animated HP number
-    u32 f14;      // +0x14  the second animated number
-    u32 f18;      // +0x18
-    u32 f1C;      // +0x1C
-    u16 f20;      // +0x20
-    u16 f22;      // +0x22
-    u16 f24[4];   // +0x24
-    u8  f2C;      // +0x2C
-    u8  f2D;      // +0x2D
+    u32 f10;      // +0x10  the animated rupee total
+    union { u32 f14; u32 rupeeChange; };     // +0x14  the change shown above the total
+    union { u32 f18; u32 rupeesGained; };    // +0x18  added up while gainTimer runs
+    union { u32 f1C; u32 rupeesLost; };      // +0x1C  (negative) added up while lossTimer runs
+    union { u16 f20; u16 gainTimer; };       // +0x20
+    union { u16 f22; u16 lossTimer; };       // +0x22
+    union { u16 f24[4]; u16 shardTimer[4]; }; // +0x24  per player, until the reward for four rupee shards
+    union { u8 f2C; u8 secondItem; };        // +0x2C  the second character's, when playing alone
+    union { u8 f2D; u8 secondItemFlag; };    // +0x2D
     u8  f2E;
     u8  f2F;
 };
 
 // 0x0212C7C8 - the health record.
 struct HP {
-    u8  cnt;      // +0x00
+    union { u8 cnt; u8 playerCount; }; // +0x00
     u8  f01;      // +0x01
     u8  f02;      // +0x02
     u8  f03;      // +0x03
     u8  pad04[4];
-    u32 cur;      // +0x08
-    u32 deficit[4]; // +0x0C .. +0x1B, four "deficit" counters
+    union { u32 cur; u32 totalRupees; };     // +0x08  all players' together
+    union { u32 deficit[4]; u32 rupees[4]; }; // +0x0C .. +0x1B, each player's (g_0212c7d4 too)
     u8  f20;      // +0x1C
     u8  f21;
     u8  f22;
     u8  f23;
     u8  pad20[4];
-    u8  f24;      // +0x24
-    u8  rot;      // +0x25
+    union { u8 f24; u8 rupeeDoubler; };      // +0x24  not 0: rupees gained count twice, unless RUPEE_DOUBLER_OFF is set
+    union { u8 rot; u8 lastPayer; };         // +0x25  who paid last for a player who had too few rupees
     u8  pad26[0x16];
     u8  f3C;      // +0x3C
     u8  pad3D[0x20];
     u8  f5D;      // +0x5D
     u8  pad5E[0x0A];
-    u8  f68;      // +0x68
+    union { u8 f68; u8 rupeeShards; }; // +0x68  the first of four, one per player
     u8  pad69[0x05];
     u8  f6E;      // +0x6E
     u8  pad6F[0x1F];
@@ -102,7 +102,7 @@ struct HP {
 // One 0x94-stride entity record.
 struct Actor {
     u8    pad00[0x0A];
-    u8    f0A;    // +0x0A
+    union { u8 f0A; u8 player; }; // +0x0A
     u8    pad0B[0x04];
     u8    f0F;    // +0x0F
     u8    pad10[0x0C];
@@ -168,7 +168,7 @@ struct Disp {
 struct C5BC {
     u16 f00;
     u8  pad02[0x0F];
-    u8  f11;      // +0x11
+    union { u8 f11; u8 paused; }; // +0x11
     u8  pad12[2];
     u8  f14;      // +0x14
 };
@@ -185,11 +185,49 @@ struct Cf44 {
 struct Tmr {
     u32 f00;
     u32 f04;
-    u32 f08;
+    union { u32 f08; u32 player; };  // +0x08  1-based player number for the message
     u16 f0C;
     u16 pad0E;
-    u32 f10;
+    union { u32 f10; u32 amount; };  // +0x10  rupee amount for the message
 };
+
+enum {
+    RUPEE_SHARDS_PER_REWARD = 4,
+    RUPEE_SHARD_REWARD = 500,
+    MSG_RUPEE_SHARDS_COMPLETE = 0x517,
+    EFFECT_RUPEE_SHARDS_COMPLETE = 0x15,
+    PLAYER_ITEM_FLAG = 2  // in the player record's f0F
+};
+
+enum {
+    PLAYER_SLOTS = 4,
+    RUPEES_MAX = 99999,         // per player
+    RUPEE_CHANGE_MAX = 9999,    // shown above the total
+    RUPEE_GAIN_FRAMES = 120,    // how long the change stays up
+    RUPEE_LOSS_FRAMES = 60,
+    RUPEE_DOUBLER_OFF = 0x80,
+    SFX_RUPEES = 8,
+    SFX_RUPEES_DOUBLED = 0x8f
+};
+
+// The HUD's tile map: 32 entries a row, each a tile number and how it's flipped.
+enum {
+    HUD_MAP_WIDTH = 32,
+    TILE_FLIP_X = 0x400,
+    TILE_FLIP_Y = 0x800,
+    BOX_TILE_FILL = 0x0a,
+    BOX_TILE_CORNER = 0x4c,     // top left
+    BOX_TILE_TOP = 0x4d,
+    BOX_TILE_LEFT = 0x4e
+};
+
+// What the names this file's code came with stand for.
+#define gHud                    g_0212c618
+#define gGameState              g_0212c7c8
+#define gPlayerRupees           g_0212c7d4      // gGameState.rupees
+#define Math_Abs                func_02029a44
+#define Math_AddClamped         func_020260ac   // a + b, kept within 0..max
+#define Players_CheckLowHealth  func_02026d6c   // warns once while anyone is at two hearts or less
 
 extern Main     g_0212c618;
 extern HP       g_0212c7c8;
@@ -205,8 +243,8 @@ extern u8       g_0212c504;
 extern u16      g_0212c594;
 extern u8       g_0212c4c8;
 extern u8       g_0217d384;
-extern u16      g_0212c584[16];
-extern u16      g_0212c58c[16];
+extern u16      g_0212c584[4];
+extern u16      g_0212c58c[4];
 extern u16      g_0212c63c[16];
 extern u8       g_0212c824[16];
 extern u8       g_0212c82c[16];

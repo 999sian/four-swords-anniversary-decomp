@@ -678,7 +678,7 @@ int ARM7i_Unlink_02FA8BF0(struct ARM7iListNode** list, struct ARM7iListNode* nod
 #endif
 
 #if ARM7I_FUNCTION == 0x02fa9b18
-extern int func_037c494c(char* dst, int size, const char* format, const void* arg);
+extern int func_037c494c(char* dst, unsigned int size, const char* format, ...);
 extern const char data_02fcbd9c[];
 struct ARM7iNameNode { u32 w0; struct ARM7iNameNode* next; u8 pad[0xe]; u8 name[1]; };
 int ARM7i_FormatNames_02FA9B18(struct ARM7iNameNode** list, char* buffer, int size)

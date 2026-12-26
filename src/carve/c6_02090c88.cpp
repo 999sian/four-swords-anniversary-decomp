@@ -1,3 +1,4 @@
+#include "wireless_defs.h"
 
 extern "C" void data_0211b0d4(...);
 
@@ -81,7 +82,9 @@ static inline void ImeGuard_leave(ImeGuard* g)
     ImeSet((unsigned short)g->saved);
 }
 
-// rom: 0x02090c88 Cls_0211b0cc__vptr_user1
+// wifi_Update: runs the wireless session for a frame, with interrupts off: handles an error a callback left in
+// phase, runs the current state's step, and ages the parents found by scanning. Does nothing until the session is
+// set up.
 extern "C" void Cls_0211b0cc__vptr_user1(WirelessSm* self)
 {
     ImeGuardSlot guard;
@@ -90,34 +93,35 @@ extern "C" void Cls_0211b0cc__vptr_user1(WirelessSm* self)
         ImeGuard_leave(&guard.g);
         return;
     }
-    if (self->phase == -999)
+    if (self->phase == PHASE_ERROR)
         wifi_ErrorReset(self);
-    if (self->phase == -1000) {
-        self->state = 0xf;
+    if (self->phase == PHASE_FATAL_ERROR) {
+        self->state = WIRELESS_FATAL_ERROR;
         self->phase = 0;
     }
     self->dataPending = 0;
     switch (self->state) {
-    case 0: func_02092940(self); break;
-    case 1: wifi_PowerOn(self); break;
-    case 2: func_020929dc(self); break;
-    case 3: wifi_PowerOffDisable(self); break;
-    case 4: func_02092aac(self); break;
-    case 5: wifi_EndScanStartScan(self); break;
-    case 6: func_02092be0(self); break;
-    case 7: wifi_ParentStart(self); break;
-    case 8: wifi_StepDataSharing(self); break;
-    case 9: wifi_EndParent(self); break;
-    case 10: wifi_StartMP(self); break;
-    case 11: wifi_StepDataSharing_2(self); break;
-    case 12: wifi_Disconnect(self); break;
-    case 13: func_02093294(self); break;
-    case 14: func_020932f4(self); break;
-    case 15: func_020932f8(self); break;
+    case WIRELESS_OFF: wifi_StepOff(self); break;
+    case WIRELESS_OPENING: wifi_PowerOn(self); break;
+    case WIRELESS_IDLE: wifi_StepIdle(self); break;
+    case WIRELESS_CLOSING: wifi_PowerOffDisable(self); break;
+    case WIRELESS_SCAN_STARTING: wifi_StepScanStarting(self); break;
+    case WIRELESS_SCANNING: wifi_EndScanStartScan(self); break;
+    case WIRELESS_SCAN_ENDING: wifi_StepScanEnding(self); break;
+    case WIRELESS_HOST_STARTING: wifi_ParentStart(self); break;
+    case WIRELESS_HOSTING: wifi_StepDataSharing(self); break;
+    case WIRELESS_HOST_ENDING: wifi_EndParent(self); break;
+    case WIRELESS_JOINING: wifi_StartMP(self); break;
+    case WIRELESS_JOINED: wifi_StepDataSharing_2(self); break;
+    case WIRELESS_LEAVING: wifi_Disconnect(self); break;
+    case WIRELESS_RESETTING: wifi_StepResetting(self); break;
+    case WIRELESS_ERROR: wifi_StepError(self); break;
+    case WIRELESS_FATAL_ERROR: wifi_StepFatalError(self); break;
     }
-    if (self->state >= 2) {
-        for (int i = 0; i < 0x10; i++)
-            _ZN10WmBssEntry4tickEv((unsigned char*)self + 0xd04 + i * 0xd0);
+    if (self->state >= WIRELESS_IDLE) {
+        // The WmBssEntry array at +0xd04, 0xd0 bytes each
+        for (int i = 0; i < WIRELESS_SCAN_ENTRIES; i++)
+            WmBssEntry_Tick((unsigned char*)self + 0xd04 + i * 0xd0);
     }
     ImeGuard_leave(&guard.g);
 }

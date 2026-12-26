@@ -1,3 +1,4 @@
+#include "native_recovered_network.h"
 /* ARM7i partition 17 functions, written from the ROM disassembly. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 typedef signed char s8; typedef signed short s16; typedef signed int s32;
@@ -1891,7 +1892,6 @@ int ARM7i_02FBEA74(u32 drv, u32 sector, void* buf, int count, int mode) {
 extern u8* data_02fdcd00;
 extern void func_02fbe3f0(int err);
 extern int func_02fb6a34(u8* x);
-extern u8* func_02fb8558(u8* x);
 extern int func_02fb8f00(u8* n, int a, int b);
 extern void func_02fb95e0(u8* n);
 extern int func_02fb6b70(int h);
@@ -1909,7 +1909,7 @@ int ARM7i_02FC02B8(u8* x, u32 attr, u16* time) {
     }
     h = func_02fb6a34(x);
     if (h < 0) return r;
-    n = func_02fb8558(x);
+    n = ARM7I_02FB8558(x);
     if (n != 0) {
         if (F32(n, 0x14) != 0) {
             func_02fbe3f0(1);

@@ -57,24 +57,25 @@ extern "C" void Ent_PlaySfx(s32);
 extern "C" void EntB_Enter(Ent* e)
 {
     struct Camera { u8 pad[0x18]; u16 x, y; };
-    u8 flags = (e->f5E & ~3) | 3;
-    e->f1C.f0 = 1;
-    e->f5E = flags;
-    if (e->f0A == 0) e->f1C.f1 = 2;
-    else e->f1C.f1 = 3;
+    struct Setup {
+        static inline void Display(Ent* e, int mode) { e->f5E = (e->f5E & ~3) | mode; e->f1C.f0 = 1; }
+        static inline void Layer(Ent* e) { if (e->f0A != 0) e->f1C.f1 = 3; else e->f1C.f1 = 2; }
+        static inline u16 Tile(s16 x, s16 y, u16 cameraX, u16 cameraY) { return (((y - cameraY) >> 4) * 64) | ((x - cameraX) >> 4); }
+    };
+    Setup::Display(e, 3);
+    Setup::Layer(e);
     e->f0B = 0;
     int kind = e->f0A;
     u8 direction = e->f2B ^ 0x10;
-    int index = direction >> 2;
-    index += kind << 3;
+    int index = (direction >> 2) + (kind << 3);
     Camera* camera = (Camera*)REGW(0x212c648, 0x212c628, 0x212c708);
     s16 x = e->f32;
     u16 cameraX = camera->x;
     u16 cameraY = camera->y;
-    e->f32 += (s16)((kind + 1) * 8);
+    e->f32 = x + (s16)((kind + 1) * 8);
     s16 y = e->f36;
-    e->f36 += (s16)((kind + 1) * 8);
-    u32 tile = (u16)((((y - cameraY) >> 4) * 64) | ((x - cameraX) >> 4));
+    e->f36 = y + (s16)((kind + 1) * 8);
+    u32 tile = Setup::Tile(x, y, cameraX, cameraY);
     e->f0C = data_020da858[kind];
     e->f2B = direction;
     e->f68.s.a = e->f32 + data_020da89c[index];

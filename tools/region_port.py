@@ -14,8 +14,10 @@ two ARM9 images; never edit its output.
   functions  masked-body search (relocation sites, pool pointers and outward branches masked).
              Unique hits in address order (longest increasing subsequence) anchor the map; the
              rest are confirmed at a mapped neighbour's shift or at the address the region's own
-             mapped call sites name.  A function that nothing confirms is regional code: PAL
-             name and TU, the region's own extent, relocations decoded from its own bytes.
+             mapped call sites name.  Placed regional callers refine uncertain boundaries when
+             their relocation call sequences align between confirmed callees.  A function that
+             nothing confirms is regional code: PAL name and TU, the region's own extent,
+             relocations decoded from its own bytes.
   relocs     every PAL site moves with its function (or aligned data word); its target is
              DECODED from the regional bytes, and all references to one PAL symbol must agree.
   data/bss   symbols move to the decoded targets of their references, else by a masked word
@@ -317,6 +319,10 @@ class Port:
         self.rels = load_relocs(PAL / 'relocs.txt')
         self.prel = Relocs(self.rels)
         self.head, self.tus = load_delinks(PAL / 'delinks.txt')
+        from source_layout import project, read_routes, symbols_by_name
+        routes = read_routes(ROOT / 'dsd/arm9/source_layout.json')
+        project(routes, dict(self.tus), symbols_by_name(self.syms))
+        self.routed_bss = {row['owner'] for row in routes if row['section'] == '.bss'}
         self.text = self.head['.text'][:2]
         self.data = self.head['.data'][:2]
         self.bss = self.head['.bss'][:2]
@@ -474,11 +480,12 @@ class Port:
                 yield (f.addr + off, kind, decode(self.P, f.addr + off, kind), t + off,
                        decode(self.T, t + off, kind), relocated)
 
-    def function_evidence(self):
-        """PAL function -> Counter(region start) named by mapped code and relocated .data words
-        (vtables) that point at its entry."""
+    def function_evidence(self, regional=False):
+        """PAL function -> Counter(region start) named by confirmed references to its entry."""
         ev = collections.defaultdict(collections.Counter)
         refs = [(pv, tv) for _, _, pv, _, tv, _ in self.references()]
+        if regional:
+            refs.extend(self.regional_references())
         refs += [(pv, tv) for site, _, pv, _, tv in self.data_references() if site in self.prel.by]
         for pv, tv in refs:
             if (self.text[0] <= pv < self.text[1] and (j := self.pal_func_at(pv)) is not None
@@ -651,7 +658,7 @@ class Port:
         return v
 
     def map_data_symbols(self):
-        """PAL data symbol address -> region address; status counts in notes."""
+        """PAL data symbol address -> region address."""
         P, T = self.P, self.T
         datas = sorted({s.addr for s in self.syms if s.kind == 'data' and s.name not in self.boundaries})
         # Exact-address evidence: what the region's mapped references name for that address.
@@ -681,7 +688,6 @@ class Port:
             else:
                 sys.exit(f'data symbol outside .data/.bss: {v:#x}')
             self.dsym[v], self.dstatus[v] = t, how
-            self.notes[f'data symbols {how}'] += 1
         self.resolve_data_collisions(datas)
 
     def resolve_data_collisions(self, datas):
@@ -796,9 +802,75 @@ class Port:
                     sys.exit(f'{fs[k].name}: empty regional extent at {self.rstart[k]:#x}')
                 self.rext[k] = (self.rstart[k], nxt - self.rstart[k])
             i = j + 1
+        self.refine_regional()
+        placements = collections.Counter(self.placed[i].split()[0] for i in self.rext)
         self.notes['regional functions placed'] = ' '.join(
-            f'{how.split()[0]}x{c}' for how, c in sorted(collections.Counter(
-                self.placed[i] for i in self.rext).items()))
+            f'{how}x{count}' for how, count in sorted(placements.items()))
+
+    def regional_references(self):
+        """Align direct relocation calls between unique, confirmed callee anchors.
+
+        Use the same regional units as relocation emission, not PAL instruction offsets:
+        regional callers can insert instructions or allocate different registers.  A gap is
+        usable only when both sides have the same call kinds/count and every known callee agrees.
+        Branches, pool words and references to interior labels never establish entry identity.
+        """
+        for i, (t, size) in self.rext.items():
+            f = self.fs[i]
+            pcalls = [(f.addr + off, kind, decode(self.P, f.addr + off, kind))
+                      for off, (kind, _) in sorted(self.units[i].items())
+                      if 'call' in kind and site_kind(self.P, f.addr + off, kind) == kind]
+            tcalls = [(kind, decode(self.T, t + off, kind))
+                      for off, (kind, _) in sorted(units_of(
+                          self.T, t, size, f.mode, Relocs([])).items()) if 'call' in kind]
+            identities, keys = [], []
+            for site, kind, pv in pcalls:
+                r = self.prel.by.get(site)
+                j = self.pal_func_at(pv)
+                mode = 'thumb' if kind in ('arm_call_thumb', 'thumb_call') else 'arm'
+                if (r is None or r.module != 'main' or r.add or r.to != pv or j == i
+                        or j is None or pv != self.fs[j].addr or self.fs[j].mode != mode):
+                    j = None
+                identities.append(j)
+                keys.append((kind, self.mapped[j]) if j in self.mapped else None)
+            pcount, tcount = collections.Counter(keys), collections.Counter(tcalls)
+            target = {key: k for k, key in enumerate(tcalls) if tcount[key] == 1}
+            anchors = [(k, target[key]) for k, key in enumerate(keys)
+                       if key is not None and pcount[key] == 1 and key in target]
+            if len(anchors) < 2 or lis(anchors) != anchors:
+                continue
+            for (a, b), (c, d) in zip(anchors, anchors[1:]):
+                if c - a != d - b or any(
+                        pcalls[p][1] != tcalls[q][0] or
+                        (keys[p] is not None and keys[p] != tcalls[q])
+                        for p, q in zip(range(a + 1, c), range(b + 1, d))):
+                    continue
+                for p, q in zip(range(a + 1, c), range(b + 1, d)):
+                    j, (_, tv) = identities[p], tcalls[q]
+                    if j is not None and not t <= tv < t + size:
+                        yield self.fs[j].addr, tv
+
+    def refine_regional(self):
+        """Move only unanimous, unanchored starts; retain adjacent gaps and union ends."""
+        for i, evidence in self.function_evidence(regional=True).items():
+            if i not in self.rext or len(evidence) != 1:
+                continue
+            target = next(iter(evidence))
+            start, size = self.rext[i]
+            if target == start or target % (2 if self.fs[i].mode == 'thumb' else 4):
+                continue
+            end = start + size
+            previous = self.rext.get(i - 1)
+            gap = self.fs[i].addr - self.fs[i - 1].addr - self.fs[i - 1].size if i else 0
+            if (not target < end or
+                    (previous and target - gap <= previous[0]) or
+                    (i - 1 in self.mapped and
+                     target < self.mapped[i - 1] + self.fs[i - 1].size)):
+                continue
+            if previous:
+                self.rext[i - 1] = (previous[0], target - gap - previous[0])
+            self.rstart[i], self.rext[i] = target, (target, end - target)
+            self.placed[i] = 'regional callers'
 
     def best_fit(self, i, lo, hi):
         """(start, how): the start in [lo, hi) where most masked words of PAL function i equal
@@ -847,6 +919,9 @@ class Port:
                 sys.exit(f'unknown symbol kind {s.kind}')
         solid = {s.addr for s in out if s.kind == 'data' and not any(s is r for r in renamed)}
         gone = [r for r in renamed if r.addr in solid]
+        # Count the final pass, after collisions, not the provisional map used for xlate.
+        self.notes.update(f'data symbols {how}' for how in self.dstatus.values())
+        self.notes['data symbols dropped (subset of renamed)'] = len(gone)
         out[:] = [s for s in out if not any(s is g for g in gone)]
         renamed = [r for r in renamed if not any(r is g for g in gone)]
         keep = {s.name for s in out if not any(s is r for r in renamed)}
@@ -970,6 +1045,7 @@ class Port:
 
     def build_delinks(self, symbols):
         fs = self.fs
+        routed_bss = getattr(self, 'routed_bss', set())
         tstart = {f.addr: (self.mapped[i] if i in self.mapped else self.rext[i][0])
                   for i, f in enumerate(fs)}
         tend = {}
@@ -1009,10 +1085,10 @@ class Port:
         semantic_ranges = []
         pad_path = 'src/data/bss_pad.s'
         for name, secs in self.tus:
-            mixed = any(sec != '.bss' for sec, _, _ in secs)
+            semantic = name in routed_bss or any(sec != '.bss' for sec, _, _ in secs)
             for sec, lo, hi in secs:
                 if sec == '.bss':
-                    if mixed:
+                    if semantic:
                         semantic_ranges.append((bss(lo), bss(hi), name))
                     elif lo == self.bss[0] and lo not in pal_data:
                         pad_path = name
@@ -1027,11 +1103,11 @@ class Port:
 
         tus = []
         for name, secs in self.tus:
-            mixed = any(sec != '.bss' for sec, _, _ in secs)
+            semantic = name in routed_bss or any(sec != '.bss' for sec, _, _ in secs)
             out = []
             for sec, lo, hi in secs:
                 if sec == '.bss':
-                    if mixed:
+                    if semantic:
                         out.append((sec, bss(lo), bss(hi)))
                     continue
                 conv = {'.text': text, '.data': data}.get(sec)
@@ -1066,7 +1142,7 @@ class Port:
                 target_only += sym.name not in bss_owners
             tus.append((name, [('.bss', lo, hi)]))
         self.notes['target BSS data units'] = len(semantic_ranges) + sum(
-            name != pad_path and all(sec == '.bss' for sec, _, _ in secs)
+            name != pad_path and name not in routed_bss and all(sec == '.bss' for sec, _, _ in secs)
             for name, secs in tus)
         self.notes['target-only BSS data units'] = target_only
         return tus
@@ -1109,6 +1185,7 @@ class Port:
     # ---- self-check ---------------------------------------------------------------------
     def selfcheck(self, symbols, rels, sections, tus):
         T, errors = self.T, []
+        routed_bss = getattr(self, 'routed_bss', set())
         for r in self.rels:     # the decoder itself, against the PAL model
             if decode(self.P, r.site, r.kind) != r.to + r.add or \
                     site_kind(self.P, r.site, r.kind) != r.kind:
@@ -1157,13 +1234,13 @@ class Port:
             errors.append('non-BSS TU list/order differs from PAL')
         unit_names = collections.Counter(name for name, _ in tus)
         errors += [f'duplicate TU name {name}' for name, count in unit_names.items() if count > 1]
-        generated_bss = [(lo, hi) for _, secs in tus if all(sec == '.bss' for sec, _, _ in secs)
-                         for _, lo, hi in secs]
+        generated_bss = [(lo, hi) for name, secs in tus if name not in routed_bss
+                         and all(sec == '.bss' for sec, _, _ in secs) for _, lo, hi in secs]
         if generated_bss != sorted(generated_bss):
             errors.append('generated BSS TU list is not address-ordered')
         semantic_bounds = set()
         for name, secs in self.tus:
-            if not any(sec != '.bss' for sec, _, _ in secs):
+            if name not in routed_bss and not any(sec != '.bss' for sec, _, _ in secs):
                 continue
             for sec, lo, hi in secs:
                 if sec != '.bss':

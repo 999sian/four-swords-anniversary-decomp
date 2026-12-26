@@ -1,6 +1,6 @@
 addr	name	size	mode	status	source	notes
-0x02047564	Mode2_StageRecordLoad	560	arm	MATCH	src/carve/g_02045b74.cpp	asm transcription; 560 B exact; my_diff OK words_differ=0; verify_strict clean
+0x02047564	Mode2_StageRecordLoad	560	arm	MATCH	src/carve/g_02045b74.cpp	C/C++; regional unit comparison exact after resolving relocations.
 0x020479d4	func_020479d4	4	arm	MATCH	src/carve/g_02045b74.cpp	bare bx lr tail thunk reached through PTR_Mode2 (0x02103668); now named and compiled as the ROM symbol. Four bytes, no relocations or literal pool; carved-unit PAL link-src is byte-identical.
-0x020479d8	Mode2_StageClear	316	arm	MATCH	src/carve/g_02045b74.cpp	asm transcription; 316 B exact; my_diff OK words_differ=0; verify_strict clean
+0x020479d8	Mode2_StageClear	316	arm	MATCH	src/carve/g_02045b74.cpp	C++; regional unit comparison exact after resolving relocations.
 0x02047b14	Mode2_StageLoad	392	arm	MATCH	src/carve/g_02045b74.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x02047c9c	Mode2_TileScrollAdvance	408	arm	MATCH	src/carve/g_02045b74.cpp	asm transcription; 408 B exact; my_diff OK words_differ=0; verify_strict clean
+0x02047c9c	Mode2_TileScrollAdvance	408	arm	MATCH	src/carve/g_02045b74.cpp	C/C++; regional unit comparison exact after resolving relocations.

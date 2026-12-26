@@ -1,0 +1,2754 @@
+{
+  "routes": [
+    {
+      "owner": "src/m2d/resource.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN4ntmv3m2d18m2d_AlphaStateInitEPNS0_10AlphaStateE"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d16ResourceAccessorD2Ev",
+        "offset": 4
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d18m2d_AlphaStateInitEPNS0_10AlphaStateE"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d18m2d_AlphaStatePickEPKNS0_10AlphaStateEj"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d16ResourceAccessorD1Ev"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d16ResourceAccessorD0Ev"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d16ResourceAccessorD2Ev"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_resource_020b7100.s",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN4ntmv3m2d16ResourceAccessorC2Ev"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d16ResourceAccessorC2Ev",
+        "offset": 16
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "section": ".manual_resource_ctor"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_resource_020b7110.s",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN4ntmv3m2d18m2d_FourCCToStringEPcj"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d10Path_Join4EPciPKcjtS3_",
+        "offset": 108
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d18m2d_FourCCToStringEPcj"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d17m2d_ShortToStringEPci"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d10Path_Join3EPciPKcjS3_"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d10Path_Join4EPciPKcjtS3_"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_resource_020b7218.s",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN4ntmv3m2d19ArcResourceAccessorC1Ev"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d19ArcResourceAccessorC1Ev",
+        "offset": 48
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "section": ".manual_arc_ctor"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_resource_020b7248.s",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN4ntmv3m2d19ArcResourceAccessor15registerArchiveEPKc"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d19ArcResourceAccessorD0Ev",
+        "offset": 28
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d19ArcResourceAccessor15registerArchiveEPKc"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d19ArcResourceAccessor4findEjPKc"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d19ArcResourceAccessor7findSubEjPKc"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d19ArcResourceAccessor6setSubEt"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d19ArcResourceAccessor6existsEjtPKc"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d19ArcResourceAccessorD1Ev"
+        },
+        {
+          "source": "src/m2d/resource.cpp",
+          "symbol": "_ZN4ntmv3m2d19ArcResourceAccessorD0Ev"
+        }
+      ]
+    },
+    {
+      "owner": "src/m2d/loader.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN4ntmv3m2d12m2d_LoadNSCREPPvPKc"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d15m2d_TocBgOffsetEPKNS0_14ManualTocPanelE",
+        "offset": 20
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d12m2d_LoadNSCREPPvPKc"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d10ObjManagerC1Ev"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d14m2d_LoadSkinBgEv"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d15m2d_LoadSkinObjEPNS0_10ObjManagerEPv"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d20m2d_LoadSkinUpperObjEPNS0_10ObjManagerEPv"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d14m2d_DeleteHookEPvPNS0_9AllocatorE"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d18ObjManager_AllocIdEPNS0_10ObjManagerEi"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d14ObjManager_GetEPNS0_10ObjManagerEi"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d19ObjManager_SetScaleEPNS0_10ObjManagerEii"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d19ObjManager_SetFrameEPNS0_10ObjManagerEii"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d17ObjManager_SetPosEPNS0_10ObjManagerEiii"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d14m2d_SkinUpdateEPNS0_10ObjManagerE"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d16m2d_GetBlendSizeEv"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d14m2d_WaitVBlankEv"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d23m2d_SetMasterBrightnessEi"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d18m2d_SetBlendWindowEv"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d15m2d_SetBackdropEt"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "func_020bc43c"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d17m2d_ImageFromPathEPKc"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "func_020bc528"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d15m2d_TocBgOffsetEPKNS0_14ManualTocPanelE"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_loader_020bc588.s",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN4ntmv3m2d12ManualViewerC1Ev"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d12ManualViewerC1Ev",
+        "offset": 316
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "section": ".manual_viewer_ctor"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_loader_020bc6c4.s",
+      "section": ".text",
+      "start": {
+        "symbol": "func_020bc6c4"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d17m2d_NewObjManagerEPNS0_9AllocatorE",
+        "offset": 48
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "func_020bc6c4"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d17m2d_DeleteHookObjEPNS0_9AllocatorEPv"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d14m2d_DeletePageEPNS0_9AllocatorEPNS0_4PageE"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d17m2d_DeleteTocDataEPNS0_9AllocatorEPNS0_7TocDataE"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d18m2d_DeleteTocPanelEPNS0_9AllocatorEPNS0_14ManualTocPanelE"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d12m2d_AppStartEPvPKcS3_S3_it"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "m2d_InitContext"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "m2d_AppInit"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d15m2d_NewTocPanelEPNS0_9AllocatorE"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d11m2d_NewPageEPNS0_9AllocatorE"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d22m2d_NewScrollIndicatorEPNS0_9AllocatorE"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d17m2d_NewPageHeaderEPNS0_9AllocatorE"
+        },
+        {
+          "source": "src/m2d/loader.cpp",
+          "symbol": "_ZN4ntmv3m2d17m2d_NewObjManagerEPNS0_9AllocatorE"
+        }
+      ]
+    },
+    {
+      "owner": "src/carve/g_020be244.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "shutdown"
+      },
+      "end": {
+        "symbol": "func_020be434",
+        "offset": 60
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "shutdown"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "resetDragHistory"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "setFade"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "setWindowSlide"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "showScrollIndicators"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be434"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_g_020be244_020be470.s",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN4ntmv3m2d12PageScrollerC1Ev"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d12PageScrollerC1Ev",
+        "offset": 72
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "section": ".manual_scroller_ctor"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_g_020be244_020be4b8.s",
+      "section": ".text",
+      "start": {
+        "symbol": "func_020be4b8"
+      },
+      "end": {
+        "symbol": "func_020be9f0",
+        "offset": 112
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be4b8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "setOwner"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be4c4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "resetPosition"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be518"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "scrollBy"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be66c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be70c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be750"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be798"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be854"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "contentHeight"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be8c0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "setWallpaper"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be8e8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be9e4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020be9f0"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_g_020be244_020bea60.s",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN4ntmv3m2d17ManualTouchFilterC1Ev"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d17ManualTouchFilterC1Ev",
+        "offset": 68
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "section": ".manual_touch_ctor"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_g_020be244_020beaa4.s",
+      "section": ".text",
+      "start": {
+        "symbol": "func_020beaa4"
+      },
+      "end": {
+        "symbol": "func_020beb00",
+        "offset": 364
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020beaa4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020beb00"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_g_020be244_020bec6c.s",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN4ntmv3m2d11SoundPlayerC1Ev"
+      },
+      "end": {
+        "symbol": "_ZN4ntmv3m2d11SoundPlayerC1Ev",
+        "offset": 16
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "section": ".manual_sound_ctor"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_g_020be244_020bec7c.s",
+      "section": ".text",
+      "start": {
+        "symbol": "func_020bec7c"
+      },
+      "end": {
+        "symbol": "func_020c7018",
+        "offset": 148
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bec7c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "m2d_SoundInit"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "m2d_SoundUpdate"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020beda0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bee6c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020beed4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bef68"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bef98"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020befb4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020befd0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020beff4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf05c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf06c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf09c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf184"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf200"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf230"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf23c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf25c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf2b4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf388"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf3d4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf40c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf418"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf45c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf48c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf4a8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf4c8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf4e4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf528"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf540"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf66c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf6a8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf6d0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf6f4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf750"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf7c8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf7e0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf800"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf818"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf89c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf8ac"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf8ec"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf8fc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf954"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf960"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf97c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf994"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf9a8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bf9bc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf9dc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020bf9fc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfa1c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfa3c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfa68"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfb1c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfc80"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfd1c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfd28"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfd78"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfdc8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfdf0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfe48"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfe90"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bfee0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bff34"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bff6c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020bffd8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0058"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c00a8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0108"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0130"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0184"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c01a0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c020c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0280"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c02b0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c02d0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0350"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0434"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c048c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c050c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_SndArcSetCurrent"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_SndArcGetCurrent"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c05ec"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0650"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c06b4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0718"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c077c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c07e0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0844"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0874"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c08a4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c08cc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0994"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c09bc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020c09d8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0a4c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0a64"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0b20"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0b88"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0b98"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0bcc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0c08"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0c28"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0c40"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0c70"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0d6c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0df0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0e50"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c0f90"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1014"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c10b8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1124"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1190"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c11fc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1268"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1390"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c13e8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1410"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1440"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1470"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1490"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c14d8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c15a0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020c1660"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020c16f8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1740"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_Snd_unknown_020c17c0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c186c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1970"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1a38"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1a7c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1b88"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1bb4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1c0c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1ca4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1d0c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1d30"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1da0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1dcc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1dd4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1e14"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1e2c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1e54"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1e88"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1ea0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_FndInitList"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "SetFirstObject"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1efc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1f50"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c1fa0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2004"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_FndGetNextListObject"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_FndGetPrevListObject"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "FindContainHeap"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "FindListContainHeap"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2120"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c219c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "GetRegionOfMBlock"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "RemoveMBlock"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "InsertMBlock"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "InitMBlock"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "InitExpHeap"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c22d4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "AllocFromHead"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "AllocFromTail"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "RecycleRegion"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_FndCreateExpHeapEx"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_FndAllocFromExpHeapEx"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_FndFreeToExpHeap"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c273c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2784"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c27e0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2838"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c284c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2878"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c28b0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c28bc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c28f0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c291c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2934"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2974"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "parse_NARC"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "parse_NARC_FNT_FAT_FIMG"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2b10"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "FS_ImageFromPath"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2b90"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2ba4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2bb4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2bc8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2bcc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2bec"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2bfc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2c18"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_FndAllocFromAllocator"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_FndFreeToAllocator"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_FndInitAllocatorForExpHeap"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dGetUnpackedAnimBank"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "parse_NANR"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2cc0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNSi_G2dGetAnimSequenceByIdx"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2e18"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2e34"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dGetUnpackedCellBank"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2e80"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2ea8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dGetUnpackedBGCharacterData"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2f80"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dGetUnpackedCharacterData"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c2fcc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dGetUnpackedPaletteData"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3018"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dGetUnpackedScreenData"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3058"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c30a0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c30e8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c31f8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3230"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c323c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c33d0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c33ec"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c342c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3444"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c349c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c34ac"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c34c0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c34d0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNSi_G2dOamManagerReserveRanges"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dEntryOamManagerOam"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dApplyOamManagerToHW"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dResetOamManagerBuffer"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dGetOamManagerOamCapacity"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNSi_G2dInitPlttRefs"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3b60"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNSi_G2dInitPlttRefs2"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3b88"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dLoadImageCore"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dLoadPaletteCore"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3ea4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3ec4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3ee0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3efc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3f0c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c3f34"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dInitCellAnimation"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c404c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dTickCellAnimation"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dSetCellAnimationCurrentFrame"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNSi_G2dMakeCellToOams"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4408"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4420"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4444"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4574"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c46a0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c46cc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4704"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4774"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4850"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c491c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4b44"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4bac"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2d_unknown_020c4c18"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4c74"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4dc8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4e90"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4ec0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dFontGetGlyphIndex"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dFontGetCharWidthsFromIndex"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c4f74"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c5020"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c5094"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c50ec"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c5180"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c5268"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c5284"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c53b4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c55e8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c577c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c5984"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c59d4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c5a54"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c5bec"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c5dd8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "a5_20c5e00"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "a5_20c5f1c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dCharCanvasInitForOBJ1D"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c5fcc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6008"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c60b8"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6198"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c61f4"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6250"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6550"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6828"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c68dc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6a2c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6b50"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNS_G2dGetUnpackedFont"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "NNSi_G2dUnpackNFTR"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6ecc"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6f2c"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6f40"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c6fb0"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c7004"
+        },
+        {
+          "source": "src/carve/g_020be244.cpp",
+          "symbol": "func_020c7018"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_picker_02126c08.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTIN4ntmv3m2d6detail11TexelPickerE"
+      },
+      "end": {
+        "symbol": "_ZTIN4ntmv3m2d6detail11TexelPickerE",
+        "offset": 8
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/texelpicker.cpp",
+          "symbol": "_ZTIN4ntmv3m2d6detail11TexelPickerE"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_picker_02126c10.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTVN4ntmv3m2d6detail11TexelPickerE"
+      },
+      "end": {
+        "symbol": "_ZTVN4ntmv3m2d6detail11TexelPickerE",
+        "offset": 12
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/texelpicker.cpp",
+          "symbol": "_ZTVN4ntmv3m2d6detail11TexelPickerE"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_picker_02126c1c.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTIN4ntmv3m2d6detail17DirectTexelPickerE"
+      },
+      "end": {
+        "symbol": "_ZTIN4ntmv3m2d6detail17DirectTexelPickerE",
+        "offset": 12
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/texelpicker.cpp",
+          "symbol": "_ZTIN4ntmv3m2d6detail17DirectTexelPickerE"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_picker_02126c28.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTVN4ntmv3m2d6detail21Palette256TexelPickerE"
+      },
+      "end": {
+        "symbol": "_ZTVN4ntmv3m2d6detail21Palette256TexelPickerE",
+        "offset": 12
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/texelpicker.cpp",
+          "symbol": "_ZTVN4ntmv3m2d6detail21Palette256TexelPickerE"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_picker_02126c34.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTVN4ntmv3m2d6detail17DirectTexelPickerE"
+      },
+      "end": {
+        "symbol": "_ZTVN4ntmv3m2d6detail17DirectTexelPickerE",
+        "offset": 12
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/texelpicker.cpp",
+          "symbol": "_ZTVN4ntmv3m2d6detail17DirectTexelPickerE"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_picker_02126c40.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTIN4ntmv3m2d6detail21Palette256TexelPickerE"
+      },
+      "end": {
+        "symbol": "_ZTIN4ntmv3m2d6detail21Palette256TexelPickerE",
+        "offset": 12
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/texelpicker.cpp",
+          "symbol": "_ZTIN4ntmv3m2d6detail21Palette256TexelPickerE"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_picker_02126c6c.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTSN4ntmv3m2d6detail11TexelPickerE"
+      },
+      "end": {
+        "symbol": "_ZTSN4ntmv3m2d6detail11TexelPickerE",
+        "offset": 32
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/texelpicker.cpp",
+          "symbol": "_ZTSN4ntmv3m2d6detail11TexelPickerE"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_picker_02126c8c.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTSN4ntmv3m2d6detail17DirectTexelPickerE"
+      },
+      "end": {
+        "symbol": "_ZTSN4ntmv3m2d6detail17DirectTexelPickerE",
+        "offset": 38
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/texelpicker.cpp",
+          "symbol": "_ZTSN4ntmv3m2d6detail17DirectTexelPickerE"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/source_layout_picker_02126cb4.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTSN4ntmv3m2d6detail21Palette256TexelPickerE"
+      },
+      "end": {
+        "symbol": "_ZTSN4ntmv3m2d6detail21Palette256TexelPickerE",
+        "offset": 42
+      },
+      "inputs": [
+        {
+          "source": "src/m2d/texelpicker.cpp",
+          "symbol": "_ZTSN4ntmv3m2d6detail21Palette256TexelPickerE"
+        }
+      ]
+    },
+    {
+      "owner": "src/data/manual_asset_state.c",
+      "section": ".bss",
+      "start": {
+        "symbol": "g_manualAssetState"
+      },
+      "end": {
+        "symbol": "g_manualAssetState",
+        "offset": 64
+      },
+      "inputs": [
+        {
+          "source": "src/data/manual_asset_state.c",
+          "symbol": "g_manualAssetState"
+        }
+      ],
+      "kind": "bss"
+    },
+    {
+      "owner": "src/carve/g_020a4a80.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "func_020a4a80"
+      },
+      "end": {
+        "symbol": "_ZN10ListWidget2v0EPK6Cursor",
+        "offset": 236
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a4a80"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "Cls_0212497c__ct"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "ListItem_Configure"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a4cc4"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a4e8c"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a4ee0"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a4f30"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a4f3c"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZN10ListWidgetC1Ev"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZN10ListWidgetD1Ev"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZN10ListWidgetD0Ev"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a4ff0"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a507c"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a510c"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5114"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a511c"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5138"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "List_SetRowText"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a51c8"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "List_FillFromItems"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5220"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5340"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5354"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a536c"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5384"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5410"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a54bc"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5570"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a55d0"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5740"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a58ac"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a58b4"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a58d0"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a590c"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a59ac"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5a44"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "func_020a5a58"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZNK10ListWidget4vf00Ej"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZN10ListWidget4vf01EiP6Cursor"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZN10ListWidget2v0EPK6Cursor"
+        }
+      ],
+      "kind": "code"
+    },
+    {
+      "owner": "src/carve/g_020a6158.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZThn4_N10ListWidget3v17Ev"
+      },
+      "end": {
+        "symbol": "_ZThn4_N10ListWidget2v0EPK6Cursor",
+        "offset": 16
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget3v17Ev"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget3v16Ev"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget3v15EP6Cursor"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget3v14Ei"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget3v13Ei"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget3v12Ev"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget3v11Ev"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget3v10Ei"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget2v9Ei"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget2v8Ei"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget2v7Ei"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget2v6Ev"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget2v5Ei"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget2v4Ev"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget2v3Ei"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget2v2Ei"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget2v1Ev"
+        },
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZThn4_N10ListWidget2v0EPK6Cursor"
+        }
+      ],
+      "kind": "code"
+    },
+    {
+      "owner": "src/regions/s15_list.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN10ListWidget2v1Ev"
+      },
+      "end": {
+        "symbol": "_ZN10ListWidget3v17Ev",
+        "offset": 12
+      },
+      "inputs": [
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget2v1Ev"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget2v2Ei"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget2v3Ei"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget2v4Ev"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget2v5Ei"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget2v6Ev"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget2v7Ei"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget2v8Ei"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget2v9Ei"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget3v10Ei"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget3v11Ev"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget3v12Ev"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget3v13Ei"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget3v14Ei"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget3v15EP6Cursor"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget3v16Ev"
+        },
+        {
+          "source": "src/regions/s15_list.cpp",
+          "symbol": "_ZN10ListWidget3v17Ev"
+        }
+      ],
+      "kind": "code"
+    },
+    {
+      "owner": "src/layout/list_widget_metadata.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTV10ListWidget"
+      },
+      "end": {
+        "symbol": "s_func_getSize"
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020a4a80.cpp",
+          "symbol": "_ZTV10ListWidget"
+        }
+      ]
+    },
+    {
+      "owner": "src/carve/g_020a74cc.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "func_020a74cc"
+      },
+      "end": {
+        "symbol": "func_020a8178",
+        "offset": 32
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a74cc"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a74d0"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a74d4"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "_ZN12Cls_02124b804vf00Ev"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "_ZN12Cls_02124b804vf03Ev"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a76d0"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a777c"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "_ZN12Cls_02124b804vf04Ev"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a7918"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a79d8"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a7a60"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a8138"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a8148"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a8158"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a8168"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "func_020a8178"
+        }
+      ],
+      "kind": "code"
+    },
+    {
+      "owner": "src/regions/a3_class_02124b80.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "_ZN12Cls_02124b804vf01Ev"
+      },
+      "end": {
+        "symbol": "_ZN12Cls_02124af04vf01Ev",
+        "offset": 820
+      },
+      "inputs": [
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124b804vf01Ev"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a88a8"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a8904"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124b804vf07EP7Vf07Outi"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124b804vf05EPj"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124b804vf06EPj"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124b804vf02Ev"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124b5c4vf00Ev"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124b5c4vf03Ev"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124b5c4vf04Ev"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a9054"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a9064"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a92e0"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a9494"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a94a4"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a94b4"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a9aa0"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a9ce0"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020a9e0c"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020aa4ac"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124b5c4vf01Ev"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124b5c4vf02Ev"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124af04vf00Ev"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124af04vf03Ev"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124af04vf04Ev"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020aad08"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020aae54"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020aaf4c"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "func_020ab098"
+        },
+        {
+          "source": "src/regions/a3_class_02124b80.cpp",
+          "symbol": "_ZN12Cls_02124af04vf01Ev"
+        }
+      ],
+      "kind": "code"
+    },
+    {
+      "owner": "src/carve/g_020ab4c4.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "func_020ab4c4"
+      },
+      "end": {
+        "symbol": "func_020ac8b4",
+        "offset": 512
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ab4c4"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "Cls_02124af0_vf02"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "Cls_02124b14_vf00"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "Cls_02124b14_vf03"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "Cls_02124b14_vf04"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ab6d0"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ab81c"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ab968"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020aba60"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "Cls_02124b14_vf01"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020abf5c"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "Cls_02124b14_vf02"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "_ZN9LayerNode4vf04Ev"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "_ZN9LayerNode4vf03Ev"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "_ZN9LayerNode4vf02Ev"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "_ZN9LayerNode4vf01Ev"
+        },
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "_ZThn48_N12Cls_02124b804vf07EP7Vf07Outi"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "Node_Scroll"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ac308"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ac3d0"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ac40c"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ac428"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ac594"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ac64c"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ac6b0"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ac7dc"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "Node_Sync2"
+        },
+        {
+          "source": "src/carve/g_020ab4c4.cpp",
+          "symbol": "func_020ac8b4"
+        }
+      ],
+      "kind": "code"
+    },
+    {
+      "owner": "src/regions/s16_vram.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "_Z18Vram_PainterLinearPiS_i"
+      },
+      "end": {
+        "symbol": "_ZN9LayerNode4vf06EPj",
+        "offset": 196
+      },
+      "inputs": [
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "_Z18Vram_PainterLinearPiS_i"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "_Z20Vram_PainterTableSubPiS_i"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "func_020acb7c"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "func_020acbf4"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "func_020acc2c"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "_Z12Vram_AdvanceP9VramLayeri"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "Vram_Blit"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "_Z10Vram_PaintP9VramLayeri"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "Vram_LayerFree"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "_ZN9LayerNode4vf00Ev"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "Node_ClearChild"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "Node_Attach"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "func_020ace40"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "_ZN9LayerNode4vf05EPj"
+        },
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "_ZN9LayerNode4vf06EPj"
+        }
+      ],
+      "kind": "code"
+    },
+    {
+      "owner": "src/carve/g_020ad020.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "func_020ad020"
+      },
+      "end": {
+        "symbol": "func_020ad6bc",
+        "offset": 84
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020ad020.cpp",
+          "symbol": "func_020ad020"
+        },
+        {
+          "source": "src/carve/g_020ad020.cpp",
+          "symbol": "Cls_02124b38__vptr_user4"
+        },
+        {
+          "source": "src/carve/g_020ad020.cpp",
+          "symbol": "func_020ad528"
+        },
+        {
+          "source": "src/carve/g_020ad020.cpp",
+          "symbol": "func_020ad668"
+        },
+        {
+          "source": "src/carve/g_020ad020.cpp",
+          "symbol": "func_020ad6bc"
+        }
+      ],
+      "kind": "code"
+    },
+    {
+      "owner": "src/layout/layer_node_metadata.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTV9LayerNode"
+      },
+      "end": {
+        "symbol": "Cls_02124b5c__vtable"
+      },
+      "inputs": [
+        {
+          "source": "src/regions/s16_vram.cpp",
+          "symbol": "_ZTV9LayerNode"
+        }
+      ]
+    },
+    {
+      "owner": "src/layout/card_node_metadata.s",
+      "section": ".data",
+      "start": {
+        "symbol": "_ZTV12Cls_02124b80"
+      },
+      "end": {
+        "symbol": "data_02124bb4"
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_020a74cc.cpp",
+          "symbol": "_ZTV12Cls_02124b80"
+        }
+      ]
+    }
+  ]
+}

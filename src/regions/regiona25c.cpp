@@ -44,6 +44,7 @@
 
 #include "regiona25c.h"
 #include "../region.h"
+#include "regiona25c_party.h"
 
 extern "C" s16 data_02115a2c[];
 
@@ -255,27 +256,27 @@ extern "C" void func_02060864(Actor* a)
     } while (0)
 
 // rom: 0x020608cc Scene_SetPartyBoxes
+// Places the 2-4 active players in a centered horizontal row on the ground at y = 0x278,
+// facing up toward the cutscene actor at (0x1f8, 0x1f8) before they walk north.
 extern "C" void func_020608cc(void) {
-    u8 n = ((Ctx*)REGW(0x0212c7c8, 0x0212c7a8, 0x0212c888))->live;
-    if (n == 2) goto two;
-    if (n == 3) goto three;
-    if (n == 4) goto four;
-    return;
-two:
-    SET_BOX(En_table[0].sub0, 0x1e80000);
-    SET_BOX(En_table[1].sub0, 0x2080000);
-    return;
-three:
-    SET_BOX(En_table[0].sub0, 0x1e80000);
-    SET_BOX(En_table[1].sub0, 0x1f80000);
-    SET_BOX(En_table[2].sub0, 0x2080000);
-    return;
-four:
-    SET_BOX(En_table[0].sub0, 0x1e00000);
-    SET_BOX(En_table[1].sub0, 0x1f00000);
-    SET_BOX(En_table[2].sub0, 0x2000000);
-    SET_BOX(En_table[3].sub0, 0x2100000);
-    return;
+    u8 playerCount = gPartyCtx->live;
+    switch (playerCount) {
+    case 2:
+        PLACE_PARTY_PLAYER(0, -CUTSCENE_ROW_SPACING);
+        PLACE_PARTY_PLAYER(1, CUTSCENE_ROW_SPACING);
+        break;
+    case 3:
+        PLACE_PARTY_PLAYER(0, -CUTSCENE_ROW_SPACING);
+        PLACE_PARTY_PLAYER(1, 0);
+        PLACE_PARTY_PLAYER(2, CUTSCENE_ROW_SPACING);
+        break;
+    case 4:
+        PLACE_PARTY_PLAYER(0, -CUTSCENE_ROW_SPACING * 3 / 2);
+        PLACE_PARTY_PLAYER(1, -CUTSCENE_ROW_SPACING / 2);
+        PLACE_PARTY_PLAYER(2, CUTSCENE_ROW_SPACING / 2);
+        PLACE_PARTY_PLAYER(3, CUTSCENE_ROW_SPACING * 3 / 2);
+        break;
+    }
 }
 
 // rom: 0x02060a70 Tiny_2C_02060a70

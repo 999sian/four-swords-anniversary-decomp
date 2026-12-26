@@ -197,7 +197,7 @@ extern s8*    g_dirS8;   // 0x020cf91c
 extern s8*    g_off32;   // 0x020da10c
 extern s16*   g_dirS16;  // 0x020d9f98
 extern s16*   g_lim;     // 0x020d9f50
-extern u16*   g_pair;    // 0x020da0dc
+extern const u16 g_pair[]; // 0x020da0dc
 extern ActFn const g_disp21[4];  // 0x020da0e0
 extern ActFn const g_disp2a[3];  // 0x020da1f0
 extern ActFn const g_disp2b[5];  // 0x020da1fc

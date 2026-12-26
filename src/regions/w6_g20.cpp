@@ -21,7 +21,7 @@ extern "C" u16* WMi_GetSharedDataAddress(WMDataSharingInfo* dsInfo, u32 aidBitma
 
 // --- glyph / canvas tiles ----------------------------------------------------------------------
 extern "C" int func_02021b78(...); // 0x02021b78
-void func_02021a94(u32, u32, int);
+extern "C" void func_02021a94(u32, u32, int);
 extern "C" u16 data_020cd724[]; // 0x020cd724
 
 // rom: 0x020247b4 func_020247b4

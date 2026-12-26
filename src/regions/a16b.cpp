@@ -105,12 +105,15 @@ extern "C" EnT En_table[];
 extern "C" {
 void func_0204ebdc(u16* p);
 void func_0204ec38(u32* lo, u32* hi);
-void func_0204eca4(u8* dst, int code);
+void func_0204eca4(u16 tile, u32 code);
 unsigned int func_0204ecf8(void);
 void func_0204ed00(void);
 void func_0204edc4(void);
 void func_0204ee08(void);
 #include "a16b_proto.h"
+#include "ent_overhead.h"
+#include "a16b_sio_intr.h"
+#include "a16b_area_ro.h"
 #undef func_0204ee64
 extern "C" int func_0204ee64(void* slots, int flag);
 u16 func_0204f4a8(u8* a);
@@ -153,15 +156,15 @@ s16 func_020502e0(s16 a, s16 b);
 s16 func_020502f8(s32 a, s32 b);
 void Ent_RecalcBox(u8* src, u8* dst);
 
-extern "C" void Slot50_table(...);
+extern "C" u8 Slot50_table[];
 extern "C" void* GetGlobalContext(void);
 
 extern "C" void Cls_0211b0cc__vptr_user14(...);
-extern "C" void wcscpy(...);
+extern "C" u16* wcscpy(u16*, const u16*);
 extern "C" u32 func_0209200c(void*);
 
 extern "C" int func_020922d0(void*);
-extern "C" void _Z9Panel_Geti(...);
+extern "C" int _Z9Panel_Geti(int);
 extern "C" u32 func_02092168(void*);
 
 extern "C" void _Z18Plate_SetLowNibblejPj(...);
@@ -182,7 +185,7 @@ extern "C" u32 En_sharedState;
 extern "C" u32 L_02083c8c(s16 x, s16 y, u32 mask);
 
 extern "C" void lbl_0208ae78(...);
-extern "C" void func_02021a94(u16, u8*, u32);
+extern "C" void func_02021a94(u32, u32, int);
 extern "C" void wifi_Reset(void*);
 extern "C" void Cls_0211b0cc__vptr_user12(...);
 extern "C" void func_02015d0c(void* src, void* dst, u32 size);
@@ -230,12 +233,12 @@ void func_0204ec38(u32* lo, u32* hi)
 }
 
 // rom: 0x204eca4 func_0204eca4
-void func_0204eca4(u8* dst, int code)
+void func_0204eca4(u16 tile, u32 code)
 {
     int i;
     for (i = 0; i < 4; i++)
         if (code == data_020d7d7c[i])
-            func_02021a94(data_0216f82c[i], dst, 0x4000);
+            func_02021a94(data_0216f82c[i], tile, 0x4000);
 }
 
 // rom: 0x204ecf8 func_0204ecf8
@@ -287,265 +290,136 @@ void func_0204ee08(void)
 
 // rom: 0x204ee64 func_0204ee64
 extern "C" PlateBits data_0216fb34;
-extern "C" int func_0204ee64(void* slots, int flag)
+// MultiSioMain: exchanges the players' data for this frame, storing what arrived in `slots`, and
+// returns the link status flags (MULTI_SIO_...). With a wireless session it also keeps the player
+// plates up to date, and resets the link when a player is lost, unless `keepOnPlayerLoss` is set.
+extern "C" int func_0204ee64(void* slots, int keepOnPlayerLoss)
 {
     u32 zero = 0;
     u32 one = 1;
-    void* w = GetWirelessSession();
+    void* session = GetWirelessSession();
     if (_Z11Game_IsBusyv(GetGlobalContext()) == 0) {
         extern u8 g_mainBootFlag;
-        WStatus st;
+        SioMultiRegs sio;
         g_mainBootFlag = 0;
-        st = *(WStatus*)&data_02171e3c[4];
-        switch (data_0216fb38.f1) {
-        case 0:
-            if (data_0216fb38.f18 == 13) {
-                if (!st.f3 || st.f7) break;
-                if (!st.f2) {
-                    ((WCtl*)REGW(0x02171e44, 0x02171e24, 0x02171f04))->f14 = 0;
-                    *(u32*)0x0400010c = 0x6e8b;
-                    data_0216fb38.f0 = 8;
+        sio = *(SioMultiRegs*)&gSioRegs[SIO_REG_CNT];
+        switch (gMultiSio.state) {
+        case MULTI_SIO_CHECK_PARENT:
+            if (gMultiSio.recvBufCounter == MULTI_SIO_BLOCK_WORDS) {
+                if (!sio.cnt.sd || sio.cnt.enable) break;
+                if (!sio.cnt.si) {
+                    // The parent starts the transfers, from its timer.
+                    REG_SIOCNT_MULTI->ifEnable = 0;
+                    REG_TIMER3 = MULTI_SIO_TIMER_COUNT;
+                    gMultiSio.type = SIO_MULTI_PARENT;
                 }
             }
-            data_0216fb38.f1 = 1;
-        case 1:
-            if (data_0216fb38.f2) {
-                if (data_0216fb38.f8 < 8) data_0216fb38.f8++;
-                else data_0216fb38.f1 = 2;
+            gMultiSio.state = MULTI_SIO_CONNECTING;
+            // fall through
+        case MULTI_SIO_CONNECTING:
+            if (gMultiSio.connectedFlags) {
+                if (gMultiSio.recvAvailableCounter < MULTI_SIO_SYNC_FRAMES) gMultiSio.recvAvailableCounter++;
+                else gMultiSio.state = MULTI_SIO_CONNECTED;
             }
-        case 2:
-            ((int (*)(u8*))func_0204f4a8)((u8*)slots);
+            // fall through
+        case MULTI_SIO_CONNECTED:
+            ((int (*)(u8*))MultiSioRecvDataCheck)((u8*)slots);
             break;
         }
-        data_0216fb38.fb++;
-        bool level = st.level >= 4;
-        bool ready = data_0216fb38.f7 != 0;
-        bool linked = data_0216fb38.f0 == 8;
-        return data_0216fb38.f3 | (linked << 7) | (data_0216fb38.f2 << 8) |
-               (ready << 12) | (level << 13) | ((data_0216fb38.f8 >> 3) << 15);
+        gMultiSio.sendFrameCounter++;
+        bool badId = sio.cnt.id >= MULTI_SIO_PLAYERS_MAX;
+        bool hardError = gMultiSio.hardError != 0;
+        bool isParent = gMultiSio.type == SIO_MULTI_PARENT;
+        return gMultiSio.recvSuccessFlags | (isParent << 7) | (gMultiSio.connectedFlags << MULTI_SIO_CONNECTED_SHIFT) |
+               (hardError << 12) | (badId << 13) | ((gMultiSio.recvAvailableCounter >> 3) << 15);
     }
-    int state = Game_MgrCheck(w);
-    if (state == 8) {
-        u32 r = (u16)((int (*)(u8*))func_0204f4a8)((u8*)slots);
-        u32 result = zero;
+    int state = Game_MgrCheck(session);
+    if (state == WIRELESS_PARENT_SHARING) {
+        u32 received = (u16)((int (*)(u8*))MultiSioRecvDataCheck)((u8*)slots);
+        u32 error = zero;
         int i;
-        register s32 has = ((s32 (*)(void*))Cls_0211b0cc__vptr_user14)(w);
-        u16 mask = (one << func_020922d0(w)) - 1;
-        register u16 players = data_0216fb34.players;
-        if (players != has) {
-            for (i = result; i < 4; i++) {
-                int a = (players & (one << i)) ? one : zero;
-                int b = (has & (one << i)) ? one : zero;
-                if (a == 0 && b != 0) _Z18Plate_SetLowNibblejPj(i, (u32*)REGW(0x0216fb34, 0x0216fb14, 0x0216fbf4));
-                else if (a != 0 && b == 0) _Z15Plate_PickGlyphjPj(i, (u32*)REGW(0x0216fb34, 0x0216fb14, 0x0216fbf4));
+        register s32 connected = ((s32 (*)(void*))wifi_GetConnectedMask)(session);
+        u16 playerMask = (one << wifi_GetPlayerCount(session)) - 1;
+        register u16 plates = gPlayerPlates.players;
+        if (plates != connected) {
+            for (i = error; i < MULTI_SIO_PLAYERS_MAX; i++) {
+                int hadPlayer = (plates & (one << i)) ? one : zero;
+                int hasPlayer = (connected & (one << i)) ? one : zero;
+                // Add the player's plate, or remove it.
+                if (hadPlayer == 0 && hasPlayer != 0) _Z18Plate_SetLowNibblejPj(i, (u32*)REGW(0x0216fb34, 0x0216fb14, 0x0216fbf4));
+                else if (hadPlayer != 0 && hasPlayer == 0) _Z15Plate_PickGlyphjPj(i, (u32*)REGW(0x0216fb34, 0x0216fb14, 0x0216fbf4));
             }
         }
-        if (func_02091e7c(w) == 0) {
-            data_0216fb34.linked = 0;
-            if (g_0212c7c8[0] != func_020922d0(w) && flag == 0) {
-                wifi_Reset(w);
-                result = 0x1000;
+        if (wifi_IsEntryOpen(session) == 0) {
+            gPlayerPlates.entryOpen = 0;
+            // g_0212c7c8[0] is the game's player count.
+            if (g_0212c7c8[0] != wifi_GetPlayerCount(session) && keepOnPlayerLoss == 0) {
+                wifi_Reset(session);
+                error = MULTI_SIO_HARD_ERROR;
             }
         } else {
-            data_0216fb34.linked = 1;
+            gPlayerPlates.entryOpen = 1;
         }
-        return result | (r | 0x80 | (mask << 8)) | 0x8000;
+        return error | (received | MULTI_SIO_PARENT | (playerMask << MULTI_SIO_CONNECTED_SHIFT)) | MULTI_SIO_RECV_AVAILABLE;
     }
-    if (state == 11) {
-        u16 mask = (one << func_020922d0(w)) - 1;
-        u16 r = ((int (*)(u8*))func_0204f4a8)((u8*)slots);
-        return (u32)(mask << 8) | r | 0x8000;
+    if (state == WIRELESS_CHILD_SHARING) {
+        u16 playerMask = (one << wifi_GetPlayerCount(session)) - 1;
+        u16 received = ((int (*)(u8*))MultiSioRecvDataCheck)((u8*)slots);
+        return (u32)(playerMask << MULTI_SIO_CONNECTED_SHIFT) | received | MULTI_SIO_RECV_AVAILABLE;
     }
-    PlateBits* pb = &data_0216fb34;
-    pb->players = 0;
-    pb->f4 = 0;
-    pb->linked = 0;
-    pb->f8 = 0;
-    return 0x1000;
+    PlayerPlates* plates = &gPlayerPlates;
+    plates->players = 0;
+    plates->order = 0;
+    plates->entryOpen = 0;
+    plates->unk8 = 0;
+    return MULTI_SIO_HARD_ERROR;
 }
 
 // rom: 0x204f1c0 func_0204f1c0
-asm void func_0204f1c0(void)
+extern "C" u8 g_02171df8[];
+struct StageTailSlot { u32 flags; u8 pad4, b5; u16 h6; u16 name[8]; u32 extra; u8 pad1[0x2c]; u8 mode; u8 pad2[7]; };
+struct StageTailBits { u32 panel:2, b2:1, b3:1, b4:1, b5:1, b6:1, a:2, b:2, c:2, score:10, mode:7, reserved:2; };
+struct StageTailRecord { u8 pad[0x14]; u16 name[8]; StageTailBits bits; u32 extra, pad2, plate; };
+// MultiSioSendDataSet: fills in the selected save slot's part of this player's data and sends all of it to
+// the other players: the first 20 bytes in a serial packet, or everything through the wireless session.
+void func_0204f1c0(PlayerSendData* self)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    mov r8, r0
-    mov r5, #1
-    bl GetWirelessSession
-    mov r6, r0
-    bl GetGlobalContext
-    ldr r4, =REGW(0x02171df8, 0x02171dd8, 0x02171eb8)
-    ldr sb, =Slot50_table
-    mov r7, r0
-    ldrb r1, [r4, #4]
-    mov r10, #0x50
-    add r0, r8, #0x14
-    mla r2, r1, r10, sb
-    add r1, r2, #8
-    bl wcscpy
-    ldr r0, =REGW(0x0212c504, 0x0212c4e4, 0x0212c5c4)
-    ldrb r0, [r0]
-    bl _Z9Panel_Geti
-    ldr r1, [r8, #0x24]
-    and r0, r0, #3
-    bic r1, r1, #3
-    orr r0, r1, r0
-    str r0, [r8, #0x24]
-    ldrb r0, [r4, #4]
-    ldr r1, [r8, #0x24]
-    mov r3, #0x50
-    smulbb r0, r0, r10
-    ldr r0, [sb, r0]
-    bic r1, r1, #4
-    tst r0, #2
-    movne r0, r5
-    moveq r0, #0
-    mov r0, r0, lsl #0x1f
-    orr r0, r1, r0, lsr #29
-    str r0, [r8, #0x24]
-    ldrb r1, [r4, #4]
-    ldr r2, [r8, #0x24]
-    ldr r0, =Slot50_table
-    smulbb r1, r1, r3
-    ldr r1, [r0, r1]
-    bic r2, r2, #8
-    tst r1, #1
-    movne r1, #1
-    moveq r1, #0
-    mov r1, r1, lsl #0x1f
-    orr r1, r2, r1, lsr #28
-    str r1, [r8, #0x24]
-    ldrb r1, [r4, #4]
-    ldr r11, =0xff801fff
-    ldr lr, =REGW(0x021350f8, 0x021350d8, 0x021351b8)
-    mul r2, r1, r3
-    ldr r1, [r0, r2]
-    ldr r2, [r8, #0x24]
-    tst r1, #0x200
-    movne r1, #1
-    moveq r1, #0
-    mov r1, r1, lsl #0x1f
-    bic r2, r2, #0x10
-    orr r1, r2, r1, lsr #27
-    str r1, [r8, #0x24]
-    ldrb r1, [r4, #4]
-    ldr ip, =REGW(0x021350c8, 0x021350a8, 0x02135188)
-    mul r2, r1, r3
-    ldr r1, [r0, r2]
-    ldr r2, [r8, #0x24]
-    tst r1, #0x400
-    movne r1, #1
-    moveq r1, #0
-    mov r1, r1, lsl #0x1f
-    bic r2, r2, #0x20
-    orr r1, r2, r1, lsr #26
-    str r1, [r8, #0x24]
-    ldrb r1, [r4, #4]
-    mul r2, r1, r3
-    ldr r0, [r0, r2]
-    ldr r1, [r8, #0x24]
-    tst r0, #0x1000
-    movne r0, #1
-    moveq r0, #0
-    mov r0, r0, lsl #0x1f
-    bic r1, r1, #0x40
-    orr sb, r1, r0, lsr #25
-    str sb, [r8, #0x24]
-    ldrb r0, [r4, #4]
-    ldr r2, =REGW(0x021350b5, 0x02135095, 0x02135175)
-    mul r1, r0, r3
-    ldrb r0, [r2, r1]
-    bic r1, sb, #0x180
-    ldr sb, =REGW(0x021350b6, 0x02135096, 0x02135176)
-    mov r0, r0, asr #2
-    mov r0, r0, lsl #0x1e
-    orr r0, r1, r0, lsr #23
-    str r0, [r8, #0x24]
-    ldrb r1, [r4, #4]
-    bic r0, r0, #0x600
-    mul r10, r1, r3
-    ldrb r1, [r2, r10]
-    mov r1, r1, lsl #0x1e
-    orr r0, r0, r1, lsr #21
-    str r0, [r8, #0x24]
-    bic r1, r0, #0x1800
-    ldrb r10, [r4, #4]
-    mov r0, r7
-    mul r7, r10, r3
-    ldrb r2, [r2, r7]
-    mov r2, r2, asr #4
-    mov r2, r2, lsl #0x1e
-    orr r1, r1, r2, lsr #19
-    str r1, [r8, #0x24]
-    ldrb r2, [r4, #4]
-    and r1, r1, r11
-    mul r7, r2, r3
-    ldrh r2, [sb, r7]
-    mov r2, r2, lsl #0x16
-    orr r2, r1, r2, lsr #9
-    str r2, [r8, #0x24]
-    ldrb r1, [r4, #4]
-    bic r7, r2, #0x3f800000
-    mul r2, r1, r3
-    ldrb r1, [lr, r2]
-    mov r1, r1, lsl #0x19
-    orr r1, r7, r1, lsr #2
-    bic r1, r1, #0xc0000000
-    str r1, [r8, #0x24]
-    ldrb r1, [r4, #4]
-    mul r2, r1, r3
-    ldr r1, [ip, r2]
-    str r1, [r8, #0x28]
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L204f448
-    ldr r6, =REGW(0x0216fb38, 0x0216fb18, 0x0216fbf8)
-    mov r4, #0
-    ldrb r2, [r6, #0xb]
-    ldr r1, [r6, #0x1c]
-    mov r0, r8
-    strb r2, [r1]
-    ldrb r7, [r6, #2]
-    ldrb r3, [r6, #3]
-    ldr r1, [r6, #0x1c]
-    mov r2, #0x14
-    eor r3, r7, r3
-    strb r3, [r1, #1]
-    ldr r1, [r6, #0x1c]
-    strh r4, [r1, #2]
-    ldr r1, [r6, #0x1c]
-    add r1, r1, #4
-    bl func_02015af8
-    ldr r2, [r6, #0x1c]
-    mov r1, r4
-_L204f418:
-    mov r0, r1, lsl #1
-    ldrh r0, [r2, r0]
-    add r1, r1, #1
-    cmp r1, #0xc
-    add r4, r4, r0
-    blo _L204f418
-    mvn r0, r4
-    sub r1, r0, #0xe
-    ldr r0, =REGW(0x0216fb38, 0x0216fb18, 0x0216fbf8)
-    strh r1, [r2, #2]
-    strb r5, [r0, #4]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L204f448:
-    mov r0, r6
-    bl Game_MgrCheck
-    cmp r0, #8
-    beq _L204f460
-    cmp r0, #0xb
-    ldmnefd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L204f460:
-    cmp r0, #8
-    ldreq r0, =REGW(0x0216fb34, 0x0216fb14, 0x0216fbf4)
-    mov r1, r8
-    ldreq r0, [r0]
-    streq r0, [r8, #0x30]
-    mov r0, r6
-    bl Cls_0211b0cc__vptr_user12
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    void* session = GetWirelessSession();
+    void* context = GetGlobalContext();
+    // selection[4] is the selected save slot; it is read again for each field.
+    volatile u8* selection = g_02171df8;
+    wcscpy(self->name, ((SaveSlot*)Slot50_table)[selection[4]].name);
+    self->info.colour = _Z9Panel_Geti(*(u8*)REGW(0x0212c504,0x0212c4e4,0x0212c5c4)); // this player's number
+    self->info.medal0 = (((SaveSlot*)Slot50_table)[selection[4]].flags & SAVE_SLOT_MEDAL_0) != 0;
+    self->info.medal1 = (((SaveSlot*)Slot50_table)[selection[4]].flags & SAVE_SLOT_MEDAL_1) != 0;
+    self->info.medal2 = (((SaveSlot*)Slot50_table)[selection[4]].flags & SAVE_SLOT_MEDAL_2) != 0;
+    self->info.medal3 = (((SaveSlot*)Slot50_table)[selection[4]].flags & SAVE_SLOT_MEDAL_3) != 0;
+    self->info.medal4 = (((SaveSlot*)Slot50_table)[selection[4]].flags & SAVE_SLOT_MEDAL_4) != 0;
+    // SaveSlot's bestKeys, wins, unk48 and totalRupees, by offset: indexing the struct compiles differently.
+    self->info.bestKey1 = *(u8*)((u8*)Slot50_table + 5 + selection[4]*0x50) >> 2;
+    self->info.bestKey0 = *(u8*)((u8*)Slot50_table + 5 + selection[4]*0x50);
+    self->info.bestKey2 = *(u8*)((u8*)Slot50_table + 5 + selection[4]*0x50) >> 4;
+    self->info.wins = *(u16*)((u8*)Slot50_table + 6 + selection[4]*0x50);
+    self->info.unk48 = *(u8*)((u8*)Slot50_table + 0x48 + selection[4]*0x50);
+    self->info.unused = 0;
+    self->totalRupees = *(u32*)((u8*)Slot50_table + 0x18 + selection[4]*0x50);
+    if (_Z11Game_IsBusyv(context) == 0) {
+        int sum = 0; u32 i;
+        ((MultiSioPacket*)gMultiSio.nextSendBuf)->frameCounter = gMultiSio.sendFrameCounter;
+        ((MultiSioPacket*)gMultiSio.nextSendBuf)->recvErrorFlags = gMultiSio.connectedFlags ^ gMultiSio.recvSuccessFlags;
+        ((MultiSioPacket*)gMultiSio.nextSendBuf)->checkSum = 0;
+        func_02015af8(self, (u8*)gMultiSio.nextSendBuf + 4, MULTI_SIO_DATA_SIZE);
+        u16* words = (u16*)gMultiSio.nextSendBuf;
+        for (i = 0; i < MULTI_SIO_PACKET_WORDS; i++) sum += words[i];
+        words[1] = ~sum - 14; // checkSum
+        gMultiSio.syncSendFlag = 1;
+    } else {
+        int state = Game_MgrCheck(session);
+        if (state == WIRELESS_PARENT_SHARING || state == WIRELESS_CHILD_SHARING) {
+            if (state == WIRELESS_PARENT_SHARING) self->plates = *(u32*)&gPlayerPlates;
+            Cls_0211b0cc__vptr_user12(session, self);
+        }
+    }
 }
 
 // rom: 0x204f4a8 func_0204f4a8
@@ -554,142 +428,106 @@ _L204f460:
 // buf + row * 20, mark it in f3 and clear the table row.  Busy: when the session is in state 8 or 11,
 // pull each pending port's payload into buf and return a mask of the slots used.
 #define REG_IME (*(volatile u16*)0x04000208)
-u16 func_0204f4a8(u8* buf)
+// MultiSioRecvDataCheck: stores the data the players sent in `slots` and returns whose arrived, a bit per slot.
+// Over the serial link, that's the last received packets with a correct checksum, 20 bytes per player. With a
+// wireless session, it's each console's PlayerSendData, in the order the players are listed in.
+u16 func_0204f4a8(u8* slots)
 {
-    unsigned int (*stub)(void) = func_0204ecf8;
-    void* w = GetWirelessSession();
+    unsigned int (*stub)(void) = func_0204ecf8;     // does nothing here
+    void* session = GetWirelessSession();
     int i;
     if (_Z11Game_IsBusyv(GetGlobalContext()) == 0) {
-        u8 pending;
-        void* t;
-        volatile u32 dummy = 0;
+        u8 received;
+        void* checkBuf;
+        volatile u32 unused = 0;
         stub();
+        // Take the last received packets, with interrupts off.
         REG_IME;
         REG_IME = 0;
-        t = data_0216fb38.f2c;
-        data_0216fb38.f2c = data_0216fb38.f28;
-        data_0216fb38.f28 = t;
-        pending = data_0216fb38.f5;
-        data_0216fb38.f5 = 0;
+        checkBuf = gMultiSio.recvCheckBuf;
+        gMultiSio.recvCheckBuf = gMultiSio.lastRecvBuf;
+        gMultiSio.lastRecvBuf = checkBuf;
+        received = gMultiSio.syncRecvFlag;
+        gMultiSio.syncRecvFlag = 0;
         REG_IME;
         REG_IME = 1;
-        data_0216fb38.f3 = 0;
-        if (pending) {
-            for (i = 0; i < 4; i++) {
-                u16* row = (u16*)((u8*)data_0216fb38.f2c + ((i * 28) & ~1));
+        gMultiSio.recvSuccessFlags = 0;
+        if (received) {
+            for (i = 0; i < MULTI_SIO_PLAYERS_MAX; i++) {
+                // A MultiSioPacket; each has room for 14 halfwords.
+                u16* words = (u16*)((u8*)gMultiSio.recvCheckBuf + ((i * 28) & ~1));
                 int sum = 0;
                 u32 j;
-                for (j = 0; j < 12; j++)
-                    sum += row[j];
+                for (j = 0; j < MULTI_SIO_PACKET_WORDS; j++)
+                    sum += words[j];
                 if ((s16)sum == -15) {
-                    func_02015af8(row + 2, buf + i * 20, 20);
-                    data_0216fb38.f3 |= (u8)(1 << i);
+                    func_02015af8(words + 2, slots + i * MULTI_SIO_DATA_SIZE, MULTI_SIO_DATA_SIZE);
+                    gMultiSio.recvSuccessFlags |= (u8)(1 << i);
                 }
-                func_02015ae4(0, row + 2, 20);
+                func_02015ae4(0, words + 2, MULTI_SIO_DATA_SIZE);
             }
         }
-        data_0216fb38.f2 |= data_0216fb38.f3;
-        return data_0216fb38.f3;
+        gMultiSio.connectedFlags |= gMultiSio.recvSuccessFlags;
+        return gMultiSio.recvSuccessFlags;
     }
     {
-        int state = Game_MgrCheck(w);
-        if (state == 8 || state == 11) {
+        int state = Game_MgrCheck(session);
+        if (state == WIRELESS_PARENT_SHARING || state == WIRELESS_CHILD_SHARING) {
             u32 size;
-            u16 res;
-            int port;
-            u32* src;
+            u16 receivedSlots;
+            int aid;
+            u32* data;
             int slot;
-            u32 mask;
-            size = func_0209200c(w);
-            mask = func_02092168(w);
-            res = 0;
-            if (func_020921b0(w) != 0)
+            u32 sharingMask;
+            size = wifi_GetSharedDataSize(session);
+            sharingMask = wifi_GetSharingMask(session);
+            receivedSlots = 0;
+            if (wifi_IsWaitingForPeers(session) != 0)
                 return 0;
-            for (port = 0; port < 4; port++) {
-                if (mask & (1 << port)) {
-                    src = func_02092100(w, port);
-                    if (src != 0) {
+            for (aid = 0; aid < MULTI_SIO_PLAYERS_MAX; aid++) {
+                if (sharingMask & (1 << aid)) {
+                    data = wifi_GetSharedData(session, aid);
+                    if (data != 0) {
+                        // The parent (0) is always first, and its data says where the others go.
                         slot = 0;
-                        if (port != 0)
-                            slot = _Z8GrpA_GetiPj(port, buf + 0x30);
-                        func_02015d0c(src, buf + slot * 0x34, size);
-                        res |= (u16)(1 << slot);
+                        if (aid != 0)
+                            slot = PlayerPlates_GetSlot(aid, &((PlayerSendData*)slots)->plates);
+                        func_02015d0c(data, slots + slot * sizeof(PlayerSendData), size);
+                        receivedSlots |= (u16)(1 << slot);
                     }
                 }
             }
-            return res;
+            return receivedSlots;
         }
     }
     return 0;
 }
 
 // rom: 0x204f694 func_0204f694
-asm void func_0204f694(void)
+void func_0204f694(void)
 {
-    stmfd sp!, {r4, lr}
-    bl GetWirelessSession
-    add r0, r0, #0x1000
-    ldr r0, [r0, #0xc9c]
-    cmp r0, #0
-    ldmnefd sp!, {r4, pc}
-    ldr r1, =REGW(0x0216fb38, 0x0216fb18, 0x0216fbf8)
-    ldrb r0, [r1]
-    cmp r0, #0
-    beq _L204f748
-    ldrb r0, [r1, #4]
-    cmp r0, #0
-    ldrneb r0, [r1, #1]
-    cmpne r0, #0
-    ldrneb r0, [r1, #6]
-    cmpne r0, #0
-    ldmeqfd sp!, {r4, pc}
-    mvn r0, #0
-    str r0, [r1, #0x18]
-    ldr r0, =REGW(0x02171e3c, 0x02171e1c, 0x02171efc)
-    ldr r4, [r1, #0x28]
-    ldr r2, [r1, #0x24]
-    ldrh r3, [r0, #8]
-    str r2, [r1, #0x28]
-    str r4, [r1, #0x24]
-    mov ip, r3, lsl #0x19
-    ldr r2, =0xfefe
-    ldr r4, [r1, #0x20]
-    ldr lr, [r1, #0x1c]
-    ldr r3, =REGW(0x02171e44, 0x02171e24, 0x02171f04)
-    str lr, [r1, #0x20]
-    strh r2, [r0, #0xa]
-    ldrh r0, [r3]
-    str r4, [r1, #0x1c]
-    mov lr, #0
-    orr r2, r0, #0x80
-    strb lr, [r1, #4]
-    str lr, [r1, #0x14]
-    mov ip, ip, lsr #0x1f
-    strb ip, [r1, #7]
-    ldr r0, =0x400010e
-    strh r2, [r3]
-    mov r1, #0xc0
-    strh r1, [r0]
-    ldmia sp!, {r4, pc}
-_L204f748:
-    ldrb r0, [r1, #9]
-    cmp r0, #4
-    addlo r0, r0, #1
-    strlob r0, [r1, #9]
-    ldmlofd sp!, {r4, pc}
-    ldr r3, =0x4000208
-    ldr r0, =0x2fe0000
-    ldrh r1, [r3]
-    mov r1, #0
-    add r0, r0, #0x3000
-    strh r1, [r3]
-    ldr r2, [r0, #0xff8]
-    mov r1, #1
-    orr r2, r2, #0x80
-    str r2, [r0, #0xff8]
-    ldrh r0, [r3]
-    strh r1, [r3]
-    ldmia sp!, {r4, pc}
+ if(wifi_GetHeap((u8*)GetWirelessSession()))return;
+ if(SIO_AREA_BYTES(u8,type)){
+ if(!SIO_AREA_BYTES(u8,syncSendFlag)||!SIO_AREA_BYTES(u8,state)||!SIO_AREA_BYTES(u8,startFlag))return;
+ SIO_AREA_BYTES(u32,recvBufCounter)=-1;
+ void* swap=SIO_AREA_BYTES(void*,lastRecvBuf);
+ SIO_AREA_BYTES(void*,lastRecvBuf)=SIO_AREA_BYTES(void*,currentRecvBuf);
+ u32 cnt=((volatile u16*)gSioRegs)[SIO_REG_CNT];
+ SIO_AREA_BYTES(void* volatile,currentRecvBuf)=swap;
+ cnt<<=25;
+ ((volatile u16*)gSioRegs)[SIO_REG_SEND]=MULTI_SIO_SYNC_DATA;
+ void* next=SIO_AREA_BYTES(void*,nextSendBuf);
+ swap=SIO_AREA_BYTES(void*,currentSendBuf);
+ SIO_AREA_BYTES(void*,currentSendBuf)=next;
+ SIO_AREA_BYTES(void*,nextSendBuf)=swap;
+ SIO_AREA_BYTES(u8,syncSendFlag)=0;
+ SIO_AREA_BYTES(u32,sendBufCounter)=0;
+ SIO_AREA_BYTES(u8,hardError)=cnt>>31;
+ SIO_COPY(cnt)|=SIO_START;
+ REG_TIMER3_CNT=TIMER_START_WITH_INTR;
+ }else if(SIO_AREA_BYTES(u8,idleFrames)<4){SIO_AREA_BYTES(u8,idleFrames)=SIO_AREA_BYTES(u8,idleFrames)+1;}else{
+ u8* dtcm=(u8*)DTCM_START;REG_IME;REG_IME=0;DTCM_INTR_CHECK(dtcm)|=INTR_FLAG_SERIAL;REG_IME;REG_IME=1;
+ }
 }
 // rom: 0x204f7ac func_0204f7ac
 // Per-frame wireless poll: snapshot the four halfwords at data_02171e3c, record status bit 6, and when
@@ -699,57 +537,61 @@ _L204f748:
 // and re-arm the timer register when still running.
 // The register at +10 is written through a volatile pointer, which makes mwcc reload f14 afterwards.
 union WSnap { unsigned long long q; u16 h[4]; };
+// MultiSioIntr: one transfer of the serial link. Stores the halfword every player sent and puts out the next one of
+// this console's packet. The parent's sync halfword starts a new packet: the buffers are swapped then. Without a
+// wireless session the main loop calls this once a frame; with one there's nothing to do.
 void func_0204f7ac(void)
 {
     u32 zero = 0;
-    WSnap snap;
-    u8* wm = (u8*)GetWirelessSession();
+    WSnap received;
+    u8* session = (u8*)GetWirelessSession();
     int i;
-    if (*(u32*)(wm + 0x1c9c) != 0)
+    if (wifi_GetHeap(session) != 0)
         return;
-    snap.q = *(unsigned long long*)data_02171e3c;
-    data_0216fb38.f7 = (u8)(((u32)data_02171e3c[4] << 25) >> 31);
-    if (snap.h[0] == 0xfefe && (s32)data_0216fb38.f18 > 11) {
-        void* t;
-        data_0216fb38.f18 = 0xffffffff;
-        t = data_0216fb38.f28;
-        data_0216fb38.f28 = data_0216fb38.f24;
-        data_0216fb38.f24 = t;
-        if (data_0216fb38.f4 != 0) {
-            t = data_0216fb38.f20;
-            data_0216fb38.f20 = data_0216fb38.f1c;
-            data_0216fb38.f1c = t;
-            data_0216fb38.f4 = 0;
-            data_0216fb38.f14 = 0;
+    received.q = *(unsigned long long*)gSioRegs;
+    gMultiSio.hardError = (u8)SIOCNT_ERROR(gSioRegs[SIO_REG_CNT]);
+    if (received.h[0] == MULTI_SIO_SYNC_DATA && (s32)gMultiSio.recvBufCounter > MULTI_SIO_PACKET_WORDS - 1) {
+        void* swap;
+        gMultiSio.recvBufCounter = 0xffffffff;
+        swap = gMultiSio.lastRecvBuf;
+        gMultiSio.lastRecvBuf = gMultiSio.currentRecvBuf;
+        gMultiSio.currentRecvBuf = swap;
+        if (gMultiSio.syncSendFlag != 0) {
+            swap = gMultiSio.currentSendBuf;
+            gMultiSio.currentSendBuf = gMultiSio.nextSendBuf;
+            gMultiSio.nextSendBuf = swap;
+            gMultiSio.syncSendFlag = 0;
+            gMultiSio.sendBufCounter = 0;
         }
         {
-            u8* dtcm = (u8*)0x02fe0000;
-            *(volatile u16*)0x04000208;
-            *(volatile u16*)0x04000208 = 0;
-            *(volatile u32*)(dtcm + 0x3ff8) |= 0x80;
-            *(volatile u16*)0x04000208;
-            *(volatile u16*)0x04000208 = 1;
+            u8* dtcm = (u8*)DTCM_START;
+            REG_IME;
+            REG_IME = 0;
+            DTCM_INTR_CHECK(dtcm) |= INTR_FLAG_SERIAL;
+            REG_IME;
+            REG_IME = 1;
         }
     }
-    if ((s32)data_0216fb38.f14 <= 11)
-        ((volatile u16*)data_02171e3c)[5] = ((u16*)data_0216fb38.f20)[data_0216fb38.f14];
-    if ((s32)data_0216fb38.f14 < 13)
-        data_0216fb38.f14++;
-    if ((s32)data_0216fb38.f18 >= 0) {
-        for (i = 0; i < 4; i++)
-            *(u16*)((u8*)data_0216fb38.f24 + ((i * 28) & ~1) + data_0216fb38.f18 * 2) = snap.h[i];
-        if ((s32)data_0216fb38.f18 == 11)
-            data_0216fb38.f5 = 1;
+    if ((s32)gMultiSio.sendBufCounter <= MULTI_SIO_PACKET_WORDS - 1)
+        ((volatile u16*)gSioRegs)[SIO_REG_SEND] = ((u16*)gMultiSio.currentSendBuf)[gMultiSio.sendBufCounter];
+    if ((s32)gMultiSio.sendBufCounter < MULTI_SIO_BLOCK_WORDS)
+        gMultiSio.sendBufCounter++;
+    if ((s32)gMultiSio.recvBufCounter >= 0) {
+        for (i = 0; i < MULTI_SIO_PLAYERS_MAX; i++)
+            MULTI_SIO_RECV_WORD(i) = received.h[i];
+        if ((s32)gMultiSio.recvBufCounter == MULTI_SIO_PACKET_WORDS - 1)
+            gMultiSio.syncRecvFlag = 1;
     }
-    if ((s32)data_0216fb38.f18 < 12)
-        data_0216fb38.f18++;
-    if (data_0216fb38.f0 != 0)
-        *(volatile u16*)0x0400010e = 0;
-    if ((s32)data_0216fb38.f14 < 13 && data_0216fb38.f0 != 0) {
-        *(volatile u16*)REGW(0x02171e44, 0x02171e24, 0x02171f04) |= 0x80;
-        *(volatile u16*)0x0400010e = 0xc0;
+    if ((s32)gMultiSio.recvBufCounter < MULTI_SIO_PACKET_WORDS)
+        gMultiSio.recvBufCounter++;
+    // The parent starts the next transfer, from its timer.
+    if (gMultiSio.type != SIO_MULTI_CHILD)
+        REG_TIMER3_CNT = 0;
+    if ((s32)gMultiSio.sendBufCounter < MULTI_SIO_BLOCK_WORDS && gMultiSio.type != SIO_MULTI_CHILD) {
+        REG_SIOCNT_RAW |= SIO_START;
+        REG_TIMER3_CNT = TIMER_START_WITH_INTR;
     }
-    data_0216fb38.f9 = 0;
+    gMultiSio.idleFrames = 0;
 }
 
 // rom: 0x204f978 func_0204f978
@@ -996,41 +838,59 @@ u32 func_0204fe54(EntL* e)
     return 0;
 }
 
+// Draws an object of the lower map layer behind the map while it is under a tile of the upper layer or on one
+// of the covering tiles, and in front of it otherwise. Returns 1 when it is covered. An object of the upper
+// layer stays as it is.
 // rom: 0x204ff68 func_0204ff68
 u32 func_0204ff68(EntL* e)
 {
-    if (!(e->f50 & 0x8000)) {
-        int t;
-        if (L_02083c8c(e->x, e->y - 4, 0x8000) != 0) {
-            e->c.lane = 2;
-            e->c.shadow = e->c.lane;
+    OverheadEnt* ent = (OverheadEnt*)e;
+    if (!(ent->layer & MAP_LAYER_UPPER)) {
+        int tile;
+        if (MapTileAtPixel(ent->x, ent->y - 4, MAP_LAYER_UPPER) != 0) {
+            ent->sprite.priority = PRIORITY_UNDER_MAP;
+            ent->sprite.priority2 = ent->sprite.priority;
             return 1;
         }
-        if (g_0212c7c8[1] == 5) {
-            t = L_02083c8c(e->x, e->y, e->f50);
-            if (t == 0x264 || t == 0x273) {
-                e->c.lane = 2;
-                e->c.shadow = e->c.lane;
+        if (gStage == 5) {
+            tile = MapTileAtPixel(ent->x, ent->y, ent->layer);
+            if (tile == TILE_COVER_264 || tile == TILE_COVER_273) {
+                ent->sprite.priority = PRIORITY_UNDER_MAP;
+                ent->sprite.priority2 = ent->sprite.priority;
                 return 1;
             }
-            switch ((int)L_02083c8c(e->x, e->y - 4, e->f50)) {
-            case 0x210: case 0x21f: case 0x2e2: case 0x3cf: case 0x3d8: case 0x40b: case 0x414:
-                e->c.lane = 2;
-                e->c.shadow = e->c.lane;
+            switch ((int)MapTileAtPixel(ent->x, ent->y - 4, ent->layer)) {
+            case TILE_COVER_210:
+            case TILE_COVER_21F:
+            case TILE_COVER_2E2:
+            case TILE_COVER_3CF:
+            case TILE_COVER_3D8:
+            case TILE_COVER_40B:
+            case TILE_COVER_414:
+                ent->sprite.priority = PRIORITY_UNDER_MAP;
+                ent->sprite.priority2 = ent->sprite.priority;
                 return 1;
             }
-            e->c.lane = 1;
-            e->c.shadow = e->c.lane;
+            ent->sprite.priority = PRIORITY_ABOVE_MAP;
+            ent->sprite.priority2 = ent->sprite.priority;
             return 0;
         }
-        switch ((int)L_02083c8c(e->x, e->y - 4, e->f50)) {
-        case 0x210: case 0x21f: case 0x264: case 0x273: case 0x2e2: case 0x3cf: case 0x3d8: case 0x40b: case 0x414:
-            e->c.lane = 2;
-            e->c.shadow = e->c.lane;
+        switch ((int)MapTileAtPixel(ent->x, ent->y - 4, ent->layer)) {
+        case TILE_COVER_210:
+        case TILE_COVER_21F:
+        case TILE_COVER_264:
+        case TILE_COVER_273:
+        case TILE_COVER_2E2:
+        case TILE_COVER_3CF:
+        case TILE_COVER_3D8:
+        case TILE_COVER_40B:
+        case TILE_COVER_414:
+            ent->sprite.priority = PRIORITY_UNDER_MAP;
+            ent->sprite.priority2 = ent->sprite.priority;
             return 1;
         }
-        e->c.lane = 1;
-        e->c.shadow = e->c.lane;
+        ent->sprite.priority = PRIORITY_ABOVE_MAP;
+        ent->sprite.priority2 = ent->sprite.priority;
         return 0;
     }
     return 0;

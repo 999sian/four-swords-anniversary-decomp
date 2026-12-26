@@ -1,6 +1,7 @@
 #define EXTERN_C_DECL extern "C"
 
 #include "../region.h"
+#include "g_020a6480.h"
 
 extern "C" void func_0209b5a4(...);
 extern "C" int Dl_MakeCmd(int x, int y, int attr, int pal, int extra, unsigned char* out);
@@ -83,26 +84,32 @@ void func_020a6788(int mode, void* p)
     }
 }
 
+// Draws the rupee shards the player has, `count` of 0 to 4, in the BG map `map`: clears all four places and
+// then fills them from the top.
 // rom: 0x20a6830 func_020a6830
-void func_020a6830(int n, void* p)
+void func_020a6830(int count, void* map)
 {
-    func_0209b2f4(p, 0x1b, 4, 2, 3, 0, 0x180);
-    func_0209b2f4(p, 0x1b, 8, 2, 3, 0, 0x180);
-    func_0209b2f4(p, 0x1b, 0xc, 2, 3, 0, 0x180);
-    func_0209b2f4(p, 0x1b, 0x10, 2, 3, 0, 0x180);
-    switch (n) {
+    Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(0), SHARD_WIDTH, SHARD_HEIGHT, 0, TILE_EMPTY);
+    Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(1), SHARD_WIDTH, SHARD_HEIGHT, 0, TILE_EMPTY);
+    Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(2), SHARD_WIDTH, SHARD_HEIGHT, 0, TILE_EMPTY);
+    Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(3), SHARD_WIDTH, SHARD_HEIGHT, 0, TILE_EMPTY);
+    switch (count) {
     case 4:
-        func_0209b2f4(p, 0x1b, 0x10, 2, 2, 0, 0x12);
-        func_0209b2f4(p, 0x1b, 0x12, 2, 1, 0, 0x14);
+        Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(3), SHARD_WIDTH, 2, 0, TILE_SHARD_TOP);
+        Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(3) + 2, SHARD_WIDTH, 1, 0, TILE_SHARD_BOTTOM);
+        // fall through
     case 3:
-        func_0209b2f4(p, 0x1b, 0xc, 2, 2, 0, 0x12);
-        func_0209b2f4(p, 0x1b, 0xe, 2, 1, 0, 0x14);
+        Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(2), SHARD_WIDTH, 2, 0, TILE_SHARD_TOP);
+        Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(2) + 2, SHARD_WIDTH, 1, 0, TILE_SHARD_BOTTOM);
+        // fall through
     case 2:
-        func_0209b2f4(p, 0x1b, 8, 2, 2, 0, 0x12);
-        func_0209b2f4(p, 0x1b, 0xa, 2, 1, 0, 0x14);
+        Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(1), SHARD_WIDTH, 2, 0, TILE_SHARD_TOP);
+        Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(1) + 2, SHARD_WIDTH, 1, 0, TILE_SHARD_BOTTOM);
+        // fall through
     case 1:
-        func_0209b2f4(p, 0x1b, 4, 2, 2, 0, 0x12);
-        func_0209b2f4(p, 0x1b, 6, 2, 1, 0, 0x14);
+        Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(0), SHARD_WIDTH, 2, 0, TILE_SHARD_TOP);
+        Map_DrawTiles(map, SHARD_COLUMN, SHARD_ROW(0) + 2, SHARD_WIDTH, 1, 0, TILE_SHARD_BOTTOM);
+        // fall through
     case 0:
         break;
     }
@@ -110,61 +117,52 @@ void func_020a6830(int n, void* p)
 
 // rom: 0x20a6a50 func_020a6a50
 #pragma opt_propagation off
-void func_020a6a50(int index, int x, int y, int timer, unsigned char selected)
+// Draw a player's marker on the map screen, at x, y on the map: an animated 8x8 sprite in the player's
+// color, and above it one of the player's own (by number), or a common one for this console's player.
+// While pingTimer isn't negative, an animated 32x32 sprite is drawn at the same place too.
+void func_020a6a50(int player, int x, int y, int pingTimer, unsigned char isLocalPlayer)
 {
-    struct StageSlotView {
-        unsigned char reserved[0x24];
-        unsigned int flags : 2;
-        unsigned int : 30;
-        unsigned char tail[0xc];
-    };
-    struct OamStateView {
-        unsigned char reserved[0x3e0];
-        unsigned char oam[0x80];
-        int count;
-    };
-    struct TimerView { int reserved; int timer; };
-    extern struct StageSlotView g_stageSlots[];
-    int attr, n, tile, palette;
+    extern struct MapPlayerSlot g_stageSlots[];
+    int attr, count, tile, palette;
     long width, height;
-    unsigned int kind = g_stageSlots[index].flags;
-    if (timer >= 0) {
-        int attr, n;
-        attr = 0x80000000;
-        n = Dl_MakeCmd(x + 0x38 - (unsigned)data_020df054[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30] / 2,
-                       y + 0x10 - (unsigned)data_020df03c[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30] / 2,
-                       ((timer / 6) % 4) * 4 + 0x40, 1, attr, g_graphicsScanlineState + 0x3e0);
-        NNS_G2dEntryOamManagerOam(g_sub, g_graphicsScanlineState + 0x3e0, (unsigned short)n);
-        ((struct OamStateView*)g_graphicsScanlineState)->count += n;
+    unsigned int color = g_stageSlots[player].color;
+    if (pingTimer >= 0) {
+        int attr, count;
+        attr = OBJ_ATTR_32x32;
+        count = Dl_MakeCmd(x + MAP_LEFT - (unsigned)gObjWidths[OBJ_ATTR_SHAPE(attr)][OBJ_ATTR_SIZE(attr)] / 2,
+                           y + MAP_TOP - (unsigned)gObjHeights[OBJ_ATTR_SHAPE(attr)][OBJ_ATTR_SIZE(attr)] / 2,
+                           ((pingTimer / 6) % 4) * 4 + 0x40, 1, attr, MAP_OAM(g_graphicsScanlineState)->oam);
+        NNS_G2dEntryOamManagerOam(g_sub, MAP_OAM(g_graphicsScanlineState)->oam, (unsigned short)count);
+        MAP_OAM(g_graphicsScanlineState)->oamCount += count;
     }
-    { unsigned char** state = &g_graphicsScanlineState;
-    const unsigned short (*widths)[4] = data_020df054;
-    const unsigned short (*heights)[4] = data_020df03c;
-    extern int g_s6Anim[2];
-    attr = 0;
-    n = Dl_MakeCmd(x + 0x38 - (unsigned)widths[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30] / 2,
-                   y + 0x10 - (unsigned)heights[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30] / 2,
-                   g_s6Anim[1] / 8 + 0x20,
-                   kind + 7, attr, (*state) + 0x3e0);
-    NNS_G2dEntryOamManagerOam(g_sub, (*state) + 0x3e0, (unsigned short)n);
-    ((struct OamStateView*)(*state))->count += n;
+    { unsigned char** work = &g_graphicsScanlineState;
+    const unsigned short (*widths)[4] = gObjWidths;
+    const unsigned short (*heights)[4] = gObjHeights;
+    extern int g_s6Anim[2];     // [1] counts 24 frames, over and over
+    attr = OBJ_ATTR_8x8;
+    count = Dl_MakeCmd(x + MAP_LEFT - (unsigned)widths[OBJ_ATTR_SHAPE(attr)][OBJ_ATTR_SIZE(attr)] / 2,
+                       y + MAP_TOP - (unsigned)heights[OBJ_ATTR_SHAPE(attr)][OBJ_ATTR_SIZE(attr)] / 2,
+                       g_s6Anim[1] / 8 + 0x20,
+                       color + 7, attr, MAP_OAM(*work)->oam);
+    NNS_G2dEntryOamManagerOam(g_sub, MAP_OAM(*work)->oam, (unsigned short)count);
+    MAP_OAM(*work)->oamCount += count;
     palette = 0;
-    if (selected) {
-        attr = 0;
-        width = widths[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30];
-        height = heights[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30];
+    if (isLocalPlayer) {
+        attr = OBJ_ATTR_8x8;
+        width = widths[OBJ_ATTR_SHAPE(attr)][OBJ_ATTR_SIZE(attr)];
+        height = heights[OBJ_ATTR_SHAPE(attr)][OBJ_ATTR_SIZE(attr)];
         tile = 0x23;
     } else {
-        attr = 0x4000;
-        width = widths[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30];
-        height = heights[(attr & 0xc000) >> 14][((unsigned)attr & 0xc0000000) >> 30];
-        tile = index * 2;
-        palette = kind + 7;
+        attr = OBJ_ATTR_16x8;
+        width = widths[OBJ_ATTR_SHAPE(attr)][OBJ_ATTR_SIZE(attr)];
+        height = heights[OBJ_ATTR_SHAPE(attr)][OBJ_ATTR_SIZE(attr)];
+        tile = player * 2;
+        palette = color + 7;
     }
-    n = Dl_MakeCmd(x + 0x38 - width / 2, y + 0x10 - height / 2 - 8,
-                   tile, palette, attr, (*state) + 0x3e0);
-    NNS_G2dEntryOamManagerOam(g_sub, (*state) + 0x3e0, (unsigned short)n);
-    ((struct OamStateView*)(*state))->count += n;
+    count = Dl_MakeCmd(x + MAP_LEFT - width / 2, y + MAP_TOP - height / 2 - 8,
+                       tile, palette, attr, MAP_OAM(*work)->oam);
+    NNS_G2dEntryOamManagerOam(g_sub, MAP_OAM(*work)->oam, (unsigned short)count);
+    MAP_OAM(*work)->oamCount += count;
     }
 }
 #pragma opt_propagation reset

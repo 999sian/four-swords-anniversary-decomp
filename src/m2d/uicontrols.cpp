@@ -503,7 +503,7 @@ void m2d_TocItems_free(Allocator* a, TocItem* items, int n) {
 int m2d_TocData_parse(TocData* t, const char* res, Allocator* a);
 
 int m2d_TocData_load(TocData* t, const char* name, ResourceAccessor* acc, Allocator* a) {
-    const void* res = ((ArcResourceAccessor*)acc)->findSub('ntmc', name);
+    const void* res = acc->findSub('ntmc', name);
     if (!res) return 0;
     return m2d_TocData_parse(t, (const char*)res, a);
 }

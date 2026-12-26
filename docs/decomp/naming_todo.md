@@ -35,7 +35,6 @@ address	folded name	source	note
 0x02018ce8	R1c_DCR	src/regions/r1c.cpp	object symbol is func_02018ce8
 0x02018cf0	R1c_SetShifted	src/regions/r1c.cpp	object symbol is func_02018cf0
 0x020196f0	R1h_DisableIrq	src/regions/r1h.cpp	object symbol is func_020196f0
-0x02019718	R1h_EnableIrq	src/regions/r1h.cpp	object symbol is func_02019718
 0x02019730	R1b_IrqFlags	src/regions/r1b.cpp	object symbol is func_02019730
 0x02019768	R1h_GetMode	src/regions/r1h.cpp	object symbol is func_02019768
 0x02019968	R1b_TailCall	src/regions/r1b.cpp	object symbol is func_02019968

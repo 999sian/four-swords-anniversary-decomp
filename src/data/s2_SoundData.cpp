@@ -140,6 +140,8 @@ bool SoundData::ensureLoaded(int id)
     return true;
 }
 
+// Starts the sound system: reads the game's own sound tables (knife_sound.bin), opens the sound archive
+// (knife_sound.sdat) with its first group on a heap of its own, and starts loading the first stream's wave files.
 void SoundData::init() {
     gSoundData.cur = 0;
     gSoundData.counter = 0;
@@ -147,34 +149,34 @@ void SoundData::init() {
     CpuFill32(0, gSlots, sizeof(gSlots));
     CpuFill32(0, gFiles, sizeof(gFiles));
     {
-    FileReader* bin = openFile(soundFileNames);
-        bin->waitLoaded();
-        DatalinkReader rd;
-        if (rd.open(bin->getData(), bin->getSize())) {
-            gSoundData.mask1 = (u8*)rd.getDataBuffer(1);
-            gSoundData.mask2 = (u8*)rd.getDataBuffer(2);
-            gSoundData.recs = (StreamRec*)rd.getDataBuffer(3);
-            u16* t = (u16*)rd.getDataBuffer(0);
-            u32 n = rd.getDataSize(0) / 2;
-            for (u32 i = 0; i < n; i++) SetSoundParam(i, t[i]);
-            rd.clear();
+        FileReader* binFile = openFile(SOUND_BIN_PATH);
+        binFile->waitLoaded();
+        DatalinkReader bin;
+        if (bin.open(binFile->getData(), binFile->getSize())) {
+            gSoundData.noRetriggerMask = (u8*)bin.getDataBuffer(SOUND_BIN_NO_RETRIGGER_MASK);
+            gSoundData.muteBgmMask = (u8*)bin.getDataBuffer(SOUND_BIN_MUTE_BGM_MASK);
+            gSoundData.streamRecs = (StreamRec*)bin.getDataBuffer(SOUND_BIN_STREAMS);
+            u16* params = (u16*)bin.getDataBuffer(SOUND_BIN_PARAMS);
+            u32 paramCount = bin.getDataSize(SOUND_BIN_PARAMS) / sizeof(u16);
+            for (u32 i = 0; i < paramCount; i++) SetSoundParam(i, params[i]);
+            bin.clear();
         } else {
-            gSoundData.mask1 = 0;
-            gSoundData.mask2 = 0;
-            gSoundData.recs = 0;
+            gSoundData.noRetriggerMask = 0;
+            gSoundData.muteBgmMask = 0;
+            gSoundData.streamRecs = 0;
         }
-        freeFile(bin);
+        freeFile(binFile);
     }
-    FileReader* sdat = openFile(soundFileNames + 20);
-    sdat->waitLoaded();
+    FileReader* sdatFile = openFile(SOUND_SDAT_PATH);
+    sdatFile->waitLoaded();
     SoundSysInit();
-    gSoundData.buf = Main_Alloc(0x8000);
-    gSoundData.heap.create(gSoundData.buf, 0x8000);
-    gSoundArchive.open(sdat->getData());
+    gSoundData.buf = Main_Alloc(SOUND_HEAP_SIZE);
+    gSoundData.heap.create(gSoundData.buf, SOUND_HEAP_SIZE);
+    gSoundArchive.open(sdatFile->getData());
     gSoundData.mgr.init(&gSoundArchive, 0, 0);
     gSoundData.mgr.loadGroup(0, &gSoundData.heap);
     gSoundData.snd.setup(&gSoundData.heap);
-    freeFile(sdat);
+    freeFile(sdatFile);
     loadStreamFiles(0);
 }
 
@@ -253,63 +255,66 @@ void SoundData::play(u32 id) {
     }
 }
 
+// Starts background music. Ids below 490 are sequences, played on player 0; from 490 on they are wave streams,
+// read from their own files (waiting for them if needed) and played on one channel or, in stereo, on two.
 // rom: 0x0208d260 SoundData::startBgm
 extern "C" void func_0208d260(u32 id)
 {
-    if (id < 490) {
-        int seq = id - 400;
-        bool mute = false;
-        if (gSoundData.mask2 && gSoundData.cur < 490) {
-            u8 b = gSoundData.mask2[seq / 8];
-            if (b & (u8)(1 << (seq % 8)))
-                mute = true;
+    if (id < BGM_FIRST_STREAM) {
+        int seq = id - BGM_FIRST_SEQ;
+        bool muteBgm = false;
+        if (gSoundData.mask2 && gSoundData.cur < BGM_FIRST_STREAM) {
+            u8 bits = gSoundData.mask2[seq / 8];
+            if (bits & (u8)(1 << (seq % 8)))
+                muteBgm = true;
         }
-        ((void (*)(DataManager*, int, ExpHeap*))_ZN11DataManager12loadSequenceEPiS0_)(&gSoundData.mgr, seq, &gSoundData.heap);
-        Sound* s = ((Sound* (*)(SndPlayer*, int, int))_ZN11DataManager8startSeqEii)(&gSoundData.snd, 0, seq);
-        if (!s)
+        Bgm_LoadSequence(&gSoundData.mgr, seq, &gSoundData.heap);
+        Sound* sound = Bgm_StartSequence(&gSoundData.snd, 0, seq);
+        if (!sound)
             return;
-        if (!s->isValid())
+        if (!sound->isValid())
             return;
-        s->id = id;
-        if (mute) {
+        sound->id = id;
+        if (muteBgm) {
             SetFlagA(0, 1);
-            gSoundData.flags |= 1;
+            gSoundData.flags |= SOUND_FLAG_BGM_MUTED;   // SoundData::update undoes it
         }
-        if (((int (*)(Sound*))getPlayerNo)(s) == 0)
+        if (Sound_GetPlayerNo(sound) == 0)
             gSoundData.cur = id;
         return;
     }
-    u16 n = id - 490;
-    SoundData::loadStreamFiles(n);
+    u16 streamNo = id - BGM_FIRST_STREAM;
+    SoundData::loadStreamFiles(streamNo);
     while (!SoundData::ensureLoaded(id))
         OS_YieldThread();
-    if (!gSoundData.recs[n * 2].stereo) {
-        Player* p = ((Player* (*)(int))_Z9getStreami)(0);
-        ((void (*)(Player*))_ZN8SndVoice5closeEv)(p);
-        ((void (*)(Player*))_ZN8FadeBase5resetEv)(p);
-        u16 idx = n * 2;
-        if (!((bool (*)(Player*, u8, void*, int, u32, u32, u32, u16, u32, int))_ZN8SndVoice4openEiiiiiiiii)(
-                p, gSoundData.recs[idx].f, ((Slot*)gSoundData.slots)[idx].data, 1, gSoundData.recs[idx].a,
-                gSoundData.recs[idx].b, gSoundData.recs[idx].c, gSoundData.recs[idx].e, gSoundData.recs[idx].d, 0x40))
+    // Every stream has two records and slots, one per channel; mono uses the first.
+    if (!gSoundData.recs[streamNo * 2].stereo) {
+        Player* stream = Stream_Get(0);
+        Stream_Close(stream);
+        Stream_ResetFade(stream);
+        u16 idx = streamNo * 2;
+        if (!Stream_Open(stream, gSoundData.recs[idx].format, ((Slot*)gSoundData.slots)[idx].data, 1,
+                gSoundData.recs[idx].loopStart, gSoundData.recs[idx].samples, gSoundData.recs[idx].sampleRate,
+                gSoundData.recs[idx].volume, gSoundData.recs[idx].speed, PAN_CENTER))
             return;
-        p->id = id;
+        stream->id = id;
         gSoundData.cur = id;
-        ((Slot*)gSoundData.slots)[idx].f0 = 0;
+        ((Slot*)gSoundData.slots)[idx].f0 = 0;          // playing
         return;
     }
-    int ok[2];
-    for (u16 i = 0; i < 2; i++) {
-        Player* p = ((Player* (*)(int))_Z9getStreami)(i);
-        ((void (*)(Player*))_ZN8SndVoice5closeEv)(p);
-        ((void (*)(Player*))_ZN8FadeBase5resetEv)(p);
-        u16 idx = i + n * 2;
-        StreamRec* r = &gSoundData.recs[idx];
-        ok[i] = ((bool (*)(Player*, u8, void*, int, u32, u32, u32, u16, u32, int))_ZN8SndVoice4openEiiiiiiiii)(
-            p, r->f, ((Slot*)gSoundData.slots)[idx].data, 1, r->a, r->b, r->c, r->e, r->d, i * 127);
-        p->id = id;
+    int opened[2];
+    for (u16 channel = 0; channel < 2; channel++) {
+        Player* stream = Stream_Get(channel);
+        Stream_Close(stream);
+        Stream_ResetFade(stream);
+        u16 idx = channel + streamNo * 2;
+        StreamRec* rec = &gSoundData.recs[idx];
+        opened[channel] = Stream_Open(stream, rec->format, ((Slot*)gSoundData.slots)[idx].data, 1, rec->loopStart,
+            rec->samples, rec->sampleRate, rec->volume, rec->speed, channel * PAN_RIGHT);
+        stream->id = id;
         ((Slot*)gSoundData.slots)[idx].f0 = 0;
     }
-    if (ok[0] && ok[1])
+    if (opened[0] && opened[1])
         gSoundData.cur = id;
 }
 

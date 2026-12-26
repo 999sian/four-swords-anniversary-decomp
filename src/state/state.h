@@ -15,7 +15,7 @@
 //   0x0217C23C = g_sub + 0x2000   the display-list arena (count @+0x2F50, records @+0x2F54)
 //   0x0217D23C = g_sub + 0x3000
 //   0x0217D348 = g_sub + 0x310C = &g_work  (WorkArea* == s7_Subtask.h's SubState::big)
-// g_work points at the 0x800-byte work area at 0x02FE00A8.
+// g_work points at the 0x948-byte work area at 0x02FE00A8.
 #pragma once
 
 typedef signed char s8;
@@ -38,10 +38,21 @@ typedef volatile unsigned int vu32;
 // --- state object views (see header comment) ---------------------------------------------
 // The ROM loads each of these four addresses as a literal, hence the four symbols.
 extern "C" u8 g_sub[];      // 0x0217A23C  screen/gfx state (0x3110 bytes)
-extern "C" u8 g_dl[];       // 0x0217C23C  == g_sub + 0x2000, display-list arena
+struct DisplayArena {          // 0x1110-byte view at g_sub + 0x2000
+    u8 bytes0000[0xf3c];
+    u32 f3c, f40, f44, f48, f4c;
+    s32 pendingCount;           // +0xf50
+    u8 padF54[0x10];
+    u32 f64, f68, f6c, f70;
+    u8 bytes0f74[0x1110 - 0xf74];
+};
+extern "C" DisplayArena g_dl;       // 0x0217C23C  == g_sub + 0x2000, display-list arena
 extern "C" u8 g_subTail[];  // 0x0217D23C  == g_sub + 0x3000
 
-struct WorkArea {              // 0x02FE00A8, 0x800 bytes (s7_Subtask.h calls it `Big`)
+struct SceneManager { u8 pad0[4]; void* scene; };
+extern "C" SceneManager g_sceneMgr;  // 0x02181860
+
+struct WorkArea {              // 0x02FE00A8, 0x948 bytes (s7_Subtask.h calls it `Big`)
     u8 pad0[0x51c];
     s32 phase;                 // +0x51C  transition phase counter
     s32 subPhase;              // +0x520  secondary screen-5 transition state
@@ -74,10 +85,31 @@ struct SubHead {               // low half of g_sub as named fields
     u8 pad0[0xfc];
     s32 counter;               // +0xFC  screen-1 frame counter
 };
+// Screen 3 (src/state/c5_Screen3.cpp): the menu with two options, the second being the manual.
+struct Screen3DlState {        // g_dl as screen 3 uses it
+    u8  pad0[0xeb0];
+    s32 cameraX;               // +0xEB0
+    s32 cameraY;               // +0xEB4
+    u8  padEb8[8];
+    u32 confirmed;             // +0xEC0  1 = an option was chosen, the menu is leaving
+    u8  padEc4[0xa0];
+    s32 selection;             // +0xF64  highlighted option, 0 or 1
+};
+struct Screen3SubState {       // g_sub as screen 3 uses it
+    u8  pad0[0x1e8];
+    s32 leaveProgress;         // +0x1E8  0..0x1000 while the menu leaves
+};
+struct Screen3AnimIds { u8 id[4]; };  // animation sequence of each Screen3SlotId
+enum Screen3SlotId { S3_SLOT_OPTION0, S3_SLOT_OPTION1, S3_SLOT_CURSOR, S3_SLOT_PROMPT, S3_SLOT_COUNT };
+// SubTail.variantReq as Screen3_Enter reads it
+enum { S3_REQ_NONE = 0, S3_REQ_SOUND = 1, S3_REQ_SHARED_GFX = 2 };
+// The BG and OBJ layers shown on the sub engine (REG_DISPCNT_SUB)
+enum { SUB_LAYERS_MASK = 0x1f00, SUB_LAYERS_BG0_BG3 = 0x900, SUB_LAYERS_BG0_BG3_OBJ = 0x1900 };
+
 // The ROM reaches the work area through shifted views of the state blob, not through the
 // pointer symbol directly (which changes mwcc's register allocation); WORK reproduces the
 // `ldr r4,[g_dl+0x110C]` form the state TUs use.
-#define WORK (*(WorkArea**)(g_dl + 0x110c))       // g_sub + 0x310C
+#define WORK (*(WorkArea**)(g_dl.bytes0f74 + (0x110c - 0xf74)))       // g_sub + 0x310C
 #define WORK_TAIL (*(WorkArea**)(g_subTail + 0x10c))
 
 // --- mode indices and input ---------------------------------------------------------------
@@ -93,7 +125,7 @@ EXTERN_C_DECL void Subtask_InitBgSub(int flag);                       // 0x0209B
 EXTERN_C_DECL void Subtask_LoadGfxSetC(int chr, int pal, int scr);    // 0x0209C02C
 EXTERN_C_DECL void Subtask_LoadGfxSetB(int chr, int pal, int scr);    // 0x0209C1D0
 EXTERN_C_DECL void Subtask_LoadVarGfxB(int chr, int off);             // 0x0209C384
-EXTERN_C_DECL void Subtask_LoadGfxSetA(int pal, int chr, int cell, int anim);  // 0x0209C41C
+EXTERN_C_DECL void Subtask_LoadGfxSetA(int chr, int pal, int cell, int anim);  // 0x0209C41C
 EXTERN_C_DECL void Subtask_LoadVarGfxA(int chr, int off);             // 0x0209C62C
 EXTERN_C_DECL void Subtask_ClearSlotUsed(void);                       // 0x0209BEE4
 
@@ -116,3 +148,15 @@ EXTERN_C_DECL void func_020827a8(int mode);                           // sub-mod
 EXTERN_C_DECL int func_020510F0(void);                                // 0x020510F0
 EXTERN_C_DECL void func_02051070(void);                               // 0x02051070
 EXTERN_C_DECL void func_02076FE0(int id);                             // 0x02076FE0
+
+#define SubMode_Set          func_020827a8     // (subMode): leaves the current screen and enters this one
+#define Title_IsLeaving      func_020510F0     // the top screen's title has started its transition (g_mode500 is 2)
+#define Title_StartLeaving   func_02051070     // starts that transition, unless it already runs
+#define Sound_Play           func_02076FE0     // (sound id)
+
+// Screen 2 (src/state/c0_Screen0.cpp): the title's touch screen, whose picture is on BG2.
+enum { SUB_LAYERS_BG2 = 0x400 };               // REG_DISPCNT_SUB, see SUB_LAYERS_MASK
+enum { TITLE_KEYS_START = 0x0009 };            // g_keyInput: A or Start
+enum { TITLE_MAIN_MODE_BOOT = 0, TITLE_MAIN_MODE_SAVE_ERROR = 11 };    // g_mainMode: no title shown
+enum { TITLE_SFX_START = 0x3e };
+enum { TITLE_BLINK_FRAMES = 45, TITLE_INPUT_DELAY = 30 };

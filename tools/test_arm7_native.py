@@ -1,11 +1,70 @@
 #!/usr/bin/env python3
-"""ARM7/ARM7i/ARM9i native ownership rejects ambiguous slots and preserves complete gaps."""
+"""Native ownership preserves slots and rejects code without independent source."""
 import csv,tempfile
 from pathlib import Path
-from link_arm7 import native_functions,raw_spans
+from link_arm7 import native_functions,native_source_profiles,raw_spans
+
+def reject_unowned(call):
+    try:
+        call()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('accepted executable gaps without static instruction source')
+
+def header_dependency_checks():
+    from link_arm7 import native_source_inputs
+    with tempfile.TemporaryDirectory() as directory:
+        root=Path(directory)/'project'
+        texts={
+            'src/arm7i/leaf.c': '#include "../arm7/shared.h"\n',
+            'src/arm7i/local.h': '#include "nested/local.h"\n',
+            'src/arm7i/nested/local.h': '',
+            'src/arm7/shared.h': '#include "nested/child.h"\n',
+            'src/arm7/nested/child.h': '#include "../shared.h"\n#include "owner.h"\n',
+            'src/arm7/nested/owner.h': '',
+            'src/arm7i/owner.h': '',
+            'src/unrelated.h': '',
+        }
+        for name,text in texts.items():
+            path=root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text)
+        expected={root/name for name in texts if name!='src/unrelated.h'}
+        assert native_source_inputs(['src/arm7i/leaf.c'],root,module='arm7i')==expected
+        # Literal includes in comments, strings, angle brackets or macros are not project edges.
+        leaf=root/'src/arm7i/leaf.c'
+        leaf.write_text('/*\n#include "../../unrelated.h"\n*/\n'
+                        '// #include "../../unrelated.h"\n'
+                        'const char *s="// not a comment";\n'
+                        '#include <../../unrelated.h>\n#define HEADER "../../unrelated.h"\n#include HEADER\n'
+                        '# /* comment */ include \\\n "../arm7/shared.h"\n')
+        assert native_source_inputs([leaf],root,module='arm7i')==expected
+        # Only ARM9i has an explicit -i root; nested headers first search their own directory.
+        for name,text in {
+            'src/arm9i/leaf.c':'#include "../arm7/nested/child.h"\n',
+            'src/arm9i/include/from_root.h':'',
+            'src/arm9i/include/owner.h':'',
+        }.items():
+            path=root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text)
+        (root/'src/arm7/nested/child.h').write_text('#include "owner.h"\n#include "include/from_root.h"\n')
+        expected9={root/name for name in ('src/arm9i/leaf.c','src/arm7/nested/child.h',
+                                        'src/arm7/nested/owner.h','src/arm9i/include/from_root.h')}
+        assert native_source_inputs(['src/arm9i/leaf.c'],root,module='arm9i')==expected9
+        assert root/'src/arm9i/include/from_root.h' not in native_source_inputs([leaf],root,module='arm7i')
+        outside=root.parent/'outside.h';outside.write_text('')
+        for include in ('../../../outside.h','escape.h'):
+            if include=='escape.h':(leaf.parent/include).symlink_to(outside)
+            leaf.write_text(f'#include "{include}"\n')
+            try:native_source_inputs([leaf],root,module='arm7i')
+            except ValueError:pass
+            else:raise AssertionError('accepted a header outside project ownership')
+        try:native_source_inputs([outside],root,module='arm7i')
+        except ValueError:pass
+        else:raise AssertionError('accepted a source outside project ownership')
+
 
 def main():
-    from arm7_blob_to_asm import emit_raw, native_source
+    header_dependency_checks()
+    from arm7_blob_to_asm import emit_raw, emit_static, native_source, static_parts
     from link_arm7 import LAYOUTS, linker_aliases, module_externals
     with tempfile.TemporaryDirectory() as directory:
         root=Path(directory);registry=root/'dsd/arm7/native_functions.tsv';registry.parent.mkdir(parents=True)
@@ -19,9 +78,7 @@ def main():
         assert [(r['offset'],r['mode']) for r in rows]==[(0x5c4,'arm'),(0x5d6,'thumb')]
         spans=raw_spans(rows,'arm7')
         assert spans==[(0x5b4,0x5c4,'.a7_gap_005b4'),(0x5cc,0x5d6,'.a7_gap_005cc'),(0x5dc,0x25850,'.a7_gap_005dc')]
-        source=native_source(bytes(0x25860),rows)
-        assert 'EXPORT arm7_image' in source and 'AREA |.a7_header|' in source and 'AREA |.a7_tail|' in source
-        assert all(section in source for _,_,section in spans)
+        reject_unowned(lambda: native_source(bytes(0x25860),rows))
         fixed=sum(hi-lo for _,lo,hi,_,raw in LAYOUTS['arm7']['segments'] if raw is not None)
         assert fixed+sum(r['size'] for r in rows)+sum(hi-lo for lo,hi,_ in spans)==0x25860
         assert emit_raw(bytes(range(8)),0,4)==[' DCD 0x03020100']
@@ -32,10 +89,36 @@ def main():
         assert module_externals('arm7','pal',root)=={'RawThumb':('thumb',0x037c1002)}
         aliases=root/'dsd/arm7/lcf_aliases.txt';aliases.write_text('RawArm = 0x037c1000;\n')
         assert linker_aliases(aliases)=={'RawArm':0x037c1000}
+        static=root/'instructions.inc'
+        static.write_text('; @code 0x0 0x4\n CODE32\n mov r0, r0\n; @data 0x4 0x8 test literal\n')
+        parts=static_parts(static)
+        try:emit_static(bytes(8),2,8,0,parts)
+        except ValueError:pass
+        else:raise AssertionError('accepted a native extent splitting an instruction')
+        static.write_text('; @code 0x0 0x4\n CODE32\n DCD 0xe1a00000\n')
+        try:static_parts(static)
+        except ValueError:pass
+        else:raise AssertionError('accepted encoded opcodes as instruction source')
         bad=first.copy();bad[5]='invalid';write([bad])
         try:native_functions(root,module='arm7')
         except ValueError:pass
         else:raise AssertionError('invalid ARM7 mode accepted')
+    with tempfile.TemporaryDirectory() as directory:
+        folder=Path(directory);root=folder/'project'
+        source=root/'src/arm7/leaf.c';source.parent.mkdir(parents=True);source.write_text('')
+        profiles=root/'dsd/arm7/native_profiles.tsv';profiles.parent.mkdir(parents=True)
+        valid=('src/arm7/leaf.c','dsi12-armv5-performance')
+        def reject_profiles(rows):
+            profiles.write_text('source\tprofile\n'+''.join(f'{path}\t{profile}\n' for path,profile in rows))
+            try:native_source_profiles(root)
+            except ValueError:pass
+            else:raise AssertionError('accepted invalid compiler-profile ownership')
+        reject_profiles([('src/arm7/leaf.c','unknown-context')])
+        reject_profiles([('src/arm7/../outside.c',valid[1])])
+        reject_profiles([valid,valid])
+        outside=folder/'outside.c';outside.write_text('')
+        source.unlink();source.symlink_to(outside)
+        reject_profiles([valid])
     from gen_arm7i_source import native_source as native_i_source
     with tempfile.TemporaryDirectory() as directory:
         root=Path(directory);registry=root/'dsd/arm7i/native_functions.tsv';registry.parent.mkdir(parents=True)
@@ -49,9 +132,7 @@ def main():
         assert sorted(r['offset']for r in rows)==[4,0x3f54]
         spans=raw_spans(rows,'arm7i')
         assert spans==[(28,0x3f54,'.a7i_gap_0001c'),(0x3f64,0x496f0,'.a7i_gap_03f64')]
-        text=native_i_source(bytes(0x49710),rows)
-        assert sum(len(line.split(', '))for line in text.splitlines()if line.strip().startswith('DCD '))*4==0x49710-40
-        assert '.a7i_prefix' in text and '.a7i_ltd' in text
+        reject_unowned(lambda: native_i_source(bytes(0x49710),rows))
         bad=[]
         for field,value in [(0,'../outside.c'),(0,'src/arm7/native.c'),(1,'bad-name'),(2,0),(3,'0x02e80000'),(3,'0x03040001'),(3,'0x03043f4c'),(4,0),(4,3),(5,'../../compiler')]:
             changed=first.copy();changed[field]=value;bad.append([changed])
@@ -72,9 +153,7 @@ def main():
         spans=raw_spans(rows,'arm9i',region)
         assert spans==[(4,36,'.a9i_gap_00004'),(60,0x4784,'.a9i_gap_0003c')]
         source=bytearray(0x4794);struct.pack_into('<4I',source,0x4784,base,0x4780,base,0x34420)
-        text=render(region,source,base,rows)
-        assert sum(len(l.split(', '))for l in text.splitlines()if l.startswith(' DCD '))*4==0x4794-24
-        assert '.a9i_prefix' in text and '.a9i_ltd' in text
+        reject_unowned(lambda: render(region,source,base,rows))
     for old,new in [('src/arm9i/native_leaf.c','src/arm7/native.c'),('0x021870e0','0x02400000'),('0x021870e0','0x021870e1'),('0x021870e0','0x0218b838'),('dsi/1.2p1','1.2/sp4')]:
         try:native_functions(text=header+line.replace(old,new),module='arm9i')
         except ValueError:pass

@@ -65,9 +65,17 @@ extern "C" void func_020829d8(void), func_020c8104(void), func_020c8158(void), S
     func_02082dbc(void);
 
 // rom: 0x02005084 NitroMain
+// The game's entry point: sets up the system, save data, resources and wireless link, picks the
+// first main/sub mode, then runs one iteration of the main loop per frame, forever.
 extern "C" void NitroMain(void)
 {
-    // Initialize the system, game context, wireless heap and initial screen state.
+    // SessionState.state: what the loop does with the wireless link before it runs a frame.
+    enum { SESSION_RUNNING = 0, SESSION_SETTLING = 1, SESSION_DISCONNECTING = 2, SESSION_ARM9I = 4 };
+    // Game_MgrCheck results.
+    enum { WIRELESS_IDLE = 0, WIRELESS_PARENT_SHARING = 8, WIRELESS_CHILD_SHARING = 11 };
+    enum { MAX_PLAYERS = 4, LINK_STATUS_LOCAL = 0x8383 };
+    enum { LAG_SPEED_UP = 82, LAG_SLOW_DOWN = 41, LAG_SPEED_MAX = 4096, LAG_LIMIT = 100 * 4096 };
+
     g_mainBusyOverride = 0;
     g_mainInitState = 0;
     func_020829d8();
@@ -79,12 +87,13 @@ extern "C" void NitroMain(void)
     heap.dispatch = data_02117f2c;
     _ZN9WmManager4initEP6WmHeapi(wireless, &heap, 2);
     g_mainBootFlag = 0;
-    int dsi = DSiModeQuery();
-    if (dsi == 1)
+    int isDSi = DSiModeQuery();
+    if (isDSi == 1)
         Save_ValidateHeader();
-    g_mainSaveStatus = func_02082838();
+    g_mainSaveStatus = func_02082838(); // the owner's language, as this region's index
     _Z19Subtask_LoadDefaultv();
     _ZN11GameContext12loadAllFilesEv(GetGlobalContext());
+    // Fill in the sizes missing from the two resource tables.
     func_02029f7c();
     func_02029f10();
     g_mainWorkBuffer = g_mainStartupWork;
@@ -93,43 +102,46 @@ extern "C" void NitroMain(void)
     func_0204a048();
     func_0204a0b4();
     Msg_ResetAll();
-    func_020461e0();
+    func_020461e0(); // screen fade
     MM06_BlitVramStep();
     g_mainRandomSeed = 0x1234567;
-    g_mainFrameCallback = func_0204bc0c;
+    g_mainFrameCallback = func_0204bc0c; // ticks every entity
     func_0209e0ac((unsigned char *)GetGlobalContext() + 0x1f8);
-    if (dsi == 1)
+    // First main mode (func_02082ee0) and sub mode (func_020827a8).
+    if (isDSi == 1)
     {
         func_02082ee0(0);
         func_020827a8(2);
     }
     else
         func_02082ee0(11);
-    // Keep the last wireless state before the persistent frame-wait accumulators.
-    int state;
+
+    int wirelessState;
     int lag = 0;
-    int velocity = 0;
-    int waiting = 0;
+    int lagSpeed = 0;
+    int waitingForPeers = 0;
     for (;;)
     {
-        // Session state1 waits two frames before servicing the ARM9i transition.
-        if (SessionState.state == 1)
+        // Give the link two frames to settle before entering the ARM9i code.
+        if (SessionState.state == SESSION_SETTLING)
         {
             ++SessionState.timer;
             if (SessionState.timer >= 2)
-                SessionState.state = 4;
+                SessionState.state = SESSION_ARM9I;
         }
-        if (SessionState.state == 4)
+        if (SessionState.state == SESSION_ARM9I)
             func_0218a7b8();
         OS_WaitVBlankIntr();
+        // Sleep while the lid is closed.
         func_020c8104();
         func_020c81a0();
         Cls_0211b0cc__vptr_user1(wireless);
-        state = Game_MgrCheck(wireless);
-        if (SessionState.state == 0)
+        wirelessState = Game_MgrCheck(wireless);
+        if (SessionState.state == SESSION_RUNNING)
         {
+            // Which player this console is; out of range when not in a wireless game.
             g_mainCurrentPlayer = func_02082f3c();
-            if (g_mainCurrentPlayer >= 4)
+            if (g_mainCurrentPlayer >= MAX_PLAYERS)
                 g_mainCurrentPlayer = 0;
             else
             {
@@ -137,65 +149,67 @@ extern "C" void NitroMain(void)
                 g_mainSelectedPlayerMode = SubModeValueTable[g_mainCurrentPlayer].mode;
             }
         }
+        // Wireless signal icon: its sub-screen OAM entry and palette colours.
         void *context = GetGlobalContext();
-        int displayValue = func_020a3788();
-        func_0209a6cc((unsigned char *)context + 4, 0x07000400, 0x050007f4, displayValue);
-        if (state > 0 && SessionState.state == 1)
+        int iconTile = func_020a3788();
+        func_0209a6cc((unsigned char *)context + 4, 0x07000400, 0x050007f4, iconTile);
+        if (wirelessState > WIRELESS_IDLE && SessionState.state == SESSION_SETTLING)
         {
-            SessionState.state = 2;
+            SessionState.state = SESSION_DISCONNECTING;
             g_mainBusyOverride = 1;
         }
-        // A pending disconnect owns this frame until the manager becomes idle.
-        if (SessionState.state == 2)
+        // Nothing else runs until the link is powered off.
+        if (SessionState.state == SESSION_DISCONNECTING)
         {
-            if (func_02090ecc(wireless))
+            if (func_02090ecc(wireless)) // a wireless request is still in progress
                 continue;
-            if (state == 0)
+            if (wirelessState == WIRELESS_IDLE)
             {
-                SessionState.state = 1;
+                SessionState.state = SESSION_SETTLING;
                 continue;
             }
             wifi_PowerOffReset(wireless);
             continue;
         }
-        if (waiting == 0)
-            func_0209ad08();
+        if (waitingForPeers == 0)
+            func_0209ad08(); // send the sub screen's sprites to OAM
         GetGlobalContext();
         if (!_Z11Game_IsBusyv())
             func_0204f7ac();
-        func_0202a190();
+        func_0202a190(); // read the buttons
+        // Exchange the players' data; the result is a set of link status flags.
         g_mainFrameButtons = func_0204ee64(g_stageSlots, g_mainStageSettings.flag != 0);
         GetGlobalContext();
         if (!_Z11Game_IsBusyv())
-            g_mainFrameButtons |= 0x8383;
-        // Accumulate link delay while peers are waiting; recover gradually afterward.
-        if (wireless->heap && (state == 8 || state == 11))
+            g_mainFrameButtons |= LINK_STATUS_LOCAL;
+        // Skip the frame while peers' data is late, and reset the link if the lag adds up.
+        if (wireless->heap && (wirelessState == WIRELESS_PARENT_SHARING || wirelessState == WIRELESS_CHILD_SHARING))
         {
-            waiting = func_020921b0(wireless);
-            if (waiting)
+            waitingForPeers = func_020921b0(wireless);
+            if (waitingForPeers)
             {
-                velocity += 82;
-                if (velocity > 4096)
-                    velocity = 4096;
+                lagSpeed += LAG_SPEED_UP;
+                if (lagSpeed > LAG_SPEED_MAX)
+                    lagSpeed = LAG_SPEED_MAX;
                 continue;
             }
-            velocity -= 41;
-            lag += velocity;
+            lagSpeed -= LAG_SLOW_DOWN;
+            lag += lagSpeed;
             if (lag < 0)
             {
-                velocity = 0;
+                lagSpeed = 0;
                 lag = 0;
             }
         }
         else
         {
             lag = 0;
-            velocity = 0;
-            waiting = 0;
+            lagSpeed = 0;
+            waitingForPeers = 0;
         }
-        if (lag > 0x64000)
+        if (lag > LAG_LIMIT)
             wifi_Reset(wireless);
-        // Dispatch the selected main/sub modes, finish graphics/audio, then yield.
+        // Run the frame: main mode, queued commands, sub mode, outgoing player data, fade and sound.
         ++g_frameCounter;
         func_02028140();
         func_020828b8();

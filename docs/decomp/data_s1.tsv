@@ -1,5 +1,4 @@
-0x0208bcc4	data: {0x0211aa94,0x20000},{0x0211aac0,0x10000} (not code; symbols.txt mis-typed as thumb func)	16	thumb	TODO	-	Four-word table is carried by src/carve/g_0208bc9c.cpp; the first ARM word at 0x0208bcd4 is ResBase::ResBase.
-0x0208bcd8	ResBase::ResBase [C2] (true start 0x0208bcd4, size 0x10)	8	arm	MATCH	src/carve/g_0208bc9c.cpp	top-level asm constructor; whole PAL source-swap unit is byte-identical.
+0x0208bcd4	_ZN7ResBaseC2Ev	16	arm	MATCH	src/carve/g_0208bc9c.cpp	C++ constructor including the vtable literal. The preceding 56 bytes are SpriteLiterals, not Thumb code.
 0x0208bce4	ResBase::~ResBase [D1, vf00]	4	arm	MATCH	src/data/s1_DataMgr.cpp	4 bytes, 0 relocs masked
 0x0208bce8	ResBase::~ResBase [D0 deleting, vf01]	20	arm	MATCH	src/data/s1_DataMgr.cpp	20 bytes, 1 relocs masked
 0x0208bcfc	ResBase::~ResBase [D2 base-object dtor]	4	arm	MATCH	src/data/s1_DataMgr.cpp	4 bytes, 0 relocs masked

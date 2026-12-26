@@ -1,4 +1,5 @@
 #include "../region.h"
+#include "message_window.h"
 
 extern "C" void MI_CpuFill8(...);
 
@@ -649,67 +650,70 @@ struct WinMsgOp {
     virtual void run(void *surface, s32 pos);
 };
 
-// rom: 0x0204b4dc WinUpdate   per-frame step of one window's message
+// WinUpdate: types a message window's text, called every frame. Waits out the pause and the character
+// delay, then runs the message's commands until enough characters are drawn. Holding A speeds up the
+// messages that allow it.
+// rom: 0x0204b4dc WinUpdate
 void WinUpdate(void *pv)
 {
-    u8 *o = (u8 *)pv;
-    u8 idx;
-    s32 step;
-    s16 n;
-    if (o[0xdd]) {
-        o[0xdd]--;
+    MessageWindow *win = (MessageWindow *)pv;
+    u8 player;
+    s32 elapsed;
+    s16 charsLeft;
+    if (win->pauseFrames) {
+        win->pauseFrames--;
         return;
     }
-    if (((s8 *)o)[0xde]) ((s8 *)o)[0xde]--;
+    if (win->soundDelay) win->soundDelay--;
     {
         void *ctx = GetGlobalContext();
-        idx = g_0212c504[0];
-        if (!_Z11Game_IsBusyv(ctx)) idx = *WmManager_instance();
+        player = gLocalPlayer[0];
+        if (!_Z11Game_IsBusyv(ctx)) player = *WmManager_instance();
     }
-    if (o[0x25] != 2) {
-        step = 1;
-        if (g_0212c58c[idx] & 1) {
-            if (WinHideCheck(o)) {
-                o[0xe7] = step;
-                step = 5;
+    if (win->kind != MSGWIN_BANNER) {
+        elapsed = 1;
+        if (gPlayerKeys[player] & MSGWIN_KEY_A) {
+            if (Message_CanFastForward(win)) {
+                win->fastForward = elapsed;
+                elapsed = 5;
             }
         }
     } else {
-        u8 f;
-        step = 2;
-        f = g_entTick[0x11];
-        if ((f & 0x80) && (f & 3) == g_0212c504[0]) return;
+        u8 hold;
+        elapsed = 2;
+        hold = g_entTick[BANNER_HOLD_INDEX];
+        if ((hold & BANNER_HOLD_SET) && (hold & BANNER_HOLD_PLAYER) == gLocalPlayer[0]) return;
     }
-    ((s8 *)o)[0xda] -= (s8)step;
-    if ((s8)o[0xda] > 0) return;
-    n = 0;
+    win->charDelay -= (s8)elapsed;
+    if (win->charDelay > 0) return;
+    charsLeft = 0;
     do {
-        n++;
-        ((s8 *)o)[0xda] += ((s8 *)(void *)data_020d7c18)[((WinBf4 *)(o + 0xe))->lo];
-    } while ((s8)o[0xda] <= 0);
-    func_020a0624(*(void **)o);
+        charsLeft++;
+        win->charDelay += gFramesPerChar[win->textSpeed];
+    } while (win->charDelay <= 0);
+    TextSurface_ClearDrawn(win->surface);
     do {
-        u8 *m = *(u8 **)(o + 4);
-        s16 i = *(s16 *)(o + 0x30);
-        WinMsgOp *t;
-        if (i == *(s32 *)(m + 0x24)) return;
-        t = (*(WinMsgOp ***)(m + 0x20))[i];
-        if (t->count()) {
-            t->run(*(void **)o, *(s16 *)(o + 0x32));
-            *(s16 *)(o + 0x32) += 1;
-            if (*(s16 *)(o + 0x32) == t->count()) {
-                *(s16 *)(o + 0x32) = 0;
-                *(s16 *)(o + 0x30) += 1;
+        MessageInterp *interp = win->interp;
+        s16 index = win->command;
+        WinMsgOp *command;
+        if (index == interp->commandCount) return;
+        command = ((WinMsgOp **)interp->commands)[index];
+        if (command->count()) {
+            command->run(win->surface, win->commandPos);
+            win->commandPos += 1;
+            if (win->commandPos == command->count()) {
+                win->commandPos = 0;
+                win->command += 1;
             }
         } else {
-            t->run(*(void **)o, 0);
-            *(s16 *)(o + 0x32) = 0;
-            *(s16 *)(o + 0x30) += 1;
+            command->run(win->surface, 0);
+            win->commandPos = 0;
+            win->command += 1;
         }
-        if (!((s32 (*)(void *))func_020a0630)(*(void **)o)) return;
-        if (o[0xdd] || o[0xd2]) return;
-        if (o[0xe7]) n = 2;
-    } while (--n > 0);
+        if (!TextSurface_HasDrawn(win->surface)) return;
+        if (win->pauseFrames || win->pageState) return;
+        if (win->fastForward) charsLeft = 2;
+    } while (--charsLeft > 0);
 }
 
 // rom: 0x0204b6f4 WinHideArm   count the window down and pick the next page set

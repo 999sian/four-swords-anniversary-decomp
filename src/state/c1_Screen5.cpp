@@ -18,6 +18,7 @@
 // rom: 0x0209db38 Vram_LoadPalB
 // rom: 0x0209db80 Vram_LoadObjPal
 #include "state.h"
+#include "screen5.h"
 
 // ---- registers ---------------------------------------------------------------------------
 #define REG_BG3CNT_SUB (*(vu16*)0x0400100e)
@@ -83,12 +84,7 @@ struct VramCopy {                // g_sub + 0x2EB0: 4 pending copies (0x18 bytes
     u8 pad[0x10];
 };
 
-struct DlArena {                 // g_dl (g_sub + 0x2000): display-list arena header
-    u8 pad0[0xf3c];
-    u32 f3c, f40, f44, f48;      // +0xF3C screen transition words
-    u8 pad1[0x18];               // +0xF4C (record count lives at +0xF50)
-    u32 f64, f68, f6c, f70;      // +0xF64
-};
+
 
 // ---- the deferred VRAM load queues (inside the shared blob, g_sub+0x2F7C..) ---------------
 struct VramReq {                 // 12-byte load request: n bytes from src to VRAM offset off
@@ -145,68 +141,63 @@ struct GlobalScrollContext {
 
 #define WORK_SUB (*(WorkArea**)(g_sub + 0x310c))
 
-// ------------------------------------------------------------------------------------------
-// SubMode27_v2 @0x0209D78C (enter): bring up screen 5's backgrounds, objects and UI object.
+// Enters screen 5: loads the backgrounds and the players' sprites, puts each player's character in its panel,
+// opens the screen's texts in the console's language and fades in.
 void Screen5_Enter(void) {
-    int n = 0;
+    int zero = 0;
     WORK_SUB->phase = 0;
     WORK_SUB->subPhase = 0;
-    Subtask_InitBgSub(n);
+    Subtask_InitBgSub(zero);
     REG_BG3CNT_SUB = (REG_BG3CNT_SUB & 0x43) | 0x1010;
-    // the transition words are addressed through g_dl itself; a kept local pointer makes mwcc
-    // schedule the LoadGfxSetC arguments differently.
-    ((DlArena*)g_dl)->f3c = 0;
-    ((DlArena*)g_dl)->f40 = 0;
-    ((DlArena*)g_dl)->f44 = 0;
-    ((DlArena*)g_dl)->f48 = 0;
-    ((DlArena*)g_dl)->f64 = 0;
-    ((DlArena*)g_dl)->f68 = 0xffffffff;
-    ((DlArena*)g_dl)->f6c = 0;
-    ((DlArena*)g_dl)->f70 = 0;
-    Subtask_LoadGfxSetC(44, -1, 45);
-    Subtask_LoadGfxSetB(18, 19, 20);
-    Subtask_LoadVarGfxB(n, 0x2000);
-    // load resource 21 as this screen's NSCR and hand it to BG bank 1.  The local pointer must
-    // be declared right here (not at the top of the function): mwcc keeps it in r4 only when
-    // its definition sits next to its first use.
-    GfxScr5* g = (GfxScr5*)(g_sub + 0x9c);
-    g->p10 = g_subtaskPack + Pack_Offset(21);
-    u32 size = Pack_Size(21);
-    u8* buf = (u8*)Heap_Alloc(size, 32);
-    func_02015d0c(g->p10, buf, size);
-    g->p10 = buf;
-    parse_NSCR(buf, &g->scr);
-    Cache_Flush(g->scr->data, g->scr->size);
-    Vram_LoadScr(1, g->scr->data, 0, g->scr->size);
-    Obj_Init0(n);
-    Subtask_LoadGfxSetA(23, 26, 27, 28);
+    // Through g_dl each time: a pointer kept in a local changes the order of the code below.
+    g_dl.f3c = 0;
+    g_dl.f40 = 0;
+    g_dl.f44 = 0;
+    g_dl.f48 = 0;
+    g_dl.f64 = 0;
+    g_dl.f68 = 0xffffffff;
+    g_dl.f6c = 0;
+    g_dl.f70 = 0;
+    Subtask_LoadGfxSetC(PACK_SCREEN5_BG3_CHR, PACK_NONE, PACK_SCREEN5_BG3_SCR);
+    Subtask_LoadGfxSetB(PACK_PANEL_CHR, PACK_PANEL_PAL, PACK_PANEL_BG2_SCR);
+    Subtask_LoadVarGfxB(zero, 0x2000);
+    // The panels' screen map is changed while the screen is up, so it needs a copy in RAM.
+    GfxScr5* panelGfx = (GfxScr5*)gPanelGfx;
+    panelGfx->p10 = g_subtaskPack + Pack_Offset(PACK_PANEL_BG1_SCR);
+    u32 size = Pack_Size(PACK_PANEL_BG1_SCR);
+    u8* file = (u8*)Heap_Alloc(size, 32);
+    MI_CpuCopy8(panelGfx->p10, file, size);
+    panelGfx->p10 = file;
+    parse_NSCR(file, &panelGfx->scr);
+    Cache_Flush(panelGfx->scr->data, panelGfx->scr->size);
+    Vram_LoadScr(1, panelGfx->scr->data, 0, panelGfx->scr->size);
+    Obj_Init0(zero);
+    Subtask_LoadGfxSetA(PACK_PLAYER_PAL, PACK_PLAYER_CHR, PACK_PLAYER_CELLS, PACK_PLAYER_ANIMS);
     Subtask_LoadVarGfxA(1, 0x2000);
-    GfxA5* a = (GfxA5*)(g_sub + 0x1c);
-    for (int i = 0; i < 4; i++) {
-        // both element pointers are declared before either is stored to; moving a declaration
-        // down next to its first store re-colours r4/r5/r6 and breaks the match.
-        VramCopy* v = &((VramCopy*)(g_sub + 0x2eb0))[i];
-        ObjDesc* e = &((ObjDesc*)(g_sub + 0x1e0))[i];
-        v->dst = 0x2c000;
-        v->off = (i * 32 + 48) << 12;
-        e->id = (u16)i;
-        e->size = 0x1000;
-        e->data = Subtask_AllocSlot(&e->slot);
-        func_020c4010(e->data, func_020c2e00(a->anim, e->id), a->cell);
+    GfxA5* objGfx = (GfxA5*)gObjGfx;
+    for (int i = 0; i < SCREEN5_PLAYERS; i++) {
+        PlayerPane* pane = &gPlayerPanes[i];
+        PlayerAnim* anim = &gPlayerAnims[i];
+        pane->x = PLAYER_PANE_X << FX_BITS;
+        pane->y = (i * PLAYER_PANE_HEIGHT + PLAYER_PANE_TOP) << FX_BITS;
+        anim->sequence = (u16)i;
+        anim->speed = FX_ONE;
+        anim->cellAnim = Subtask_AllocSlot(&anim->slot);
+        NNS_G2dInitCellAnimation(anim->cellAnim, NNS_G2dGetAnimSequenceByIdx(objGfx->anim, anim->sequence),
+                                 objGfx->cell);
     }
     GetGlobalContext();
-    int lang = GetLanguage();
-    // re-read the parsed NSCR out of the blob instead of reusing `g`: the ROM does not keep the
-    // GfxScr5 pointer alive past Vram_LoadScr.
-    ScrData* scr = ((SubBlob5*)g_sub)->parsedScr;
-    ((Screen5UiObj*)data_0211c168)->scrDataPtr = (u32)scr->data;
-    func_020a2b14(data_0211c168, lang, n);
+    int language = GetLanguage();
+    // The same map as panelGfx->scr, read again
+    ScrData* panelMap = ((SubBlob5*)g_sub)->parsedScr;
+    ((Screen5UiObj*)gTextLayout)->scrDataPtr = (u32)panelMap->data;
+    TextLayout_Open(gTextLayout, language, zero);
     Gfx2_0(0x100);
-    GlobalScrollContext* ctx = (GlobalScrollContext*)GetGlobalContext();
-    ctx->scrollX = n;
-    ctx->scrollY = n;
-    REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0x1f00) | 0x1e00;
-    Dl_Op4(0x1000);
+    GlobalScrollContext* context = (GlobalScrollContext*)GetGlobalContext();
+    context->scrollX = zero;
+    context->scrollY = zero;
+    REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~DISPCNT_PLANES) | DISPCNT_BG1_BG2_BG3_OBJ;
+    Fade_In(0x1000);
 }
 
 // ------------------------------------------------------------------------------------------

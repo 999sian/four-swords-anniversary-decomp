@@ -267,7 +267,7 @@ void OS_FreeToHeap(int arena, int heap, void* ptr)
 extern void OS_Terminate(void);
 extern u16 data_037fc588[2];
 // rom: 0x037c44e8 OSi_CommonCallback
-void OSi_CommonCallback(u32 tag, u32 data)
+void OSi_CommonCallback(int tag, u32 data, int error)
 {
     u16 command = (u16)((data & 0x7f00) >> 8);
     if (command == 0x10) {
@@ -1515,7 +1515,7 @@ out:
 #endif
 
 #if ARM7_FUNCTION == 69
-typedef struct { u8 pad[22]; u8 data; u8 status; } SdioReq;
+typedef struct SdioTransferReq { u8 pad[22]; u8 data; u8 status; } SdioReq;
 typedef struct SdioDev {
     u8 pad[16];
     int (*issue)(struct SdioDev* d, SdioReq* r);

@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Carved unit 0x02018090-0x02018fac: every function of the range in ROM order.
 // Bodies were moved here from their slice sources (each keeps its ledger history);
 // trivial lifts are link-ready asm transcriptions of the ROM.
@@ -17,8 +18,6 @@ extern "C" void func_0218a5b8(...);
 // CP15 cache maintenance, the vsnprintf shims, and the EWRAM flag records.
 //
 // Conventions fixed by measurement on this unit's own bytes (see docs/decomp/r1b.tsv):
-//   * `OS_RestoreInterrupts` is a varargs NO-ARG call.  A typed parameter makes mwcc
-//     materialise the argument and costs 4 bytes on every function in the band.
 //   * The `x = (w & m) != 0` predicate is written DIRECTLY into the consuming test.
 //     Bound to a helper or a named local, mwcc materialises a `movne/moveq` pair.
 //   * CP15 and CPSR moves are unreachable from C; `__asm { mcr/mrc }` emits them
@@ -51,10 +50,8 @@ extern "C" void MI_CpuFill8(...);
 
 extern "C" void func_0200f69c(...);
 
-EXTERN_C_DECL void func_02019704(...);
 EXTERN_C_DECL void func_0201aff8(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0201b00c(...);
 
 static inline s32 R1b_bit(u32 w, u32 m) { return (w & m) != 0; }
@@ -85,8 +82,6 @@ typedef int OSArenaId;
 typedef int OSHeapHandle;
 typedef unsigned int OSIntrMode;
 extern u32 OSi_DeliverArg[]; // 0x02129cac
-extern OSIntrMode OS_DisableInterrupts(void); // 0x02019704
-extern OSIntrMode OS_RestoreInterrupts(OSIntrMode); // 0x02019718
 typedef int s32;
 typedef struct {
     void *head;
@@ -128,8 +123,6 @@ extern "C" void OS_FreeToHeap(OSArenaId id, OSHeapHandle heap, void *ptr);
 #define F_021893f8 R1C_F_021893f8
 #define g_04000248 R1C_g_04000248
 #define g_04000249 R1C_g_04000249
-#define func_02019704 R1C_func_02019704
-#define func_02019718 R1C_func_02019718
 // Slice r1, unit C: 0x02010300-0x0201faac (48 functions / 6744 bytes) from chunk_c.txt.
 //
 // This chunk is the card / heap / event-queue half of the band, not the word-flagged status
@@ -142,8 +135,6 @@ extern "C" void OS_FreeToHeap(OSArenaId id, OSHeapHandle heap, void *ptr);
 //   * a `switch`-shaped physical-address decoder (0x020131b8) and an event-key decoder
 //     (0x0201c958) - both plain C `switch`, both with the ROM's `add pc,pc,rX,lsl #2`.
 //
-// Every callee is declared varargs-no-arg where the ROM passes no argument setup, because a
-// typed parameter makes mwcc materialise the register and the function loses its exact size.
 #define EXTERN_C_DECL extern "C"
 
 #include "r1c.h"
@@ -158,8 +149,6 @@ extern "C" void func_0201849c(...);
 
 extern "C" void func_0201ecc0(...);
 
-EXTERN_C_DECL int func_02019704();
-EXTERN_C_DECL int func_02019718();
 
 #undef F_0200f69c
 #undef F_020102d4
@@ -176,8 +165,6 @@ EXTERN_C_DECL int func_02019718();
 #undef F_021893f8
 #undef g_04000248
 #undef g_04000249
-#undef func_02019704
-#undef func_02019718
 // (forward declarations: ROM order differs from the old file order)
 extern "C" void OS_InitMutex(u32* p);
 void R1c_CacheCleanAll(void);
@@ -187,7 +174,6 @@ u32 R1c_DCR(void);
 void R1c_SetShifted(void* p, u32 b, u32 c);
 
 // ===== declarations from src/regions/w5_f1.cpp =====
-#define func_02019704 W5_F1_func_02019704
 #define OS_LockMutex W5_F1_OS_LockMutex
 #define OS_TryLockMutex W5_F1_OS_TryLockMutex
 #define DC_FlushRange W5_F1_DC_FlushRange
@@ -215,7 +201,6 @@ extern "C" void func_0201a1dc(...);
 extern "C" void func_0201849c(...);
 extern "C" void func_0201cd30(...);
 
-extern "C" void func_02019718(...);
 extern "C" void a5_alloc(...);
 extern "C" void func_02018428(...);
 extern "C" void func_02017f64(...);
@@ -241,17 +226,13 @@ void OS_WakeupThread(void);
 void OS_LockMutex(void);
 void OS_TryLockMutex(void);
 void func_0201832c(void);
-void func_02018c98(void);
-void func_02018cd8(void);
 void func_02018d78(void);
 void func_02018e80(void);
-void func_02019704(void);
 void func_02019fa0(void);
 void func_0201b020(void);
 void func_0201d70c(void);
 void func_0201d96c(void);
 
-#undef func_02019704
 #undef OS_LockMutex
 #undef OS_TryLockMutex
 #undef DC_FlushRange
@@ -261,8 +242,6 @@ struct OSMutexK;
 extern "C" void OS_LockMutex(OSMutexK* mutex);
 extern "C" int OS_TryLockMutex(OSMutexK* mutex);
 void func_0201832c(void);
-void func_02018c98(void);
-void func_02018cd8(void);
 void func_02018d78(void);
 void func_02018e80(void);
 
@@ -275,8 +254,6 @@ void func_02018e80(void);
 #define F_0201af7c R1D_F_0201af7c
 #define F_02010208 R1D_F_02010208
 #define F_02019dd4 R1D_F_02019dd4
-#define F_02019704 R1D_F_02019704
-#define F_02019718 R1D_F_02019718
 // Slice r1, unit D: 0x020103E0 .. 0x0201FE50 (48 functions, 6744 bytes).
 // Every address in /tmp/r1/chunk_d.txt is claimed here.  Rows live in
 // docs/decomp/r1d.tsv; the `// rom:` line is what tools/cmp.py and
@@ -299,9 +276,7 @@ extern "C" void func_0201cc4c(...);
 
 extern "C" void func_0201c7c4(...);
 
-EXTERN_C_DECL void func_02019704(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void FSi_TranslateCommand(...);
 
 // ===================================================================== CP15
@@ -317,8 +292,6 @@ EXTERN_C_DECL void FSi_TranslateCommand(...);
 #undef F_0201af7c
 #undef F_02010208
 #undef F_02019dd4
-#undef F_02019704
-#undef F_02019718
 // (forward declarations: ROM order differs from the old file order)
 void Tree_InsertChild(R1dTree* parent, R1dTree* node);
 void Dcache_CleanByMva(void);
@@ -353,9 +326,7 @@ EXTERN_C_DECL s32 func_0201cc4c(void);
 #undef FSi_TranslateCommand
 #undef func_0201cc4c
 // (forward declarations: ROM order differs from the old file order)
-void R1g_CacheRange(u32 a, u32 n);
 void R1g_DcacheInv(void* p);
-u32 R1g_DcacheClean(void);
 void R1g_Call2(void);
 
 // ===== declarations from src/regions/r1h.cpp =====
@@ -364,9 +335,7 @@ void R1g_Call2(void);
 
 #include "r1h.h"
 
-extern "C" void func_02019704(...);
 
-extern "C" void func_02019718(...);
 
 // (declarations found between functions in src/regions/r1h.cpp)
 extern u8 R1h_OsListHead[];
@@ -467,9 +436,7 @@ EXTERN_C_DECL void func_0201ee4c(...);
 
 EXTERN_C_DECL void func_0201ec48(...);
 
-EXTERN_C_DECL void func_02019704(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0200f69c(...);
 EXTERN_C_DECL void func_0201cc4c(...);
 EXTERN_C_DECL void func_0201ecc0(...);
@@ -499,7 +466,6 @@ s64 R1e_ReadDesc(void);
 #define F_020102d4 R1I_F_020102d4
 #define F_020119c4 R1I_F_020119c4
 #define F_0201276c R1I_F_0201276c
-#define F_02019704 R1I_F_02019704
 #define F_0201aff8 R1I_F_0201aff8
 #define F_0201849c R1I_F_0201849c
 #define F_0201b00c R1I_F_0201b00c
@@ -540,8 +506,6 @@ EXTERN_C_DECL s32  F_0200f69c(...);
 EXTERN_C_DECL void F_020102d4(void*);
 EXTERN_C_DECL void F_020119c4(void*, s32, s32);
 EXTERN_C_DECL s32  F_0201276c(R1Obj*);
-EXTERN_C_DECL void* F_02019704(void);
-EXTERN_C_DECL void F_02019718(void*);
 EXTERN_C_DECL void F_0201aff8(void);
 EXTERN_C_DECL void F_0201849c(R1iLink*, s32);
 EXTERN_C_DECL void F_0201b00c(void);
@@ -555,7 +519,6 @@ EXTERN_C_DECL void F_0201b00c(void);
 #undef F_020102d4
 #undef F_020119c4
 #undef F_0201276c
-#undef F_02019704
 #undef F_0201aff8
 #undef F_0201849c
 #undef F_0201b00c
@@ -616,10 +579,10 @@ struct OSMessageQueue {
 s32 R1b_Pop(R1bNode* self, u32* out, u32 flag)
 {
     OSMessageQueue* mq = (OSMessageQueue*)self;
-    OSIntrMode im = OS_DisableInterrupts();
+    OSIntrMode im = func_02019704();
     while (mq->count == 0) {
         if (!(flag & 1)) {
-            OS_RestoreInterrupts(im);
+            R1h_EnableIrq(im);
             return 0;
         }
         OS_SleepThread(&mq->recvWait);
@@ -630,17 +593,17 @@ s32 R1b_Pop(R1bNode* self, u32* out, u32 flag)
     mq->head = (mq->head + 1) % mq->capacity;
     mq->count--;
     OS_WakeupThread(&mq->sendWait);
-    OS_RestoreInterrupts(im);
+    R1h_EnableIrq(im);
     return 1;
 }
 
 // rom: 0x02018130 OS_JamMessage
 BOOL OS_JamMessage(OSMessageQueue *mq, void *msg, s32 flags)
 {
-    OSIntrMode im = OS_DisableInterrupts();
+    OSIntrMode im = func_02019704();
     while (mq->capacity <= mq->count) {
         if (!(flags & 1)) {
-            OS_RestoreInterrupts(im);
+            R1h_EnableIrq(im);
             return 0;
         }
         OS_SleepThread(&mq->sendWait);
@@ -649,7 +612,7 @@ BOOL OS_JamMessage(OSMessageQueue *mq, void *msg, s32 flags)
     mq->slots[mq->head] = msg;
     mq->count++;
     OS_WakeupThread(&mq->recvWait);
-    OS_RestoreInterrupts(im);
+    R1h_EnableIrq(im);
     return 1;
 }
 
@@ -678,7 +641,7 @@ extern "C" void OS_LockMutex(OSMutexK* mutex)
     u32* thread;
     u32 zero = 0;
 
-    irq = OS_DisableInterrupts();
+    irq = func_02019704();
     thread = (u32*)OSi_ThreadInfo[1];
     for (;;) {
         if (OS_TryLockMutex(mutex) != 0)
@@ -687,7 +650,7 @@ extern "C" void OS_LockMutex(OSMutexK* mutex)
         OS_SleepThread((OSThreadQueue*)mutex);
         thread[33] = zero;
     }
-    OS_RestoreInterrupts(irq);
+    R1h_EnableIrq(irq);
 }
 
 // rom: 0x02018240 OS_UnlockMutex
@@ -718,7 +681,7 @@ extern "C" void func_02018250(u8* thread)
 extern "C" int OS_TryLockMutex(OSMutexK* self)
 {
     SDKMutexView* mutex = (SDKMutexView*)self;
-    u32 irq = OS_DisableInterrupts();
+    u32 irq = func_02019704();
     void* owner = mutex->owner;
     void* current = (void*)OSi_ThreadInfo[1];
     int result;
@@ -735,7 +698,7 @@ extern "C" int OS_TryLockMutex(OSMutexK* self)
         result = 1;
         mutex->count = (count & 0xff000000) | ((count + 1) & ~0xff000000);
     }
-    OS_RestoreInterrupts(irq);
+    R1h_EnableIrq(irq);
     return result;
 }
 
@@ -751,14 +714,14 @@ struct SDKMutexPlain { OSThreadQueue queue; void* owner; u32 count; SDKMutexView
 #define THR() ((void*)((u32*)OSi_ThreadInfo)[1])
 extern "C" void _Z13func_0201832cv(SDKMutexView* mutex, u32 type)
 {
-    u32 irq = OS_DisableInterrupts();
+    u32 irq = func_02019704();
     int wake = 0;
     void* current = THR();
     u32 kind;
     u32 count;
 
     if (type != 0 && type != (PCNT(mutex) & 0xff000000)) {
-        OS_RestoreInterrupts(irq);
+        R1h_EnableIrq(irq);
         return;
     }
     count = VCNT(mutex);
@@ -780,7 +743,7 @@ extern "C" void _Z13func_0201832cv(SDKMutexView* mutex, u32 type)
             wake = 1;
         break;
     default:
-        OS_RestoreInterrupts(irq);
+        R1h_EnableIrq(irq);
         return;
     }
     if (wake) {
@@ -789,7 +752,7 @@ extern "C" void _Z13func_0201832cv(SDKMutexView* mutex, u32 type)
         VCNT(mutex) = VCNT(mutex) & ~0xff000000;
         OS_WakeupThread(&mutex->queue);
     }
-    OS_RestoreInterrupts(irq);
+    R1h_EnableIrq(irq);
 }
 
 // rom: 0x02018404 Tree_InsertChild
@@ -845,16 +808,17 @@ _L2018458:
 }
 
 // rom: 0x02018480 R1g_CacheRange
-asm void R1g_CacheRange(u32 a, u32 n)
+extern "C" void R1g_CacheRange(const void* start, unsigned int n)
 {
-    add r1, r1, r0
-    bic r0, r0, #0x1f
-_L2018488:
-    mcr p15, 0, r0, c7, c6, 1
-    add r0, r0, #0x20
-    cmp r0, r1
-    blt _L2018488
-    bx lr
+    u32 a = (u32)start;
+
+    n += a;
+    a &= ~31u;
+    do {
+        __asm("mcr p15, 0, %0, c7, c6, 1" : : "r"(a));
+        a += 32;
+    } while ((s32)a < (s32)n);
+
 }
 
 // rom: 0x0201849c R1h_DCFlushRange
@@ -941,51 +905,56 @@ extern "C" void OS_Init_veneer(void)
 // defaults (backlight 0xffff, gain 0xff, contrast 0xff) guarded on a "already done"
 // flag, then eight subsystem calls.
 // rom: 0x0201853c R1e_BringUp
-asm void R1e_BringUp(void)
+void OS_InitVAlarm(void);
+void R1e_ResetIndex(void);
+extern "C" const unsigned int data_02119b90[];
+#pragma opt_common_subs off
+void R1e_BringUp(void)
 {
-    stmfd sp!, {r3, lr}
-    bl func_0201a064
-    bl func_020185e8
-    bl func_02017160
-    bl func_02018704
-    bl func_02016dc8
-    bl func_02016fd4
-    bl func_02018d18
-    bl func_020166c8
-    bl func_020192f4
-    bl func_02019988
-    bl func_02017714
-    bl func_020197f4
-    ldr r0, =REGW(0x02129b90, 0x02129b70, 0x02129c50)
-    ldr r1, [r0]
-    cmp r1, #0
-    bne _L20185c4
-    mov lr, #1
-    ldr r3, =0x2fffc30
-    rsb ip, lr, #0x10000
-    mov r1, #0xff
-    strh ip, [r3]
-    strb r1, [r3, #2]
-    strb r1, [r3, #3]
-    strb r1, [r3, #4]
-    ldrb r2, [r3, #5]
-    sub r1, r1, #0x100
-    str lr, [r0]
-    bic r0, r2, #1
-    and r0, r0, #0xff
-    bic r0, r0, #2
-    strb r0, [r3, #5]
-    strh ip, [r3, #6]
-    str r1, [r3, #8]
-_L20185c4:
-    bl func_020a380c
-    bl func_0201556c
-    bl func_0201aa50
-    bl func_0201c8b8
-    bl func_02018510
-    bl func_02019fa0
-    ldmia sp!, {r3, pc}
+    struct ModuleInfo {
+        u16 moduleId;
+        u8 exLsiId[3];
+        u8 isAgbCartridge : 1;
+        u8 detectPullOut : 1;
+        u8 reserved : 6;
+        u16 makerCode;
+        u32 gameCode;
+    };
+
+    func_0201a064();
+    OS_InitArena();
+    func_02017160();
+    func_02018704();
+    func_02016dc8();
+    func_02016fd4();
+    func_02018d18();
+    func_020166c8();
+    OS_InitVAlarm();
+    R1e_ResetIndex();
+    func_02017714();
+    func_020197f4();
+
+    if (!data_02119b90[0x10000 / 4]) {
+        ModuleInfo* info = (ModuleInfo*)0x02fffc30;
+        *(u32*)&data_02119b90[0x10000 / 4] = 1;
+        info->moduleId = 0xffff;
+        info->exLsiId[0] = 0xff;
+        info->exLsiId[1] = 0xff;
+        info->exLsiId[2] = 0xff;
+        info->isAgbCartridge = 0;
+        info->detectPullOut = 0;
+        info->makerCode = 0xffff;
+        info->gameCode = 0xffffffff;
+    }
+
+    func_020a380c();
+    func_0201556c();
+    func_0201aa50();
+    func_0201c8b8();
+    R1i_HwWait();
+    static_cast<void (*)(void)>(func_02019fa0)();
 }
+#pragma opt_common_subs reset
 #undef func_02018704
 #undef func_02018d18
 
@@ -1215,11 +1184,11 @@ void *OS_AllocFromHeap(OSArenaId id, OSHeapHandle heap, u32 size)
     Cell* cell;
     Cell* newCell;
     u32 leftoverSize;
-    OSIntrMode enabled = OS_DisableInterrupts();
+    OSIntrMode enabled = func_02019704();
 
     info = OSiHeapInfo[id];
     if (info == NULL) {
-        OS_RestoreInterrupts(enabled);
+        R1h_EnableIrq(enabled);
         return NULL;
     }
     if (heap < 0)
@@ -1231,7 +1200,7 @@ void *OS_AllocFromHeap(OSArenaId id, OSHeapHandle heap, u32 size)
             break;
     }
     if (cell == NULL) {
-        OS_RestoreInterrupts(enabled);
+        R1h_EnableIrq(enabled);
         return NULL;
     }
     leftoverSize = cell->size - size;
@@ -1251,7 +1220,7 @@ void *OS_AllocFromHeap(OSArenaId id, OSHeapHandle heap, u32 size)
             hd->free = newCell;
     }
     hd->allocated = (Cell*)List_PushFront((R1dNode*)hd->allocated, (R1dNode*)cell);
-    OS_RestoreInterrupts(enabled);
+    R1h_EnableIrq(enabled);
     return (char*)cell + 0x20;
 }
 
@@ -1261,7 +1230,7 @@ extern "C" void OS_FreeToHeap(OSArenaId id, OSHeapHandle heap, void *ptr)
     HeapInfo* info;
     HeapDesc* hd;
     Cell* cell;
-    OSIntrMode enabled = OS_DisableInterrupts();
+    OSIntrMode enabled = func_02019704();
 
     info = OSiHeapInfo[id];
     if (heap < 0)
@@ -1270,7 +1239,7 @@ extern "C" void OS_FreeToHeap(OSArenaId id, OSHeapHandle heap, void *ptr)
     cell = (Cell*)((char*)ptr - 0x20);
     hd->allocated = DLExtract(hd->allocated, cell);
     hd->free = DLInsert(hd->free, cell);
-    OS_RestoreInterrupts(enabled);
+    R1h_EnableIrq(enabled);
 }
 
 // rom: 0x02018bd0 func_02018bd0
@@ -1348,10 +1317,9 @@ void R1g_DcacheInv(void* p) { __asm { mcr p15, 0, r0, c6, c3, 0 } }
 void R1h_DCInvMVA(u32 a) { __asm("mcr p15, 0, %0, c6, c4, 0" : : "r"(a)); }
 
 // rom: 0x2018c98 func_02018c98
-asm void func_02018c98(void)
+extern "C" void func_02018c98(u32 value)
 {
-    mcr p15, 0, r0, c6, c5, 0
-    bx lr
+    __asm("mcr p15, 0, %0, c6, c5, 0" : : "r"(value));
 }
 
 // ---------------------------------------------------------------- 0x02018ca0
@@ -1389,16 +1357,18 @@ u32 Cp15_ReadTcmC1(void) {
 u32 func_02018cc0(void) { u32 v; R1F_MRC_c6c2_0(v); return v; }
 
 // rom: 0x02018cc8 R1g_DcacheClean
-u32 R1g_DcacheClean(void) { __asm { mrc p15, 0, r0, c6, c3, 0 } }
+extern "C" u32 R1g_DcacheClean(void)
+{
+ u32 v; __asm("mrc p15, 0, %0, c6, c3, 0" : "=r"(v)); return v; 
+}
 
 // rom: 0x02018cd0 R1h_RdDCCmvac
 u32 R1h_RdDCCmvac(void) { u32 v; __asm("mrc p15, 0, %0, c6, c4, 0" : "=r"(v)); return v; }
 
 // rom: 0x2018cd8 func_02018cd8
-asm void func_02018cd8(void)
+extern "C" u32 func_02018cd8(void)
 {
-    mrc p15, 0, r0, c6, c5, 0
-    bx lr
+ u32 v; __asm("mrc p15, 0, %0, c6, c5, 0" : "=r"(v)); return v; 
 }
 
 // ---------------------------------------------------------------- 0x02018ce0
@@ -1593,12 +1563,12 @@ s64 R1e_ReadDesc(void)
 {
     volatile u16 timer;
     volatile u64 count;
-    OSIntrMode im = OS_DisableInterrupts();
+    OSIntrMode im = func_02019704();
     timer = *(volatile u16*)0x04000100;
     count = data_02129c60.counter & 0xffffffffffffull;
     if ((*(volatile u32*)0x04000214 & 8) && !(timer & 0x8000)) {
         count++;
     }
-    OS_RestoreInterrupts(im);
+    R1h_EnableIrq(im);
     return (count << 16) | timer;
 }

@@ -273,20 +273,20 @@ extern "C" void Mode2_FaceFieldAdvance(void); // 0x02048CB8, defined after Stage
 #pragma opt_propagation on
 extern "C" unsigned short data_0212c58c[4];
 extern "C" unsigned short g_0212c584[4];
-#pragma optimization_level 4
-#pragma opt_propagation on
+#pragma opt_loop_invariants off
 extern "C" void Mode2_StagePhase7Way(void)
 {
+    s16 amount;
     u8 i;
     u8 j = 0;
     M2TransitionState* st = (M2TransitionState*)g_0212C7C8;
     u8 nextMode = 5;
-    i = 0;
     do {
-        data_0212c58c[j] = i;
+        data_0212c58c[j] = 0;
         g_0212c584[j] = data_0212c58c[j];
         j++;
     } while (j < 4);
+    i = 0;
     switch (g_0212C4DC) {
     case 0:
         g_0212C540 = 1;
@@ -339,8 +339,13 @@ extern "C" void Mode2_StagePhase7Way(void)
             ((volatile M2Tick*)&g_entTick)->timer = 60;
             ((volatile M2TransitionState*)st)->flags |= 0x80;
             if (_Z11Game_IsBusyv(GetGlobalContext())) {
-                for (; i < st->count; i++)
-                    Msg_ShakeHp(((M2PhaseRecord*)En_table)[i].actor, (s16)digits);
+                if (i < st->count) {
+                    amount = (s16)digits;
+                    do {
+                        Msg_ShakeHp(((M2PhaseRecord*)En_table)[i].actor, amount);
+                        ++i;
+                    } while (i < st->count);
+                }
             } else Msg_ShakeHp(((M2PhaseRecord*)En_table)[0].actor, (s16)digits);
             st->flags &= 0x7f;
             if (_Z11Game_IsBusyv(GetGlobalContext())) {
@@ -422,7 +427,7 @@ extern "C" void Mode2_StagePhase7Way(void)
     MM06_EntityTick();
     func_020830ec();
 }
-#pragma opt_propagation on
+#pragma opt_loop_invariants reset
 // 0x02048948: the stage-result reveal.  Phase 0 steps the face classifier once per frame and
 // advances the countdown; phase 1 builds the reveal window and the two-player OAM; phase 2
 // tears the window down; phase 3 releases the graphics state.

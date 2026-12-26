@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 #ifndef G_02016440_TYPES_H
 #define G_02016440_TYPES_H
 typedef signed long s32;
@@ -14,7 +15,6 @@ typedef signed char s8;
 typedef short s16;
 typedef unsigned short u16;
 
-extern "C" void func_02016440(void);
 extern "C" void func_02016448(void);
 extern "C" void MI_UncompressLZ16(const void* src, void* dst);
 extern "C" void func_0201664c(u32 dmaNo, const void* src, void* dest, u32 size);
@@ -22,7 +22,6 @@ extern "C" void func_020166c8(void);
 extern "C" void func_020166e4(void);
 extern "C" void func_02016788(void);
 extern "C" void func_02016a84(unsigned long* obj, unsigned long* cb);
-extern "C" void func_02016af4(void);
 extern "C" void MIi_UncompressBackwardChecked(void);
 extern "C" void func_02016b4c(void);
 extern "C" void func_02016c00(u32 arg0, u32 arg1);
@@ -205,5 +204,3 @@ extern "C" void func_02017f04(void);
 extern "C" void func_02017f64(void);
 extern "C" unsigned int func_02017f9c(void);
 extern "C" int func_02017ffc(void* queue, void* message, int flags);
-extern "C" void _Z13func_02019704v(void);
-extern "C" void _Z13R1h_EnableIrqj(u32);

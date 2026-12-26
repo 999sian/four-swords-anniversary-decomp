@@ -33,6 +33,67 @@ void m2d_PlaySound(void* sound, int id, int volume);
 UIStatic* UIStatic_New(Allocator* a);                      // 0x020b88b0
 ManualButton* ManualButton_New(Allocator* a);              // 0x020b9258
 
+// What a touch on the panel asks the viewer to do: the x of handleInput's outPos (y is its argument)
+enum TocEventKind {
+    TOC_EVENT_NONE = 0,
+    TOC_EVENT_EXIT = 1,
+    TOC_EVENT_ARROWS = 2,           // the pager arrows were toggled; argument: arrowsOff
+    TOC_EVENT_OPEN = 3,             // buttons[0] was toggled; argument: flag172
+    TOC_EVENT_SECTION_PAGE = 4,     // show the page of the section just selected
+    TOC_EVENT_CHILD_PAGE = 5        // the same for one of its child pages
+};
+
+// Sound ids for func_020beda0
+enum ManualSound {
+    MANUAL_SOUND_PRESS = 0,
+    MANUAL_SOUND_ALREADY_SELECTED = 1,
+    MANUAL_SOUND_SELECT = 2,
+    MANUAL_SOUND_SLIDE = 3,         // a list turns its page, or the lists slide
+    MANUAL_SOUND_DISABLED = 5
+};
+#define MANUAL_SOUND_PAN 0x80
+
+// ManualTocPanel::lists
+enum { TOC_LIST_SECTIONS = 0, TOC_LIST_CHILDREN = 1, TOC_LISTS = 2 };
+
+// What handleTouch can hit: `buttons` and the four elements that follow it in the panel, as one array
+enum TocTouchTarget {
+    TOC_TOUCH_NONE = -1,
+    TOC_BUTTON_OPEN = 0,
+    TOC_BUTTON_EXIT = 1,
+    TOC_BUTTON_ARROWS = 2,
+    TOC_BUTTON_PREV = 3,
+    TOC_BUTTON_NEXT = 4,
+    TOC_BUTTONS = 5,
+    TOC_BAR_A = 5,
+    TOC_BAR_B = 6,
+    TOC_FRAME_SECTIONS = 7,         // frameA, over the list of sections while the child list is in view
+    TOC_FRAME_CHILDREN = 8,         // frameB, over the child list while the list of sections is in view
+    TOC_TOUCH_TARGETS = 9
+};
+
+// ManualTocPanel::mode
+enum TocMode {
+    TOC_MODE_SECTIONS = 0,          // the list of sections is in view, the child list beside it
+    TOC_MODE_CHILDREN = 1,          // the child list slid into view
+    TOC_MODE_SECTIONS_ONLY = 2      // the selected section has no child pages, or isn't on screen
+};
+
+// Name for the ROM symbol of the hit test: the index of the element under the point, or -1
+#define UIElement_FindAt func_020b8e88
+
+// Positions the update slides things between, in pixels
+enum TocPanelMetrics {
+    TOC_SLIDE_STEP = 32,            // at most, per frame
+    TOC_PANEL_OPEN_Y = 0,           // panelA::y with the lists over the page
+    TOC_PANEL_CLOSED_Y = 150,       // the same with only its top bar left, at the bottom of the screen
+    TOC_PAGER_BAR_Y = 236,          // panelB::y + panelA::y: the pager's bar leaves as the panel opens
+    TOC_CHILD_LIST_X = 137          // lists[1]::x beside the list of sections; 0 when it's the one in view
+};
+
+// Name for the ROM symbol of the per-frame update
+#define ManualTocPanel_Update func_020bacb8
+
 class ManualTocPanel : public UIElement {
 public:
     ManualTocPanel();                                                 // 0x020ba004
@@ -93,5 +154,8 @@ public:
     Point bgScroll[3];                     // +160..+171  x/y for BG0..BG2 (written to BGxHOFS/VOFS by applyToHw)
     unsigned char flag172, arrowsOff, bannerOn;   // +172, +173, +174
 };
+
+extern "C" void func_020ba0d0(ManualTocPanel*, Allocator*, ObjManager*, const TextEnv*,
+                              short, const unsigned short* const*, void*);
 
 }}

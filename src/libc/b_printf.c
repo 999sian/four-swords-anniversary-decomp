@@ -26,6 +26,7 @@ extern void __msl_runtime_constraint_violation_s(void);
 extern const char* strchr(const char*, int);
 extern unsigned int strlen(const char*);
 extern unsigned int wcstombs(char*, const unsigned short*, unsigned int);
+
 /* Recovered independently from ARM9 0x02005f38..0x02006443. The assembly
    caller passes the address of its word cursor for '*' width and precision. */
 const char* func_02005f38(const unsigned char* text, char** args, print_format* out)
@@ -65,14 +66,14 @@ const char* func_02005f38(const unsigned char* text, char** args, print_format* 
     }
 
     if (c == '*') {
-        f.field_width = *(int*)((*args += sizeof(int)) - sizeof(int));
+        f.field_width = va_arg(*args, int);
         if (f.field_width < 0) {
             f.justification_options = left_justification;
             f.field_width = -f.field_width;
         }
         c = *++p;
     } else {
-        while (((unsigned int)c < 128 ? (__ctype_map[c] & 8) : 0)) {
+        while (__msl_isdigit(c)) {
             f.field_width = f.field_width * 10 + (c - '0');
             c = *++p;
         }
@@ -86,11 +87,11 @@ const char* func_02005f38(const unsigned char* text, char** args, print_format* 
         f.precision_specified = 1;
         c = *++p;
         if (c == '*') {
-            f.precision = *(int*)((*args += sizeof(int)) - sizeof(int));
+            f.precision = va_arg(*args, int);
             if (f.precision < 0) f.precision_specified = 0;
             c = *++p;
         } else {
-            while (((unsigned int)c < 128 ? (__ctype_map[c] & 8) : 0)) {
+            while (__msl_isdigit(c)) {
                 f.precision = f.precision * 10 + (c - '0');
                 c = *++p;
             }
@@ -173,20 +174,27 @@ const char* func_02005f38(const unsigned char* text, char** args, print_format* 
     *out = f;
     return (const char*)(p + 1);
 }
-char* long2str(long num, char* buff, print_format format)
+// Writes `num` as text for the d, i, o, u, x and X conversions, with its sign, "0x" prefix and zero padding.
+// The text is built backwards and ends just before `buff_end`. Returns its first character, or 0 when it would
+// be longer than the engine's 509 characters. The caller pads with spaces to the field width.
+char* long2str(long num, char* buff_end, PrintFormatHead format, PrintFormatBounds bounds)
 {
+    enum { MAX_CONVERSION_LENGTH = 509 };
     unsigned long unsigned_num;
     unsigned long base;
     char* p;
-    int n;
-    int digits;
-    int minus = 0;
+    int digit;
+    int digit_count;
+    int is_negative = 0;
+    const int field_width = bounds.field_width;
 
     unsigned_num = num;
-    p = buff;
-    *--p = 0;
-    digits = 0;
-    if (num == 0 && format.precision == 0 && !(format.alternate_form && format.conversion_char == 'o'))
+    p = buff_end;
+    *--p = '\0';
+    digit_count = 0;
+
+    // Zero with a precision of 0 prints nothing, except for "%#o"
+    if (num == 0 && bounds.precision == 0 && !(format.alternate_form && format.conversion_char == 'o'))
         return p;
 
     switch (format.conversion_char) {
@@ -194,9 +202,10 @@ char* long2str(long num, char* buff, print_format format)
     case 'i':
         base = 10;
         if (num < 0) {
+            // Always true for a long: the same check as in longlong2str, with its 64-bit limit
             if (num != (long long)0x8000000000000000LL)
                 unsigned_num = -unsigned_num;
-            minus = 1;
+            is_negative = 1;
         }
         break;
     case 'o':
@@ -214,46 +223,50 @@ char* long2str(long num, char* buff, print_format format)
         break;
     }
 
+    // Digits, last one first
     do {
-        n = unsigned_num % base;
+        digit = unsigned_num % base;
         unsigned_num /= base;
-        if (n < 10)
-            n += '0';
+        if (digit < 10)
+            digit += '0';
         else if (format.conversion_char == 'x')
-            n += 'a' - 10;
+            digit += 'a' - 10;
         else
-            n += 'A' - 10;
-        *--p = n;
-        ++digits;
+            digit += 'A' - 10;
+        *--p = digit;
+        ++digit_count;
     } while (unsigned_num != 0);
 
+    // "%#o" always starts with a 0
     if (base == 8 && format.alternate_form && (unsigned char)*p != '0') {
         *--p = '0';
-        ++digits;
+        ++digit_count;
     }
 
+    // Zero fill: pad with zeros to the field width, less the room for the sign and "0x"
     if (format.justification_options == zero_fill) {
-        format.precision = format.field_width;
-        if (minus || format.sign_options != only_minus)
-            --format.precision;
+        bounds.precision = field_width;
+        if (is_negative || format.sign_options != only_minus)
+            --bounds.precision;
         if (base == 16 && format.alternate_form)
-            format.precision -= 2;
+            bounds.precision -= 2;
     }
 
-    if (buff - p + format.precision > 509)
+    if (buff_end - p + bounds.precision > MAX_CONVERSION_LENGTH)
         return 0;
 
-    while (digits < format.precision) {
+    while (digit_count < bounds.precision) {
         *--p = '0';
-        ++digits;
+        ++digit_count;
     }
 
+    // "0x" or "0X"
     if (base == 16 && format.alternate_form) {
         *--p = format.conversion_char;
         *--p = '0';
     }
 
-    if (minus)
+    if (is_negative)
         *--p = '-';
     else if (format.sign_options == sign_always)
         *--p = '+';
@@ -263,19 +276,25 @@ char* long2str(long num, char* buff, print_format format)
     return p;
 }
 
-char* longlong2str(long long num, char* buff, print_format format)
+// Writes `num` as text for the d, i, o, u, x and X conversions, with its sign, "0x" prefix and zero padding.
+// The text is built backwards and ends just before `buff_end`. Returns its first character, or 0 when it would
+// be longer than the engine's 509 characters. The caller pads with spaces to the field width.
+char* longlong2str(long long num, char* buff_end, print_format format)
 {
+    enum { MAX_CONVERSION_LENGTH = 509 };
     unsigned long long unsigned_num;
     unsigned long long base;
     char* p;
-    int n;
-    int digits;
-    int minus = 0;
+    int digit;
+    int digit_count;
+    int is_negative = 0;
 
     unsigned_num = num;
-    p = buff;
-    *--p = 0;
-    digits = 0;
+    p = buff_end;
+    *--p = '\0';
+    digit_count = 0;
+
+    // Zero with a precision of 0 prints nothing, except for "%#o"
     if (num == 0 && format.precision == 0 && !(format.alternate_form && format.conversion_char == 'o'))
         return p;
 
@@ -284,9 +303,10 @@ char* longlong2str(long long num, char* buff, print_format format)
     case 'i':
         base = 10;
         if (num < 0) {
+            // The lowest long long has no positive counterpart; its bits are already right as unsigned
             if (num != (long long)0x8000000000000000LL)
                 unsigned_num = -unsigned_num;
-            minus = 1;
+            is_negative = 1;
         }
         break;
     case 'o':
@@ -304,46 +324,50 @@ char* longlong2str(long long num, char* buff, print_format format)
         break;
     }
 
+    // Digits, last one first
     do {
-        n = unsigned_num % base;
+        digit = unsigned_num % base;
         unsigned_num /= base;
-        if (n < 10)
-            n += '0';
+        if (digit < 10)
+            digit += '0';
         else if (format.conversion_char == 'x')
-            n += 'a' - 10;
+            digit += 'a' - 10;
         else
-            n += 'A' - 10;
-        *--p = n;
-        ++digits;
+            digit += 'A' - 10;
+        *--p = digit;
+        ++digit_count;
     } while (unsigned_num != 0);
 
+    // "%#o" always starts with a 0
     if (base == 8 && format.alternate_form && (unsigned char)*p != '0') {
         *--p = '0';
-        ++digits;
+        ++digit_count;
     }
 
+    // Zero fill: pad to the field width, less the room for the sign and "0x"
     if (format.justification_options == zero_fill) {
         format.precision = format.field_width;
-        if (minus || format.sign_options != only_minus)
+        if (is_negative || format.sign_options != only_minus)
             --format.precision;
         if (base == 16 && format.alternate_form)
             format.precision -= 2;
     }
 
-    if (buff - p + format.precision > 509)
+    if (buff_end - p + format.precision > MAX_CONVERSION_LENGTH)
         return 0;
 
-    while (digits < format.precision) {
+    while (digit_count < format.precision) {
         *--p = '0';
-        ++digits;
+        ++digit_count;
     }
 
+    // "0x" or "0X"
     if (base == 16 && format.alternate_form) {
         *--p = format.conversion_char;
         *--p = '0';
     }
 
-    if (minus)
+    if (is_negative)
         *--p = '-';
     else if (format.sign_options == sign_always)
         *--p = '+';
@@ -352,314 +376,113 @@ char* longlong2str(long long num, char* buff, print_format format)
 
     return p;
 }
-// rom: 0x2006968 double2hex
-asm void func_02006968(void)
+// MSL's double2hex: formats num for printf's %a / %A, like "-0x1.8p+3". The text is written backwards
+// from the end of buff; returns its first character, or 0 if the precision is too large.
+char* func_02006968(double num, char* buff, print_format format)
 {
-    stmfd sp!, {r0, r1, r2, r3}
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x4c
-    ldr r6, [sp, #0x88]
-    ldr r0, =0x1fd
-    ldrb r5, [sp, #0x81]
-    cmp r6, r0
-    ldr r0, [sp, #0x70]
-    ldrb r11, [sp, #0x7f]
-    str r0, [sp, #8]
-    ldr r0, [sp, #0x74]
-    ldrb r4, [sp, #0x7d]
-    str r0, [sp, #0xc]
-    mov r7, #0
-    mov r8, r2
-    addgt sp, sp, #0x4c
-    movgt r0, r7
-    ldmgtfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    addgt sp, sp, #0x10
-    bxgt lr
-    ldr r1, [sp, #8]
-    mov sb, #0x20
-    ldr r2, [sp, #0xc]
-    add r0, sp, #0x10
-    add r3, sp, #0x14
-    strb r7, [sp, #0x10]
-    strh sb, [sp, #0x12]
-    bl func_0200acf8
-    ldrb r0, [sp, #0x19]
-    cmp r0, #0x30
-    beq _L20069f8
-    cmp r0, #0x49
-    beq _L2006a00
-    cmp r0, #0x4e
-    beq _L2006b04
-    b _L2006c08
-_L20069f8:
-    strh r7, [sp, #0x16]
-    b _L2006c08
-_L2006a00:
-    ldrb r0, [sp, #0x14]
-    cmp r0, #0
-    beq _L2006a90
-    cmp r5, #0x41
-    sub r0, r8, #5
-    bne _L2006a54
-    ldr r3, =s_floatInfNanStrings
-    add sp, sp, #0x4c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldrb r1, [r3, #4]
-    strb r1, [r0, #4]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2006a54:
-    ldr r3, =data_020df91c
-    add sp, sp, #0x4c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldrb r1, [r3, #4]
-    strb r1, [r0, #4]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2006a90:
-    cmp r5, #0x41
-    sub r0, r8, #4
-    bne _L2006ad0
-    ldr r3, =data_020df924
-    add sp, sp, #0x4c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2006ad0:
-    ldr r3, =data_020df928
-    add sp, sp, #0x4c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2006b04:
-    ldrb r0, [sp, #0x14]
-    cmp r0, #0
-    beq _L2006b94
-    cmp r5, #0x41
-    sub r0, r8, #5
-    bne _L2006b58
-    ldr r3, =data_020df92c
-    add sp, sp, #0x4c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldrb r1, [r3, #4]
-    strb r1, [r0, #4]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2006b58:
-    ldr r3, =data_020df934
-    add sp, sp, #0x4c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldrb r1, [r3, #4]
-    strb r1, [r0, #4]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2006b94:
-    cmp r5, #0x41
-    sub r0, r8, #4
-    bne _L2006bd4
-    ldr r3, =data_020df93c
-    add sp, sp, #0x4c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2006bd4:
-    ldr r3, =data_020df940
-    add sp, sp, #0x4c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2006c08:
-    mov r3, #0
-    mov r1, #1
-    mov r0, #0x64
-    add r7, sp, #0x70
-    strb r1, [sp, #0x3c]
-    strb r1, [sp, #0x3d]
-    strb r3, [sp, #0x3e]
-    strb r3, [sp, #0x3f]
-    strb r3, [sp, #0x40]
-    str r3, [sp, #0x44]
-    str r1, [sp, #0x48]
-    strb r0, [sp, #0x41]
-_L2006c38:
-    rsb r1, r3, #7
-    ldrb r2, [r7, r3]
-    ldrb r0, [r7, r1]
-    strb r0, [r7, r3]
-    add r3, r3, #1
-    strb r2, [r7, r1]
-    cmp r3, #4
-    blt _L2006c38
-    ldrb r1, [sp, #0x71]
-    ldrb r2, [sp, #0x70]
-    ldr r0, =0x7ff
-    mov r1, r1, lsl #0x11
-    orr r1, r1, r2, lsl #25
-    ands r1, r0, r1, lsr #21
-    rsbne r0, r0, #0x400
-    addne r0, r1, r0
-    ldr r1, [sp, #0x44]
-    ldr r3, [sp, #0x48]
-    str r1, [sp]
-    moveq r0, #0
-    add r2, sp, #0x3c
-    str r3, [sp, #4]
-    mov r1, r8
-    ldmia r2, {r2, r3}
-    bl long2str
-    cmp r5, #0x61
-    sub r7, r0, #1
-    moveq r0, #0x70
-    movne r0, #0x50
-    strb r0, [r7]
-    mov r0, r6, lsl #2
-    mov sb, r6
-    cmp r6, #1
-    add r10, r0, #0xb
-    add lr, sp, #0x70
-    blt _L2006d54
-    mov r0, #0x30
-_L2006ccc:
-    cmp r10, #0x40
-    bge _L2006d3c
-    ldrb r1, [lr, r10, asr #3]
-    and r2, r10, #7
-    rsb r3, r2, #7
-    mov r2, r1, asr r3
-    sub r1, r10, #4
-    and r8, r2, #0xff
-    bic r1, r1, #7
-    bic r2, r10, #7
-    add ip, lr, r10, asr #3
-    cmp r2, r1
-    ldrneb r1, [ip, #-1]
-    movne r1, r1, lsl #8
-    movne r1, r1, asr r3
-    andne r1, r1, #0xff
-    orrne r8, r8, r1
-    and r1, r8, #0xf
-    cmp r1, #0xa
-    addlo r1, r1, #0x30
-    andlo r8, r1, #0xff
-    blo _L2006d40
-    cmp r5, #0x61
-    addeq r1, r1, #0x57
-    andeq r8, r1, #0xff
-    addne r1, r1, #0x37
-    andne r8, r1, #0xff
-    b _L2006d40
-_L2006d3c:
-    mov r8, r0
-_L2006d40:
-    sub sb, sb, #1
-    cmp sb, #1
-    strb r8, [r7, #-1]!
-    sub r10, r10, #4
-    bge _L2006ccc
-_L2006d54:
-    cmp r6, #0
-    cmpeq r11, #0
-    movne r0, #0x2e
-    strneb r0, [r7, #-1]!
-    ldr r0, [sp, #8]
-    ldr r1, [sp, #0xc]
-    bl fabs
-    mov r2, r0
-    mov r0, #0
-    mov r3, r1
-    mov r1, r0
-    bl func_0200d66c
-    movne r0, #0x31
-    moveq r0, #0x30
-    strb r0, [r7, #-1]!
-    mov r0, #0x78
-    cmp r5, #0x61
-    movne r0, #0x58
-    strb r0, [r7, #-1]!
-    mov r0, #0x30
-    strb r0, [r7, #-1]!
-    ldrb r0, [sp, #0x14]
-    cmp r0, #0
-    movne r0, #0x2d
-    strneb r0, [r7, #-1]!
-    bne _L2006dd8
-    cmp r4, #1
-    moveq r0, #0x2b
-    streqb r0, [r7, #-1]!
-    beq _L2006dd8
-    cmp r4, #2
-    moveq r0, #0x20
-    streqb r0, [r7, #-1]!
-_L2006dd8:
-    mov r0, r7
-    add sp, sp, #0x4c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
+    enum {
+        MAX_PRECISION = 509,
+        EXPONENT_MASK = 0x7ff,
+        EXPONENT_BIAS = 1023,
+        DOUBLE_BITS = 64,
+        LAST_HEADER_BIT = 11        // the sign and exponent are bits 0-11, counted from the top
+    };
+    double original = num;
+    decform form;
+    struct { PrintFormatHead spec; PrintFormatBounds bounds; } exponentFormat;
+    decimal dec;
+    char* p;
+    int exponent, i;
+
+    if (format.precision > MAX_PRECISION) return 0;
+    i = 0;
+    form.style = i;
+    form.digits = 32;
+    __num2dec(&form, original, &dec);
+    // Zero, infinity and NaN.
+    switch (dec.sig.text[0]) {
+    case '0':
+        dec.exp = i;
+        break;
+    case 'I':
+        if (dec.sign) {
+            p = buff - 5;
+            if (format.conversion_char == 'A') STRCPY5(p, s_floatInfNanStrings);
+            else STRCPY5(p, data_020df91c);
+        } else {
+            p = buff - 4;
+            if (format.conversion_char == 'A') STRCPY4(p, data_020df924);
+            else STRCPY4(p, data_020df928);
+        }
+        return p;
+    case 'N':
+        if (dec.sign) {
+            p = buff - 5;
+            if (format.conversion_char == 'A') STRCPY5(p, data_020df92c);
+            else STRCPY5(p, data_020df934);
+        } else {
+            p = buff - 4;
+            if (format.conversion_char == 'A') STRCPY4(p, data_020df93c);
+            else STRCPY4(p, data_020df940);
+        }
+        return p;
+    }
+    // The exponent is printed as %+d.
+    exponentFormat.spec.justification_options = right_justification;
+    exponentFormat.spec.sign_options = sign_always;
+    exponentFormat.spec.precision_specified = 0;
+    exponentFormat.spec.alternate_form = 0;
+    exponentFormat.spec.argument_options = normal_argument;
+    exponentFormat.bounds.field_width = 0;
+    exponentFormat.bounds.precision = 1;
+    exponentFormat.spec.conversion_char = 'd';
+    // Make num big-endian, so its bits read from the top.
+    {
+        unsigned char* bytes = (unsigned char*)&num;
+        for (i = 0; i < 4; ++i) {
+            unsigned char temp = bytes[i];
+            bytes[i] = bytes[7-i];
+            bytes[7-i] = temp;
+        }
+    }
+    exponent = (((unsigned int)((unsigned char*)&num)[0] << 25 |
+                 (unsigned int)((unsigned char*)&num)[1] << 17) >> 21) & EXPONENT_MASK;
+    exponent = exponent ? exponent - EXPONENT_BIAS : 0;
+    p = long2str(exponent, buff, exponentFormat.spec, exponentFormat.bounds) - 1;
+    if (format.conversion_char == 'a') *p = 'p';
+    else *p = 'P';
+    // The fraction's hex digits, last one first; bit is the digit's lowest bit.
+    {
+    unsigned char* bytes = (unsigned char*)&num;
+    unsigned char digit;
+    int remaining = format.precision;
+    int bit = format.precision * 4 + LAST_HEADER_BIT;
+    for (; remaining >= 1; remaining--, bit -= 4) {
+        if (bit < DOUBLE_BITS) {
+            unsigned char* current = bytes + (bit >> 3);
+            int shift = 7 - (bit & 7);
+            digit = *current >> shift;
+            // The digit's upper bits are in the byte before.
+            if ((bit & ~7) != ((bit - 4) & ~7))
+                digit |= (unsigned char)((current[-1] << 8) >> shift);
+            digit &= 15u;
+            if (digit < 10u) digit += '0';
+            else if (format.conversion_char == 'a') digit += 'a' - 10;
+            else digit += 'A' - 10;
+        } else digit = '0';
+        *--p = digit;
+    }
+    }
+    if (format.precision != 0 || format.alternate_form) *--p = '.';
+    if (fabs(original) != 0.0) *--p = '1';
+    else *--p = '0';
+    if (format.conversion_char == 'a') *--p = 'x';
+    else *--p = 'X';
+    *--p = '0';
+    if (dec.sign) *--p = '-';
+    else if (format.sign_options == sign_always) *--p = '+';
+    else if (format.sign_options == space_holder) *--p = ' ';
+    return p;
 }
 
 void round_decimal(decimal* dec, int new_length)
@@ -719,494 +542,186 @@ zero:
 
     dec->sig.length = new_length;
 }
-asm char* func_02006f28(double num, char* buff, print_format format)
+char* func_02006f28(double num, char* buff, print_format format)
 {
-    stmfd sp!, {r0, r1, r2, r3}
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x2c
-    ldr r7, [sp, #0x68]
-    ldr r3, =0x1fd
-    ldrb r6, [sp, #0x61]
-    ldrb r5, [sp, #0x5f]
-    ldrb r4, [sp, #0x5d]
-    cmp r7, r3
-    mov r8, r0
-    mov ip, #0
-    mov r11, r1
-    mov sb, r2
-    addgt sp, sp, #0x2c
-    movgt r0, ip
-    ldmgtfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    addgt sp, sp, #0x10
-    bxgt lr
-    mov r10, #0x20
-    add r0, sp, #0
-    add r3, sp, #4
-    mov r1, r8
-    mov r2, r11
-    strb ip, [sp]
-    strh r10, [sp, #2]
-    bl func_0200acf8
-    ldrb r0, [sp, #8]
-    add r1, sp, #9
-    add r1, r1, r0
-    mov r0, #0
-    b _L2006fbc
-_L2006fa4:
-    ldrb r3, [sp, #8]
-    ldrsh r2, [sp, #6]
-    sub r3, r3, #1
-    add r2, r2, #1
-    strb r3, [sp, #8]
-    strh r2, [sp, #6]
-_L2006fbc:
-    ldrb r2, [sp, #8]
-    cmp r2, #1
-    bls _L2006fd4
-    ldrb r2, [r1, #-1]!
-    cmp r2, #0x30
-    beq _L2006fa4
-_L2006fd4:
-    ldrb r1, [sp, #9]
-    mov r10, #0x30
-    cmp r1, #0x30
-    beq _L2006ff8
-    cmp r1, #0x49
-    beq _L2007000
-    cmp r1, #0x4e
-    beq _L2007140
-    b _L2007274
-_L2006ff8:
-    strh r0, [sp, #6]
-    b _L2007274
-_L2007000:
-    mov r2, #0
-    mov r0, r8
-    mov r1, r11
-    mov r3, r2
-    bl func_0200d544
-    bhs _L20070b4
-    cmp r6, #0x80
-    movhs r1, #0
-    ldrlo r1, =__ctype_map
-    movlo r2, r6, lsl #1
-    ldrloh r1, [r1, r2]
-    sub r0, sb, #5
-    andlo r1, r1, #0x200
-    cmp r1, #0
-    beq _L2007078
-    ldr r3, =s_floatInfNanStrings
-    add sp, sp, #0x2c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldrb r1, [r3, #4]
-    strb r1, [r0, #4]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2007078:
-    ldr r3, =data_020df91c
-    add sp, sp, #0x2c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldrb r1, [r3, #4]
-    strb r1, [r0, #4]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L20070b4:
-    cmp r6, #0x80
-    movhs r1, #0
-    ldrlo r1, =__ctype_map
-    movlo r2, r6, lsl #1
-    ldrloh r1, [r1, r2]
-    sub r0, sb, #4
-    andlo r1, r1, #0x200
-    cmp r1, #0
-    beq _L200710c
-    ldr r3, =data_020df924
-    add sp, sp, #0x2c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L200710c:
-    ldr r3, =data_020df928
-    add sp, sp, #0x2c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2007140:
-    ldrb r0, [sp, #4]
-    cmp r0, #0
-    beq _L20071e8
-    cmp r6, #0x80
-    movhs r1, #0
-    ldrlo r1, =__ctype_map
-    movlo r2, r6, lsl #1
-    ldrloh r1, [r1, r2]
-    sub r0, sb, #5
-    andlo r1, r1, #0x200
-    cmp r1, #0
-    beq _L20071ac
-    ldr r3, =data_020df92c
-    add sp, sp, #0x2c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldrb r1, [r3, #4]
-    strb r1, [r0, #4]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L20071ac:
-    ldr r3, =data_020df934
-    add sp, sp, #0x2c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldrb r1, [r3, #4]
-    strb r1, [r0, #4]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L20071e8:
-    cmp r6, #0x80
-    movhs r1, #0
-    ldrlo r1, =__ctype_map
-    movlo r2, r6, lsl #1
-    ldrloh r1, [r1, r2]
-    sub r0, sb, #4
-    andlo r1, r1, #0x200
-    cmp r1, #0
-    beq _L2007240
-    ldr r3, =data_020df93c
-    add sp, sp, #0x2c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2007240:
-    ldr r3, =data_020df940
-    add sp, sp, #0x2c
-    ldrb r2, [r3]
-    ldrb r1, [r3, #1]
-    strb r2, [r0]
-    strb r1, [r0, #1]
-    ldrb r2, [r3, #2]
-    ldrb r1, [r3, #3]
-    strb r2, [r0, #2]
-    strb r1, [r0, #3]
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
-_L2007274:
-    ldrb r1, [sp, #8]
-    ldrsh r2, [sp, #6]
-    sub r8, sb, #1
-    sub r1, r1, #1
-    mov r1, r1, lsl #0x10
-    add r1, r2, r1, asr #16
-    strh r1, [sp, #6]
-    strb r0, [r8]
-    cmp r6, #0x65
-    bgt _L20072c8
-    bge _L2007350
-    cmp r6, #0x47
-    bgt _L20075f8
-    cmp r6, #0x45
-    blt _L20075f8
-    beq _L2007350
-    cmp r6, #0x46
-    beq _L200748c
-    cmp r6, #0x47
-    beq _L20072e0
-    b _L20075f8
-_L20072c8:
-    cmp r6, #0x66
-    bgt _L20072d8
-    beq _L200748c
-    b _L20075f8
-_L20072d8:
-    cmp r6, #0x67
-    bne _L20075f8
-_L20072e0:
-    ldrb r0, [sp, #8]
-    cmp r0, r7
-    ble _L20072f8
-    add r0, sp, #4
-    mov r1, r7
-    bl round_decimal
-_L20072f8:
-    ldrsh r0, [sp, #6]
-    cmn r0, #4
-    blt _L200730c
-    cmp r0, r7
-    blt _L200732c
-_L200730c:
-    cmp r5, #0
-    ldreqb r0, [sp, #8]
-    subne r7, r7, #1
-    subeq r7, r0, #1
-    cmp r6, #0x67
-    moveq r6, #0x65
-    movne r6, #0x45
-    b _L2007350
-_L200732c:
-    cmp r5, #0
-    addne r0, r0, #1
-    subne r7, r7, r0
-    bne _L200748c
-    ldrb r1, [sp, #8]
-    add r0, r0, #1
-    subs r7, r1, r0
-    movmi r7, #0
-    b _L200748c
-_L2007350:
-    ldrb r0, [sp, #8]
-    add r1, r7, #1
-    cmp r0, r1
-    ble _L2007368
-    add r0, sp, #4
-    bl round_decimal
-_L2007368:
-    ldrsh lr, [sp, #6]
-    mov r11, #0x2b
-    mov r10, #0
-    cmp lr, #0
-    rsblt lr, lr, #0
-    movlt r11, #0x2d
-    ldr r3, =0x66666667
-    mov r0, #0xa
-    b _L20073bc
-_L200738c:
-    mov r1, lr, lsr #0x1f
-    smull r2, ip, r3, lr
-    add ip, r1, ip, asr #2
-    smull r1, r2, r0, ip
-    sub ip, lr, r1
-    add r1, ip, #0x30
-    strb r1, [r8, #-1]!
-    mov r2, lr
-    smull r1, lr, r3, r2
-    mov r1, r2, lsr #0x1f
-    add lr, r1, lr, asr #2
-    add r10, r10, #1
-_L20073bc:
-    cmp lr, #0
-    bne _L200738c
-    cmp r10, #2
-    blt _L200738c
-    strb r11, [r8, #-1]
-    strb r6, [r8, #-2]!
-    sub r1, sb, r8
-    ldr r0, =0x1fd
-    add r1, r7, r1
-    cmp r1, r0
-    mov r0, #0x30
-    addgt sp, sp, #0x2c
-    movgt r0, #0
-    ldmgtfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    addgt sp, sp, #0x10
-    bxgt lr
-    ldrb r2, [sp, #8]
-    add r1, r7, #1
-    cmp r2, r1
-    bge _L2007428
-    add r1, r7, #2
-    sub r1, r1, r2
-    subs r1, r1, #1
-    beq _L2007428
-_L200741c:
-    strb r0, [r8, #-1]!
-    subs r1, r1, #1
-    bne _L200741c
-_L2007428:
-    ldrb r1, [sp, #8]
-    add r0, sp, #9
-    add r2, r0, r1
-    subs r1, r1, #1
-    beq _L200744c
-_L200743c:
-    ldrb r0, [r2, #-1]!
-    subs r1, r1, #1
-    strb r0, [r8, #-1]!
-    bne _L200743c
-_L200744c:
-    cmp r7, #0
-    cmpeq r5, #0
-    movne r0, #0x2e
-    strneb r0, [r8, #-1]!
-    ldrb r0, [sp, #9]
-    strb r0, [r8, #-1]!
-    ldrb r0, [sp, #4]
-    cmp r0, #0
-    movne r0, #0x2d
-    strneb r0, [r8, #-1]!
-    bne _L20075f8
-    cmp r4, #1
-    moveq r0, #0x2b
-    streqb r0, [r8, #-1]!
-    beq _L20075f8
-    b _L20075ec
-_L200748c:
-    ldrsh r3, [sp, #6]
-    ldrb r2, [sp, #8]
-    sub r0, r2, r3
-    subs r1, r0, #1
-    movmi r1, #0
-    cmp r1, r7
-    ble _L20074cc
-    sub r1, r1, r7
-    add r0, sp, #4
-    sub r1, r2, r1
-    bl round_decimal
-    ldrsh r3, [sp, #6]
-    ldrb r2, [sp, #8]
-    sub r0, r2, r3
-    subs r1, r0, #1
-    movmi r1, #0
-_L20074cc:
-    adds r0, r3, #1
-    movmi r0, #0
-    ldr r3, =0x1fd
-    add r6, r0, r1
-    cmp r6, r3
-    addgt sp, sp, #0x2c
-    movgt r0, #0
-    ldmgtfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    addgt sp, sp, #0x10
-    bxgt lr
-    add r3, sp, #9
-    sub r6, r7, r1
-    add r2, r3, r2
-    cmp r6, #0
-    mov r3, #0
-    ble _L200751c
-_L200750c:
-    add r3, r3, #1
-    cmp r3, r6
-    strb r10, [r8, #-1]!
-    blt _L200750c
-_L200751c:
-    mov r3, #0x30
-    mov sb, #0
-    b _L2007534
-_L2007528:
-    ldrb r6, [r2, #-1]!
-    add sb, sb, #1
-    strb r6, [r8, #-1]!
-_L2007534:
-    cmp sb, r1
-    bge _L2007548
-    ldrb r6, [sp, #8]
-    cmp sb, r6
-    blt _L2007528
-_L2007548:
-    cmp sb, r1
-    bge _L2007560
-_L2007550:
-    add sb, sb, #1
-    cmp sb, r1
-    strb r3, [r8, #-1]!
-    blt _L2007550
-_L2007560:
-    cmp r7, #0
-    cmpeq r5, #0
-    movne r1, #0x2e
-    strneb r1, [r8, #-1]!
-    cmp r0, #0
-    beq _L20075c4
-    ldrb r1, [sp, #8]
-    mov r5, #0
-    sub r1, r0, r1
-    cmp r1, #0
-    ble _L20075a4
-_L200758c:
-    strb r3, [r8, #-1]!
-    ldrb r1, [sp, #8]
-    add r5, r5, #1
-    sub r1, r0, r1
-    cmp r5, r1
-    blt _L200758c
-_L20075a4:
-    cmp r5, r0
-    bge _L20075c8
-_L20075ac:
-    ldrb r1, [r2, #-1]!
-    add r5, r5, #1
-    cmp r5, r0
-    strb r1, [r8, #-1]!
-    blt _L20075ac
-    b _L20075c8
-_L20075c4:
-    strb r3, [r8, #-1]!
-_L20075c8:
-    ldrb r0, [sp, #4]
-    cmp r0, #0
-    movne r0, #0x2d
-    strneb r0, [r8, #-1]!
-    bne _L20075f8
-    cmp r4, #1
-    moveq r0, #0x2b
-    streqb r0, [r8, #-1]!
-    beq _L20075f8
-_L20075ec:
-    cmp r4, #2
-    moveq r0, #0x20
-    streqb r0, [r8, #-1]!
-_L20075f8:
-    mov r0, r8
-    add sp, sp, #0x2c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    add sp, sp, #0x10
-    bx lr
+    decimal dec;
+    decform form;
+    unsigned char* p;
+    unsigned char* q;
+    int n, digits, sign;
+    int int_digits, frac_digits;
+    typedef struct { unsigned char first, second; } BytePair;
+
+    if (format.precision > 509) {
+        return 0;
+    }
+
+    form.style = 0;
+    form.digits = 32;
+    __num2dec(&form, num, &dec);
+
+    p = dec.sig.text + dec.sig.length;
+    while (dec.sig.length > 1 && *--p == '0') {
+        --dec.sig.length;
+        ++dec.exp;
+    }
+
+    switch (dec.sig.text[0]) {
+    case '0':
+        dec.exp = 0;
+        break;
+    case 'I':
+        if (num < 0) {
+            p = (unsigned char*)buff - 5;
+            if (__msl_isupper(format.conversion_char)) { const unsigned char* token = (const unsigned char*)s_floatInfNanStrings; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); p[4] = token[4]; }
+            else { const unsigned char* token = (const unsigned char*)data_020df91c; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); p[4] = token[4]; }
+        } else {
+            p = (unsigned char*)buff - 4;
+            if (__msl_isupper(format.conversion_char)) { const unsigned char* token = (const unsigned char*)data_020df924; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); }
+            else { const unsigned char* token = (const unsigned char*)data_020df928; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); }
+        }
+        return (char*)p;
+    case 'N':
+        if (dec.sign) {
+            p = (unsigned char*)buff - 5;
+            if (__msl_isupper(format.conversion_char)) { const unsigned char* token = (const unsigned char*)data_020df92c; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); p[4] = token[4]; }
+            else { const unsigned char* token = (const unsigned char*)data_020df934; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); p[4] = token[4]; }
+        } else {
+            p = (unsigned char*)buff - 4;
+            if (__msl_isupper(format.conversion_char)) { const unsigned char* token = (const unsigned char*)data_020df93c; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); }
+            else { const unsigned char* token = (const unsigned char*)data_020df940; *(BytePair*)p = *(const BytePair*)token; *(BytePair*)(p + 2) = *(const BytePair*)(token + 2); }
+        }
+        return (char*)p;
+    }
+
+    dec.exp += (short)(dec.sig.length - 1);
+    p = (unsigned char*)buff;
+    *--p = 0;
+
+    switch (format.conversion_char) {
+    case 'g':
+    case 'G':
+        if (dec.sig.length > format.precision) {
+            round_decimal(&dec, format.precision);
+        }
+        if (dec.exp < -4 || dec.exp >= format.precision) {
+            if (format.alternate_form) {
+                --format.precision;
+            } else {
+                format.precision = dec.sig.length - 1;
+            }
+            if (format.conversion_char == 'g') {
+                format.conversion_char = 'e';
+            } else {
+                format.conversion_char = 'E';
+            }
+            goto e_format;
+        }
+        if (format.alternate_form) {
+            format.precision -= dec.exp + 1;
+        } else {
+            if ((format.precision = dec.sig.length - (dec.exp + 1)) < 0) {
+                format.precision = 0;
+            }
+        }
+        goto f_format;
+
+    case 'e':
+    case 'E':
+    e_format:
+        if (dec.sig.length > format.precision + 1) {
+            round_decimal(&dec, format.precision + 1);
+        }
+        n = dec.exp;
+        sign = '+';
+        if (n < 0) {
+            n = -n;
+            sign = '-';
+        }
+        for (digits = 0; n || digits < 2; ++digits) {
+            *--p = n % 10 + '0';
+            n /= 10;
+        }
+        *--p = sign;
+        *--p = format.conversion_char;
+        if ((unsigned char*)buff - p + format.precision > 509) {
+            return 0;
+        }
+        if (dec.sig.length < format.precision + 1) {
+            for (n = format.precision + 1 - dec.sig.length + 1; --n;) {
+                *--p = '0';
+            }
+        }
+        for (n = dec.sig.length, q = dec.sig.text + dec.sig.length; --n;) {
+            *--p = *--q;
+        }
+        if (format.precision || format.alternate_form) {
+            *--p = '.';
+        }
+        *--p = dec.sig.text[0];
+        if (dec.sign) {
+            *--p = '-';
+        } else if (format.sign_options == sign_always) {
+            *--p = '+';
+        } else if (format.sign_options == space_holder) {
+            *--p = ' ';
+        }
+        break;
+
+    case 'f':
+    case 'F':
+    f_format:
+        if ((frac_digits = dec.sig.length - dec.exp - 1) < 0) {
+            frac_digits = 0;
+        }
+        if (frac_digits > format.precision) {
+            round_decimal(&dec, dec.sig.length - (frac_digits - format.precision));
+            if ((frac_digits = dec.sig.length - dec.exp - 1) < 0) {
+                frac_digits = 0;
+            }
+        }
+        if ((int_digits = dec.exp + 1) < 0) {
+            int_digits = 0;
+        }
+        if (int_digits + frac_digits > 509) {
+            return 0;
+        }
+        q = dec.sig.text + dec.sig.length;
+        for (digits = 0; digits < (format.precision - frac_digits); ++digits) {
+            *--p = '0';
+        }
+        for (digits = 0; digits < frac_digits && digits < dec.sig.length; ++digits) {
+            *--p = *--q;
+        }
+        for (; digits < frac_digits; ++digits) {
+            *--p = '0';
+        }
+        if (format.precision || format.alternate_form) {
+            *--p = '.';
+        }
+        if (int_digits) {
+            for (digits = 0; digits < int_digits - dec.sig.length; ++digits) {
+                *--p = '0';
+            }
+            for (; digits < int_digits; ++digits) {
+                *--p = *--q;
+            }
+        } else {
+            *--p = '0';
+        }
+        if (dec.sign) {
+            *--p = '-';
+        } else if (format.sign_options == sign_always) {
+            *--p = '+';
+        } else if (format.sign_options == space_holder) {
+            *--p = ' ';
+        }
+        break;
+    }
+
+    return (char*)p;
 }
-asm int func_02007638(void* WriteProc, void* WriteProcArg, const char* format_str, char* arg)
+asm int func_02007638(PrintWriter write, void* context, const char* format, char* arg, int secure)
 {
     stmfd sp!, {r0, r1, r2, r3}
     stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}

@@ -90,4 +90,17 @@ struct R1iHw {
     volatile u32 r1i_f208;
 };
 
+static inline u32 R1i_SwapF208(R1iHw* hw, u32 v)
+{
+    u32 old = hw->r1i_f208;
+    hw->r1i_f208 = v;
+    return old;
+}
+
+static inline void R1i_WaitF06(R1iHw* hw)
+{
+    while (hw->r1i_f06 != 0) {
+    }
+}
+
 #endif // R1I_H

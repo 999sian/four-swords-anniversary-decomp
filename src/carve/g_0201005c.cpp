@@ -1,6 +1,9 @@
+#include "fs_runtime_abi.h"
+#include "../arm9i/arm9_runtime_abi.h"
 #include "../region.h"
 #include "g_0201005c_recv_proto.h"
 #include "fs_path_proto.h"
+#include "fs_dir_command.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -33,8 +36,6 @@ typedef struct FSFile {
 typedef FSFile WFile;
 #define F(T, p, o) (*(T*)((char*)(p) + (o)))
 
-extern "C" u32 OS_DisableInterrupts(void);
-extern "C" void OS_RestoreInterrupts(...);
 extern "C" s32 func_0200f3e8(...);
 extern "C" s32 func_0200f594(...);
 extern "C" void func_0201e6f8(...);
@@ -42,7 +43,6 @@ extern "C" void func_0201e4c4(...);
 extern "C" s32 func_020101c8(int, s32);
 extern "C" void* func_0200f9fc(const char*, s32*, char*);
 extern "C" void FSi_InitCommandFile(R1fInit*);
-extern "C" s32 func_0200f69c(...);
 extern "C" s32 FSi_TranslateCommand(void*, s32, s32);
 extern "C" void func_02017a5c(...);
 extern "C" void func_0201612c(...);
@@ -53,7 +53,6 @@ extern "C" s32 func_02010208(const char*, s32);
 extern "C" void func_0200db54(...);
 extern "C" char D_0200f69c[];
 extern "C" void func_0200f618(...);
-extern "C" void func_02012508(...);
 extern "C" void func_02012488(...);
 extern "C" void* func_0200f9fc(const char*, s32*, char*);
 extern "C" s32 func_020103e0(const char*, s32*);
@@ -67,12 +66,10 @@ extern "C" void func_0201d96c(...);
 extern "C" void func_0200f010(...);
 extern "C" void data_020dfb6c(...);
 extern "C" void func_02012788(...);
-extern "C" s32 FSi_RomArchive_OpenFileFast(u32, R1gCard*, u32);
 extern "C" void func_020124c8(...);
 extern "C" void func_0200feb4(...);
 extern "C" void func_02015d0c(...);
 extern "C" void func_0200f860(...);
-extern "C" void func_02019718(...);
 extern "C" s32 func_0201025c(const char*, s32);
 extern "C" void func_0201d9f0(...);
 extern "C" void data_020dfb50(...);
@@ -80,7 +77,6 @@ extern "C" s32 func_02010970(s8*, s32);
 extern "C" void func_02018090(...);
 extern "C" char s_fsArchiveName_rom[];
 extern "C" void data_020c90c8(...);
-extern "C" void func_02019704(...);
 extern "C" int func_02010290(int);
 extern "C" void func_02010374(u32);
 extern "C" int func_02017ffc(...);
@@ -117,16 +113,10 @@ extern "C" s32 func_020104c8(const char*);
 #define fn_0200ef6c func_0200ef6c
 #define fn_02017aac OS_WakeupThread
 #define fn_02017ffc func_02017ffc
-#define fn_02019704 _Z13func_02019704v
-#define fn_02019718 _Z13R1h_EnableIrqj
 #define fn_0201d96c _Z13func_0201d96cv
-#define func_02019704 _Z13func_02019704v
-#define func_02019718 _Z13R1h_EnableIrqj
 #define func_0201d96c _Z13func_0201d96cv
 extern "C" int func_0200ef6c(...);
 extern "C" int OS_WakeupThread(...);
-extern "C" int _Z13func_02019704v(...);
-extern "C" int _Z13R1h_EnableIrqj(...);
 extern "C" int _Z13func_0201d96cv(...);
 #define Sys_TakeFlag func_0201005c
 #define Calls_fn_0200ef6c func_020100b8
@@ -174,11 +164,11 @@ extern "C" int _Z13func_0201d96cv(...);
 extern "C" {
 // rom: 0x0201005c Sys_TakeFlag
 s32 Sys_TakeFlag(R1Obj* self) {
-    u32 en = OS_DisableInterrupts();
+    u32 en = func_02019704();
     s32 b = (self->f14.w & 8) != 0;
     s32 r = !b;
     if (!r) self->f14.w &= ~8u;
-    OS_RestoreInterrupts(en);
+    R1h_EnableIrq(en);
     FSFile* next = (FSFile*)F_0200f3e8(self, 1);
     if (next != 0) F_0200f594(next);
     return r;
@@ -194,7 +184,7 @@ int Calls_fn_0200ef6c(int r0, int r1)
     r6 = r1;
     r0 = F(int, r5, 12);
     if ((r0 & 4) == 0) goto L_2010100;
-    r0 = fn_02019704(r0);
+    r0 = func_02019704();
     r1 = F(int, r5, 12);
     r4 = (r0);
     r0 = r1 | 8;
@@ -203,7 +193,7 @@ int Calls_fn_0200ef6c(int r0, int r1)
     F(int, r5, 20) = r6;
     r0 = fn_02017aac(r0, r1);
     r0 = (r4);
-    r0 = fn_02019718(r0);
+    r0 = R1h_EnableIrq(r0);
     return r0;
 L_2010100:;
     r0 = (r5);
@@ -241,7 +231,7 @@ asm s32 R1b_TakeFlag(R1Obj* self)
     orrne r1, r1, #4
     strne r1, [r4, #0xc]
 _L201016c:
-    bl func_02019718
+    bl R1h_EnableIrq
     cmp r5, #0
     beq _L2010184
     mov r0, r4
@@ -261,7 +251,7 @@ _L2010198:
     bne _L2010198
 _L20101ac:
     mov r0, r5
-    bl func_02019718
+    bl R1h_EnableIrq
 _L20101b4:
     ldr r0, [r4, #0x14]
     cmp r0, #0
@@ -360,7 +350,7 @@ s32 FS_CreateFile(const char* path, s32 perm) {
         args[0] = head;
         args[1] = (s32)buf;
         args[2] = perm;
-        ret = FSi_SendCommand(&f, 0x14, 1);
+        ret = FSi_SendCommand((FSiCommand*)&f, 0x14, 1);
     }
     return ret;
 }
@@ -378,7 +368,7 @@ extern "C" void func_02010374(void) {
         f.wf_arg = args;
         args[0] = head;
         args[1] = (s32)buf;
-        ret = FSi_SendCommand(&f, 0x15, 1);
+        ret = FSi_SendCommand((FSiCommand*)&f, 0x15, 1);
     }
     return ret;
 }
@@ -397,7 +387,7 @@ s32 FS_GetPathInfo(const char* path, s32* out) {
         args[0] = head;
         args[1] = (s32)buf;
         args[2] = (s32)out;
-        ret = FSi_SendCommand(&f, 0x17, 1);
+        ret = FSi_SendCommand((FSiCommand*)&f, 0x17, 1);
     }
     return ret;
 }
@@ -416,7 +406,7 @@ extern "C" s32 FS_CreateDirectory(const char* path, s32 perm) {
         args[0] = head;
         args[1] = (s32)buf;
         args[2] = perm;
-        ret = FSi_SendCommand(&f, 0x19, 1);
+        ret = FSi_SendCommand((FSiCommand*)&f, 0x19, 1);
     }
     return ret;
 }
@@ -434,7 +424,7 @@ extern "C" s32 FS_DeleteDirectory(const char* path) {
         f.wf_arg = args;
         args[0] = head;
         args[1] = (s32)buf;
-        ret = FSi_SendCommand(&f, 0x1a, 1);
+        ret = FSi_SendCommand((FSiCommand*)&f, 0x1a, 1);
     }
     return ret;
 }
@@ -522,52 +512,56 @@ extern "C" s32 func_020106d8(const char* path, s32 perm)
 // rom: 0x02010728 func_02010728
 extern "C" char* _Z10R1g_StrCpyPaS_(char* d, char* s);
 extern "C" s32 _Z12R1e_CmpWordsPKvS0_(const void* a, const void* b);
+// FS_DeleteDirectoryAuto (NitroSDK): deletes the directory `path` with everything in it. Returns 1 when it's gone.
+// Instead of recursing, it keeps one path: it goes down into each directory it can't delete yet because there's
+// something in it, and back up once it's deleted. (fs_path_proto.h gives this its real signature.)
 extern "C" void func_02010728(void)
 {
-    struct { u32 file[0x12]; char buf[0x118]; } w;
+    struct { u32 dir[0x12]; char path[FS_PATH_MAX]; } work;
     FSPathEntry entry;
-    s32 descend;
-    s32 len;
+    s32 tryDelete;
+    s32 rootLength;
     s32 error;
-    char* end;
-    s32 depth = 0;
-    char* p;
-    if (path && *path && func_02010534(p = w.buf, path)) {
-        len = func_02010290((int)p);
-        end = p + len;
-        descend = 1;
+    char* subPath;              // what comes after `path` itself
+    s32 depth = 0;              // the length of that part, negative once `path` is deleted
+    char* fullPath;
+    if (path && *path && FSi_MakeFullPath(fullPath = work.path, path)) {
+        rootLength = func_02010290((int)fullPath);      // cuts off a separator at the end
+        subPath = fullPath + rootLength;
+        tryDelete = 1;
         do {
-            end[depth] = 0;
+            subPath[depth] = 0;
             error = 0;
-            if (descend && (func_020104c8(w.buf) || ((s32 (*)(char*))func_0200f860)(w.buf) == 8)) {
-                depth = func_0201025c(end, depth);
+            if (tryDelete && (FS_DeleteDirectory(work.path) || FS_GetArchiveResultCode(work.path) == FS_RESULT_ALREADY_DONE)) {
+                depth = FSi_FindLastPathSeparator(subPath, depth);
             } else {
-                char* q;
-                u32* f;
-                f = w.file;
-                FSi_InitCommandFile(f);
-                q = (char*)(f + 0x12);
-                if (!func_02010dcc((R1Obj*)f, (u32)q, 1)) {
+                char* entryPath;
+                u32* dir;
+                dir = work.dir;
+                FSi_InitCommandFile(dir);
+                entryPath = (char*)(dir + 0x12);        // work.path
+                if (!FS_OpenDirectory(dir, entryPath, FS_PERMIT_R)) {
                     error = 1;
                 } else {
-                    descend = 1;
-                    end[depth] = '/';
-                    while (func_02010e78((R1Obj*)f, (R1Obj*)&entry)) {
-                        _Z10R1g_StrCpyPaS_(q + (len + depth + 1), entry.name);
-                        if (!(entry.flags & 0x100)) {
-                            if (!(func_02010374)(q)) {
+                    tryDelete = 1;
+                    subPath[depth] = '/';
+                    while (FS_ReadDirectory(dir, &entry)) {
+                        STD_CopyString(entryPath + (rootLength + depth + 1), entry.name);
+                        if (!(entry.flags & FS_ATTRIBUTE_IS_DIRECTORY)) {
+                            if (!FS_DeleteFile(entryPath)) {
                                 error = 1;
                                 break;
                             }
-                        } else if (_Z12R1e_CmpWordsPKvS0_(entry.name, (const void*)data_020dfb48) &&
-                                   _Z12R1e_CmpWordsPKvS0_(entry.name, (const void*)data_020dfb4c) &&
-                                   !func_020104c8(q)) {
-                            depth += func_0201d96c(entry.name) + 1;
-                            descend = 0;
+                        } else if (STD_CompareString(entry.name, FS_CURRENT_DIR) &&
+                                   STD_CompareString(entry.name, FS_PARENT_DIR) &&
+                                   !FS_DeleteDirectory(entryPath)) {
+                            // It isn't empty: empty it first.
+                            depth += STD_GetStringLength(entry.name) + 1;
+                            tryDelete = 0;
                             break;
                         }
                     }
-                    func_02010e50((int)w.file);
+                    FS_CloseDirectory(work.dir);
                 }
             }
         } while (!error && depth >= 0);
@@ -586,7 +580,7 @@ s32 FS_GetArchiveResource(const char* path, void* out) {
         f.wf_arc = arc;
         f.wf_arg = args;
         args[0] = (s32)out;
-        ret = FSi_SendCommand(&f, 0x1c, 1);
+        ret = FSi_SendCommand((FSiCommand*)&f, 0x1c, 1);
     }
     return ret;
 }
@@ -648,7 +642,7 @@ s32 R1i_StashAndRead(R1Obj* p, s32 v) {
     q = &t;
     p->f10 = q;
     *q = v;
-    F_0200f69c(p, 0x1f, 1);
+    F_0200f69c((FSiCommand*)p, 0x1f, 1);
     return p->f14.w;
 }
 // rom: 0x02010adc func_02010adc
@@ -660,7 +654,7 @@ extern "C" s32 func_02010adc(FSFile* f, void* arc, s32 a2, s32 a3, s32 a4) {
     args[1] = a2;
     args[2] = a3;
     args[3] = 0;
-    return FSi_SendCommand(f, 7, 1);
+    return FSi_SendCommand((FSiCommand*)f, 7, 1);
 }
 // rom: 0x02010b1c func_02010b1c
 extern "C" s32 func_02010b1c(int r0, int r1, int r2) {
@@ -677,7 +671,7 @@ extern "C" s32 func_02010b1c(int r0, int r1, int r2) {
         args[0] = head;
         args[1] = (s32)buf;
         args[2] = r2;
-        if (FSi_SendCommand(f, 0x0d, 1) != 0) {
+        if (FSi_SendCommand((FSiCommand*)f, 0x0d, 1) != 0) {
             ret = 1;
         } else {
             f->wf_arc = 0;
@@ -694,7 +688,7 @@ int Tail_fn_0200f69c(int r0)
     r12 = (int)D_0200f69c;
     r1 = 8;
     r2 = 1;
-    return fn_0200f69c(r0, r1, r2);
+    return fn_0200f69c((FSiCommand*)r0, r1, r2);
 }
 // rom: 0x02010bb4 func_02010bb4
 s32 func_02010bb4(FSFile* f, s32 a, s32 b) {
@@ -702,7 +696,7 @@ s32 func_02010bb4(FSFile* f, s32 a, s32 b) {
     f->arg = args;
     args[0] = a;
     args[1] = b;
-    return FSi_SendCommand(f, 0x22, 1);
+    return FSi_SendCommand((FSiCommand*)f, 0x22, 1);
 }
 #pragma cplusplus on
 extern "C" {
@@ -716,34 +710,22 @@ FSFile* f;
         s32 tmp;
         f->arg = &tmp;
         tmp = 0;
-        if (func_0200f69c(f, 0xf, 1) != 0)
+        if (func_0200f69c((FSiCommand*)f, 0xf, 1) != 0)
             len = tmp;
     }
     return len;
 }
 #pragma cplusplus on
 // rom: 0x02010c38 R1e_SendCmd0e
-extern "C" asm s32 R1e_SendCmd0e(u32 self, u32 a, u32 b)
+extern "C" s32 R1e_SendCmd0e(void* self, s32 offset, s32 origin)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    sub sp, sp, #8
-    mov r6, r0
-    mov r5, r1
-    mov r4, r2
-    bl func_02012508
-    cmp r0, #0
-    addne sp, sp, #8
-    ldmnefd sp!, {r4, r5, r6, pc}
-    add r1, sp, #0
-    str r1, [r6, #0x10]
-    mov r0, r6
-    mov r1, #0xe
-    mov r2, #1
-    str r5, [sp]
-    str r4, [sp, #4]
-    bl func_0200f69c
-    add sp, sp, #8
-    ldmia sp!, {r4, r5, r6, pc}
+    s32 result = func_02012508((u8*)self, offset, origin);
+    if (result != 0) return result;
+    u32 args[2];
+    F(void*, self, 0x10) = args;
+    args[0] = offset;
+    args[1] = origin;
+    return func_0200f69c((FSiCommand*)self, 0xe, 1);
 }
 // rom: 0x02010c84 FS_ReadFile
 extern "C" s32 FS_ReadFile(u32 file, u32 dst, s32 length)
@@ -753,7 +735,7 @@ extern "C" s32 FS_ReadFile(u32 file, u32 dst, s32 length)
     F(void*, file, 0x10) = args;
     args[0] = dst;
     args[1] = length;
-    if (func_0200f69c(file, 0, one) != 0) {
+    if (func_0200f69c((FSiCommand*)file, 0, one) != 0) {
         length = args[1];
     } else {
         u32 err = F(u32, file, 0x14);
@@ -778,7 +760,7 @@ extern "C" s32 func_02010cdc(void* arg0, u32 arg1, s32 arg2) {
     F(void*, arg0, 0x10) = r3;
     F(u32, arg0, 0x30) = arg1;
     F(s32, r3, 4) = r4;
-    func_0200f69c(arg0, 0, 0);
+    func_0200f69c((FSiCommand*)arg0, 0, 0);
     return r4;
 }
 // rom: 0x02010d54 func_02010d54
@@ -795,7 +777,7 @@ extern "C" s32 func_02010d54(void* arg0, u32 arg1, s32 arg2) {
     F(void*, arg0, 0x10) = r3;
     F(u32, arg0, 0x30) = arg1;
     F(s32, r3, 4) = r4;
-    func_0200f69c(arg0, 1, 0);
+    func_0200f69c((FSiCommand*)arg0, 1, 0);
     return r4;
 }
 // rom: 0x02010dcc R1e_SendCmdTwenty
@@ -813,7 +795,7 @@ extern "C" s32 func_02010dcc(R1Obj* self, u32 a, u32 b)
         args[0] = head;
         args[1] = (s32)buf;
         args[2] = b;
-        if (FSi_SendCommand(self, 0x20, 1) != 0) {
+        if (FSi_SendCommand((FSiCommand*)self, 0x20, 1) != 0) {
             ret = 1;
         } else {
             self->f08 = 0;
@@ -831,7 +813,7 @@ int Call_fn_0200f69c(int r0)
     r2 = r4;
     r1 = 33;
     r5 = 0;
-    r0 = fn_0200f69c(r0, r1, r2);
+    r0 = fn_0200f69c((FSiCommand*)r0, r1, r2);
     if (r0 != 0) {
         r5 = r4;
     }
@@ -849,7 +831,7 @@ extern "C" s32 func_02010e78(R1Obj* self, R1Obj* p)
     tmp = p;
     MI_CpuFill8(p, 0, 4);
     *(s32*)((u8*)p + 0x16c) = 4 - 5;
-    if (func_0200f69c(self, 3, 1)) {
+    if (func_0200f69c((FSiCommand*)self, 3, 1)) {
         ok = 1;
     }
     return ok;
@@ -893,7 +875,7 @@ u32 func_02010ef8(u32 name)
             func_02017ffc(data_02128b4c, data_02128b6c + i * 0x22c, 1);
         }
     }
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
     func_02018090(data_02128b4c, &node, 1);
     if (name != 0) {
         u32 len = 0x115;
@@ -954,7 +936,7 @@ int Call_fn_02010c38(int r0, int r1, int r2, int r3)
     if (r6 == 0) goto L_20110c4;
     r1 = r2;
     r2 = 0;
-    r0 = fn_02010c38(r0, r1, r2);
+    r0 = fn_02010c38((void*)r0, r1, r2);
     r0 = r6;
     r1 = r5;
     r2 = r4;
@@ -1067,80 +1049,76 @@ s32 FSi_ReadDirCommand(FSFile* p_dir)
     }
     return result;
 }
+// Finds the file or directory at a path, starting from the directory the command is set to: opens each
+// directory on the way and reads its entries until one has the right name, ignoring case. "." and ".."
+// work as usual, and a name starting with '*' ends the path. Stores the file's id or the directory's position.
 // rom: 0x02011320 FSi_FindPathCommand
 s32 FSi_FindPathCommand(FSFile* p_dir)
 {
-    struct DirPos { u32 w[3]; };
-    struct FileID { u32 w[2]; };
-    struct Entry {
-        union { FileID file_id; DirPos dir_id; };
-        u32 is_directory;
-        u32 name_len;
-        char name[0x80];
-    };
-    const char* path = F(const char*, p_dir, 0x3c);
-    const s32 is_dir = F(s32, p_dir, 0x40);
+    FSDirCommand* command = (FSDirCommand*)p_dir;
+    const char* path = command->find_path;
+    const s32 find_directory = command->find_directory;
 
-    FSi_TranslateCommand(p_dir, 2, 1);
+    FSi_TranslateCommand(p_dir, FS_COMMAND_SEEKDIR, 1);
     for (; *path; path += (*path ? 1 : 0)) {
-        s32 name_len = func_02010208(path, 0);
+        s32 name_len = FSi_FindPathSeparator(path, 0);
         s32 is_directory = 1;
-        if (!path[name_len] && !is_dir) is_directory = 0;
+        if (!path[name_len] && !find_directory) is_directory = 0;   // the last name is the file's
         if (name_len == 0) {
-            return 6;
+            return FS_RESULT_INVALID_PARAMETER;
         } else if (*path == '.') {
             if (name_len == 1) {
                 path += 1;
                 continue;
             } else if (name_len == 2 && path[1] == '.') {
-                if (F(u16, p_dir, 0x24) != 0)
-                    ((s32 (*)(FSFile*, u32))func_0201112c)(p_dir, F(u32, p_dir, 0x2c));
+                if (command->current.own_id != 0)
+                    FSi_SeekDirDirect(p_dir, command->parent);
                 path += 2;
                 continue;
             }
         } else if (*path == '*') {
             break;
         }
-        if (name_len > 0x7f) return 0xb;
+        if (name_len > FS_FILE_NAME_MAX) return FS_RESULT_NO_ENTRY;
         {
-            Entry etr;
-            F(void*, p_dir, 0x30) = &etr;
-            F(u32, p_dir, 0x34) = 0;
+            FSDirEntry entry;
+            command->readdir.entry = &entry;
+            command->readdir.skip_name = 0;
             for (;;) {
-                if (FSi_TranslateCommand(p_dir, 3, 1) != 0) return 0xb;
-                if (is_directory == etr.is_directory && name_len == etr.name_len) {
-                    s32 ret = 0;
+                if (FSi_TranslateCommand(p_dir, FS_COMMAND_READDIR, 1) != FS_RESULT_SUCCESS) return FS_RESULT_NO_ENTRY;
+                if (is_directory == entry.is_directory && name_len == entry.name_len) {
+                    s32 difference = 0;
                     s32 i;
                     for (i = 0; i < (u32)name_len; ++i) {
-                        u32 c = (u8)(path[i] - 'A');
-                        u32 d = (u8)(etr.name[i] - 'A');
-                        if (c <= 'Z' - 'A') c += 'a' - 'A';
-                        if (d <= 'Z' - 'A') d += 'a' - 'A';
-                        ret = (s32)(c - d);
-                        if (ret != 0) break;
+                        u32 wanted = (u8)(path[i] - 'A');
+                        u32 found = (u8)(entry.name[i] - 'A');
+                        if (wanted <= 'Z' - 'A') wanted += 'a' - 'A';
+                        if (found <= 'Z' - 'A') found += 'a' - 'A';
+                        difference = (s32)(wanted - found);
+                        if (difference != 0) break;
                     }
-                    if (ret == 0) {
+                    if (difference == 0) {
                         if (is_directory) {
                             path += name_len;
-                            F(DirPos, p_dir, 0x30) = etr.dir_id;
-                            FSi_TranslateCommand(p_dir, 2, 1);
+                            command->seekdir.pos = entry.dir_id;
+                            FSi_TranslateCommand(p_dir, FS_COMMAND_SEEKDIR, 1);
                             break;
-                        } else if (is_dir) {
-                            return 0xb;
+                        } else if (find_directory) {
+                            return FS_RESULT_NO_ENTRY;
                         } else {
-                            *F(FileID*, p_dir, 0x44) = etr.file_id;
-                            return 0;
+                            *command->find_result.file = entry.file_id;
+                            return FS_RESULT_SUCCESS;
                         }
                     }
                 }
             }
         }
     }
-    if (!is_dir) {
-        return 0xb;
+    if (!find_directory) {
+        return FS_RESULT_NO_ENTRY;
     } else {
-        *F(DirPos*, p_dir, 0x44) = F(DirPos, p_dir, 0x20);
-        return 0;
+        *command->find_result.dir = command->current;
+        return FS_RESULT_SUCCESS;
     }
 }
 // rom: 0x02011534 R1e_Transfer
@@ -1534,46 +1512,28 @@ extern "C" s32 FSi_TranslateCommand(void* self, s32 cmd, s32 arg)
 }
 #pragma cplusplus off
 // rom: 0x02011a94 Cls_020c90c0_vf13
-asm void Cls_020c90c0_vf13(void)
+s32 Cls_020c90c0_vf13(void* archive, void* file, void* dest, u32* length)
 {
-    stmfd sp!, {r3, lr}
-    ldr r0, [r1, #4]
-    ldr lr, [r3]
-    ldr ip, [r0, #8]
-    ldr r0, [r0, #0xc]
-    sub r0, ip, r0
-    cmp lr, r0
-    strhi r0, [r3]
-    str lr, [r1, #0x34]
-    str r2, [r1, #0x30]
-    ldr r2, [r3]
-    mov r0, r1
-    str r2, [r1, #0x38]
-    mov r1, #0
-    mov r2, r1
-    bl FSi_TranslateCommand
-    ldmia sp!, {r3, pc}
+    u32 requested = *length;
+    u8* property = F(u8*, file, 4);
+    u32 remaining = F(u32, property, 8) - F(u32, property, 12);
+    if (requested > remaining) *length = remaining;
+    F(u32, file, 0x34) = requested;
+    F(void*, file, 0x30) = dest;
+    F(u32, file, 0x38) = *length;
+    return FSi_TranslateCommand(file, 0, 0);
 }
 // rom: 0x02011ad8 Cls_020c90c0_vf14
-asm void Cls_020c90c0_vf14(void)
+s32 Cls_020c90c0_vf14(void* archive, void* file, void* dest, u32* length)
 {
-    stmfd sp!, {r3, lr}
-    ldr r0, [r1, #4]
-    ldr lr, [r3]
-    ldr ip, [r0, #8]
-    ldr r0, [r0, #0xc]
-    sub r0, ip, r0
-    cmp lr, r0
-    strhi r0, [r3]
-    str lr, [r1, #0x34]
-    str r2, [r1, #0x30]
-    ldr r2, [r3]
-    mov r0, r1
-    str r2, [r1, #0x38]
-    mov r1, #1
-    mov r2, #0
-    bl FSi_TranslateCommand
-    ldmia sp!, {r3, pc}
+    u32 requested = *length;
+    u8* property = F(u8*, file, 4);
+    u32 remaining = F(u32, property, 8) - F(u32, property, 12);
+    if (requested > remaining) *length = remaining;
+    F(u32, file, 0x34) = requested;
+    F(void*, file, 0x30) = dest;
+    F(u32, file, 0x38) = *length;
+    return FSi_TranslateCommand(file, 1, 0);
 }
 #pragma cplusplus on
 extern "C" {
@@ -1691,26 +1651,16 @@ s32 FSi_RomArchive_GetPath(void* arc, u8* file, u32 is_dir, u32 buf, u32* len)
     return result;
 }
 // rom: 0x02011d6c R1g_Bind
-extern "C" asm s32 R1g_Bind(u32 a, R1gCard* self, u32 b)
+extern "C" s32 R1g_Bind(void* archive, void* self, u32 id, u32 mode)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    mov r4, r1
-    mov r5, r0
-    str r2, [r4, #0x34]
-    mov r0, r4
-    mov r1, #6
-    mov r2, #1
-    str r5, [r4, #0x30]
-    bl FSi_TranslateCommand
-    cmp r0, #0
-    ldmnefd sp!, {r3, r4, r5, pc}
-    ldr r2, [r4, #0xc]
-    add r1, r4, #0x20
-    orr r2, r2, #0x10
-    bic r2, r2, #0x20
-    str r2, [r4, #0xc]
-    stmib r4, {r1, r5}
-    ldmia sp!, {r3, r4, r5, pc}
+    F(u32, self, 0x34) = id;
+    F(void*, self, 0x30) = archive;
+    s32 result = FSi_TranslateCommand(self, 6, 1);
+    if (result != 0) return result;
+    F(u32, self, 0xc) = (F(u32, self, 0xc) | 0x10) & ~0x20;
+    F(void*, self, 4) = (u8*)self + 0x20;
+    F(void*, self, 8) = archive;
+    return result;
 }
 // rom: 0x02011db4 FSi_RomArchive_OpenFileDirect
 s32 FSi_TranslateCommand(void *, s32, s32);
@@ -1786,7 +1736,7 @@ s32 FSi_RomArchive_OpenFile(void* arc, void* file, u32 base_dir_id, const char* 
     if (result != 0) {
         return result;
     }
-    return ((s32 (*)(void*, void*, u32, u32))FSi_RomArchive_OpenFileFast)(arc, file, id, mode);
+    return FSi_RomArchive_OpenFileFast(arc, file, id, mode);
 }
 // rom: 0x02011f58 FSi_RomArchive_SeekFile
 s32 FSi_RomArchive_SeekFile(void* arc, FSFile* file, s32* offset, u32 from)

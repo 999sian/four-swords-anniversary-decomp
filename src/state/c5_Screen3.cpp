@@ -14,6 +14,7 @@
 
 #include "state.h"
 #include "../region.h"
+#include "manual_asset.h"
 
 extern "C" void func_02015c28(...);
 
@@ -22,43 +23,47 @@ extern "C" void func_0209a974(...);
 extern "C" void _Z15Screen3_SetupBgi(...);
 
 extern "C" void _Z19Subtask_LoadGfxSetCiii(...);
-extern "C" void data_020df1d0(...);
+struct S3Pos;
+extern "C" S3Pos data_020df1d0;
 
 extern "C" void func_0209ba50(...);
-extern "C" void data_020df1d8(...);
+extern "C" S3Pos data_020df1d8;
 
 extern "C" void _Z19Subtask_LoadGfxSetAiiii(...);
-extern "C" void data_020df1c8(...);
+extern "C" S3Pos data_020df1c8;
 
 extern "C" void _Z19Subtask_LoadVarGfxAii(...);
-extern "C" void func_02012f98(...);
+extern "C" s32 func_02012f98(vu16*);
 
 extern "C" void func_0209b90c(...);
-extern "C" void func_020ac8b4(...);
+struct OamAttr; struct CellObj;
+extern "C" int func_020ac8b4(OamAttr*, int, CellObj*);
 
 extern "C" void _Z10Main_Allocj(...);
-extern "C" void func_020acc2c(...);
+struct VramLayer;
+extern "C" void func_020acc2c(VramLayer*);
 
 extern "C" void func_02015b10(...);
 extern "C" void _Z18Screen3_LoadAssetsv(...);
 
 extern "C" void Vram_LoadScr(...);
-extern "C" void func_02082ee0(...);
+extern "C" void func_02082ee0(int);
 
 extern "C" void func_020acbf4(...);
-extern "C" void a5_sound(...);
+extern "C" void a5_sound(int);
 
 extern "C" void func_020a3778(...);
-extern "C" void data_020df1e0(...);
+extern "C" S3Pos data_020df1e0;
 extern "C" void MI_CpuFill8(...);
 
 extern "C" void data_020df1c4(...);
-extern "C" void func_0209b9cc(...);
-extern "C" void NNS_FndInitAllocatorForExpHeap(...);
+extern "C" void func_0209b9cc(int);
+extern "C" void NNS_FndInitAllocatorForExpHeap(SDKAllocator*, void*, unsigned int);
 
 extern "C" void func_020ac7dc(...);
-extern "C" void func_020acb7c(...);
-extern "C" void func_02012e68(...);
+struct Rect { s32 x, y; };
+extern "C" Rect func_020acb7c(s32*, s32*, int);
+extern "C" void func_02012e68(void);
 
 extern "C" void _Z17Subtask_AllocSlotPi(...);
 // .data 0x021271A8: Screen3_Update's frame threshold for the +0x66 counter (1800 = 30 s).
@@ -66,23 +71,21 @@ extern "C" u32 data_021271a8 = 1800;
 extern "C" void GXx_SetMasterBrightness_(...);
 
 extern "C" u32 NNSi_G2dGetAnimSequenceByIdx(...);
-extern "C" void Anim_AllFinished(...);
+extern "C" s32 Anim_AllFinished(void);
 extern "C" void func_020c80b0(...);
 
 extern "C" void NNS_G2dInitCellAnimation(...);
-extern "C" void Pad_SetBlend(...);
+extern "C" void Pad_SetBlend(u8, u8);
 extern "C" void func_020c8100(...);
 extern "C" int func_02187478(void);
-extern "C" void func_02187538(void);
-extern "C" int func_02187558(void);
-extern "C" void func_021875f4(int i);
-extern "C" void func_02187634(int i, u32 handle);
-extern "C" u8 g_manualAssetState[];
-extern "C" u8 g_manualAssetAllocator[];
-extern "C" u32 g_manualAssetEntries[];
+extern "C" int func_02187538(void);
+extern "C" int func_02187558(void*);
+extern "C" int func_021875f4(int i);
+extern "C" unsigned int func_02187634(int i, void* buffer);
 
-extern "C" void NNS_G2dSetCellAnimationCurrentFrame(...);
-extern "C" void Anim_FreeFinished(...);
+struct R7CCellAnim;
+extern "C" void NNS_G2dSetCellAnimationCurrentFrame(R7CCellAnim*, u32);
+extern "C" void Anim_FreeFinished(void);
 extern "C" void _Z18Sound_ResetVolumesv(...);
 
 // --- library / hw helpers (names from the SDK side of the ROM) ------------------------------
@@ -93,7 +96,6 @@ EXTERN_C_DECL void  DC_FlushRange(void* p, u32 n);             // 0x020184B8
 EXTERN_C_DECL void* Main_Alloc(u32 n);                         // 0x0208E148
 EXTERN_C_DECL void  Main_Free(void* p);                        // 0x0208E188
 EXTERN_C_DECL void  Bg3_SetScrollY(vu16* reg, int v);          // 0x02012F70
-EXTERN_C_DECL s32   Bg3_GetScrollY(vu16* reg);                 // 0x02012F98
 EXTERN_C_DECL void  GX_SetBgModeSub(int mode);                 // 0x02012F54  DISPCNT_SUB bits0-2
 EXTERN_C_DECL void  GX_VramEnableC(int banks);                 // 0x02015084
 EXTERN_C_DECL void  GX_VramEnableB(int banks);                 // 0x02015190
@@ -169,18 +171,9 @@ EXTERN_C_DECL u8           g_s3Variant;    // 0x0217D30C  "variant 2 chosen" byt
 EXTERN_C_DECL s8           g_s3VariantReq; // 0x0217D30D  requested asset variant
 EXTERN_C_DECL Screen3Work* g_s3Work;       // 0x02186FDC
 EXTERN_C_DECL u8           g_s3Pool[];     // 0x02186FE0
-typedef struct S3Res {
-    u8  pad0[4];
-    u8  blob[0x10];     // +0x04  object with a vtable (Blob_Init)
-    u32 f14;            // +0x14  ARM7 handle
-    u32 h18[3];         // +0x18  three ARM7 file handles
-    u32 pad24[6];
-    u8  ready;          // +0x3C  set once the loader has been kicked off
-    u8  pad3d[3];
-} S3Res;
-EXTERN_C_DECL S3Res g_s3State;      // 0x0218704C
 
 // --- shared state views (offsets into the g_sub blob, see state.h) --------------------------
+struct WorkAll;
 struct SubTail {                // g_subTail @0x0217D23C (g_sub + 0x3000)
     u8  pad0[0xd0];
     u8  variant;                // +0xD0  1 = "variant 2 chosen"
@@ -193,11 +186,14 @@ struct SubTail {                // g_subTail @0x0217D23C (g_sub + 0x3000)
     u32 fade1;                  // +0x100
     u32 fade2;                  // +0x104
     u32 fade3;                  // +0x108
-    void* work;                 // +0x10C
+    // g_dl + 0x110c is an alternate view of this member.
+    struct WorkSlot { WorkAll* ptr; };
+    WorkSlot work;              // +0x10C
 };
 #define S3TAIL ((SubTail*)g_subTail)
+#define S3SHARED ((volatile SubTail*)g_subTail)
 
-struct WorkAll {                // the 0x800-byte Big struct at WORK
+struct WorkAll {                // partial view of the 0x948-byte allocation at WORK
     u8  pad0[0x51c];
     s32 phase;                  // +0x51C
     u32 f520;                   // +0x520
@@ -209,7 +205,7 @@ struct WorkAll {                // the 0x800-byte Big struct at WORK
 #define WORKA ((WorkAll*)WORK)
 
 // 0x020DF1C4: per-Link data table - 4 resource ids followed by 4 coordinate pairs.
-typedef struct S3Pos { u32 x, y; } S3Pos;
+typedef struct S3Pos { s32 x, y; } S3Pos;
 EXTERN_C_DECL u8 g_resIds[];   // 0x020DF1C4  four NANR resource ids
 EXTERN_C_DECL S3Pos g_posA;    // 0x020DF1C8
 EXTERN_C_DECL S3Pos g_posC;    // 0x020DF1D0
@@ -224,11 +220,13 @@ EXTERN_C_DECL S3Pos g_posD;    // 0x020DF1E0
 
 // 0x0217D188 (g_sub + 0x2F4C): fade/window accumulator, 0x40 on entry, cleared by the update.
 EXTERN_C_DECL u32 g_s3Fade;        // 0x0217D188
-EXTERN_C_DECL u32 g_s3Select;      // 0x0217D1A0  0 = no Link picked, 1 = one is picked
+struct Screen3Selection { s32 value; };
+EXTERN_C_DECL Screen3Selection g_s3Select;  // g_dl + 0xF64
 EXTERN_C_DECL s32 g_cameraX;       // 0x0217D0EC
 EXTERN_C_DECL s32 g_cameraY;       // 0x0217D0F0
 EXTERN_C_DECL u32 g_s3Active;      // 0x0217D0FC  1 = the Links are on the canvas
-EXTERN_C_DECL u32 g_s3FrameLimit;  // 0x021271A8
+// Read-only view of the 1800-frame data word at data_021271a8.
+EXTERN_C_DECL const u32 g_s3FrameLimit;
 EXTERN_C_DECL u32 g_fadeLevel;     // 0x0212C524
 EXTERN_C_DECL u8  g_0212C4DC;      // 0x0212C4DC  main-mode 0 phase counter
 EXTERN_C_DECL u8 g_020C80B0[];       // 0x020C80B0  ARM7-side listener entry 1
@@ -248,14 +246,12 @@ EXTERN_C_DECL void  func_020c7e3c(void);       // 0x020C7E3C
 EXTERN_C_DECL void  func_020c7e58(void);       // 0x020C7E58
 EXTERN_C_DECL void  func_020c8104(void);       // 0x020C8104
 EXTERN_C_DECL void  func_020c8314(void);       // 0x020C8314
-EXTERN_C_DECL u32   func_020c806c(void);       // 0x020C806C
-EXTERN_C_DECL void  func_020c4e90(void* dst, u32 src);  // 0x020C4E90
+EXTERN_C_DECL void* func_020c806c(int size);    // 0x020C806C
 EXTERN_C_DECL void  func_02016de0(int a, void* h);      // 0x02016DE0
 EXTERN_C_DECL void  Blob_Init(void* o, u32 a, u32 b);   // 0x020C2C5C
 EXTERN_C_DECL u32   func_0202050b34(void);              // 0x02050B34
 EXTERN_C_DECL void  func_0202050b98(void);              // 0x02050B98
 EXTERN_C_DECL void  func_020204625c(int a, int b);      // 0x0204625C
-EXTERN_C_DECL u8    g_s3Entries[];                      // 0x02187070  3 x 8-byte entries
 
 int Screen3_LoadAssets(void);
 int Screen3_LoadResources(void);
@@ -302,220 +298,96 @@ void Screen3_SetupBg(int variant) {
 // SubMode25_v2 @0x020C71F0 (enter): allocate the four Link objects, load their graphics and
 // hand them to the canvas renderer.
 // rom: 0x020c71f0 Screen3_Enter
-asm void Screen3_Enter(void)
+extern "C" u8 data_0217d30c;
+extern "C" s8 data_0217d30e;
+#pragma opt_dead_assignments off
+// Enters screen 3, the menu with two options: loads its graphics if they aren't up yet, starts the
+// fade in, resets the shared state and creates the four sprites (both options, cursor and prompt),
+// with the first option highlighted.
+void Screen3_Enter(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, lr}
-    sub sp, sp, #4
-    mov r5, #0
-    mov r4, #0x6c
-    ldr r0, =REGW(0x2186fe0, 0x2186fc0, 0x21870a0)
-    ldr r3, =REGW(0x2186fdc, 0x2186fbc, 0x218709c)
-    mov r1, r5
-    mov r2, r4
-    str r0, [r3]
-    bl func_02015c28
-    ldr r7, =REGW(0x217d348, 0x217d328, 0x217d408)
-    mov r0, r5
-    ldr r1, [r7]
-    str r5, [r1, #0x52c]
-    bl func_0209a974
-    ldr r6, =REGW(0x217d30c, 0x217d2ec, 0x217d3cc)
-    ldrb r0, [r6]
-    cmp r0, #1
-    bne _L20c72c0
-    ldr r8, =REGW(0x217d30d, 0x217d2ed, 0x217d3cd)
-    ldrsb r0, [r8]
-    cmp r0, #2
-    bne _L20c7270
-    mov r0, r5
-    bl _Z15Screen3_SetupBgi
-    mov r0, #0xf
-    mov r1, #0x10
-    mov r2, #0x11
-    bl _Z19Subtask_LoadGfxSetCiii
-    add r0, r4, #0x3d8
-    bl func_0209ba50
-    b _L20c7280
-_L20c7270:
-    cmp r0, #1
-    bne _L20c7280
-    ldr r0, =0x1b2
-    bl a5_sound
-_L20c7280:
-    ldrsb r0, [r8]
-    cmp r0, #0
-    beq _L20c72ec
-    mov r1, #0x1a
-    sub r2, r1, #0x1b
-    mov r3, r2
-    mov r0, #0x17
-    bl _Z19Subtask_LoadGfxSetAiiii
-    mov r0, #1
-    mov r1, #0x2000
-    bl _Z19Subtask_LoadVarGfxAii
-    ldr r1, =0x4001000
-    ldr r0, [r1]
-    bic r0, r0, #0x1f00
-    orr r0, r0, #0x1900
-    b _L20c72e8
-_L20c72c0:
-    add r0, r4, #0x3d8
-    bl func_0209b90c
-    ldr r5, =0x400106c
-    sub r1, r4, #0x7c
-    mov r0, r5
-    bl GXx_SetMasterBrightness_
-    sub r1, r5, #0x6c
-    ldr r0, [r1]
-    bic r0, r0, #0x1f00
-    orr r0, r0, #0x900
-_L20c72e8:
-    str r0, [r1]
-_L20c72ec:
-    ldr r2, =REGW(0x217d188, 0x217d168, 0x217d248)
-    mov r1, #0x40
-    ldr r0, =REGW(0x217d23c, 0x217d21c, 0x217d2fc)
-    str r1, [r2]
-    mov r5, #0
-    str r5, [r0, #0xf0]
-    ldr r8, =REGW(0x2186fdc, 0x2186fbc, 0x218709c)
-    str r1, [r0, #0xf4]
-    ldr r0, [r8]
-    mov r1, #4
-    strb r1, [r0, #0x64]
-    ldr r1, [r8]
-    mov r0, #0x58
-    ldrsb r1, [r1, #0x64]
-    smulbb r0, r1, r0
-    bl _Z10Main_Allocj
-    ldr r1, [r8]
-    mov r4, #0x600
-    str r0, [r1, #0x60]
-    ldr r1, [r8]
-    mov r0, r4
-    strb r5, [r1, #0x65]
-    bl _Z10Main_Allocj
-    ldr r1, [r8]
-    mov r2, r4
-    str r0, [r1, #0x68]
-    mov r0, r5
-    ldr r1, [r8]
-    ldr r1, [r1, #0x68]
-    bl func_02015b10
-    ldr r0, [r8]
-    mov r1, r4
-    ldr r0, [r0, #0x68]
-    bl DC_FlushRange
-    mov r3, r4
-    mov r0, r5
-    ldr r1, [r8]
-    mov r2, r5
-    ldr r1, [r1, #0x68]
-    bl Vram_LoadScr
-    ldr r1, [r8]
-    ldrsb r0, [r1, #0x64]
-    cmp r0, #0
-    bls _L20c73c4
-    mov r4, #0x58
-_L20c73a0:
-    ldr r0, [r1, #0x60]
-    and r1, r5, #0xff
-    mla r0, r5, r4, r0
-    bl func_020acbf4
-    ldr r1, [r8]
-    add r5, r5, #1
-    ldrsb r0, [r1, #0x64]
-    cmp r5, r0
-    blo _L20c73a0
-_L20c73c4:
-    mov r5, #0
-    ldr r0, [r7]
-    strb r5, [r6]
-    str r5, [r0, #0x51c]
-    ldr r0, [r7]
-    ldr r1, =REGW(0x217c23c, 0x217c21c, 0x217c2fc)
-    str r5, [r0, #0x520]
-    ldr r2, [r7]
-    ldr r0, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    str r5, [r2, #0x524]
-    str r5, [r1, #0xf64]
-    str r5, [r1, #0xec0]
-    str r5, [r0, #0x1e8]
-    str r5, [r1, #0xeb0]
-    mov r0, r5
-    str r5, [r1, #0xeb4]
-    bl func_020a3778
-    bl GetGlobalContext
-    str r5, [r0, #0x10]
-    ldr r1, =data_020df1c4
-    str r5, [r0, #0x14]
-    ldr r7, =REGW(0x2186fdc, 0x2186fbc, 0x218709c)
-    ldrb r2, [r1]
-    ldrb r6, [r1, #1]
-    ldrb r4, [r1, #2]
-    ldrb r3, [r1, #3]
-    strb r2, [sp]
-    strb r4, [sp, #2]
-    ldr r0, [r7]
-    mov r1, #0x18
-    mov r2, #0x19
-    strb r6, [sp, #1]
-    strb r3, [sp, #3]
-    add r4, sp, #0
-    bl func_020ac7dc
-    mov r8, #0x1000
-    mov r6, #0x58
-_L20c7458:
-    ldr r1, [r7]
-    ldrb r0, [r4, r5]
-    ldr r1, [r1, #0x60]
-    mla sb, r5, r6, r1
-    strh r0, [sb, #0x48]
-    str r8, [sb, #0x50]
-    add r0, sb, #0x4c
-    bl _Z17Subtask_AllocSlotPi
-    str r0, [sb, #0x54]
-    ldr r10, [r7]
-    ldrh r1, [sb, #0x48]
-    ldr r0, [r10, #0x24]
-    bl NNSi_G2dGetAnimSequenceByIdx
-    mov r1, r0
-    ldr r0, [sb, #0x54]
-    ldr r2, [r10, #0x1c]
-    bl NNS_G2dInitCellAnimation
-    add r5, r5, #1
-    cmp r5, #4
-    blt _L20c7458
-    ldr r5, =REGW(0x2186fdc, 0x2186fbc, 0x218709c)
-    mov r4, #0
-    ldr r0, [r5]
-    mov r1, r4
-    ldr r0, [r0, #0x60]
-    str r4, [r0, #0x50]
-    ldr r0, [r5]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0x54]
-    str r4, [r0, #0x14]
-    ldr r0, [r5]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0x54]
-    bl NNS_G2dSetCellAnimationCurrentFrame
-    ldr r0, [r5]
-    mov r1, #1
-    ldr r0, [r0, #0x60]
-    str r4, [r0, #0xa8]
-    ldr r0, [r5]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0xac]
-    str r4, [r0, #0x14]
-    ldr r0, [r5]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0xac]
-    bl NNS_G2dSetCellAnimationCurrentFrame
-    add sp, sp, #4
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, pc}
-}
+    u32 i = 0;
+    u32 workSize = 0x6c;
+    u8* variant;
+    WorkAll* volatile* workAddr;
+    void* ctx;
+    vu32* fade;
 
+    g_s3Work = (Screen3Work*)g_s3Pool;
+    func_02015c28(g_s3Pool, i, workSize); // memset
+    workAddr = (WorkAll* volatile*)&g_work;
+    (*workAddr)->timer = i;
+    func_0209a974(i); // resets the sprite table
+    variant = &data_0217d30c;
+    if (*variant == 1) {
+        s8* request = &data_0217d30e - 1; // SubTail.variantReq
+        if (*request == S3_REQ_SHARED_GFX) {
+            _Z15Screen3_SetupBgi(i);
+            _Z19Subtask_LoadGfxSetCiii(0xf, 0x10, 0x11);
+            func_0209ba50(0x444); // fade in from white
+        } else if (*request == S3_REQ_SOUND) {
+            a5_sound(0x1b2);
+        }
+        if (*request != S3_REQ_NONE) {
+            _Z19Subtask_LoadGfxSetAiiii(0x17, 0x1a, -1, -1);
+            _Z19Subtask_LoadVarGfxAii(1, 0x2000);
+            REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~SUB_LAYERS_MASK) | SUB_LAYERS_BG0_BG3_OBJ;
+        }
+    } else {
+        func_0209b90c(0x444); // fade in from black
+        GXx_SetMasterBrightness_((vu16*)0x0400106c, workSize - 0x7c); // -16: black
+        REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~SUB_LAYERS_MASK) | SUB_LAYERS_BG0_BG3;
+    }
+    fade = (vu32*)REGW(0x0217D188, 0x0217D168, 0x0217D248); // g_s3Fade
+    *fade = 0x40;
+    i = 0;
+    S3SHARED->f0 = i;
+    S3SHARED->f4 = 0x40;
+    (*(Screen3Work* volatile*)&g_s3Work)->count = S3_SLOT_COUNT;
+    g_s3Work->slots = (Screen3Slot*)((void* (*)(u32))_Z10Main_Allocj)(g_s3Work->count * sizeof(Screen3Slot));
+    g_s3Work->state = i;
+    // Clear the BG's tile map.
+    g_s3Work->buf68 = ((void* (*)(u32))_Z10Main_Allocj)(0x600);
+    func_02015b10(i, g_s3Work->buf68, 0x600);
+    DC_FlushRange(g_s3Work->buf68, 0x600);
+    Vram_LoadScr(i, g_s3Work->buf68, i, 0x600);
+    for (; i < (u32)g_s3Work->count; i++) {
+        func_020acbf4(&g_s3Work->slots[i], (u8)i);
+    }
+    i = 0;
+    *variant = i;
+    (*workAddr)->phase = i;
+    (*workAddr)->f520 = i;
+    (*workAddr)->f524 = i;
+    ((Screen3DlState*)&g_dl)->selection = i;
+    ((Screen3DlState*)&g_dl)->confirmed = i;
+    ((Screen3SubState*)g_sub)->leaveProgress = i;
+    ((Screen3DlState*)&g_dl)->cameraX = i;
+    ((Screen3DlState*)&g_dl)->cameraY = i;
+    func_020a3778(i);
+    ctx = GetGlobalContext();
+    ((u32*)ctx)[4] = i;
+    ((u32*)ctx)[5] = i;
+    Screen3AnimIds anims = *(Screen3AnimIds*)(void*)data_020df1c4;
+    func_020ac7dc(g_s3Work, 0x18, 0x19); // loads the sprites' cells and animations
+    for (; (s32)i < S3_SLOT_COUNT; i++) {
+        Screen3Slot* slot = &g_s3Work->slots[i];
+        slot->res48 = anims.id[i];
+        slot->f50 = 0x1000;
+        slot->p54 = ((void* (*)(int*))_Z17Subtask_AllocSlotPi)(&slot->desc4c);
+        Screen3Work* work = g_s3Work;
+        NNS_G2dInitCellAnimation(slot->p54, NNSi_G2dGetAnimSequenceByIdx(work->res24, slot->res48), work->res1C);
+    }
+    // The options don't animate: frame 0 is highlighted, frame 1 is not.
+    s32 zero = 0;
+    g_s3Work->slots[S3_SLOT_OPTION0].f50 = zero;
+    ((SubSlot*)g_s3Work->slots[S3_SLOT_OPTION0].p54)->f14 = zero;
+    NNS_G2dSetCellAnimationCurrentFrame((R7CCellAnim*)g_s3Work->slots[S3_SLOT_OPTION0].p54, 0);
+    g_s3Work->slots[S3_SLOT_OPTION1].f50 = zero;
+    ((SubSlot*)g_s3Work->slots[S3_SLOT_OPTION1].p54)->f14 = zero;
+    NNS_G2dSetCellAnimationCurrentFrame((R7CCellAnim*)g_s3Work->slots[S3_SLOT_OPTION1].p54, 1);
+}
+#pragma opt_dead_assignments reset
 // SubMode14_v1 @0x020C754C (exit): release the objects, the pooled gfx and the work buffers.
 void Screen3_Exit(void) {
     for (u32 i = 0; i < 4; i++) Obj_Free(i);
@@ -530,415 +402,149 @@ void Screen3_Exit(void) {
 // screen has faded in, then watch for a pick (key 0x80) or a cancel (key 0x40) and fade out to
 // the next sub-mode.  The Bg3 vertical scroll register doubles as the "screen is live" latch:
 // -1 means the screen has not been scrolled in yet, >= 0 means it is running.
+extern "C" s32 g_mainInitState;
+struct S3SubHead { u8 pad0[0x1e8]; s32 angle; };                         // +0x1E8 pick rotation
+struct S3DlState { u8 pad0[0xec0]; u32 active; u8 pad1[0xa0]; s32 select; }; // +0xEC0, +0xF64
+EXTERN_C_DECL S3DlState g_0217c23c;   // == g_dl
+#pragma opt_propagation off
 // rom: 0x020c75a4 Screen3_Update
-asm void Screen3_Update(void)
+void Screen3_Update(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    sub sp, sp, #0x30
-    ldr r2, =data_020df1d0
-    ldr r1, =data_020df1d8
-    ldr r0, =data_020df1c8
-    ldr r5, =0x400106c
-    ldr r7, [r2]
-    ldr r6, [r2, #4]
-    ldr r4, [r1]
-    ldr r3, [r1, #4]
-    ldr r2, [r0]
-    ldr r1, [r0, #4]
-    mov r0, r5
-    str r7, [sp, #0x28]
-    str r6, [sp, #0x2c]
-    str r4, [sp, #0x20]
-    str r3, [sp, #0x24]
-    str r2, [sp, #0x18]
-    str r1, [sp, #0x1c]
-    ldr r4, =REGW(0x2186fdc, 0x2186fbc, 0x218709c)
-    mov r7, #0
-    bl func_02012f98
-    cmn r0, #1
-    bne _L20c7654
-    ldr r0, =REGW(0x217d188, 0x217d168, 0x217d248)
-    cmp r7, #0
-    str r7, [r0]
-    bne _L20c783c
-    sub r2, r5, #0x6c
-    ldr r1, [r2]
-    ldr r0, =REGW(0x217d23c, 0x217d21c, 0x217d2fc)
-    bic r1, r1, #0x1f00
-    orr r1, r1, #0x1900
-    str r1, [r2]
-    mov r1, #0x10
-    str r1, [r0, #0xfc]
-    mov r1, #8
-    str r1, [r0, #0x100]
-    ldr r2, [r0, #0x10c]
-    mov r1, #0x1f
-    ldr r2, [r2, #0x51c]
-    str r2, [r0, #0x104]
-    str r1, [r0, #0x108]
-    b _L20c783c
-_L20c7654:
-    mov r0, r5
-    bl func_02012f98
-    cmp r0, #0
-    blt _L20c783c
-    ldr r8, =REGW(0x217d348, 0x217d328, 0x217d408)
-    ldr r1, [r8]
-    ldr r0, [r1, #0x51c]
-    cmp r0, #0x1f
-    bge _L20c76cc
-    ldr r0, [r1, #0x52c]
-    cmp r0, #0x78
-    bhi _L20c7694
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r0, [r0]
-    cmp r0, #3
-    blo _L20c76a0
-_L20c7694:
-    ldr r0, [r1, #0x51c]
-    add r0, r0, #1
-    str r0, [r1, #0x51c]
-_L20c76a0:
-    ldr r0, =REGW(0x217d23c, 0x217d21c, 0x217d2fc)
-    mov r1, #0x10
-    str r1, [r0, #0xfc]
-    mov r1, #8
-    str r1, [r0, #0x100]
-    ldr r2, [r8]
-    ldr r1, [r2, #0x51c]
-    str r1, [r0, #0x104]
-    ldr r1, [r2, #0x51c]
-    rsb r1, r1, #0x1f
-    str r1, [r0, #0x108]
-_L20c76cc:
-    ldr r0, [r4]
-    ldr r6, =REGW(0x217d0ec, 0x217d0cc, 0x217d1ac)
-    ldr r0, [r0, #0x60]
-    ldr r1, [r6]
-    ldr r2, [sp, #0x28]
-    str r7, [r0, #0x28]
-    ldr r0, [r4]
-    add r1, r2, r1
-    ldr r0, [r0, #0x60]
-    mov r1, r1, lsl #0xc
-    str r1, [r0, #0x30]
-    ldr r0, [r4]
-    ldr r1, [sp, #0x2c]
-    ldr r0, [r0, #0x60]
-    mov r1, r1, lsl #0xc
-    str r1, [r0, #0x34]
-    ldr r0, [r4]
-    mov r5, #0x10
-    ldr r3, [r8]
-    ldr r2, [r0, #0x60]
-    mov r1, r5
-    add r0, r3, #0x3e0
-    bl func_020ac8b4
-    ldr r0, [r4]
-    ldr r1, [r6]
-    ldr r0, [r0, #0x60]
-    ldr r2, [sp, #0x20]
-    str r7, [r0, #0x80]
-    add r2, r2, r1
-    ldr r0, [r4]
-    mov r2, r2, lsl #0xc
-    ldr r0, [r0, #0x60]
-    ldr r1, [sp, #0x24]
-    str r2, [r0, #0x88]
-    ldr r0, [r4]
-    mov r2, r1, lsl #0xc
-    ldr r0, [r0, #0x60]
-    mov r1, r5
-    str r2, [r0, #0x8c]
-    ldr r0, [r4]
-    ldr r3, [r8]
-    ldr r2, [r0, #0x60]
-    add r0, r3, #0x3e0
-    add r2, r2, #0x58
-    bl func_020ac8b4
-    ldr r0, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    ldr r0, [r0, #0x1e8]
-    cmp r0, #0
-    bne _L20c783c
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r0, [r0]
-    cmp r0, #3
-    blo _L20c783c
-    ldr r0, [r4]
-    ldr r2, [sp, #0x18]
-    ldr r1, [r0, #0x60]
-    ldr r0, [sp, #0x1c]
-    str r7, [r1, #0x130]
-    ldr r1, [r4]
-    mov r3, r2, lsl #0xc
-    ldr r1, [r1, #0x60]
-    mov r2, r0, lsl #0xc
-    str r3, [r1, #0x138]
-    ldr r0, [r4]
-    mov r1, r5
-    ldr r0, [r0, #0x60]
-    str r2, [r0, #0x13c]
-    ldr r0, [r4]
-    ldr r3, [r8]
-    ldr r2, [r0, #0x60]
-    add r0, r3, #0x3e0
-    add r2, r2, #0x108
-    bl func_020ac8b4
-    ldr r0, [r4]
-    mov r2, #0x2c000
-    ldr r1, [r0, #0x60]
-    ldr r0, =REGW(0x217c23c, 0x217c21c, 0x217c2fc)
-    str r2, [r1, #0xe0]
-    ldr r1, [r0, #0xf64]
-    ldr r0, [r4]
-    mov r1, r1, lsl #6
-    add r1, r1, #0x40
-    ldr r0, [r0, #0x60]
-    mov r1, r1, lsl #0xc
-    str r1, [r0, #0xe4]
-    ldr r0, [r4]
-    ldr r3, [r8]
-    ldr r2, [r0, #0x60]
-    mov r1, r5
-    add r0, r3, #0x3e0
-    add r2, r2, #0xb0
-    bl func_020ac8b4
-_L20c783c:
-    ldr r0, [r4]
-    mov r5, #0
-    ldrsb r1, [r0, #0x64]
-    cmp r1, #0
-    bls _L20c7874
-    mov r6, #0x58
-_L20c7854:
-    ldr r0, [r0, #0x60]
-    mla r0, r5, r6, r0
-    bl func_020acc2c
-    ldr r0, [r4]
-    add r5, r5, #1
-    ldrsb r1, [r0, #0x64]
-    cmp r5, r1
-    blo _L20c7854
-_L20c7874:
-    ldrsb r1, [r0, #0x65]
-    cmp r1, #1
-    bne _L20c78a8
-    ldr r1, =REGW(0x217d23c, 0x217d21c, 0x217d2fc)
-    ldr r0, =REGW(0x212c524, 0x212c504, 0x212c5e4)
-    ldr r1, [r1, #0xf8]
-    cmp r1, #0x10
-    str r1, [r0]
-    addlt sp, sp, #0x30
-    ldmltfd sp!, {r4, r5, r6, r7, r8, pc}
-    bl _Z18Screen3_LoadAssetsv
-    add sp, sp, #0x30
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-_L20c78a8:
-    cmp r1, #2
-    bne _L20c78e0
-    ldr r0, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    ldrb r0, [r0]
-    cmp r0, #0
-    addne sp, sp, #0x30
-    ldmnefd sp!, {r4, r5, r6, r7, r8, pc}
-    bl func_02012e68
-    mov r0, #7
-    bl func_02082ee0
-    mov r0, #2
-    bl func_020827a8
-    add sp, sp, #0x30
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-_L20c78e0:
-    ldr r6, =REGW(0x217d348, 0x217d328, 0x217d408)
-    ldr r1, [r6]
-    ldr r1, [r1, #0x51c]
-    cmp r1, #0x1f
-    ldrge r1, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    ldrge r1, [r1, #0x1e8]
-    cmpge r1, #0
-    bne _L20c7a40
-    ldr r1, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r1, [r1]
-    cmp r1, #3
-    blo _L20c7a40
-    ldr r1, =REGW(0x212c510, 0x212c4f0, 0x212c5d0)
-    ldrh r3, [r1]
-    tst r3, #1
-    beq _L20c7940
-    ldr r1, =REGW(0x217c23c, 0x217c21c, 0x217c2fc)
-    mov r2, #1
-    str r2, [r1, #0xec0]
-    ldr r1, [r0, #0x60]
-    mov r0, #0x3e
-    strb r7, [r1, #0x10b]
-    bl a5_sound
-    b _L20c7a40
-_L20c7940:
-    tst r3, #0x40
-    ldrne r2, =REGW(0x217d1a0, 0x217d180, 0x217d260)
-    ldrne r1, [r2]
-    cmpne r1, #0
-    ble _L20c79b4
-    str r7, [r2]
-    ldr r0, [r0, #0x60]
-    mov r1, r7
-    str r7, [r0, #0x50]
-    ldr r0, [r4]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0x54]
-    str r7, [r0, #0x14]
-    ldr r0, [r4]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0x54]
-    bl NNS_G2dSetCellAnimationCurrentFrame
-    ldr r0, [r4]
-    mov r1, #1
-    ldr r0, [r0, #0x60]
-    str r7, [r0, #0xa8]
-    ldr r0, [r4]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0xac]
-    str r7, [r0, #0x14]
-    ldr r0, [r4]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0xac]
-    b _L20c7a2c
-_L20c79b4:
-    tst r3, #0x80
-    beq _L20c7a40
-    ldr r2, =REGW(0x217d1a0, 0x217d180, 0x217d260)
-    ldr r1, [r2]
-    cmp r1, #0
-    bne _L20c7a40
-    mov r5, #1
-    str r5, [r2]
-    ldr r0, [r0, #0x60]
-    mov r1, r7
-    str r7, [r0, #0xa8]
-    ldr r0, [r4]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0xac]
-    str r7, [r0, #0x14]
-    ldr r0, [r4]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0xac]
-    bl NNS_G2dSetCellAnimationCurrentFrame
-    ldr r0, [r4]
-    mov r1, r5
-    ldr r0, [r0, #0x60]
-    str r7, [r0, #0x50]
-    ldr r0, [r4]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0x54]
-    str r7, [r0, #0x14]
-    ldr r0, [r4]
-    ldr r0, [r0, #0x60]
-    ldr r0, [r0, #0x54]
-_L20c7a2c:
-    bl NNS_G2dSetCellAnimationCurrentFrame
-    mov r0, #0x3d
-    bl a5_sound
-    ldr r0, [r4]
-    strh r7, [r0, #0x66]
-_L20c7a40:
-    ldr r0, =data_020df1e0
-    add r1, sp, #0x10
-    ldr r8, =REGW(0x217d0fc, 0x217d0dc, 0x217d1bc)
-    str r7, [r1]
-    str r7, [r1, #4]
-    ldr r1, [r0, #4]
-    ldr r2, [r0]
-    ldr r0, [r8]
-    str r2, [sp, #8]
-    str r1, [sp, #0xc]
-    cmp r0, #0
-    beq _L20c7b00
-    ldr r1, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    ldr r0, [r1, #0x1e8]
-    add r0, r0, #0xcc
-    str r0, [r1, #0x1e8]
-    cmp r0, #0x1000
-    blt _L20c7ac8
-    mov r5, #0x1000
-    ldr r0, =REGW(0x217c23c, 0x217c21c, 0x217c2fc)
-    str r5, [r1, #0x1e8]
-    ldr r0, [r0, #0xf64]
-    cmp r0, #0
-    bne _L20c7aac
-    mov r0, #7
-    bl func_020827a8
-    b _L20c7ac8
-_L20c7aac:
-    ldr r1, [r4]
-    mov r2, #1
-    ldr r0, =0x80040000
-    strb r2, [r1, #0x65]
-    bl a5_sound
-    mov r0, r5
-    bl func_0209b9cc
-_L20c7ac8:
-    ldr r1, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    add r0, sp, #0
-    ldr r3, [r1, #0x1e8]
-    add r1, sp, #0x10
-    add r2, sp, #8
-    bl func_020acb7c
-    ldr r1, [sp]
-    ldr r0, [sp, #4]
-    ldr r3, =REGW(0x217d0ec, 0x217d0cc, 0x217d1ac)
-    mov r1, r1, asr #0xc
-    ldr r2, =REGW(0x217d0f0, 0x217d0d0, 0x217d1b0)
-    mov r0, r0, asr #0xc
-    str r1, [r3]
-    str r0, [r2]
-_L20c7b00:
-    ldr r1, [r6]
-    ldr r0, [r1, #0x52c]
-    add r0, r0, #1
-    str r0, [r1, #0x52c]
-    ldr r0, [r8]
-    cmp r0, #0
-    addne sp, sp, #0x30
-    ldmnefd sp!, {r4, r5, r6, r7, r8, pc}
-    ldr r0, =REGW(0x212c4dc, 0x212c4bc, 0x212c59c)
-    ldrb r0, [r0]
-    cmp r0, #3
-    addlo sp, sp, #0x30
-    ldmlofd sp!, {r4, r5, r6, r7, r8, pc}
-    ldr r2, [r4]
-    ldr r0, =data_021271a8
-    ldrh r1, [r2, #0x66]
-    ldr r0, [r0]
-    add r1, r1, #1
-    strh r1, [r2, #0x66]
-    ldr r1, [r4]
-    ldrh r1, [r1, #0x66]
-    cmp r1, r0
-    addlo sp, sp, #0x30
-    ldmlofd sp!, {r4, r5, r6, r7, r8, pc}
-    bl Anim_AllFinished
-    cmp r0, #0
-    ldrne r3, [r4]
-    ldrnesb r0, [r3, #0x65]
-    cmpne r0, #2
-    addeq sp, sp, #0x30
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    mov r2, #2
-    ldr r1, =REGW(0x212c5ac, 0x212c58c, 0x212c66c)
-    ldr r0, =0x444
-    strb r2, [r3, #0x65]
-    sub r2, r2, #3
-    str r2, [r1, #0xc]
-    bl func_0209b9cc
-    mov r0, #3
-    mov r1, #4
-    bl Pad_SetBlend
-    ldr r0, =0x80040000
-    bl a5_sound
-    bl Anim_FreeFinished
-    add sp, sp, #0x30
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
+#define SUB(T, off) (*(T*)(g_sub + (off)))
+    S3Pos posC = data_020df1d0;
+    S3Pos posB = data_020df1d8;
+    S3Pos posA = data_020df1c8;
+    u32 i;
+
+    if (func_02012f98(REG_BG3Y_SUB) == -1) {
+        g_s3Fade = 0;
+        if (g_s3Fade == 0) {
+            vu32* disp = (vu32*)0x04001000;
+            *disp = (*disp & ~0x1f00) | 0x1900;
+            // These blend parameters are consumed by the VBlank display handler.
+            S3SHARED->fade0 = 0x10;
+            S3SHARED->fade1 = 8;
+            S3SHARED->fade2 = S3SHARED->work.ptr->phase;
+            S3SHARED->fade3 = 0x1f;
+        }
+    } else if (func_02012f98(REG_BG3Y_SUB) >= 0) {
+        if (WORKA->phase < 0x1f) {
+            if (WORKA->timer > 0x78 || g_0212C4DC >= 3)
+                WORKA->phase++;
+            volatile SubTail::WorkSlot* workSlot;
+            WorkAll* work;
+            S3SHARED->fade0 = 0x10;
+            S3SHARED->fade1 = 8;
+            // Reload this shared-state work slot between the blend stores.
+            S3SHARED->fade2 = (work = (workSlot = (volatile SubTail::WorkSlot*)(g_dl.bytes0f74 + (0x110c - 0xf74)), workSlot->ptr))->phase;
+            S3SHARED->fade3 = 0x1f - work->phase;
+        }
+        s32* camX = (s32*)(g_sub + 0x2eb0);
+        u32 x = (u32)posC.x + (u32)*camX;
+        g_s3Work->slots[0].f28 = 0;
+        g_s3Work->slots[0].x30 = x << 12;
+        g_s3Work->slots[0].y34 = (u32)posC.y << 12;
+        func_020ac8b4((OamAttr*)((u8*)WORK + 0x3e0), 0x10, (CellObj*)&g_s3Work->slots[0]);
+        x = (u32)posB.x + (u32)*camX;
+        g_s3Work->slots[1].f28 = 0;
+        g_s3Work->slots[1].x30 = x << 12;
+        g_s3Work->slots[1].y34 = (u32)posB.y << 12;
+        func_020ac8b4((OamAttr*)((u8*)WORK + 0x3e0), 0x10, (CellObj*)&g_s3Work->slots[1]);
+        if (((S3SubHead*)g_sub)->angle == 0 && g_0212C4DC >= 3) {
+            g_s3Work->slots[3].f28 = 0;
+            g_s3Work->slots[3].x30 = (u32)posA.x << 12;
+            g_s3Work->slots[3].y34 = (u32)posA.y << 12;
+            func_020ac8b4((OamAttr*)((u8*)WORK + 0x3e0), 0x10, (CellObj*)&g_s3Work->slots[3]);
+            g_s3Work->slots[2].x30 = 0x2c000;
+            g_s3Work->slots[2].y34 = (((u32)g_0217c23c.select << 6) + 0x40) << 12;
+            func_020ac8b4((OamAttr*)((u8*)WORK + 0x3e0), 0x10, (CellObj*)&g_s3Work->slots[2]);
+        }
+    }
+    for (i = 0; i < g_s3Work->count; i++)
+        func_020acc2c((VramLayer*)&g_s3Work->slots[i]);
+    if (g_s3Work->state == 1) {
+        g_mainInitState = S3SHARED->fadeTimer;
+        if (g_mainInitState < 0x10)
+            return;
+        Screen3_LoadAssets();
+        return;
+    }
+    if (g_s3Work->state == 2) {
+        if (g_0212C5AC.flag != 0)
+            return;
+        func_02012e68();
+        func_02082ee0(7);
+        func_020827a8(2);
+        return;
+    }
+    if (WORKA->phase >= 0x1f && ((S3SubHead*)g_sub)->angle == 0 && g_0212C4DC >= 3) {
+        Screen3Selection* selection;
+        u16 keys = g_keyInput;
+        if (keys & 1) {
+            g_0217c23c.active = 1;
+            g_s3Work->slots[3].active = 0;
+            a5_sound(0x3e);
+        } else if ((keys & 0x40) && (selection = &g_s3Select)->value > 0) {
+            g_s3Select.value = 0;
+            g_s3Work->slots[0].f50 = 0;
+            ((SubSlot*)g_s3Work->slots[0].p54)->f14 = 0;
+            NNS_G2dSetCellAnimationCurrentFrame((R7CCellAnim*)g_s3Work->slots[0].p54, 0);
+            g_s3Work->slots[1].f50 = 0;
+            ((SubSlot*)g_s3Work->slots[1].p54)->f14 = 0;
+            NNS_G2dSetCellAnimationCurrentFrame((R7CCellAnim*)g_s3Work->slots[1].p54, 1);
+            a5_sound(0x3d);
+            g_s3Work->frame = 0;
+        } else if ((keys & 0x80) && (selection = &g_s3Select)->value == 0) {
+            g_s3Select.value = 1;
+            g_s3Work->slots[1].f50 = 0;
+            ((SubSlot*)g_s3Work->slots[1].p54)->f14 = 0;
+            NNS_G2dSetCellAnimationCurrentFrame((R7CCellAnim*)g_s3Work->slots[1].p54, 0);
+            g_s3Work->slots[0].f50 = 0;
+            ((SubSlot*)g_s3Work->slots[0].p54)->f14 = 0;
+            NNS_G2dSetCellAnimationCurrentFrame((R7CCellAnim*)g_s3Work->slots[0].p54, 1);
+            a5_sound(0x3d);
+            g_s3Work->frame = 0;
+        }
+    }
+    S3Pos zero = {0, 0};
+    S3Pos pivot = data_020df1e0;
+    Rect out;
+    if (SUB(u32, 0x2ec0) != 0) {
+        ((S3SubHead*)g_sub)->angle += 0xcc;
+        if (((S3SubHead*)g_sub)->angle >= 0x1000) {
+            ((S3SubHead*)g_sub)->angle = 0x1000;
+            if (g_0217c23c.select == 0) {
+                func_020827a8(7);
+            } else {
+                g_s3Work->state = 1;
+                a5_sound(0x80040000);
+                func_0209b9cc(0x1000);
+            }
+        }
+        out = func_020acb7c(&zero.x, &pivot.x, ((S3SubHead*)g_sub)->angle);
+        s32* cx = (s32*)(g_sub + 0x2eb0); s32* cy = (s32*)(g_sub + 0x2eb4);
+        s32 x = out.x; s32 y = out.y;
+        *cx = x >> 12; *cy = y >> 12;
+    }
+    WORKA->timer++;
+    if (SUB(u32, 0x2ec0) != 0)
+        return;
+    if (g_0212C4DC < 3)
+        return;
+    g_s3Work->frame++;
+    if (g_s3Work->frame < g_s3FrameLimit)
+        return;
+    if (!Anim_AllFinished() || g_s3Work->state == 2)
+        return;
+    g_s3Work->state = 2;
+    g_0212C5AC.f12 = -1;
+    func_0209b9cc(0x444);
+    Pad_SetBlend(3, 4);
+    a5_sound(0x80040000);
+    Anim_FreeFinished();
+#undef SUB
 }
+#pragma opt_propagation reset
 
 // SubMode@0x020C7C10: once the fade-out finished, pull in the manual-page resources.
 int Screen3_LoadAssets(void) {
@@ -952,22 +558,22 @@ int Screen3_LoadAssets(void) {
 
 // @0x020C7C3C: whether the screen-3 resources have been loaded.
 int Screen3_IsLoaded(void) {
-    return g_s3State.ready;
+    return g_manualAssetState.ready;
 }
 
 // @0x020C7C4C: load screen-3's three files through the ARM7-side loader.
 // rom: 0x020c7c4c Screen3_LoadResources
 int Screen3_LoadResources(void)
 {
-    S3Res* res = (S3Res*)g_manualAssetState;
+    ManualAssetState* res = &g_manualAssetState;
     u32 zero = 0;
     MI_CpuFill8(res, zero, 0x40);
     res->ready = 1;
 
     void* context = GetGlobalContext();
     NNS_FndInitAllocatorForExpHeap(
-        g_manualAssetAllocator,
-        *(u32*)context, 0x20);
+        &res->allocator,
+        (void*)*(u32*)context, 0x20);
     func_020c8104();
     func_020c8314();
     func_02012e68();
@@ -986,23 +592,21 @@ int Screen3_LoadResources(void)
         func_020c7e58();
         return 0;
     }
-    func_02187538();
-    res->f14 = func_020c806c();
-    if (func_02187558() == 0) {
+    res->common = func_020c806c(func_02187538());
+    if (func_02187558(res->common) == 0) {
         func_020c7e58();
         return 0;
     }
 
-    u32* entries = g_manualAssetEntries;
+    NNSG2dFont* entries = g_manualAssetState.fonts;
     for (s32 i = 0; i < 3; i++) {
-        func_021875f4(i);
-        u32 handle = res->h18[i] = func_020c806c();
+        void* handle = res->pages[i] = func_020c806c(func_021875f4(i));
         if (handle == 0) {
             func_020c7e58();
             return 0;
         }
         func_02187634(i, handle);
-        func_020c4e90((void*)((u8*)entries + i * 8), res->h18[i]);
+        func_020c4e90(&entries[i], res->pages[i]);
     }
     _Z18Sound_ResetVolumesv();
     return 1;

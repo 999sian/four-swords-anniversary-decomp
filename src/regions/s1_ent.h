@@ -73,7 +73,9 @@ struct Ent {
     u32 flags;       // +0x1C  packed mode/flags word
     u8  f20;         // +0x20
     u8  f21;         // +0x21
-    u8  pad22[7];
+    u8  pad22[1];
+    u8  f23;         // +0x23  animation to go back to (see Obj_SetTile)
+    u8  pad24[5];
     u8  f29;         // +0x29
     u8  f2a;         // +0x2A
     u8  f2b;         // +0x2B

@@ -1362,7 +1362,7 @@ int ARM7i_03042938(void* dev, const u8* src, u32 size)
 #if ARM7I_FUNCTION == 0x0304279c
 extern u8 data_02fcb8fc[];
 extern u8* func_0304177c(u8* p);
-extern u32 func_02fabe3c(const u8* p);
+extern u32 ARM7i_Gap_02FABE3C(const u8* p);
 extern void func_037c5794(void* mutex);
 extern void func_037c57e8(void* mutex);
 extern void func_037c75d4(void* dst, int value, u32 size);
@@ -1377,7 +1377,7 @@ int ARM7i_0304279C(u8* obj, u8* arg, u32 flag, u32 len)
     u32 marker;
     u8 msg[64];
     if (len == 0xff && F16(p, 22) == 8)
-        len = func_02fabe3c(p + 24);
+        len = ARM7i_Gap_02FABE3C(p + 24);
     if (len < 8)
         index = data_02fcb8fc[len & 7];
     if (flag == 0)

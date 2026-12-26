@@ -1,36 +1,50 @@
 #include "../region.h"
 #include "../data/s1_DataMgr.h"
 
-#pragma thumb on
+// The preceding Thumb sprite handlers share this PC-relative literal pool.
+// The four loads at 0208bb96/bbca/bbfa/bc52 use the last four fields;
+// 0208bcc4 is not a separate function.
+typedef void (*SpriteHandler)();
+struct SpriteOffset { signed char x, y; };
+struct SpriteOffsets {
+    SpriteOffset lastDirection[4];
+    const SpriteOffset* directions[4];
+};
 
-// rom: 0x0208bc9c
-asm void func_0208bc9c(void)
-{
-    dcd 0x00001000
-    dcd 0x0000fff8
-    dcd REGW(0x0211aa70, 0x0211aa50, 0x0211ab30)
-    dcd REGW(0x0211aa88, 0x0211aa68, 0x0211ab48)
-    dcd 0x0000f3ff
-    dcd 0x000000d5
-    dcd REGW(0x0215afa4, 0x0215af84, 0x0215b064)
-    dcd REGW(0x0211a370, 0x0211a350, 0x0211a430)
-    dcd 0x00000100
-    dcd 0x0000fffe
+extern "C" {
+    extern SpriteHandler data_0211aa70[6], data_0211aa88[3], s_dataManager_rodata_start[3];
+    extern const u8 data_0215afa4[];
+    extern const u16 data_0211a370[];
+    extern const SpriteOffsets data_0211aab8;
+    extern void* data_0211aad8[2]; // ResBase destructor entries
 }
 
-// rom: 0x0208bcc4 Sprite_Update5
-asm void Sprite_Update5(void)
-{
-    dcd REGW(0x0211aa94, 0x0211aa74, 0x0211ab54)
-    dcd 0x00020000
-    dcd REGW(0x0211aac0, 0x0211aaa0, 0x0211ab80)
-    dcd 0x00010000
-}
+struct SpriteLiterals {
+    const unsigned flag, threshold;
+    const SpriteHandler* const handlers;
+    const SpriteHandler* const states;
+    const unsigned clearFlags, effect;
+    const u8* const tiles;
+    const u16* const tileMasks;
+    const unsigned baseSpeed, clearActive;
+    const SpriteHandler* const updateStates;
+    const int initialStep;
+    const SpriteOffset* const* const offsets;
+    const int nextStep;
+};
 
-#pragma thumb off
+#pragma define_section sprite_literals ".text" abs32 RW
+#pragma section sprite_literals begin
+SpriteLiterals spriteLiterals = {
+    1 << 12, 0xfff8, data_0211aa70, data_0211aa88,
+    0xf3ff, 0xd5, data_0215afa4, data_0211a370,
+    1 << 8, 0xfffe, s_dataManager_rodata_start, 2 << 16,
+    data_0211aab8.directions, 1 << 16
+};
+#pragma section sprite_literals end
 
 // rom: 0x0208bcd4 _ZN7ResBaseC2Ev
 extern "C" void _ZN7ResBaseC2Ev(void* self)
 {
-    *(void**)self = (void*)REGW(0x0211aad8, 0x0211aab8, 0x0211ab98);
+    *(void***)self = data_0211aad8;
 }

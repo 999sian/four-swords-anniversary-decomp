@@ -10,6 +10,11 @@
 // Thumb code, in 0x02028E70, spelled as its encoded blx word).  The three leaves that touch no
 // memory stay C.  The "was" notes give each function's previous name and file.
 #include "../region.h"
+#include "link_state.h"
+#include "link_error.h"
+#include "s1_net_input.h"
+#include "s1_net_link.h"
+#include "s1_key_send.h"
 #define EXTERN_C_DECL extern "C"
 extern "C" unsigned char g_mode500[0x5c];
 extern "C" void (* const data_020f25a8[3])();
@@ -195,84 +200,87 @@ extern "C" void func_02028240(void)
 // Link-up handshake: step the 0x0212C9A8 cursor record through its six states, waiting for
 // every joined player (bit mask in the low nibble of +3) to report ready.
 extern "C" u8 data_0212c504;
+// Set up link play, one step per frame: wait for a connection, start the transfer, then wait until all
+// consoles have seen the same two to four players for a while. After that it watches for players leaving.
+// Without wireless it settles on two players at once.
 extern "C" void func_02028280(void)
 {
     GetWirelessSession();
-    void* ctx = GetGlobalContext();
-    g_0212c9a8[0x10] = 0x20;
-    *(u16*)(g_0212c9a8 + 0x12) = 0xffff;
-    switch (g_0212c9a8[1]) {
-    case 0:
-        g_0212c9a8[3] = 0;
-        if (data_0212c530 & 0x100)
-            g_0212c9a8[1]++;
+    void* context = GetGlobalContext();
+    gLinkSendCommand = LINK_CMD_CONNECTING;
+    gLinkSendData = 0xffff;
+    switch (gLinkStep) {
+    case LINK_STEP_WAIT_CONNECTION:
+        gLinkPlayers = 0;
+        if (gMultiSioStatusFlags & MULTI_SIO_CONNECTED_ID0)
+            gLinkStep++;
         else
-            func_0204edc4();
+            MultiSioStart();
         break;
-    case 1:
-        g_0212c9a8[2] = 0x14;
-        g_0212c9a8[1]++;
+    case LINK_STEP_START_DELAY:
+        gLinkTimer = LINK_DELAY;
+        gLinkStep++;
         break;
-    case 2:
-        if (--g_0212c9a8[2] == 0) {
-            func_0204edc4();
-            g_0212c9a8[2] = 0x14;
-            g_0212c9a8[1]++;
+    case LINK_STEP_START:
+        if (--gLinkTimer == 0) {
+            MultiSioStart();
+            gLinkTimer = LINK_DELAY;
+            gLinkStep++;
         }
         break;
-    case 3:
-        if (--g_0212c9a8[2] == 0)
-            g_0212c9a8[1]++;
+    case LINK_STEP_STARTED_DELAY:
+        if (--gLinkTimer == 0)
+            gLinkStep++;
         break;
-    case 4:
-        g_0212c9a8[0x10] = 0x21;
-        g_0212c9a8[3] = data_0212c530 & 0xf;
-        if (func_02029828(0x21) != 0) {
-            if (g_0212c9a8[2] > 0x14) {
-                u8 m = g_0212c9a8[3] & 0xf;
-                if (m == 3 || m == 7 || m == 0xf)
-                    g_0212c9a8[0x11] = 1;
+    case LINK_STEP_AGREE_ON_PLAYERS:
+        gLinkSendCommand = LINK_CMD_PLAYERS;
+        gLinkPlayers = gMultiSioStatusFlags & MULTI_SIO_RECV_ID_MASK;
+        if (Link_AllPlayersSent(LINK_CMD_PLAYERS) != 0) {
+            if (gLinkTimer > LINK_DELAY) {
+                u8 present = gLinkPlayers & LINK_PLAYER_MASK;
+                if (present == LINK_2_PLAYERS || present == LINK_3_PLAYERS || present == LINK_4_PLAYERS)
+                    gLinkSendReady = 1;
             } else {
-                g_0212c9a8[2]++;
+                gLinkTimer++;
             }
         } else {
-            g_0212c9a8[2] = 0;
-            g_0212c9a8[3] |= (u8)(1 << data_0212c504);
+            gLinkTimer = 0;
+            gLinkPlayers |= (u8)(1 << gLocalPlayer);
         }
         {
-            u8 f = g_0212c9a8[3];
-            if ((f & 0xf) == 3) {
-                if (g_0212c9a8[0x79] == 1 && g_0212c9a8[0xad] == 1) {
-                    g_0212c9a8[3] = f | 0x40;
-                    g_0212c9a8[1]++;
+            u8 players = gLinkPlayers;
+            if ((players & LINK_PLAYER_MASK) == LINK_2_PLAYERS) {
+                if (LINK_RECEIVED_READY(0) == 1 && LINK_RECEIVED_READY(1) == 1) {
+                    gLinkPlayers = players | LINK_PLAYERS_AGREED;
+                    gLinkStep++;
                 }
-            } else if ((f & 0xf) == 7) {
-                if (g_0212c9a8[0x79] == 1 && g_0212c9a8[0xad] == 1 && g_0212c9a8[0xe1] == 1) {
-                    g_0212c9a8[3] = f | 0x40;
-                    g_0212c9a8[1]++;
+            } else if ((players & LINK_PLAYER_MASK) == LINK_3_PLAYERS) {
+                if (LINK_RECEIVED_READY(0) == 1 && LINK_RECEIVED_READY(1) == 1 && LINK_RECEIVED_READY(2) == 1) {
+                    gLinkPlayers = players | LINK_PLAYERS_AGREED;
+                    gLinkStep++;
                 }
-            } else if ((f & 0xf) == 0xf) {
-                if (g_0212c9a8[0x79] == 1 && g_0212c9a8[0xad] == 1 && g_0212c9a8[0xe1] == 1 && g_0212c9a8[0x115] == 1) {
-                    g_0212c9a8[3] = f | 0x40;
-                    g_0212c9a8[1]++;
+            } else if ((players & LINK_PLAYER_MASK) == LINK_4_PLAYERS) {
+                if (LINK_RECEIVED_READY(0) == 1 && LINK_RECEIVED_READY(1) == 1 && LINK_RECEIVED_READY(2) == 1 && LINK_RECEIVED_READY(3) == 1) {
+                    gLinkPlayers = players | LINK_PLAYERS_AGREED;
+                    gLinkStep++;
                 }
             }
         }
-        if (_Z11Game_IsBusyv(ctx) == 0) {
-            g_0212c9a8[3] |= 0x43;
-            g_0212c9a8[1]++;
+        if (Game_IsWireless(context) == 0) {
+            gLinkPlayers |= LINK_PLAYERS_AGREED | LINK_2_PLAYERS;
+            gLinkStep++;
         }
-        func_020281b0();
+        Link_RestartOnError();
         break;
-    case 5:
-        func_02028240();
-        func_020281b0();
+    case LINK_STEP_DONE:
+        Link_RestartIfPlayersChanged();
+        Link_RestartOnError();
         break;
     }
-    g_0212c9a8[0x78] = 0;
-    g_0212c9a8[0xac] = 0;
-    g_0212c9a8[0xe0] = 0;
-    g_0212c9a8[0x114] = 0;
+    LINK_RECEIVED_COMMAND(0) = 0;
+    LINK_RECEIVED_COMMAND(1) = 0;
+    LINK_RECEIVED_COMMAND(2) = 0;
+    LINK_RECEIVED_COMMAND(3) = 0;
 }
 
 // rom: 0x020284d4 func_020284d4 (was Drv_StoreSlot)
@@ -285,137 +293,46 @@ extern "C" void func_020284d4(int i, u32 a, u32 b, u8 c)
 }
 
 // rom: 0x020284fc func_020284fc (was func_020284fc in src/regions/w5_f3.cpp)
-extern "C" asm void func_020284fc(void)
+extern "C" u8 g_021350b0[], g_02171df8[], data_021350dc[];
+extern "C" void func_020284fc(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    ldr r7, [pc, #0x1bc]
-    ldrb r0, [r7, #3]
-    cmp r0, #0
-    bne _L202851c
-    mov r0, #5
-    bl func_020280ac
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-_L202851c:
-    ldr r6, [pc, #0x1a4]
-    mov r4, #0x30
-    ldrb r0, [r6, #4]
-    mov r5, #0x50
-    ldr r1, [pc, #0x198]
-    smulbb r2, r0, r5
-    add r0, r1, r2
-    ldr r1, [r1, r2]
-    strb r4, [r7, #0x10]
-    ldr r0, [r0, #4]
-    str r1, [r7, #0x14]
-    str r0, [r7, #0x18]
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L20285f0
-    ldrb r2, [r6, #4]
-    ldrb r0, [r7, #3]
-    ldr r1, [pc, #0x164]
-    mul r3, r2, r5
-    tst r0, #1
-    ldrb r4, [r1, r3]
-    beq _L202858c
-    ldr r1, [r7, #0x14]
-    ldr r2, [r7, #0x18]
-    mov r3, r4
-    mov r0, #0
-    bl func_020284d4
-_L202858c:
-    ldrb r0, [r7, #3]
-    tst r0, #2
-    beq _L20285ac
-    ldr r1, [r7, #0x14]
-    ldr r2, [r7, #0x18]
-    mov r3, r4
-    mov r0, #1
-    bl func_020284d4
-_L20285ac:
-    ldrb r0, [r7, #3]
-    tst r0, #4
-    beq _L20285cc
-    ldr r1, [r7, #0x14]
-    ldr r2, [r7, #0x18]
-    mov r3, r4
-    mov r0, #2
-    bl func_020284d4
-_L20285cc:
-    ldrb r0, [r7, #3]
-    tst r0, #8
-    beq _L20285ec
-    ldr r1, [r7, #0x14]
-    ldr r2, [r7, #0x18]
-    mov r3, r4
-    mov r0, #3
-    bl func_020284d4
-_L20285ec:
-    b _L20286b0
-_L20285f0:
-    mov r0, r4
-    bl func_02029828
-    cmp r0, #0
-    beq _L20286b8
-    ldrb r0, [r7, #3]
-    tst r0, #1
-    beq _L202862c
-    ldr r0, [r7, #0x9c]
-    ldr r1, [r7, #0x7c]
-    mov r0, r0, lsl #2
-    mov r0, r0, lsr #0x19
-    ldr r2, [r7, #0x80]
-    and r3, r0, #0xff
-    mov r0, #0
-    bl func_020284d4
-_L202862c:
-    ldrb r0, [r7, #3]
-    tst r0, #2
-    beq _L2028658
-    ldr r0, [r7, #0xd0]
-    ldr r1, [r7, #0xb0]
-    mov r0, r0, lsl #2
-    mov r0, r0, lsr #0x19
-    ldr r2, [r7, #0xb4]
-    and r3, r0, #0xff
-    mov r0, #1
-    bl func_020284d4
-_L2028658:
-    ldrb r0, [r7, #3]
-    tst r0, #4
-    beq _L2028684
-    ldr r0, [r7, #0x104]
-    ldr r1, [r7, #0xe4]
-    mov r0, r0, lsl #2
-    mov r0, r0, lsr #0x19
-    ldr r2, [r7, #0xe8]
-    and r3, r0, #0xff
-    mov r0, #2
-    bl func_020284d4
-_L2028684:
-    ldrb r0, [r7, #3]
-    tst r0, #8
-    beq _L20286b0
-    ldr r0, [r7, #0x138]
-    ldr r1, [r7, #0x118]
-    mov r0, r0, lsl #2
-    mov r0, r0, lsr #0x19
-    ldr r2, [r7, #0x11c]
-    and r3, r0, #0xff
-    mov r0, #3
-    bl func_020284d4
-_L20286b0:
-    mov r0, #1
-    bl func_020280ac
-_L20286b8:
-    mov r0, #0x30
-    bl func_02029968
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-    dcd REGW(0x212c9a8, 0x212c988, 0x212ca68)
-    dcd REGW(0x2171df8, 0x2171dd8, 0x2171eb8)
-    dcd REGW(0x21350b0, 0x2135090, 0x2135170)
-    dcd REGW(0x21350f8, 0x21350d8, 0x21351b8)
+    // Link mode that shares the progress of each player's selected save file. It ends once every player's
+    // packet has come in; on a single console all players get this console's file.
+    if (gLinkProgress->players == 0) {
+        Link_EndMode(LINK_RESULT_NO_PLAYERS);
+        return;
+    }
+    u8 command = LINK_CMD_PROGRESS;
+    gLinkProgress->send.command = command;
+    gLinkProgress->send.progress.lo = gSaveFiles[(s16)gSaveFileSelection->file].progress.lo;
+    gLinkProgress->send.progress.hi = gSaveFiles[(s16)gSaveFileSelection->file].progress.hi;
+    if (Game_IsWireless(GetGlobalContext()) == 0) {
+        u8 mode = gSaveFileModes[gSaveFileSelection->file].mode;
+        if (gLinkProgress->players & LINK_PLAYER_0)
+            Player_SetProgress(0, gLinkProgress->send.progress.lo, gLinkProgress->send.progress.hi, mode);
+        if (gLinkProgress->players & LINK_PLAYER_1)
+            Player_SetProgress(1, gLinkProgress->send.progress.lo, gLinkProgress->send.progress.hi, mode);
+        if (gLinkProgress->players & LINK_PLAYER_2)
+            Player_SetProgress(2, gLinkProgress->send.progress.lo, gLinkProgress->send.progress.hi, mode);
+        if (gLinkProgress->players & LINK_PLAYER_3)
+            Player_SetProgress(3, gLinkProgress->send.progress.lo, gLinkProgress->send.progress.hi, mode);
+        Link_EndMode(LINK_RESULT_DONE);
+    } else if (Link_AllPlayersSent(command) != 0) {
+        if (gLinkProgress->players & LINK_PLAYER_0)
+            Player_SetProgress(0, gLinkProgress->received[0].progress.lo, gLinkProgress->received[0].progress.hi,
+                               (u8)gLinkProgress->received[0].mode);
+        if (gLinkProgress->players & LINK_PLAYER_1)
+            Player_SetProgress(1, gLinkProgress->received[1].progress.lo, gLinkProgress->received[1].progress.hi,
+                               (u8)gLinkProgress->received[1].mode);
+        if (gLinkProgress->players & LINK_PLAYER_2)
+            Player_SetProgress(2, gLinkProgress->received[2].progress.lo, gLinkProgress->received[2].progress.hi,
+                               (u8)gLinkProgress->received[2].mode);
+        if (gLinkProgress->players & LINK_PLAYER_3)
+            Player_SetProgress(3, gLinkProgress->received[3].progress.lo, gLinkProgress->received[3].progress.hi,
+                               (u8)gLinkProgress->received[3].mode);
+        Link_EndMode(LINK_RESULT_DONE);
+    }
+    Link_CheckConnection(LINK_CMD_PROGRESS);
 }
 
 // rom: 0x020286d4 func_020286d4 (was Calls_fn_020280ac in src/trivial/gen/t0_013.c)
@@ -621,56 +538,58 @@ extern "C" const u16 data_020ce4d0[];
 extern "C" u16 g_mainStartupWork[];
 extern "C" u8 data_020f25b4[];
 // rom: 0x02028c44 func_02028c44 (was func_02028c44 in src/regions/w5_f3.cpp)
+// Opens the screen shown when link play breaks off: turns wireless off and waits until it is, then sets up the
+// message, the button prompt and this player's character, and fades in from black.
 extern "C" void func_02028c44(void)
 {
-    u8* gc;
-    void* ws = GetWirelessSession();
-    gc = (u8*)GetGlobalContext();
+    u8* context;
+    void* session = GetWirelessSession();
+    context = (u8*)GetGlobalContext();
     int i;
-    u8* e;
-    func_0204bb9c();
-    func_0204bbb8();
+    u8* character;
+    EntPool_ClearMemory();
+    EntPool_InitLists();
     func_02080e58();
     Msg_ClearCounters();
     func_0204a048();
     func_0204a0b4();
-    func_02015b10(0, (void*)0x06014000, 0x4000);
-    func_02015b10(0, (void*)0x06001000, 0x800);
-    while (wifi_PowerOffReset(ws) == 0) {
+    MIi_CpuClearFast(0, LINK_ERROR_BG0_TILES, LINK_ERROR_BG0_TILES_SIZE);
+    MIi_CpuClearFast(0, LINK_ERROR_MESSAGE_MAP, LINK_ERROR_MESSAGE_MAP_SIZE);
+    while (wifi_PowerOffReset(session) == 0) {
         OS_WaitVBlankIntr();
-        Cls_0211b0cc__vptr_user1(ws);
+        Wireless_Update(session);
     }
-    while (Game_MgrCheck(ws) != 0) {
+    while (Game_MgrCheck(session) != 0) {
         OS_WaitVBlankIntr();
-        Cls_0211b0cc__vptr_user1(ws);
+        Wireless_Update(session);
     }
-    gc[0x18] = 1;
+    context[CONTEXT_WIRELESS_ICON_SHOWN] = 1;
     for (i = 0; i < 4; i++)
         g_party[i].b8b.mode = g_mainSelectedPlayerMode;
-    func_02029b38(2);
-    func_02029b38(0x15);
-    func_02029fe8(0x1b);
-    func_02029fe8(1);
-    *(volatile u16*)0x05000000 = 0;
-    g_021355A0[0] = 0;
-    func_020827a8(8);
-    *(void**)((u8*)data_020f25a8 + 0x40) = (u8*)GetGlobalContext() + 0x1bc;
-    func_0204c4bc(0x7d5, data_020f25b4);
-    g_mainStartupWork[4] = data_020ce4d0[0x12];
-    g_mainStartupWork[5] = g_mainStartupWork[6] = 0;
-    g_mainStartupWork[0] = 0x1340;
-    g_mainStartupWork[10] = data_020ce4d0[0x15];
-    g_mainStartupWork[11] = g_mainStartupWork[12] = 0;
-    e = En_spawnKind86(g_mainSelectedPlayer);
-    ((DrvF1c*)(e + 0x1c))->a = 2;
-    ((DrvF1c*)(e + 0x1c))->h = 0;
-    *(u16*)(e + 0x32) = 0x80;
-    *(u16*)(e + 0x36) = 0xa0;
+    Palettes_LoadSet(2);
+    Palettes_LoadSet(0x15);
+    Graphics_LoadSet(0x1b);
+    Graphics_LoadSet(1);
+    REG_BACKDROP_COLOR = 0;
+    gBackdropColor = 0;
+    SubMode_Set(LINK_ERROR_SUB_MODE);
+    gLinkErrorBoxMessages = (u8*)GetGlobalContext() + CONTEXT_MESSAGES;
+    MsgBox_Render(LINK_ERROR_MESSAGE, gLinkErrorBox);
+    gBg0Control = gBgControlValues[BG_CONTROL_TILES_14000];
+    gBg0ScrollX = gBg0ScrollY = 0;
+    gDisplayControl = LINK_ERROR_DISPCNT;
+    gBg1Control = gBgControlValues[BG_CONTROL_MESSAGE];
+    gBg1ScrollX = gBg1ScrollY = 0;
+    character = En_spawnKind86(g_mainSelectedPlayer);
+    ((DrvF1c*)(character + 0x1c))->a = 2;
+    ((DrvF1c*)(character + 0x1c))->h = 0;
+    *(u16*)(character + 0x32) = LINK_ERROR_PLAYER_X;
+    *(u16*)(character + 0x36) = LINK_ERROR_PLAYER_Y;
     En_dirtyByte[g_mainSelectedPlayer * 0x94] = 7;
-    Pad_SetBlend(0, 8);
-    func_0209eb70((u8*)GetGlobalContext() + 0x1f8);
-    g_gate[0].t4 = 0xb4;
-    g_mode500[0]++;
+    Fade_Start(FADE_IN_FROM_BLACK, 8);
+    Prompt_Show((u8*)GetGlobalContext() + CONTEXT_PROMPT);
+    gStepTimer = LINK_ERROR_WAIT;
+    gModeStep++;
 }
 
 // rom: 0x02028e70 func_02028e70 (was func_02028e70 in src/regions/w5_f3.cpp)
@@ -729,348 +648,88 @@ extern "C" int func_02028fe8(void)
     return 1;
 }
 
-// rom: 0x0202903c func_0202903c (was func_0202903c in src/regions/w5_f3.cpp)
-extern "C" asm void func_0202903c(void)
+// Keys_Send: ends a frame's input. Stores this console's keys in its player's ring and in the packet for
+// the other consoles, with the keys of the four frames before in case one got lost. Without wireless one
+// player has two Links: L or R switches between them, X makes the other one follow, and player 1's
+// packet is made up here, as if it had come from another console.
+// rom: 0x0202903c func_0202903c
+extern "C" void func_0202903c(void)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    ldr r11, [pc, #0x4b0]
-    ldr r10, [pc, #0x4b0]
-    ldrb r0, [r11]
-    ldr r1, [pc, #0x4ac]
-    ldr r5, [pc, #0x4ac]
-    and r0, r0, #0x7f
-    tst r0, #0xff
-    ldr r0, [r5]
-    ldrh r8, [r1]
-    sub r1, r0, #1
-    mov r3, r1, lsl #0x1c
-    sub r1, r0, #2
-    mov r2, r1, lsl #0x1c
-    sub r1, r0, #3
-    mov ip, r0, lsl #0x1c
-    mov r1, r1, lsl #0x1c
-    sub r0, r0, #4
-    mov r0, r0, lsl #0x1c
-    ldrb r10, [r10]
-    ldr r7, [pc, #0x474]
-    mov r6, #0
-    movne sb, #0x1000
-    moveq sb, r6
-    orr sb, r8, sb
-    mov r8, ip, lsr #0x1b
-    add r10, r7, r10, lsl #5
-    strh sb, [r8, r10]
-    mov r3, r3, lsr #0x1b
-    mov r2, r2, lsr #0x1b
-    mov r1, r1, lsr #0x1b
-    mov r0, r0, lsr #0x1b
-    ldrh r8, [r8, r10]
-    ldr r4, [pc, #0x444]
-    ldrh r3, [r3, r10]
-    strh r8, [r4, #0x46]
-    ldrh r2, [r2, r10]
-    strh r3, [r4, #0x48]
-    ldrh r1, [r1, r10]
-    strh r2, [r4, #0x4a]
-    ldrh r0, [r0, r10]
-    strh r1, [r4, #0x4c]
-    strh r0, [r4, #0x4e]
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L2029494
-    ldr r8, [pc, #0x410]
-    bl WmManager_instance
-    ldr r1, [pc, #0x40c]
-    mov sb, r0
-    ldrb r1, [r1]
-    ldrb r10, [sb]
-    cmp r1, #2
-    ldreq r0, [pc, #0x3fc]
-    ldreqb r0, [r0]
-    cmpeq r0, #9
-    beq _L2029138
-    cmp r1, #0xa
-    ldreq r0, [pc, #0x3e8]
-    ldreqb r0, [r0]
-    cmpeq r0, #4
-    bne _L2029408
-_L2029138:
-    ldrb r0, [r11]
-    and r0, r0, #0x7f
-    tst r0, #0xff
-    ldreq r6, [pc, #0x3d0]
-    ldreqb r0, [r6, #0x13]
-    cmpeq r0, #0
-    bne _L2029208
-    mov r0, #8
-    bl func_020296e8
-    cmp r0, #0
-    ldreqb r0, [r6, #0x11]
-    cmpeq r0, #0
-    bne _L2029208
-    ldrb r2, [sb]
-    mov r0, #0x94
-    ldr r1, [pc, #0x3a4]
-    smulbb r0, r2, r0
-    ldrb r0, [r1, r0]
-    cmp r0, #0
-    bne _L20291e0
-    ldr r0, [pc, #0x394]
-    ldrh r0, [r0]
-    tst r0, #0x400
-    beq _L20291b8
-    ldrb r0, [sb, #1]
-    cmp r0, #0
-    bne _L20291e0
-    ldr r1, [pc, #0x37c]
-    ldr r2, [pc, #0x37c]
-    mov r0, sb
-    bl Link_Cancel
-    b _L20291e0
-_L20291b8:
-    tst r0, #0x300
-    beq _L20291e0
-    ldrb r0, [sb, #1]
-    cmp r0, #0
-    mov r0, sb
-    beq _L20291dc
-    mov r1, #0
-    bl func_02099620
-    b _L20291e0
-_L20291dc:
-    bl Rule_MarkRemove
-_L20291e0:
-    ldr r1, [pc, #0x348]
-    ldr r0, [pc, #0x314]
-    ldrh r3, [r1]
-    ldr r1, [pc, #0x334]
-    ldr r2, [pc, #0x334]
-    str r3, [sp]
-    ldrh r3, [r0]
-    mov r0, sb
-    bl func_02093c48
-    b _L2029218
-_L2029208:
-    ldr r1, [pc, #0x318]
-    ldr r2, [pc, #0x318]
-    mov r0, sb
-    bl func_02093ef4
-_L2029218:
-    ldr r1, [pc, #0x314]
-    ldr r0, [pc, #0x304]
-    ldr r2, [r1]
-    ldr r1, [r0, #0x28]
-    ldr r6, [pc, #0x2c8]
-    cmp r2, r1
-    ldrne r0, [r0, #0xbc]
-    cmpne r2, r0
-    bne _L2029258
-    ldrb r2, [sb]
-    mov r0, #0x94
-    ldr r1, [pc, #0x2ec]
-    smulbb r0, r2, r0
-    ldr r1, [r1, r0]
-    ldr r0, [pc, #0x2dc]
-    str r1, [r0]
-_L2029258:
-    ldrb r0, [sb]
-    cmp r10, r0
-    ldr r10, [pc, #0x294]
-    beq _L202926c
-    bl func_0204d380
-_L202926c:
-    ldr r2, [r5]
-    ldr r1, [pc, #0x2c4]
-    sub r3, r2, #1
-    sub r0, r2, #2
-    mov r3, r3, lsl #0x1c
-    mov r3, r3, lsr #0x1b
-    ldrh r11, [r1, r3]
-    mov r0, r0, lsl #0x1c
-    mov r3, r0, lsr #0x1b
-    ldrh r3, [r1, r3]
-    sub r0, r2, #3
-    mov r0, r0, lsl #0x1c
-    strh r3, [r8, #6]
-    sub r3, r2, #4
-    mov r0, r0, lsr #0x1b
-    mov r3, r3, lsl #0x1c
-    ldrh r0, [r1, r0]
-    mov r3, r3, lsr #0x1b
-    ldrh r1, [r1, r3]
-    strh r0, [r8, #8]
-    strh r11, [r8, #4]
-    strh r1, [r8, #0xa]
-    ldrb r1, [r4, #0x44]
-    mov r0, #1
-    strb r1, [r8]
-    str r2, [r8, #0xc]
-    strb r0, [r8, #1]
-    ldrb r0, [sb]
-    cmp r0, #0
-    beq _L20293b4
-    ldrb r0, [r6]
-    ldr r1, [pc, #0x22c]
-    ldr r10, [pc, #0x208]
-    and r0, r0, #0x7f
-    tst r0, #0xff
-    ldr r0, [pc, #0x200]
-    movne r2, #0x1000
-    ldrh r0, [r0]
-    moveq r2, #0
-    bic r0, r0, #8
-    orr r0, r0, r2
-    strh r0, [r8, #2]
-    ldrh r0, [sb, #0x16]
-    ldrh r2, [r8, #2]
-    mvn r0, r0
-    mov r0, r0, lsl #0x10
-    and r0, r2, r0, lsr #16
-    strh r0, [r8, #2]
-    ldrb r0, [r1, #0x11]
-    cmp r0, #0
-    beq _L2029360
-    ldr r1, [r5]
-    ldrb r0, [r10]
-    mov r1, r1, lsl #0x1c
-    mov r1, r1, lsr #0x1b
-    add r2, r7, r0, lsl #5
-    ldrh r0, [r2, r1]
-    orr r0, r0, #0x1000
-    strh r0, [r2, r1]
-    ldrh r0, [r1, r2]
-    b _L20293ac
-_L2029360:
-    ldrb r0, [r6]
-    ldr r1, [r5]
-    ldrh r2, [sb, #0x14]
-    and r0, r0, #0x7f
-    tst r0, #0xff
-    ldr r0, [pc, #0x184]
-    movne r3, #0x1000
-    ldrh sb, [r0]
-    ldr r6, [pc, #0x1b8]
-    ldrb r0, [r10]
-    moveq r3, #0
-    mov r1, r1, lsl #0x1c
-    and r6, sb, r6
-    orr r2, r3, r2
-    orr r2, r6, r2
-    mov r1, r1, lsr #0x1b
-    add r0, r7, r0, lsl #5
-    strh r2, [r1, r0]
-    ldrh r0, [r1, r0]
-_L20293ac:
-    strh r0, [r4, #0x46]
-    b _L2029478
-_L20293b4:
-    ldrh r0, [sb, #0x16]
-    ldrh r1, [r4, #0x46]
-    ldrb r3, [r10]
-    mvn r0, r0
-    mov r0, r0, lsl #0x10
-    and r0, r1, r0, lsr #16
-    strh r0, [r4, #0x46]
-    ldrb r0, [r6]
-    mov r1, r2, lsl #0x1c
-    mov r2, r1, lsr #0x1b
-    and r0, r0, #0x7f
-    ldrh r6, [r4, #0x46]
-    add r1, r7, r3, lsl #5
-    tst r0, #0xff
-    strh r6, [r2, r1]
-    movne r1, #0x1000
-    ldrh r0, [sb, #0x14]
-    moveq r1, #0
-    orr r0, r1, r0
-    strh r0, [r8, #2]
-    b _L2029478
-_L2029408:
-    ldr r3, [r5]
-    ldr r2, [pc, #0x128]
-    sub sb, r3, #1
-    sub r1, r3, #2
-    sub r0, r3, #3
-    sub r10, r3, #4
-    mov sb, sb, lsl #0x1c
-    mov r1, r1, lsl #0x1c
-    mov r0, r0, lsl #0x1c
-    mov r10, r10, lsl #0x1c
-    mov r1, r1, lsr #0x1b
-    ldrh ip, [r2, r1]
-    mov r10, r10, lsr #0x1b
-    ldrh r1, [r2, r10]
-    mov sb, sb, lsr #0x1b
-    mov r11, r0, lsr #0x1b
-    ldrh r0, [r2, sb]
-    ldrh sb, [r2, r11]
-    strh ip, [r8, #6]
-    strh r0, [r8, #4]
-    strh sb, [r8, #8]
-    strh r1, [r8, #0xa]
-    ldrb r1, [r4, #0x44]
-    mov r0, #1
-    strb r1, [r8]
-    strb r0, [r8, #1]
-    str r3, [r8, #0xc]
-    strh r6, [r8, #2]
-_L2029478:
-    mov r0, #1
-    bl _Z9Panel_Geti
-    ldr r1, [r8, #0x24]
-    and r0, r0, #3
-    bic r1, r1, #3
-    orr r0, r1, r0
-    str r0, [r8, #0x24]
-_L2029494:
-    ldr r2, [r5]
-    ldr r0, [pc, #0xa4]
-    add r6, r2, #1
-    str r2, [r4, #0x50]
-    mov r3, #1
-    ldr r1, [pc, #0x98]
-    mov r2, #0x34
-    str r6, [r5]
-    strb r3, [r4, #0x45]
-    bl func_02015af8
-    ldr r0, [pc, #0x38]
-    ldr r1, [r5]
-    ldrb r4, [r0]
-    sub r0, r1, #1
-    and r0, r0, #0xf
-    mov r3, #0
-    add r0, r7, r0, lsl #1
-    mov r2, #0xc000
-_L20294dc:
-    cmp r3, r4
-    movne r1, r3, lsl #5
-    add r3, r3, #1
-    strneh r2, [r1, r0]
-    cmp r3, #4
-    blt _L20294dc
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    dcd REGW(0x217d384, 0x217d364, 0x217d444)
-    dcd REGW(0x212c504, 0x212c4e4, 0x212c5c4)
-    dcd REGW(0x212c514, 0x212c4f4, 0x212c5d4)
-    dcd REGW(0x212c538, 0x212c518, 0x212c5f8)
-    dcd REGW(0x2134cb0, 0x2134c90, 0x2134d70)
-    dcd REGW(0x212c9a8, 0x212c988, 0x212ca68)
-    dcd REGW(0x212ca54, 0x212ca34, 0x212cb14)
-    dcd REGW(0x212c4e4, 0x212c4c4, 0x212c5a4)
-    dcd REGW(0x212c500, 0x212c4e0, 0x212c5c0)
-    dcd REGW(0x212c5bc, 0x212c59c, 0x212c67c)
-    dcd REGW(0x212ceec, 0x212cecc, 0x212cfac)
-    dcd REGW(0x212c58c, 0x212c56c, 0x212c64c)
-    dcd REGW(0x212ceb0, 0x212ce90, 0x212cf70)
-    dcd REGW(0x212cf44, 0x212cf24, 0x212d004)
-    dcd REGW(0x212c510, 0x212c4f0, 0x212c5d0)
-    dcd REGW(0x212c648, 0x212c628, 0x212c708)
-    dcd REGW(0x212ced8, 0x212ceb8, 0x212cf98)
-    dcd REGW(0x2134cd0, 0x2134cb0, 0x2134d90)
-    dcd 0x708
-    dcd REGW(0x212c9ec, 0x212c9cc, 0x212caac)
-    dcd REGW(0x212c9b8, 0x212c998, 0x212ca78)
+    u32 reading = NET_STATE_BIT;
+    gNetKeys[gLocalPlayerId][gKeyFrame & KEY_RING_MASK] = gNetPad | reading;
+    gNetLink.next.keys = gNetKeys[gLocalPlayerId][gKeyFrame & KEY_RING_MASK];
+    gNetLink.next.history[0] = gNetKeys[gLocalPlayerId][(gKeyFrame - 1) & KEY_RING_MASK];
+    gNetLink.next.history[1] = gNetKeys[gLocalPlayerId][(gKeyFrame - 2) & KEY_RING_MASK];
+    gNetLink.next.history[2] = gNetKeys[gLocalPlayerId][(gKeyFrame - 3) & KEY_RING_MASK];
+    gNetLink.next.history[3] = gNetKeys[gLocalPlayerId][(gKeyFrame - 4) & KEY_RING_MASK];
+    if (!Game_IsWireless(GetGlobalContext())) {
+        NetPacket* packet = &gNetLink.received[LINK_PARTNER];
+        DrvNetWireless* pair = (DrvNetWireless*)WmManager_instance();
+        u8 previousLink = pair->slot;
+        if ((gNetMainMode == MAIN_MODE_GAME && gGameState == GAME_STATE_PLAY)
+            || (gNetMainMode == MAIN_MODE_WITH_LINKS_10 && gGameState == MODE_10_STATE_PLAY)) {
+            if (NET_LINK_STATE == 0 && gNetFlags.locked == 0 && !Keys_AnyPlayerPressed(PAD_START) && gNetFlags.busy == 0) {
+                if (gNetPlayers[pair->slot].inputLocked == 0) {
+                    if (gNetPadPlayer0 & PAD_X) {
+                        if (pair->client == 0) LinkPair_ToggleFollow(pair, &gNetPlayers[0], &gNetPlayers[1]);
+                    } else if (gNetPadPlayer0 & (PAD_L | PAD_R)) {
+                        if (pair->client != 0) LinkPair_SetFollow(pair, 0);
+                        else LinkPair_SwitchLink(pair);
+                    }
+                }
+                LinkPair_Update(pair, &gNetPlayers[0], &gNetPlayers[1], gNetPad, gNewLocalKeys);
+            } else {
+                LinkPair_UpdateIdle(pair, &gNetPlayers[0], &gNetPlayers[1]);
+            }
+            if (gNetCamera == gNetPlayers[0].actor || gNetCamera == gNetPlayers[1].actor)
+                gNetCamera = gNetPlayers[pair->slot].actor;
+            if (previousLink != pair->slot) Tiles_LinkSwitched();
+            packet->history[0] = gNetKeys[LINK_PARTNER][(gKeyFrame - 1) & KEY_RING_MASK];
+            packet->history[1] = gNetKeys[LINK_PARTNER][(gKeyFrame - 2) & KEY_RING_MASK];
+            packet->history[2] = gNetKeys[LINK_PARTNER][(gKeyFrame - 3) & KEY_RING_MASK];
+            packet->history[3] = gNetKeys[LINK_PARTNER][(gKeyFrame - 4) & KEY_RING_MASK];
+            packet->command = gNetLink.next.command;
+            packet->frame = gKeyFrame;
+            packet->ready = 1;
+            if (pair->slot != 0) {
+                // The player controls Link 1: the pad's keys go into the packet, the partner's into the ring.
+                u32 reading = NET_STATE_BIT;
+                packet->keys = (gNetPad & ~PAD_START) | reading;
+                packet->keys &= ~pair->clear;
+                if (gNetFlags.busy) {
+                    gNetKeys[gLocalPlayerId][gKeyFrame & KEY_RING_MASK] |= PAD_READING;
+                    gNetLink.next.keys = gNetKeys[gLocalPlayerId][gKeyFrame & KEY_RING_MASK];
+                } else {
+                    u16 partnerKeys = pair->keys;
+                    u32 reading = NET_STATE_BIT;
+                    gNetKeys[gLocalPlayerId][gKeyFrame & KEY_RING_MASK] =
+                        (gNetPad & (PAD_START | PAD_R | PAD_L | PAD_X)) | (reading | partnerKeys);
+                    gNetLink.next.keys = gNetKeys[gLocalPlayerId][gKeyFrame & KEY_RING_MASK];
+                }
+            } else {
+                gNetLink.next.keys &= ~pair->clear;
+                gNetKeys[gLocalPlayerId][gKeyFrame & KEY_RING_MASK] = gNetLink.next.keys;
+                u32 reading = NET_STATE_BIT;
+                packet->keys = reading | pair->keys;
+            }
+        } else {
+            packet->history[0] = gNetKeys[LINK_PARTNER][(gKeyFrame - 1) & KEY_RING_MASK];
+            packet->history[1] = gNetKeys[LINK_PARTNER][(gKeyFrame - 2) & KEY_RING_MASK];
+            packet->history[2] = gNetKeys[LINK_PARTNER][(gKeyFrame - 3) & KEY_RING_MASK];
+            packet->history[3] = gNetKeys[LINK_PARTNER][(gKeyFrame - 4) & KEY_RING_MASK];
+            packet->command = gNetLink.next.command;
+            packet->ready = 1;
+            packet->frame = gKeyFrame;
+            packet->keys = 0;
+        }
+        packet->panel = ((int (*)(int))_Z9Panel_Geti)(LINK_PARTNER);
+    }
+    gNetLink.next.frame = gKeyFrame;
+    gKeyFrame++;
+    gNetLink.next.ready = 1;
+    func_02015af8(&gNetLink.next, &gNetLink.send, sizeof(NetPacket));
+    for (int player = 0; player < KEY_PLAYERS; player++)
+        if (player != gLocalPlayerId) gNetKeys[player][(gKeyFrame - 1) & KEY_RING_MASK] = KEYS_MISSING;
 }
 
 // rom: 0x0202954c func_0202954c (was func_0202954c in src/regions/w6_g28.cpp)

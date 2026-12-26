@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Carved unit 0x0201e4c4-0x02020fbc: every function of the range in ROM order.
 // Bodies were moved here from their slice sources (each keeps its ledger history);
 // trivial lifts are link-ready asm transcriptions of the ROM.
@@ -28,9 +29,6 @@ typedef char WMNativeConnectCommand_size_check[(sizeof(WMNativeConnectCommand) =
 extern "C" s32 Vram_TryLock(...);
 extern "C" s32 _Z11R1c_CallPtrPv(...);
 extern "C" void _Z12R1b_SetBlendjj(...);
-extern "C" void _Z13R1h_EnableIrqj(...);
-extern "C" u32 _Z13func_02019704v(...);
-extern "C" void _Z14R1g_CacheRangejj(void*, u32);
 extern "C" s32 _Z16R1b_WriteDispCntjjjjj(...);
 extern "C" void _Z16R1h_DCFlushRangeii(...);
 extern "C" u32 func_02015528(...);
@@ -115,7 +113,6 @@ extern "C" u16 func_0201f318(void);
 extern "C" void* func_0201eddc(void);
 extern "C" void func_02015d0c(const void*, void*, u32);
 extern "C" void MI_CpuFill8(...);
-extern "C" u32 func_02019704(...);
 extern "C" void MIi_CpuClear16(...);
 
 extern "C" const u16* data_020dfbf0;                  // -> sjis->unicode table
@@ -123,13 +120,11 @@ extern "C" const u8* data_020dfbec[];                  // -> unicode->sjis byte 
 extern "C" void func_0201a16c(...);
 extern "C" void func_02018130(...);
 extern "C" void func_02017ffc(...);
-extern "C" void func_02018480(...);
 extern "C" void func_0201849c(...);
 extern "C" u32 func_0201f2e8(void);
 extern "C" void func_02019848(...);
 extern "C" s32 func_0201ed6c(...);
 extern "C" void func_0201ec48(unsigned int id, void* callback);
-extern "C" void func_02019718(...);
 extern "C" void func_02015ac8(...);
 extern "C" s32 func_02020128(...);
 extern "C" void func_0204c178(...);
@@ -166,7 +161,7 @@ void func_02020b84(char*, u32, const void*);
 void func_02020c54(char*, u32);
 s32 WM_SetGameInfo(void* callback, const void* info, u32 size, u32 groupId, u16 entryId, u8 attributes);
 s32 WM_MeasureChannel(void* callback, u16 ccaMode, u16 edThreshold, u16 channel, u16 measureTime);
-void func_02021a94(void);
+void func_02021a94(u32, u32, int);
 void func_02021c28(void);
 
 }
@@ -212,9 +207,7 @@ s32 WM_MeasureChannel(void* callback, u16 ccaMode, u16 edThreshold, u16 channel,
 
 #include "r1h.h"
 
-extern "C" u32 func_02019704(...);
 
-extern "C" void func_02019718(...);
 
 // (declarations found between functions in src/regions/r1h.cpp)
 extern u8 R1h_OsListHead[];
@@ -290,14 +283,11 @@ EXTERN_C_DECL void func_0201ec48(unsigned int id, void* callback);
 
 EXTERN_C_DECL void func_0201f348(...);
 
-EXTERN_C_DECL u32 func_02019704(...);
 EXTERN_C_DECL void* func_0201eddc(void);
 EXTERN_C_DECL int func_0201edec(void);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0200f69c(...);
 EXTERN_C_DECL s32 func_0201ecc0(...);
-EXTERN_C_DECL void func_02018480(...);
 
 // ---------------------------------------------------------------- trivial leaves
 
@@ -351,10 +341,8 @@ extern "C" void MI_CpuFill8(...);
 
 extern "C" void func_0200f69c(...);
 
-EXTERN_C_DECL u32 func_02019704(...);
 EXTERN_C_DECL void func_0201aff8(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0201b00c(...);
 
 static inline s32 R1b_bit(u32 w, u32 m) { return (w & m) != 0; }
@@ -378,8 +366,6 @@ u16 R1b_FrameTick(void);
 #define F_021893f8 R1C_F_021893f8
 #define g_04000248 R1C_g_04000248
 #define g_04000249 R1C_g_04000249
-#define func_02019704 R1C_func_02019704
-#define func_02019718 R1C_func_02019718
 #define func_0201ec48 R1C_func_0201ec48
 #define func_0201ecc0 R1C_func_0201ecc0
 #define func_0201ee4c R1C_func_0201ee4c
@@ -417,8 +403,6 @@ extern "C" void func_0201849c(...);
 
 extern "C" s32 func_0201ecc0(...);
 
-EXTERN_C_DECL int func_02019704();
-EXTERN_C_DECL int func_02019718();
 
 #undef F_0200f69c
 #undef F_020102d4
@@ -435,8 +419,6 @@ EXTERN_C_DECL int func_02019718();
 #undef F_021893f8
 #undef g_04000248
 #undef g_04000249
-#undef func_02019704
-#undef func_02019718
 #undef func_0201ec48
 #undef func_0201ecc0
 #undef func_0201ee4c
@@ -487,6 +469,8 @@ extern "C" int WM_EndDataSharing(DS* ds);
 #define func_02076a20 W6_G20_func_02076a20
 #include "regiona20.h"
 #include "s1_ent.h"
+#include "wm_codes.h"
+#include "std_unicode.h"
 
 #define F(T, p, o) (*(T*)((u8*)(p) + (o)))
 
@@ -507,7 +491,6 @@ struct WMDataSharingInfo {
 extern "C" u16* WMi_GetSharedDataAddress(WMDataSharingInfo* dsInfo, u32 aidBitmap, u16* receiveBuf, u32 aid); // 0x02020df8
 
 // (declarations found between functions in src/regions/w6_g20.cpp)
-void func_02021a94(u32, u32, int);
 extern "C" u16 data_020cd724[]; // 0x020cd724
 static inline u8 centre_of(u8 raw)
 {
@@ -524,66 +507,70 @@ extern "C" u16* WM_GetSharedDataAddress(WMDataSharingInfo* dsInfo, WMDataSet* re
 // ===== bodies =====
 
 extern "C" {
-// rom: 0x201e4c4 func_0201e4c4
+// STD_ConvertStringSjisToUnicode: convert Shift-JIS to UTF-16, up to a 0 character or either length limit.
+// *dst_len and *src_len are the limits (none if NULL or negative) and get the lengths used; with dst NULL
+// it only counts. `callback` converts the characters Unicode doesn't have; without it they're an error.
 s32 func_0201e4c4(u16* dst, int* dst_len, const char* src, int* src_len, s32 (*callback)(u16*, int*, const char*, int*))
 {
-    s32 result = 0;
+    s32 result = STD_RESULT_SUCCESS;
     int src_pos, dst_pos, src_max, dst_max;
     int i;
-    if (src == 0) return 2;
+    if (src == 0) return STD_RESULT_INVALID_PARAM;
     src_pos = 0;
     dst_pos = 0;
-    src_max = (src_len && *src_len >= 0) ? *src_len : 0x7fffffff;
-    dst_max = (dst && dst_len && *dst_len >= 0) ? *dst_len : 0x7fffffff;
+    src_max = (src_len && *src_len >= 0) ? *src_len : STD_LENGTH_UNLIMITED;
+    dst_max = (dst && dst_len && *dst_len >= 0) ? *dst_len : STD_LENGTH_UNLIMITED;
     while (dst_pos < dst_max && src_pos < src_max) {
-        u16 buf[4];
-        int len = 0;
-        int used;
-        char ch = src[src_pos];
-        u32 c = ch & 0xff;
-        if (c == 0) break;
-        if (c <= 0x7e) {
-            buf[0] = c;
-            used = 1;
-            len = 1;
-        } else if (c >= 0xa1 && c <= 0xdf) {
-            buf[0] = c + 0xfec0;
-            used = 1;
-            len = 1;
+        u16 unicode[UNICODE_CHAR_BUFFER];
+        int unicode_len = 0;
+        int src_used;
+        char first = src[src_pos];
+        u32 code = first & 0xff;
+        if (code == 0) break;
+        if (code <= SJIS_ASCII_LAST) {
+            unicode[0] = code;
+            src_used = 1;
+            unicode_len = 1;
+        } else if (code >= SJIS_KATAKANA_FIRST && code <= SJIS_KATAKANA_LAST) {
+            unicode[0] = code + SJIS_KATAKANA_TO_UNICODE;
+            src_used = 1;
+            unicode_len = 1;
         } else {
-            int ok = 0;
-            if ((u32)(((u8)ch ^ 0x20) - 0xa1) < 0x3c && src[src_pos + 1] != 0x7f && (u8)(src[src_pos + 1] - 0x40) <= 0xbc)
-                ok = 1;
-            if (ok) {
-                used = 2;
+            int is_two_bytes = 0;
+            // The first test is for a lead byte: 0x81-0x9F or 0xE0-0xFC
+            if ((u32)(((u8)first ^ 0x20) - 0xa1) < 0x3c && src[src_pos + 1] != 0x7f && (u8)(src[src_pos + 1] - SJIS_TRAIL_BYTE) <= 0xbc)
+                is_two_bytes = 1;
+            if (is_two_bytes) {
+                src_used = 2;
                 if (src_pos + 2 <= src_max) {
-                    u32 t = (u8)src[src_pos + 1];
-                    buf[0] = data_020dfbf0[(c - ((c >= 0xe0 ? 0x40 : 0) + 0x81)) * 0xc0 + t - 0x40];
-                    len = (buf[0] != 0) ? 1 : 0;
+                    u32 trail = (u8)src[src_pos + 1];
+                    unicode[0] = sSjisToUnicodeTable[(code - ((code >= SJIS_LEAD_HIGH_FIRST ? SJIS_LEAD_GAP : 0) + SJIS_LEAD_FIRST)) * SJIS_TABLE_ROW + trail - SJIS_TRAIL_BYTE];
+                    unicode_len = (unicode[0] != 0) ? 1 : 0;
                 }
             }
         }
-        if (len == 0) {
+        if (unicode_len == 0) {
             if (callback == 0) {
-                result = 3;
+                result = STD_RESULT_INVALID_CHARACTER;
             } else {
-                used = src_max - src_pos;
-                len = 4;
-                result = callback(buf, &len, &src[src_pos], &used);
+                src_used = src_max - src_pos;
+                unicode_len = UNICODE_CHAR_BUFFER;
+                result = callback(unicode, &unicode_len, &src[src_pos], &src_used);
             }
-            if (result != 0) break;
+            if (result != STD_RESULT_SUCCESS) break;
         }
-        if (src_pos + used > src_max || dst_pos + len > dst_max) break;
+        if (src_pos + src_used > src_max || dst_pos + unicode_len > dst_max) break;
         if (dst) {
-            for (i = 0; i < len; i++) {
-                u8* d = (u8*)&dst[dst_pos + i];
-                u16 v = buf[i];
-                d[0] = v;
-                d[1] = v >> 8;
+            // Byte by byte: dst may be unaligned
+            for (i = 0; i < unicode_len; i++) {
+                u8* dst_bytes = (u8*)&dst[dst_pos + i];
+                u16 value = unicode[i];
+                dst_bytes[0] = value;
+                dst_bytes[1] = value >> 8;
             }
         }
-        dst_pos += len;
-        src_pos += used;
+        dst_pos += unicode_len;
+        src_pos += src_used;
     }
     if (src_len) *src_len = src_pos;
     if (dst_len) *dst_len = dst_pos;
@@ -593,64 +580,67 @@ s32 func_0201e4c4(u16* dst, int* dst_len, const char* src, int* src_len, s32 (*c
 
 extern "C" {
 // rom: 0x201e6f8 func_0201e6f8
+// STD_ConvertStringUnicodeToSjis: convert UTF-16 to Shift-JIS, up to a 0 character or either length limit.
+// *dst_len and *src_len are the limits (none if NULL or negative) and get the lengths used; with dst NULL
+// it only counts. `callback` converts the characters Shift-JIS doesn't have; without it they're an error.
 s32 func_0201e6f8(char* dst, int* dst_len, const u16* src, int* src_len, s32 (*callback)(char*, int*, const u16*, int*))
 {
-    s32 result = 0;
+    s32 result = STD_RESULT_SUCCESS;
     int src_pos, dst_pos, src_max, dst_max;
     u32 code;
     int i;
-    if (src == 0) return 2;
+    if (src == 0) return STD_RESULT_INVALID_PARAM;
     src_pos = 0;
     dst_pos = 0;
-    src_max = (src_len && *src_len >= 0) ? *src_len : 0x7fffffff;
-    dst_max = (dst && dst_len && *dst_len >= 0) ? *dst_len : 0x7fffffff;
+    src_max = (src_len && *src_len >= 0) ? *src_len : STD_LENGTH_UNLIMITED;
+    dst_max = (dst && dst_len && *dst_len >= 0) ? *dst_len : STD_LENGTH_UNLIMITED;
     while (dst_pos < dst_max && src_pos < src_max) {
-        char buf[4];
-        int len = 0;
-        int used = 1;
-        const u8* s = (const u8*)&src[src_pos];
-        code = (u16)(s[0] | (s[1] << 8));
+        char sjis[SJIS_CHAR_BUFFER];
+        int sjis_len = 0;
+        int src_used = 1;
+        const u8* src_bytes = (const u8*)&src[src_pos];
+        code = (u16)(src_bytes[0] | (src_bytes[1] << 8));
         if (code == 0) break;
-        if (code >= 0xe000 && code < 0xf8ff) {
-            u32 off = code - 0xe000;
-            u32 hi = off / 188;
-            u32 lo = off - hi * 188;
-            buf[0] = hi + 0xf0;
-            lo += (lo < 0x3f) ? 0x40 : 0x41;
-            buf[1] = lo;
-            len = 2;
+        if (code >= UNICODE_PRIVATE_BEGIN && code < UNICODE_PRIVATE_END) {
+            u32 user_char = code - UNICODE_PRIVATE_BEGIN;
+            u32 lead = user_char / SJIS_TRAILS_PER_LEAD;
+            u32 trail = user_char - lead * SJIS_TRAILS_PER_LEAD;
+            sjis[0] = lead + SJIS_USER_LEAD_BYTE;
+            trail += (trail < SJIS_TRAILS_BEFORE_7F) ? SJIS_TRAIL_BYTE : SJIS_TRAIL_BYTE + 1;
+            sjis[1] = trail;
+            sjis_len = 2;
         } else {
-            u32 base = 0;
-            for (i = 0; i < 5; i++) {
-                int d = code - data_020cd658[i].begin;
-                if (d < 0) break;
-                if (d < data_020cd658[i].count) {
-                    d = base + d;
-                    buf[0] = data_020dfbec[0][d * 2];
-                    if (buf[0] == 0) break;
-                    buf[1] = data_020dfbec[0][d * 2 + 1];
-                    len = (buf[1] != 0) ? 2 : 1;
+            u32 range_start = 0;
+            for (i = 0; i < UNICODE_RANGES; i++) {
+                int index = code - sUnicodeRanges[i].begin;
+                if (index < 0) break;
+                if (index < sUnicodeRanges[i].count) {
+                    index = range_start + index;
+                    sjis[0] = sUnicodeToSjisTable[0][index * 2];
+                    if (sjis[0] == 0) break;
+                    sjis[1] = sUnicodeToSjisTable[0][index * 2 + 1];
+                    sjis_len = (sjis[1] != 0) ? 2 : 1;
                     break;
                 }
-                base += data_020cd658[i].count;
+                range_start += sUnicodeRanges[i].count;
             }
         }
-        if (len == 0) {
+        if (sjis_len == 0) {
             if (callback == 0) {
-                result = 3;
+                result = STD_RESULT_INVALID_CHARACTER;
             } else {
-                used = src_max - src_pos;
-                len = 4;
-                result = callback(buf, &len, &src[src_pos], &used);
+                src_used = src_max - src_pos;
+                sjis_len = SJIS_CHAR_BUFFER;
+                result = callback(sjis, &sjis_len, &src[src_pos], &src_used);
             }
-            if (result != 0) break;
+            if (result != STD_RESULT_SUCCESS) break;
         }
-        if (src_pos + used > src_max || dst_pos + len > dst_max) break;
+        if (src_pos + src_used > src_max || dst_pos + sjis_len > dst_max) break;
         if (dst) {
-            for (i = 0; i < len; i++) dst[(u32)(dst_pos + i)] = buf[i];
+            for (i = 0; i < sjis_len; i++) dst[(u32)(dst_pos + i)] = sjis[i];
         }
-        dst_pos += len;
-        src_pos += used;
+        dst_pos += sjis_len;
+        src_pos += src_used;
     }
     if (src_len) *src_len = src_pos;
     if (dst_len) *dst_len = dst_pos;
@@ -708,65 +698,73 @@ extern "C" u16 data_0212ba20[10][0x80]; // 10 x 0x100-byte command buffers
 // command-buffer queue and installs the FIFO handler. Built at optimization level 2 (the loops keep
 // their entry branch and the zero constant shares the first loop's counter register).
 #pragma optimization_level 2
+// WmInitCore of the NitroSDK: start the wireless library with the caller's work buffer (32-byte aligned, in
+// memory the ARM7 can see too) and DMA channel. Clears and lays out the buffer, fills the queue of free command
+// buffers and starts listening to the ARM7. Returns a WMErrCode.
+// Built at optimization level 2: the loops keep their entry branch and the zero constant shares the first
+// loop's counter register.
 s32 func_0201e974(void* buf, u32 dmaNo, u32 size)
 {
-    u32 irq = func_02019704();
+    // R1h_WmB960: f0 (a halfword) is set once the library is initialized, f4 is the work buffer.
+    // WmWork: f0 is the ARM7's work area, fc a FIFO buffer like fifoBuf, f150 this console's AID.
+    u32 irq = OS_DisableInterrupts();
+    int port;
     int i;
-    int j;
     if (func_02020fbc() != 3) {
-        func_02019718(irq);
-        return 3;
+        OS_RestoreInterrupts(irq);
+        return WM_ERRCODE_ILLEGAL_STATE;
     }
     if (*(u16*)&R1h_WmB960.f0 != 0) {
-        func_02019718(irq);
-        return 3;
+        OS_RestoreInterrupts(irq);
+        return WM_ERRCODE_ILLEGAL_STATE;
     }
     if (buf == 0) {
-        func_02019718(irq);
-        return 6;
+        OS_RestoreInterrupts(irq);
+        return WM_ERRCODE_INVALID_PARAM;
     }
-    if (func_02018bec(buf) || func_02018bd0(buf)) {
-        func_02019718(irq);
-        return 6;
+    if (IsVideoMemory(buf) || IsAddress0Dxxxxxx(buf)) {
+        OS_RestoreInterrupts(irq);
+        return WM_ERRCODE_INVALID_PARAM;
     }
-    if (dmaNo > 3) {
-        func_02019718(irq);
-        return 6;
+    if (dmaNo > WM_DMA_MAX_NUM) {
+        OS_RestoreInterrupts(irq);
+        return WM_ERRCODE_INVALID_PARAM;
     }
     if ((u32)buf & 0x1f) {
-        func_02019718(irq);
-        return 6;
+        OS_RestoreInterrupts(irq);
+        return WM_ERRCODE_INVALID_PARAM;
     }
-    func_0201a064();
-    if (!func_0201a1b8(10, 1)) {
-        func_02019718(irq);
-        return 4;
+    PXI_Init();
+    if (!PXI_IsCallbackReady(PXI_FIFO_TAG_WM, PXI_PROC_ARM7)) {
+        OS_RestoreInterrupts(irq);
+        return WM_ERRCODE_WM_DISABLE;
     }
-    func_02018480(buf, size);
-    func_02015588(dmaNo, buf, 0, size, 1);
+    DC_InvalidateRange(buf, size);
+    MI_DmaFill32(dmaNo, buf, 0, size, 1);
     R1h_WmB960.f4 = (u32)buf;
-    ((WmWork*)buf)->f0 = (u32)buf + 0x200;
-    ((WmWork*)R1h_WmB960.f4)->status = (u16*)(((WmWork*)R1h_WmB960.f4)->f0 + 0x300);
-    ((WmWork*)R1h_WmB960.f4)->fc = (u32)((WmWork*)R1h_WmB960.f4)->status + 0x800;
-    ((WmWork*)R1h_WmB960.f4)->fifoBuf = (void*)(((WmWork*)R1h_WmB960.f4)->fc + 0x100);
-    func_0201f2c4();
+    ((WmWork*)buf)->f0 = (u32)buf + WM_ARM9_BUF_SIZE;
+    ((WmWork*)R1h_WmB960.f4)->status = (u16*)(((WmWork*)R1h_WmB960.f4)->f0 + WM_ARM7_BUF_SIZE);
+    ((WmWork*)R1h_WmB960.f4)->fc = (u32)((WmWork*)R1h_WmB960.f4)->status + WM_STATUS_BUF_SIZE;
+    ((WmWork*)R1h_WmB960.f4)->fifoBuf = (void*)(((WmWork*)R1h_WmB960.f4)->fc + WM_FIFO_BUF_SIZE);
+    WmClearFifoRecvFlag();
     ((WmWork*)R1h_WmB960.f4)->dmaNo = dmaNo;
     ((WmWork*)R1h_WmB960.f4)->connMask = 0;
     ((WmWork*)R1h_WmB960.f4)->f150 = 0;
-    for (i = 0; i < 16; i++) {
-        ((WmWork*)R1h_WmB960.f4)->portCb[i] = 0;
-        ((WmWork*)R1h_WmB960.f4)->portArg[i] = 0;
+    for (port = 0; port < WM_NUM_PORTS; port++) {
+        ((WmWork*)R1h_WmB960.f4)->portCb[port] = 0;
+        ((WmWork*)R1h_WmB960.f4)->portArg[port] = 0;
     }
-    func_02017fd4(data_0212b978, data_0212b998, 10);
-    for (j = 0; j < 10; j++) {
-        data_0212ba20[j][0] = 0x8000;
-        func_0201849c(data_0212ba20[j], 2);
-        func_02017ffc(data_0212b978, data_0212ba20[j], 1);
+    // The queue holds the command buffers that are free: all of them, marked as handled.
+    OS_InitMessageQueue(data_0212b978, data_0212b998, WM_FIFO_BUF_NUM);
+    for (i = 0; i < WM_FIFO_BUF_NUM; i++) {
+        data_0212ba20[i][0] = WM_FIFO_DONE;
+        DC_StoreRange(data_0212ba20[i], 2);
+        OS_SendMessage(data_0212b978, data_0212ba20[i], OS_MESSAGE_BLOCK);
     }
-    func_0201a16c(10, func_0201eedc);
+    PXI_SetFifoRecvCallback(PXI_FIFO_TAG_WM, WmReceiveFifo);
     *(u16*)&R1h_WmB960.f0 = 1;
-    func_02019718(irq);
-    return 0;
+    OS_RestoreInterrupts(irq);
+    return WM_ERRCODE_SUCCESS;
 }
 #pragma optimization_level reset
 }
@@ -774,9 +772,9 @@ s32 func_0201e974(void* buf, u32 dmaNo, u32 size)
 // rom: 0x0201ebd8 func_0201ebd8
 extern "C" s32 func_0201ebd8(void)
 {
-    u32 irq = _Z13func_02019704v();
+    u32 irq = func_02019704();
     if (func_0201edec()) {
-        _Z13R1h_EnableIrqj(irq);
+        R1h_EnableIrq(irq);
         return 3;
     }
     s32 result = func_0201ee4c(1, 0);
@@ -785,7 +783,7 @@ extern "C" s32 func_0201ebd8(void)
     _Z12R1b_SetBlendjj(10, 0);
     R1h_WmB960.f4 = 0;
     *(u16*)&R1h_WmB960.f0 = 0;
-    _Z13R1h_EnableIrqj(irq);
+    R1h_EnableIrq(irq);
     return 0;
 }
 
@@ -800,7 +798,7 @@ extern "C" void* func_0201ec60(void)
     void* buffer;
     void* queue = (void*)REGW(0x0212b978, 0x0212b958, 0x0212ba38);
     if (!func_02018090(queue, &buffer, 0)) return 0;
-    func_02018480(buffer, 2);
+    R1g_CacheRange(buffer, 2);
     if (*(u16*)buffer & 0x8000) return buffer;
     func_02018130(queue, buffer, 1);
     return 0;
@@ -853,7 +851,7 @@ extern "C" s32 func_0201ee08(void)
 {
     s32 result = func_0201edec();
     if (result) return result;
-    _Z14R1g_CacheRangejj(*(void**)(R1h_WmB960.f4 + 4), 2);
+    R1g_CacheRange(*(void**)(R1h_WmB960.f4 + 4), 2);
     if (**(u16**)(R1h_WmB960.f4 + 4) <= 1) return 3;
     return 0;
 }
@@ -866,7 +864,7 @@ s32 func_0201ee4c(u32 count, ...)
     s32 result = func_0201edec();
     if (result) return result;
     char* work = (char*)REGW(0x0212b960, 0x0212b940, 0x0212ba20);
-    func_02018480(*(void**)(*(char**)(work + 4) + 4), 2);
+    R1g_CacheRange(*(void**)(*(char**)(work + 4) + 4), 2);
     u16 status = **(u16**)(*(char**)(work + 4) + 4);
     char* args = (char*)(((u32)&count & ~3u) + 4);
     result = 3;
@@ -884,110 +882,121 @@ s32 func_0201ee4c(u32 count, ...)
 #define func_0201f37c W5_F2_func_0201f37c
 extern "C" {
 // rom: 0x201eedc func_0201eedc
-// ARM7 -> ARM9 FIFO receive handler: command results (cmd < 0x2c) go to the per-command callback,
-// indications 0x80..0x82 to the indication/port callbacks; the buffer is handed back with bit 15 set.
+// NitroSDK's WmReceiveFifo: handles a message from the ARM7's wireless driver. Command results go to
+// the command's callback, indications and port data to theirs; when a station connects or disconnects,
+// every port callback is told. The message buffer is then handed back, marked WM_FIFO_DONE.
 void func_0201eedc(u32 tag, u32 data, int err)
 {
-    WmWork* w = (WmWork*)R1h_WmB960.f4;
+    WmWork* work = (WmWork*)R1h_WmB960.f4;
     if (err) return;
-    func_02018480(w->fifoBuf, 0x100);
-    if (w->f16 == 0) func_02018480(w->status, 0x800);
-    if ((void*)data != w->fifoBuf) func_02018480((void*)data, 0x100);
-    if (WM_MSG(data)->cmd >= 0x2c) {
-        if (WM_MSG(data)->cmd == 0x80) {
-            if (WM_MSG(data)->result == 0x13) func_02019dd4();
-            if (w->indCb) w->indCb((void*)data);
-        } else if (WM_MSG(data)->cmd == 0x82) {
-            if (w->portCb[WM_MSG(data)->port]) {
-                WM_MSG(data)->arg = w->portArg[WM_MSG(data)->port];
-                WM_MSG(data)->connMask = w->connMask;
-                func_02018480(WM_MSG(data)->data, w->status[0x39]);
-                w->portCb[WM_MSG(data)->port]((void*)data);
+    // The ARM7 wrote these buffers: drop what the cache holds of them.
+    R1g_CacheRange(work->fifoBuf, WM_FIFO_BUF_SIZE);
+    if (work->f16 == 0) R1g_CacheRange(work->status, WM_STATUS_BUF_SIZE);
+    if ((void*)data != work->fifoBuf) R1g_CacheRange((void*)data, WM_FIFO_BUF_SIZE);
+    if (WM_MSG(data)->cmd >= WM_APIID_ASYNC_KIND_MAX) {
+        if (WM_MSG(data)->cmd == WM_APIID_INDICATION) {
+            if (WM_MSG(data)->result == WM_ERRCODE_FLASH_ERROR) func_02019dd4(); // OS_Terminate
+            if (work->indCb) work->indCb((void*)data);
+        } else if (WM_MSG(data)->cmd == WM_APIID_PORT_RECV) {
+            if (work->portCb[WM_MSG(data)->port]) {
+                WM_MSG(data)->arg = work->portArg[WM_MSG(data)->port];
+                WM_MSG(data)->connMask = work->connMask;
+                R1g_CacheRange(WM_MSG(data)->data, work->status[WM_STATUS_MP_RECV_BUF_SIZE]);
+                work->portCb[WM_MSG(data)->port]((void*)data);
             }
-        } else if (WM_MSG(data)->cmd == 0x81) {
-            WM_MSG(data)->cmd = 0xf;
+        } else if (WM_MSG(data)->cmd == WM_APIID_PORT_SEND) {
+            // The end of a WM_SetMPData call; its callback travels in the message.
+            WM_MSG(data)->cmd = WM_APIID_SET_MP_DATA;
             if (WM_MSG(data)->arg) ((void (*)(void*))WM_MSG(data)->arg)((void*)data);
         }
     } else {
-        if (WM_MSG(data)->cmd == 0xe) {
-            if ((WM_MSG(data)->state == 11 || WM_MSG(data)->state == 12) && WM_MSG(data)->result == 0)
-                func_02018480(WM_MSG(data)->data, w->status[0x39]);
+        if (WM_MSG(data)->cmd == WM_APIID_START_MP) {
+            if ((WM_MSG(data)->state == WM_STATECODE_MPEND_IND || WM_MSG(data)->state == WM_STATECODE_MP_IND)
+                && WM_MSG(data)->result == WM_ERRCODE_SUCCESS)
+                R1g_CacheRange(WM_MSG(data)->data, work->status[WM_STATUS_MP_RECV_BUF_SIZE]);
         }
-        if (((WM_MSG(data)->cmd == 4 || WM_MSG(data)->cmd == 2) && WM_MSG(data)->result == 0)
-            || ((WM_MSG(data)->cmd == 3 || WM_MSG(data)->cmd == 0) && WM_MSG(data)->result != 0))
+        // The wireless hardware is off (or never came on): cancel the driver's alarm.
+        if (((WM_MSG(data)->cmd == WM_APIID_DISABLE || WM_MSG(data)->cmd == WM_APIID_END)
+             && WM_MSG(data)->result == WM_ERRCODE_SUCCESS)
+            || ((WM_MSG(data)->cmd == WM_APIID_ENABLE || WM_MSG(data)->cmd == WM_APIID_INITIALIZE)
+                && WM_MSG(data)->result != WM_ERRCODE_SUCCESS))
             func_0201f37c();
-        if (WM_MSG(data)->cmd == 2 && WM_MSG(data)->result == 0) {
-            void (*cb)(void*) = w->cmdCb[WM_MSG(data)->cmd];
-            func_0201ebd8();
-            if (cb) cb((void*)data);
+        if (WM_MSG(data)->cmd == WM_APIID_END && WM_MSG(data)->result == WM_ERRCODE_SUCCESS) {
+            // WM_Finish releases the work area, so fetch the callback first.
+            void (*callback)(void*) = work->cmdCb[WM_MSG(data)->cmd];
+            func_0201ebd8(); // WM_Finish
+            if (callback) callback((void*)data);
             return;
         }
-        if (w->cmdCb[WM_MSG(data)->cmd]) {
-            w->cmdCb[WM_MSG(data)->cmd]((void*)data);
-            if (*(u16*)&R1h_WmB960.f0 == 0) return;
+        if (work->cmdCb[WM_MSG(data)->cmd]) {
+            work->cmdCb[WM_MSG(data)->cmd]((void*)data);
+            if (*(u16*)&R1h_WmB960.f0 == 0) return; // the callback shut the library down
         }
-        if (WM_MSG(data)->cmd == 8 || WM_MSG(data)->cmd == 0xc) {
-            u16 f3c;
+        if (WM_MSG(data)->cmd == WM_APIID_START_PARENT || WM_MSG(data)->cmd == WM_APIID_START_CONNECT) {
+            u16 reason;
             u8* mac;
-            u16 state, w42, aid, f20;
-            u8* info;
-            u16 w40;
-            if (WM_MSG(data)->cmd == 8) {
+            u16 state, childSize, aid, myAid;
+            u8* ssid;
+            u16 parentSize;
+            // The two messages hold the same facts at different offsets.
+            if (WM_MSG(data)->cmd == WM_APIID_START_PARENT) {
                 mac = (u8*)data + 0xa;
                 state = *(u16*)(data + 0x8);
                 aid = *(u16*)(data + 0x10);
-                f3c = *(u16*)(data + 0x12);
-                info = (u8*)data + 0x14;
-                f20 = 0;
-                w40 = *(u16*)(data + 0x2c);
-                w42 = *(u16*)(data + 0x2e);
-            } else if (WM_MSG(data)->cmd == 0xc) {
+                reason = *(u16*)(data + 0x12);
+                ssid = (u8*)data + 0x14;
+                myAid = 0;
+                parentSize = *(u16*)(data + 0x2c);
+                childSize = *(u16*)(data + 0x2e);
+            } else if (WM_MSG(data)->cmd == WM_APIID_START_CONNECT) {
                 state = *(u16*)(data + 0x8);
-                f20 = *(u16*)(data + 0xa);
-                f3c = *(u16*)(data + 0xc);
+                myAid = *(u16*)(data + 0xa);
+                reason = *(u16*)(data + 0xc);
                 aid = 0;
-                info = 0;
+                ssid = 0;
                 mac = (u8*)data + 0x10;
-                w40 = *(u16*)(data + 0x16);
-                w42 = *(u16*)(data + 0x18);
+                parentSize = *(u16*)(data + 0x16);
+                childSize = *(u16*)(data + 0x18);
             }
-            if (state == 7 || state == 9 || state == 0x1a) {
-                u16 i;
-                if (state == 7) w->connMask |= 1 << aid;
-                else w->connMask &= ~(1 << aid);
-                w->f150 = f20;
+            if (state == WM_STATECODE_CONNECTED || state == WM_STATECODE_DISCONNECTED
+                || state == WM_STATECODE_DISCONNECTED_FROM_MYSELF) {
+                u16 port;
+                if (state == WM_STATECODE_CONNECTED) work->connMask |= 1 << aid;
+                else work->connMask &= ~(1 << aid);
+                work->f150 = myAid;
                 MI_CpuFill8(&R1h_WmB9C0, 0, sizeof(WmPortMsg));
-                R1h_WmB9C0.cmd = 0x82;
-                R1h_WmB9C0.result = 0;
+                R1h_WmB9C0.cmd = WM_APIID_PORT_RECV;
+                R1h_WmB9C0.result = WM_ERRCODE_SUCCESS;
                 R1h_WmB9C0.state = state;
                 R1h_WmB9C0.data = 0;
                 R1h_WmB9C0.fc = 0;
                 R1h_WmB9C0.f10 = 0;
                 R1h_WmB9C0.aid = aid;
-                R1h_WmB9C0.f20 = f20;
-                R1h_WmB9C0.connMask = w->connMask;
+                R1h_WmB9C0.f20 = myAid;
+                R1h_WmB9C0.connMask = work->connMask;
                 R1h_WmB9C0.f1a = 0xffff;
-                R1h_WmB9C0.f3c = f3c;
+                R1h_WmB9C0.f3c = reason;
                 func_02015d0c(mac, R1h_WmB9C0.mac, 6);
-                if (info) func_02015ac8(info, R1h_WmB9C0.info, 0x18);
+                if (ssid) func_02015ac8(ssid, R1h_WmB9C0.info, 0x18);
                 else MIi_CpuClear16(0, R1h_WmB9C0.info, 0x18);
-                R1h_WmB9C0.f40 = f20 == 0 ? w40 : w42;
-                R1h_WmB9C0.f42 = f20 == 0 ? w42 : w40;
-                for (i = 0; i < 16; i++) {
-                    R1h_WmB9C0.port = i;
-                    if (w->portCb[i]) {
-                        R1h_WmB9C0.arg = w->portArg[i];
-                        w->portCb[i](&R1h_WmB9C0);
+                // AID 0 is the parent: it sends parentSize and receives childSize, a child the reverse.
+                R1h_WmB9C0.f40 = myAid == 0 ? parentSize : childSize;
+                R1h_WmB9C0.f42 = myAid == 0 ? childSize : parentSize;
+                for (port = 0; port < WM_NUM_PORTS; port++) {
+                    R1h_WmB9C0.port = port;
+                    if (work->portCb[port]) {
+                        R1h_WmB9C0.arg = work->portArg[port];
+                        work->portCb[port](&R1h_WmB9C0);
                     }
                 }
             }
         }
     }
-    func_02018480(w->fifoBuf, 0x100);
-    func_0201f2c4();
-    if ((void*)data == w->fifoBuf) return;
-    WM_MSG(data)->cmd |= 0x8000;
-    func_0201849c((void*)data, 0x100);
+    R1g_CacheRange(work->fifoBuf, WM_FIFO_BUF_SIZE);
+    func_0201f2c4(); // WmClearFifoRecvFlag
+    if ((void*)data == work->fifoBuf) return;
+    WM_MSG(data)->cmd |= WM_FIFO_DONE;
+    func_0201849c((void*)data, WM_FIFO_BUF_SIZE);
 }
 }
 #undef func_0201ebd8
@@ -1002,11 +1011,11 @@ void R1h_Wm2c4(void) {
 
 // rom: 0x0201f2e8 func_0201f2e8
 extern "C" u32 func_0201f2e8(void)
-{u32 irq = _Z13func_02019704v(); u32 p = R1h_WmB960.f4; u32 result = p ? *(u16*)(p + 0x150) : 0; _Z13R1h_EnableIrqj(irq); return result;}
+{u32 irq = func_02019704(); u32 p = R1h_WmB960.f4; u32 result = p ? *(u16*)(p + 0x150) : 0; R1h_EnableIrq(irq); return result;}
 
 // rom: 0x0201f318 func_0201f318
 extern "C" u16 func_0201f318(void)
-{u32 irq = _Z13func_02019704v(); u32 p = R1h_WmB960.f4; u32 result = p ? *(u32*)(p + 0x14c) : 0; _Z13R1h_EnableIrqj(irq); return result;}
+{u32 irq = func_02019704(); u32 p = R1h_WmB960.f4; u32 result = p ? *(u32*)(p + 0x14c) : 0; R1h_EnableIrq(irq); return result;}
 
 // rom: 0x0201f348 R1h_Wm348
 void R1h_Wm348(void) {
@@ -1062,7 +1071,7 @@ extern "C" s32 func_0201f3c4(u32 port, void (*callback)(WMNativePortCallback*), 
     }
     u32 irq = func_02019704();
     s32 result = func_0201edec();
-    if (result) { func_02019718(irq); return result; }
+    if (result) { R1h_EnableIrq(irq); return result; }
     char* work = (char*)func_0201eddc();
     *(void (**)(WMNativePortCallback*))(work + 0xcc + port * 4) = callback;
     *(void**)(work + 0x10c + port * 4) = argument;
@@ -1071,7 +1080,7 @@ extern "C" s32 func_0201f3c4(u32 port, void (*callback)(WMNativePortCallback*), 
         packet.connectedAid = func_0201f2e8();
         callback(&packet);
     }
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
     return 0;
 }
 }
@@ -1085,10 +1094,10 @@ extern "C" u32 func_0201f49c(void)
 {
     char* work = (char*)func_0201eddc();
     if (func_0201ee4c(2, 7, 8)) return 0;
-    _Z14R1g_CacheRangejj(*(char**)(work + 4) + 0xc, 4);
+    R1g_CacheRange(*(char**)(work + 4) + 0xc, 4);
     char* status = *(char**)(work + 4);
     if (*(u32*)(status + 0xc) == 1) return 0;
-    _Z14R1g_CacheRangejj(status + 0x3c, 4);
+    R1g_CacheRange(status + 0x3c, 4);
     return (*(u16*)(*(char**)(work + 4) + 0x3c) + 31) & ~31;
 }
 
@@ -1099,17 +1108,17 @@ extern "C" u32 func_0201f50c(void)
 {
     char* work = (char*)func_0201eddc();
     if (func_0201ee4c(2, 7, 8)) return 0;
-    func_02018480(*(char**)(work + 4) + 0xc, 4);
+    R1g_CacheRange(*(char**)(work + 4) + 0xc, 4);
     char* status = *(char**)(work + 4);
     if (*(u32*)(status + 0xc) == 1) return 0;
-    func_02018480(status + 0x188, 2);
+    R1g_CacheRange(status + 0x188, 2);
     status = *(char**)(work + 4);
     int parent = 1;
     if (*(u16*)(status + 0x188)) parent = 0;
-    func_02018480(status + 0x3e, 2);
+    R1g_CacheRange(status + 0x3e, 2);
     u32 childSize = *(u16*)(*(char**)(work + 4) + 0x3e);
     if (parent != 1) return ((childSize + 0x51) & ~31) << 1;
-    func_02018480(*(char**)(work + 4) + 0xf8, 2);
+    R1g_CacheRange(*(char**)(work + 4) + 0xf8, 2);
     return (((childSize + 12) * *(u16*)(*(char**)(work + 4) + 0xf8) + 0x29) & ~31) << 1;
 }
 }
@@ -1132,16 +1141,16 @@ u32 R1e_ChannelTag(void)
 {
     char* work = (char*)func_0201eddc();
     if (func_0201edec()) return 0;
-    func_02018480(*(void**)(work + 4), 2);
+    R1g_CacheRange(*(void**)(work + 4), 2);
     char* status = *(char**)(work + 4);
     switch (*(u16*)status) {
     case 9:
-        func_02018480(status + 0x182, 2);
+        R1g_CacheRange(status + 0x182, 2);
         status = *(char**)(work + 4);
         if (!*(u16*)(status + 0x182)) return 0;
     case 10:
     case 11:
-        func_02018480(status + 0xbc, 2);
+        R1g_CacheRange(status + 0xbc, 2);
         return *(u16*)(*(char**)(work + 4) + 0xbc);
     default: return 0;
     }
@@ -1463,7 +1472,7 @@ extern "C" s32 WM_Disconnect(void* callback, u32 aid)
     u16 state = *(u16*)status;
     if (state == 7 || state == 9) {
         if (aid < 1 || aid > 15) return 6;
-        func_02018480(status + 0x182, 2);
+        R1g_CacheRange(status + 0x182, 2);
         if (!(*(u16*)(*(char**)(work + 4) + 0x182) & (1u << aid))) return 7;
     } else {
         if (aid != 0) return 6;
@@ -1501,14 +1510,14 @@ u32 R1e_SubmitFrame(u32 handle, u32 recvBuf, u16 recvBufSize, u32 sendBuf, u16 s
     char* status = *(char**)((char*)func_0201eddc() + 4);
     s32 result = func_0201ee4c(2, 7, 8);
     if (result) return result;
-    func_02018480(status + 0x188, 2);
-    func_02018480(status + 0xc6, 2);
+    R1g_CacheRange(status + 0x188, 2);
+    R1g_CacheRange(status + 0xc6, 2);
     if (*(u16*)(status + 0x188) != 0 && *(u16*)(status + 0xc6) != 1) return 3;
-    func_02018480(status + 12, 4);
+    R1g_CacheRange(status + 12, 4);
     if (*(u32*)(status + 12) == 1) return 3;
     if (recvBufSize & 0x3f) return 6;
     if (sendBufSize & 0x1f) return 6;
-    func_02018480(status + 0x9c, 2);
+    R1g_CacheRange(status + 0x9c, 2);
     if (*(u16*)(status + 0x9c) == 0) {
         if (recvBufSize < (s32)func_0201f50c()) return 6;
         if (sendBufSize < (s32)func_0201f49c()) return 6;
@@ -1554,15 +1563,15 @@ extern "C" int WM_SetMPDataToPortEx(void* callback, void* arg, u16* sendData, u1
     char* st = F(char*, fn_0201eddc(), 4);
     int r = fn_0201ee4c(2, 9, 10);
     if (r != 0) return r;
-    fn_02018480(st + 0x188, 2);
+    R1g_CacheRange(st + 0x188, 2);
     if (F(u16, st, 0x188) == 0) {
-        fn_02018480(st + 0x182, 2);
+        R1g_CacheRange(st + 0x182, 2);
         v = F(u16, st, 0x182);
-        fn_02018480(st + 0x86, 2);
+        R1g_CacheRange(st + 0x86, 2);
     }
     if (sendData == 0) return 6;
     if (v == 0) return 7;
-    fn_02018480(st + 0x7c, 2);
+    R1g_CacheRange(st + 0x7c, 2);
     if (sendData == F(u16*, st, 0x7c)) return 6;
     if (size > 0x200) return 6;
     if (size == 0) return 6;
@@ -1578,7 +1587,7 @@ extern "C" s32 WM_EndMP(void* callback)
     char* work = (char*)func_0201eddc();
     s32 result = func_0201ee4c(2, 9, 10);
     if (result) return result;
-    _Z14R1g_CacheRangejj(*(char**)(work + 4) + 0xc, 4);
+    R1g_CacheRange(*(char**)(work + 4) + 0xc, 4);
     if (!*(u32*)(*(char**)(work + 4) + 0xc)) return 3;
     func_0201ec48(16, callback);
     result = func_0201ecc0(16, 0);
@@ -1587,18 +1596,20 @@ extern "C" s32 WM_EndMP(void* callback)
 
 #undef F
 #define F(T, p, o) (*(T*)((char*)(p) + (o)))
-// rom: 0x020202d8 WM_StartDataSharing
+// Starts data sharing on `port`: from then on, each console in aidBitmap gets everyone's dataLength bytes on
+// every WM_StepDataSharing. The parent collects the data into sets and sends them; with doubleMode, it has
+// two on their way at a time. All of the data together has to fit in WM_DS_DATA_MAX bytes.
 extern "C" int WM_StartDataSharing(DS* ds, u16 port, u16 aidBitmap, u16 dataLength, int doubleMode)
 {
-    u32 mine = 1;
-    int r = fn_0201ee4c(2, 9, 10);
-    if (r != 0) return r;
-    if (ds == 0) return 6;
-    if (port >= 16) return 6;
-    if (aidBitmap == 0) return 6;
-    u32 aid = fn_0201f2e8();
-    if (aid == 0) mine = fn_0201f318();
-    fn_02015b10(0, ds, 0x820);
+    u32 connectedAids = 1;
+    int result = WMi_CheckStateEx(2, WM_STATE_MP_PARENT, WM_STATE_MP_CHILD);
+    if (result != WM_ERRCODE_SUCCESS) return result;
+    if (ds == 0) return WM_ERRCODE_INVALID_PARAM;
+    if (port >= WM_NUM_PORTS) return WM_ERRCODE_INVALID_PARAM;
+    if (aidBitmap == 0) return WM_ERRCODE_INVALID_PARAM;
+    u32 aid = WM_GetAID();
+    if (aid == WM_AID_PARENT) connectedAids = WM_GetConnectedAIDs();
+    WmClear(0, ds, WM_DS_INFO_SIZE);
     ds->writeIdx = 0;
     ds->sendIdx = 0;
     ds->readIdx = 0;
@@ -1606,38 +1617,40 @@ extern "C" int WM_StartDataSharing(DS* ds, u16 port, u16 aidBitmap, u16 dataLeng
     ds->dataLength = dataLength;
     ds->port = port;
     ds->doubleMode = (doubleMode != 0) ? 1 : 0;
-    u32 bm = aidBitmap | (u16)(1 << aid);
-    ds->aidBitmap = bm;
-    u32 n = fn_02015528(bm);
-    ds->dataSetLen = dataLength * n;
-    ds->aidCount = n;
-    if (ds->dataSetLen > 508) {
+    // This console always takes part
+    u32 sharingAids = aidBitmap | (u16)(1 << aid);
+    ds->aidBitmap = sharingAids;
+    u32 aidCount = MATH_CountPopulation(sharingAids);
+    ds->dataSetLen = dataLength * aidCount;
+    ds->aidCount = aidCount;
+    if (ds->dataSetLen > WM_DS_DATA_MAX) {
         ds->aidBitmap = 0;
-        return 6;
+        return WM_ERRCODE_INVALID_PARAM;
     }
-    ds->dataSetLen = ds->dataSetLen + 4;
-    ds->state = 1;
-    if (aid == 0) {
+    ds->dataSetLen = ds->dataSetLen + WM_DS_HEADER_SIZE;
+    ds->state = WM_DATASHARING_STATE_STARTED;
+    if (aid == WM_AID_PARENT) {
         int i;
-        for (i = 0; i < 4; i++) ds->buf[i][0] = ds->aidBitmap & (mine | 1);
-        fn_0201f3c4(port, (void*)Ds_RecvParent, ds);
+        for (i = 0; i < WM_DS_RING_SIZE; i++) ds->buf[i][0] = ds->aidBitmap & (connectedAids | WM_AID_PARENT_BIT);
+        WM_SetPortCallback(port, (void*)Ds_RecvParent, ds);
+        // The first sets go out empty, to get the children sending
         for (i = 0; i < (ds->doubleMode == 1 ? 2 : 1); i++) {
-            ds->writeIdx = (ds->writeIdx + 1) & 3;
-            r = WM_SetMPDataToPortEx((void*)Ds_SendDone, ds, ds->buf[i], ds->dataSetLen,
-                                     (u16)(ds->aidBitmap & mine), ds->port, 1);
-            if (r == 7) {
-                ds->seq[i] = 0xffff;
-                ds->sendIdx = (ds->sendIdx + 1) & 3;
-            } else if (r != 0 && r != 2) {
-                ds->state = 5;
-                return 1;
+            ds->writeIdx = (ds->writeIdx + 1) & WM_DS_RING_MASK;
+            result = WM_SetMPDataToPortEx((void*)Ds_SendDone, ds, ds->buf[i], ds->dataSetLen,
+                                          (u16)(ds->aidBitmap & connectedAids), ds->port, 1);
+            if (result == WM_ERRCODE_NO_CHILD) {
+                ds->seq[i] = WM_DS_SEQ_NONE;
+                ds->sendIdx = (ds->sendIdx + 1) & WM_DS_RING_MASK;
+            } else if (result != WM_ERRCODE_SUCCESS && result != WM_ERRCODE_OPERATING) {
+                ds->state = WM_DATASHARING_STATE_ERROR;
+                return WM_ERRCODE_FAILED;
             }
         }
     } else {
         ds->sendIdx = 3;
-        fn_0201f3c4(port, (void*)Ds_RecvChild, ds);
+        WM_SetPortCallback(port, (void*)Ds_RecvChild, ds);
     }
-    return 0;
+    return WM_ERRCODE_SUCCESS;
 }
 
 #undef F
@@ -1656,90 +1669,93 @@ extern "C" int WM_EndDataSharing(DS* ds)
 #define func_0201f2e8 W5_F2_func_0201f2e8
 #define func_0201f318 W5_F2_func_0201f318
 extern "C" {
-// rom: 0x2020564 WM_StepDataSharing
-#pragma opt_propagation off
-// rom: 0x2020564 WM_StepDataSharing
+// Advances data sharing by one step: hands out the next complete set of everyone's data and queues
+// this console's own data for a following one. Returns WM_ERRCODE_NO_DATASET when there is no set
+// to hand out yet.
 int WM_StepDataSharing(DS* ds, const u16* sendData, u16* receiveData)
 {
-    u32 mine;
-    int received = 0;
-    int result;
-    int r = fn_0201ee4c(2, 9, 10);
-    if (r != 0) return r;
-    if (ds == 0) return 6;
-    if (sendData == 0) return 6;
-    if (receiveData == 0) return 6;
-    u32 aid = fn_0201f2e8();
-    if (aid == 0) mine = fn_0201f318();
+    u32 connectedAids;
+    int stepped;
+    int sendResult;
+    int result = WMi_CheckStateEx(2, WM_STATE_MP_PARENT, WM_STATE_MP_CHILD);
+    if (result != WM_ERRCODE_SUCCESS) return result;
+    if (ds == 0) return WM_ERRCODE_INVALID_PARAM;
+    if (sendData == 0) return WM_ERRCODE_INVALID_PARAM;
+    if (receiveData == 0) return WM_ERRCODE_INVALID_PARAM;
+    u32 aid = WM_GetAID();
+    if (aid == WM_AID_PARENT) connectedAids = WM_GetConnectedAIDs();
     u16 state = ds->state;
-    if (state == 5) return 1;
-    if (state != 1 && state != 4) return 3;
-    result = 5;
-    if (aid == 0) {
-        int excl;
-        received = 0;
-        excl = 0;
-        if (state == 4) {
-            ds->state = 1;
-            int i = (ds->writeIdx + 3) & 3;
-            r = WM_SetMPDataToPortEx((void*)Ds_SendDone, ds, ds->buf[i], ds->dataSetLen,
-                                     (u16)(ds->aidBitmap & mine), ds->port, 1);
-            if (r == 7) {
-                ds->seq[i] = 0xffff;
-                ds->sendIdx = (ds->sendIdx + 1) & 3;
-            } else if (r != 0 && r != 2) {
-                ds->state = 5;
-                return 1;
+    if (state == WM_DATASHARING_STATE_ERROR) return WM_ERRCODE_FAILED;
+    if (state != WM_DATASHARING_STATE_STARTED && state != WM_DATASHARING_STATE_RETRY_SEND) return WM_ERRCODE_ILLEGAL_STATE;
+    result = WM_ERRCODE_NO_DATASET;
+    if (aid == WM_AID_PARENT) {
+        int excludeParent;
+        stepped = 0;
+        excludeParent = 0;
+        if (state == WM_DATASHARING_STATE_RETRY_SEND) {
+            ds->state = WM_DATASHARING_STATE_STARTED;
+            int last = (ds->writeIdx + 3) & WM_DS_RING_MASK;
+            sendResult = WM_SetMPDataToPortEx((void*)Ds_SendDone, ds, ds->buf[last], ds->dataSetLen,
+                                              (u16)(ds->aidBitmap & connectedAids), ds->port, 1);
+            if (sendResult == WM_ERRCODE_NO_CHILD) {
+                ds->seq[last] = WM_DS_SEQ_NONE;
+                ds->sendIdx = (ds->sendIdx + 1) & WM_DS_RING_MASK;
+            } else if (sendResult != WM_ERRCODE_SUCCESS && sendResult != WM_ERRCODE_OPERATING) {
+                ds->state = WM_DATASHARING_STATE_ERROR;
+                return WM_ERRCODE_FAILED;
             }
         }
+        // The parent reads back the sets it has finished sending.
         if (ds->readIdx != ds->sendIdx) {
-            ds->buf[ds->readIdx][0] |= 1;
-            func_02015ac8(ds->buf[ds->readIdx], receiveData, 0x200);
-            received = 1;
+            ds->buf[ds->readIdx][0] |= WM_AID_PARENT_BIT;
+            WmCopy(ds->buf[ds->readIdx], receiveData, WM_DS_DATASET_SIZE);
+            stepped = 1;
             ds->curSeq = ds->seq[ds->readIdx];
-            ds->readIdx = (ds->readIdx + 1) & 3;
-            result = 0;
-            if (ds->doubleMode == 0 && mine != 0 && ds->buf[ds->writeIdx][0] == 1)
-                excl = 1;
+            ds->readIdx = (ds->readIdx + 1) & WM_DS_RING_MASK;
+            result = WM_ERRCODE_SUCCESS;
+            // Only the parent's own data was missing from the set being filled.
+            if (ds->doubleMode == 0 && connectedAids != 0 && ds->buf[ds->writeIdx][0] == WM_AID_PARENT_BIT)
+                excludeParent = 1;
             else
-                excl = 0;
+                excludeParent = 0;
         }
-        func_02020c54((char*)ds, 0);
-        if (received) {
-            func_02020b84((char*)ds, 0, sendData);
+        WmDataSharingSendDataSet((char*)ds, 0);
+        if (stepped) {
+            WmDataSharingReceiveData((char*)ds, WM_AID_PARENT, sendData);
             if (ds->doubleMode == 0)
-                func_02020c54((char*)ds, excl);
+                WmDataSharingSendDataSet((char*)ds, excludeParent);
         }
     } else {
-        if (state == 4) {
-            received = 1;
-            ds->state = 1;
+        stepped = 0;
+        if (state == WM_DATASHARING_STATE_RETRY_SEND) {
+            stepped = 1;
+            ds->state = WM_DATASHARING_STATE_STARTED;
         } else if (ds->readIdx != ds->writeIdx) {
-            u16* b = ds->buf[ds->readIdx];
-            if (!(b[0] & 1)) {
-                b[0] |= 1;
+            u16* dataSet = ds->buf[ds->readIdx];
+            // A set sent without the parent's bit is held back for one step.
+            if (!(dataSet[0] & WM_AID_PARENT_BIT)) {
+                dataSet[0] |= WM_AID_PARENT_BIT;
             } else {
-                func_02015ac8(b, receiveData, 0x200);
-                result = received;
-                received = 1;
+                WmCopy(dataSet, receiveData, WM_DS_DATASET_SIZE);
+                stepped = 1;
+                result = WM_ERRCODE_SUCCESS;
                 ds->curSeq = ds->seq[ds->readIdx];
-                ds->readIdx = (ds->readIdx + 1) & 3;
+                ds->readIdx = (ds->readIdx + 1) & WM_DS_RING_MASK;
             }
         }
-        if (received) {
-            u16* b = ds->buf[ds->sendIdx];
-            func_02015ac8(sendData, b + 16, ds->dataLength);
-            r = WM_SetMPDataToPortEx((void*)Ds_SendDone, ds, b + 16, ds->dataLength, ds->aidBitmap, ds->port, 1);
-            ds->sendIdx = (ds->sendIdx + 1) & 3;
-            if (r != 2 && r != 0) {
-                ds->state = 5;
-                result = 1;
+        if (stepped) {
+            u16* sendBuf = ds->buf[ds->sendIdx];
+            WmCopy(sendData, sendBuf + WM_DS_CHILD_SEND_OFS, ds->dataLength);
+            sendResult = WM_SetMPDataToPortEx((void*)Ds_SendDone, ds, sendBuf + WM_DS_CHILD_SEND_OFS, ds->dataLength, ds->aidBitmap, ds->port, 1);
+            ds->sendIdx = (ds->sendIdx + 1) & WM_DS_RING_MASK;
+            if (sendResult != WM_ERRCODE_OPERATING && sendResult != WM_ERRCODE_SUCCESS) {
+                ds->state = WM_DATASHARING_STATE_ERROR;
+                result = WM_ERRCODE_FAILED;
             }
         }
     }
     return result;
 }
-#pragma opt_propagation reset
 // rom: 0x2020894 func_02020894
 void func_02020894(void* arg)
 {
@@ -1798,7 +1814,7 @@ void func_0202096c(void* arg)
             *(u16*)(w + idx * 0x200) &= (u16)~bit;
             if (*(u16*)(w + 0x818) == 1)
                 *(u16*)(w + (u16)((idx + 1) & 3) * 0x200) &= (u16)~bit;
-            func_02019718(e);
+            R1h_EnableIrq(e);
             func_02020c54(w, 0);
             if (*(u16*)(w + 0x818) == 1)
                 func_02020c54(w, 0);
@@ -1867,7 +1883,7 @@ extern "C" void func_02020b84(char* work, u32 aid, const void* source)
     index <<= 9;
     *(u16*)(work + index) &= ~bit;
     *(u16*)((work + 2) + index) |= bit;
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
 }
 }
 #undef func_02020df8
@@ -1890,7 +1906,7 @@ extern "C" void func_02020c54(char* work, u32 excludeHost)
     *(u16*)(work + 0x808) = next;
     *(u16*)(work + (index << 9)) = *(u16*)(work + 0x80e);
     if (excludeHost == 1) *(u16*)(work + (index << 9)) &= 0xfffe;
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
     s32 result = func_02020128(func_02020894, work, (char*)(((u16*)work) + (index << 8)), *(u16*)(work + 0x814), (u16)(*(u16*)(work + 0x80e) & connected), *(u16*)(work + 0x816), 1);
     if (result == 7) {
         *(u16*)(work + 0x800 + index * 2) = 0xffff;
@@ -1900,7 +1916,7 @@ extern "C" void func_02020c54(char* work, u32 excludeHost)
     if (result != 0 && result != 2) *(u16*)(work + 0x81c) = 5;
     return;
     }
-    func_02019718(irq);
+    R1h_EnableIrq(irq);
 }
 }
 #undef func_0201f318

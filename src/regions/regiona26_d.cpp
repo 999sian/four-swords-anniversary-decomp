@@ -5,6 +5,7 @@
 
 #include "regiona26.h"
 #include "../region.h"
+#include "regiona26_boss.h"
 
 extern "C" void L_02085980(...);              // Obj_Commit
 extern "C" void L_020859e0(...);              // Obj_SetTile
@@ -372,71 +373,76 @@ void Node_Reset(Ent26D* e)
     Node_Roll(e);
 }
 
-// rom: 0x0202e708 Node_Scatter
-void Node_Scatter(Ent26D* e)
+// FloatBoss_TickPartLost, the boss's tick from the hit that destroys one of its parts until it attacks again: it
+// falls to the height for the parts it has left and stays there a while, then rises, growing the missing parts back
+// on the way, and starts its next attack from the top. With no part left it lands, where it can be hurt.
+// Fields used here: span its height, f7c how many parts it has, child the first of them, f7f FLOAT_BOSS_SUNK,
+// f77 a timer, f76 its action (high half), f3f how hits affect it, f5e the layer it collides on. On a part: ka its
+// number, kb set on the first, prev the part that comes after it.
+void Node_Scatter(Ent26D* boss)
 {
-    if ((e->f7f & 0x80) == 0) {
-        L_020856cc(e, 0x1800);
-        if (data_020cffb0[e->f7c] <= e->span.h.hi) {
-            if (e->span.h.hi != 0) {
-                e->span.h.hi = data_020cffb0[e->f7c];
-                e->span.h.lo = 0;
-                e->f7f |= 0x80;
-                e->f77 = 0xb4;
+    if ((boss->f7f & FLOAT_BOSS_SUNK) == 0) {
+        Obj_Fall(boss, FLOAT_BOSS_GRAVITY);
+        if (gFloatBossHeights[boss->f7c] <= boss->span.h.hi) {
+            if (boss->span.h.hi != 0) {
+                boss->span.h.hi = gFloatBossHeights[boss->f7c];
+                boss->span.h.lo = 0;
+                boss->f7f |= FLOAT_BOSS_SUNK;
+                boss->f77 = FLOAT_BOSS_SUNK_TIME;
             } else {
-                e->flags.b.top = 2;
-                e->flags.b.mid = 2;
-                e->state = 0x10;
-                e->f3f = 0x1a;
-                e->timer2 = 0xf0;
-                e->f7f = 0;
-                e->f5e = (e->f5e & ~3u) | 2u;
-                L_020859e0(e, 2);
-                e->flags.b.top = 1;
-                e->flags.b.mid = e->flags.b.top;
+                boss->flags.b.top = 2;
+                boss->flags.b.mid = 2;
+                boss->state = FLOAT_BOSS_GROUNDED;
+                boss->f3f = 0x1a;
+                boss->timer2 = FLOAT_BOSS_GROUNDED_TIME;
+                boss->f7f = 0;
+                boss->f5e = (boss->f5e & ~3u) | 2u;
+                Obj_SetAnim(boss, FLOAT_BOSS_ANIM_GROUNDED);
+                boss->flags.b.top = 1;
+                boss->flags.b.mid = boss->flags.b.top;
             }
         }
-    } else if (e->span.w == -0x400000) {
-        e->f77--;
-        if (e->f77 == 0) {
-            e->f7f = 0;
-            e->timer = 1;
-            data_020cffd4[e->f76 >> 4](e);
+    } else if (boss->span.w == FLOAT_BOSS_MAX_HEIGHT * 0x10000) {
+        boss->f77--;
+        if (boss->f77 == 0) {
+            boss->f7f = 0;
+            boss->timer = 1;
+            gFloatBossAttacks[boss->f76 >> 4](boss);
         }
-    } else if (e->f77 != 0) {
-        e->f77--;
+    } else if (boss->f77 != 0) {
+        boss->f77--;
     } else {
-        e->span.w -= 0x8000;
-        if (e->span.h.lo == 0) {
-            Kid26D* kid;
-            // Both spawn arms repeat the link-in tail; mwcc cross-jumps the second into the first.
-            if (e->span.h.hi == -0x21 && e->f7c == 1) {
-                kid = func_0204bd80(0x29);
-                if (kid != 0) {
-                    ((Kid26D*)e->child)->kb = 0;
-                    kid->ka = 1;
-                    kid->kb = 1;
-                    Ent_RecalcBox(e, kid);
-                    kid->owner = e;
-                    kid->prev = (u32)e->child;
-                    e->child = (Ent26D*)kid;
-                    e->f7c++;
+        boss->span.w -= FLOAT_BOSS_RISE_SPEED;
+        if (boss->span.h.lo == 0) {
+            Kid26D* part;
+            // Each new part grows right under the boss, so it becomes the first
+            if (boss->span.h.hi == FLOAT_BOSS_REGROW_2_HEIGHT && boss->f7c == 1) {
+                part = Ent_SpawnEnemy(ENTITY_BOSS_PART);
+                if (part != 0) {
+                    ((Kid26D*)boss->child)->kb = 0;
+                    part->ka = 1;
+                    part->kb = 1;
+                    Ent_CopyPosition(boss, part);
+                    part->owner = boss;
+                    part->prev = (u32)boss->child;
+                    boss->child = (Ent26D*)part;
+                    boss->f7c++;
                 }
-            } else if (e->span.h.hi == -0x31 && e->f7c == 2) {
-                kid = func_0204bd80(0x29);
-                if (kid != 0) {
-                    ((Kid26D*)e->child)->kb = 0;
-                    kid->kb = 1;
-                    Ent_RecalcBox(e, kid);
-                    kid->owner = e;
-                    kid->prev = (u32)e->child;
-                    e->child = (Ent26D*)kid;
-                    e->f7c++;
+            } else if (boss->span.h.hi == FLOAT_BOSS_REGROW_3_HEIGHT && boss->f7c == 2) {
+                part = Ent_SpawnEnemy(ENTITY_BOSS_PART);
+                if (part != 0) {
+                    ((Kid26D*)boss->child)->kb = 0;
+                    part->kb = 1;
+                    Ent_CopyPosition(boss, part);
+                    part->owner = boss;
+                    part->prev = (u32)boss->child;
+                    boss->child = (Ent26D*)part;
+                    boss->f7c++;
                 }
-            } else if (e->span.h.hi == -0x40) {
-                e->f77 = 0x5a;
+            } else if (boss->span.h.hi == FLOAT_BOSS_MAX_HEIGHT) {
+                boss->f77 = FLOAT_BOSS_RISEN_TIME;
             }
         }
     }
-    L_02085980(e);
+    Obj_Animate(boss);
 }

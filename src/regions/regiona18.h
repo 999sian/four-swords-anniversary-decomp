@@ -35,6 +35,9 @@ struct Actor;
 
 // 0x02064770 has C linkage in the ROM; regiona18.cpp's later plain prototype inherits it.
 EXTERN_C_DECL void Actor_Rotate(Actor* a);
+// Declared C here so that the symbol keeps the plain name the project's tools look it up by.
+EXTERN_C_DECL void Actor_Collide(Actor* a);
+EXTERN_C_DECL u32 Actor_TryHit(Actor* spinner, Actor* player);
 
 // --- shared globals ---------------------------------------------------------
 // The actor container.  +0x70 holds the four live Actor pointers; +0x62 and +0x64 are the
@@ -181,6 +184,45 @@ struct Actor {
     u8   pad80[20];
 };
 
+// Movement directions, in 1/32 turns clockwise from up.
+enum MoveDir {
+    DIR_UP    = 0x00,
+    DIR_RIGHT = 0x08,
+    DIR_DOWN  = 0x10,
+    DIR_LEFT  = 0x18
+};
+
+// The same directions in 1/8 turns: the diagonals are the odd ones.
+enum MoveOctant {
+    OCT_UP,
+    OCT_UP_RIGHT,
+    OCT_RIGHT,
+    OCT_DOWN_RIGHT,
+    OCT_DOWN,
+    OCT_DOWN_LEFT,
+    OCT_LEFT,
+    OCT_UP_LEFT
+};
+
+#define ACTOR_PUSHERS 0x0f   // Actor::mask: one bit per player pushing the actor
+
+// A pushed actor's position before this frame's move.
+#define ACTOR_OLD_X(a) (*(u16*)(a)->w7c)
+#define ACTOR_OLD_Y(a) (*(u16*)&(a)->a7e)
+
+// Whole pixels moved, as an 8.8 distance.
+#define PIXELS_TO_STEP(pixels) (((u32)(pixels) << 24) >> 16)
+
+// The object of player i.
+#define PLAYER_OBJ(i) (*(void**)(g_0212ceb0[i].b + 0x28))
+
+// Moves every player whose bit is set in `players` by `step`.
+#define MOVE_PLAYERS(players, step, dir) \
+    if ((players) & 1) Func_020852f8(PLAYER_OBJ(0), step, dir); \
+    if ((players) & 2) Func_020852f8(PLAYER_OBJ(1), step, dir); \
+    if ((players) & 4) Func_020852f8(PLAYER_OBJ(2), step, dir); \
+    if ((players) & 8) Func_020852f8(PLAYER_OBJ(3), step, dir)
+
 typedef void (*ActFn)(Actor*);      // a state-machine entry, called with the actor
 typedef void (*ActFn2)(Actor*, void*);
 
@@ -200,7 +242,7 @@ extern s8*    g_dirS8;   // 0x020cf91c
 extern s8*    g_off32;   // 0x020da10c
 extern s16*   g_dirS16;  // 0x020d9f98
 extern s16*   g_lim;     // 0x020d9f50
-extern u16*   g_pair;    // 0x020da0dc
+extern const u16 g_pair[]; // 0x020da0dc
 extern ActFn const g_disp21[4];  // 0x020da0e0
 extern ActFn const g_disp2a[3];  // 0x020da1f0
 extern ActFn const g_disp2b[5];  // 0x020da1fc

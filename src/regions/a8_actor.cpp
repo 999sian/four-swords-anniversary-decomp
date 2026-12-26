@@ -3,6 +3,9 @@
 
 #include "s11_rec.h"
 #include "../region.h"
+#include "player_cling.h"
+#include "track_gate.h"
+#include "handcar.h"
 
 extern "C" {
 void A6_TileStore16(...);
@@ -152,73 +155,75 @@ extern "C" void En_enter01(u8* actor)
 
 // En_table entry (0x94 bytes): +0x28 is the entry's linked actor.
 #define ENT_LINK(e) (*(u8**)((e) + 0x28))
+// Idle state of the two-player rail handcar (object 0x53): resolves solid collision with each nearby
+// player and lets anyone pushing against an empty front or rear seat for more than 10 frames hop aboard.
 // rom: 0x02070850 En_pickupScan
-void En_pickupScan(u8* actor)
+void En_pickupScan(u8* cart)
 {
     u8 i;
-    u8* cnt;
-    u8* e;
-    u8* p;
-    u8* q;
-    u16 a, b, t;
-    cnt = actor + 0x64;
-    e = (u8*)(void*)En_table;
-    for (i = 0; i < 4 && ENT_LINK(e) != 0; i++, e += 0x94, cnt++) {
-        if (e[2] & 0x80)
+    u8* boardTimer;
+    u8* playerRec;
+    u8* seatSlot;
+    u8* seatRider;
+    u16 axisPosA, axisPosB, swapTmp;
+    boardTimer = HANDCAR_BOARD_TIMERS(cart);
+    playerRec = (u8*)(void*)En_table;
+    for (i = 0; i < HANDCAR_MAX_PLAYERS && PLAYER_REC_ACTOR(playerRec) != 0; i++, playerRec += PLAYER_REC_STRIDE, boardTimer++) {
+        if (PLAYER_REC_HOP(playerRec) & PLAYER_HOP_ACTIVE)
             continue;
-        if (*(u16*)(e + 0x36) & 0x1000)
+        if (PLAYER_REC_FLAGS(playerRec) & PLAYER_FLAG_MOUNTED)
             continue;
-        if (L_02085e08(actor, ENT_LINK(e)) == 0)
+        if (Actor_CollideSolid(cart, PLAYER_REC_ACTOR(playerRec)) == 0)
             continue;
-        if (e[3] != 0)
+        if (PLAYER_REC_SHIELD(playerRec) != 0)
             continue;
-        func_0208919c(ENT_LINK(e));
-        if (e[0x1b] & 0x40)
+        Player_CancelActions(PLAYER_REC_ACTOR(playerRec));
+        if (PLAYER_REC_WEAPON(playerRec) & PLAYER_WEAPON_BUSY)
             continue;
-        if (*(u16*)(e + 0x36) & 0x80)
+        if (PLAYER_REC_FLAGS(playerRec) & PLAYER_FLAG_UNGROUNDED)
             continue;
-        // Order the two coordinates along the facing axis.
-        if (actor[0x2a] & 0xfb) {
-            a = *(u16*)(actor + 0x32);
-            b = *(u16*)(ENT_LINK(e) + 0x32);
+        // Order cart and player coordinates along the handcar's axis so axisPosA < axisPosB means front seat.
+        if (HANDCAR_FACING(cart) & HANDCAR_AXIS_HORIZ_MASK) {
+            axisPosA = ACTOR_X_U16(cart);
+            axisPosB = ACTOR_X_U16(PLAYER_REC_ACTOR(playerRec));
         } else {
-            a = *(u16*)(ENT_LINK(e) + 0x36);
-            b = *(u16*)(actor + 0x36);
+            axisPosA = ACTOR_Y_U16(PLAYER_REC_ACTOR(playerRec));
+            axisPosB = ACTOR_Y_U16(cart);
         }
-        if (actor[0x2a] >= 4) {
-            t = a;
-            a = b;
-            b = t;
+        if (HANDCAR_FACING(cart) >= HANDCAR_DIR_FLIP_MIN) {
+            swapTmp = axisPosA;
+            axisPosA = axisPosB;
+            axisPosB = swapTmp;
         }
-        if (a < b) {
-            p = actor + 0x17;
-            q = *(u8**)(actor + 0x58) + 0x64;
+        if (axisPosA < axisPosB) {
+            seatSlot = &HANDCAR_FRONT_SLOT(cart);
+            seatRider = HANDCAR_FRONT_RIDER(cart);
         } else {
-            p = actor + 0x18;
-            q = *(u8**)(actor + 0x58) + 0x68;
+            seatSlot = &HANDCAR_REAR_SLOT(cart);
+            seatRider = HANDCAR_REAR_RIDER(cart);
         }
-        if (*p == 0xff && (ENT_LINK(e)[0x2a] >> 1) == (e[0xd] >> 3)) {
-            if (++*cnt > 10) {
-                e[2] = 0x81;
-                *(u32*)(ENT_LINK(e) + 0x10) = 0x18000;
-                ENT_LINK(e)[0x2b] = 0xff;
-                *cnt = 0;
-                *(u8**)q = ENT_LINK(e);
-                *p = ENT_LINK(e)[0xa];
-                *(u16*)(e + 0x36) &= 0xfffb;
-                *(u16*)(e + 0x36) |= 0x1000;
-                if (actor[0xb] != 0)
-                    *(u32*)(e + 0x90) = *(u32*)(actor + 0x54);
+        if (*seatSlot == HANDCAR_SEAT_EMPTY && PLAYER_FACING(PLAYER_REC_ACTOR(playerRec)) == (PLAYER_REC_INPUT_DIR(playerRec) >> 3)) {
+            if (++*boardTimer > HANDCAR_BOARD_FRAMES) {
+                PLAYER_REC_HOP(playerRec) = PLAYER_HOP_START;
+                PLAYER_VEL_Z(PLAYER_REC_ACTOR(playerRec)) = HANDCAR_HOP_VEL_Z;
+                PLAYER_MOVE_ANGLE(PLAYER_REC_ACTOR(playerRec)) = PLAYER_ANGLE_NONE;
+                *boardTimer = 0;
+                *(u8**)seatRider = PLAYER_REC_ACTOR(playerRec);
+                *seatSlot = PLAYER_INDEX(PLAYER_REC_ACTOR(playerRec));
+                PLAYER_REC_FLAGS(playerRec) &= 0xffff & ~PLAYER_FLAG_TRAPPED;
+                PLAYER_REC_FLAGS(playerRec) |= PLAYER_FLAG_MOUNTED;
+                if (HANDCAR_IS_HELPER(cart) != 0)
+                    PLAYER_REC_MOUNT(playerRec) = HANDCAR_PARENT(cart);
                 else
-                    *(u8**)(e + 0x90) = actor;
+                    PLAYER_REC_MOUNT(playerRec) = cart;
             }
             break;
         }
-        *cnt = 0;
+        *boardTimer = 0;
     }
-    if (actor[0x23] != actor[0x2a])
-        Obj_SetTile(actor, actor[0x2a]);
-    func_02071ae0(actor);
+    if (HANDCAR_ANIM_FACING(cart) != HANDCAR_FACING(cart))
+        Obj_SetTile(cart, HANDCAR_FACING(cart));
+    Handcar_PostUpdate(cart);
 }
 
 // En_table + 2 / + 0x1a / + 0x90 (0x94-byte entries): the ROM loads each through its own literal.
@@ -687,28 +692,37 @@ extern "C" void En_blit(u8* actor)
 
 
 // rom: 0x020719f0 En_reenter
-#pragma opt_common_subs off
-extern "C" void En_reenter(u8* actor)
+#pragma push
+#pragma opt_propagation off
+extern "C" void En_reenter(Rec* actor)
 {
+    u32 cell;
+    u8 step;
+    u8 none;
     Obj_Commit(actor);
-    if (!(actor[0x29] & 0x80))
-        return;
-    actor[0x2a] = actor[0x78];
-    if (actor[0x2a] & 0xfb)
-        *(void**)(actor + 0x48) = (void*)data_020db85c;
-    else
-        *(void**)(actor + 0x48) = (void*)data_020db864;
-    *(u16*)(actor + 0x36) = *(u16*)(actor + 0x72);
-    actor[0x18] = 0xff;
-    actor[0x17] = 0xff;
-    actor[0x23] = 0xff;
-    actor[0x14] = 1;
-    *(u32*)(actor + 0x7c) = 0;
-    *(u16*)(actor + 0x32) = *(u16*)(actor + 0x70);
-    *(int*)(actor + 0x6c) = 0;
-    *(u16*)(actor + 0x74) = L_02083c84(actor);
+    if (!(actor->f28.v.f29 & 0x80)) return;
+    none = 0xff;
+    step = 1;
+    cell = 0;
+    unsigned int y = actor->sy;
+    actor->f28.v.f2A = actor->f78;
+    if (actor->f28.v.f2A & 0xfb) {
+        actor->f36 = y;
+        actor->spd = (s8*)data_020db85c;
+    } else {
+        actor->f36 = y;
+        actor->spd = (s8*)data_020db864;
+    }
+    actor->f18 = none;
+    actor->f17 = none;
+    actor->f23 = none;
+    actor->f14 = step;
+    actor->f7C = cell;
+    actor->f32 = actor->sx;
+    actor->f6C = 0;
+    actor->f74 = L_02083c84(actor, 0);
 }
-#pragma opt_common_subs reset
+#pragma pop
 // rom: 0x02071a70 En_speedIndex
 extern "C" u8 En_speedIndex(u8* a, u8* b, int c)
 {
@@ -779,42 +793,44 @@ extern "C" void En_kind84_2(u8* actor)
     Ent_Free(actor);
 }
 
+// Writes the gate's six map tiles around it: two rows of three in the upper and lower walls, three rows of two
+// in the side walls. The half further into the wall goes on layer 2, the other on layer 1.
 // rom: 0x02071c8c En_patch6
-extern "C" void En_patch6(u8* actor, u16* p)
+extern "C" void En_patch6(u8* gate, u16* tiles)
 {
-    int pos = (u16)(((*(s16*)(actor + 0x32) - *(u16*)(data_0212c648 + 0x18)) >> 4) | (((*(s16*)(actor + 0x36) - *(u16*)(data_0212c648 + 0x1a)) >> 4) << 6));
-    switch (actor[0xa] & 3) {
-    case 0:
-        func_02021c28(p[0], (u16)(pos - 0x41), 0x8000);
-        func_02021c28(p[1], (u16)(pos - 0x40), 0x8000);
-        func_02021c28(p[2], (u16)(pos - 0x3f), 0x8000);
-        func_02021c28(p[3], (u16)(pos - 1), 0x4000);
-        func_02021c28(p[4], (u16)pos, 0x4000);
-        func_02021c28(p[5], (u16)(pos + 1), 0x4000);
+    int cell = (u16)ACTOR_MAP_CELL(gate);
+    switch (GATE_VARIANT(gate) & GATE_WALL_MASK) {
+    case GATE_WALL_UP:
+        Map_SetTile(tiles[0], (u16)(cell - MAP_ROW - 1), MAP_LAYER_2);
+        Map_SetTile(tiles[1], (u16)(cell - MAP_ROW), MAP_LAYER_2);
+        Map_SetTile(tiles[2], (u16)(cell - MAP_ROW + 1), MAP_LAYER_2);
+        Map_SetTile(tiles[3], (u16)(cell - 1), MAP_LAYER_1);
+        Map_SetTile(tiles[4], (u16)cell, MAP_LAYER_1);
+        Map_SetTile(tiles[5], (u16)(cell + 1), MAP_LAYER_1);
         break;
-    case 1:
-        func_02021c28(p[0], (u16)(pos - 0x40), 0x4000);
-        func_02021c28(p[1], (u16)(pos - 0x3f), 0x8000);
-        func_02021c28(p[2], (u16)pos, 0x4000);
-        func_02021c28(p[3], (u16)(pos + 1), 0x8000);
-        func_02021c28(p[4], (u16)(pos + 0x40), 0x4000);
-        func_02021c28(p[5], (u16)(pos + 0x41), 0x8000);
+    case GATE_WALL_RIGHT:
+        Map_SetTile(tiles[0], (u16)(cell - MAP_ROW), MAP_LAYER_1);
+        Map_SetTile(tiles[1], (u16)(cell - MAP_ROW + 1), MAP_LAYER_2);
+        Map_SetTile(tiles[2], (u16)cell, MAP_LAYER_1);
+        Map_SetTile(tiles[3], (u16)(cell + 1), MAP_LAYER_2);
+        Map_SetTile(tiles[4], (u16)(cell + MAP_ROW), MAP_LAYER_1);
+        Map_SetTile(tiles[5], (u16)(cell + MAP_ROW + 1), MAP_LAYER_2);
         break;
-    case 2:
-        func_02021c28(p[0], (u16)(pos - 1), 0x4000);
-        func_02021c28(p[1], (u16)pos, 0x4000);
-        func_02021c28(p[2], (u16)(pos + 1), 0x4000);
-        func_02021c28(p[3], (u16)(pos + 0x3f), 0x8000);
-        func_02021c28(p[4], (u16)(pos + 0x40), 0x8000);
-        func_02021c28(p[5], (u16)(pos + 0x41), 0x8000);
+    case GATE_WALL_DOWN:
+        Map_SetTile(tiles[0], (u16)(cell - 1), MAP_LAYER_1);
+        Map_SetTile(tiles[1], (u16)cell, MAP_LAYER_1);
+        Map_SetTile(tiles[2], (u16)(cell + 1), MAP_LAYER_1);
+        Map_SetTile(tiles[3], (u16)(cell + MAP_ROW - 1), MAP_LAYER_2);
+        Map_SetTile(tiles[4], (u16)(cell + MAP_ROW), MAP_LAYER_2);
+        Map_SetTile(tiles[5], (u16)(cell + MAP_ROW + 1), MAP_LAYER_2);
         break;
-    case 3:
-        func_02021c28(p[0], (u16)(pos - 0x41), 0x8000);
-        func_02021c28(p[1], (u16)(pos - 0x40), 0x4000);
-        func_02021c28(p[2], (u16)(pos - 1), 0x8000);
-        func_02021c28(p[3], (u16)pos, 0x4000);
-        func_02021c28(p[4], (u16)(pos + 0x3f), 0x8000);
-        func_02021c28(p[5], (u16)(pos + 0x40), 0x4000);
+    case GATE_WALL_LEFT:
+        Map_SetTile(tiles[0], (u16)(cell - MAP_ROW - 1), MAP_LAYER_2);
+        Map_SetTile(tiles[1], (u16)(cell - MAP_ROW), MAP_LAYER_1);
+        Map_SetTile(tiles[2], (u16)(cell - 1), MAP_LAYER_2);
+        Map_SetTile(tiles[3], (u16)cell, MAP_LAYER_1);
+        Map_SetTile(tiles[4], (u16)(cell + MAP_ROW - 1), MAP_LAYER_2);
+        Map_SetTile(tiles[5], (u16)(cell + MAP_ROW), MAP_LAYER_1);
         break;
     }
 }
@@ -860,28 +876,31 @@ extern "C" void En_enter02(u8* actor)
 }
 
 // rom: 0x020720a0 En_update02
+// Update of the effect that holds a player (KIND_PLAYER_EFFECT, HOLD_VARIANT). It lasts as long as the player's
+// HELD flag: some hits end it, and so does the player opening a message box; the camera then goes back to the
+// player. Another player who touches it gets held as well.
 void En_update02(u8* actor)
 {
-    u8* link;
-    u8 cur;
-    if (EN_FLAGS16(*(u8**)(actor + 0x58)) & 0x1000) {
-        EN_FLAGS16(*(u8**)(actor + 0x58)) &= 0xf7ff;
-        *(u8**)data_0212c648 = *(u8**)(actor + 0x58);
+    u8* player;
+    u8 cameraPlayer;
+    if (EN_FLAGS16(CLING_PLAYER(actor)) & PLAYER_FLAG_READING) {
+        EN_FLAGS16(CLING_PLAYER(actor)) &= 0xffff & ~PLAYER_FLAG_HELD;
+        camera_target = CLING_PLAYER(actor);
         Ent_Free(actor);
         return;
     }
-    cur = data_0212c504[0];
+    cameraPlayer = local_player;
     GetGlobalContext();
     if (_Z11Game_IsBusyv() == 0)
-        cur = *WmManager_instance();
-    link = *(u8**)(actor + 0x58);
-    if (EN_FLAGS16(link) & 0x800) {
-        u8 st = actor[0x41];
+        cameraPlayer = *WmManager_instance();
+    player = CLING_PLAYER(actor);
+    if (EN_FLAGS16(player) & PLAYER_FLAG_HELD) {
+        u8 hit = ACTOR_HIT_CODE(actor);
         int code;
-        if (!(st & 0x80))
+        if (!(hit & ACTOR_WAS_HIT))
             goto copy;
-        // Explicit goto tree in ROM order: a switch pivots differently.
-        code = st & 0x7f;
+        // Codes 4, 8, 12, 16 and 19 end it. Explicit goto tree in ROM order: a switch pivots differently.
+        code = hit & HIT_CODE_MASK;
         if (code > 12)
             goto high;
         if (code >= 12)
@@ -909,33 +928,34 @@ void En_update02(u8* actor)
         if (code != 19)
             return;
     remove:
-        EN_FLAGS16(link) &= 0xf7ff;
-        link = *(u8**)(actor + 0x58);
-        if (cur == link[0xa])
-            *(u8**)data_0212c648 = link;
+        EN_FLAGS16(player) &= 0xffff & ~PLAYER_FLAG_HELD;
+        player = CLING_PLAYER(actor);
+        if (cameraPlayer == ACTOR_VARIANT(player))
+            camera_target = player;
         Ent_Free(actor);
         return;
     spawn:
         {
-            u8* other = *(u8**)(actor + 0x4c);
-            u8* fx;
-            if ((EN_FLAGS16(other) & 0x1881) == 0 && EN_DIRTY(other) == 0 && other[0x14] == 1
-                && (*(u8**)(En_fxTable + other[0xa] * 0x94))[0x3d] == 0) {
-                fx = F_02076858(0x55, 0, 0);
-                if (fx == 0)
+            u8* toucher = ACTOR_TOUCHED_BY(actor);
+            u8* effect;
+            if ((EN_FLAGS16(toucher) & PLAYER_FLAGS_NO_HOLD) == 0 && PLAYER_ACTION(toucher) == 0
+                && ACTOR_STATE(toucher) == PLAYER_STATE_NORMAL
+                && ACTOR_HURT_TIMER(PLAYER_ACTOR(toucher)) == 0) {
+                effect = Actor_Spawn(KIND_PLAYER_EFFECT, HOLD_VARIANT, 0);
+                if (effect == 0)
                     return;
-                *(u8**)(fx + 0x58) = *(u8**)(actor + 0x4c);
-                EN_FLAGS16(*(u8**)(actor + 0x4c)) |= 0x800;
-                EN_DIRTY(*(u8**)(actor + 0x4c)) = 0xd;
+                CLING_PLAYER(effect) = ACTOR_TOUCHED_BY(actor);
+                EN_FLAGS16(ACTOR_TOUCHED_BY(actor)) |= PLAYER_FLAG_HELD;
+                PLAYER_ACTION(ACTOR_TOUCHED_BY(actor)) = PLAYER_ACTION_HELD;
             }
         }
         return;
     copy:
-        *(u16*)(actor + 0x50) = *(u16*)(link + 0x50);
+        ACTOR_LAYER(actor) = ACTOR_LAYER(player);
         return;
     }
-    if (cur == link[0xa])
-        *(u8**)data_0212c648 = link;
+    if (cameraPlayer == ACTOR_VARIANT(player))
+        camera_target = player;
     Ent_Free(actor);
 }
 
@@ -948,86 +968,87 @@ static inline void En_unpair(u8* actor)
     Ent_Free(actor);
 }
 
-// rom: 0x02072280 En_timer02
+// Updates the harmful effect clinging to a player: follows them, drains half a heart every 120 frames and
+// spreads to a player who touches it. It ends on timeout, on enough button presses or on certain hits.
 extern "C" void En_timer02(u8* actor)
 {
-    (*(u16*)(actor + 0x64))--;
-    if ((EN_FLAGS_OF(*(u8**)(actor + 0x58)) & 0x1810) || *(u16*)(actor + 0x64) == 0) {
+    CLING_FRAMES_LEFT(actor)--;
+    if ((EN_FLAGS_OF(CLING_PLAYER(actor)) & PLAYER_FLAGS_NO_CLING) || CLING_FRAMES_LEFT(actor) == 0) {
         En_unpair(actor);
         return;
     }
-    if (g_pflagB[(*(u8**)(actor + 0x58))[0xa]] != 0)
-        actor[0x18]++;
-    if (actor[0x18] > 0x1e) {
+    if (player_keys_pressed[ACTOR_VARIANT(CLING_PLAYER(actor))] != 0)
+        CLING_PRESS_COUNT(actor)++;
+    if (CLING_PRESS_COUNT(actor) > CLING_PRESSES_TO_FREE) {
         En_unpair(actor);
         return;
     }
     {
-        u8* link = *(u8**)(actor + 0x58);
-        *(s16*)(actor + 0x32) = *(s16*)(link + 0x32) + ((s8*)(void*)data_020dbb60)[link[0x2a] >> 1];
-        *(s16*)(actor + 0x36) = *(s16*)(link + 0x36) - 6;
-        *(u32*)(actor + 0x38) = *(u32*)(link + 0x38);
-        *(u16*)(actor + 0x50) = *(u16*)(link + 0x50);
-        EN_BITS(actor).f14 = EN_BITS(link).f14;
-        EN_BITS(actor).f30 = EN_BITS(link).f30;
-        if ((link[0x2a] >> 1) == 2) {
+        u8* player = CLING_PLAYER(actor);
+        ACTOR_X(actor) = ACTOR_X(player) + cling_offset_x[ACTOR_FACING(player)];
+        ACTOR_Y(actor) = ACTOR_Y(player) - 6;
+        ACTOR_Z_WORD(actor) = ACTOR_Z_WORD(player);
+        ACTOR_LAYER(actor) = ACTOR_LAYER(player);
+        EN_BITS(actor).f14 = EN_BITS(player).f14;
+        EN_BITS(actor).f30 = EN_BITS(player).f30;
+        if ((ACTOR_FACING(player)) == 2) {
             EN_B5E(actor).b0 = 1;
-            *(s16*)(actor + 0x36) -= 2;
+            ACTOR_Y(actor) -= 2;
         } else {
             EN_B5E(actor).b0 = 3;
         }
     }
-    if (!(actor[0xa] & 0x80) && actor[0x17]-- == 0) {
-        func_02025d9c(*(u8**)(actor + 0x58), -4);
-        actor[0x17] = 0x78;
-        (*(u8**)(actor + 0x58))[0x3d] = 0x10;
-        L_02085f98(*(u8**)(actor + 0x58), 0xc3);
+    if (!(ACTOR_VARIANT(actor) & ACTOR_DISPLAY_ONLY) && CLING_DAMAGE_TIMER(actor)-- == 0) {
+        Player_AddHealth(CLING_PLAYER(actor), -CLING_DAMAGE);
+        CLING_DAMAGE_TIMER(actor) = CLING_DAMAGE_PERIOD;
+        ACTOR_HURT_TIMER(CLING_PLAYER(actor)) = 0x10;
+        L_02085f98(CLING_PLAYER(actor), 0xc3);
     }
     // The free path is the else arm so it lands at the end, after the hit-code tree.
-    if (EN_FLAGS_OF(*(u8**)(actor + 0x58)) & 0x400) {
+    if (EN_FLAGS_OF(CLING_PLAYER(actor)) & PLAYER_FLAG_CLING) {
         Obj_Commit(actor);
-        if (actor[0xa] & 0x80)
+        if (ACTOR_VARIANT(actor) & ACTOR_DISPLAY_ONLY)
             return;
         {
-            u8 hit = actor[0x41];
-            if (!(hit & 0x80))
+            u8 hit = ACTOR_HIT_CODE(actor);
+            if (!(hit & ACTOR_WAS_HIT))
                 return;
             // Explicit goto tree: a switch pivots differently and merges the `< 0` / `== 0` tests.
-            int code = hit & 0x7f;
-            if (code > 8)
-                goto high;
-            if (code >= 8)
-                goto unpair;
-            if (code > 4)
+            int hitCode = hit & 0x7f;
+            if (hitCode > 8)
+                goto above8;
+            if (hitCode >= 8)
+                goto remove;
+            if (hitCode > 4)
                 return;
-            if (code < 0)
+            if (hitCode < 0)
                 return;
-            if (code == 0)
-                goto respawn;
-            if (code == 4)
-                goto unpair;
+            if (hitCode == 0)
+                goto spread;
+            if (hitCode == 4)
+                goto remove;
             return;
-        high:
-            if (code > 12)
-                goto higher;
-            if (code == 12)
-                goto unpair;
+        above8:
+            if (hitCode > 12)
+                goto above12;
+            if (hitCode == 12)
+                goto remove;
             return;
-        higher:
-            if (code != 16)
+        above12:
+            if (hitCode != 16)
                 return;
-        unpair:
+        remove:
             En_unpair(actor);
             return;
-        respawn:
-            if (EN_FLAGS_OF(*(u8**)(actor + 0x4c)) & 0x400)
+        spread:
+            if (EN_FLAGS_OF(ACTOR_TOUCHED_BY(actor)) & PLAYER_FLAG_CLING)
                 return;
             {
-                u8* s = F_02076858(0x55, 1, 0);
-                if (s == 0)
+                u8* newEffect = Actor_Spawn(KIND_PLAYER_EFFECT, CLING_VARIANT, 0);
+                if (newEffect == 0)
                     return;
-                *(u8**)(s + 0x58) = *(u8**)(actor + 0x4c);
-                EN_FLAGS_OF(*(u8**)(actor + 0x4c)) |= 0x400;
+                CLING_PLAYER(newEffect) = ACTOR_TOUCHED_BY(actor);
+                EN_FLAGS_OF(ACTOR_TOUCHED_BY(actor)) |= PLAYER_FLAG_CLING;
             }
         }
     } else {

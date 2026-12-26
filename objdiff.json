@@ -2860,9 +2860,6 @@
         "complete": true,
         "reverse_fn_order": false,
         "source_path": "src/carve/g_0208bc9c.cpp"
-      },
-      "symbol_mappings": {
-        "func_0208bcc4": "_Z14Sprite_Update5v"
       }
     },
     {

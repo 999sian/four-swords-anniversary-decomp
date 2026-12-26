@@ -396,7 +396,7 @@ extern "C" void* _ZN12Cls_0211ad744vf01Ev(void* self)
 // rom: 0x0208f8b8 Cls_0211ad74_vf05
 extern "C" int Cls_0211ad74_vf05(const Cls_0211ad74* self, Visitor* visitor, int index)
 {
-    Cursor cursor = self->cur;
+    Cursor cursor = {self->cur.enc, self->cur.ptr, self->cur.len};
     if (index < 0 || index >= self->count) return 0;
     for (int i = 0; i < index; ++i) cursor.next(0);
     visitor->v0(&cursor);

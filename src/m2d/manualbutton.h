@@ -29,12 +29,22 @@ public:
 class PageHeaderPanel : public UIStatic {
 public:
     PageHeaderPanel();                                // 0x020bbb78
-    void init(void* canvas, void* accessor);          // 0x020bbba0
     void setPageNumber(int page);                     // 0x020bbbfc
     // UIStatic ends at 0x1c (int id at +20, pad at +24).  PageHeaderPanel is 0x28 bytes.
-    TextEnv* textEnv;      // +28 (0x1c)  TextEnv* the header draws with (set by init)
+    const TextEnv* textEnv;  // +28 (0x1c)
     const unsigned short* title; // +32 (0x20)  UTF-16 page title (cleared by ctor, set by setPageNumber)
     int  unused36;        // +36 (0x24)  unused; no ldr/str of +36 in any PageHeaderPanel method
 };
+// The header's text, which is one row of sprite tiles on the sub screen.
+enum PageHeaderText {
+    HEADER_TEXT_TILES_X = 32,
+    HEADER_TEXT_TILES_Y = 2,
+    HEADER_NUMBER_WIDTH = 18,       // pixels
+    HEADER_TITLE_X = 22             // pixels, after a page number
+};
+enum { HEADER_NO_PAGE_NUMBER = 0xffff };
+#define gPageNumberFormat data_02126f94     // L"%u"
+extern "C" void _ZN4ntmv3m2d15PageHeaderPanel4initEPvS2_(
+    PageHeaderPanel* self, ObjManager* manager, const TextEnv* env);
 
 }}

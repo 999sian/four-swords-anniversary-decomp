@@ -43,12 +43,23 @@ struct Node {
     u8    pad3f[3];
     u8    f42;
     u8    pad43[2];
-    u8    f45;      // +0x45  occupied flag (Link_MayCoexist)
+    u8    f45;      // +0x45  health
     u8    pad46[6];
     Node* f4c;
     u16   f50;      // +0x50  link-state flags
-    u8    pad52[0x39];
+    u8    pad52[2];
+    Node* f54;      // +0x54  object this one belongs to
+    Node* f58;      // +0x58
+    u8    pad5c[0x10];
+    Node* f6c;      // +0x6c
+    u8    pad70[0x1b];
     u8    f8b;      // +0x8b  bits0-1: team, bits4-6: rotation
+};
+
+// What a Link is holding on to (Link c and d point to one per player)
+struct Grab {
+    u8    pad00[0x18];
+    Node* target;   // +0x18
 };
 
 
@@ -113,18 +124,80 @@ struct Ent {
     u32   f90;      // +0x90  group id
 };
 
+// Rule f03: what is asked for. Rule f04 is the new value, or RULE_TOGGLE.
+#define RULE_REQUEST_NONE        0
+#define RULE_REQUEST_SWITCH_LINK 1
+#define RULE_REQUEST_SET_FOLLOW  2
+#define RULE_TOGGLE              0xff
+
+// Node f14 of a Link. Only the ones whose meaning is clear are named.
+#define LINK_ACTION_LOCKED 6
+#define LINK_ACTION_DOWN   10
+
+// Ent f36
+#define ENT_FLAG_ATTACHED 0x1000    // attached to the object in f90
+
+// Node f2a: the direction faced, 0 up, 2 right, 4 down, 6 left. It also indexes the {x, y} offset tables.
+#define FACING_HORIZONTAL 2
+#define FACING_DOWN_LEFT  4    // set for down and left
+#define FACING_MASK       6
+
+// Rule f0a: what the partner is doing. Only the ones whose meaning is clear are named.
+#define RULE_STATE_FOLLOW    1     // walks along the leader's trail
+#define RULE_STATE_TILE_3D   6     // the leader faces tile 0x3d
+#define RULE_STATE_TILE_27   7     // the leader faces tile 0x27
+#define RULE_STATE_BESIDE_CW  8    // stands beside the leader, a quarter turn clockwise from its facing
+#define RULE_STATE_BESIDE_CCW 9    // the same, counterclockwise
+#define RULE_STATE_RIGHT_OF  10    // stands to the right of the leader, whatever it faces
+#define RULE_STATE_LEFT_OF   11    // stands to the left of the leader
+
+#define RULE_STATE_ENEMY30_RIGHT 13 // stands to the right of the leader, close to an enemy 0x30
+#define RULE_STATE_ENEMY30_LEFT  14 // the same, to the left
+#define RULE_STATE_NEAR_ENEMY8   15 // beside the leader, close to an enemy 8
+
+// Link h38: why the partner gets its own target position. Only the ones whose meaning is clear are named.
+#define LINK_TARGET_NORMAL   0
+#define LINK_TARGET_PULL     1     // helps to pull the enemy the leader holds, from its other side
+#define LINK_TARGET_OPPOSITE 2     // stands away from the leader, on the side it faces
+#define LINK_TARGET_PAD      3     // steps onto the unoccupied pad of a two-Link warp/summon pair
+
+// Ent f05: what the Link's hands are doing
+#define ENT_HANDS_PULLING 2
+
+// Node f08
+#define NODE_KIND_ENEMY 3
+
+// Tiles the partner reacts to when the leader faces them
+#define TILE_HELP_BESIDE 0x10d     // two cells wide: the partner stands beside the leader
+#define TILE_HELP_LEFT_RIGHT 0x52  // the partner stands left or right of the leader
+
+// How far behind the leader the trail is cut when the partner goes back to following, in pixels
+#define RULE_TRAIL_DISTANCE 0x12
+
+// Two-Link warp/summon pads on the object entity list (data_0212c6b0, list 6: sentinel [12], head [13])
+#define ENT_LIST_OBJECT_SENTINEL  12
+#define ENT_LIST_OBJECT_HEAD      13
+#define OBJ_WARP_PORTAL           4     // stage exit warp portal (Node::f0b = warpTargetId)
+#define OBJ_RING_PAD              0x66  // ring trigger pad (Node::f0a = OBJ_RING_PAD_SUBTYPE)
+#define OBJ_RING_PAD_SUBTYPE      1
+#define PAD_GROUP_RING            0xff  // Rule::f09 value selecting OBJ_RING_PAD instead of OBJ_WARP_PORTAL
+#define RULE_TUNE_PAD_WAIT_FRAMES 0     // data_0211b298[0]: frames the leader waits on a pad before calling the partner
+
 // ---- the rule ----------------------------------------------------------------------------
 struct Rule {
-    u8    f00;      // +0x00  link index
-    u8    f01;      // +0x01  "dirty" flag
+    u8    f00;      // +0x00  index of the Link being controlled
+    u8    f01;      // +0x01  how the partner follows (0: it doesn't)
     u8    f02;      // +0x02
-    u8    f03;      // +0x03  state (0 none, 1 remove, 2 copy)
-    u8    f04;      // +0x04  sub-state
+    u8    f03;      // +0x03  request (0 none, 1 switch Link, 2 set f01), see Link_Run
+    u8    f04;      // +0x04  the request's new value (0xff: toggle)
     u8    f05;      // +0x05
-    u8    f06;      // +0x06  cursor into the 0x3C-entry pattern table
-    u8    f07;      // +0x07  bit flags
-    u8    f08;      // +0x08  wanted pattern
-    u8    f09;      // +0x09  wanted payload
+    u8    f06;      // +0x06  frames the leader has stood alone on a two-Link pad (capped at data_0211b298[0])
+    union {
+        u8 f07;     // +0x07  bit flags
+        struct { u8 f07b0 : 1; u8 f07b1 : 1; u8 f07b2 : 1; u8 f07hi : 5; };
+    };
+    u8    f08;      // +0x08  bitmask of Links standing on a two-Link pad this frame
+    u8    f09;      // +0x09  pad group id (warpTargetId for OBJ_WARP_PORTAL, or PAD_GROUP_RING)
     u8    f0a;      // +0x0a
     u8    f0b;      // +0x0b
     u8    f0c;      // +0x0c
@@ -223,5 +296,13 @@ void Link_SetWant(Rule* p, u32 mask, u32 val);           // 0x02099D88
 void Link_ClearFields(Link* p);                          // 0x02099DA8
 void Link_Bind(Link* p, int swapped, Ent* x, Ent* y);    // 0x02099E18
 void Link_Swap(Link* p);                                 // 0x02099ED8
+}
+
+static inline void Rule_TargetOn(Rule* p, u32 v)
+{
+    p->f07 |= 4;
+    p->f01 = v;
+    p->f02 = 1;
+    func_02099cec(p);
 }
 #endif

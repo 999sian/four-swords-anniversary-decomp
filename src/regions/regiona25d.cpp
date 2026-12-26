@@ -332,66 +332,70 @@ extern "C" void func_02061494(void* self)
 
 // rom: 0x020614b0 Actor_StampPattern
 struct StampLo { u8 lo:2; u8 hi:6; };
-void Actor_StampPattern(Actor* a)
+// rom: 0x020614b0 Actor_StampPattern
+// First state of the stamp actor: changes the square of map cells under it (1x1 to 4x4, by its
+// size in a0a), then moves the actor from the square's top-left cell to its centre, gives it the
+// hitbox for that size and plays the sound.
+extern "C" void func_020614b0(Actor* a)
 {
-    int t;
-    u16 d;
+    int cell;
+    u16 toCentre;
     ((StampFlags*)&a->flags)->b00 = 1;
     ((StampLo*)&a->f5e)->lo = 0;
     a->state = 1;
     a->timer = 0x20;
     a->anim = 0x80;
-    d = (u16)(a->a0a << 3);
-    t = (u16)(((a->x - data_0212c648.ox) >> 4) | (((a->y - data_0212c648.oy) >> 4) << 6));
-    a->x += (s16)d;
-    a->y += (s16)d;
-    a->anim3 = data_020d92a8[a->a0a];
-    if (a->a0a != 1)
+    toCentre = (u16)(a->a0a << 3);
+    cell = (u16)(((a->x - gStageOrigin.ox) >> CELL_SHIFT) | (((a->y - gStageOrigin.oy) >> CELL_SHIFT) << MAP_ROW_SHIFT));
+    a->x += (s16)toCentre;
+    a->y += (s16)toCentre;
+    a->anim3 = gStampHitboxes[a->a0a];
+    if (a->a0a != STAMP_2X2)
         Obj_SetTile(a, 0);
     else
         Obj_SetTile(a, 1);
     switch (a->a0a) {
-    case 1:
-        func_02061b88((u16)t, a);
-        func_02061b88((u16)(t + 1), a);
-        func_02061b88((u16)(t + 0x40), a);
-        func_02061b88((u16)(t + 0x41), a);
+    case STAMP_2X2:
+        Stamp_SetCell((u16)cell, a);
+        Stamp_SetCell((u16)(cell + 1), a);
+        Stamp_SetCell((u16)(cell + 0x40), a);
+        Stamp_SetCell((u16)(cell + 0x41), a);
         break;
-    case 2:
-        func_02061b88((u16)t, a);
-        func_02061b88((u16)(t + 1), a);
-        func_02061b88((u16)(t + 2), a);
-        func_02061b88((u16)(t + 0x40), a);
-        func_02061b88((u16)(t + 0x41), a);
-        func_02061b88((u16)(t + 0x42), a);
-        func_02061b88((u16)(t + 0x80), a);
-        func_02061b88((u16)(t + 0x81), a);
-        func_02061b88((u16)(t + 0x82), a);
+    case STAMP_3X3:
+        Stamp_SetCell((u16)cell, a);
+        Stamp_SetCell((u16)(cell + 1), a);
+        Stamp_SetCell((u16)(cell + 2), a);
+        Stamp_SetCell((u16)(cell + 0x40), a);
+        Stamp_SetCell((u16)(cell + 0x41), a);
+        Stamp_SetCell((u16)(cell + 0x42), a);
+        Stamp_SetCell((u16)(cell + 0x80), a);
+        Stamp_SetCell((u16)(cell + 0x81), a);
+        Stamp_SetCell((u16)(cell + 0x82), a);
         break;
-    case 3:
-        func_02061b88((u16)t, a);
-        func_02061b88((u16)(t + 1), a);
-        func_02061b88((u16)(t + 2), a);
-        func_02061b88((u16)(t + 3), a);
-        func_02061b88((u16)(t + 0x40), a);
-        func_02061b88((u16)(t + 0x41), a);
-        func_02061b88((u16)(t + 0x42), a);
-        func_02061b88((u16)(t + 0x43), a);
-        func_02061b88((u16)(t + 0x80), a);
-        func_02061b88((u16)(t + 0x81), a);
-        func_02061b88((u16)(t + 0x82), a);
-        func_02061b88((u16)(t + 0x83), a);
-        func_02061b88((u16)(t + 0xc0), a);
-        func_02061b88((u16)(t + 0xc1), a);
-        func_02061b88((u16)(t + 0xc2), a);
-        func_02061b88((u16)(t + 0xc3), a);
+    case STAMP_4X4:
+        Stamp_SetCell((u16)cell, a);
+        Stamp_SetCell((u16)(cell + 1), a);
+        Stamp_SetCell((u16)(cell + 2), a);
+        Stamp_SetCell((u16)(cell + 3), a);
+        Stamp_SetCell((u16)(cell + 0x40), a);
+        Stamp_SetCell((u16)(cell + 0x41), a);
+        Stamp_SetCell((u16)(cell + 0x42), a);
+        Stamp_SetCell((u16)(cell + 0x43), a);
+        Stamp_SetCell((u16)(cell + 0x80), a);
+        Stamp_SetCell((u16)(cell + 0x81), a);
+        Stamp_SetCell((u16)(cell + 0x82), a);
+        Stamp_SetCell((u16)(cell + 0x83), a);
+        Stamp_SetCell((u16)(cell + 0xc0), a);
+        Stamp_SetCell((u16)(cell + 0xc1), a);
+        Stamp_SetCell((u16)(cell + 0xc2), a);
+        Stamp_SetCell((u16)(cell + 0xc3), a);
         break;
     default:
-        func_02061b88((u16)t, a);
+        Stamp_SetCell((u16)cell, a);
         break;
     }
-    if (a->a0a != 0)
-        Ent_PlaySfx(0x15);
+    if (a->a0a != STAMP_1X1)
+        Ent_PlaySfx(SFX_STAMP_LARGE);
     else
-        Ent_PlaySfx(0x22c);
+        Ent_PlaySfx(SFX_STAMP_SMALL);
 }

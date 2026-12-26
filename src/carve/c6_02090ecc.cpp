@@ -1,4 +1,7 @@
 #include "../region.h"
+#include "wireless_defs.h"
+#include "wireless_host_start.h"
+#include "wireless_scan_start.h"
 
 struct SharedPeerTable { unsigned char pad[0x1c5c]; void* peer[16]; };
 
@@ -353,33 +356,33 @@ extern "C" int wifi_Reset(WirelessState* self)
     return 1;
 }
 
-// rom: 0x020912a4 wifi_StartScanEx
-extern "C" int wifi_StartScanEx(WirelessState* self, unsigned char mode, const unsigned char* bssid)
+// Starts looking for parents on the allowed channels; with a bssid, only for that one. sameGameOnly keeps
+// only parents of this game. Returns 0 when it can't start.
+extern "C" int wifi_StartScanEx(WirelessState* self, unsigned char sameGameOnly, const unsigned char* bssid)
 {
     WmImeGuardSlot guard;
     WmImeGuard_enter(&guard.g);
-    if (self->state != 2 && self->state != 5) { WmImeGuard_leave(&guard.g); return 0; }
-    if (func_02090ecc(self)) { WmImeGuard_leave(&guard.g); return 0; }
+    if (self->state != WIRELESS_IDLE && self->state != WIRELESS_SCANNING) { WmImeGuard_leave(&guard.g); return 0; }
+    if (wifi_IsBusy(self)) { WmImeGuard_leave(&guard.g); return 0; }
     if (self->channelMask == 0) { WmImeGuard_leave(&guard.g); return 0; }
-    // WM_StartScanEx parameter block at +0xCC0 (0x44 bytes, layout as WMScanExParam in g_0201e4c4.cpp).
-    unsigned char* bytes = (unsigned char*)self;
-    MI_CpuFill8(bytes + 0xcc0, 0, 0x44);
-    *(unsigned int*)(bytes + 0xcc0) = *(unsigned int*)(bytes + 0x1ca4);
-    *(unsigned short*)(bytes + 0xcc4) = 0x400;
-    *(unsigned short*)(bytes + 0xcc6) = self->channelMask;
-    *(unsigned short*)(bytes + 0xcc8) = func_0201f730();
+    WirelessScanWork* work = (WirelessScanWork*)self;
+    MI_CpuFill8(&work->param, 0, sizeof(work->param));
+    work->param.scanBuf = work->scanBuffer;
+    work->param.scanBufSize = WM_SCAN_BUFFER_SIZE;
+    work->param.channelList = self->channelMask;
+    work->param.maxChannelTime = WM_GetDispersionScanPeriod();
     if (bssid)
-        func_02015d0c(bssid, bytes + 0xcca, 6);
+        MI_CpuCopy8(bssid, work->param.bssid, WM_BSSID_SIZE);
     else
-        MI_CpuFill8(bytes + 0xcca, 0xff, 6);
-    *(unsigned short*)(bytes + 0xcd0) = 1;
-    *(unsigned short*)(bytes + 0xcd2) = 0;
-    self->scanMode = mode;
-    if (!wifi_CheckWMResult(self, WM_StartScanEx(func_020934dc, bytes + 0xcc0), 0, (const void*)data_0211b10c)) {
+        MI_CpuFill8(work->param.bssid, 0xff, WM_BSSID_SIZE);    // any parent
+    work->param.scanType = WM_SCANTYPE_ACTIVE;
+    work->param.ssidLength = 0;
+    self->scanMode = sameGameOnly;
+    if (!wifi_CheckWMResult(self, WM_StartScanEx(wifi_OnScan, &work->param), 0, (const void*)str_WM_StartScanEx)) {
         WmImeGuard_leave(&guard.g);
         return 0;
     }
-    self->state = 4;
+    self->state = WIRELESS_SCAN_STARTING;
     self->phase = 0;
     self->phaseFlag = 1;
     WmImeGuard_leave(&guard.g);
@@ -403,53 +406,64 @@ extern "C" int func_02091464(WirelessState* self)
     return 1;
 }
 
-// rom: 0x020914a4 wifi_MeasureChannel
-// Become a parent: clear the child records, measure the first enabled channel and stage the
-// "KNF" user game info (+0x20) and the parent parameter block (+0x1A0).
+// Start hosting a session for `players` consoles: measure how busy the first usable channel is (the
+// host-starting state goes on from there) and fill in the beacon info (+0x20) and the parent
+// parameters (+0x1A0). childSize is the data shared per console, without its 4-byte header; userData
+// goes out with the beacon. Returns 0 when it can't start.
 extern "C" int wifi_MeasureChannel(WirelessState* self, int players, int childSize, const void* userData,
                                    unsigned int userSize)
 {
     WmImeGuardSlot guard;
-    // The guard records IME before the tick read and only disables interrupts after it.
-    guard.g.vptr = (const void*)data_0211b0d4;
+    // The guard records IME before the TGID is made and only disables interrupts after it.
+    guard.g.vptr = (const void*)WmImeGuard_vtable;
     guard.g.saved = *(volatile unsigned short*)0x04000208;
-    unsigned short tgid = func_0201f7c8();
+    unsigned short tgid = WM_GetNextTgid();
     guard.g.saved = WmSetIme(0);
-    childSize += 4;
-    if (self->state != 2) { WmImeGuard_leave(&guard.g); return 0; }
-    if (func_02090ecc(self)) { WmImeGuard_leave(&guard.g); return 0; }
-    if (self->channelMask == 0) { WmImeGuard_leave(&guard.g); return 0; }
-    { unsigned char* p = (unsigned char*)self + 0x204; for (int j = 0; j < 15; j++) func_0209a854(&((Row28x*)(p + 0x1800))[j]); }
+    childSize += SHARED_HEADER_SIZE;
+    if (self->state != WIRELESS_IDLE) { WmImeGuard_leave(&guard.g); return 0; }
+    if (wifi_IsBusy(self)) { WmImeGuard_leave(&guard.g); return 0; }
+    if (self->channelMask == 0) { WmImeGuard_leave(&guard.g); return 0; }  // no usable channel
+
+    {
+        // The children are at +0x1A04; the offset is split in two to match.
+        unsigned char* base = (unsigned char*)self + 0x204;
+        for (int i = 0; i < WIRELESS_MAX_CHILDREN; i++) WirelessChild_Clear(&((WirelessChild*)(base + 0x1800))[i]);
+    }
+
     self->channel = Ctz(self->channelMask) + 1;
-    self->measuredValue = 100;
-    if (!wifi_CheckWMResult(self, WM_MeasureChannel(func_020935d0, 0, 0, (unsigned short)self->channel, 20), 0,
-                            (const void*)data_0211b11c)) {
+    self->measuredValue = CHANNEL_BUSY_MAX;
+    if (!wifi_CheckWMResult(self, WM_MeasureChannel(wifi_OnMeasureChannel, 0, 0, (unsigned short)self->channel,
+                                                    CHANNEL_MEASURE_TIME), 0,
+                            (const void*)str_WM_MeasureChannel)) {
         WmImeGuard_leave(&guard.g);
         return 0;
     }
-    unsigned char* b = (unsigned char*)self;
-    *(unsigned int*)(b + 0x20) = 0x464e4b;  // "KNF"
-    *(unsigned short*)(b + 0x24) = players - 1;
-    *(unsigned short*)(b + 0x26) = 0;
-    if (userData) func_02015d0c(userData, b + 0x28, userSize);
-    MI_CpuFill8(b + 0x1a0, 0, 0x40);
-    *(void**)(b + 0x1a0) = b + 0x20;
-    *(unsigned short*)(b + 0x1a4) = userSize + 8;
-    *(unsigned int*)(b + 0x1a8) = REGW(0x800602, 0x401345, 0x1590);
-    *(unsigned short*)(b + 0x1ac) = tgid;
-    *(unsigned short*)(b + 0x1ae) = 1;
-    *(unsigned short*)(b + 0x1b0) = players - 1;
-    *(unsigned short*)(b + 0x1b2) = 0;
-    *(unsigned short*)(b + 0x1b4) = 0;
-    *(unsigned short*)(b + 0x1b6) = 0;
-    *(unsigned short*)(b + 0x1b8) = func_0201f69c();
-    *(unsigned short*)(b + 0x1d2) = 0;
-    *(unsigned short*)(b + 0x1d4) = childSize * players + 4;
-    *(unsigned short*)(b + 0x1d6) = childSize;
+
+    unsigned char* session = (unsigned char*)self;
+    ((WirelessBeaconInfo*)(session + 0x20))->magic = WIRELESS_INFO_MAGIC;
+    ((WirelessBeaconInfo*)(session + 0x20))->maxPlayers = players - 1;
+    ((WirelessBeaconInfo*)(session + 0x20))->players = 0;
+    if (userData) MI_CpuCopy8(userData, ((WirelessBeaconInfo*)(session + 0x20))->userData, userSize);
+
+    MI_CpuFill8(session + 0x1a0, 0, sizeof(WmParentParam));
+    ((WmParentParam*)(session + 0x1a0))->userGameInfo = session + 0x20;
+    ((WmParentParam*)(session + 0x1a0))->userGameInfoLength = userSize + 8;  // with the magic and the counts
+    ((WmParentParam*)(session + 0x1a0))->ggid = WIRELESS_GGID;
+    ((WmParentParam*)(session + 0x1a0))->tgid = tgid;
+    ((WmParentParam*)(session + 0x1a0))->entryFlag = 1;
+    ((WmParentParam*)(session + 0x1a0))->maxEntry = players - 1;
+    ((WmParentParam*)(session + 0x1a0))->multiBootFlag = 0;
+    ((WmParentParam*)(session + 0x1a0))->keySharingFlag = 0;
+    ((WmParentParam*)(session + 0x1a0))->continuousFlag = 0;
+    ((WmParentParam*)(session + 0x1a0))->beaconPeriod = WM_GetDispersionBeaconPeriod();
+    ((WmParentParam*)(session + 0x1a0))->channel = 0;  // set by wifi_OnMeasureChannel
+    ((WmParentParam*)(session + 0x1a0))->parentMaxSize = childSize * players + 4;
+    ((WmParentParam*)(session + 0x1a0))->childMaxSize = childSize;
+
     self->unknown3 = tgid;
-    self->stateFlag = 1;
+    self->stateFlag = 1;  // accepting children
     self->parameter = childSize;
-    self->state = 7;
+    self->state = WIRELESS_HOST_STARTING;
     self->phase = 0;
     self->phaseFlag = 1;
     WmImeGuard_leave(&guard.g);
@@ -478,44 +492,49 @@ extern "C" int wifi_EndSharingAndMP(WirelessState* self)
     return 1;
 }
 
-// rom: 0x02091870 wifi_StartConnect
-// Become a child of the parent in a scan entry: copy its descriptor to +0xA00, connect, and mirror
-// the parent's game info into the user game info (+0x20) and parameter block (+0x1A0).
-extern "C" int wifi_StartConnect(WirelessState* self, const WmBssEntryObj* entry, int childSize, int mode)
+// Join the parent of a scan entry as a child, sending it `ssid`: start the connection, then mirror
+// the parent's game info into this session's beacon info (+0x20) and parent parameters (+0x1A0).
+// childSize is the data shared per console, without its 4-byte header. Returns 0 when it can't start.
+extern "C" int wifi_StartConnect(WirelessState* self, const WmBssEntryObj* entry, int childSize, int ssid)
 {
     WmImeGuardSlot guard;
     WmImeGuard_enter(&guard.g);
-    if (self->state != 2) { WmImeGuard_leave(&guard.g); return 0; }
-    if (func_02090ecc(self)) { WmImeGuard_leave(&guard.g); return 0; }
-    if (self->channelMask == 0) { WmImeGuard_leave(&guard.g); return 0; }
-    unsigned char* b = (unsigned char*)self;
-    *(WmBssDesc*)(b + 0xa00) = entry->bss;
-    self->error = 0xff;
-    if (!wifi_CheckWMResult(self, WM_StartConnectEx(func_020937c8, b + 0xa00, mode, 1, 0), 0,
+    if (self->state != 2) { WmImeGuard_leave(&guard.g); return 0; }        // not idle
+    if (func_02090ecc(self)) { WmImeGuard_leave(&guard.g); return 0; }     // a WM request is in progress
+    if (self->channelMask == 0) { WmImeGuard_leave(&guard.g); return 0; }  // no usable channel
+    unsigned char* session = (unsigned char*)self;
+    *(WmBssDesc*)(session + 0xa00) = entry->bss;
+    self->error = 0xff;  // connecting, no result yet
+    if (!wifi_CheckWMResult(self, WM_StartConnectEx(func_020937c8, session + 0xa00, ssid, 1, 0), 0,
                             (const void*)data_0211b150)) {
         WmImeGuard_leave(&guard.g);
         return 0;
     }
-    MI_CpuFill8(b + 0x1a0, 0, 0x40);
-    *(unsigned int*)(b + 0x20) = 0x464e4b;  // "KNF"
-    *(unsigned short*)(b + 0x24) = _ZN10WmBssEntry7getNumAEv(entry) - 1;
-    *(unsigned short*)(b + 0x26) = _ZN10WmBssEntry7getNumBEv(entry) - 1;
-    func_02015d0c(_ZN10WmBssEntry11getUserDataEv(entry), b + 0x28, _ZN10WmBssEntry11getUserSizeEv(entry));
-    *(const void**)(b + 0x1a0) = _ZN10WmBssEntry11getUserDataEv(entry);
-    *(unsigned short*)(b + 0x1a4) = _ZN10WmBssEntry11getUserSizeEv(entry);
-    *(unsigned int*)(b + 0x1a8) = entry->bss.gameInfo.ggid;
-    *(unsigned short*)(b + 0x1ac) = entry->bss.gameInfo.tgid;
-    *(unsigned short*)(b + 0x1ae) = (entry->bss.gameInfo.attribute & 1) ? 1 : 0;
-    *(unsigned short*)(b + 0x1b0) = *(unsigned short*)(b + 0x24);
-    *(unsigned short*)(b + 0x1b2) = (entry->bss.gameInfo.attribute & 2) ? 1 : 0;
-    *(unsigned short*)(b + 0x1b4) = 0;
-    *(unsigned short*)(b + 0x1b6) = 0;
-    *(unsigned short*)(b + 0x1b8) = 0;
-    *(unsigned short*)(b + 0x1d2) = 0;
-    *(unsigned short*)(b + 0x1d4) = entry->bss.gameInfo.parentMaxSize;
-    *(unsigned short*)(b + 0x1d6) = entry->bss.gameInfo.childMaxSize;
+    MI_CpuFill8(session + 0x1a0, 0, 0x40);
+
+    // Beacon info: magic, player limit and player count (both minus one), user data.
+    *(unsigned int*)(session + 0x20) = 0x464e4b;  // "KNF"
+    *(unsigned short*)(session + 0x24) = _ZN10WmBssEntry7getNumAEv(entry) - 1;
+    *(unsigned short*)(session + 0x26) = _ZN10WmBssEntry7getNumBEv(entry) - 1;
+    func_02015d0c(_ZN10WmBssEntry11getUserDataEv(entry), session + 0x28, _ZN10WmBssEntry11getUserSizeEv(entry));
+
+    // Parent parameters, laid out as the SDK's WMParentParam.
+    *(const void**)(session + 0x1a0) = _ZN10WmBssEntry11getUserDataEv(entry);
+    *(unsigned short*)(session + 0x1a4) = _ZN10WmBssEntry11getUserSizeEv(entry);
+    *(unsigned int*)(session + 0x1a8) = entry->bss.gameInfo.ggid;
+    *(unsigned short*)(session + 0x1ac) = entry->bss.gameInfo.tgid;
+    *(unsigned short*)(session + 0x1ae) = (entry->bss.gameInfo.attribute & 1) ? 1 : 0;  // accepts children
+    *(unsigned short*)(session + 0x1b0) = *(unsigned short*)(session + 0x24);           // most children
+    *(unsigned short*)(session + 0x1b2) = (entry->bss.gameInfo.attribute & 2) ? 1 : 0;  // multiboot
+    *(unsigned short*)(session + 0x1b4) = 0;  // key sharing
+    *(unsigned short*)(session + 0x1b6) = 0;  // continuous transfer
+    *(unsigned short*)(session + 0x1b8) = 0;  // beacon period
+    *(unsigned short*)(session + 0x1d2) = 0;  // channel
+    *(unsigned short*)(session + 0x1d4) = entry->bss.gameInfo.parentMaxSize;
+    *(unsigned short*)(session + 0x1d6) = entry->bss.gameInfo.childMaxSize;
+
     self->parameter = childSize + 4;
-    self->state = 10;
+    self->state = 10;  // joining
     self->phase = 0;
     self->phaseFlag = 1;
     WmImeGuard_leave(&guard.g);
@@ -1056,62 +1075,65 @@ extern "C" void func_02092be0(WirelessState* self)
     if (self->phase == 1) { self->state = 2; self->phase = 0; self->phaseFlag = 0; }
 }
 
+// Runs the next step of becoming a parent (WIRELESS_HOST_STARTING): measures how busy each allowed channel is, so
+// that the quietest is used, sets the parent's parameters, starts it, and starts MP communication with data sharing.
+// Then the session is WIRELESS_HOSTING. If a WM call can't be made the session is reset.
 // rom: 0x02092c0c wifi_ParentStart
 extern "C" void wifi_ParentStart(WirelessState* self)
 {
-    // Dispatch parent setup phases; measure a requested channel or submit parent parameters, then queue parent start and MP start before entering state8.
-    WirelessBuffers *buffers = (WirelessBuffers *)self;
+    WirelessMpBuffers *buffers = (WirelessMpBuffers *)self;
     switch (self->phase)
     {
-    case 0:
+    case HOST_WAIT_MEASURE:
         break;
-    case 1:
-        func_02092590(self);
+    case HOST_MEASURE_NEXT:
+        wifi_NextAllowedChannel(self);
         if (self->channel > 0)
         {
             if (wifi_CheckWMResult(self,
-                                   WM_MeasureChannel(func_020935d0, 0, 0, (unsigned short)self->channel, 20),
-                                   0, (const void *)data_0211b1e8))
-                self->phase = 0;
+                                   WM_MeasureChannel(wifi_OnMeasureChannel, 0, 0, (unsigned short)self->channel,
+                                                     CHANNEL_MEASURE_TIME),
+                                   0, (const void *)str_WM_MeasureChannel_2))
+                self->phase = HOST_WAIT_MEASURE;
             else
                 wifi_ErrorReset(self);
             return;
         }
-        if (wifi_CheckWMResult(self, WM_SetParentParameter(func_02093644, (unsigned char *)self + 0x1a0), 0,
-                               (const void *)data_0211b1fc))
-            self->phase = 2;
+        if (wifi_CheckWMResult(self, WM_SetParentParameter(wifi_OnSetParentParameter, WIRELESS_PARENT_PARAM(self)), 0,
+                               (const void *)str_WM_SetParentParameter))
+            self->phase = HOST_WAIT_PARAMETER;
         else
             wifi_ErrorReset(self);
         return;
-    case 2:
+    case HOST_WAIT_PARAMETER:
         break;
-    case 3:
-        if (wifi_CheckWMResult(self, WM_StartParent(func_02093690), 0, (const void *)data_0211b214))
-            self->phase = 4;
+    case HOST_START_PARENT:
+        if (wifi_CheckWMResult(self, WM_StartParent(wifi_OnParentEvent), 0, (const void *)str_WM_StartParent))
+            self->phase = HOST_WAIT_PARENT;
         else
             wifi_ErrorReset(self);
         return;
-    case 4:
+    case HOST_WAIT_PARENT:
         break;
-    case 5:
-        if (func_0209244c(self))
+    case HOST_START_MP:
+        if (wifi_AllocateMpBuffers(self))
         {
             if (wifi_CheckWMResult(self,
-                                   WM_StartMPEx(wifi_StartDataSharing, buffers->first,
-                                                (unsigned short)buffers->firstSize, buffers->second,
-                                                (unsigned short)buffers->secondSize, 1),
-                                   0, (const void *)data_0211b224))
-                self->phase = 6;
+                                   WM_StartMPEx(wifi_OnStartMP, buffers->receiveBuffer,
+                                                (unsigned short)buffers->receiveBufferSize, buffers->sendBuffer,
+                                                (unsigned short)buffers->sendBufferSize, WM_MP_ONCE_PER_FRAME),
+                                   0, (const void *)str_WM_StartMP))
+                self->phase = HOST_WAIT_MP;
             else
                 wifi_ErrorReset(self);
             return;
         }
         wifi_ErrorReset(self);
         return;
-    case 6:
+    case HOST_WAIT_MP:
         break;
-    case 7:
-        self->state = 8;
+    case HOST_READY:
+        self->state = WIRELESS_HOSTING;
         self->phase = 0;
         self->phaseFlag = 0;
         break;

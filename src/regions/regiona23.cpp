@@ -114,62 +114,66 @@ extern "C" int func_020260ac(int r0, int r1, int r2)
     return r0;
 }
 
-// ---------------------------------------------------------------- 0x020260c8
-// rom: 0x020260c8 Msg_ShakeHp
-void Msg_ShakeHp(void* actor, int delta)
+// Player_AddRupees: gives the player `actor` `amount` rupees, or takes them if it's negative, and shows the change
+// above the HUD's total. Gains count twice while the rupee doubler is on. When a player can't pay the whole amount,
+// the others pay the rest, one rupee each in turn.
+void Msg_ShakeHp(void* actor, int amount)
 {
-    int d;
-    u8 f;
-    u8 i;
-    u8 k;
-    u16 n;
-    d = (delta < 0 && (int)(g_0212c7c8.cur + delta) < 0) ? -g_0212c7c8.cur : delta;
-    f = g_0212c7c8.f24;
-    if (f != 0 && !(f & 0x80) && delta > 0) {
-        delta = (s16)(delta * 2);
-        d = delta;
-        a5_sound(0x8f);
+    int shown;
+    u8 doubler;
+    u8 player;
+    u8 tries;
+    u16 owed;
+    shown = (amount < 0 && (int)(gGameState.totalRupees + amount) < 0) ? -gGameState.totalRupees : amount;
+    doubler = gGameState.rupeeDoubler;
+    if (doubler != 0 && !(doubler & RUPEE_DOUBLER_OFF) && amount > 0) {
+        amount = (s16)(amount * 2);
+        shown = amount;
+        a5_sound(SFX_RUPEES_DOUBLED);
     } else {
-        a5_sound(8);
+        a5_sound(SFX_RUPEES);
     }
-    g_0212c618.dirty = 1;
-    if (d >= 0) {
-        g_0212c618.f18 += d;
-        g_0212c618.f20 = 0x78;
-        if ((int)g_0212c618.f18 > 9999) g_0212c618.f18 = 9999;
-        if (g_0212c618.f22 == 0) g_0212c618.f14 = g_0212c618.f18;
+
+    gHud.dirty = 1;
+    if (shown >= 0) {
+        gHud.rupeesGained += shown;
+        gHud.gainTimer = RUPEE_GAIN_FRAMES;
+        if ((int)gHud.rupeesGained > RUPEE_CHANGE_MAX) gHud.rupeesGained = RUPEE_CHANGE_MAX;
+        if (gHud.lossTimer == 0) gHud.rupeeChange = gHud.rupeesGained;
     } else {
-        g_0212c618.f20 = 0;
-        g_0212c618.f18 = 0;
-        g_0212c618.f1C += d;
-        g_0212c618.f22 = 0x3c;
-        if ((int)g_0212c618.f1C < -9999) g_0212c618.f1C = -9999;
-        g_0212c618.f14 = g_0212c618.f1C;
+        gHud.gainTimer = 0;
+        gHud.rupeesGained = 0;
+        gHud.rupeesLost += shown;
+        gHud.lossTimer = RUPEE_LOSS_FRAMES;
+        if ((int)gHud.rupeesLost < -RUPEE_CHANGE_MAX) gHud.rupeesLost = -RUPEE_CHANGE_MAX;
+        gHud.rupeeChange = gHud.rupeesLost;
     }
-    if (delta < 0 && g_0212c7c8.cur == 0) return;
-    i = ((Actor*)actor)->f0A;
-    if (g_0212c7d4[i] + delta < 0) {
-        n = func_02029a44(delta) - g_0212c7d4[i];
-        g_0212c7d4[i] = 0;
+
+    if (amount < 0 && gGameState.totalRupees == 0) return;
+    player = ((Actor*)actor)->player;
+    if (gPlayerRupees[player] + amount < 0) {
+        owed = Math_Abs(amount) - gPlayerRupees[player];
+        gPlayerRupees[player] = 0;
         do {
-            k = 4;
+            tries = PLAYER_SLOTS;
             do {
-                g_0212c7c8.rot = (g_0212c7c8.rot + 1) & 3;
-                if (g_0212c7c8.deficit[g_0212c7c8.rot] != 0) {
-                    g_0212c7c8.deficit[g_0212c7c8.rot]--;
+                gGameState.lastPayer = (gGameState.lastPayer + 1) & (PLAYER_SLOTS - 1);
+                if (gGameState.rupees[gGameState.lastPayer] != 0) {
+                    gGameState.rupees[gGameState.lastPayer]--;
                     break;
                 }
-            } while (--k);
-        } while (--n);
+            } while (--tries);
+        } while (--owed);
     } else {
-        g_0212c7d4[((Actor*)actor)->f0A] = func_020260ac(g_0212c7d4[i], delta, 99999);
+        gPlayerRupees[((Actor*)actor)->player] = Math_AddClamped(gPlayerRupees[player], amount, RUPEES_MAX);
     }
+
     {
-        u8 j;
-        g_0212c7c8.cur = 0;
-        for (j = 0; j < g_0212c7c8.cnt; j++) g_0212c7c8.cur += g_0212c7c8.deficit[j];
+        u8 i;
+        gGameState.totalRupees = 0;
+        for (i = 0; i < gGameState.playerCount; i++) gGameState.totalRupees += gGameState.rupees[i];
     }
-    func_02026d6c();
+    Players_CheckLowHealth();
 }
 
 // ---------------------------------------------------------------- 0x020262b4
@@ -377,118 +381,85 @@ void Msg_SetMode(int v)
 
 // ---------------------------------------------------------------- 0x0202688c
 // rom: 0x0202688c Msg_DrawBox
-asm void Msg_DrawBox(int x0, int y0, int w, int h)
+// Draws a filled box of w x h tiles at (x0, y0) into the HUD's tile map. The border goes around it, one tile
+// outside; its right and bottom sides are the left and top tiles flipped.
+void Msg_DrawBox(int x0, int y0, int w, int h)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    add r7, r1, r3
-    mov r4, r1
-    mov r6, r1
-    cmp r1, r7
-    bge _L2026900
-    ldr r8, =REGW(0x0212c618, 0x0212c5f8, 0x0212c6d8)
-    ldr lr, =REGW(0x021361a0, 0x02136180, 0x02136260)
-    ldrb r8, [r8, #3]
-    add r5, r0, r2
-    mov ip, #0xa
-    add lr, lr, r8, lsl #11
-_L20268bc:
-    mov r8, r0
-    cmp r0, r5
-    add sb, lr, r6, lsl #6
-    bge _L20268e8
-_L20268cc:
-    add r6, r8, #1
-    mov r8, r8, lsl #1
-    mov r6, r6, lsl #0x10
-    strh ip, [sb, r8]
-    cmp r5, r6, lsr #16
-    mov r8, r6, lsr #0x10
-    bgt _L20268cc
-_L20268e8:
-    add r4, r4, #1
-    mov r8, r4, lsl #0x10
-    mov r4, r8, lsr #0x10
-    mov r6, r4
-    cmp r7, r8, lsr #16
-    bgt _L20268bc
-_L2026900:
-    ldr r5, =REGW(0x0212c618, 0x0212c5f8, 0x0212c6d8)
-    add r4, r0, r2
-    ldrb r6, [r5, #3]
-    ldr r8, =REGW(0x021361a0, 0x02136180, 0x02136260)
-    cmp r0, r4
-    sub r5, r1, #1
-    add r6, r8, r6, lsl #11
-    add r5, r6, r5, lsl #6
-    add ip, r5, r0, lsl #1
-    add r6, r3, #1
-    mov r5, r0
-    add sb, ip, r6, lsl #6
-    cmplt r0, r4
-    bge _L202695c
-    ldr r6, =0x84d
-    mov r8, #0x4d
-_L2026940:
-    add r0, r0, #1
-    mov r0, r0, lsl #0x10
-    strh r8, [ip], #2
-    cmp r4, r0, lsr #16
-    strh r6, [sb], #2
-    mov r0, r0, lsr #0x10
-    bgt _L2026940
-_L202695c:
-    ldr r0, =REGW(0x0212c618, 0x0212c5f8, 0x0212c6d8)
-    ldr r6, =REGW(0x021361a0, 0x02136180, 0x02136260)
-    ldrb r4, [r0, #3]
-    sub r0, r5, #1
-    mov r8, r1
-    add r4, r6, r4, lsl #11
-    add r4, r4, r1, lsl #6
-    add sb, r4, r0, lsl #1
-    add r0, sb, r2, lsl #1
-    cmp r1, r7
-    add ip, r0, #2
-    bge _L20269b0
-    ldr r4, =0x44e
-    mov r6, #0x4e
-_L2026994:
-    add r0, r8, #1
-    mov r0, r0, lsl #0x10
-    strh r6, [sb], #0x40
-    cmp r7, r0, lsr #16
-    strh r4, [ip], #0x40
-    mov r8, r0, lsr #0x10
-    bgt _L2026994
-_L20269b0:
-    ldr r4, =REGW(0x0212c618, 0x0212c5f8, 0x0212c6d8)
-    sub r0, r1, #1
-    mov r6, r0, lsl #8
-    mov r0, r6, asr #2
-    add r3, r1, r3
-    add r1, r6, r0, lsr #29
-    mov r0, #0x4c
-    mov r3, r3, lsl #8
-    mov r8, r1, asr #3
-    mov r1, r3, asr #2
-    add r1, r3, r1, lsr #29
-    mov r1, r1, asr #3
-    ldrb r4, [r4, #3]
-    ldr r3, =REGW(0x021361a0, 0x02136180, 0x02136260)
-    sub r7, r5, #1
-    add r6, r3, r4, lsl #11
-    add r3, r5, r2
-    mov r5, r8, lsl #1
-    add r4, r6, r7, lsl #1
-    strh r0, [r5, r4]
-    add r2, r0, #0x400
-    add r3, r6, r3, lsl #1
-    strh r2, [r5, r3]
-    add r2, r0, #0x800
-    mov r1, r1, lsl #1
-    strh r2, [r1, r4]
-    add r0, r0, #0xc00
-    strh r0, [r1, r3]
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+    struct Box {
+        static void fill(int x0, int y0, int w, int h)
+        {
+            int endY = y0 + h;
+            int row;
+            int endX;
+            int y;
+            y = y0;
+            row = y0;
+            if (y < endY) {
+                endX = x0 + w;
+                do {
+                    u16* rowTiles = (u16*)TILE(gHud.drawBank) + row * HUD_MAP_WIDTH;
+                    int x = x0;
+                    if (x < endX) {
+                        do {
+                            rowTiles[x] = BOX_TILE_FILL;
+                            x = (u16)(x + 1);
+                        } while (x < endX);
+                    }
+                    y = (u16)(y + 1);
+                    row = y;
+                } while (y < endY);
+            }
+        }
+        // Moves x0 to the box's end and returns where it was.
+        static int drawTopAndBottom(int& x0, int y0, int w, int h)
+        {
+            int startX = x0;
+            int endX = x0 + w;
+            u16* top = (u16*)TILE(gHud.drawBank) + (y0 - 1) * HUD_MAP_WIDTH + x0;
+            u16* bottom = top + ((h + 1) << 5);
+            if (x0 < endX && x0 < endX) {
+                do {
+                    *top = BOX_TILE_TOP;
+                    top++;
+                    *bottom = BOX_TILE_TOP | TILE_FLIP_Y;
+                    bottom++;
+                    x0 = (u16)(x0 + 1);
+                } while (x0 < endX);
+            }
+            return startX;
+        }
+        static void drawSides(int& x0, int y0, int w, int endY)
+        {
+            u16* right;
+            u16* left;
+            int y;
+            y = y0;
+            left = (u16*)TILE(gHud.drawBank) + y0 * HUD_MAP_WIDTH + (x0 - 1);
+            right = left + w + 1;
+            if (y < endY)
+                do {
+                    *left = BOX_TILE_LEFT;
+                    left += HUD_MAP_WIDTH;
+                    *right = BOX_TILE_LEFT | TILE_FLIP_X;
+                    right += HUD_MAP_WIDTH;
+                    y = (u16)(y + 1);
+                } while (y < endY);
+        }
+        static void putTile(int x, int y, u16 tile)
+        {
+            ((u16*)TILE(gHud.drawBank) + x)[(y * 256) / 8] = tile;
+        }
+    };
+    int endY;
+    int startX;
+    Box::fill(x0, y0, w, h);
+    endY = y0 + h;
+    startX = Box::drawTopAndBottom(x0, y0, w, h);
+    Box::drawSides(startX, y0, w, endY);
+    Box::putTile(startX - 1, y0 - 1, BOX_TILE_CORNER);
+    Box::putTile(startX + w, y0 - 1, BOX_TILE_CORNER | TILE_FLIP_X);
+    Box::putTile(startX - 1, (int)((u32)y0 + (u32)h), BOX_TILE_CORNER | TILE_FLIP_Y);
+    Box::putTile(startX + w, (int)((u32)y0 + (u32)h), BOX_TILE_CORNER | TILE_FLIP_X | TILE_FLIP_Y);
 }
 
 // ---------------------------------------------------------------- 0x02026a34
@@ -534,81 +505,44 @@ void Msg_WindowStep(void)
 
 // ---------------------------------------------------------------- 0x02026b98
 // rom: 0x02026b98 Msg_Update
-asm void Msg_Update(void)
+#pragma push
+#pragma opt_dead_assignments off
+#pragma opt_lifetimes off
+#pragma opt_common_subs off
+void Msg_Update(void)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    ldr r5, =REGW(0x0212c618, 0x0212c5f8, 0x0212c6d8)
-    ldrb r0, [r5]
-    cmp r0, #0
-    bne _L2026c1c
-    ldrb r0, [r5, #5]
-    cmp r0, #0
-    beq _L2026bc0
-    bl Msg_WindowStep
-    b _L2026c8c
-_L2026bc0:
-    ldrb r1, [r5, #4]
-    cmp r1, #0
-    beq _L2026c8c
-    ldrb r0, [r5, #3]
-    mov r4, #1
-    tst r1, r4, lsl r0
-    beq _L2026c8c
-    mov r0, #2
-    bl Msg_SetMode
-    ldrb r1, [r5, #3]
-    ldr r2, =REGW(0x021361a0, 0x02136180, 0x02136260)
-    mov r0, #0
-    add r1, r2, r1, lsl #11
-    mov r2, #0x800
-    bl func_02015b10
-    ldrb r0, [r5, #3]
-    ldrb r1, [r5, #4]
-    mvn r0, r4, lsl r0
-    and r0, r0, #0xff
-    and r0, r1, r0
-    strb r0, [r5, #4]
-    strb r4, [r5, #2]
-    b _L2026c8c
-_L2026c1c:
-    bl Msg_UpdateLive
-    ldrb r0, [r5, #5]
-    cmp r0, #0
-    bne _L2026c84
-    ldrb r0, [r5, #4]
-    cmp r0, #0
-    beq _L2026c70
-    ldrb r1, [r5, #3]
-    mov r6, #1
-    tst r0, r6, lsl r1
-    beq _L2026c88
-    ldr r0, =REGW(0x021361a0, 0x02136180, 0x02136260)
-    mov r4, #0
-    add r1, r0, r1, lsl #11
-    mov r0, r4
-    add r1, r1, #0x140
-    mov r2, #0x280
-    bl func_02015b10
-    strb r4, [r5, #4]
-    strb r6, [r5, #2]
-    b _L2026c88
-_L2026c70:
-    ldr r0, =REGW(0x0217d384, 0x0217d364, 0x0217d444)
-    ldrb r0, [r0]
-    and r0, r0, #0x7f
-    tst r0, #0xff
-    b _L2026c88
-_L2026c84:
-    bl Msg_WindowStep
-_L2026c88:
-    bl Msg_Swap
-_L2026c8c:
-    ldr r0, =REGW(0x0212c4c8, 0x0212c4a8, 0x0212c588)
-    ldrb r0, [r0]
-    bl Msg_PushIndex
-    ldmia sp!, {r4, r5, r6, pc}
+    int idle;
+    if (g_0212c618.f00 == 0) {
+        if (g_0212c618.f05 != 0) {
+            Msg_WindowStep();
+        } else if (g_0212c618.f04 != 0 && (g_0212c618.f04 & (1 << g_0212c618.f03))) {
+            Msg_SetMode(2);
+            func_02015b10(0, TILE(g_0212c618.f03), 0x800);
+            g_0212c618.f04 &= (u8)~(1 << g_0212c618.f03);
+            g_0212c618.dirty = 1;
+        }
+    } else {
+        Msg_UpdateLive();
+        if (g_0212c618.f05 == 0) {
+            if (g_0212c618.f04 != 0) {
+                if (g_0212c618.f04 & (1 << g_0212c618.f03)) {
+                    func_02015b10(0, TILE(g_0212c618.f03) + 0x140, 0x280);
+                    g_0212c618.f04 = 0;
+                    g_0212c618.dirty = 1;
+                }
+            } else {
+                // Never read; the ROM keeps the first half of the test
+                if ((u8)(g_0217d384 & 0x7f) == 0 && g_0212c5bc.f11 == 0)
+                    idle = 1;
+            }
+        } else {
+            Msg_WindowStep();
+        }
+        Msg_Swap();
+    }
+    Msg_PushIndex(*(u8*)REGW(0x0212c4c8, 0x0212c4a8, 0x0212c588));
 }
-
+#pragma pop
 // ---------------------------------------------------------------- 0x02026cac
 // rom: 0x02026cac Msg_PlayCursor
 void Msg_PlayCursor(void)
@@ -664,99 +598,105 @@ void Msg_SyncPalette(void)
 
 // ---------------------------------------------------------------- 0x02026e4c
 // rom: 0x02026e4c Msg_UpdateLive
+// Updates the HUD for this frame: the rupee gain or loss shown above the total, the total itself, the hearts
+// and the item icons (the second character's too when playing alone). Also gives each player who has four
+// rupee shards the message and effect for them, once their shardTimer runs out.
 void Msg_UpdateLive(void)
 {
-    u16 t;
+    u16 timer;
 
     g_0212c618.dirty = 1;
-    t = g_0212c618.f22;
-    if (t != 0) {
-        if (t == 1) {
-            g_0212c618.f22 = 0;
-            g_0212c618.f14 = 0;
-            g_0212c618.f1C = 0;
-            if (g_0212c618.f20 != 0)
-                g_0212c618.f14 = g_0212c618.f18;
+    // A loss is shown first; a gain made meanwhile takes its place when it ends.
+    timer = g_0212c618.lossTimer;
+    if (timer != 0) {
+        if (timer == 1) {
+            g_0212c618.lossTimer = 0;
+            g_0212c618.rupeeChange = 0;
+            g_0212c618.rupeesLost = 0;
+            if (g_0212c618.gainTimer != 0)
+                g_0212c618.rupeeChange = g_0212c618.rupeesGained;
             g_0212c618.dirty = 1;
-        } else if (g_0212c5bc.f11 == 0) {
-            g_0212c618.f22 = t - 1;
+        } else if (g_0212c5bc.paused == 0) {
+            g_0212c618.lossTimer = timer - 1;
         }
     } else {
-        t = g_0212c618.f20;
-        if (t != 0) {
-            if (t == 1) {
-                g_0212c618.f20 = 0;
-                g_0212c618.f14 = 0;
-                g_0212c618.f18 = 0;
+        timer = g_0212c618.gainTimer;
+        if (timer != 0) {
+            if (timer == 1) {
+                g_0212c618.gainTimer = 0;
+                g_0212c618.rupeeChange = 0;
+                g_0212c618.rupeesGained = 0;
                 g_0212c618.dirty = 1;
-            } else if (g_0212c5bc.f11 == 0) {
-                g_0212c618.f20 = t - 1;
+            } else if (g_0212c5bc.paused == 0) {
+                g_0212c618.gainTimer = timer - 1;
             }
         }
     }
 
     Msg_SyncPalette();
-    Msg_TweenHp();
-    Msg_SetIndex(g_0212c82c[g_0212c504]);
+    Msg_TweenHp();                            // counts the rupee total up or down
+    Msg_SetIndex(g_0212c82c[g_0212c504]);     // heart containers, and health moving by one
     {
-        u8 v = ((u8*)g_0212c53c)[0x1c];
-        if (g_0212c618.f0C != v) {
-            g_0212c618.f0C = v;
-            g_0212c618.f0E = ((u8*)g_0212c53c)[0x0f] & 2;
+        u8 item = ((u8*)g_0212c53c)[0x1c];
+        if (g_0212c618.item != item) {
+            g_0212c618.item = item;
+            g_0212c618.itemFlag = ((u8*)g_0212c53c)[0x0f] & PLAYER_ITEM_FLAG;
             Msg_SetPalA();
             Msg_DrawIconA();
             g_0212c618.dirty = 1;
         }
     }
     {
-        u8 v = ((u8*)g_0212c53c)[0x0f] & 2;
-        if (v != g_0212c618.f0E) {
-            g_0212c618.f0E = v;
+        u8 flag = ((u8*)g_0212c53c)[0x0f] & PLAYER_ITEM_FLAG;
+        if (flag != g_0212c618.itemFlag) {
+            g_0212c618.itemFlag = flag;
             Msg_SetPalA();
         }
     }
 
     if (((int (*)(void*))_Z11Game_IsBusyv)(GetGlobalContext()) == 0) {
-        Cf44* c = (Cf44*)&En_table[1];   // 0x0212CF44: the second player record
-        u8 v = c->f1C;
-        if (g_0212c618.f2C != v) {
-            g_0212c618.f2C = v;
-            g_0212c618.f2D = c->f0F & 2;
+        Cf44* second = (Cf44*)&En_table[1];   // 0x0212CF44: the second player record
+        u8 value = second->f1C;
+        if (g_0212c618.secondItem != value) {
+            g_0212c618.secondItem = value;
+            g_0212c618.secondItemFlag = second->f0F & PLAYER_ITEM_FLAG;
             Msg_SetPalB();
             Msg_DrawIconB();
             g_0212c618.dirty = 1;
         }
-        v = c->f0F & 2;
-        if (v != g_0212c618.f2D) {
-            g_0212c618.f2D = v;
+        value = second->f0F & PLAYER_ITEM_FLAG;
+        if (value != g_0212c618.secondItemFlag) {
+            g_0212c618.secondItemFlag = value;
             Msg_SetPalB();
         }
     }
 
-    Msg_PlayCursor();
+    Msg_PlayCursor();                         // low health beep
     if (((int (*)(void*))_Z11Game_IsBusyv)(GetGlobalContext())) {
         s8 i;
         for (i = 0; i < g_0212c7c8.cnt; i++) {
-            if (g_0212c618.f24[i] == 0 && ((u8*)&g_0212c7c8)[i + 0x68] >= 4) {
-                Actor* e = En_table[i].body;
-                func_02076a20(e, 0x15, 0);
-                func_02049f38(0x517);
-                g_0217d36c.f08 = (u16)(e->f0A + 1);
-                g_0217d36c.f10 = 0x1f4;
+            // 0x68: rupeeShards
+            if (g_0212c618.shardTimer[i] == 0 && ((u8*)&g_0212c7c8)[i + 0x68] >= RUPEE_SHARDS_PER_REWARD) {
+                Actor* body = En_table[i].body;
+                func_02076a20(body, EFFECT_RUPEE_SHARDS_COMPLETE, 0);
+                func_02049f38(MSG_RUPEE_SHARDS_COMPLETE);
+                g_0217d36c.player = (u16)(body->f0A + 1);
+                g_0217d36c.amount = RUPEE_SHARD_REWARD;
             }
-            g_0212c618.f24[i]--;
+            g_0212c618.shardTimer[i]--;
         }
     } else {
-        if (g_0212c618.f24[0] == 0 && g_0212c7c8.f68 >= 4) {
-            Actor* e0 = En_table[0].body;
-            Actor* e1 = En_table[1].body;
-            func_02076a20(e0, 0x15, 0);
-            func_02076a20(e1, 0x15, 0);
-            func_02049f38(0x517);
-            g_0217d36c.f08 = (u16)(e0->f0A + 1);
-            g_0217d36c.f10 = 0x1f4;
+        // Playing alone, both characters share the first player's shards.
+        if (g_0212c618.shardTimer[0] == 0 && g_0212c7c8.rupeeShards >= RUPEE_SHARDS_PER_REWARD) {
+            Actor* first = En_table[0].body;
+            Actor* second = En_table[1].body;
+            func_02076a20(first, EFFECT_RUPEE_SHARDS_COMPLETE, 0);
+            func_02076a20(second, EFFECT_RUPEE_SHARDS_COMPLETE, 0);
+            func_02049f38(MSG_RUPEE_SHARDS_COMPLETE);
+            g_0217d36c.player = (u16)(first->f0A + 1);
+            g_0217d36c.amount = RUPEE_SHARD_REWARD;
         }
-        g_0212c618.f24[0]--;
+        g_0212c618.shardTimer[0]--;
     }
 }
 

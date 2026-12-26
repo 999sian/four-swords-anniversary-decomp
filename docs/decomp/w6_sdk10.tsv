@@ -1,1 +1,1 @@
-0x02013030	G2x_SetBGyAffine_	160	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x02013030	G2x_SetBGyAffine_	160	arm	MATCH	src/carve/g_0201202c.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.

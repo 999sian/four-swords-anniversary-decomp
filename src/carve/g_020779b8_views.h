@@ -1,7 +1,7 @@
 #pragma once
 
 extern "C" u16 g_0212c58c[4];
-extern "C" u16 g_0212c584[2];
+extern "C" u16 g_0212c584[4];
 extern "C" u8 data_0212c4dc;
 extern "C" void (*g_0212c564)(void);
 struct ScrollTickState { u16 elapsed; u16 remaining; };

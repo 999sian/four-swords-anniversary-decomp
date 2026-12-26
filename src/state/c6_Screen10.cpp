@@ -34,13 +34,9 @@ void Screen10_Exit(void) {
 // SubMode10_v0 @0x020C8CF8 (update): no per-frame work.
 void Screen10_Update(void) {}
 
-// Not code: the 0xE4 bytes from 0x020C8CFC (end of Screen10_Update) to 0x020C8DE0, where dsd's
-// .text range ends.  The carve runs this unit to that 32-byte section end (docs/WORKFLOW.md,
-// "When a carve fails"), so the source reproduces them verbatim.  dsd's Thumb func_020c8d20
-// inside them is a false function (docs/REMAINING.md).  [INFERENCE] 0x020C8CFC is where
-// __cweh_GetExceptionTableRange's empty exception table sits, i.e. the head of the static
-// module's .rodata: a 128-byte high-entropy block, then a u16 table.
+// Non-code data between Screen10_Update and the end of the .text carve
+// (PAL 0x020C8CFC..0x020C8DE0). Extracted privately from the regional ARM9.
 asm void Screen10_TextTail(void)
 {
-#include "romasm/state/c6_Screen10/Screen10_TextTail.inc"
+#include "Screen10_TextTail.inc"
 }

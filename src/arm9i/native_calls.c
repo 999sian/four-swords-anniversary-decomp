@@ -1,3 +1,4 @@
+#include "arm9_runtime_abi.h"
 /* Descriptive semantics; no original SDK identity is asserted.
  * References outside the native registry use PAL-address names resolved per
  * region through dsd/arm9i/externals.tsv. */
@@ -142,10 +143,9 @@ void ARM9i_Setup02fff680(u32 value) {
 #if FUNCTION == 315
 /* rom: 0x0218a558 */
 void ARM9i_Setup02fff680(u32 value);
-void func_02019718(u32 mask);
 void ARM9i_Setup02fff680AndEnable(u32 value, u32 mask) {
     ARM9i_Setup02fff680(value);
-    func_02019718(mask);
+    R1h_EnableIrq(mask);
 }
 #endif
 
@@ -218,7 +218,6 @@ void ARM9i_DispatchTable02189610(u32 index, u32 a, u32 b) {
 
 #if FUNCTION == 323
 /* rom: 0x0218a538 */
-u32 func_02019704(void);
 void ARM9i_Setup02fff680Read(u32 value);
 u32 ARM9i_Call0218a4ecSaved(u32 value) {
     u32 saved = func_02019704();
@@ -294,27 +293,23 @@ void ARM9i_StopAllChannels(void) {
 
 #if FUNCTION == 329
 /* rom: 0x021894ac */
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void ARM9i_StopChannel(u32 index) {
     u32 state = func_02019704();
     volatile u32 *control = (volatile u32 *)(0x04004000 + index * 28 + 0x11c);
     *control &= ~0x80000000u;
     *control;
     *control;
-    func_02019718(state);
+    R1h_EnableIrq(state);
 }
 #endif
 
 #if FUNCTION == 330
 /* rom: 0x0218947c */
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void ARM9i_WaitChannelIdle(u32 index) {
     u32 state = func_02019704();
     while (*(volatile u32 *)(0x0400411c + index * 28) & 0x80000000u) {
     }
-    func_02019718(state);
+    R1h_EnableIrq(state);
 }
 #endif
 
@@ -385,7 +380,6 @@ u32 ARM9i_SubmitJob(struct ARM9iJob *job, u32 a, u32 b, u32 c) {
 #if FUNCTION == 334
 /* rom: 0x0218a7c8 */
 void func_02017080(u32 index, void *area);
-u32 func_02019704(void);
 void ARM9i_SignalSharedFlag(void) {
     *(volatile u8 *)0x02fffff4 = 0;
     func_02017080(0, (void *)0x02fffff0);
@@ -397,17 +391,15 @@ void ARM9i_SignalSharedFlag(void) {
 
 #if FUNCTION == 335
 /* rom: 0x0218a9cc */
-u32 func_02019704(void);
-void func_02019718(u32 state);
 extern u32 data_021bfaec;
 u32 ARM9i_TryClaimOnce(void) {
     u32 state = func_02019704();
     if (data_021bfaec != 0) {
-        func_02019718(state);
+        R1h_EnableIrq(state);
         return 0;
     }
     data_021bfaec = 1;
-    func_02019718(state);
+    R1h_EnableIrq(state);
     return 1;
 }
 #endif
@@ -836,8 +828,6 @@ struct ARM9iQueueCtx {
     struct ARM9iNode *pendingB;
     struct ARM9iNode *doneB;
 };
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void func_02017b14(void *thread);
 void ARM9i_StartNextIo(struct ARM9iQueueCtx *ctx);
 void ARM9i_CompleteCurrent(struct ARM9iQueueCtx *ctx) {
@@ -855,7 +845,7 @@ void ARM9i_CompleteCurrent(struct ARM9iQueueCtx *ctx) {
         ctx->doneB = node;
     }
     ctx->current = 0;
-    func_02019718(state);
+    R1h_EnableIrq(state);
     func_02017b14(ctx->thread);
     ARM9i_StartNextIo(ctx);
 }
@@ -892,8 +882,6 @@ u32 ARM9i_SubmitFlushedRequest(u32 a, void *buffer, u32 c, u32 size) {
 /* rom: 0x0218958c */
 struct ARM9iChannel { u32 active, value, size; s32 handle; };
 extern struct ARM9iChannel data_021bfa60[4];
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void ARM9i_WaitRegisterInactive(u32 index);
 void ARM9i_StartChannelCopyRaw(u32 index, u32 src, u32 dst) {
     u32 state = func_02019704();
@@ -905,7 +893,7 @@ void ARM9i_StartChannelCopyRaw(u32 index, u32 src, u32 dst) {
     *(volatile u32 *)(0x04004000 + index * 28 + 0x110) = 1;
     channel = &data_021bfa60[index];
     *(volatile u32 *)(0x04004000 + index * 28 + 0x11c) = channel->size | 0xa4004000u;
-    func_02019718(state);
+    R1h_EnableIrq(state);
 }
 #endif
 
@@ -1629,8 +1617,6 @@ struct ARM9iQueueCtx {
     struct ARM9iNode *pendingB;
     struct ARM9iNode *doneB;
 };
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void ARM9i_CompleteCurrent(struct ARM9iQueueCtx *ctx);
 void ARM9i_StartNextIo(struct ARM9iQueueCtx *ctx) {
     u8 *buffer = 0;
@@ -1657,7 +1643,7 @@ void ARM9i_StartNextIo(struct ARM9iQueueCtx *ctx) {
             }
         }
     }
-    func_02019718(state);
+    R1h_EnableIrq(state);
     if (buffer == 0) return;
     if (ctx->async(ctx->device, buffer, position, size) == 0) {
         ctx->sync(ctx->device, buffer, position, size);
@@ -2065,8 +2051,6 @@ struct ARM9iChannel { u32 active, value, size; s32 handle; };
 #define ARM9I_NDMA_BCNT(index) ARM9I_NDMA_REG(0x04004114, index)
 #define ARM9I_NDMA_FILL(index) ARM9I_NDMA_REG(0x04004118, index)
 #define ARM9I_NDMA_CNT(index) ARM9I_NDMA_REG(0x0400411c, index)
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void ARM9i_WaitRegisterInactive(u32 index);
 u32 ARM9i_MapRequestCode(u32 code);
 void func_021890d0(u32 mode, u32 index, u32 src, u32 dst, u32 fill, u32 size, struct ARM9iChannel *channel, s32 blockWords, u32 control) {
@@ -2091,7 +2075,7 @@ void func_021890d0(u32 mode, u32 index, u32 src, u32 dst, u32 fill, u32 size, st
     bits |= ARM9i_MapRequestCode(mode);
     ARM9I_NDMA_CNT(index) = bits | (blockWords == -1 ? 0x10000000 : blockWords);
     ARM9i_WaitRegisterInactive(index);
-    func_02019718(state);
+    R1h_EnableIrq(state);
 }
 #endif
 
@@ -2106,8 +2090,6 @@ struct ARM9iChannel { u32 active, value, size; s32 handle; };
 #define ARM9I_NDMA_BCNT(index) ARM9I_NDMA_REG(0x04004114, index)
 #define ARM9I_NDMA_FILL(index) ARM9I_NDMA_REG(0x04004118, index)
 #define ARM9I_NDMA_CNT(index) ARM9I_NDMA_REG(0x0400411c, index)
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void func_02016ecc(u32 index, void (*callback)(void *), void *arg);
 void ARM9i_WaitRegisterInactive(u32 index);
 u32 ARM9i_MapRequestCode(u32 code);
@@ -2138,7 +2120,7 @@ void func_021891ec(u32 mode, u32 index, u32 src, u32 dst, u32 fill, u32 size, vo
     bits |= (blockWords == -1 ? 0x10000000 : blockWords);
     if (callback != 0) bits |= 0x40000000;
     ARM9I_NDMA_CNT(index) = bits;
-    func_02019718(state);
+    R1h_EnableIrq(state);
 }
 #endif
 
@@ -2392,8 +2374,6 @@ struct ARM9iCache {
 };
 
 u32 func_0200db54(u32 a, u32 b);
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void ARM9i_StartNextIo(struct ARM9iCache *cache);
 struct ARM9iCacheNode *ARM9i_FindBlockNode(struct ARM9iCache *cache, u32 position) {
     u32 key = func_0200db54(position, cache->count);
@@ -2428,7 +2408,7 @@ struct ARM9iCacheNode *ARM9i_FindBlockNode(struct ARM9iCache *cache, u32 positio
                     node->position = key * (cache->count * 20) + cache->header[4];
                 }
             }
-            func_02019718(state);
+            R1h_EnableIrq(state);
             if (node != 0) ARM9i_StartNextIo(cache);
             break;
         }
@@ -2462,8 +2442,6 @@ struct ARM9iCache {
 };
 
 u32 func_0200db54(u32 a, u32 b);
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void func_02019dd4(void);
 void ARM9i_StartNextIo(struct ARM9iCache *cache);
 struct ARM9iCacheNode *ARM9i_FindBlockNode(struct ARM9iCache *cache, u32 position);
@@ -2501,7 +2479,7 @@ u8 *ARM9i_FindSectorData(struct ARM9iCache *cache, u32 position) {
             *tail = victim;
             victim->key = key;
             victim->position = position & ~(cache->sizeA - 1);
-            func_02019718(state);
+            R1h_EnableIrq(state);
             ARM9i_FindBlockNode(cache, key);
             ARM9i_StartNextIo(cache);
             break;
@@ -2544,8 +2522,6 @@ u8 *ARM9i_FindSectorData(struct ARM9iCache *ctx, u32 position);
 struct ARM9iCacheNode *ARM9i_FindBlockNode(struct ARM9iCache *ctx, u32 position);
 void ARM9i_VerifyHmac(const u32 *expected, void *data, u32 size);
 void func_02015e3c(const void *src, void *dst, u32 size);
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void func_02017a5c(u32 wait);
 void func_0218b598(struct ARM9iCache *ctx, u32 dst, u32 src, u32 length) {
     u32 size = length;
@@ -2593,7 +2569,7 @@ void func_0218b598(struct ARM9iCache *ctx, u32 dst, u32 src, u32 length) {
                     nodeA = ctx->doneA;
                     if (nodeA != 0) ctx->doneA = nodeA->next;
                 }
-                func_02019718(state);
+                R1h_EnableIrq(state);
                 if (nodeB != 0) {
                     ARM9i_VerifyHmac((const u32 *)(ctx->hashes + nodeB->key * 20),
                                      nodeB->data, ctx->count * 20);
@@ -2680,8 +2656,6 @@ struct ARM9iCache {
     const u8 *hashes;
 };
 u32 func_0200db54(u32 a, u32 b);
-u32 func_02019704(void);
-void func_02019718(u32 state);
 void func_02019dd4(void);
 void func_02017a5c(u32 wait);
 struct ARM9iCacheNode *ARM9i_FindBlockNode(struct ARM9iCache *cache, u32 position);
@@ -2718,7 +2692,7 @@ void func_0218b390(struct ARM9iCache *cache, u8 *dst, u32 position, u32 size) {
                     state = func_02019704();
                     while (cache->pendingB != 0) func_02017a5c(0);
                     if (node == cache->doneB) cache->doneB = node->next;
-                    func_02019718(state);
+                    R1h_EnableIrq(state);
                     ARM9i_VerifyHmac((const u32 *)(cache->hashes + node->key * 20), node->data, hashBytes);
                     node->next = cache->freeB;
                     cache->freeB = node;
@@ -2743,7 +2717,6 @@ void func_02012e68(void);
 void func_02019780(u32 cycles);
 int func_0201cc94(u32 command, u32 arg, u16 *status);
 void func_0201c7c4(void);
-u32 func_02019704(void);
 void func_02015918(void);
 void ARM9i_StopAllChannels(void);
 void ARM9i_SignalSharedFlag(void);
@@ -2798,7 +2771,6 @@ int ARM9i_IsRangeAccessible(u32 start, u32 size);
 void func_020184b8(void *start, u32 size);
 void func_0200e080(struct ARM9iMountJob *job, void (*callback)(void *), struct ARM9iMount *mount);
 s32 func_0200e6c4(u32 handle, u8 *buffer, u32 size);
-void func_02018480(void *start, u32 size);
 void func_02015d0c(const void *src, void *dst, u32 size);
 void ARM9i_ReportMappedStatus(void *source);
 u32 ARM9i_ReadFile(struct ARM9iArchive *archive, struct ARM9iOpenFile *file, u8 *buffer, u32 *length) {
@@ -2845,7 +2817,7 @@ u32 ARM9i_ReadFile(struct ARM9iArchive *archive, struct ARM9iOpenFile *file, u8 
             break;
         }
         if (target != buffer && done > 0) {
-            func_02018480(target, done);
+            R1g_CacheRange(target, done);
             func_02015d0c(target, buffer, done);
         }
         buffer += done;
@@ -2973,13 +2945,13 @@ u32 ARM9i_RunAligned0200e76c(void *archive, struct ARM9iOpenFile *file, u8 *buff
 /* rom: 0x02187720; built with mwcc 2.0/sp2 (registry compiler column):
  * only that series rematerialises the work-buffer address per call. */
 void func_02015b10(u32 value, void *dst, u32 size);
-s32 func_021876f8(const void *src, void *work, u32 a, u32 b);
+s32 ARM9i_Svc22(const void *src, void *work, u32 a, u32 b);
 void func_02015d0c(const void *src, void *dst, u32 size);
 s32 ARM9i_Svc22Copy20(const void *src, void *out, u32 a, u32 b) {
     u8 work[128];
     s32 result;
     func_02015b10(0, work, sizeof(work));
-    result = func_021876f8(src, work, a, b);
+    result = ARM9i_Svc22(src, work, a, b);
     func_02015d0c(work, out, 20);
     return result;
 }

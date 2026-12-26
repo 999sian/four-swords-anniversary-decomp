@@ -34,57 +34,60 @@ WmManager* getWmManager()
     return (WmManager*)REGW(0x21770e0, 0x21770c0, 0x21771a0);
 }
 
-bool WmManager::init(WmHeap* h, int arg) {
-    if (!h) return false;
+// Set the wireless session up: allocate its buffers from `allocator`, start the WM library on DMA channel
+// `dmaChannel` and clear everything. Returns false, with nothing left allocated, when it can't (or when the
+// session is already set up). The state it leaves, 0, is the one before wireless is powered on.
+bool WmManager::init(WmHeap* allocator, int dmaChannel) {
+    if (!allocator) return false;
     if (heap) return false;
-    bufA = (unsigned char*)h->alloc(0xf00, 32);
-    if (!bufA) return false;
-    bufB = (unsigned char*)h->alloc(0x400, 32);
-    if (!bufA) {
-        h->free(bufA);
-        bufA = 0;
+    systemBuffer = (unsigned char*)allocator->alloc(WM_SYSTEM_BUF_SIZE, WM_BUF_ALIGN);
+    if (!systemBuffer) return false;
+    scanBuffer = (unsigned char*)allocator->alloc(WM_SCAN_BUF_SIZE, WM_BUF_ALIGN);
+    if (!systemBuffer) {  // the game's bug: this should check scanBuffer, whose failure goes unnoticed
+        allocator->free(systemBuffer);
+        systemBuffer = 0;
         return false;
     }
-    if (SdatLoad(bufA, arg)) {
-        h->free(bufA);
-        h->free(bufB);
-        bufA = 0;
-        bufB = 0;
+    if (WM_Init(systemBuffer, dmaChannel)) {
+        allocator->free(systemBuffer);
+        allocator->free(scanBuffer);
+        systemBuffer = 0;
+        scanBuffer = 0;
         return false;
     }
-    heap = h;
-    MI_CpuFill8(a20, 0, sizeof(a20));
+    heap = allocator;
+    MI_CpuFill8(beaconInfo, 0, sizeof(beaconInfo));
     MI_CpuFill8(a90, 0, sizeof(a90));
-    MI_CpuFill8(a1A0, 0, sizeof(a1A0));
-    MI_CpuFill8(a1E0, 0, sizeof(a1E0));
-    MI_CpuFill8(aA00, 0, sizeof(aA00));
-    MI_CpuFill8(aAC0, 0, sizeof(aAC0));
-    MI_CpuFill8(aA0, 0, sizeof(aA0));
-    MI_CpuFill8(bufB, 0, 0x400);
-    MI_CpuFill8(aCC0, 0, sizeof(aCC0));
-    MI_CpuFill8(a1C5C, 0, sizeof(a1C5C));
-    b1CB8 = 1;
-    b1CCC = 1;
-    w1CA8 = 0;
-    w1CAC = 0;
-    w1CB0 = 0;
-    w1CB4 = 0;
-    b1CB9 = 0;
-    w1CBC = 0;
-    w1CC4 = 0;
+    MI_CpuFill8(parentParam, 0, sizeof(parentParam));
+    MI_CpuFill8(dataSharingInfo, 0, sizeof(dataSharingInfo));
+    MI_CpuFill8(parentBss, 0, sizeof(parentBss));
+    MI_CpuFill8(receivedData, 0, sizeof(receivedData));
+    MI_CpuFill8(sendData, 0, sizeof(sendData));
+    MI_CpuFill8(scanBuffer, 0, WM_SCAN_BUF_SIZE);
+    MI_CpuFill8(scanParam, 0, sizeof(scanParam));
+    MI_CpuFill8(peerData, 0, sizeof(peerData));
+    scanMode = 1;
+    acceptingChildren = 1;
+    mpReceiveBuffer = 0;
+    mpSendBuffer = 0;
+    mpReceiveBufferSize = 0;
+    mpSendBufferSize = 0;
+    scanCancelled = 0;
+    channel = 0;
+    state = 0;
     w1CC8 = 0;
-    w1CD4 = 0;
-    w1CD8 = 0;
-    b1CDC = 0;
-    b1CDD = 0;
-    w1CE4 = 0;
+    sharedSize = 0;
+    phase = 0;
+    requestPending = 0;
+    dataPending = 0;
+    error = 0;
     w1CE8 = 0;
-    w1CC0 = 100;
-    h1CCE = 0;
-    h1CD0 = 0;
-    h1CDE = 0;
-    h1CE0 = 0;
-    for (int i = 0; i < 16; i++) beacons[i].clear();
-    for (int i = 0; i < 15; i++) slots[i].reset();
+    channelBusy = WM_CHANNEL_BUSY_MAX;
+    channelMask = 0;
+    tgid = 0;
+    peerMask = 0;
+    receivedMask = 0;
+    for (int i = 0; i < WM_SCAN_ENTRIES; i++) beacons[i].clear();
+    for (int i = 0; i < WM_MAX_CHILDREN; i++) slots[i].reset();
     return true;
 }

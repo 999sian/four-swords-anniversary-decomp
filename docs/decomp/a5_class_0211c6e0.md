@@ -100,6 +100,13 @@ every `Item`, and `Cls_0211ed28`'s own record are byte-identical in layout, and 
 byte (i.e. `this+0x18`) to derive the row pitch — the low byte is the pixel format, and `== 4`
 selects the 4bpp (0x11) spread in `repByte` instead of the 8bpp (0x101) one.
 
+The carved name `Cls_0211ed28::blit` at `0x020a0378` is actually the six-argument
+glyph callback stored in `data_020de464` and `data_020de5cc`: surface, font, x, y,
+palette and glyph. The recovered C implementation retains the original linker
+symbol explicitly; the provisional seven-argument class declaration was removed.
+`make proof SWAP=src/regions/a5_class_0211c6e0.cpp` reproduces the complete PAL, USA
+and JPN ARM9 images byte-for-byte (2026-10-29).
+
 ## 3. The three free functions
 
 `0x0209fb00` / `0x0209fb58` / `0x0209fbec` are the blend callbacks, all built from one 12.4

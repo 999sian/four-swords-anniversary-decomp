@@ -1,4 +1,9 @@
+#include "../arm9i/arm9_runtime_abi.h"
 #include "../region.h"
+#include "message_commands.h"
+#include "text_layout.h"
+#include "map_screen_read.h"
+#include "message_parser.h"
 
 // 0x020a2380-0x020a3a60 (w3_b20a0): the Cls_0211edd8 empty virtuals, the MsgParser
 // (Cls_0211ee28) ctor/dtors and parse loop, the list-item slot setup, and the head of the
@@ -162,8 +167,8 @@ extern EntB En_table[];
 extern u8 g_0212c830[];
 extern int data_020de6c4[];
 void _ZN6CursorC2Ev(Cursor *c);
-int func_020a51c8(Obj *o, void *dst, Cursor *c);
-int func_020a5138(Obj *o, void *dst, int id, int arg);
+int func_020a51c8(Obj *o, const void *dst, Cursor *c);
+int func_020a5138(Obj *o, const void *dst, int id, int arg);
 int func_020a4cc4(Dst *, int, int, int, int, int, int, int, int, int, int, int, int, void *);
 int ListItem_Configure(Dst *, int, int, int, int, int, int, int, int, int, void *);
 void func_020a4f30(Dst *, int, int);
@@ -203,8 +208,6 @@ int func_02017364(...);
 void func_02017a5c(...);
 int func_020197d8(...);
 void func_02019420(...);
-u32 func_02019704(...);
-void func_02019718(...);
 void func_02019dd4(...);
 void func_02019e94(...);
 void OS_InitEvent(...);
@@ -289,54 +292,57 @@ void* Cls_0211ee28__dt2(void* self)
 // 0x7f command bytes are decoded by func_020a2634.  Returns the bytes consumed (0 on error).
 // opt_scalarize off: the ROM keeps the saved start cursor and the pending text span in the frame.
 #pragma opt_scalarize off
+// MsgParser_Parse: reads `source` to its end, passing each run of plain characters to provider->text() and
+// each command to the provider's method for it. Returns the bytes read, or 0 on an error or if the parser
+// is already running.
 // rom: 0x020a2430 func_020a2430
-extern "C" int func_020a2430(MsgParser* self, const Cursor* src, ParserProvider* provider)
+extern "C" int func_020a2430(MsgParser* self, const Cursor* source, ParserProvider* provider)
 {
-    int consumed;
+    int charBytes;
     Cursor start;
-    Cursor text;
-    if (self->busy || !src || !provider)
+    Cursor plainText;   // the plain characters not passed on yet
+    if (self->busy || !source || !provider)
         return 0;
-    func_020a260c(self);
-    self->cursor.ptr = src->ptr;
-    start.ptr = src->ptr;
+    MsgParser_Reset(self);
+    self->cursor.ptr = source->ptr;
+    start.ptr = source->ptr;
     self->busy = 1;
-    self->cursor.len = src->len;
-    start.len = src->len;
-    self->cursor.enc = src->enc;
-    _ZN6Cursor3setEP8EncodingPKci(&text, src->enc, 0, 0);
-    provider->begin(self, src);
+    self->cursor.len = source->len;
+    start.len = source->len;
+    self->cursor.enc = source->enc;
+    Cursor_Set(&plainText, source->enc, 0, 0);
+    provider->begin(self, source);
     while (!self->active && !self->stop && self->cursor.len != 0) {
-        int c = _ZN6Cursor4peekEPi(&self->cursor, &consumed);
-        if (c == 0)
+        int character = Cursor_Peek(&self->cursor, &charBytes);
+        if (character == 0)
             break;
-        if (c == 0x7f) {
-            self->cursor.ptr += consumed;
-            self->cursor.len -= consumed;
-            if (text.ptr != 0 && text.len != 0) {
-                provider->text(&text);
-                text.ptr = 0;
-                text.len = 0;
+        if (character == MSG_COMMAND_MARK) {
+            self->cursor.ptr += charBytes;
+            self->cursor.len -= charBytes;
+            if (plainText.ptr != 0 && plainText.len != 0) {
+                provider->text(&plainText);
+                plainText.ptr = 0;
+                plainText.len = 0;
             }
-            func_020a2634((u8*)self, provider);
+            MsgParser_ParseCommand((u8*)self, provider);
             if (self->error)
                 break;
         } else {
-            if (text.ptr == 0) {
-                text.ptr = self->cursor.ptr;
-                text.len = 0;
+            if (plainText.ptr == 0) {
+                plainText.ptr = self->cursor.ptr;
+                plainText.len = 0;
             }
-            self->cursor.ptr += consumed;
-            self->cursor.len -= consumed;
-            text.len += consumed;
+            self->cursor.ptr += charBytes;
+            self->cursor.len -= charBytes;
+            plainText.len += charBytes;
         }
     }
     provider->end(self->error, self->stop);
-    int result = self->cursor.ptr - start.ptr;
+    int bytesRead = self->cursor.ptr - start.ptr;
     if (self->error)
-        result = 0;
-    func_020a260c(self);
-    return result;
+        bytesRead = 0;
+    MsgParser_Reset(self);
+    return bytesRead;
 }
 #pragma opt_scalarize reset
 
@@ -355,49 +361,49 @@ void func_020a260c(void* self)
     p->cursor.enc = 0; p->cursor.ptr = 0; p->cursor.len = 0;
 }
 
-// rom: 0x020a2634 func_020a2634
+// MsgParser::parseCommand: reads the command after a 0x7f character, with its operands, and passes it
+// to the provider's method for it. An unknown or broken command sets the parser's error flag.
 void func_020a2634(u8* opaque, ParserProvider* provider)
 {
-    // Decode one aligned command and deliver it through the parser provider vtable.
     MsgParser* self = (MsgParser*)opaque;
     ParserArgs args;
     _ZN6CursorC2Ev(&args.text);
     _ZN6CursorC2Ev(&args.second);
     _ZN6CursorC2Ev(&args.third);
     _ZN6CursorC2Ev(&args.fourth);
-    if (self->cursor.ptr & 1) ++self->cursor.ptr;
-    u32 code = func_020a29e8(opaque);
+    if (self->cursor.ptr & 1) ++self->cursor.ptr; // commands are 2-byte aligned
+    u32 command = func_020a29e8(opaque); // reads a u16
     if (self->error) return;
-    int kind;
-    if (code >= 20) kind = -1;
-    else kind = data_020de674[code];
-    func_020a2978(opaque, kind, &args.value);
+    int operandKind;
+    if (command >= MSG_COMMAND_COUNT) operandKind = MSG_OPERANDS_INVALID;
+    else operandKind = data_020de674[command];
+    func_020a2978(opaque, operandKind, &args.value); // reads the operands
     if (self->error) return;
-    switch (code) {
-    case 0: self->active = 1; return;
-    case 1:
+    switch (command) {
+    case MSG_END: self->active = 1; return; // stops the parse loop
+    case MSG_NEWLINE:
         if (self->nested) { self->error = 1; return; }
         provider->vf03(); return;
-    case 2: provider->vf04(args.value); return;
-    case 3: provider->vf05(args.value); return;
-    case 4: provider->vf06(); return;
-    case 5: provider->vf07(args.value); return;
-    case 6: provider->vf08(); return;
-    case 7: provider->vf09(args.value); return;
-    case 8: provider->vf10(args.value); return;
-    case 9: provider->vf11(args.value); return;
-    case 10: provider->vf12(args.value); return;
-    case 11: provider->vf13(args.value); return;
-    case 12: provider->vf14(args.value); return;
-    case 13: provider->vf15(args.value, &args.second, &args.third); return;
-    case 14: provider->vf16(); return;
-    case 15: provider->vf17(); return;
-    case 16: provider->vf18(args.value); return;
-    case 17: provider->vf19(args.value); return;
-    case 18:
+    case MSG_COMMAND_2: provider->vf04(args.value); return;
+    case MSG_COMMAND_3: provider->vf05(args.value); return;
+    case MSG_COMMAND_4: provider->vf06(); return;
+    case MSG_COMMAND_5: provider->vf07(args.value); return;
+    case MSG_COMMAND_6: provider->vf08(); return;
+    case MSG_COMMAND_7: provider->vf09(args.value); return;
+    case MSG_ICON: provider->vf10(args.value); return;
+    case MSG_INSERT_NUMBER: provider->vf11(args.value); return;
+    case MSG_ICON_SET2: provider->vf12(args.value); return;
+    case MSG_SPACE: provider->vf13(args.value); return;
+    case MSG_INSERT_TEXT: provider->vf14(args.value); return;
+    case MSG_INSERT_PLURAL: provider->vf15(args.value, &args.second, &args.third); return;
+    case MSG_ALIGN_CENTER: provider->vf16(); return;
+    case MSG_ALIGN_RIGHT: provider->vf17(); return;
+    case MSG_COMMAND_16: provider->vf18(args.value); return;
+    case MSG_STYLE: provider->vf19(args.value); return;
+    case MSG_SPAN_BEGIN:
         self->nested = 1;
         provider->vf20(&args.text); return;
-    case 19:
+    case MSG_SPAN_END:
         provider->vf21(); self->nested = 0; return;
     default:
         self->error = 1; provider->vf22(); return;
@@ -488,51 +494,55 @@ struct MsgSetup {
     int count;            // +0x44C
 };
 #define WORK ((ListWork*)&g_0217d56c)
+// TextLayout_Open: closes the open text layout, then sets up the shared text widget as `setup` (a
+// TextDisplayDescriptor) says and draws each of its texts in `language`. `provider` supplies the texts
+// that aren't in the message file; it can be null. Returns 0 if memory runs out or a text can't be drawn.
 // rom: 0x020a2b14 func_020a2b14
-int func_020a2b14(const MsgSetup* self, int language, Prov* provider)
+int func_020a2b14(const MsgSetup* setup, int language, Prov* provider)
 {
-    TablePair tables = *(TablePair*)data_02124974;
-    func_020a2d30();
-    if (!((int (*)(Obj*, u32))func_020a4ff0)(&g_0217d594, self->id))
+    const TextDisplayDescriptor* layout = (const TextDisplayDescriptor*)setup;
+    OamBases oam = *(OamBases*)gOamBases;
+    TextLayout_Close();
+    if (!((int (*)(Obj*, u32))ListWidget_Open)(&gTextWidget, layout->messageBufferBytes))
         return 0;
-    g_0217d56c.prov = provider;
-    func_020a48e4(g_0217d650, tables.first + self->tableA * 8, self->countA);
-    func_020a4904(g_0217d650, self->decA);
-    func_020a4928(g_0217d650);
-    func_020a48e4(g_0217d858, tables.second + self->tableB * 8, self->countB);
-    func_020a4904(g_0217d858, self->decB);
-    func_020a4928(g_0217d858);
-    func_020a510c(&g_0217d594, g_0217d650);
-    func_020a5114(&g_0217d594, g_0217d858);
+    gTextLayoutWork->provider = provider;
+    IconOam_SetEntries(gMainIconOam, oam.main + layout->mainIconOamFirst * OAM_ENTRY_SIZE, layout->mainIconOamCount);
+    IconOam_SetStyles(gMainIconOam, layout->mainIconStyles);
+    IconOam_HideAll(gMainIconOam);
+    IconOam_SetEntries(gSubIconOam, oam.sub + layout->subIconOamFirst * OAM_ENTRY_SIZE, layout->subIconOamCount);
+    IconOam_SetStyles(gSubIconOam, layout->subIconStyles);
+    IconOam_HideAll(gSubIconOam);
+    ListWidget_SetMainIcons(&gTextWidget, gMainIconOam);
+    ListWidget_SetSubIcons(&gTextWidget, gSubIconOam);
     int i;
-    for (i = 0; i < 4; i++) {
-        func_020a511c(&g_0217d594, self->rowsOn[i], 1, i);
-        func_020a511c(&g_0217d594, self->rowsOff[i], 0, i);
+    for (i = 0; i < TEXT_LAYOUT_BGS; i++) {
+        ListWidget_SetScreenBase(&gTextWidget, layout->mainBgScreenBases[i], 1, i);
+        ListWidget_SetScreenBase(&gTextWidget, layout->subBgScreenBases[i], 0, i);
     }
-    for (i = 0; i < 4; i++)
-        g_0217d594.slots[i] = self->slots[i];
-    g_0217d594.limitLo = self->limitLo;
-    g_0217d594.limitHi = self->limitHi;
-    WORK->count = self->count;
-    ListItem* items = (ListItem*)((u32 (*)(u32))_Z10Main_Allocj)(self->count * sizeof(ListItem));
-    WORK->items = items;
+    for (i = 0; i < TEXT_LAYOUT_VALUES; i++)
+        gTextWidget.slots[i] = layout->messageValues[i];
+    gTextWidget.limitLo = layout->extraGlyphPixels;   // the widget's letter spacing
+    gTextWidget.limitHi = layout->extraLinePixels;    // and line spacing
+    gTextLayoutWork->itemCount = layout->displayRecordCount;
+    ListItem* items = (ListItem*)((u32 (*)(u32))_Z10Main_Allocj)(layout->displayRecordCount * sizeof(ListItem));
+    gTextLayoutWork->items = items;
     if (items == 0) {
-        func_02019dd4();
-        func_020a2d30();
+        func_02019dd4();    // stops the game
+        TextLayout_Close();
         return 0;
     }
     int j;
-    for (j = 0; j < WORK->count; j++) {
-        ListItem* item = &WORK->items[j];
+    for (j = 0; j < gTextLayoutWork->itemCount; j++) {
+        ListItem* item = &gTextLayoutWork->items[j];
         if (item != 0)
-            Cls_0212497c__ct(item);
-        if (!func_020a2f1c(j, (Dst*)&WORK->items[j], (Tbl*)self, language)) {
-            func_020a2d30();
+            ListItem_Construct(item);
+        if (!TextLayout_DrawItem(j, (Dst*)&gTextLayoutWork->items[j], (Tbl*)layout, language)) {
+            TextLayout_Close();
             return 0;
         }
     }
-    data_02124970 = (Tbl*)self;
-    WORK->mode = language;
+    gOpenTextLayout = (Tbl*)layout;
+    gTextLayoutWork->language = language;
     return 1;
 }
 // rom: 0x020a2d30 func_020a2d30
@@ -585,32 +595,43 @@ char* func_020a2efc(int index)
     return items + index * 0x68;
 }
 
+// TextLayout_DrawItem: sets up `item` as record `index` of the layout says, on a BG or as sprites, and
+// draws its text there in `language`. The text comes from the layout's provider when its id is one of the
+// provider's, otherwise from the message file. Returns 0 if it can't be drawn.
 // rom: 0x020a2f1c func_020a2f1c
-int func_020a2f1c(int idx, Dst* d, Tbl* t, int p) {
-    Ent* e = &t->ents[idx];
-    int kind = e->kind;
-    int a = kind < 10;
-    if (kind == 4 || kind == 14) {
-        int r = t->f68;
-        char* q = t->a12;
-        if (!a) { r = t->f72; q = t->a28; }
-        if (!func_020a4cc4(d, e->f8, r, a, e->f12, e->f16, e->f20, e->f24, e->f28, e->f40, e->f44, e->f48 != 0, e->f32, q)) return 0;
-        short y = e->s38; short x = e->s36;
-        d->s92 = x; d->s94 = y;
+int func_020a2f1c(int index, Dst* item, Tbl* setup, int language) {
+    TextDisplayDescriptor* layout = (TextDisplayDescriptor*)setup;
+    TextLayoutRecord* record = &((TextLayoutRecord*)layout->displayRecords)[index];
+    int kind = record->displayKind;
+    int isMain = kind < TEXT_KIND_SUB;
+    if (kind == TEXT_KIND_OBJ || kind == TEXT_KIND_SUB + TEXT_KIND_OBJ) {
+        int oamBase = (int)layout->mainObjOamBase;
+        void* colors = layout->mainObjGlyphColors;
+        if (!isMain) { oamBase = (int)layout->subObjOamBase; colors = layout->subObjGlyphColors; }
+        if (!ListItem_ConfigureObj(item, record->characterPixels, oamBase, isMain, record->characterTileIndex,
+                                   record->x, record->y, record->tilesWide, record->tilesHigh,
+                                   record->obj.priority, record->obj.oamEntryBase, record->obj.color256 != 0,
+                                   record->paletteBank, colors))
+            return 0;
+        short offsetY = record->textOffsetY; short offsetX = record->textOffsetX;
+        item->s92 = offsetX; item->s94 = offsetY;   // where the text starts in the item
     } else {
-        if (!ListItem_Configure(d, e->f8, a, kind % 10, e->f12, e->f16, e->f20, e->f24, e->f28, e->f32, a ? t->a4 : t->a20)) return 0;
-        short y = e->s38; short x = e->s36;
-        d->s92 = x; d->s94 = y;
-        func_020a4f30(d, e->f40, e->f44);
-        func_020a4f3c(d, e->f48);
+        if (!ListItem_Configure(item, record->characterPixels, isMain, kind % TEXT_KIND_SUB, record->characterTileIndex,
+                                record->x, record->y, record->tilesWide, record->tilesHigh, record->paletteBank,
+                                isMain ? layout->mainBgGlyphColors : layout->subBgGlyphColors))
+            return 0;
+        short offsetY = record->textOffsetY; short offsetX = record->textOffsetX;
+        item->s92 = offsetX; item->s94 = offsetY;
+        ListItem_SetIconOffset(item, record->bg.iconOffsetX, record->bg.iconOffsetY);
+        ListItem_SetIconPriority(item, record->bg.iconPriority);
     }
-    if (func_020a3134(e->id) && g_0217d56c.prov) {
-        Cursor c;
-        _ZN6CursorC2Ev(&c);
-        if (!g_0217d56c.prov->vf0(&c, e->id, p)) return 0;
-        return func_020a51c8(&g_0217d594, d, &c);
+    if (TextLayout_IsProviderText(record->textId) && g_0217d56c.prov) {
+        Cursor text;
+        _ZN6CursorC2Ev(&text);
+        if (!g_0217d56c.prov->vf0(&text, record->textId, language)) return 0;
+        return ListWidget_DrawText(&gTextWidget, item, &text);
     }
-    return func_020a5138(&g_0217d594, d, e->id, p);
+    return ListWidget_DrawMessage(&gTextWidget, item, record->textId, language);
 }
 
 // rom: 0x020a3134 func_020a3134
@@ -637,76 +658,89 @@ void func_020a3188(void)
     func_0200c868(REGW(0x217d650, 0x217d630, 0x217d710), 2, 0x208, Cls_02124994_vf00);
 }
 
-// rom: 0x020a31ac func_020a31ac
-void func_020a31ac(int idx, Out* o) {
-    float fl = (float)o->f16;
-    int lim = 0;
-    MI_CpuFill8(o, 0, 20);
+// Fills in what player `player`'s panel shows: whether it is in use and is this console's own player, the
+// colour, the medals and best keys, and the totals. In a wireless game this comes from what that player
+// sent; otherwise both characters show the save slot in use, and panel->f16 keeps the value it had.
+void func_020a31ac(int player, Out* panel) {
+    float previousF16 = (float)panel->f16;
+    int playerCount = 0;
+    MI_CpuFill8(panel, 0, sizeof(Out));
     if (_Z11Game_IsBusyv(GetGlobalContext())) {
-        int w = GetWirelessSession();
-        int t = Game_MgrCheck();
-        if (t == 8 || t == 11) lim = func_020922d0(w);
-        o->a = idx < lim;
-        o->b = idx == g_0212c504;
-        if (o->a) {
-            SrcA* s = &g_stageSlots[idx];
-            o->c = s->c; o->d = s->d; o->e = s->e; o->f = s->f; o->g = s->g; o->h = s->h;
-            o->i = s->i; o->j = s->j; o->k = s->k;
-            o->f8 = s->m; o->f12 = s->f40; o->f16 = s->f44;
+        int session = GetWirelessSession();
+        int state = Game_MgrCheck();
+        // Hosting or joined (WIFI_PARENT, WIFI_CHILD): data sharing is active.
+        if (state == 8 || state == 11) playerCount = func_020922d0(session);
+        panel->a = player < playerCount;
+        panel->b = player == g_0212c504;
+        if (panel->a) {
+            SrcA* sent = &g_stageSlots[player];
+            panel->c = sent->c;
+            // medals
+            panel->d = sent->d; panel->e = sent->e; panel->f = sent->f; panel->g = sent->g; panel->h = sent->h;
+            // best key held for each stage
+            panel->i = sent->i; panel->j = sent->j; panel->k = sent->k;
+            // wins, total rupees
+            panel->f8 = sent->m; panel->f12 = sent->f40; panel->f16 = sent->f44;
         }
     } else {
-        o->a = idx < 2;
-        o->b = 0;
-        if (o->a) {
-            o->c = _Z9Panel_Geti(idx);
-            o->d = (Slot50_table[g_02171df8.idx].flags & 2) != 0;
-            o->e = (Slot50_table[g_02171df8.idx].flags & 1) != 0;
-            o->f = (Slot50_table[g_02171df8.idx].flags & 0x200) != 0;
-            o->g = (Slot50_table[g_02171df8.idx].flags & 0x400) != 0;
-            o->h = (Slot50_table[g_02171df8.idx].flags & 0x1000) != 0;
-            o->i = Slot50_table[g_02171df8.idx].b5 >> 2;
-            o->j = Slot50_table[g_02171df8.idx].b5;
-            o->k = Slot50_table[g_02171df8.idx].b5 >> 4;
-            o->f8 = Slot50_table[g_02171df8.idx].h6;
-            o->f12 = Slot50_table[g_02171df8.idx].f24;
-            o->f16 = (u32)fl;
+        panel->a = player < 2;
+        panel->b = 0;
+        if (panel->a) {
+            panel->c = _Z9Panel_Geti(player);
+            // medals
+            panel->d = (Slot50_table[g_02171df8.idx].flags & 2) != 0;
+            panel->e = (Slot50_table[g_02171df8.idx].flags & 1) != 0;
+            panel->f = (Slot50_table[g_02171df8.idx].flags & 0x200) != 0;
+            panel->g = (Slot50_table[g_02171df8.idx].flags & 0x400) != 0;
+            panel->h = (Slot50_table[g_02171df8.idx].flags & 0x1000) != 0;
+            // best key held for each stage, two bits each
+            panel->i = Slot50_table[g_02171df8.idx].b5 >> 2;
+            panel->j = Slot50_table[g_02171df8.idx].b5;
+            panel->k = Slot50_table[g_02171df8.idx].b5 >> 4;
+            // wins, total rupees
+            panel->f8 = Slot50_table[g_02171df8.idx].h6;
+            panel->f12 = Slot50_table[g_02171df8.idx].f24;
+            panel->f16 = (u32)previousF16;
         }
     }
 }
 
-// rom: 0x020a3570 func_020a3570
-void func_020a3570(Out2* o) {
-    char* ctx = (char*)GetGlobalContext();
-    u8* p = WmManager_instance();
-    int t;
-    if (_Z11Game_IsBusyv(GetGlobalContext())) t = g_0212c504; else t = *p;
-    int k = g_0212c7c8.b7;
-    if (g_0212c7c8.b3) k = 2;
-    o->f0 = data_020de6c4[k];
-    o->f4 = g_0212c7c8.b4;
-    o->f8 = g_0212c7c8.w28 / 60;
-    o->f12 = g_0212c53c->a;
-    o->f16 = g_0212c53c->b;
-    o->f20 = g_0212c53c->c;
-    o->f24 = _Z11Game_IsBusyv(GetGlobalContext()) ? g_0212c830[t] : g_0212c7c8.b104;
-    o->f28 = t;
-    for (int i = 0; i < 4; i++) {
-        if (i >= g_0212c7c8.n0) {
-            o->arr80[i] = 0;
-            o->p[i].a = 0;
-            o->p[i].b = 0;
+// Screen6_ReadGameState: fills in what the map screen shows (a MapScreenState): the stage's title and time, this
+// console's player's levels and rupee shards, and where the players and the place marker are on the map.
+void func_020a3570(Out2* out) {
+    MapScreenState* state = (MapScreenState*)out;
+    char* context = (char*)GetGlobalContext();
+    u8* session = WmManager_instance();
+    int player;
+    if (_Z11Game_IsBusyv(GetGlobalContext())) player = gLocalPlayer; else player = *session;
+    int area = gStage.area;
+    if (gStage.variant) area = AREA_OF_VARIANTS;
+    state->titleIndex = gAreaTitles[area];
+    state->subtitleIndex = gStage.level;
+    state->seconds = gStage.timer / FRAMES_PER_SECOND;
+    state->levels[0] = gCurrentPlayer->swordLevel;
+    state->levels[1] = gCurrentPlayer->defenseLevel;
+    state->levels[2] = gCurrentPlayer->upgradeC;
+    // Playing alone, both characters share the first player's shards
+    state->rupeeShards = _Z11Game_IsBusyv(GetGlobalContext()) ? gRupeeShards[player] : gStage.rupeeShards[0];
+    state->localPlayer = player;
+    for (int i = 0; i < MAP_SCREEN_PLAYERS; i++) {
+        if (i >= gStage.playerCount) {
+            state->isPlaying[i] = 0;
+            state->pos[i][0] = 0;
+            state->pos[i][1] = 0;
         } else {
-            EntB* e = &En_table[i];
-            if (e && e->sub) {
-                o->arr80[i] = 1;
-                o->p[i].a = e->sub->s50 * 144 / 1008;
-                o->p[i].b = e->sub->s54 * 144 / 1008;
-                if (func_0209eb58(ctx + 504, i)) o->arr32[i] = 0;
+            MapPlayer* record = &gPlayers[i];
+            if (record && record->actor) {
+                state->isPlaying[i] = 1;
+                state->pos[i][0] = TO_MAP_PIXELS(record->actor->x);
+                state->pos[i][1] = TO_MAP_PIXELS(record->actor->y);
+                if (Hud_HasPlayerPinged(context + CONTEXT_HUD, i)) state->pingTimer[i] = 0;
             }
         }
     }
-    o->f96 = g_0212c7c8.s128 * 144 / 1008;
-    o->f100 = g_0212c7c8.s130 * 144 / 1008;
+    state->placeX = TO_MAP_PIXELS(gStage.placeX);
+    state->placeY = TO_MAP_PIXELS(gStage.placeY);
 }
 
 // rom: 0x020a3778 func_020a3778
@@ -834,6 +868,6 @@ void func_020a39e8(u32 owner, u32 target)
         g->target = target;
     }
     g->lockDepth++;
-    func_02019718(st);
+    R1h_EnableIrq(st);
 }
 #pragma optimize_for_size reset

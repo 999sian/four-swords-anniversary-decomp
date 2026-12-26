@@ -1,5 +1,6 @@
 extern "C" void* state_handlers_020d92c0[];
 #include "region.h"
+#include "g_20617e4.h"
 typedef unsigned char u8; typedef unsigned short u16; typedef short s16; typedef unsigned int u32;
 
 extern "C" void func_0204fd40(...);
@@ -43,52 +44,54 @@ extern "C" void func_020617e4(void* self)
         func_02061818(self);
 }
 
-// rom: 0x2061818 func_02061818
+// Turns the actor into map tiles: writes its square block (corners, edges and middle) into the map
+// at its position, then frees the actor. A one-cell block waits until func_02085ccc returns 0.
 extern "C" void func_02061818(void* self)
 {
-    u16 d = F(u8, self, 0xa) * 8;
-    u16 pos = (((F(s16, self, 0x32) - d) - F(u16, g_0212c648, 0x18)) >> 4)
-            | ((((F(s16, self, 0x36) - d) - F(u16, g_0212c648, 0x1a)) >> 4) << 6);
-    switch (F(u8, self, 0xa)) {
+    BlockActor* block = (BlockActor*)self;
+    u16 halfSize = block->size * 8;
+    u16 cell = (((block->x - halfSize) - ((MapOrigin*)g_0212c648)->x) >> 4)
+             | ((((block->y - halfSize) - ((MapOrigin*)g_0212c648)->y) >> 4) << 6);
+    switch (block->size) {
     case 1:
-        PUT(F(u32, self, 0x60), pos + 0);
-        PUT(0x140, pos + 1);
-        PUT(0x141, pos + 0x40);
-        PUT(0x142, pos + 0x41);
+        PUT(block->topLeftTile, cell + 0);
+        PUT(TILE_BLOCK_TOP_RIGHT, cell + 1);
+        PUT(TILE_BLOCK_BOTTOM_LEFT, cell + MAP_ROW);
+        PUT(TILE_BLOCK_BOTTOM_RIGHT, cell + MAP_ROW + 1);
         break;
     case 2:
-        PUT(F(u32, self, 0x60), pos + 0);
-        PUT(0x143, pos + 1);
-        PUT(0x140, pos + 2);
-        PUT(0x145, pos + 0x40);
-        PUT(0x147, pos + 0x41);
-        PUT(0x146, pos + 0x42);
-        PUT(0x141, pos + 0x80);
-        PUT(0x144, pos + 0x81);
-        PUT(0x142, pos + 0x82);
+        PUT(block->topLeftTile, cell + 0);
+        PUT(TILE_BLOCK_TOP, cell + 1);
+        PUT(TILE_BLOCK_TOP_RIGHT, cell + 2);
+        PUT(TILE_BLOCK_LEFT, cell + MAP_ROW);
+        PUT(TILE_BLOCK_MIDDLE, cell + MAP_ROW + 1);
+        PUT(TILE_BLOCK_RIGHT, cell + MAP_ROW + 2);
+        PUT(TILE_BLOCK_BOTTOM_LEFT, cell + 2 * MAP_ROW);
+        PUT(TILE_BLOCK_BOTTOM, cell + 2 * MAP_ROW + 1);
+        PUT(TILE_BLOCK_BOTTOM_RIGHT, cell + 2 * MAP_ROW + 2);
         break;
     case 3:
-        PUT(F(u32, self, 0x60), pos + 0);
-        PUT(0x143, pos + 1);
-        PUT(0x143, pos + 2);
-        PUT(0x140, pos + 3);
-        PUT(0x145, pos + 0x40);
-        PUT(0x147, pos + 0x41);
-        PUT(0x147, pos + 0x42);
-        PUT(0x146, pos + 0x43);
-        PUT(0x145, pos + 0x80);
-        PUT(0x147, pos + 0x81);
-        PUT(0x147, pos + 0x82);
-        PUT(0x146, pos + 0x83);
-        PUT(0x141, pos + 0xc0);
-        PUT(0x144, pos + 0xc1);
-        PUT(0x144, pos + 0xc2);
-        PUT(0x142, pos + 0xc3);
+        PUT(block->topLeftTile, cell + 0);
+        PUT(TILE_BLOCK_TOP, cell + 1);
+        PUT(TILE_BLOCK_TOP, cell + 2);
+        PUT(TILE_BLOCK_TOP_RIGHT, cell + 3);
+        PUT(TILE_BLOCK_LEFT, cell + MAP_ROW);
+        PUT(TILE_BLOCK_MIDDLE, cell + MAP_ROW + 1);
+        PUT(TILE_BLOCK_MIDDLE, cell + MAP_ROW + 2);
+        PUT(TILE_BLOCK_RIGHT, cell + MAP_ROW + 3);
+        PUT(TILE_BLOCK_LEFT, cell + 2 * MAP_ROW);
+        PUT(TILE_BLOCK_MIDDLE, cell + 2 * MAP_ROW + 1);
+        PUT(TILE_BLOCK_MIDDLE, cell + 2 * MAP_ROW + 2);
+        PUT(TILE_BLOCK_RIGHT, cell + 2 * MAP_ROW + 3);
+        PUT(TILE_BLOCK_BOTTOM_LEFT, cell + 3 * MAP_ROW);
+        PUT(TILE_BLOCK_BOTTOM, cell + 3 * MAP_ROW + 1);
+        PUT(TILE_BLOCK_BOTTOM, cell + 3 * MAP_ROW + 2);
+        PUT(TILE_BLOCK_BOTTOM_RIGHT, cell + 3 * MAP_ROW + 3);
         break;
     default:
         if (((int (*)(void*))func_02085ccc)(self) != 0)
             return;
-        PUT(0x136, pos);
+        PUT(TILE_SMALL_BLOCK, cell);
         break;
     }
     Ent_Free(self);

@@ -38,8 +38,8 @@
 0x02011094	Call_fn_02010c38	56	arm	MATCH	src/carve/g_0201005c.cpp	56 bytes, 2 relocs masked
 0x02011938	FSi_OpenFileDirectCommand	36	arm	MATCH	src/carve/g_0201005c.cpp	36 bytes, 0 relocs masked
 0x020119bc	Cls_020c90c0_vf08	8	arm	MATCH	src/carve/g_0201005c.cpp	8 bytes, 0 relocs masked
-0x02011a94	Cls_020c90c0_vf13	68	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
-0x02011ad8	Cls_020c90c0_vf14	68	arm	MATCH	src/carve/g_0201005c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
+0x02011a94	FSi_RomArchive_ReadFile	68	arm	MATCH	src/carve/g_0201005c.cpp	Real C implementation; PAL/USA/JPN live compiled+linked function bytes exact, unmasked; live-sdk-proof/result.json.
+0x02011ad8	FSi_RomArchive_WriteFile	68	arm	MATCH	src/carve/g_0201005c.cpp	Real C implementation; PAL/USA/JPN live compiled+linked function bytes exact, unmasked; live-sdk-proof/result.json.
 0x02011fc4	Cls_020c90c0_vf28	28	arm	MATCH	src/carve/g_0201005c.cpp	28 bytes, 0 relocs masked
 0x02011fe0	Cls_020c90c0_vf29	28	arm	MATCH	src/carve/g_0201005c.cpp	28 bytes, 0 relocs masked
 0x02011ffc	Calls_fn_0201276c	48	arm	MATCH	src/carve/g_0201005c.cpp	48 bytes, 1 relocs masked
@@ -1059,8 +1059,8 @@
 0x020a4e8c	func_020a4e8c	84	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; installed complete regional bytes exact; ARM9 focused/strict9/9 per region, data201/201,39 isolated links and main/fresh CI19/19 pass; all six native ARM7/ARM7i images and whole ROMs exact
 0x020a4f30	func_020a4f30	12	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was Init_50_54 in src/trivial/gen/t0_021.c
 0x020a4f3c	func_020a4f3c	8	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was SetInt_58 in src/trivial/gen/t0_021.c
-0x020a4f80	Cls_021249a4__dt1	52	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
-0x020a4fb4	Cls_021249a4__dt2	60	arm	MATCH	src/carve/g_020a4a80.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict 28/28 per region, data 159/159 and 21 isolated links pass; main/fresh CI 17/17 with byte-identical complete source links and ROM rebuilds
+0x020a4f80	_ZN10ListWidgetD1Ev	52	arm	MATCH	src/carve/g_020a4a80.cpp	Decompiled list-widget C/C++ implementation; PAL/USA/JPN complete source-swap images byte-identical.
+0x020a4fb4	_ZN10ListWidgetD0Ev	60	arm	MATCH	src/carve/g_020a4a80.cpp	Decompiled list-widget C/C++ implementation; PAL/USA/JPN complete source-swap images byte-identical.
 0x020a510c	func_020a510c	8	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was SetInt_64 in src/trivial/gen/t0_021.c
 0x020a5114	func_020a5114	8	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was SetInt_68 in src/trivial/gen/t0_021.c
 0x020a520c	List_FillFromItems	20	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was Tail_fn_020a5220 in src/trivial/gen/t0_001.c
@@ -1071,11 +1071,11 @@
 0x020a58b4	func_020a58b4	28	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was IndirectCall in src/trivial/gen/t0_007.c
 0x020a590c	func_020a590c	160	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was Calls_fn_020a59ac in src/trivial/gen/t0_015.c
 0x020a5a44	func_020a5a44	20	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was Tiny_14_020a5a44 in src/trivial/gen/t0_004.c
-0x020a5d38	Cls_021249a4_vf00	12	arm	MATCH	src/carve/g_020a4a80.cpp	ROM asm transcription under the dsd symbol; was a generated C body in src/trivial/gen/t0_000.c
+0x020a5d38	_ZNK10ListWidget4vf00Ej	12	arm	MATCH	src/carve/g_020a4a80.cpp	Decompiled list-widget C/C++ implementation; PAL/USA/JPN complete source-swap images byte-identical.
 0x020a6658	Calls_fn_0209b3d8_020a6658	152	arm	MATCH	src/carve/g_020a6480.cpp	ROM asm transcription.
 0x020a66f0	Calls_fn_0209b3d8_020a66f0	152	arm	MATCH	src/carve/g_020a6480.cpp	ROM asm transcription.
 0x020a74d4	Calls_fn_020a723c	40	arm	MATCH	src/carve/g_020a74cc.cpp	40 bytes, 5 relocs masked
-0x020a78f4	Cls_02124b80_vf04	36	arm	MATCH	src/carve/g_020a74cc.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
+0x020a78f4	_ZN12Cls_02124b804vf04Ev	36	arm	MATCH	src/carve/g_020a74cc.cpp	Native C++ method/call contract; strict PAL/USA/JPN function bytes preserved by CCardCleanCutover proofs; inherited cluster mismatches remain explicitly open.
 0x020a8138	Tail_fn_020a7a60_020a8138	16	arm	MATCH	src/carve/g_020a74cc.cpp	16 bytes, 1 relocs masked
 0x020a8148	Tail_fn_020a7a60_020a8148	16	arm	MATCH	src/carve/g_020a74cc.cpp	16 bytes, 1 relocs masked
 0x020a8158	CARD_LockBackup	16	arm	MATCH	src/carve/g_020a74cc.cpp	16 bytes, 1 relocs masked

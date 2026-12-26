@@ -55,6 +55,7 @@ endif
 ROM := $(EXTRACT)/arm9/arm9.bin
 DSDCFG := $(MODEL)/config.yaml
 DSDIN := $(MODEL)/delinks.txt $(MODEL)/symbols.txt $(MODEL)/relocs.txt $(DSDCFG) $(ROM)
+SOURCE_LAYOUT := dsd/arm9/source_layout.json
 REGION_FLAGS := -DREGION_$(shell echo $(REGION) | tr a-z A-Z)=1
 AS_REGION_FLAGS := -DREGION_PAL=$(if $(filter pal,$(REGION)),1,0) \
                    -DREGION_USA=$(if $(filter usa,$(REGION)),1,0) \
@@ -62,7 +63,7 @@ AS_REGION_FLAGS := -DREGION_PAL=$(if $(filter pal,$(REGION)),1,0) \
 
 ifneq ($(REGION),pal)
 # The USA/JPN models are generated from the PAL model by tools/region_port.py.
-$(MODEL)/delinks.txt $(MODEL)/symbols.txt $(MODEL)/relocs.txt $(DSDCFG) &: tools/region_port.py dsd/arm9/delinks.txt dsd/arm9/symbols.txt dsd/arm9/relocs.txt dsd/arm9/lcf_aliases.txt $(wildcard dsd/arm9/data_boundaries.tsv)
+$(MODEL)/delinks.txt $(MODEL)/symbols.txt $(MODEL)/relocs.txt $(DSDCFG) &: tools/region_port.py tools/source_layout.py dsd/arm9/delinks.txt dsd/arm9/symbols.txt dsd/arm9/relocs.txt dsd/arm9/lcf_aliases.txt $(wildcard dsd/arm9/data_boundaries.tsv $(SOURCE_LAYOUT))
 	@python3 tools/region_port.py --region $(REGION) --dsd "$(DSD)"
 endif
 
@@ -89,17 +90,14 @@ AS_FLAGS := -c -16 -ads -proc arm5TE
 # Sources live in subdirectories and include each other's headers (src/state/*.cpp includes
 # m2d headers, etc.), so every source directory is on the include path.
 SRC_DIRS := src $(sort $(dir $(wildcard src/*/))) $(sort $(dir $(wildcard src/*/*/)))
-ROMASM_DIR := build/romasm/$(REGION)
-ROMASM_STAMP := $(ROMASM_DIR)/.stamp
-INC      := $(foreach d,$(SRC_DIRS),-i $(d)) -i $(ROMASM_DIR)
+INC      := $(foreach d,$(SRC_DIRS),-i $(d))
 LD_FLAGS := -main _start -nodead
 
 # Translation units = the file headers of delinks.txt (module sections are indented, files are not).
 # A unit has a source when a file of that exact path exists; its compiled twin is build/<path>.o.
 TUS = $(shell sed -n 's/^\([^ \#][^:]*\):$$/\1/p' $(MODEL)/delinks.txt)
-# Compile all existing carved source TUs for either target; source compilation
-# is separate from the smaller, directly proven USA source-swap layout.
-SOURCE_TUS := $(shell sed -n 's/^\([^ \#][^:]*\):$$/\1/p' dsd/arm9/delinks.txt)
+# Registered emitters need not share their physical DSD owner headings.
+SOURCE_TUS := $(sort $(shell sed -n 's/^\([^ \#][^:]*\):$$/\1/p' dsd/arm9/delinks.txt) $(if $(wildcard $(SOURCE_LAYOUT)),$(shell $(PYTHON) tools/source_layout.py sources --manifest $(SOURCE_LAYOUT))))
 # Also compile the recovered regional switch, whose USA/PAL code differs,
 # although its full TU has not yet earned a whole-source carve in either ROM.
 SRC_TUS := $(wildcard $(SOURCE_TUS) src/regions/r3_c4.cpp src/asm/*.s)
@@ -177,54 +175,59 @@ src/data/generated/sound_channel_amplitudes.inc: tools/gen_sound_channel_amplitu
 
 $(BUILD)/src/data/sound_channel_amplitudes.o: src/data/generated/sound_channel_amplitudes.inc
 
-$(ROMASM_STAMP): tools/gen_romasm.py tools/romasm_recipes.tsv $(ROM)
-	@python3 tools/gen_romasm.py --region $(REGION)
+SCREEN10_DIR := build/private/$(REGION)
+$(SCREEN10_DIR)/Screen10_TextTail.inc: tools/gen_screen10_tail.py $(ROM) $(BUILD)/.inputs
+	@$(PYTHON) tools/gen_screen10_tail.py $(REGION)
 
-$(BUILD)/%.o: %.c $(HEADERS) $(BUILD)/.inputs $(ROMASM_STAMP) | wire
+$(BUILD)/src/state/c6_Screen10.o: private INC += -i $(SCREEN10_DIR)
+$(BUILD)/src/state/c6_Screen10.o: $(SCREEN10_DIR)/Screen10_TextTail.inc
+
+ROMASM_DIR := build/romasm/$(REGION)
+$(ROMASM_DIR)/.stamp: tools/gen_romasm.py tools/romasm_recipes.tsv $(ROM)
+	@$(PYTHON) tools/gen_romasm.py --region $(REGION)
+
+$(BUILD)/src/asm/Asm2.o: private AS_FLAGS += -i $(ROMASM_DIR)
+$(BUILD)/src/asm/Asm2.o: $(ROMASM_DIR)/.stamp
+
+$(BUILD)/%.o: %.c $(HEADERS) $(BUILD)/.inputs | wire
 	@mkdir -p $(dir $@)
 	@cd $(LINK) && $(CC) $(CC_FLAGS) $(REGION_FLAGS) $(INC) -o $@ $<
 	@python3 tools/arm9_interworking.py --model $(MODEL) --objects $@
 
-$(BUILD)/%.o: %.cpp $(HEADERS) $(BUILD)/.inputs $(ROMASM_STAMP) | wire
+$(BUILD)/%.o: %.cpp $(HEADERS) $(BUILD)/.inputs | wire
 	@mkdir -p $(dir $@)
 	@cd $(LINK) && $(CC) $(CC_FLAGS) $(REGION_FLAGS) $(INC) -lang c++ -o $@ $<
 	@python3 tools/arm9_interworking.py --model $(MODEL) --objects $@
-$(BUILD)/%.o: %.s tools/gen_data_unit.py tools/region_port.py $(BUILD)/.inputs $(ROMASM_STAMP) | wire
+$(BUILD)/%.o: %.s tools/gen_data_unit.py tools/region_port.py $(BUILD)/.inputs | wire
 	@mkdir -p $(dir $@)
-	@cd $(LINK) && $(AS) $(AS_FLAGS) $(AS_REGION_FLAGS) -i $(ROMASM_DIR) -o $@ $<
+	@cd $(LINK) && $(AS) $(AS_FLAGS) $(AS_REGION_FLAGS) -o $@ $<
 	@case "$<" in src/carve_data/*.s) python3 tools/gen_data_unit.py --trim-object "$@" --source "$<" --region $(REGION) ;; esac
 
 # --- link-src: compiled objects replace their delinked twins ------------------------------
-# The LCF names objects by basename only, so twins are interchangeable; no relayout needed.
+# Unregistered twins keep their normal layout; registered whole sections use the same LCF.
 #   make link-src                               swap in every unit that has a source
 #   make link-src SWAP=src/data/s7_Subtask.cpp  swap in one TU (the byte-identity proof)
 SWAP      ?=
-SWAP_TUS = $(if $(SWAP),$(SWAP),$(wildcard $(TUS)))
+SWAP_TUS = $(if $(wildcard $(SOURCE_LAYOUT)),$(shell $(PYTHON) tools/source_layout.py select --model $(MODEL) --manifest $(SOURCE_LAYOUT) --swap $(SWAP)),$(if $(SWAP),$(SWAP),$(wildcard $(TUS))))
 SWAP_OBJS = $(patsubst %.s,$(BUILD)/%.o,$(patsubst %.c,$(BUILD)/%.o,$(patsubst %.cpp,$(BUILD)/%.o,$(SWAP_TUS))))
-SWAPPED = for o in $$(find $(BUILD)/delinks -name '*.o' | sort); do t=$(BUILD)/$${o\#$(BUILD)/delinks/}; \
-	case " $(SWAP_OBJS) " in *" $$t "*) ;; *) echo $$o;; esac; done
 
-link-src: $(BUILD)/.delink.stamp $(SWAP_OBJS) tools/arm9_interworking.py | wire
-	@for tu in $(SWAP_TUS); do \
-	    grep -Fxq "$$tu:" $(MODEL)/delinks.txt || { \
-	      echo "ERROR: $$tu is not a proven carved unit for $(REGION); refusing vacuous source swap."; exit 1; }; \
-	    test -f "$$tu" || { echo "ERROR: missing source $$tu"; exit 1; }; \
-	  done
+link-src: $(BUILD)/.delink.stamp $(SWAP_OBJS) tools/arm9_interworking.py tools/source_layout.py $(wildcard $(SOURCE_LAYOUT)) | wire
 	@rm -rf $(BUILD)/link-src && mkdir -p $(BUILD)/link-src/build
-	@cp $(BUILD)/arm9.lcf $(BUILD)/link-src/arm9.lcf
-	@python3 -c "from pathlib import Path;p=Path('$(BUILD)/link-src/arm9.lcf');s=p.read_text();k='ALIGNALL(4);';assert s.count(k)<=1;p.write_text(s.replace(k,'ALIGNALL(1);',1))"
 	@python3 tools/arm9_interworking.py --model $(MODEL) --objects $(SWAP_OBJS) --report $(BUILD)/link-src/interworking.json
+	@$(PYTHON) tools/source_layout.py prepare --model $(MODEL) --manifest $(SOURCE_LAYOUT) --build $(BUILD) --output $(BUILD)/link-src --lcf $(BUILD)/arm9.lcf --swap $(SWAP)
+	@python3 -c "from pathlib import Path;p=Path('$(BUILD)/link-src/arm9.lcf');s=p.read_text();k='ALIGNALL(4);';assert s.count(k)<=1;p.write_text(s.replace(k,'ALIGNALL(1);',1))"
 	@cd $(LINK) && $(LD) $(LD_FLAGS) -o $(BUILD)/link-src/arm9.elf $(BUILD)/link-src/arm9.lcf \
-		$$($(SWAPPED)) $(SWAP_OBJS) 2>&1 \
+		$$(cat $(BUILD)/link-src/objects.txt) 2>&1 \
 		| grep -v -e 'Usage Warning' -e "Environment variable 'MW" ; test $${PIPESTATUS[0]} -eq 0
+	@$(PYTHON) tools/source_layout.py verify --output $(BUILD)/link-src --elf $(BUILD)/link-src/arm9.elf
 	@python3 tools/cmp_rom.py $(BUILD)/link-src/build/arm9.bin $(ROM)
 
 # --- unit gate -----------------------------------------------------------------------------
-# Fast check: every compiled unit must occupy the same .text extent as its ROM twin.
+# Fast check: all executable inputs and complete registered physical spans must fit.
 # A conversion that changes the unit size cannot reproduce the image, even if it compiles.
 .PHONY: unit-sizes
 unit-sizes:
-	@$(PYTHON) tools/check_unit_sizes.py $(UNIT_SIZE_FLAGS)
+	@$(PYTHON) tools/check_unit_sizes.py --region $(REGION) $(UNIT_SIZE_FLAGS)
 
 # Authoritative proof for one unit: byte-identical in all three regions.
 .PHONY: proof
@@ -236,7 +239,7 @@ proof:
 	done
 
 # --- objdiff ---------------------------------------------------------------------------
-$(OBJDIFF_CFG): $(DSDIN) tools/fix_objdiff.py
+$(OBJDIFF_CFG): $(DSDIN) tools/fix_objdiff.py tools/source_layout.py $(wildcard $(SOURCE_LAYOUT))
 	@mkdir -p $(dir $@)
 	@"$(DSD)" objdiff -c $(DSDCFG) -o $(dir $@) --skip-absent-objects >/dev/null
 	@python3 tools/fix_objdiff.py $@ --region $(REGION)
@@ -305,6 +308,9 @@ ARM9I_AUTOLOAD0_ADDR := $(if $(filter pal,$(REGION)),021870C0,$(if $(filter usa,
 ARM9I_AUTOLOAD0_ROM := $(ARM9I_IMAGE_DIR)/arm9i_autoload0_$(ARM9I_AUTOLOAD0_ADDR).bin
 ARM9I_AUTOLOAD0 := $(BUILD)/arm9i/arm9i_autoload0_$(ARM9I_AUTOLOAD0_ADDR).bin
 
+src/arm9i/arm9i_pal.s src/arm9i/arm9i_usa.s src/arm9i/arm9i_jpn.s &: tools/gen_arm9i_source.py tools/arm7_blob_to_asm.py tools/link_arm7.py src/arm9i/static_gaps.inc dsd/arm9i/native_functions.tsv extract_twl/arm9i.bin extract_twl/usa/arm9i.bin extract_twl/jpn/arm9i.bin
+	@python3 tools/gen_arm9i_source.py
+
 $(ARM9I_IMAGE_OBJ): $(ARM9I_IMAGE_SRC) | wire
 	@mkdir -p $(dir $@)
 	@cd $(LINK) && $(AS) $(AS_FLAGS) -o $@ $<
@@ -361,8 +367,20 @@ export OBJCOPY ARM_OBJDUMP
 BLOB_BIN := $(BUILD)/blob/secure_area.bin
 BLOB_OBJ := $(BUILD)/src/blob/secure_area.o
 
-src/arm7/arm7.s: tools/arm7_blob_to_asm.py tools/link_arm7.py dsd/arm7/native_functions.tsv $(ARM7_ROM)
+# Private KEY1 input; escape spaces only for Make's prerequisite parser.
+ARM7_BIOS ?=
+export ARM7_BIOS
+empty :=
+space := $(empty) $(empty)
+
+src/blob/secure_area.s: tools/gen_blob_unit.py tools/decrypt_secure.py tools/rom_assets.py tools/build_paths.py tools/codegen_matrix.py src/blob/secure_stubs.s src/blob/secure_layout.tsv extract/arm9/arm9.bin extract_usa/arm9/arm9.bin extract_jpn/arm9/arm9.bin $(wildcard rom_assets/*/manifest.tsv) $(subst $(space),\ ,$(ARM7_BIOS))
+	@python3 tools/gen_blob_unit.py --force
+
+src/arm7/arm7.s: tools/arm7_blob_to_asm.py tools/link_arm7.py src/arm7/static_gaps.inc dsd/arm7/native_functions.tsv $(ARM7_ROM)
 	@python3 tools/arm7_blob_to_asm.py --image $(ARM7_ROM) --region $(REGION)
+
+src/arm7i/arm7i.s: tools/gen_arm7i_source.py tools/arm7_blob_to_asm.py tools/link_arm7.py src/arm7i/static_gaps.inc dsd/arm7i/native_functions.tsv extract_twl/arm7i.bin extract_twl/usa/arm7i.bin extract_twl/jpn/arm7i.bin
+	@python3 tools/gen_arm7i_source.py
 
 # Raw ARM7 gaps need only the assembler: no ARM9 model, inputs fingerprint or romasm stamp.
 $(ARM7_OBJ): src/arm7/arm7.s | wire
@@ -431,6 +449,7 @@ assets: tools/generated_units.txt
 	@python3 tools/region_port.py --region usa --dsd "$(DSD)"
 	@python3 tools/region_port.py --region jpn --extract "$(ROM_JPN)" --dsd "$(DSD)"
 	@python3 tools/region_port.py --region jpn --dsd "$(DSD)"
+	@$(PYTHON) tools/gen_screen10_tail.py pal usa jpn
 	@cmp extract/arm7/arm7.bin extract_usa/arm7/arm7.bin
 	@cmp extract/arm7/arm7.bin extract_jpn/arm7/arm7.bin
 	@python3 tools/arm7_blob_to_asm.py
@@ -440,5 +459,5 @@ assets: tools/generated_units.txt
 	@python3 tools/gen_data_unit.py --all --force
 	@python3 tools/gen_bss_unit.py --force
 	@python3 tools/w3_data_gen.py --sources-only
-	@python3 tools/gen_ads_unit.py tools/generated_units.txt
-	@python3 tools/gen_romasm.py
+	@$(PYTHON) tools/gen_ads_unit.py tools/generated_units.txt
+	@$(PYTHON) tools/gen_romasm.py

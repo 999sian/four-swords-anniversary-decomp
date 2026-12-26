@@ -160,32 +160,43 @@ void Sprite_ResetAnimState(Cam* s)
 }
 
 // rom: 0x02050880 Palette_Blend
-extern "C++" void Palette_Blend(int a, int b)
+#pragma opt_lifetimes reset
+void Palette_Blend(int a, int b)
 {
-    u32 scaled = a * 8;
-    u32 blend = scaled * b;
-    int inverse = 256 - b;
-    u16* src = (u16*)g_0216fd04;
-    u16* dst = (u16*)g_02170104;
-    u8 bank = 0;
+    u32 source;
+    u8 bank;
+    u32 destination;
+    u8 count;
+    u32 blend, inverse;
+    blend = (a << 3) * b;
+    inverse = 0x100 - b;
+    source = (u32)g_0216fd04;
+    destination = (u32)g_02170104;
+    bank = 0;
     do {
-        u8 count = 16;
+        count = 16;
         do {
-            u32 color = *src++;
+            unsigned int pixel = *(unsigned short*)source;
+            unsigned int red, blue;
+            int green;
+            source += 2;
             --count;
-            u32 upper = color >> 5;
-            u32 red = (color & 31) << 3;
-            u32 green = (upper & 31) << 3;
-            u32 blue = ((upper >> 5) & 31) << 3;
+            red = (pixel & 31) * 8;
+            pixel >>= 5;
+            green = (pixel & 31) * 8;
+            pixel >>= 5;
+            blue = (pixel & 31) * 8;
             red = red * inverse + blend;
-            green = green * inverse + blend;
+            green = (unsigned int)green * inverse + blend;
             blue = blue * inverse + blend;
-            *dst++ = ((green >> 11) << 5) | (red >> 11) | ((blue >> 11) << 10);
-        } while (count != 0);
-        ++bank;
-    } while (bank < 32);
+            red >>= 11;
+            green = (unsigned int)green >> 11;
+            blue >>= 11;
+            *(unsigned short*)destination = (green << 5) | red | (blue << 10);
+            destination += 2;
+        } while (count);
+    } while (++bank < 32);
 }
-
 // rom: 0x02050910 func_02050910
 extern "C" void func_02050910(void)
 {
@@ -590,10 +601,10 @@ void StateMachineA(void)
 
 // rom: 0x02051508 StateMachine_B
 extern "C" void Calls_fn_02015af8(int);
-#pragma push
-#pragma opt_strength_reduction off
+#pragma opt_foldconstants off
 extern "C" void StateMachine_B(void)
 {
+struct Disp{ u8 phase; u8 p0[0x16b]; Cam cam; u8 p1[0x34]; Cam bg; };
 u8 s=G_VID->state;
 switch(s){
 case 0:{
@@ -633,17 +644,16 @@ case 3:
  G_VID->timer=(u16)(G_VID->timer-1);
  if(!G_VID->timer)g_021349c0[0]=s+1;break;
 case 4:{
- Cam* cam = reinterpret_cast<Cam*>(REGW(0x0212c648,0x0212c628,0x0212c708));
- if(cam->scrollY>16){
- cam->scrollY=cam->scrollY-8;
- ((Cam*)g_0212c75c)->width=cam->scrollY;
- ((Cam*)g_0212c75c)->scrollCopy=((Cam*)g_0212c75c)->width;
+ if(((Disp*)g_0212c4dc)->cam.scrollY>16){
+ ((Disp*)g_0212c4dc)->cam.scrollY=((Disp*)g_0212c4dc)->cam.scrollY-8;
+ ((Disp*)g_0212c4dc)->bg.width=((Disp*)g_0212c4dc)->cam.scrollY;
+ ((Disp*)g_0212c4dc)->bg.scrollCopy=((Disp*)g_0212c4dc)->bg.width;
  break;
  }
- cam->scrollY=16;
- ((Cam*)g_0212c75c)->width=16;
+ ((Disp*)g_0212c4dc)->cam.scrollY=16;
+ ((Disp*)g_0212c4dc)->bg.width=16;
  g_021349c0[0]=s+1;
- ((Cam*)g_0212c75c)->scrollCopy=16;
+ ((Disp*)g_0212c4dc)->bg.scrollCopy=16;
  G_VID->timer=40;a5_sound(0x1af);break;
 }
 case 5:
@@ -675,20 +685,19 @@ case 9:
 case 10:Scroll_EaseStep();break;
 case 11:{
  if(!(*(u16*)g_frameCounter&1))break;
- Cam* cam = reinterpret_cast<Cam*>(REGW(0x0212c648,0x0212c628,0x0212c708));
- if(cam->scrollY<0x88){
- cam->scrollY=cam->scrollY+1;
- ((Cam*)g_0212c75c)->width=cam->scrollY;
- ((Cam*)g_0212c75c)->scrollCopy=((Cam*)g_0212c75c)->width;break;
+ if(((Disp*)g_0212c4dc)->cam.scrollY<0x88){
+ ((Disp*)g_0212c4dc)->cam.scrollY=((Disp*)g_0212c4dc)->cam.scrollY+1;
+ ((Disp*)g_0212c4dc)->bg.width=((Disp*)g_0212c4dc)->cam.scrollY;
+ ((Disp*)g_0212c4dc)->bg.scrollCopy=((Disp*)g_0212c4dc)->bg.width;break;
  }
- cam->scrollY=0x88;
- u8 phase=*(vu8*)g_0212c4dc;
- G_VID->state=4;*(vu8*)g_0212c4dc=phase+1;G_VID->timer=40;break;
+ ((Disp*)g_0212c4dc)->cam.scrollY=0x88;
+ u8 phase=((Disp*)g_0212c4dc)->phase;
+ G_VID->state=4;((Disp*)g_0212c4dc)->phase=phase+1;G_VID->timer=40;break;
 }
 default:break;
 }
 }
-#pragma pop
+#pragma opt_foldconstants reset
 // rom: 0x0205193c ResetState
 void ResetState(void)
 {
@@ -1111,6 +1120,7 @@ extern "C" void Video_ScanlineDispatch2(void)
 
 // rom: 0x020527f0 Video_InitVRAM
 #include "regiona7_vram_proto.h"
+#include "regiona7_palette_qualified.h"
 extern "C" u8 a26_ccb0[];
 extern "C" u8 a26_dd90[];
 extern "C" void Video_InitVRAM(void)
@@ -1207,19 +1217,16 @@ void UpdateFlags(void)
 }
 
 // rom: 0x02052b3c CameraUpdate
-#pragma push
-#pragma opt_lifetimes off
-void CameraUpdate(void)
+#pragma scheduling off
+extern "C" u8 g_02171df8[];
+extern "C" void Wireless_Update(void)
 {
-    Sel* selected = (Sel*)REGW(0x2171df8,0x2171dd8,0x2171eb8);
     Cam* v;
     void* session;
     int state;
     int count;
     int i;
     void* entry;
-    int stride = 80;
-    count = 0;
     session = GetWirelessSession();
     void* ctx = GetGlobalContext();
     v = G_VID;
@@ -1230,33 +1237,32 @@ void CameraUpdate(void)
         if (!v->timer && (*(u16*)g_0212c510 & 2)) {
             ((Cam*)g_0212c4dc)->state = ((Cam*)g_0212c4dc)->state - 1;
             func_0202811c();
-            Cls_020463f0(count);
-            Palette_Blend(((u8*)&G_CAM->counter)[1], count);
-            G_CAM->objptr = count - 1;
+            Cls_020463f0(0);
+            Palette_Blend(((u8*)&G_CAM->counter)[1], 0);
+            G_CAM->objptr = -1;
             func_02050910();
-            v->counter = count;
+            v->counter = 0;
             return;
         }
         if (func_020280e0() & 64) {
             if (++((WirelessVideoView*)v)->heldFrames <= 120) return;
             v->flags |= 128;
             Wireless_UpdateFlags();
-            if (!(*(u16*)g_0212c58c & 9)) {
-            } else {
-                v->state = count;
+            if (*(u16*)g_0212c58c & 9) {
+                v->state = 0;
                 ((Cam*)g_0212c4dc)->state = ((Cam*)g_0212c4dc)->state + 1;
                 g_0212c7c8 = ((u32 (*)(u32))Rand_Spread)(func_020280e0() & 15);
                 func_0202809c();
-                G_CAM->objptr = count - 1;
+                G_CAM->objptr = -1;
                 func_02050910();
                 Pad_SetBlend(3,8);
                 a5_sound(0x80040000);
             }
-            *(u16*)g_0212c58c = count;
+            *(u16*)g_0212c58c = 0;
             return;
         }
         *(volatile u8*)&v->flags &= 127;
-        *(volatile u32*)&((WirelessVideoView*)v)->heldFrames = count;
+        *(volatile u32*)&((WirelessVideoView*)v)->heldFrames = 0;
         return;
     }
     state = Game_MgrCheck(session);
@@ -1271,11 +1277,11 @@ void CameraUpdate(void)
         }
         ((Cam*)g_0212c4dc)->state = ((Cam*)g_0212c4dc)->state - 1;
         func_0202811c();
-        Cls_020463f0(count);
-        Palette_Blend(((u8*)&G_CAM->counter)[1],count);
-        G_CAM->objptr = count - 1;
+        Cls_020463f0(0);
+        Palette_Blend(((u8*)&G_CAM->counter)[1],0);
+        G_CAM->objptr = -1;
         func_02050910();
-        v->counter = count;
+        v->counter = 0;
         return;
     }
     if ((u32)(state-14) <= 1) {
@@ -1294,31 +1300,21 @@ void CameraUpdate(void)
                         Cls_0211b0cc__vptr_user1(session);
                     } while (Game_MgrCheck(session) != 2);
                 }
-                ((void (*)(u16*, const void*))wcscpy)(advert.name, ((SrcB*)g_021350b0)[selected->idx].pad8);
-                u32 nextFlag = (((SrcB*)g_021350b0)[selected->idx].flags & 2) != 0;
-                ((volatile WirelessAdvert*)&advert)->kind = 0;
-                u32 flag0 = (((SrcB*)g_021350b0)[selected->idx].flags & 1) != 0;
-                advert.flag2 = nextFlag;
-                u32 flag1 = (((SrcB*)g_021350b0)[selected->idx].flags & 0x200) != 0;
-                advert.flag1 = flag0;
-                u32 flag2 = (((SrcB*)g_021350b0)[selected->idx].flags & 0x400) != 0;
-                advert.flag200 = flag1;
-                u32 flag3 = (((SrcB*)g_021350b0)[selected->idx].flags & 0x1000) != 0;
-                advert.flag400 = flag2;
-                u32 offset = selected->idx * sizeof(SrcB);
-                advert.flag1000 = flag3;
-                short attributes = *((u8*)(g_021350b5 + offset));
-                advert.attr2 = attributes >> 2;
-                u16 value = *((u16*)(g_021350b6 + offset));
-                advert.attr0 = attributes;
-                u8 mode = *((u8*)(g_021350f8 + offset));
-                unsigned long extra = *((u32*)(g_021350c8 + offset));
-                advert.attr4 = attributes >> 4;
-                advert.value = value;
+                ((void (*)(u16*, const void*))wcscpy)(advert.name, ((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].pad8);
+                advert.kind = 0;
+                advert.flag2 = (((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].flags & 2) != 0;
+                advert.flag1 = (((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].flags & 1) != 0;
+                advert.flag200 = (((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].flags & 0x200) != 0;
+                advert.flag400 = (((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].flags & 0x400) != 0;
+                advert.flag1000 = (((SrcB*)g_021350b0)[((Sel*)g_02171df8)->idx].flags & 0x1000) != 0;
+                u32 offset = ((Sel*)g_02171df8)->idx * sizeof(SrcB);
+                advert.attr2 = *((u8*)(g_021350b5 + offset)) >> 2;
+                advert.attr0 = *((u8*)(g_021350b5 + offset));
+                advert.attr4 = *((u8*)(g_021350b5 + offset)) >> 4;
+                advert.value = *((u16*)(g_021350b6 + offset));
                 advert.reserved = 0;
-                advert.mode = mode;
-                advert.extra = extra;
-                advert.packed = (advert.packed & ~0x3f800000u) | ((mode & 127) << 23);
+                advert.extra = *((u32*)(g_021350c8 + offset));
+                advert.mode = *((u8*)(g_021350f8 + offset));
                 if (!((int (*)(void*,void*,int,WirelessAdvert*))wifi_StartConnect)(session,entry,0x34,&advert)) {
                     a5_sound(64);
                     return;
@@ -1341,9 +1337,8 @@ void CameraUpdate(void)
         if (++((WirelessVideoView*)v)->heldFrames <= 120) return;
         v->flags |= 128;
         Wireless_UpdateFlags();
-        if (!(*(u16*)g_0212c58c & 9)) {
-        } else {
-            v->state = 0;
+        if (*(u16*)g_0212c58c & 9) {
+            G_VID->state = 0;
             ((Cam*)g_0212c4dc)->state = ((Cam*)g_0212c4dc)->state + 1;
             if (state == 8) wifi_SetEntry(session);
             g_0212c7c8 = ((u32 (*)(u32))Rand_Spread)(func_020280e0() & 15);
@@ -1353,13 +1348,13 @@ void CameraUpdate(void)
             Pad_SetBlend(3,8);
             a5_sound(0x80040000);
         }
-        *(u16*)g_0212c58c = count;
+        *(u16*)g_0212c58c = 0;
     } else {
         *(volatile u8*)&v->flags &= 127;
-        *(volatile u32*)&((WirelessVideoView*)v)->heldFrames = count;
+        *(volatile u32*)&((WirelessVideoView*)v)->heldFrames = 0;
     }
 }
-#pragma pop
+#pragma scheduling reset
 // rom: 0x02053114 CheckPalettes
 EXTERN_C_DECL void Display_RestoreCP15(void);
 void Palette_CheckConsistency(void)

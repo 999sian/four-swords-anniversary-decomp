@@ -1,5 +1,5 @@
 // w3_b20a0: empty-virtual (`bx lr`) stubs in the 0x020A0000-0x020B0000 band.
-// Secondary-base thunks at 0x020a6158..0x020a6278 live in src/carve/g_020a6158.cpp.
+// g_020a4a80.cpp emits the ListWidget thunks; source_layout.json routes them to 0x020a6158..0x020a6278.
 // Bare `{}` stubs remain here.
 
 
@@ -36,11 +36,3 @@ struct Cls_021250d8 { void vf02(); };
 void Cls_021250d8::vf02() {}
 
 
-// -0x30 adjust: the secondary virtual base starts after the 0x30-byte primary base.
-struct ThC { int pad[11]; inline virtual void a(); };
-struct Vf07Out;
-struct ThD { inline virtual int vf07(Vf07Out*, int); };
-struct Cls_02124b80 : ThC, ThD {
-    inline int vf07(Vf07Out*, int);     // 0x020a8d78 a3_class_02124b80.cpp
-};
-static Cls_02124b80 s_cls_02124b80_thunk_vtable;

@@ -1,8 +1,8 @@
 // ntmv::m2d application loader TU: the NSCR file wrapper, the OBJ-manager (sprite) helpers, the
 // BG/skin setup, the ManualViewer wiring and the allocation/release helpers.
-// Carved unit 0x020bbf20..0x020bce14 (dsd/arm9/delinks.txt), in ROM order.  The path strings live in
-// ROM data outside this unit, so they are named by their dsd symbols; constructors reached by
-// placement new resolve through their single ROM copy (C1 aliases in dsd/arm9/lcf_aliases.txt).
+// Original loader range 0x020bbf20..0x020bce14 (dsd/arm9/delinks.txt). The native ManualViewer
+// constructor is emitted with its allocation caller in the named .manual_viewer_ctor section.
+// Path strings and the remaining external constructor bindings retain their original ROM symbols.
 // See docs/STRING_XREFS.md ("Resource/UI loader").
 // rom: 0x020bbf20 m2d_LoadNSCR
 // rom: 0x020bbf54 _ZN4ntmv3m2d10ObjManagerC1Ev
@@ -25,7 +25,6 @@
 // rom: 0x020bc51c m2d_ImageFromPath
 // rom: 0x020bc528 func_020bc528
 // rom: 0x020bc574 m2d_TocBgOffset
-// rom: 0x020bc588 func_020bc588
 // rom: 0x020bc6c4 func_020bc6c4
 // rom: 0x020bc78c m2d_DeleteHookObj
 // rom: 0x020bc7b8 m2d_DeletePage
@@ -43,6 +42,7 @@
 
 #include "manual.h"
 #include "surface.h"   // placement operator new (mwcc null-checks the placement form)
+#include "manual_asset.h"
 
 extern "C" void initVideo(void);
 
@@ -58,7 +58,6 @@ extern "C" const char data_02127120[];
 
 extern "C" const char data_0212712c[];
 
-extern "C" void _ZN4ntmv3m2d12ManualViewer11setPalettesEPKPKv(void* v, int palettes);
 
 extern "C" const char s_path_sound_data_sdat[];
 
@@ -84,7 +83,6 @@ extern "C" void _ZN4ntmv3m2d14m2d_LoadSkinBgEv(void);
 
 extern "C" void* _ZN4ntmv3m2d17m2d_NewPageHeaderEPNS0_9AllocatorE(ntmv::m2d::Allocator* a);
 
-extern "C" void _ZN4ntmv3m2d15PageHeaderPanel4initEPvS2_(void* h, void* m, void* p);
 
 extern "C" void* _ZN4ntmv3m2d22m2d_NewScrollIndicatorEPNS0_9AllocatorE(ntmv::m2d::Allocator* a);
 
@@ -109,7 +107,6 @@ extern "C" void* _ZN4ntmv3m2d11m2d_NewPageEPNS0_9AllocatorE(ntmv::m2d::Allocator
 
 extern "C" void _ZN4ntmv3m2d18m2d_DeleteTocPanelEPNS0_9AllocatorEPNS0_14ManualTocPanelE(...);
 extern "C" int func_02012e20(int a);
-extern "C" void Page_load(void* page, ntmv::m2d::Allocator* a, void* data, void* acc);
 
 extern "C" void _ZN4ntmv3m2d17m2d_DeleteTocDataEPNS0_9AllocatorEPNS0_7TocDataE(...);
 extern "C" void func_02012c40(void);
@@ -117,25 +114,20 @@ extern "C" void* _ZN4ntmv3m2d15m2d_NewTocPanelEPNS0_9AllocatorE(ntmv::m2d::Alloc
 
 extern "C" void _ZN4ntmv3m2d14m2d_DeletePageEPNS0_9AllocatorEPNS0_4PageE(...);
 extern "C" void func_02012fd8(int a);
-extern "C" void func_020ba0d0(void* toc, ntmv::m2d::Allocator* a, void* m, void* p, int s, void** arr, void* snd);
 
-extern "C" void func_020bec6c(void* p);
 extern "C" void _ZN4ntmv3m2d17m2d_DeleteHookObjEPNS0_9AllocatorEPv(...);
 extern "C" void func_02012e68(void);
 extern "C" const unsigned short data_020deffc[];
 
-extern "C" void func_020be470(void* p);
 extern "C" void _ZN4ntmv3m2d16ResourceAccessorD2Ev(void* r);
 extern "C" void func_020be9f0(void* p);
 extern "C" void _ZN4ntmv3m2d15m2d_SetBackdropEt(unsigned short c);
 
-extern "C" void func_020bea60(void* p);
 extern "C" void func_020be4b8(void* p);
 extern "C" void func_020beaa4(void* p);
 extern "C" void loadManual(void* v);
 
 extern "C" unsigned int data_020dfb80;
-extern "C" void _ZN4ntmv3m2d19ArcResourceAccessorC2Ev(void* p);
 extern "C" void func_020bec7c(void* p);
 extern "C" void clearVideoMemory(void* p);
 extern "C" void _ZN4ntmv3m2d14m2d_WaitVBlankEv(void);
@@ -175,8 +167,8 @@ void  G2x_SetBlendAlpha_(volatile unsigned int* reg, int a, int b, int c, int d)
 void  GX_LoadBGPltt(const void* src, unsigned int offset, unsigned int size);   // 0x02013580
 void  GXS_LoadBGPltt(const void* src, unsigned int offset, unsigned int size);  // 0x02013618
 // this unit's C-linkage entry points
-void  m2d_InitContext(void* ctx, const char* name);                          // 0x020bc8bc
-void  m2d_AppInit(ManualViewer* v, void* a1, int a2, int palettes, unsigned short lang);  // 0x020bc99c
+void  m2d_InitContext(void* ctx, const void* name);                          // 0x020bc8bc
+void  m2d_AppInit(ManualViewer* v, void* a1, int a2, NNSG2dFont* const* fonts, unsigned short lang);  // 0x020bc99c
 // path strings
 extern const char s_path_M2U_change_color_NCLR[];   // "M2U:/data/obj/change_color_%02u.NCLR"
 extern const char data_02126fc4[];                  // "M2U:/data/obj/nlv_skin_bg.NCGR"
@@ -511,55 +503,6 @@ int m2d_TocBgOffset(const ManualTocPanel* t)
 
 }}
 
-// rom: 0x20bc588 func_020bc588
-#define U32AT(v, o) (*(unsigned int*)((v) + (o)))
-#define U16AT(v, o) (*(unsigned short*)((v) + (o)))
-extern "C" unsigned char* func_020bc588(unsigned char* v)
-{
-    int i;
-    U32AT(v, 0x10) = 0;
-    U32AT(v, 0x14) = 0;
-    v[0x80] = 0;
-    v[0xec] = 0;
-    func_020bec6c(v + 0xfc);
-    U32AT(v, 0x340) = 0;
-    U32AT(v, 0x344) = 0;
-    U32AT(v, 0x348) = 0;
-    U32AT(v, 0x354) = 0;
-    U32AT(v, 0x358) = 0;
-    U32AT(v, 0x35c) = 0;
-    U32AT(v, 0x360) = 0;
-    func_020be470(v + 0x40370);
-    U32AT(v, 0x4039c) = 0;
-    U16AT(v, 0x403a0) = 0;
-    U16AT(v, 0x403a2) = 0;
-    U16AT(v, 0x403a4) = 0;
-    func_020bea60(v + 0x403a6);
-    _ZN4ntmv3m2d19ArcResourceAccessorC2Ev(v + 0x403f8);
-    _ZN4ntmv3m2d19ArcResourceAccessorC2Ev(v + 0x40500);
-    U32AT(v, 0x40608) = 0;
-    U16AT(v, 0x4060c) = 0;
-    U16AT(v, 0x4060e) = 0;
-    U16AT(v, 0x40610) = 0;
-    U16AT(v, 0x40612) = 0;
-    U16AT(v, 0x40614) = 0;
-    U16AT(v, 0x4061c) = 0;
-    U16AT(v, 0x4061e) = 0;
-    v[0x40620] = 0;
-    v[0x40621] = 0;
-    v[0x40622] = 0;
-    v[0x40623] = 0;
-    v[0x40624] = 0;
-    for (i = 0; i < 3; i++)
-        ((unsigned int*)(v + 0xf0))[i] = 0;
-    for (i = 0; i < 2; i++)
-        ((unsigned int*)(v + 0x34c))[i] = 0;
-    for (i = 0; i < 2; i++)
-        ((unsigned int*)(v + 0x364))[i] = 0;
-    return v;
-}
-#undef U32AT
-#undef U16AT
 
 // rom: 0x20bc6c4 func_020bc6c4
 namespace ntmv { namespace m2d {
@@ -633,18 +576,20 @@ void m2d_DeleteTocPanel(Allocator* a, ManualTocPanel* t)
 }
 
 // 0x020bc84c: application start: decompress the two BLZ payloads, then run the m2d setup.
-void m2d_AppStart(void* ctx, const char* a1, const char* a2, const char* a3, int a4, unsigned short a5)
+extern "C" void _ZN4ntmv3m2d12m2d_AppStartEPvPKcS3_S3_it(
+    ManualViewer* ctx, SDKAllocator* a1, const char* a2, const char* a3,
+    NNSG2dFont* const* fonts, unsigned short a5)
 {
     m2d_InitContext(ctx, a1);
     ((void**)ctx)[4] = m2d_LoadBLZFile(a2, (Heap*)ctx, 4, 0);
     ((void**)ctx)[5] = m2d_LoadBLZFile(a3, (Heap*)ctx, 0x20, 0);
-    m2d_AppInit((ManualViewer*)ctx, ((void**)ctx)[4], (((int)((void**)ctx)[5]) + 31) & ~31, a4, a5);
+    m2d_AppInit(ctx, ((void**)ctx)[4], (((int)((void**)ctx)[5]) + 31) & ~31, fonts, a5);
 }
 
 }}
 
 // rom: 0x20bc8bc m2d_InitContext
-extern "C" void m2d_InitContext(void* ctx, const char* name)
+extern "C" void m2d_InitContext(void* ctx, const void* name)
 {
     unsigned char* v = (unsigned char*)ctx;
     ((unsigned int*)ctx)[0] = ((const unsigned int*)name)[0];
@@ -671,19 +616,13 @@ extern "C" void m2d_InitContext(void* ctx, const char* name)
 }
 
 // rom: 0x20bc99c m2d_AppInit
-struct AppResAcc {
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void* get(unsigned int type, const char* name);
-};
 #define VW(o)  (*(void**)(b + (o)))
 #define VH(o)  (*(unsigned short*)(b + (o)))
-extern "C" void m2d_AppInit(ManualViewer* v, void* a1, int a2, int palettes, unsigned short lang)
+extern "C" void m2d_AppInit(ManualViewer* v, void* a1, int a2, NNSG2dFont* const* fonts, unsigned short lang)
 {
     unsigned char* b = (unsigned char*)v;
     ntmv::m2d::Allocator alc;
-    void* arr[3];
+    const unsigned short* arr[3];
     void* elems1[2];
     ntmv::m2d::Allocator alc2;
     void* elems2[2];
@@ -693,7 +632,7 @@ extern "C" void m2d_AppInit(ManualViewer* v, void* a1, int a2, int palettes, uns
     short p5[2];
     short p3[2];
     short p4[2];
-    void* data;
+    const void* data;
     void** list;
     ntmv::m2d::Allocator* pa2;
     int i;
@@ -709,7 +648,7 @@ extern "C" void m2d_AppInit(ManualViewer* v, void* a1, int a2, int palettes, uns
     _ZN4ntmv3m2d19ArcResourceAccessor15registerArchiveEPKc(b + 0x40500, data_02127114);
     _ZN4ntmv3m2d19ArcResourceAccessor15registerArchiveEPKc(b + 0x403f8, data_02127120);
     ((NarcMountFlags*)b)->narc2Loaded = parse_NARC_FNT_FAT_FIMG(b + 0x84, data_0212712c, (void*)a2) != 0;
-    _ZN4ntmv3m2d12ManualViewer11setPalettesEPKPKv(b, palettes);
+    _ZN4ntmv3m2d12ManualViewer11setPalettesEPKPKv(v, fonts);
     m2d_SoundInit(b + 0xfc, _ZN4ntmv3m2d17m2d_ImageFromPathEPKc(s_path_sound_data_sdat));
     alc.heap = (ntmv::m2d::Heap*)b;
     setOwner(b + 0x40370, b);
@@ -726,7 +665,7 @@ extern "C" void m2d_AppInit(ManualViewer* v, void* a1, int a2, int palettes, uns
     _ZN4ntmv3m2d20m2d_LoadSkinUpperObjEPNS0_10ObjManagerEPv(VW(0x344), b);
     _ZN4ntmv3m2d14m2d_LoadSkinBgEv();
     VW(0x354) = _ZN4ntmv3m2d17m2d_NewPageHeaderEPNS0_9AllocatorE(&alc);
-    _ZN4ntmv3m2d15PageHeaderPanel4initEPvS2_(VW(0x354), VW(0x344), b + 0xf0);
+    _ZN4ntmv3m2d15PageHeaderPanel4initEPvS2_((PageHeaderPanel*)VW(0x354), (ObjManager*)VW(0x344), &v->textEnv);
     VW(0x364) = _ZN4ntmv3m2d22m2d_NewScrollIndicatorEPNS0_9AllocatorE(&alc);
     p0[0] = 0xf9;
     p0[1] = 0x69;
@@ -740,16 +679,17 @@ extern "C" void m2d_AppInit(ManualViewer* v, void* a1, int a2, int palettes, uns
     p1[1] = 0;
     _ZN4ntmv3m2d7UIPanel4initEPNS0_9AllocatorEPPNS0_9UIElementEiPKNS0_5PointES9_(VW(0x34c), &alc, elems1, 2, p1, p2);
     loadManualForLanguage(b, lang);
-    data = ((AppResAcc*)(b + 0x403f8))->get(0x6e747067, data_0212716c);
+    data = v->gpArc.findSub(0x6e747067, data_0212716c);
     alc2.heap = (ntmv::m2d::Heap*)b;
     pa2 = &alc2;
     VW(0x35c) = _ZN4ntmv3m2d11m2d_NewPageEPNS0_9AllocatorE(pa2);
-    Page_load(VW(0x35c), pa2, data, b + 0x403f8);
+    Page_load((Page*)VW(0x35c), pa2, data, &v->gpArc);
     list = *(void***)((unsigned char*)((void**)VW(0x35c))[1] + 8);
     for (i = 0; i < 3; i++)
-        arr[i] = *(void**)((unsigned char*)list[i] + 0x20);
+        arr[i] = (const unsigned short*)*(void**)((unsigned char*)list[i] + 0x20);
     VW(0x358) = _ZN4ntmv3m2d15m2d_NewTocPanelEPNS0_9AllocatorE(pa2);
-    func_020ba0d0(VW(0x358), pa2, VW(0x340), b + 0xf0, *(short*)((unsigned char*)list[1] + 0x14), arr, b + 0xfc);
+    func_020ba0d0((ManualTocPanel*)VW(0x358), pa2, (ObjManager*)VW(0x340),
+                  &v->textEnv, *(short*)((unsigned char*)list[1] + 0x14), arr, b + 0xfc);
     VW(0x360) = *(void**)((unsigned char*)VW(0x358) + 0x94);
     VW(0x368) = _ZN4ntmv3m2d22m2d_NewScrollIndicatorEPNS0_9AllocatorE(&alc);
     p5[0] = 0xf9;

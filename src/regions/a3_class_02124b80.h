@@ -15,6 +15,7 @@
 //   `-- Cls_02124b80 0x02124B80  8 slots  one MORE virtual than the base
 //         vf00 0x020A74FC  vf01 0x020A8198  vf02 0x020A8F7C (bx lr)  vf03 0x020A761C
 //         vf04 0x020A78F4  vf05 0x020A8DBC  vf06 0x020A8E9C  vf07 0x020A8D78
+//         secondary output-provider table at 0x02124BA8, address point +8, subobject +0x30
 //
 // Slot 0 of every vtable is the node's own "create/reset" entry (it is what the derived
 // vf00s run and what `bl 0x020acd98` chains to), NOT a C++ constructor: no member of this
@@ -39,7 +40,7 @@ typedef short s16;
 typedef unsigned short u16;
 typedef int s32;
 typedef unsigned int u32;
-struct Vf07Out { void* a; void* b; int c; };
+#include "../carve/scene_node.h"
 class LayerNode;
 class Cls_02124af0;
 class Cls_02124b80;
@@ -72,6 +73,15 @@ struct TileBlock {
     u8 pad38[0x20];
 };
 extern "C" TileBlock g_layers[];    // 0x0217EB2C
+
+// Vram_Blit starts a layer moving to a position over a number of frames; Vram_LayerFree says how far it is
+#define LAYER_MOVE_DONE 0x1000
+// Vram_Blit's last parameter: how the movement is spread over its frames
+#define LAYER_MOVE_TABLE_SUB 1      // Vram_PainterTableSub
+
+// The file select screen: three files, and the menu of the one that was picked
+#define FILE_COUNT        3
+#define FILE_MENU_ENTRIES 3
 extern char g_0217ec34[];           // 0x0217EC34
 extern char g_0217ec8c[];           // 0x0217EC8C
 extern char g_0217eef4[];           // 0x0217EEF4
@@ -173,10 +183,8 @@ EXTERN_C_DECL void func_02053440(int a);                                        
 EXTERN_C_DECL void func_02056998(u8 a);                                          // 0x02056998
 EXTERN_C_DECL void func_02056738(void);                                           // 0x02056738
 EXTERN_C_DECL int  Vram_IsFree(void* layer);                                      // 0x020ACD74
-EXTERN_C_DECL void Node_BaseReset(void* self);                                    // 0x020ACD98
 EXTERN_C_DECL void Node_AddChild(void* self, void* child);                        // 0x020ACDB0
 EXTERN_C_DECL void Node_PushChild(void* self, void* child);                       // 0x020ACDD8
-EXTERN_C_DECL void Node_Reset(int a, int b, int c, int d);                         // 0x020AC038
 EXTERN_C_DECL void Node_Commit(int a);                                             // 0x020AC308
 EXTERN_C_DECL void Node_CopyBack(void* p, int a, int b);                            // 0x020AC898
 EXTERN_C_DECL u32  func_020b10ac(u32 id, int a, void* b);                          // 0x020B10AC
@@ -241,23 +249,6 @@ EXTERN_C_DECL void Panel_Reset(u32 i);                                          
 
 // ---- the hierarchy -----------------------------------------------------------------
 
-class LayerNode {
-public:
-    virtual void vf00();                        // 0x020ACD98  base create/reset
-    virtual void vf01();                        // 0x020AC024
-    virtual void vf02();                        // 0x020AC020
-    virtual void vf03();                        // 0x020AC01C
-    virtual void vf04();                        // 0x020AC018
-    virtual void vf05(u32* cur);                // 0x020ACE9C  load from the save stream
-    virtual void vf06(u32* cur);                // 0x020ACF5C  store to the save stream
-
-    int    kind;        // +0x04
-    void*  lay;       // +0x08
-    void*  child[7];    // +0x0C
-    int    vramSize;    // +0x28
-    s8     childCount;  // +0x2C
-};
-
 class Cls_02124af0 : public LayerNode {
 public:
     void vf00();                                // 0x020AAB80
@@ -299,36 +290,3 @@ public:
     u16   f60;         // +0x60
 };
 
-class Cls_02124b80 : public LayerNode {
-public:
-    void vf00();                                // 0x020A74FC
-    void vf01();                                // 0x020A8198
-    void vf02();                                // 0x020A8F7C  empty
-    void vf03();                                // 0x020A761C
-    void vf04();                                // 0x020A78F4
-    void vf05(u32* cur);                        // 0x020A8DBC
-    void vf06(u32* cur);                        // 0x020A8E9C
-    int  vf07(Vf07Out* out, int idx);           // 0x020A8D78
-
-    int   f30;         // +0x30  depth of the f34/f38/f3c stack
-    void* f34;         // +0x34
-    void* f38;         // +0x38
-    void* f3c;         // +0x3C
-    s8    f40;         // +0x40  selection
-    s8    f41;         // +0x41  state
-    s8    f42;         // +0x42  busy
-    s8    f43;         // +0x43
-    s8    f44;         // +0x44
-    s8    f45;         // +0x45  timer
-    int   f48;         // +0x48  history count
-    u8    f4c[128];    // +0x4C  history, one byte per 4
-    void* f54;         // +0x54
-    s8    f58[3];      // +0x58  3 pairs of character numbers on the stack
-    s8    f5a;         // +0x5A
-    s8    f5b;         // +0x5B  sub-state
-    s8    f5c;         // +0x5C  page
-    s8    f5d;         // +0x5D  state
-    u8    f5e;         // +0x5E  timer
-    s8    f5f;         // +0x5F
-    u16   f60;         // +0x60
-};

@@ -10,6 +10,7 @@
 
 #include "state.h"
 #include "../region.h"
+#include "host_list.h"
 
 // The shared data region moves by -0x20 in USA and +0xc0 in JPN.
 #define REGW_DATA(addr) (REGW(addr, (addr) - 0x20, (addr) + 0xc0))
@@ -534,49 +535,51 @@ s32 func_020b07bc(Obj* self) {
 
 struct PalTab { u32 v[8]; };
 
+// Puts a host found by the wireless scan in the list. One that's already there gets its new signal strength and
+// player count; a new one takes a free slot, if any, and the list is sorted again.
 // rom: 0x020b0800 func_020b0800
 // Defined under the symbol the build already imports, `func_020b0800(Obj*, u8*, void*, u32, u8, u8)`:
-// the ROM treats `pat` as const (its loads move past the record stores) and reads a6 as a word.
-extern "C" void _Z13func_020b0800P3ObjPhPvjhh(Obj* self, const u8* pat, void* data, u32 len, u8 a5, u32 a6)
+// the ROM treats `bssid` as const (its loads move past the record stores) and reads linkLevel as a word.
+extern "C" void _Z13func_020b0800P3ObjPhPvjhh(Obj* self, const u8* bssid, void* name, u32 nameSize, u8 players, u32 linkLevel)
 {
-    PalTab pals = *(PalTab*)data_020ded24;
+    HostLayers layers = *(HostLayers*)gHostLayers;
     u32 i;
     for (i = 0; i < (u32)self->count; i++) {
-        Rec* r = (Rec*)self->ent[i];
-        if (sameId(r->id, pat)) {
-            r->arg1 = a6;
-            r->live = 1;
-            r->f1c++;
-            if (r->arg2 == a5)
+        Rec* host = (Rec*)self->ent[i];
+        if (isSameBssid(HOST_BSSID(host), bssid)) {
+            HOST_LINK_LEVEL(host) = linkLevel;
+            HOST_IN_LAST_SCAN(host) = 1;
+            HOST_TIMES_SEEN(host)++;
+            if (HOST_PLAYERS(host) == players)
                 return;
-            r->arg2 = a5;
-            func_020b09f4(self, r, i);
+            HOST_PLAYERS(host) = players;
+            HostList_ShowHost(self, host, i);
             return;
         }
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < HOST_SLOTS; i++) {
         if (self->rec[i].active == 0) {
-            Rec* r = &self->rec[i];
-            r->active = 1;
-            r->id[0] = pat[0];
-            r->id[1] = pat[1];
-            r->id[2] = pat[2];
-            r->id[3] = pat[3];
-            r->id[4] = pat[4];
-            r->id[5] = pat[5];
-            MI_CpuFill8(r->name, 0, 14);
-            func_02015d0c(data, r->name, len);
-            r->arg2 = a5;
-            r->arg1 = a6;
-            r->pal = pals.v[i];
-            r->pad0 = 0;
-            r->spr = i * 2;
-            r->live = 1;
-            r->f1c = 0;
-            func_020b09f4(self, r, self->count);
-            self->ent[self->count++] = (u32)r;
-            a5_sound(0x43);
-            func_020b0c38(self);
+            Rec* host = &self->rec[i];
+            host->active = 1;
+            HOST_BSSID(host)[0] = bssid[0];
+            HOST_BSSID(host)[1] = bssid[1];
+            HOST_BSSID(host)[2] = bssid[2];
+            HOST_BSSID(host)[3] = bssid[3];
+            HOST_BSSID(host)[4] = bssid[4];
+            HOST_BSSID(host)[5] = bssid[5];
+            MI_CpuFill8(host->name, 0, HOST_NAME_SIZE);
+            MI_CpuCopy8(name, host->name, nameSize);
+            HOST_PLAYERS(host) = players;
+            HOST_LINK_LEVEL(host) = linkLevel;
+            HOST_LAYER(host) = layers.v[i];
+            host->pad0 = 0;
+            HOST_FIRST_TEXT(host) = i * HOST_TEXTS;
+            HOST_IN_LAST_SCAN(host) = 1;
+            HOST_TIMES_SEEN(host) = 0;
+            HostList_ShowHost(self, host, self->count);
+            self->ent[self->count++] = (u32)host;
+            a5_sound(SFX_HOST_FOUND);
+            HostList_Sort(self);
             return;
         }
     }

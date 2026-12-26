@@ -3,12 +3,10 @@
 // rom: 0x020b70e4 _ZN4ntmv3m2d16ResourceAccessorD1Ev
 // rom: 0x020b70e8 _ZN4ntmv3m2d16ResourceAccessorD0Ev
 // rom: 0x020b70fc _ZN4ntmv3m2d16ResourceAccessorD2Ev
-// rom: 0x020b7100 _ZN4ntmv3m2d16ResourceAccessorC2Ev
 // rom: 0x020b7110 m2d_FourCCToString
 // rom: 0x020b713c m2d_ShortToString
 // rom: 0x020b7154 Path_Join3
 // rom: 0x020b71ac Path_Join4
-// rom: 0x020b7218 _ZN4ntmv3m2d19ArcResourceAccessorC2Ev
 // rom: 0x020b7248 registerArchive
 // rom: 0x020b7268 find
 // rom: 0x020b728c findSub
@@ -17,15 +15,15 @@
 // rom: 0x020b7348 _ZN4ntmv3m2d19ArcResourceAccessorD1Ev
 // rom: 0x020b735c _ZN4ntmv3m2d19ArcResourceAccessorD0Ev
 //
-// Carved unit 0x020b7080-0x020b7378 (dsd/arm9/delinks.txt), in ROM order.  The two vtables
-// (data_02126b88 ResourceAccessor, data_02126bb4 ArcResourceAccessor) and the path formats are ROM
-// data outside this unit, so this file must not emit any: the constructors and destructors are
-// C-linkage functions under their Itanium names (no key-function definition, no C1/D2 copies the
-// image does not keep).  The deleting destructors free through 0x0200c748 (_ZdaPv).
+// Original resource range 0x020b7080-0x020b7378 (dsd/arm9/delinks.txt). Native constructors in
+// resource.h are emitted with the ManualViewer factory in named input sections. Their vtable
+// symbols bind to the existing ROM tables; this unit owns no replacement vtable data.
+// The existing destructor entry points retain their ABI names and array-delete target.
 // m2d_GetFavoriteColor / m2d_LoadBLZFile (0x020b7b00) live in src/regions/w7_m2d_gap_x.cpp.
 #define EXTERN_C_DECL extern "C"
 
 #include "resource.h"
+#include "draw_context.h"
 
 using namespace ntmv::m2d;
 
@@ -35,54 +33,40 @@ int  STD_TSNPrintf(char* dst, unsigned int size, const char* fmt, ...);   // 0x0
 int  STD_CopyLString(char* dst, const char* src, int n);                 // 0x0201d804
 const void* FS_ImageFromPath(const char* path);                          // 0x020c2b38
 void _ZdaPv(void* p);                                                    // 0x0200c748
-extern void* data_02126b88[];      // ResourceAccessor vtable address point
-extern void* data_02126bb4[];      // ArcResourceAccessor vtable address point
 extern const char data_02126bf0[]; // "%s/%s/%s"
 extern const char data_02126bfc[]; // "%s/%s/%s/%s"
 ResourceAccessor* _ZN4ntmv3m2d16ResourceAccessorD2Ev(ResourceAccessor* p);
-ResourceAccessor* _ZN4ntmv3m2d16ResourceAccessorC2Ev(ResourceAccessor* p);
 }
 
 namespace ntmv { namespace m2d {
 
-// --- alpha/blend state block (36 bytes) sitting between TextBox and ResourceAccessor in the ROM -----
-// +0..+14: eight 16-bit fields, +16: a word, +20/+22: two 16-bit fields, +24: a pointer to a table of
-// three pointers (0 = key > 16, 1 = key == 16, 2 = key < 16), +28: a word, +32: a byte.
-struct AlphaState {
-    unsigned short f00, f02, f04, f06, f08, f0A, f0C, f0E;   // +0x00
-    unsigned int   f10;                                      // +0x10
-    unsigned short f14, f16;                                 // +0x14
-    const void**   table;                                    // +0x18
-    unsigned int   f1C;                                      // +0x1c
-    unsigned char  f20;                                      // +0x20
-};
-
+// Draw state: +24 points to the three font objects, selected by size.
 void m2d_AlphaStateInit(AlphaState* s)
 {
-    s->f00 = 0;
-    s->f02 = 0;
-    s->f04 = 0;
-    s->f06 = 0;
-    s->f08 = 0;
-    s->f0A = 0;
-    s->f0C = 0;
-    s->f0E = 0;
-    s->f10 = 0;
-    s->f14 = 0;
-    s->f16 = 0;
-    s->table = 0;
-    s->f1C = 0;
-    s->f20 = 0;
+    s->surface.bounds.x = 0;
+    s->surface.bounds.y = 0;
+    s->surface.bounds.w = 0;
+    s->surface.bounds.h = 0;
+    s->surface.clip.x0 = 0;
+    s->surface.clip.y0 = 0;
+    s->surface.clip.x1 = 0;
+    s->surface.clip.y1 = 0;
+    s->surface.pixels = 0;
+    s->surface.stride = 0;
+    s->surface.height = 0;
+    s->fonts = 0;
+    s->page = 0;
+    s->flag = 0;
 }
 
-const void* m2d_AlphaStatePick(const AlphaState* s, unsigned int key)
+NNSG2dFont* m2d_AlphaStatePick(const AlphaState* s, unsigned int key)
 {
     unsigned int index = 1;
     if (key < 16)
         index = 2;
     else if (key > 16)
         index = 0;
-    return s->table[index];
+    return s->fonts[index];
 }
 
 }}
@@ -91,10 +75,6 @@ const void* m2d_AlphaStatePick(const AlphaState* s, unsigned int key)
 extern "C" ResourceAccessor* _ZN4ntmv3m2d16ResourceAccessorD1Ev(ResourceAccessor* p) { return p; }
 extern "C" ResourceAccessor* _ZN4ntmv3m2d16ResourceAccessorD0Ev(ResourceAccessor* p) { _ZdaPv(p); return p; }
 extern "C" ResourceAccessor* _ZN4ntmv3m2d16ResourceAccessorD2Ev(ResourceAccessor* p) { return p; }
-extern "C" ResourceAccessor* _ZN4ntmv3m2d16ResourceAccessorC2Ev(ResourceAccessor* p) {
-    *(void***)p = data_02126b88;
-    return p;
-}
 
 namespace ntmv { namespace m2d {
 
@@ -130,14 +110,6 @@ const void* Path_Join4(char* dst, int size, const char* dir, unsigned int fourcc
 
 }}
 
-// ArcResourceAccessor::ArcResourceAccessor()
-extern "C" ArcResourceAccessor* _ZN4ntmv3m2d19ArcResourceAccessorC2Ev(ArcResourceAccessor* p) {
-    _ZN4ntmv3m2d16ResourceAccessorC2Ev(p);
-    *(void***)p = data_02126bb4;
-    p->sub = 0;
-    p->registered = false;
-    return p;
-}
 
 namespace ntmv { namespace m2d {
 

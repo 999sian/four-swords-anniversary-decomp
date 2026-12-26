@@ -1,5 +1,6 @@
 extern "C" void* state_handlers_020da914[];
 #include "region.h"
+#include "clear_square.h"
 extern "C" void func_0206ab6c(void* self);
 
 extern "C" void Func_02056f30(...);
@@ -31,26 +32,41 @@ extern "C" unsigned short g_cam[];
 typedef void (*TileFn)(int, unsigned short, unsigned short);
 #define TILE(n) ((TileFn)A6_TileStore8)(0, e->tile + (n), e->room)
 // rom: 0x206ab88 EntB_Build
-extern "C" void EntB_Build(EntB* e)
+// First state of the clear square: find its tiles, remember the top left one's attribute, and clear them all
+// if a player stands on the square. With nobody there the object isn't needed and is freed.
+extern "C" void EntB_Build(ClearSquare* square)
 {
-    e->flags |= 0x10;
-    unsigned char k = e->kind;
-    e->f48 = data_020da940[k];
-    e->tile = ((e->x - k * 8 - g_cam[0xc]) >> 4) | (((e->y - k * 8 - g_cam[0xd]) >> 4) << 6);
-    e->attr = *((unsigned char*)((unsigned int* (*)(unsigned short))Func_02056f30)(e->room) + e->tile + 0x2004);
-    if (((int (*)(void*))EntB_Overlaps)(e)) {
-        switch (e->kind) {
-        case 3:
-            TILE(3); TILE(0x43); TILE(0x83); TILE(0xc0); TILE(0xc1); TILE(0xc2); TILE(0xc3);
-        case 2:
-            TILE(2); TILE(0x42); TILE(0x80); TILE(0x81); TILE(0x82);
-        case 1:
-            TILE(1); TILE(0x40); TILE(0x41);
-        case 0:
-            TILE(0);
+    square->flags |= 0x10;
+    unsigned char size = square->size;
+    square->hitbox = g_clearSquareHitboxes[size];
+    square->topLeft = ((square->x - size * 8 - g_cam[0xc]) >> 4) | (((square->y - size * 8 - g_cam[0xd]) >> 4) << 6);
+    square->savedAttr = *((unsigned char*)((unsigned int* (*)(unsigned short))Map_GetLayer)(square->layer) + square->topLeft + MAP_LAYER_ATTRS);
+    if (((int (*)(void*))EntB_Overlaps)(square)) {
+        // Each size adds its last column and row to the next smaller square.
+        switch (square->size) {
+        case SQUARE_4X4:
+            CLEAR_TILE(square, 3, 0);
+            CLEAR_TILE(square, 3, 1);
+            CLEAR_TILE(square, 3, 2);
+            CLEAR_TILE(square, 0, 3);
+            CLEAR_TILE(square, 1, 3);
+            CLEAR_TILE(square, 2, 3);
+            CLEAR_TILE(square, 3, 3);
+        case SQUARE_3X3:
+            CLEAR_TILE(square, 2, 0);
+            CLEAR_TILE(square, 2, 1);
+            CLEAR_TILE(square, 0, 2);
+            CLEAR_TILE(square, 1, 2);
+            CLEAR_TILE(square, 2, 2);
+        case SQUARE_2X2:
+            CLEAR_TILE(square, 1, 0);
+            CLEAR_TILE(square, 0, 1);
+            CLEAR_TILE(square, 1, 1);
+        case SQUARE_1X1:
+            CLEAR_TILE(square, 0, 0);
         }
-        e->state = 1;
+        square->state = 1;
     } else {
-        ((void (*)(void*))Ent_Free)(e);
+        ((void (*)(void*))Ent_Free)(square);
     }
 }

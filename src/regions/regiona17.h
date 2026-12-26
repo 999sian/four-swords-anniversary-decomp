@@ -30,7 +30,7 @@ typedef unsigned int u32;
 EXTERN_C_DECL void Mem_Copy(const void* src, void* dst, u32 n);            // 0x02015B5C
 EXTERN_C_DECL void Mem_Fill8(u32 v, void* dst, u32 n);                     // 0x02015AE4
 EXTERN_C_DECL s32  func_0200db54(u32 a, s32 b);                           // 0x0200DB54
-EXTERN_C_DECL void func_02021a94(s32 a, s32 b, s32 c, s32 d);              // 0x02021A94
+EXTERN_C_DECL void func_02021a94(u32 a, u32 b, int c);                     // 0x02021A94
 EXTERN_C_DECL void func_02029b38(s32 a);                                  // 0x02029B38
 EXTERN_C_DECL void func_02029df4(s32 a, s32 b);                           // 0x02029DF4
 EXTERN_C_DECL void func_02029d88(const void* src, void* dst, u32 n);       // 0x02029D88
@@ -61,15 +61,79 @@ EXTERN_C_DECL void* GameContext_getData(s32 id);                          // 0x0
 EXTERN_C_DECL u32  Game_IsBusy(void);                                     // 0x0208DE54
 
 // --- records ----------------------------------------------------------------------------
-// A 4-byte BG tile record: the attribute halfword plus the two palette ids (0xFF = not resident).
+// A map tile that waits for signals (bits of g_blkMask, set by switches and the like).
+// g_live:  the tile is hidden on one signal and put back on another.
+// g_live2: an object appears on the tile on a signal.
 struct TileRec {
-    u16 attr;   // +0
-    u8  pal;    // +2
-    u8  aux;    // +3
+    u16 attr;               // +0  LiveTileAttr; 0 = free record
+    union {
+        u8 pal;             // +2
+        u8 hideSignal;      // g_live: LIVE_TILE_NO_SIGNAL = hide at once, or hidden already
+        u8 spawnSignal;     // g_live2: also handed to the object
+    };
+    union {
+        u8 aux;             // +3
+        u8 restoreSignal;   // g_live: LIVE_TILE_NO_SIGNAL = never, or put back already
+        u8 spawnParam;      // g_live2
+    };
 };
 
-// The 8-byte record the per-layer table at 0x02103DA4 points at.
-struct Ent8 { u32 p; u32 flags; };
+// TileRec::attr
+enum LiveTileAttr {
+    LIVE_TILE_X = 0x003f,
+    LIVE_TILE_Y = 0x0fc0,
+    LIVE_TILE_POS = 0x0fff,        // packed position, as MapTileAt2 takes it
+    LIVE_TILE_MAP = 0x1000,        // which of the two maps (g_blkMask index)
+    LIVE_TILE_MAP_SHIFT = 12,
+    LIVE_TILE_HIDDEN = 0x2000,
+    LIVE_TILE_LAYER = 0xc000       // MapLayer
+};
+
+enum {
+    LIVE_TILE_COUNT = 48,          // records per list
+    LIVE_TILE_NO_SIGNAL = 0xff
+};
+
+// Names for helpers the game's symbols only know by address.
+#define Map_SetTile            func_02021a94   // (tile, pos, layer)
+#define Map_RestoreTile        func_02021df4   // (pos, layer): back to the room's own tile
+#define LiveTile_SpawnPuff     func_0204ebdc   // (tile): an effect object on the tile
+#define LiveTiles_Compact      func_0204ec38   // (begin, end): move the used records to the front
+#define Map_SetPlayerColorTile func_0204eca4   // (pos, colorTile)
+#define g_live2End             Slot50_table    // the original's symbol for the end of g_live2
+
+// Picking the blocks of a map: a stage's map has gaps, each filled with a random block of tiles.
+#define Map_PickBlock          FindEntry
+#define Map_PickDifficulty     PickByte           // (): random, harder ones likelier later in the course
+#define Map_MarkUsed           RegisterResident   // (entry): 0 = it was used already
+#define Map_WasUnusedAtStart   IsPinned           // (entry): not used yet when the level was first set up
+#define Map_IsBlockAllowed     InPairTable1       // (stage, tiles): 0 = kept out of single-player games
+#define Game_IsWireless        _Z11Game_IsBusyv   // players on several consoles
+#define gStageBlockCounts      data_02103d48      // by stage
+#define gStageBlocks           data_02103d88      // by stage
+#define gBlockOrder            g_shuffleA         // 0-63, shuffled
+
+// The 8-byte record the per-layer table at 0x02103DA4 points at: a map, or a block to put in one.
+struct Ent8 {
+    u32 p;                  // +0  the map's header, or a MapBlock
+    u32 flags;              // +4  MapEntryFlags
+};
+
+// Ent8::flags. A map's low bits are its number, a block's are a mask of the maps it can't go in.
+enum MapEntryFlags {
+    MAP_ENTRY_NUMBER = 0x1f,
+    MAP_ENTRY_DIFFICULTY_SHIFT = 30     // 0-2, as Map_PickDifficulty gives it
+};
+
+// A block of tiles for one of a map's gaps.
+struct MapBlock {
+    u16 tiles;              // +0  which tiles (func_020571fc)
+    u8  playerCount;        // +2  made for this many players
+    u8  pad3;
+    u32 fields;             // +4  what GetEntryField reads for it
+};
+
+enum { MAP_ORDER_MASK = 0x3f };         // wraps a cursor into the shuffled orders
 
 // The same 8-byte record viewed for its byte at +1 (SelectPalette only reads that byte).
 struct Ent8b { u8 pad0; u8 b; u8 pad1[6]; };
@@ -86,8 +150,8 @@ struct Ent12 {
 
 // The per-screen state blob at 0x0212C7C8.
 struct MapState {
-    u8  f00;       // +0x00  selected-entry kind byte
-    u8  layer;     // +0x01  0..6, the "map type" selector
+    union { u8 f00; u8 playerCount; };          // +0x00
+    union { u8 layer; u8 stage; };              // +0x01  0..6
     u8  mode;      // +0x02
     u8  variant;   // +0x03
     u8  span;      // +0x04
@@ -112,7 +176,7 @@ struct MapState {
 struct PlayerRec {
     u8 pad[0x8B];
     u8 lo : 2;     // +0x8B bits 0-1
-    u8 half : 2;   // +0x8B bits 2-3: which 0x80-byte half of the tile blob
+    u8 half : 2;   // +0x8B bits 2-3: player colour; picks a 0x80-byte block of tile data 0xa4
     u8 hi : 4;
     u8 pad8C[8];
 };
@@ -125,6 +189,31 @@ struct SelEnt {
     s32 f4;       // +0x04
     s32 pend;     // +0x08  pending-entry count
     u16 pal[4];   // +0x0C  palette ids per player (0x0216F82C)
+};
+
+// Tilemap layer selectors taken by MapTileAt2 / func_02021a94 (set tile) / SDK_0203694.
+enum MapLayer {
+    MAP_LAYER_1 = 0x4000,
+    MAP_LAYER_2 = 0x8000
+};
+
+// Metatile ids MapScreen_Init looks for on layer 1.
+enum MapTileId {
+    TILE_ABOVE_START_A = 0x06,        // a start tile below one of these two is hidden with
+    TILE_ABOVE_START_B = 0x43,        // TILE_START_HIDDEN_TOP, any other with TILE_START_HIDDEN
+    TILE_PLAYER_START = 0x0f,         // 0x0f..0x12, one per player
+    TILE_START_HIDDEN_TOP = 0x13,
+    TILE_START_HIDDEN = 0x14,
+    TILE_RANDOM_PLAYER_START = 0x15,  // becomes the start tile of a random player
+    TILE_LIVE_HIDDEN = 0x136,         // shown while a g_live tile is hidden
+    TILE_COLOR_FIRST = 0x176,         // 0x176..0x179, one per player colour
+    TILE_COLOR_LAST = 0x179,
+    TILE_RANDOM_COLOR = 0x17a         // becomes one of the first playerCount colour tiles
+};
+
+enum {
+    MAP_SIZE_TILES = 64,              // the map is 64 x 64 metatiles
+    MAP_ROW = 0x40                    // one row up or down in a packed position
 };
 
 // --- globals -----------------------------------------------------------------------------

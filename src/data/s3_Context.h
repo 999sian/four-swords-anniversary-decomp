@@ -2,11 +2,10 @@
 // GameContext: the big singleton at 0x021763ec (accessor GetGlobalContext 0x0208da4c).
 // Owns the main heap handle, the loaded data files (pat/zeldat/zelmap/font/kmsg) and three KMSG interpreters.
 #include "s3_Kmsg.h"
+#include "../regions/a5_text_surfaces.h"
 
 struct SubA        { char d[0x1c];  SubA();  ~SubA(); };          // 0x209a63c / 0x209a65c   (vptr 0x0211c140)
-struct FontHolder  { char d[0x10];  void load(void* nftr); };     // NFTR font, load @0x020c4ec0
-struct ObjV80      { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); char d[0x84]; };  // vptr-only object, vtable 0x0211ed90
-struct ObjV108     { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); char d[0x38]; };   // vptr-only object, vtable 0x0211ed30
+struct FontHolder { NNSG2dFont font; char unknown08[8]; };
 struct Thing1f8    { char d[0x2b8]; Thing1f8(); ~Thing1f8(); };   // 0x209df50 / 0x209e004
 
 struct GameContext {
@@ -37,8 +36,12 @@ struct GameContext {
     unsigned zelmapWord(unsigned idx);         // 0x0208de38
     void  showMessage(unsigned key, KmsgInterp* t, void* arg, int extra);   // 0x0208dea0
     int   getLanguage();                       // 0x0208dfa4
-    FontHolder* getFont();                     // 0x0208dfc0
+    NNSG2dFont* getFont();                     // 0x0208dfc0
     ~GameContext();                            // 0x0208daec
 };
+typedef char context_path_offset[((unsigned int)&(((GameContext*)0)->v80) == 0x80) ? 1 : -1];
+typedef char context_v108_offset[((unsigned int)&(((GameContext*)0)->v108) == 0x108) ? 1 : -1];
+typedef char context_v144_offset[((unsigned int)&(((GameContext*)0)->v144) == 0x144) ? 1 : -1];
+typedef char context_msg_b_offset[((unsigned int)&(((GameContext*)0)->msgSmallB) == 0x180) ? 1 : -1];
 extern "C" void* GetGlobalContext(void);       // 0x0208da4c
 bool Game_IsBusy();                            // 0x0208de54

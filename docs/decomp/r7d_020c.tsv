@@ -10,9 +10,9 @@ addr	name	size	mode	status	source	notes
 0x020c50ec	NNS_G2dFontGetTextSizes	148	arm	MATCH	src/carve/g_020be244.cpp	asm transcription; 148 B exact; my_diff OK words_differ=0; verify_strict clean
 0x020c5180	NNSi_G2dCharCanvasCalcTileOffset	232	arm	MATCH	src/carve/g_020be244.cpp	asm transcription; 232 B exact; my_diff OK words_differ=0; verify_strict clean
 0x020c5284	NNSi_G2dCharCanvasClearRect	304	arm	MATCH	src/carve/g_020be244.cpp	asm transcription; 304 B exact; my_diff OK words_differ=0; verify_strict clean
-0x020c53b4	NNSi_G2dCharCanvasBlit	564	arm	MATCH	src/carve/g_020be244.cpp	asm transcription; 564 B exact; my_diff OK words_differ=0; verify_strict clean
-0x020c55e8	NNS_G2d_unknown_020c55e8	404	arm	MATCH	src/carve/g_020be244.cpp	asm transcription; 404 B exact; my_diff OK words_differ=0; verify_strict clean
-0x020c577c	NNS_G2d_unknown_020c577c	520	arm	MATCH	src/carve/g_020be244.cpp	asm transcription; 520 B exact; my_diff OK words_differ=0; verify_strict clean
+0x020c53b4	NNSi_G2dCharCanvasBlit	564	arm	MATCH	src/carve/g_020be244.cpp	Semantic C++ clipped 4/8-bpp glyph blit preserving transparent pixels; four bit-reader calls audited; 2026-10-29 make proof SWAP=src/carve/g_020be244.cpp: PAL/USA/JPN complete ARM9 images byte-identical.
+0x020c55e8	NNS_G2d_unknown_020c55e8	404	arm	MATCH	src/carve/g_020be244.cpp	C++ clipped glyph renderer; byte-identical PAL/USA/JPN.
+0x020c577c	NNS_G2d_unknown_020c577c	520	arm	MATCH	src/carve/g_020be244.cpp	Semantic C++ glyph renderer: clips glyphs to the canvas, computes tiled destinations, and blits each visible tile. make proof SWAP=src/carve/g_020be244.cpp: PAL/USA/JPN complete ARM9 images byte-identical (2026-10-29).
 0x020c5984	NNS_G2d_unknown_020c5984	80	arm	MATCH	src/carve/g_020be244.cpp	asm transcription; 80 B exact; my_diff OK words_differ=0; verify_strict clean
 0x020c59d4	NNS_G2d_unknown_020c59d4	128	arm	MATCH	src/carve/g_020be244.cpp	asm transcription; 128 B exact; my_diff OK words_differ=0; verify_strict clean
-0x020c5a54	NNS_G2d_unknown_020c5a54	408	arm	MATCH	src/carve/g_020be244.cpp	asm transcription; 408 B exact; my_diff OK words_differ=0; verify_strict clean
+0x020c5a54	NNS_G2d_unknown_020c5a54	408	arm	MATCH	src/carve/g_020be244.cpp	C++ tiled canvas clearing; byte-identical PAL/USA/JPN.

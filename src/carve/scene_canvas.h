@@ -42,7 +42,7 @@ struct SceneCanvasRef {
 extern "C" SceneCanvasRef g_0217a258;
 static inline SceneCanvasRef* SceneCanvas(void) { return &g_0217a258; }
 #define g_0217a258 g_0217a258_untyped
-extern "C" unsigned char data_02124b88[], data_02124bb0[];
+extern "C" unsigned char _ZTV12Cls_02124b80[];
 struct SceneChildVtables {
     void* primary;
     unsigned char pad04[0x2c];
@@ -50,8 +50,8 @@ struct SceneChildVtables {
 };
 static inline void SceneInitChildVtables(SceneChildVtables* child)
 {
-    child->primary = (void*)data_02124b88;
-    child->secondary = (void*)data_02124bb0;
+    child->primary = (void*)(_ZTV12Cls_02124b80 + 8);
+    child->secondary = (void*)(_ZTV12Cls_02124b80 + 48);
 }
 static inline void SceneSetChildVtables(SceneChildVtables* child, void* primary, void* secondary)
 {

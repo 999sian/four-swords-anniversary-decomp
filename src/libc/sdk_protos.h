@@ -375,7 +375,6 @@ int func_0201c1e8();   /* TP_SetCalibrateParam */
 int func_0201c2d8();   /* TP_RequestAutoSamplingStart */
 int func_0201c3e0();   /* TP_RequestAutoSamplingStop */
 int func_0201c480();   /* GX_GetBankForOBJExtPltt */
-int func_0201c490();   /* TP_CalcCalibrateParam */
 int func_0201c67c();   /* TP_GetCalibratedPoint */
 int func_0201c8b8();   /* PM_Init */
 int func_0201d038();   /* PM_GoSleepMode */

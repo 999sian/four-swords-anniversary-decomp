@@ -1,3 +1,4 @@
+#include "../arm9i/arm9_runtime_abi.h"
 // Carved unit 0x0201d804-0x0201e4c4: every function of the range in ROM order.
 // Bodies were moved here from their slice sources (each keeps its ledger history);
 // trivial lifts are link-ready asm transcriptions of the ROM.
@@ -26,7 +27,6 @@ extern "C" void func_0201a1dc(...);
 extern "C" void func_0201849c(...);
 extern "C" void func_0201cd30(...);
 
-extern "C" void func_02019718(...);
 extern "C" void a5_alloc(...);
 extern "C" void OS_EnableIrqMask(...);
 extern "C" void MI_CpuFill8(...);
@@ -47,15 +47,11 @@ void OS_LockMutex(void);
 void OS_TryLockMutex(void);
 void func_0201832c(void);
 void func_02018768(void);
-void func_02018c98(void);
-void func_02018cd8(void);
 void func_02018d78(void);
 void func_02018e80(void);
 void func_02019434(void);
 void func_020194c0(void);
 void func_02019500(void);
-void func_02019704(void);
-void func_02019744(void);
 void func_020199bc(void);
 void func_02019b5c(void);
 void func_02019fa0(void);
@@ -89,15 +85,11 @@ void OS_LockMutex(void);  // 0x020181f0: body moved to src/carve/g_02018090.cpp
 void OS_TryLockMutex(void);  // 0x02018298: body moved to src/carve/g_02018090.cpp
 void func_0201832c(void);  // 0x0201832c: body moved to src/carve/g_02018090.cpp
 void func_02018768(void);  // 0x02018768: body moved to src/carve/g_02018090.cpp
-void func_02018c98(void);  // 0x02018c98: body moved to src/carve/g_02018090.cpp
-void func_02018cd8(void);  // 0x02018cd8: body moved to src/carve/g_02018090.cpp
 void func_02018d78(void);  // 0x02018d78: body moved to src/carve/g_02018090.cpp
 void func_02018e80(void);  // 0x02018e80: body moved to src/carve/g_02018090.cpp
 void func_02019434(void);  // 0x02019434: body moved to src/carve/g_02018fac.cpp
 void func_020194c0(void);  // 0x020194c0: body moved to src/carve/g_02018fac.cpp
 void func_02019500(void);  // 0x02019500: body moved to src/carve/g_02018fac.cpp
-void func_02019704(void);  // 0x02019704: body moved to src/carve/g_02018fac.cpp
-void func_02019744(void);  // 0x02019744: body moved to src/carve/g_02018fac.cpp
 void func_020199bc(void);  // 0x020199bc: body moved to src/carve/g_02018fac.cpp
 void func_02019b5c(void);  // 0x02019b5c: body moved to src/carve/g_02018fac.cpp
 void func_02019fa0(void);  // 0x02019fa0: body moved to src/carve/g_02018fac.cpp
@@ -162,10 +154,8 @@ extern "C" void MI_CpuFill8(...);
 
 extern "C" void func_0200f69c(...);
 
-EXTERN_C_DECL void func_02019704(...);
 EXTERN_C_DECL void func_0201aff8(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0201b00c(...);
 
 static inline s32 R1b_bit(u32 w, u32 m) { return (w & m) != 0; }
@@ -213,10 +203,8 @@ extern "C" void func_0201d314(...);
 
 extern "C" void func_02019980(...);
 
-EXTERN_C_DECL void func_02019704(...);
 EXTERN_C_DECL void FSi_InitCommandFile(...);
 
-EXTERN_C_DECL void func_02019718(...);
 EXTERN_C_DECL void func_0200f69c(...);
 EXTERN_C_DECL void func_0201cc4c(...);
 EXTERN_C_DECL void OS_EnableIrqMask(...);
