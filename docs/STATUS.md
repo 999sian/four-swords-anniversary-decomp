@@ -10,7 +10,7 @@ The [README](../README.md#progress) reports ARM9 **source coverage** from the tr
 
 Swapping in `src/carve/g_02018fac.cpp` still leaves one differing byte per image at `0x0201977B`, in `R1i_RoundDown4`: the compiler emits `BPL` (`0x5A`) where the ROM uses `BHS` (`0x2A`). The callback matches, not the entire source unit.
 
-`make link-src REGION=pal` (repeat with `usa` and `jpn`) selects 471 source units for PAL and USA and 474 for Japan. Each ARM9 image has the correct size and passes 584 layout checks. The final comparison still exits nonzero: 339 bytes differ in 166 runs across 16 functions per region. This test includes assembly and original-object fallbacks; it is not a source-only rebuild.
+`make link-src REGION=pal` (repeat with `usa` and `jpn`) selects 471 source units for PAL and USA and 474 for Japan. Each ARM9 image has the correct size and passes 584 layout checks. The final comparison still exits nonzero: 338 bytes differ in 167 runs across 16 functions per region. This test includes assembly and original-object fallbacks; it is not a source-only rebuild.
 
 `Wireless_Update` matches all 1,496 linked bytes in each region. The two words at PAL `0x0208A3C8` belong to the preceding literal pool. `Sprite_SyncFrame` starts at `0x0208A3D0` and spans 28 bytes. Its C++ implementation still differs by 18 bytes.
 

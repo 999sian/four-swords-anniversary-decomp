@@ -270,7 +270,7 @@ void EntF_Init(Ent26F* e) {
     packed |= dir << 20;
     e->f5e = attr;
     u8 base = row;
-    u32 tile = dir + base;
+    u32 tile = base + dir;
     packed |= dir << 24;
     packed |= dir << 28;
     e->u7c.f7c = packed;
