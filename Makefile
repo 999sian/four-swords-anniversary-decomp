@@ -172,6 +172,11 @@ src/data/generated/fx_sincos.inc: tools/gen_fx_sincos.py
 
 $(BUILD)/src/data/fx_sincos.o: src/data/generated/fx_sincos.inc
 
+src/data/generated/sound_channel_amplitudes.inc: tools/gen_sound_channel_amplitudes.py
+	@python3 $<
+
+$(BUILD)/src/data/sound_channel_amplitudes.o: src/data/generated/sound_channel_amplitudes.inc
+
 $(ROMASM_STAMP): tools/gen_romasm.py tools/romasm_recipes.tsv $(ROM)
 	@python3 tools/gen_romasm.py --region $(REGION)
 
@@ -420,6 +425,7 @@ ROM_JPN ?= 00000001.nds
 .PHONY: assets
 assets: tools/generated_units.txt
 	@python3 tools/gen_fx_sincos.py
+	@python3 tools/gen_sound_channel_amplitudes.py
 	@python3 tools/region_port.py --region pal --extract "$(ROM_PAL)" --dsd "$(DSD)"
 	@python3 tools/region_port.py --region usa --extract "$(ROM_USA)" --dsd "$(DSD)"
 	@python3 tools/region_port.py --region usa --dsd "$(DSD)"

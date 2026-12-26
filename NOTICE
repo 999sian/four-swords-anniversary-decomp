@@ -1,0 +1,107 @@
+Four Swords Anniversary Edition — rights and provenance
+
+Release review pending
+----------------------
+Keep this research checkout and its history private. Before exporting source,
+patches or archives, merging flagged material or reusing it elsewhere, review
+what the recipient would actually receive, including earlier revisions. Record
+the origin, applicable rights and required notices per file. Keep contributor
+history, copyright notices and evidence of changes. The project LICENSE (0BSD)
+covers only the contributors' own licensable work. This review policy does not
+add conditions to an existing license or grant rights held by anyone else.
+
+ROM-derived material
+--------------------
+The game, assets and trademarks belong to their respective owners. Source
+ownership in a build report means which file supplies bytes, not who owns the
+rights. Examples include ROM transcriptions in src/asm/Asm3.s and Asm4.s,
+src/carve/g_02085cf8.s and src/regions/regiona19.cpp. C/C++ files can contain
+assembly and literal words. Review data tables too, including glyph placement
+and palette values (tools/semantic_data.tsv, rows 45 and 62–63).
+
+Before cleanup, dsd_sigtest/signatures/ (458 YAMLs) and
+dsd_sigtest/signatures_proposed/ (765) contained Base64 instruction patterns, not hashes.
+253 masks retain every bit of the corresponding patterns (16,178 bytes in
+aggregate, not necessarily distinct). Both sets are now private inputs. Keep
+the original snapshots outside version control; regeneration can change
+relocation lists (docs/SDK_FUNCTIONS.md §§5–6, 13). Retain symbol maps and
+TSV findings. Only the optional tools/sdk_sigs.py apply and verify steps
+need the YAMLs; both reject empty inputs. Check counts and use scratch outputs.
+
+Pre-cleanup revisions 42af0380 and ec1a95a1 record the introduction and
+removal of .decomp-wtf/dsd-asm/. Identify tool-generated contributions
+and resolve decompdecomp's README instruction not to publish code it makes
+from a game. This is distinct from the tool's own software license.
+
+SDK and runtime review
+----------------------
+Keep proprietary tools, SDK material and source-bearing reference patches
+private. Public access or a repository-level license is not clearance for
+third-party headers or code. Treat earlier suggestions to copy headers in
+docs/RELATED_PROJECTS.md and docs/SDK_FUNCTIONS.md as research notes only.
+Keep optional reference builds separate from implementation work. The 213
+NitroSDK and 24 libnns compiled comparisons in docs/SDK_FUNCTIONS.md §1 are
+identification evidence, not proof of source reuse or permission.
+
+docs/ROMASM_BACKLOG.md records the removal of SDK-derived or suspect bodies
+(185 recipe rows, 56 additional functions and 74 probable cases). docs/ARM7.md
+reports later ROM-only work. Review current implementations and past revisions
+separately. For replacements, work from lawful target analysis only, without
+SDK or donor source, recalled text, candidates, prompts or shared caches.
+
+Historical hold: src/libc/b_printf.c, func_02005f38. The candidate ledger
+(docs/semantic_sdk_next_attempts.tsv:28) names doldecomp/melee as a public
+MSL reference; docs/semantic_sdk_third_attempts.tsv:30 records integration.
+Both 2b13e865 and cd24e5ac precede decomp-wtf at b68fa6cf and the locally
+observed origin/master at 722eb237. The later tidy 9e3fba9f did not eliminate
+all overlap. Ignoring whitespace, lines 59–93, 134–159 and 247–265 at
+b68fa6cf match lines 67–101, 139–164 and 221–239 respectively in:
+https://github.com/doldecomp/melee/blob/80d9ed0001f2223d4f6efd61be093d1d489cd5fd/src/MSL/printf.c
+
+A common MSL target constrains both implementations. Similar runs predate
+Melee in zeldaret/oot-gc (40e9f6f3, src/libc/printf.c, CC0 for contributors'
+rights). This is not a finding of infringement or clearance of the later
+adaptations. All historical identifiers here refer to the pre-cleanup history.
+Do not export, reintroduce or merge the historical body from either line of
+history without documented permission. Review any independently authored
+ROM-only replacement on its own evidence, including provenance and matching
+results for all three regions. A replacement does not clear older revisions
+or resolve the other review items above.
+
+Replacement: on 2026-12-26 a separate implementer reconstructed the parser
+from the local ARM9 instructions without reading the existing implementation
+or SDK source. Standalone C SHA-256 before adapting the project's field names
+and argument cursor: ea57b3dbf46ff5c97fb5dcf5fdbac7cf1b5858361c6295734eabed825fd0fe66.
+The integrator had access to the earlier file. This is not a claim that the
+whole project was independently developed or that its history is cleared.
+
+Third-party build patches
+-------------------------
+Preserve the following notice with copies or substantial portions of upstream
+material in tools/patches/dsd-local.patch, tools/dsdresplit/dsd_band_fix.patch
+and tools/patches/ds-rom-local.patch. The pinned upstream licenses are:
+https://github.com/AetiasHax/ds-decomp/blob/c4080635ac38aaf9608ca23751defa9fa19cf81a/LICENSE
+https://github.com/AetiasHax/ds-rom/blob/3bfef542191764df2afa39254bbf18f68c621d22/LICENSE
+Separately obtained build dependencies retain their own licenses.
+
+MIT License
+
+Copyright (c) 2025 Aetias
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

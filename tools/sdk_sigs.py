@@ -129,7 +129,7 @@ def parse_log(path):
 def cmd_apply(a):
     dsd = str(a.dsd)
     out = []
-    for f in sorted(pathlib.Path(a.yamls).glob("*.yaml")):
+    for f in a.yamls:
         r = subprocess.run([dsd, "sig", "apply", "-c", a.config, "-s", str(f)],
                            capture_output=True, text=True)
         out_text = "\n".join(l for l in (r.stdout + r.stderr).splitlines()
@@ -147,7 +147,7 @@ def cmd_verify(a):
     rl = relocs(a.relocs)
     per_file, events, errored = parse_log(a.log) if a.log and pathlib.Path(a.log).is_file() else ({}, [], set())
     rows, stats = [], collections.Counter()
-    for f in sorted(pathlib.Path(a.yamls).glob("*.yaml")):
+    for f in a.yamls:
         name, sigs = load_yaml(f)
         chosen, hits = None, []
         for sig in sigs:
@@ -300,6 +300,11 @@ def main():
     tp.add_argument("--symbols", default=ROOT / "dsd/arm9/symbols.txt")
     tp.set_defaults(fn=cmd_table)
     a = p.parse_args()
+    if a.cmd in ("apply", "verify"):
+        files = sorted(pathlib.Path(a.yamls).glob("*.yaml"))
+        if not files:
+            p.error(f"no private signature YAMLs in {a.yamls}; see docs/SDK_FUNCTIONS.md")
+        a.yamls = files
     a.fn(a)
 
 

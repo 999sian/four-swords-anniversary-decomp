@@ -1,10 +1,15 @@
 # Four Swords Anniversary Edition decomp
 #
-# Track semantic source, hand-written ASM, docs, tools, and dsd metadata.
-# Original ROMs, extracted assets, generated ROM-word sources, build output,
-# and the proprietary toolchain stay local; see docs/BUILDING.md.
+# Keep private build inputs, generated payloads and tool caches local.
+# These rules do not remove tracked files or clear source for export; see NOTICE.
 
 # ---- Game images (bring your own; see docs/BUILDING.md) --------------------------------
+*.bin
+*.rom
+*.zip
+*.7z
+*.app
+*.narc
 *.nds
 *.dsi
 *.srl
@@ -18,7 +23,7 @@
 
 # ---- BIOS, firmware, keys --------------------------------------------------------------
 /private/
-*bios*.bin
+*[Bb][Ii][Oo][Ss]*.[Bb][Ii][Nn]
 *bios*.rom
 biosnds*
 arm7_bios.bin
@@ -68,10 +73,10 @@ src/arm7i/*
 /dsd_sigtest/
 /dsd_*/
 /dsd/arm9_usa/
-# ...except the SDK signature evidence, which is the proof behind docs/SDK_FUNCTIONS.md's
-# proven-byte names and must survive a fresh clone. Scratch copies of the dsd config still do not.
+# Keep analysis and verification records, not ROM-derived instruction patterns.
 !/dsd_sigtest/
-!/dsd_sigtest/signatures/
+/dsd_sigtest/signatures/
+/dsd_sigtest/signatures_proposed/
 !/dsd_sigtest/*.py
 !/dsd_sigtest/*.tsv
 !/dsd_sigtest/*.txt
@@ -129,5 +134,7 @@ qemu_*.core
 /rom_assets
 
 # Local tool state and scratch files (not part of the repository)
+/.decomp-wtf/
+/sdk.patch
 /.omp/
 *.body

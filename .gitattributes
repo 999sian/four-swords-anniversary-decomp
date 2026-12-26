@@ -1,0 +1,5 @@
+# Local instruction patterns are research inputs, not source-release material.
+/dsd_sigtest/signatures export-ignore
+/dsd_sigtest/signatures_proposed export-ignore
+/.decomp-wtf export-ignore
+/rom_assets export-ignore

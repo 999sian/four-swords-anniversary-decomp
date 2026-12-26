@@ -5,6 +5,13 @@ toolchain against `extract/arm9/arm9.bin`; the only files written are `docs/SDK_
 `tools/sdk_sigs.py` and `dsd_sigtest/` (§16 records what happened to `dsd/`).
 The original DSD model snapshots from this investigation are preserved under `tools/archive/dsd_sigtest/`. The command below creates a fresh local working copy at `dsd_sigtest/arm9/`; generated scratch files remain separate from canonical `dsd/`.
 
+**Local inputs:** The historical signature YAMLs encode ARM9 instructions. Keep both
+`dsd_sigtest/signatures/` and `dsd_sigtest/signatures_proposed/` private. The counts below
+refer to archived research, not files supplied by a fresh checkout. The build uses the
+symbol map, not the YAMLs. For signature experiments supply your own private snapshot
+or generate signatures from your own ARM9 with `dsd sig new` as in §6 and §13.
+Regeneration may differ in relocation lists; do not overwrite the original evidence.
+
 ## 1. Summary
 
 | metric | value |

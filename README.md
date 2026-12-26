@@ -2,20 +2,19 @@
 
 A work-in-progress **matching decompilation** of *The Legend of Zelda: Four Swords Anniversary Edition* (Nintendo DSiWare, ARM9). The goal is C source that recompiles to a binary **byte-for-byte identical** to the original game code, for the PAL, USA and JPN releases.
 
-> ### Disclaimer
-> This repository does **NOT** contain the game ROM, any game assets, or any of the original binary/assembly. **An existing, legally-obtained copy of the game is required** to extract and build it.
+> **Private research — release review pending.** Supply your own legally obtained ROMs, ARM7 BIOS and licensed CodeWarrior tools. The source includes ROM instruction transcriptions and data tables. Local builds can reconstruct a complete game image from your inputs; keep it private.
 >
-> This repository is a **matching decompilation only**. It does not contain or produce a playable build or any redistributable game binary. All trademarks and the original game are property of their respective owners.
+> See [NOTICE](NOTICE) before sharing source, patches, archives or history, or reusing code in another project. A byte match does not establish authorship or redistribution rights.
 
 ## Status
 
-| Region | Supported | C/C++ functions (PAL, current audit) | Source-built image |
+| Region | Supported | Functions in C/C++ units (snapshot) | Source-built image |
 |---|---|---:|---|
 | PAL | yes | 4,994 / 5,392 (92.62%) | in progress (49/5546 mismatches as of 2026-10-27) |
 | USA | yes | 4,994 / 5,385 (92.74%) | in progress (49/5546 mismatches as of 2026-10-27) |
 | JPN | yes | 4,994 / 5,386 (92.72%) | in progress (49/5546 mismatches as of 2026-10-27) |
 
-C/C++ counts come from `python3 tools/audit_public.py` and measure how much of the code is written as C/C++ rather than assembly. They are not match percentages. Per-function byte matching is checked with objdiff (see *Building / verifying*). Detailed audit tables and batch ledgers are in [docs/STATUS.md](docs/STATUS.md).
+The historical C/C++ counts classify source units, which can contain assembly. They are not percentages of semantic C/C++ or byte matches. See [CONTRIBUTING.md](CONTRIBUTING.md) for the distinction and [docs/STATUS.md](docs/STATUS.md) for audit details.
 
 ## Repository layout
 
@@ -41,12 +40,13 @@ make setup
 make doctor
 ```
 
-Bring three legally obtained ROMs and point the asset generator at them:
+Point the build at your own ROMs and ARM7 BIOS. The BIOS is needed when regenerating the secure area; `make doctor` does not check it.
 
 ```sh
 export ROM_PAL='/path/to/PAL.nds'
 export ROM_USA='/path/to/USA.nds'
 export ROM_JPN='/path/to/JPN.nds'
+export ARM7_BIOS='/path/to/private/ARM7 BIOS.bin'
 make assets
 ```
 
@@ -76,7 +76,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Every matching function must pass byte-e
 
 ## Legal and distribution boundary
 
-Bring your own ROMs. This repository does not distribute game ROMs or asset payloads. `make assets` reads local ROMs and generates ignored local data. Do not commit or redistribute ROM files, extracted images, `rom_assets/`, generated game-data payloads, build outputs, or proprietary CodeWarrior binaries.
+`make assets` processes local ROMs; `make rom-rebuild` can write a full image under `build/`. Keep ROMs, BIOS, keys, extracts, `rom_assets/`, generated payloads, build outputs, tool caches, SDK references and proprietary tools out of commits and exports. Ignore rules do not remove tracked material or protect older revisions.
+
+Keep ROM-derived signature YAMLs private. They are not required for normal builds or match claims. For the optional SDK naming audit, see [NOTICE](NOTICE) before running the commands in [docs/SDK_FUNCTIONS.md](docs/SDK_FUNCTIONS.md).
 
 ## Project documentation
 
@@ -94,4 +96,4 @@ Verify a unit against all three regions with `make link-src SWAP=<src/path/unit>
 
 ## License
 
-The decompilation and tooling in this repository are released under the [Zero-Clause BSD license](LICENSE) (0BSD), an OSI-approved open source license that requires no attribution. It applies only to the contributors' own work. The original game, its assets and the proprietary CodeWarrior toolchain remain the property of their owners and are not covered by this license.
+[Zero-Clause BSD](LICENSE) (0BSD) applies only to original work contributors have the right to license under it. It does not grant rights to the game, ROM-derived material, assets, BIOS, SDKs, proprietary tools or other third-party work. Retain applicable notices, including the MIT notice for upstream material in the build patches. See [NOTICE](NOTICE) for scope and unresolved provenance.
