@@ -52,6 +52,10 @@ Equivalent command-line overrides are `make assets ROM_PAL='/path/to/PAL.nds' RO
 
 `make assets` extracts regional inputs, generates local ROM-derived data sources, and refreshes the USA/JPN DSD models. It never downloads a game image. Generated assets, extraction trees, and generated source files stay ignored by Git.
 
+`tools/gen_sound_channel_amplitudes.py` calculates the sound channel volume
+table described in [the data notes](SEMANTIC_DATA_BATCH3.md) and verifies
+its digest before writing the local include file.
+
 It also runs `tools/gen_fx_sincos.py` to reproduce the signed Q12 sine/cosine
 initializer from its mathematical formula, without ROM input. The ignored
 `src/data/generated/fx_sincos.inc` is a dependency of the typed C data owner;

@@ -85,7 +85,7 @@ dsd/**/*.orig
 dsd/**/*.bak
 
 # ---- Toolchain (downloaded: proprietary mwccarm/mwldarm, wibo, objdiff) ---------------
-/tools/bin/
+/tools/bin
 
 # ---- Ghidra project (large, machine specific; rebuild with tools/ghidra/rebuild.sh) ----
 /ghidra/

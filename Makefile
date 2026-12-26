@@ -232,7 +232,7 @@ proof:
 	@test -n "$(SWAP)" || { echo "proof: set SWAP=<src/path/unit>"; exit 2; }
 	@for region in pal usa jpn; do \
 	    echo "== proof $$region: $(SWAP)"; \
-	    $(MAKE) --no-print-directory link-src REGION=$$region SWAP=$(SWAP) || exit 1; \
+	    $(MAKE) --no-print-directory link-src REGION=$$region SWAP="$(SWAP)" || exit 1; \
 	done
 
 # --- objdiff ---------------------------------------------------------------------------

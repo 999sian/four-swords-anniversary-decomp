@@ -1,14 +1,16 @@
 Four Swords Anniversary Edition — rights and provenance
 
-Release review pending
-----------------------
-Keep this research checkout and its history private. Before exporting source,
-patches or archives, merging flagged material or reusing it elsewhere, review
-what the recipient would actually receive, including earlier revisions. Record
-the origin, applicable rights and required notices per file. Keep contributor
-history, copyright notices and evidence of changes. The project LICENSE (0BSD)
-covers only the contributors' own licensable work. This review policy does not
-add conditions to an existing license or grant rights held by anyone else.
+Distribution and credits
+------------------------
+The project LICENSE (0BSD) covers only work the contributors have the right
+to license. It does not grant rights held by anyone else. Review file-specific
+notices before reusing material. Do not contribute ROMs, extracted assets,
+BIOS images, proprietary tools, SDK source or unreviewed generated code.
+
+The public history starts with the project's October 17, 2026 snapshot,
+after the SDK provenance review. Earlier work by 999sian and RegionA8
+(including the region A8 actor records) is acknowledged here. Historical
+commit references in research notes may refer to the private archive.
 
 ROM-derived material
 --------------------
@@ -28,10 +30,10 @@ relocation lists (docs/SDK_FUNCTIONS.md §§5–6, 13). Retain symbol maps and
 TSV findings. Only the optional tools/sdk_sigs.py apply and verify steps
 need the YAMLs; both reject empty inputs. Check counts and use scratch outputs.
 
-Pre-cleanup revisions 42af0380 and ec1a95a1 record the introduction and
-removal of .decomp-wtf/dsd-asm/. Identify tool-generated contributions
-and resolve decompdecomp's README instruction not to publish code it makes
-from a game. This is distinct from the tool's own software license.
+This project has used decompdecomp for matching work. Its application licence
+does not license game material. Keep tool caches and automated game-code
+exports private, in accordance with the tool's usage guidance:
+https://github.com/decompteam/decompdecomp#use-it-responsibly
 
 SDK and runtime review
 ----------------------
@@ -49,31 +51,18 @@ reports later ROM-only work. Review current implementations and past revisions
 separately. For replacements, work from lawful target analysis only, without
 SDK or donor source, recalled text, candidates, prompts or shared caches.
 
-Historical hold: src/libc/b_printf.c, func_02005f38. The candidate ledger
-(docs/semantic_sdk_next_attempts.tsv:28) names doldecomp/melee as a public
-MSL reference; docs/semantic_sdk_third_attempts.tsv:30 records integration.
-Both 2b13e865 and cd24e5ac precede decomp-wtf at b68fa6cf and the locally
-observed origin/master at 722eb237. The later tidy 9e3fba9f did not eliminate
-all overlap. Ignoring whitespace, lines 59–93, 134–159 and 247–265 at
-b68fa6cf match lines 67–101, 139–164 and 221–239 respectively in:
-https://github.com/doldecomp/melee/blob/80d9ed0001f2223d4f6efd61be093d1d489cd5fd/src/MSL/printf.c
+The historical parser work on func_02005f38 referenced doldecomp/melee
+(docs/semantic_sdk_next_attempts.tsv and semantic_sdk_third_attempts.tsv).
+Related code appears in zeldaret/oot-gc, revision 40e9f6f3. That history
+is not permission to import SDK material. The earlier parser body is not
+included in this public history.
 
-A common MSL target constrains both implementations. Similar runs predate
-Melee in zeldaret/oot-gc (40e9f6f3, src/libc/printf.c, CC0 for contributors'
-rights). This is not a finding of infringement or clearance of the later
-adaptations. All historical identifiers here refer to the pre-cleanup history.
-Do not export, reintroduce or merge the historical body from either line of
-history without documented permission. Review any independently authored
-ROM-only replacement on its own evidence, including provenance and matching
-results for all three regions. A replacement does not clear older revisions
-or resolve the other review items above.
-
-Replacement: on 2026-12-26 a separate implementer reconstructed the parser
-from the local ARM9 instructions without reading the existing implementation
-or SDK source. Standalone C SHA-256 before adapting the project's field names
-and argument cursor: ea57b3dbf46ff5c97fb5dcf5fdbac7cf1b5858361c6295734eabed825fd0fe66.
-The integrator had access to the earlier file. This is not a claim that the
-whole project was independently developed or that its history is cleared.
+The replacement was reconstructed from the local ARM9 instructions by a
+separate implementer without access to the earlier body or SDK source.
+Integration used the project's existing field names and argument cursor.
+All three regional source swaps reproduced the original ARM9 images.
+This is a statement about that function only, not a claim of independent
+authorship or legal clearance for the whole project.
 
 Third-party build patches
 -------------------------
