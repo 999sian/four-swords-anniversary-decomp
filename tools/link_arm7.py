@@ -8,6 +8,7 @@ AUTO_BASE,AUTO_OFFSET,AUTO_END=0x037c0000,0x5b4,0x25850
 FLAGS='-c -O4,s -proc arm7tdmi -interworking -enum int -char signed -Cpp_exceptions off -lang c99 -inline on,noauto -gccinc -fp soft -sym on'
 # Profiles are selected by source metadata, with the current native flags as default.
 NATIVE_PROFILES={
+    'arm7-12-sp4': dict(compiler='1.2/sp4',flags=FLAGS),
     'dsi12-armv5-performance': dict(compiler='dsi/1.2p1',flags=FLAGS.replace('-O4,s','-O4,p').replace('-proc arm7tdmi','-proc arm946e')),
 }
 
@@ -52,9 +53,9 @@ def native_source_inputs(sources,root=ROOT,module='arm7'):
 ARM9I_FLAGS='-c -O4,p -proc arm946e -interworking -enum int -char signed -str noreuse -Cpp_exceptions off -RTTI on'
 ARM9I_BASES={'pal':0x021870c0,'usa':0x021870a0,'jpn':0x02187180}
 # (section/memory name, file start, file end, runtime origin, fixed raw section)
-# None marks a native-capable autoload block. File ordering is independent of VMA.
+# None marks a native-capable segment. File ordering is independent of VMA.
 LAYOUTS={
-    'arm7':dict(segments=(('head',0,AUTO_OFFSET,0x02380000,'.a7_header'),('auto',AUTO_OFFSET,AUTO_END,AUTO_BASE,None),('tail',AUTO_END,0x25860,0x023a5850,'.a7_tail')),prefix='a7',selector='ARM7_FUNCTION',generator='arm7_blob_to_asm.py',main='arm7_image',entry=0x02380000),
+    'arm7':dict(segments=(('head',0,AUTO_OFFSET,0x02380000,None),('auto',AUTO_OFFSET,AUTO_END,AUTO_BASE,None),('tail',AUTO_END,0x25860,0x023a5850,'.a7_tail')),prefix='a7',selector='ARM7_FUNCTION',generator='arm7_blob_to_asm.py',main='arm7_image',entry=0x02380000),
     'arm7i':dict(segments=(('prefix',0,4,0x02e80000,'.a7i_prefix'),('autoload0',4,0x3f54,0x03040000,None),('autoload1',0x3f54,0x496f0,0x02f88000,None),('ltd',0x496f0,0x49710,0x02ec96f0,'.a7i_ltd')),prefix='a7i',selector='ARM7I_FUNCTION',generator='gen_arm7i_source.py',main=None,entry=None),
     'arm9i':dict(segments=(('prefix',0,4,0x02400000,'.a9i_prefix'),('autoload0',4,0x4784,0x021870c0,None),('ltd',0x4784,0x4794,0x02404784,'.a9i_ltd')),prefix='a9i',selector='FUNCTION',generator='gen_arm9i_source.py',main=None,entry=None,flags=ARM9I_FLAGS),
 }
@@ -90,7 +91,8 @@ def native_functions(root=ROOT, text=None, module='arm7',region='pal'):
             if row['address']%alignment or row['size']%alignment:raise ValueError(f'misaligned ARM7 native extent: {row}')
         elif (row['address']|row['size'])&3:raise ValueError(f'invalid {module} native selector/extent')
         matches=[(lo,base) for name,lo,hi,base,raw in config['segments'] if raw is None and base<=row['address']<row['address']+row['size']<=base+hi-lo]
-        if len(matches)!=1:raise ValueError(f'native {module} extent outside autoload')
+        if len(matches)!=1:raise ValueError(f'native {module} extent outside a native segment')
+        if row['address']==config['entry']:raise ValueError('the ARM7 entry label belongs to the startup assembly')
         lo,base=matches[0];row['offset']=lo+row['address']-base
         selector=(row['source'],row['index'])
         if row['name']in seen_names or selector in seen_selectors:raise ValueError(f'duplicate {module} symbol/selector')

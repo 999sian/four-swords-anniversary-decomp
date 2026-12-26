@@ -1,4 +1,5 @@
 source	name	index	address	size	mode
+src/arm7/recovered_software.c	_start_IsTwlScfg	64	0x02380370	32	arm
 src/arm7/native_leaf.c	OS_EnableInterrupts	1	0x037c0120	24	arm
 src/arm7/native_leaf.c	FUN_037c0298	2	0x037c0298	16	arm
 src/arm7/native_leaf.c	FUN_037c02a8	3	0x037c02a8	16	arm
@@ -910,7 +911,7 @@ src/arm7/instruction_arm.c	TrackUpdateChannel	38	0x037cacfc	344	arm
 src/arm7/recovered_software.c	FUN_037cae54	47	0x037cae54	2676	arm
 src/arm7/native_5.c	FUN_037ce398	5	0x037ce398	172	arm
 src/arm7/instruction_arm.c	FUN_037ce6fc	41	0x037ce6fc	196	arm
-src/arm7/instruction_arm.c	TPi_ReadAdcXY	42	0x037ceb4c	484	arm
+src/arm7/native_5.c	TPi_ReadAdcXY	14	0x037ceb4c	484	arm
 src/arm7/instruction_arm.c	FUN_037ced30	43	0x037ced30	464	arm
 src/arm7/instruction_arm.c	FUN_037cf27c	44	0x037cf27c	528	arm
 src/arm7/instruction_arm.c	FUN_037cf4cc	45	0x037cf4cc	360	arm
@@ -961,8 +962,12 @@ src/arm7/recovered_software.c	FUN_037c5ad8	22	0x037c5ad8	20	arm
 src/arm7/instruction_arm.c	FUN_037c617c	80	0x037c617c	116	arm
 src/arm7/recovered_software.c	FUN_037c63a4	56	0x037c63a4	100	arm
 src/arm7/instruction_arm.c	FUN_037c6840	82	0x037c6840	16	arm
-src/arm7/instruction_arm.c	FUN_037c7448	83	0x037c7448	108	arm
-src/arm7/instruction_arm.c	FUN_037c74e0	84	0x037c74e0	244	arm
+src/arm7/port_transfer.c	FUN_037c7448	1	0x037c7448	24	arm
+src/arm7/port_transfer.c	FUN_037c7460	2	0x037c7460	28	arm
+src/arm7/port_transfer.c	FUN_037c747c	3	0x037c747c	28	arm
+src/arm7/port_transfer.c	FUN_037c7498	4	0x037c7498	28	arm
+src/arm7/port_transfer.c	FUN_037c74e0	5	0x037c74e0	28	arm
+src/arm7/instruction_arm.c	FUN_037c74fc	84	0x037c74fc	216	arm
 src/arm7/recovered_software.c	FUN_037c7798	23	0x037c7798	44	arm
 src/arm7/recovered_software.c	FUN_037c78cc	59	0x037c78cc	220	arm
 src/arm7/recovered_software.c	FUN_037c7ca0	60	0x037c7ca0	44	arm

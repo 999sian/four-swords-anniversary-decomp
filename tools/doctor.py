@@ -56,6 +56,9 @@ def main():
     missing_mw = [name for name in ("mwccarm.exe", "mwasmarm.exe", "mwldarm.exe") if not (mwcc / name).is_file()]
     report("CodeWarrior dsi/1.2p1", not missing_mw,
            str(mwcc) if not missing_mw else f"missing {', '.join(missing_mw)}; proprietary tools must be supplied")
+    for version in ("1.2/sp4", "2.0/sp2"):
+        compiler = ROOT / "tools/bin/mwccarm" / version / "mwccarm.exe"
+        report(f"CodeWarrior {version}", compiler.is_file(), str(compiler))
 
     objcopy = executable(os.environ.get("OBJCOPY", "arm-none-eabi-objcopy"))
     report("ARM objcopy", objcopy is not None,

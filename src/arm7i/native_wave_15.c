@@ -2293,15 +2293,23 @@ int ARM7i_02FB3B3C(u8* vol, u32 c)
 #if ARM7I_FUNCTION == 0x02fafb70
 extern int func_02fafe2c(u8* obj, u8** rec);
 extern void func_037c75d4(void* dst, int v, u32 n);
-extern void func_02fb0298(void);
-extern void func_02fb029c(void);
-extern int func_02fb03d4(u8* obj, void* cfg, void* st, int n);
+extern void ARM7i_Nop_02FB0298(void);
+extern void ARM7i_Complete_02FB029C(u8* obj, u8* packet);
+extern int ARM7i_02FB03D4(u8* obj, u16* req, u8* out);
 extern void func_030428f4(u8* obj, u8* rec, void* list);
-int ARM7i_02FAFB70(u8* obj)
+struct Config02FAFB70 {
+    u16 type;
+    u8 pad[10];
+    u8* obj;
+    void (*notify)(void);
+    void (*complete)(u8*, u8*);
+    u32 word18, word1c, word20, limit;
+};
+int ARM7I_02FAFB70(u8* obj)
 {
     u8* rec = 0;
-    u8 st[20];
-    u8 cfg[40];
+    struct Config02FAFB70 cfg;
+    u32 st[5];
     u16* d;
     int r = func_02fafe2c(obj, &rec);
     if (r != 0)
@@ -2317,16 +2325,16 @@ int ARM7i_02FAFB70(u8* obj)
     }
     F32(obj, 0xdf0) = d[1];
     F32(obj, 0xdf4) = d[2];
-    func_037c75d4(cfg, 0, 40);
-    func_037c75d4(st, 0, 20);
-    FPTR(cfg, 16) = (u8*)func_02fb0298;
-    FPTR(cfg, 20) = (u8*)func_02fb029c;
-    FPTR(cfg, 12) = obj;
-    F32(cfg, 24) = 0;
-    F32(cfg, 28) = 0;
-    F32(cfg, 36) = 8;
-    F16(cfg, 0) = 1;
-    r = func_02fb03d4(obj, cfg, st, 1);
+    func_037c75d4(&cfg, 0, sizeof(cfg));
+    func_037c75d4(st, 0, sizeof(st));
+    cfg.notify = ARM7i_Nop_02FB0298;
+    cfg.complete = ARM7i_Complete_02FB029C;
+    cfg.obj = obj;
+    cfg.word18 = 0;
+    cfg.word1c = 0;
+    cfg.limit = 8;
+    cfg.type = 1;
+    r = ARM7i_02FB03D4(obj, &cfg.type, (u8*)st);
 out:
     if (rec != 0) {
         F32(rec, 16) = F32(rec, 12);

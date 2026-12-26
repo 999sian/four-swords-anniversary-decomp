@@ -1664,20 +1664,19 @@ void ARM7i_02F91550(u8* req)
 }
 #endif
 
-/* NEAR (not registered): 520/520 bytes, 27 words: buffer pointer and the 0x0380fff4 address constant swap r7/r8 */
 #if ARM7I_FUNCTION == 0x02f9e9a8
 #define SHARED_PTR (*(u8**)0x0380fff4)
 extern int ARM7i_02F9E438(void);
 extern u8* func_037c0a00(void* pool, u32 size);
 extern void ARM7i_02F97F2C(int bits);
 extern void ARM7i_02F9ED5C(u8* dst, u32 a);
-extern int func_02f9ee10(u8* p);
-extern int func_02f9ee80(u8* p);
-extern void ARM7i_02F97BE0(u8* addr, u32 b);
-extern u8 ARM7i_ReadByte_02F97C0C(const u8* p);
-struct Buf02F9E9A8 { u8 h[0xc]; u16 fc; u8 pad[0x48 - 0xe]; u8 body[0x100]; };
+extern u32 ARM7i_02F9EE10(u8* p);
+extern u32 ARM7i_02F9EE80(u8* p);
+extern void ARM7i_02F97BE0(u32 addr, u32 b);
+extern u8 ARM7i_ReadByte_02F97C0C(const void* p);
+struct Buf02F9E9A8 { u8 h[0xc]; u16 fc; u8 pad[0x48 - 0xe]; u8 body[]; };
 #pragma always_inline on
-static inline u32 Vendor02F9E9A8(u8* p)
+static inline u32 Vendor02F9E9A8(u32 p)
 {
     u8* s344 = SHARED_PTR + 0x344;
     u8* s31c = SHARED_PTR + 0x31c;
@@ -1717,7 +1716,7 @@ static inline u32 Vendor02F9E9A8(u8* p)
     }
     return k;
 }
-u8* ARM7i_02F9E9A8(u32 a)
+u8* ARM7I_02F9E9A8(u32 a)
 {
     u8* s344 = SHARED_PTR + 0x344;
     struct Buf02F9E9A8* buf;
@@ -1730,22 +1729,23 @@ u8* ARM7i_02F9E9A8(u32 a)
         ARM7i_02F97F2C(2);
         return (u8*)buf;
     }
+    u8* frame = (u8*)buf + 0x10;
     buf->fc = 0xffff;
-    ARM7i_02F9ED5C((u8*)buf + 0x10, a);
+    ARM7i_02F9ED5C(frame, a);
     F16(buf, 0x44) = F16(s344, 0x6e);
     F16(buf, 0x46) = F16(s344, 0x7c);
-    len = func_02f9ee10(buf->body);
-    len += func_02f9ee80(buf->body + len);
+    len = ARM7i_02F9EE10(buf->body);
+    len += ARM7i_02F9EE80(buf->body + len);
     p = buf->body + len;
-    ARM7i_02F97BE0(p, 3);
-    ARM7i_02F97BE0(p + 1, 1);
-    ARM7i_02F97BE0(p + 2, F16(SHARED_PTR, 0x3be) & 0xff);
+    ARM7i_02F97BE0((u32)p, 3);
+    ARM7i_02F97BE0((u32)p + 1, 1);
+    ARM7i_02F97BE0((u32)p + 2, F16(SHARED_PTR, 0x3be) & 0xff);
     len += 3;
-    len += Vendor02F9E9A8(buf->body + len);
-    F16(buf, 0x16) = len + 0xc;
-    F16(buf, 0x22) = F16(buf, 0x16) + 0x1c;
-    F16(buf, 0x24) = 0x50;
-    return (u8*)buf + 0x10;
+    len += Vendor02F9E9A8((u32)(buf->body + len));
+    F16(frame, 6) = len + 0xc;
+    F16(frame, 0x12) = F16(frame, 6) + 0x1c;
+    F16(frame, 0x14) = 0x50;
+    return frame;
 }
 #pragma always_inline reset
 #endif

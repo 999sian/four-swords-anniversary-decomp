@@ -466,6 +466,16 @@ void FUN_037ceb28(void)
 #endif
 
 #if ARM7_FUNCTION == 14
+static inline void writeSpiByte(u8 value)
+{
+    REG_SPIDATA = (u16)(value & 0xff);
+}
+
+static inline u16 readSpiByte(void)
+{
+    return (u16)(REG_SPIDATA & 0xff);
+}
+
 // rom: 0x037ceb4c TPi_ReadAdcXY
 int TPi_ReadAdcXY(u16* out, int range, int mode, u16* density)
 {
@@ -486,18 +496,18 @@ int TPi_ReadAdcXY(u16* out, int range, int mode, u16* density)
     while (REG_SPICNT & 0x80) {
     }
     REG_SPICNT = 0x8a01;
-    REG_SPIDATA = cmd;
+    writeSpiByte(cmd);
     while (REG_SPICNT & 0x80) {
     }
     for (i = 0; i < 5; i++) {
         REG_SPIDATA = 0;
         while (REG_SPICNT & 0x80) {
         }
-        samples[i] = (u16)(REG_SPIDATA & 0xff) << 8;
-        REG_SPIDATA = cmd;
+        samples[i] = readSpiByte() << 8;
+        writeSpiByte(cmd);
         while (REG_SPICNT & 0x80) {
         }
-        samples[i] |= (u16)(REG_SPIDATA & 0xff);
+        samples[i] |= readSpiByte();
         samples[i] = (samples[i] & 0x7ff8) >> 3;
     }
     REG_SPICNT = 0x8201;
@@ -514,18 +524,21 @@ int TPi_ReadAdcXY(u16* out, int range, int mode, u16* density)
     }
     *density = maxDiff;
     for (i = 0; i < 3; i++) {
+        const int* anchor = &samples[i];
         for (j = i + 1; j < 4; j++) {
-            diff = samples[i] - samples[j];
+            int second = samples[j];
+            diff = *anchor - second;
             if (diff < 0)
                 diff = -diff;
             if (diff > range)
                 continue;
             for (k = j + 1; k < 5; k++) {
-                diff = samples[i] - samples[k];
+                const int* third = &samples[k];
+                diff = *anchor - *third;
                 if (diff < 0)
                     diff = -diff;
                 if (diff <= range) {
-                    *out = ((samples[j] + samples[i] * 2 + samples[k]) >> 2) & ~7;
+                    *out = ((second + *anchor * 2 + *third) >> 2) & ~7;
                     return 0;
                 }
             }

@@ -263,19 +263,10 @@ arm7_gap_00358
 ; @data 0x00360 0x00364 literal loaded at 0x023802fc, 0x02380330
 ; @data 0x00364 0x00368 literal loaded at 0x0238031c, 0x02380344
 
-; @code 0x00368 0x0038c
+; @code 0x00368 0x00370
  CODE32
  bx lr
  bx lr
- ldr r0, [pc, #0x14]
- ldrb r0, [r0, #8]
- and r0, r0, #0xc
- cmp r0, #4
- moveq r0, #1
- movne r0, #0
- bx lr
-
-; @data 0x0038c 0x00390 literal loaded at 0x02380370
 
 ; @code 0x00390 0x003b0
  CODE32

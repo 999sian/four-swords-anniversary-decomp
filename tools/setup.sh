@@ -113,5 +113,4 @@ if digest.hexdigest() != expected:
   test -x "$ROOT/tools/bin/wibo" || fail "wibo download did not produce an executable"
   printf 'setup: ready\n  dsd: %s\n  wibo: %s (%s, sha256 %s)\n  Python environment: %s\n' \
     "$DSD_LINK" "$ROOT/tools/bin/wibo" "$WIBO_VERSION" "$WIBO_SHA256" "$ROOT/build/venv/bin/python"
-  printf 'setup: CodeWarrior is proprietary and must be supplied under tools/bin/mwccarm/dsi/1.2p1/.\n'
-	printf 'setup: CodeWarrior is proprietary and must be supplied under tools/bin/mwccarm/dsi/1.2p1/.\n'
+  printf 'setup: Supply licensed CodeWarrior tools under tools/bin/mwccarm/ (dsi/1.2p1 toolchain plus 1.2/sp4 and 2.0/sp2 compilers).\n'

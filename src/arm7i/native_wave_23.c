@@ -2126,28 +2126,30 @@ int ARM7i_02FC1490(void)
 }
 #endif
 
-/* NEAR 0x03041200: 100/100, 5 words: status=-1 emitted as sub-from-known-zero (ROM mvnlt) and status/value registers swapped */
 #if ARM7I_FUNCTION == 0x03041200
-extern u8 data_03046d90[];
+struct Node03041200 { struct Node03041200* next; void* desc; void* user; };
+struct Desc03041200 { u8 pad[0x3c]; struct Node03041200* node; int result; };
+struct Pool03041200 { struct Node03041200* free; u8 pad4[0x58]; void (*notify)(void* user, int status); };
+extern struct Pool03041200 data_03046d90;
 extern u8 data_03046d94[];
 extern void func_037c5794(void* mutex);
 extern void func_037c57e8(void* mutex);
-typedef void (*ARM7i_03041200_Callback)(u32 value, int status);
-void ARM7i_03041200(u8* p)
+void ARM7I_03041200(struct Desc03041200* desc)
 {
-    int status;
-    u8* obj;
-    u32 value;
-    status = 0;
-    if (S32(p, 0x40) < 0)
+    void* user;
+    struct Node03041200* node;
+    u32 status;
+    node = desc->node;
+    if (desc->result >= 0)
+        status = 0;
+    else
         status = -1;
-    obj = FPTR(p, 0x3c);
-    value = F32(obj, 8);
+    user = node->user;
     func_037c5794(data_03046d94);
-    FPTR(obj, 0) = FPTR(data_03046d90, 0);
-    FPTR(data_03046d90, 0) = obj;
+    node->next = data_03046d90.free;
+    data_03046d90.free = node;
     func_037c57e8(data_03046d94);
-    ((ARM7i_03041200_Callback)FP(data_03046d90, 0x5c))(value, status);
+    data_03046d90.notify(user, status);
 }
 #endif
 
@@ -2176,6 +2178,46 @@ u16 ARM7i_02F8F8DC(int a, u32 b, int c, int d)
 #pragma optimize_for_size reset
 #endif
 
+#if ARM7I_FUNCTION == 0x02fb6758
+struct ARM7iSelectorPrefix;
+struct ARM7iSplitEntryPrefix;
+struct Fat;
+struct File6758 {
+    struct Fat* vol;
+    struct ARM7iSplitEntryPrefix* entry;
+};
+struct Slot6758 {
+    struct File6758* file;
+    u32 reserved[2], cluster, sector, unknown[2], advance;
+};
+typedef u32 (*NextCluster6758)(struct Fat*, u32);
+extern unsigned long ARM7i_ReadSplitIndex(const struct ARM7iSelectorPrefix*, const struct ARM7iSplitEntryPrefix*);
+extern u32 ARM7i_02FB29DC(struct Fat*, u32);
+int ARM7I_02FB6758(struct Slot6758* s)
+{
+    u32 cl;
+    if (!s->cluster) {
+        cl = ARM7i_ReadSplitIndex((const struct ARM7iSelectorPrefix*)s->file->vol, s->file->entry);
+        s->cluster = cl;
+        if (cl)
+            s->sector = ARM7i_02FB29DC(s->file->vol, cl);
+        else
+            s->sector = 0;
+    }
+    if (s->advance && s->cluster) {
+        NextCluster6758 next = *(NextCluster6758*)(FPTR(s->file->vol, 0x570) + 4);
+        cl = next(s->file->vol, s->cluster);
+        if (!cl)
+            return 0;
+        if (cl != ~0u) {
+            s->cluster = cl;
+            s->sector = ARM7i_02FB29DC(s->file->vol, cl);
+            s->advance = 0;
+        }
+    }
+    return 1;
+}
+#endif
 /* NEAR 0x02fb6440: 256/256 nested-if form, ~24-28 words: e[0]==0 error-code block placement/if-conversion differs (ROM keeps mov r0,#14; b inline) */
 #if ARM7I_FUNCTION == 0x02fb6440
 extern u8* data_02fdcd00;
@@ -2261,17 +2303,16 @@ void ARM7i_02FC6DDC(char* out)
 }
 #endif
 
-/* NEAR 0x02fc70a0: 292/292, 19 words: register rotation only (idx/mode/out/code/i) */
 #if ARM7I_FUNCTION == 0x02fc70a0
 struct Ent02FC70A0 { u8 b0; u8 kind:3; u8 rest:5; u8 pad[82]; };
 struct Map02FC70A0 { int key; int val; };
 extern struct Ent02FC70A0* func_02fc6b74(void);
 extern int func_02fc0820(u32 dev);
-extern int func_02fc08b4(u32 dev);
+extern int ARM7i_02FC08B4(int dev);
 extern int func_02fbe40c(void);
-extern void func_02fc07c0(u32 dev, u32* status, u32* extra);
+extern void ARM7i_02FC07C0(u32 dev, u32* status, u32* extra);
 extern struct Map02FC70A0 data_02fcba28[];
-int ARM7i_02FC70A0(int skip, int idx, int mode, int* out)
+int ARM7I_02FC70A0(int skip, int idx, int mode, int* out)
 {
     u32 dev;
     int err;
@@ -2281,21 +2322,22 @@ int ARM7i_02FC70A0(int skip, int idx, int mode, int* out)
         dev = 0x401;
     if (func_02fc0820(dev) != 0) {
         err = 9;
-    } else if (func_02fc08b4(dev) != 0) {
+    } else if (ARM7i_02FC08B4(dev) != 0) {
         err = 14;
     } else if (skip == 0) {
-        int code = func_02fbe40c();
+        /* Reuse the device index for the error code. */
+        idx = func_02fbe40c();
         int i = 0;
         u32 status = i;
         u32 extra = i;
-        func_02fc07c0(dev, &status, &extra);
+        ARM7i_02FC07C0(dev, &status, &extra);
         if (status & 0x40) {
             err = 8;
-        } else if (code == 6) {
+        } else if (idx == 6) {
             err = 7;
             if (mode != 1)
                 err = 10;
-        } else if (code == 3) {
+        } else if (idx == 3) {
             if (mode == 0 || mode == 2)
                 err = 7;
             else
@@ -2303,7 +2345,7 @@ int ARM7i_02FC70A0(int skip, int idx, int mode, int* out)
         } else {
             err = 1;
             for (; i < 19; i++) {
-                if (code == data_02fcba28[i].key) {
+                if (idx == data_02fcba28[i].key) {
                     err = data_02fcba28[i].val;
                     break;
                 }
@@ -2504,27 +2546,28 @@ int ARM7i_02FBBBF0(u8* vol, u32 cl, u32 val)
 }
 #endif
 
-/* NEAR 0x02f9c46c: only r4/r5 swap: ROM w=*SHARED in r4 and SHARED pool const in r5; decl orders, ptr-to-ptr local, struct cast tried */
 #if ARM7I_FUNCTION == 0x02f9c46c
-extern u16 func_02f9879c(void* addr);
-extern int func_02f98e78(u16 idx);
-extern u16 ARM7i_02F98F38(u16 idx);
-extern void func_02f96fdc(void* dst, void* src);
-extern void func_02f98984(void* q, void* e);
-extern void func_02f9cd40(int v);
-extern void func_02f989e0(void* p);
-extern void func_037c0b18(void* a, void* b, void* c);
-int ARM7i_02F9C46C(u8* frame)
+extern u32 ARM7i_02F9879C(u16* addr);
+extern u16 ARM7i_Get_02F98E78(int idx);
+extern int ARM7i_02F98F38(int idx);
+extern u16* ARM7i_CopyThreeHalfwords(u16* dst, const u16* src);
+extern void ARM7i_02F98984(void* q, void* e);
+extern void ARM7I_02F9CD40(u32 q);
+extern void ARM7i_02F989E0(u8* p);
+extern void func_037c0b18(void* list, void* heap, void* node);
+int ARM7I_02F9C46C(u8* frame)
 {
     u8* w = SHARED;
+    u8* queue = w + 0x200;
+    u8* heap = w + 0x194;
     u8* st = w + 0x344;
     u8* cfg = w + 0x31c;
-    u16 idx;
+    u32 idx;
     if (F16(frame, 22) > 0x5e4)
         return 5;
     if (F16(cfg, 18) == 1) {
-        idx = func_02f9879c(frame + 40);
-        if (idx == 255 || func_02f98e78(idx) != 64)
+        idx = ARM7i_02F9879C((u16*)(frame + 40));
+        if (idx == 255 || ARM7i_Get_02F98E78(idx) != 64)
             return 10;
     } else {
         idx = F16(st, 136);
@@ -2549,25 +2592,25 @@ int ARM7i_02F9C46C(u8* frame)
     }
     switch (F16(cfg, 18)) {
     case 1:
-        func_02f96fdc(frame + 52, frame + 46);
-        func_02f96fdc(frame + 46, st + 100);
+        ARM7i_CopyThreeHalfwords((u16*)(frame + 52), (u16*)(frame + 46));
+        ARM7i_CopyThreeHalfwords((u16*)(frame + 46), (u16*)(st + 100));
         if (idx == 0) {
-            func_02f98984(w + 0x200, frame);
+            ARM7i_02F98984(queue, frame);
             if ((F16(SHARED, 0x532) & ~F16(SHARED, 0x536)) == 0)
-                func_02f9cd40(2);
+                ARM7I_02F9CD40(2);
         } else {
-            func_02f989e0(frame + 16);
-            func_037c0b18(w + 0x200, w + 0x194, frame);
-            func_02f9cd40(0);
+            ARM7i_02F989E0(frame + 16);
+            func_037c0b18(queue, heap, frame);
+            ARM7I_02F9CD40(0);
         }
         break;
     case 2:
     case 3:
-        func_02f96fdc(frame + 52, frame + 40);
-        func_02f96fdc(frame + 40, st + 100);
-        func_02f989e0(frame + 16);
-        func_037c0b18(w + 0x200, w + 0x194, frame);
-        func_02f9cd40(0);
+        ARM7i_CopyThreeHalfwords((u16*)(frame + 52), (u16*)(frame + 40));
+        ARM7i_CopyThreeHalfwords((u16*)(frame + 40), (u16*)(st + 100));
+        ARM7i_02F989E0(frame + 16);
+        func_037c0b18(queue, heap, frame);
+        ARM7I_02F9CD40(0);
         break;
     }
     return 0x81;

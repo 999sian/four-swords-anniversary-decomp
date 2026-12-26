@@ -77,7 +77,14 @@ def main():
         write([first,second]);rows=native_functions(root,module='arm7')
         assert [(r['offset'],r['mode']) for r in rows]==[(0x5c4,'arm'),(0x5d6,'thumb')]
         spans=raw_spans(rows,'arm7')
-        assert spans==[(0x5b4,0x5c4,'.a7_gap_005b4'),(0x5cc,0x5d6,'.a7_gap_005cc'),(0x5dc,0x25850,'.a7_gap_005dc')]
+        assert spans==[(0,0x5b4,'.a7_gap_00000'),(0x5b4,0x5c4,'.a7_gap_005b4'),(0x5cc,0x5d6,'.a7_gap_005cc'),(0x5dc,0x25850,'.a7_gap_005dc')]
+        startup=['src/arm7/native_leaf.c','Startup',3,'0x02380370',32,'arm']
+        write([first,second,startup])
+        assert raw_spans(native_functions(root),'arm7')==[(0,0x370,'.a7_gap_00000'),(0x390,0x5b4,'.a7_gap_00390'),*spans[1:]]
+        for address in ('0x02380000','0x023805b0'):
+            startup[3]=address
+            write([startup])
+            reject_unowned(lambda: native_functions(root))
         reject_unowned(lambda: native_source(bytes(0x25860),rows))
         fixed=sum(hi-lo for _,lo,hi,_,raw in LAYOUTS['arm7']['segments'] if raw is not None)
         assert fixed+sum(r['size'] for r in rows)+sum(hi-lo for lo,hi,_ in spans)==0x25860

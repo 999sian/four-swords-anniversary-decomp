@@ -1,6 +1,16 @@
 #include "network_config.h"
 /* Recovered semantic C, selected by the native registry. */
 
+#if ARM7_FUNCTION == 64
+// rom: 0x02380370 _start_IsTwlScfg
+int _start_IsTwlScfg(void)
+{
+    typedef struct { unsigned int reserved, word; unsigned char flags; } Snapshot;
+    const volatile Snapshot* snapshot = (const volatile Snapshot*)0x0380ffc0;
+    return (snapshot->flags & 12) == 4;
+}
+#endif
+
 #if ARM7_FUNCTION == 1
 /* Recovered semantic implementation selected by ARM7_FUNCTION. */
 typedef unsigned char u8;

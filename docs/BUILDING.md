@@ -15,12 +15,14 @@ Linux x86-64/WSL uses `wibo-i686` (SHA-256 `2575d3b0a2f408b2c2b0850db56f1af5d005
 The Linux `wibo-i686` asset is statically linked, so no `-m32` compiler or 32-bit userspace libraries are needed; the host kernel must support IA-32 execution.
 The DSD base commit is recorded in `tools/patches/dsd-base-commit.txt`; the `ds-rom` commit is recorded in `tools/patches/ds-rom-base-commit.txt`. Setup creates `build/venv/` and installs `requirements.txt`: Capstone 5.0.7, cryptography 50.0.2, and pyelftools 0.33. First-time setup needs network access for pinned GitHub sources/releases and Python packages.
 
-The CodeWarrior compiler, assembler, and linker are proprietary and are not installed or distributed by setup. Supply the licensed `dsi/1.2p1` executables locally:
+The CodeWarrior tools are proprietary and are not installed or distributed by setup. Supply the licensed `dsi/1.2p1` toolchain and additional compilers used by native processor builds locally:
 
 ```text
 tools/bin/mwccarm/dsi/1.2p1/mwccarm.exe
 tools/bin/mwccarm/dsi/1.2p1/mwasmarm.exe
 tools/bin/mwccarm/dsi/1.2p1/mwldarm.exe
+tools/bin/mwccarm/1.2/sp4/mwccarm.exe
+tools/bin/mwccarm/2.0/sp2/mwccarm.exe
 ```
 
 Rebuilding secure-area instructions also requires your own Nintendo DS ARM7 BIOS,
@@ -124,6 +126,11 @@ remain unchanged. The ARM7 heap-sort source uses `dsi12-armv5-performance`
 because that context reproduces its original 312 bytes, including callback
 instructions; this is byte-compatibility evidence, not a hardware-performance
 or historical compiler-provenance claim.
+
+The ARM7 port transfers use `arm7-12-sp4` with the standard ARM7 flags. This
+reproduces the five routines' load/store order without changing the compiler
+for other sources. ARM7 startup helpers can occupy their original addresses
+in the header segment. The `arm7_image` entry point remains in startup assembly.
 
 Profile rows use `source` and `profile` columns. Unknown contexts, duplicate
 source rows, sources outside their module, and escaping symlinks are rejected.

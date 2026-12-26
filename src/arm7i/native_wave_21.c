@@ -271,6 +271,45 @@ int ARM7i_03040CF4(u8* obj)
 }
 #endif
 
+#if ARM7I_FUNCTION == 0x03040318
+extern void func_037c5794(void* mutex);
+extern void func_037c57e8(void* mutex);
+extern int ARM7i_03040108(u8* ctx, u8* ch, u8* pkt);
+typedef void (*Notify03040318)(u32, void*, u32);
+void ARM7I_03040318(u8* ctx, u8* report, int count, u32 source)
+{
+    int i;
+    u32 total = 0;
+    int notify = 0;
+    u8* node;
+    func_037c5794(ctx + 0xe28);
+    for (i = 0; i < count; ++i, report += 2) {
+        u32 id = report[0];
+        u8* ch;
+        if (id >= 9)
+            break;
+        ch = ctx + id * 0x70;
+        if (id == 0) {
+            F32(ch, 0x34) += report[1];
+        } else {
+            F32(ch, 0x38) += report[1];
+            notify = 1;
+        }
+        total += report[1];
+    }
+    if (notify)
+        ((Notify03040318)F32(ctx, 0xde4))(F32(ctx, 0xdec), FPTR(FPTR(ctx, 0xdd0), 0), 0);
+    func_037c57e8(ctx + 0xe28);
+    if (total) {
+        for (node = FPTR(ctx, 0xdd0); node; node = FPTR(node, 0)) {
+            u8* ch = FPTR(node, 0x34);
+            if (S32(ch, 0x68) > 0)
+                ARM7i_03040108(ctx, ch, 0);
+        }
+    }
+}
+#endif
+
 #if ARM7I_FUNCTION == 0x03040410
 struct Req03040410 { u8 pad[0x10]; u32 f10; u32 f14; u8 pad2[8]; u32 result; u8 pad3[4]; void (*cb)(u32 a, struct Req03040410* req); u32 arg; };
 struct Obj03040410 { u8 pad[0x2c]; u32 f2c; u8 pad2[4]; u32 align; u32 f38; };
@@ -519,16 +558,16 @@ end:
 #endif
 
 #if ARM7I_FUNCTION == 0x02fc9f9c
-/* NEAR: 7 words; ext-copy loop has source/dest pointers in r1/r2 swapped vs ROM. */
 extern void func_037c75d4(void* p, int v, u32 n);
-extern void func_03043280(u8* a, const char* name, const char* ext);
-extern void ARM7i_02FBAFD8(s8* a, const char* name, const char* ext);
+extern u8* func_03043280(u8* a, const char* name, const char* ext);
+extern s8* ARM7i_02FBAFD8(s8* a, const char* name, const char* ext);
 /* Lower-cases up to 10 name / 4 extension characters into stack copies as selected by flags. */
-int ARM7i_02FC9F9C(u8* entry, s8* lfn, u32 flags, const char* name, const char* ext)
+int ARM7I_02FC9F9C(u8* entry, s8* lfn, u32 flags, const char* name, const char* ext)
 {
-    char ebuf[4];
+    union { u32 word; char bytes[4]; } extbuf;
     char nbuf[10];
     char* p;
+    const char* src = name;
     int i;
     const char* e = ext;
     if (!(flags & 0x18))
@@ -537,28 +576,28 @@ int ARM7i_02FC9F9C(u8* entry, s8* lfn, u32 flags, const char* name, const char* 
         p = nbuf;
         func_037c75d4(nbuf, 0, sizeof nbuf);
         for (i = 0; i < 10; i++) {
-            if (*name == 0)
+            if (*src == 0)
                 break;
-            if (*name >= 'A' && *name <= 'Z')
-                *p++ = *name++ + 0x20;
+            if (*src >= 'A' && *src <= 'Z')
+                *p++ = *src++ + 0x20;
             else
-                *p++ = *name++;
+                *p++ = *src++;
         }
         name = nbuf;
     }
     if (flags & 16) {
-        const char* s = ext;
-        p = ebuf;
-        *(u32*)ebuf = 0;
+        extbuf.word = 0;
+        char* dst = extbuf.bytes;
+        src = ext;
         for (i = 0; i < 4; i++) {
-            if (*s == 0)
+            if (*src == 0)
                 break;
-            if (*s >= 'A' && *s <= 'Z')
-                *p++ = *s++ + 0x20;
+            if (*src >= 'A' && *src <= 'Z')
+                *dst++ = *src++ + 0x20;
             else
-                *p++ = *s++;
+                *dst++ = *src++;
         }
-        e = ebuf;
+        e = extbuf.bytes;
     }
     func_03043280(entry, name, e);
     if (flags & 0x80) {
@@ -1360,41 +1399,53 @@ int ARM7i_03042938(void* dev, const u8* src, u32 size)
 #endif
 
 #if ARM7I_FUNCTION == 0x0304279c
+#pragma opt_propagation off
 extern u8 data_02fcb8fc[];
 extern u8* func_0304177c(u8* p);
 extern u32 ARM7i_Gap_02FABE3C(const u8* p);
 extern void func_037c5794(void* mutex);
 extern void func_037c57e8(void* mutex);
 extern void func_037c75d4(void* dst, int value, u32 size);
-extern int func_02faeb00(u8* obj, u8* p, u32 marker, u32 type);
-/* NEAR: 220/244 bytes; packet validation and return layout still differ. */
-int ARM7i_0304279C(u8* obj, u8* arg, u32 flag, u32 len)
+extern int func_02faeb00(u8* obj, u8* p);
+struct Msg0304279C {
+    u8 pad[8];
+    u32 timeout;
+    u8 pad0c[44];
+    u8 index;
+    u8 pad39[4];
+    u8 marker;
+    u8 priority;
+};
+int ARM7I_0304279C(u8* obj, u8* arg, u32 flag, u32 priority)
 {
-    u8* p = func_0304177c(arg);
+    u8* p;
     u32 index = 0;
+    u32 ipv4 = 0x0800;
     u32 flags;
-    u32 type;
+    u32 timeout;
     u32 marker;
-    u8 msg[64];
-    if (len == 0xff && F16(p, 22) == 8)
-        len = ARM7i_Gap_02FABE3C(p + 24);
-    if (len < 8)
-        index = data_02fcb8fc[len & 7];
+    struct Msg0304279C msg;
+    p = func_0304177c(arg);
+    if (priority == 0xff && F16(p, 22) == (u16)(((ipv4 & 0xff00) >> 8) | ((ipv4 & 0xff) << 8)))
+        priority = ARM7i_Gap_02FABE3C(p + 24);
+    if (priority < 8)
+        index = data_02fcb8fc[priority & 7];
     if (flag == 0)
-        p[1] |= (len & 7) << 2;
+        p[1] |= (u8)((priority & 7) << 2);
     func_037c5794(obj + 44);
     flags = obj[16];
     func_037c57e8(obj + 44);
-    if (flags & (1 << index))
+    if (flags & (1u << index))
         return index;
-    func_037c75d4(msg, 0, 63);
-    type = 0x1388;
+    func_037c75d4(&msg, 0, 63);
+    timeout = 0x1388;
     marker = 0xff;
-    msg[56] = index;
-    msg[62] = len;
-    F32(msg, 8) = type;
-    msg[61] = marker;
-    func_02faeb00(obj, msg, marker, type);
+    msg.index = index;
+    msg.priority = priority;
+    msg.timeout = timeout;
+    msg.marker = marker;
+    func_02faeb00(obj, (u8*)&msg);
     return index;
 }
+#pragma opt_propagation reset
 #endif

@@ -1,2 +1,3 @@
 source	profile
 src/arm7/runtime_sort.c	dsi12-armv5-performance
+src/arm7/port_transfer.c	arm7-12-sp4

@@ -302,10 +302,14 @@
 037c7358	88	arm	sdk-named	MI_WaitDma	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037c73b4	100	arm	sdk-named	MI_StopDma	shape/register/SWI evidence, confidence high (docs/ARM7.md s6)
 037c741c	44	arm	sdk-named	MI_StopAllDma	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
-037c7448	108	arm	new-entry-candidate	FUN_037c7448	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037c7448	24	arm	sdk-cluster	FUN_037c7448	Halfword fill; independent ARM7i call target, byte-exact C in PAL/USA/JPN
+037c7460	28	arm	sdk-cluster	FUN_037c7460	Halfword copy; independent ARM7i call target, byte-exact C in PAL/USA/JPN
+037c747c	28	arm	sdk-cluster	FUN_037c747c	Halfword send to fixed port; independent ARM7i call target, byte-exact C in PAL/USA/JPN
+037c7498	28	arm	sdk-cluster	FUN_037c7498	Halfword receive from fixed port; independent ARM7i call target, byte-exact C in PAL/USA/JPN
 037c74b4	20	arm	sdk-named	MIi_CpuFill32	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
 037c74c8	24	arm	sdk-named	MIi_CpuCopy32	shape/register/SWI evidence, confidence medium (docs/ARM7.md s6)
-037c74e0	244	arm	new-entry-candidate	FUN_037c74e0	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
+037c74e0	28	arm	sdk-cluster	FUN_037c74e0	Word transfer between fixed ports; independent ARM7i call target, byte-exact C in PAL/USA/JPN
+037c74fc	216	arm	new-entry-candidate	FUN_037c74fc	Static assembly extent with additional entries at 037c7548 and 037c7580; not C/C++ completion
 037c75d4	148	arm	sdk-proven	MI_CpuFill8	byte-identical to arm7/MI_memory.c:MI_CpuFill8 (masked relocs); compilers 1.2/sp2p3[pret],1.2/sp2p3[pret_p],1.2/sp4[pret],1.2/sp4[pret_p],2.0/sp2[pret],2.0/sp2[pret_p],dsi/1.1[pret],dsi/1.1[pret_p],dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
 037c7668	304	arm	sdk-proven	MI_CpuCopy8	byte-identical to arm7/MI_memory.c:MI_CpuCopy8 (masked relocs); compilers 1.2/sp2p3[pret],1.2/sp2p3[pret_p],1.2/sp4[pret],1.2/sp4[pret_p],2.0/sp2[pret],2.0/sp2[pret_p],dsi/1.1[pret],dsi/1.1[pret_p],dsi/1.2[pret],dsi/1.2[pret_p],dsi/1.2p1[pret],dsi/1.2p1[pret_p],dsi/1.3p1[pret],dsi/1.3p1[pret_p]
 037c7798	44	arm	new-entry-candidate	FUN_037c7798	Verified static instruction extent in PAL/USA/JPN; source-language provenance unresolved; not C/C++ completion
