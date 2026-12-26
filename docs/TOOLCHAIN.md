@@ -23,6 +23,35 @@ chosen because it is what the sibling Spirit Tracks decomp (zeldaret/st) uses wi
 same flags (docs/RELATED_PROJECTS.md).  Missing discriminator: a ROM function whose code
 differs between dsi/1.1 and dsi/1.3p1 - none found; the stress corpus finds none either.
 
+### Combining MWCC source edits
+
+`tools/mutador.py --plan` uses actual compiler scores to decide which edits to combine.
+Write a JSON list of `[old, new]` pairs. Each `old` must identify one location in the
+original translation unit. Include enough context to make it unique. Alternatives for
+the same span compete; overlapping replacements are never applied together.
+
+For example, save these equivalent `EntF_Init` expressions as `edits.json`:
+
+```json
+[
+  ["u32 tile = base + dir;", "u32 tile = dir + base;"],
+  ["u32 row = e->kind * 8;", "u32 row = e->kind << 3;"],
+  ["u32 packed = dir | (dir << 4);", "u32 packed = (dir << 4) | dir;"]
+]
+```
+
+```sh
+python3 tools/mutador.py src/regions/regiona26_f.cpp _Z9EntF_InitP6Ent26F 0x0202f3e4 \
+    --plan edits.json --budget 64 --beam 4 --output candidate.cpp
+```
+
+The budget includes the baseline. Beam width limits how many promising combinations
+advance. ARM/Thumb instruction similarity breaks scoring ties; it never makes a match.
+The tool writes a new file only for a same-size improvement. It never edits the source.
+Exit 1 means no masked match, even when an improved candidate was saved. Exit 2 means
+an input or build error. Review semantics and check all three regional links before
+accepting changes: the PAL object score masks relocations and ignores sibling functions.
+
 ### Tool: `tools/codegen_matrix.py`
 
 Compiles one source (or every `tools/codegen_refs/*.cpp`) with every installed mwccarm,
