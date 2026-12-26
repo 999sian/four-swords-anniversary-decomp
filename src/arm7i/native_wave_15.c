@@ -783,9 +783,28 @@ u16 ARM7i_02FC3CA4(void)
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x02fc681c
-struct Slot12 { u32 lo:29; u32 used:1; u32 hi:2; u32 a, b; };
+#if ARM7I_FUNCTION == 0x02fc67cc || ARM7I_FUNCTION == 0x02fc681c
+struct Slot12 { u32 sequence:25; u32 index:4; u32 used:1; u32 hi:2; u32 a, b; };
 extern struct Slot12 data_02fe172c[];
+#endif
+
+#if ARM7I_FUNCTION == 0x02fc67cc
+struct Slot12* ARM7I_02FC67CC(u32 handle)
+{
+    struct Slot12* result = 0;
+    if (handle) {
+        struct Slot12* slots = data_02fe172c;
+        u32 sequence = handle - 1;
+        u32 index = sequence & 7;
+        struct Slot12* slot = slots + index;
+        if (slot->sequence == sequence && slot->used)
+            result = slots + index;
+    }
+    return result;
+}
+#endif
+
+#if ARM7I_FUNCTION == 0x02fc681c
 extern u32 func_037c6ec0(void);
 extern void func_037c6ed4(u32 s);
 struct Slot12* ARM7i_02FC681C(void)

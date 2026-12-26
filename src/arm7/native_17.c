@@ -1721,7 +1721,7 @@ int FUN_037d96cc(SdioDev* d, u8 tuple, u32* pAddr, u8* buf, u8* pLen)
 }
 #endif
 
-#if ARM7_FUNCTION == 74
+#if ARM7_FUNCTION == 74 || ARM7_FUNCTION == 85
 typedef struct {
     u32 state;
     u32 f4;
@@ -1732,6 +1732,23 @@ typedef struct {
     u32 cmd;
 } CardTask;
 extern CardTask data_037feb40;
+#endif
+
+#if ARM7_FUNCTION == 85
+extern void FUN_037d0898(int tag, u32 data, int err);
+extern void PXI_SetFifoRecvCallback(int tag, void (*fn)(int, u32, int));
+#pragma opt_propagation off
+// rom: 0x037cfa1c FUN_037cfa1c
+void FUN_037cfa1c(void)
+{
+    CardTask* w = &data_037feb40;
+    w->state = 0x80000000;
+    PXI_SetFifoRecvCallback(11, FUN_037d0898);
+}
+#pragma opt_propagation reset
+#endif
+
+#if ARM7_FUNCTION == 74
 extern void OS_Terminate(void);
 extern void FUN_037cfa64(u32* p, u32 a, u32 b, void* c, void* d);
 extern void FUN_037cfa88(void* queue, void* req, int async, int changePriority);

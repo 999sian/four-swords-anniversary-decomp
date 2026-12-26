@@ -908,13 +908,13 @@ src/arm7/instruction_arm.c	STD_TVSNPrintf	36	0x037c7d40	2664	arm
 src/arm7/instruction_arm.c	FUN_037ca114	37	0x037ca114	344	arm
 src/arm7/instruction_arm.c	TrackUpdateChannel	38	0x037cacfc	344	arm
 src/arm7/recovered_software.c	FUN_037cae54	47	0x037cae54	2676	arm
-src/arm7/instruction_arm.c	FUN_037ce398	40	0x037ce398	172	arm
+src/arm7/native_5.c	FUN_037ce398	5	0x037ce398	172	arm
 src/arm7/instruction_arm.c	FUN_037ce6fc	41	0x037ce6fc	196	arm
 src/arm7/instruction_arm.c	TPi_ReadAdcXY	42	0x037ceb4c	484	arm
 src/arm7/instruction_arm.c	FUN_037ced30	43	0x037ced30	464	arm
 src/arm7/instruction_arm.c	FUN_037cf27c	44	0x037cf27c	528	arm
 src/arm7/instruction_arm.c	FUN_037cf4cc	45	0x037cf4cc	360	arm
-src/arm7/instruction_arm.c	FUN_037cfa1c	46	0x037cfa1c	40	arm
+src/arm7/native_17.c	FUN_037cfa1c	85	0x037cfa1c	40	arm
 src/arm7/instruction_arm.c	FUN_037d2ae4	47	0x037d2ae4	1724	arm
 src/arm7/instruction_arm.c	FUN_037d35bc	48	0x037d35bc	648	arm
 src/arm7/instruction_arm.c	FUN_037d4108	49	0x037d4108	748	arm

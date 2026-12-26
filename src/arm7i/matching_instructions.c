@@ -20856,35 +20856,6 @@ _L02fc64f8:
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x02fc67cc
-#pragma thumb off
-/* rom: 0x02fc67cc; 80 bytes; arm. */
-asm void ARM7I_02FC67CC(void)
-{
-    stmfd sp!, {r3, lr}
-    cmp r0, #0
-    mov lr, #0
-    beq _L02fc680c
-    sub r3, r0, #1
-    and r1, r3, #7
-    mov r0, #0xc
-    mul r2, r1, r0
-    ldr ip, [pc, #0x24]
-    ldr r0, [ip, r2]
-    mov r1, r0, lsl #7
-    cmp r3, r1, lsr #7
-    bne _L02fc680c
-    mov r0, r0, lsl #2
-    movs r0, r0, lsr #0x1f
-    addne lr, ip, r2
-_L02fc680c:
-    mov r0, lr
-    ldmia sp!, {r3, lr}
-    bx lr
-    dcd 0x02fe172c /* literal loaded at 0x02fc67ec */
-}
-#endif
-
 #if ARM7I_FUNCTION == 0x02fc70a0
 #pragma thumb off
 extern void ARM7i_02FBE40C(void);

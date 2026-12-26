@@ -1521,7 +1521,7 @@ src/arm7i/matching_instructions.c	ARM7I_02FC4C58	0x02fc4c58	0x02fc4c58	1972	dsi/
 src/arm7i/matching_instructions.c	ARM7I_02FC5548	0x02fc5548	0x02fc5548	3264	dsi/1.2p1
 src/arm7i/native_wave_18.c	ARM7I_02FC63E0	0x02fc63e0	0x02fc63e0	136	dsi/1.2p1
 src/arm7i/matching_instructions.c	ARM7I_02FC64E8	0x02fc64e8	0x02fc64e8	88	dsi/1.2p1
-src/arm7i/matching_instructions.c	ARM7I_02FC67CC	0x02fc67cc	0x02fc67cc	80	dsi/1.2p1
+src/arm7i/native_wave_15.c	ARM7I_02FC67CC	0x02fc67cc	0x02fc67cc	80	dsi/1.2p1
 src/arm7i/matching_instructions.c	ARM7I_02FC70A0	0x02fc70a0	0x02fc70a0	292	dsi/1.2p1
 src/arm7i/matching_instructions.c	ARM7I_02FC71C4	0x02fc71c4	0x02fc71c4	1264	dsi/1.2p1
 src/arm7i/matching_instructions.c	ARM7I_02FC7764	0x02fc7764	0x02fc7764	216	dsi/1.2p1

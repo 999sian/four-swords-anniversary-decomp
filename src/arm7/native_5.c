@@ -174,7 +174,7 @@ void FUN_037ce350(int cmd, int index, int value)
 // rom: 0x037ce398 FUN_037ce398
 void FUN_037ce398(void)
 {
-    extern void FUN_037ce350(int cmd, u16 index, int value);
+    extern void FUN_037ce350(u32 cmd, u32 index, int value);
     void* message;
     int i;
 
@@ -183,12 +183,22 @@ void FUN_037ce398(void)
         switch ((int)message) {
         case 1:
             for (i = 0; i < 4; i++) {
-                FUN_037ce350(1, i, (*(vu16*)0x04004d08 & 1) ? 0 : *(vu16*)(0x04004d00 + i * 2));
+                u16 value;
+                u16 status = *(vu16*)0x04004d08;
+                u32 channel = (u32)i << 16;
+
+                if (!(status & 1))
+                    value = ((vu16*)0x04004d00)[i];
+                else
+                    value = 0;
+                FUN_037ce350(1, channel >> 16, value);
             }
             break;
-        case 2:
-            FUN_037ce350(2, 0, *(vu8*)0x0380ffc8 & 3);
+        case 2: {
+            u16 flags = *(vu8*)0x0380ffc8 & 3;
+            FUN_037ce350(2, 0, flags);
             break;
+        }
         }
     }
 }

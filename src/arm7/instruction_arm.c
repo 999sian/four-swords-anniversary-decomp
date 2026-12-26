@@ -2277,63 +2277,6 @@ L_037cae40:
 #endif
 
 
-#if ARM7_FUNCTION == 40
-extern void FUN_037ce350(void);
-extern void OS_ReceiveMessage(void);
-extern void data_037fe540(void);
-// rom: 0x037ce398 FUN_037ce398
-asm void FUN_037ce398(void)
-{
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    ldr r5, [pc, #0x94]
-    mov r11, #0
-    ldr r4, [pc, #0x90]
-    ldr sb, [pc, #0x90]
-    add r8, sp, #0
-    mov r6, r11
-    mov r7, #1
-L_037ce3b8:
-    mov r0, sb
-    mov r1, r8
-    mov r2, r7
-    bl OS_ReceiveMessage
-    ldr r0, [sp]
-    cmp r0, #1
-    beq L_037ce3e0
-    cmp r0, #2
-    beq L_037ce420
-    b L_037ce3b8
-L_037ce3e0:
-    mov r10, r6
-L_037ce3e4:
-    ldrh r0, [r5]
-    mov r1, r10, lsl #0x10
-    tst r0, #1
-    moveq r0, r10, lsl #1
-    addeq r0, r0, #0x4000000
-    movne r2, r11
-    addeq r0, r0, #0x4d00
-    ldreqh r2, [r0]
-    mov r0, #1
-    mov r1, r1, lsr #0x10
-    bl FUN_037ce350
-    add r10, r10, #1
-    cmp r10, #4
-    blt L_037ce3e4
-    b L_037ce3b8
-L_037ce420:
-    ldrb r1, [r4]
-    mov r0, #2
-    and r2, r1, #3
-    mov r1, #0
-    bl FUN_037ce350
-    b L_037ce3b8
-    dcd 0x04004d08 // literal loaded at 0x037ce39c
-    dcd 0x0380ffc8 // literal loaded at 0x037ce3a4
-    dcd data_037fe540 // literal loaded at 0x037ce3a8
-}
-#endif
-
 #if ARM7_FUNCTION == 41
 extern void data_037fea04(void);
 extern void data_037fea08(void);
@@ -2953,26 +2896,6 @@ L_037cf61c:
     dcd 0x0000ffff // literal loaded at 0x037cf4e8
     dcd 0x02fffc00 // literal loaded at 0x037cf53c
     dcd 0x0400010e // literal loaded at 0x037cf60c
-}
-#endif
-
-#if ARM7_FUNCTION == 46
-extern void FUN_037d0898(void);
-extern void PXI_SetFifoRecvCallback(void);
-extern void data_037feb40(void);
-// rom: 0x037cfa1c FUN_037cfa1c
-asm void FUN_037cfa1c(void)
-{
-    ldr r3, [pc, #0x14]
-    mov r2, #0x80000000
-    ldr r1, [pc, #0x10]
-    ldr ip, [pc, #0x10]
-    mov r0, #0xb
-    str r2, [r3]
-    bx ip
-    dcd data_037feb40 // literal loaded at 0x037cfa1c
-    dcd FUN_037d0898 // literal loaded at 0x037cfa24
-    dcd PXI_SetFifoRecvCallback // literal loaded at 0x037cfa28
 }
 #endif
 
