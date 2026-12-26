@@ -20824,56 +20824,6 @@ _L02fc61ac:
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x02fc63e0
-#pragma thumb off
-extern void ARM7i_02FC6370(void);
-extern void ARM7i_02FC6540(void);
-extern void func_037cc774(void);
-extern void func_037cc7d8(void);
-extern void func_037da124(void);
-extern void func_037da188(void);
-extern void func_037da444(void);
-/* rom: 0x02fc63e0; 136 bytes; arm. */
-asm void ARM7I_02FC63E0(void)
-{
-    stmfd sp!, {r3, r4, r5, lr}
-    bl ARM7i_02FC6540
-    cmp r0, #0
-    moveq r0, #0
-    beq _L02fc6458
-    ldr r4, [pc, #0x64]
-    ldr r0, [r4, #8]
-    cmp r0, #0
-    moveq r0, #0
-    beq _L02fc6458
-    ldr r0, [r4, #4]
-    bl func_037cc774
-    mov r0, #0xa
-    bl ARM7i_02FC6370
-    cmp r0, #1
-    bne _L02fc644c
-    bl func_037da124
-    mov r5, #1
-    ldr r0, [r4, #8]
-    ldr r2, [pc, #0x30]
-    mov r1, r5
-    bl func_037da444
-    bl func_037da188
-    ldr r0, [r4, #4]
-    bl func_037cc7d8
-    mov r0, r5
-    b _L02fc6458
-_L02fc644c:
-    ldr r0, [r4, #4]
-    bl func_037cc7d8
-    mov r0, #0
-_L02fc6458:
-    ldmia sp!, {r3, r4, r5, lr}
-    bx lr
-    dcd 0x02fe1718 /* literal loaded at 0x02fc63f4 */
-    dcd 0x02fe1718 /* literal loaded at 0x02fc642c */
-}
-#endif
 
 #if ARM7I_FUNCTION == 0x02fc64e8
 #pragma thumb off
@@ -22580,7 +22530,7 @@ extern void ARM7i_Gap_02FAC7E4(void*, unsigned char, unsigned char, unsigned cha
 extern void ARM7i_Gap_02FAC7E8(void*, const void*);
 extern void ARM7i_Gap_02FAD824(unsigned char*, unsigned char);
 extern void ARM7i_Gap_02FAD83C(void*);
-extern void func_02fad840(void);
+extern void ARM7i_Gap_02FAD840(void*, const volatile u16*);
 extern void func_037c5794(void);
 extern void func_037c57e8(void);
 extern void func_037c75d4(void);
@@ -22859,7 +22809,7 @@ _L030424b8:
     blo _L030425f8
     ldr r0, [sb, #0x14]
     mov r1, r6
-    bl func_02fad840
+    bl ARM7i_Gap_02FAD840
     b _L030425f8
     mov r0, sb
     mov r1, r8

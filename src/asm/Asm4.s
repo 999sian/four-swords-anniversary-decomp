@@ -68,7 +68,7 @@
         IMPORT |.L_020845b0|
         IMPORT |.L_02085e8c|
         IMPORT Ent_PlaySfx
-        IMPORT |.L_02085f98|
+        IMPORT L_02085f98
         IMPORT F_02086078
         IMPORT F_02086080
         IMPORT data_020d7e58
@@ -591,7 +591,7 @@ l_02085642
 |.L_02085654|
         PUSH {R0, LR}
         ADD R1, R2, #0
-        BL |.L_02085f98|
+        BL L_02085f98
         POP {R0, PC}
         ALIGN 4
 

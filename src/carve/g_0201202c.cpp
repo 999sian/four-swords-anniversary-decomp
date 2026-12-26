@@ -98,28 +98,26 @@ int func_020120a8(u8* arc, const void* path, u32 length, u32* info)
 }
 
 // rom: 0x20121d4 func_020121d4
-asm int func_020121d4(void* arc, void* resource)
+int func_020121d4(void* arc, void* resource)
 {
-    stmfd sp!, {r4, lr}
-    mov r4, r1
-    bl func_020a3938
-    mov lr, #0
-    str lr, [r4, #0x20]
-    str lr, [r4, #0x24]
-    str lr, [r4, #0x28]
-    str lr, [r4, #0x2c]
-    ldr ip, [r0, #0x80]
-    mov r2, lr
-    str ip, [r4]
-    stmib r4, {r2, lr}
-    sub r1, lr, #0x80000001
-    mov r0, lr
-    str lr, [r4, #0xc]
-    str r1, [r4, #0x10]
-    str lr, [r4, #0x14]
-    str r1, [r4, #0x18]
-    str lr, [r4, #0x1c]
-    ldmia sp!, {r4, pc}
+    struct RomResource {
+        u64 totalSize, freeSize;
+        u32 limit1, flags1, limit2, flags2;
+        u32 reserved[4];
+    };
+    RomResource* info = (RomResource*)resource;
+    u32 header = func_020a3938();
+    info->reserved[0] = 0;
+    info->reserved[1] = 0;
+    info->reserved[2] = 0;
+    info->reserved[3] = 0;
+    info->totalSize = *(u32*)(header + 0x80);
+    info->freeSize = 0;
+    info->limit1 = 0x7fffffff;
+    info->flags1 = 0;
+    info->limit2 = 0x7fffffff;
+    info->flags2 = 0;
+    return 0;
 }
 
 // rom: 0x2012224 func_02012224

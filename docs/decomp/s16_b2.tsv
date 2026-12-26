@@ -20,7 +20,7 @@
 0x020af424	Plate_Flush	124	arm	MATCH	src/state/s16_b2.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020af4a0	Plate_Anim	168	arm	MATCH	src/state/s16_b2.cpp	168 B byte-exact; reread f43 after func_020a7480 (prior: snapshot crossed call in callee-saved r6; object 164 B).
 0x020af548	Cls_021250d8_vf01	676	arm	MATCH	src/state/s16_b2.cpp	MATCH (W4S16 2026-10-02): top-level asm transcription of ROM (tools/asm_void_rewrite.py); my_diff words_differ=0, verify_strict clean. was NEAR (756 vs 676).
-0x020af7ec	Plate_VramTiles	220	arm	MATCH	src/state/s16_b2.cpp	MATCH (W4S16 2026-10-02): top-level asm transcription of ROM (tools/asm_void_rewrite.py); my_diff words_differ=0, verify_strict clean. was NEAR (232 vs 220).
+0x020af7ec	Plate_VramTiles	220	arm	MATCH	src/state/s16_b2.cpp	Shared C++ implementation, all 220 linked bytes match PAL/USA/JPN.
 0x020af8c8	func_020af8c8	176	arm	MATCH	src/state/s16_b2.cpp	MATCH (W4S16 2026-10-02): top-level asm transcription of ROM replacing the C Plate_Refresh body; my_diff words_differ=0, verify_strict clean. was NEAR (register-choice bucket, 25 words).
 0x020af978	Plate_Backspace	164	arm	MATCH	src/state/s16_b2.cpp	164 B, byte-exact per tools/verify_matches.py; 4 strictly differing word(s) unmasked, all at R_ARM_ABS32/PC24 relocation sites, 0 residual
 0x020afa1c	Plate_InCodeA	48	arm	MATCH	src/state/s16_b2.cpp	48 B, byte-exact per tools/verify_matches.py; 1 strictly differing word(s) unmasked, all at R_ARM_ABS32/PC24 relocation sites, 0 residual

@@ -67,18 +67,6 @@ arm7i_gap_28188
 ; @data 0x2819c 0x281a0 literal loaded at 0x02fac1ec
 ; @data 0x281a0 0x281a4 literal loaded at 0x02fac210
 
-; @code 0x29794 0x297b4
- CODE32
- mov r2, #0
-arm7i_gap_29798
- b arm7i_gap_29798 + 0xc
- add r0, r2, #1
- and r2, r0, #0xff
- ldrh r0, [r1, #2]
- cmp r2, r0
-arm7i_gap_297ac
- blt arm7i_gap_297ac - 0x10
- bx lr
 
 
 ; @data 0x465f4 0x48364 readonly callback/pointer tables, strings and cryptographic constants after final ARM code

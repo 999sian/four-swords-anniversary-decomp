@@ -650,8 +650,10 @@ void func_0206c8b0(void* p)
     u16 ox = ((volatile u16*)s10g5_0212c648)[12];
     u16 oy = s10g5_0212c648[13];
     int dy = y - oy;
+    const u16* variants = (u16*)data_020dab6c;
     a->f70 = (type >> 4) & 3;
-    a->f0c = ((u16*)data_020dab6c)[a->f70];
+    variants += a->f70;
+    a->f0c = *variants;
     int dx = a->x - ox;
     int index = ((dy >> 4) * 64) | (dx >> 4);
     a->f74 = (u32)(index + ((base + 4) + 0x2000));

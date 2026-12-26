@@ -102,6 +102,14 @@ python3 tools/coverage_report.py
 
 To run source-swap links for every modeled unit in all three regions, use `python3 tools/coverage_report.py --check-links --summary-only`. This is a longer measurement sweep; BSS-only units are reported separately because they have no file bytes to compare.
 
+Use `python3 tools/audit_public.py --summary-only` for C/C++ coverage. Add `--linked`
+to compare existing PAL, USA and Japan ARM9, ARM7, ARM9i and ARM7i images against
+the extracted originals. Build the complete images first: this command does not
+rebuild them or detect stale outputs. It rejects scoped ARM9 swaps. `--linked --json`
+includes the differing ARM9 function extents, bytes outside those extents and
+original objects still linked. A byte-identical image can include generated
+instructions and assembly; it does not establish full C/C++ recovery.
+
 `tools/ci_check.sh` runs `make doctor`, conditionally regenerates assets when all three ROMs exist, then runs `verify`, `link-src`, and `claims` for all regions. It also runs all three full ROM rebuild comparisons when all ROMs are present:
 
 ```sh

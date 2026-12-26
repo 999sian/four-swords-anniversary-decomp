@@ -75,7 +75,6 @@ data_0212c648 = 0x0212c648;
 data_0212ceb2 = 0x0212ceb2;
 data_021349c0 = 0x021349c0;
 L_02085620 = 0x02085621;
-L_02085f98 = 0x02085f99;
 L_0208ab14 = 0x0208ab15;
 L_02083d28 = 0x02083d29;
 L_02086120 = 0x02086121;
@@ -1120,7 +1119,7 @@ data_021348f4 = 0x021348f4;
 data_02140fa0 = 0x02140fa0;
 data_02148fa0 = 0x02148fa0;
 data_02171e1c = 0x02171e1c;
-# src/carve/g_02085cf8.s (0x02085cf8..0x0208712c): unnamed targets of its pools and calls.
+# src/carve/g_02085fac.s: unnamed targets of its pools and calls.
 data_020d7dd8 = 0x020d7dd8;
 data_021186d0 = 0x021186d0;
 data_021186dc = 0x021186dc;

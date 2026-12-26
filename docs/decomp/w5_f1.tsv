@@ -1,5 +1,5 @@
 0x02017a5c	func_02017a5c	80	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
-0x02017aac	OS_WakeupThread	104	arm	MATCH	src/carve/g_02016440.cpp	asm transcription of the ROM; my_diff words_differ=0
+0x02017aac	OS_WakeupThread	104	arm	MATCH	src/carve/g_02016440.cpp	C++ OS_WakeupThread; all 104 linked bytes match PAL/USA/JPN.
 0x02017b84	OS_YieldThread	176	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x02017c38	func_02017c38	168	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)
 0x02017ce8	func_02017ce8	160	arm	MATCH	src/carve/g_02016440.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/os/os_thread.c)

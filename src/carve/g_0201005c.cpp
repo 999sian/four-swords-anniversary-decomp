@@ -701,9 +701,7 @@ s32 func_02010bb4(FSFile* f, s32 a, s32 b) {
 #pragma cplusplus on
 extern "C" {
 // rom: 0x02010be0 FS_GetFileLength
-#pragma cplusplus off
-s32 FS_GetFileLength(f)
-FSFile* f;
+s32 FS_GetFileLength(FSFile* f)
 {
     s32 len = 0;
     if (((s32 (*)(FSFile*, s32*))func_02012488)(f, &len) == 0) {
@@ -715,7 +713,6 @@ FSFile* f;
     }
     return len;
 }
-#pragma cplusplus on
 // rom: 0x02010c38 R1e_SendCmd0e
 extern "C" s32 R1e_SendCmd0e(void* self, s32 offset, s32 origin)
 {
@@ -847,11 +844,11 @@ int Tail_fn_02010b1c(int r0, int r1)
     return fn_02010b1c(r0, r1, r2);
 }
 // rom: 0x02010eec Tail_fn_02010be0
-int Tail_fn_02010be0()
+int Tail_fn_02010be0(FSFile* f)
 {
     int r12;
     r12 = (int)D_02010be0;
-    return fn_02010be0();
+    return fn_02010be0(f);
 }
 #pragma cplusplus on
 extern "C" {

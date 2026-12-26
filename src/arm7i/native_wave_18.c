@@ -2361,29 +2361,27 @@ int ARM7i_02FB8DE0(void** request) {
 
 #if ARM7I_FUNCTION == 0x02fc63e0
 extern u32 data_02fe1718[];
-extern int func_02fc6540(void);
-extern int func_02fc6370(u32 type);
+extern u8 data_02fe1718_obj[];
+extern int ARM7i_02FC6540(void);
+extern int ARM7i_02FC6370(u16 type);
 extern void func_037cc774(u32 value);
 extern void func_037da124(void);
-extern void func_037da444(u32 object, u32 enabled, u32 data);
+extern void func_037da444(u32 object, u32 enabled, void* data);
 extern void func_037da188(void);
 extern void func_037cc7d8(u32 value);
-int ARM7i_02FC63E0(void) {
-    register u32 enabled;
-    register u32* state;
-    if (func_02fc6540() == 0) return 0;
-    state = data_02fe1718;
-    if (state[2] == 0) return 0;
-    func_037cc774(state[1]);
-    if (func_02fc6370(10) == 1) {
+int ARM7I_02FC63E0(void) {
+    if (!ARM7i_02FC6540()) return 0;
+    if (!data_02fe1718[2]) return 0;
+    func_037cc774(data_02fe1718[1]);
+    if (ARM7i_02FC6370(10) == 1) {
         func_037da124();
-        enabled = 1;
-        func_037da444(state[2], enabled, (u32)state);
+        int enabled = 1;
+        func_037da444(data_02fe1718[2], enabled, data_02fe1718_obj);
         func_037da188();
-        func_037cc7d8(state[1]);
+        func_037cc7d8(data_02fe1718[1]);
         return enabled;
     }
-    func_037cc7d8(state[1]);
+    func_037cc7d8(data_02fe1718[1]);
     return 0;
 }
 #endif

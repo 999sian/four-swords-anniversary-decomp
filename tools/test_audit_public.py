@@ -51,6 +51,26 @@ asm void fallback() {
     assert result['bytes_by_kind'] == {'asm': 16, 'semantic': 8}
     assert result['counts_by_kind'] == {'asm': 1, 'semantic': 1}
     assert result['files']['src/test.cpp']['semantic_bytes'] == 8
+    unit = 'src/test.cpp'
+    rows = coverage(contents, {unit: scan_source(unit, 'int real() { return 1; }')}, 'pal', {})['function_details']
+    assert 'inferred_from_unit' not in rows[0] and rows[1]['inferred_from_unit'] is True
+    # A routed inline constructor retains its header's classification. A
+    # same-named constructor from an unrelated section cannot substitute.
+    ctor = '_ZN3BoxC1Ev'
+    header = 'src/box.h'
+    fixture = {
+        unit: f'asm void unrelated() {{ nop }}\n// rom: 0x100 {ctor}\n',
+        'dsd/arm9/delinks.txt': 'src/route.s:\n    .text start:0x100 end:0x110\n',
+        'dsd/arm9/symbols.txt': f'{ctor} kind:function(arm,size=0x10) addr:0x100\n',
+        'dsd/arm9/source_layout.json': '{"routes":[{"owner":"src/route.s","section":".text",'
+            '"start":{"symbol":"_ZN3BoxC1Ev"},"end":{"symbol":"_ZN3BoxC1Ev","offset":16},'
+            '"inputs":[{"source":"src/test.cpp","section":".box"}]}]}',
+    }
+    for section, body, kind in [('box', '', 'semantic'), ('box', 'asm { nop }', 'inline_asm'), ('other', '', 'unknown')]:
+        fixture[header] = f'#pragma section {section} begin\ninline __declspec(noinline) Box::Box() {{ {body} }}'
+        scans = {p: scan_source(p, fixture[p]) for p in (unit, header)}
+        row = coverage(fixture, scans, 'pal', {})['function_details'][0]
+        assert row['kind'] == kind and 'inferred_from_unit' not in row
     result = scan_source('src/generated.s', 'AREA text,CODE\nEXPORT real\nINCLUDE romasm/a/unit.inc\nEND\n')
     assert result['fallback_functions'] == 1 and result['tracked_instruction_bodies'] == 0
     fallback_contents = {'src/generated.s': 'AREA text,CODE\nEXPORT real\nINCLUDE romasm/a/unit.inc\nEND\n'}

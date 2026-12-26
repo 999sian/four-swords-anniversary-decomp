@@ -3617,14 +3617,14 @@ A6_BoxOverlaps_self kind:label(thumb) addr:0x02085a9c
 func_02085bb0 kind:function(thumb,size=0x76) addr:0x02085bb0
 func_02085c28 kind:function(thumb,size=0xa4) addr:0x02085c28
 func_02085ccc kind:function(thumb,size=0x2c) addr:0x02085ccc
-Func_02085cf8 kind:function(thumb,size=0x31c) addr:0x02085cf8
+Func_02085cf8 kind:function(thumb,size=0x2a0) addr:0x02085cf8
 SDK_02085d34 kind:label(thumb) addr:0x02085d34
 .L_02085d78 kind:label(thumb) addr:0x02085d78
 .L_02085e08 kind:label(thumb) addr:0x02085e08
 .L_02085e8c kind:label(thumb) addr:0x02085e8c
 Ent_PlaySfx kind:label(thumb) addr:0x02085f80
-.L_02085f98 kind:label(thumb) addr:0x02085f98
-.L_02085fac kind:label(thumb) addr:0x02085fac
+L_02085f98 kind:function(thumb,size=0x14) addr:0x02085f98
+.L_02085fac kind:function(thumb,size=0x68) addr:0x02085fac
 .L_02085fd0 kind:label(thumb) addr:0x02085fd0
 func_02086044 kind:function(thumb,size=0x34) addr:0x02086044
 F_02086078 kind:function(thumb,size=0x2d0) addr:0x02086078

@@ -936,7 +936,7 @@ src/arm7/instruction_arm.c	FUN_037e33d4	64	0x037e33d4	860	arm
 src/arm7/recovered_software.c	FUN_037c0464	1	0x037c0464	24	arm
 src/arm7/recovered_software.c	FUN_037c0650	2	0x037c0650	36	arm
 src/arm7/recovered_software.c	FUN_037c0c10	3	0x037c0c10	8	arm
-src/arm7/instruction_arm.c	FUN_037c33f0	68	0x037c33f0	108	arm
+src/arm7/recovered_software.c	FUN_037c33f0	58	0x037c33f0	108	arm
 src/arm7/instruction_arm.c	FUN_037c37b4	69	0x037c37b4	16	arm
 src/arm7/recovered_software.c	FUN_037c3dac	4	0x037c3dac	36	arm
 src/arm7/recovered_software.c	FUN_037c4044	5	0x037c4044	16	arm
@@ -964,8 +964,8 @@ src/arm7/instruction_arm.c	FUN_037c6840	82	0x037c6840	16	arm
 src/arm7/instruction_arm.c	FUN_037c7448	83	0x037c7448	108	arm
 src/arm7/instruction_arm.c	FUN_037c74e0	84	0x037c74e0	244	arm
 src/arm7/recovered_software.c	FUN_037c7798	23	0x037c7798	44	arm
-src/arm7/instruction_arm.c	FUN_037c78cc	86	0x037c78cc	220	arm
-src/arm7/instruction_arm.c	FUN_037c7ca0	87	0x037c7ca0	44	arm
+src/arm7/recovered_software.c	FUN_037c78cc	59	0x037c78cc	220	arm
+src/arm7/recovered_software.c	FUN_037c7ca0	60	0x037c7ca0	44	arm
 src/arm7/recovered_software.c	FUN_037c7d18	51	0x037c7d18	40	arm
 src/arm7/recovered_software.c	FUN_037c87a8	24	0x037c87a8	20	arm
 src/arm7/instruction_arm.c	FUN_037c8898	90	0x037c8898	36	arm
@@ -973,7 +973,7 @@ src/arm7/recovered_software.c	FUN_037c91ec	25	0x037c91ec	28	arm
 src/arm7/recovered_software.c	FUN_037ccac0	52	0x037ccac0	100	arm
 src/arm7/recovered_software.c	FUN_037cd904	26	0x037cd904	68	arm
 src/arm7/recovered_software.c	FUN_037cfeb8	27	0x037cfeb8	64	arm
-src/arm7/instruction_arm.c	FUN_037cfef8	95	0x037cfef8	72	arm
+src/arm7/recovered_software.c	FUN_037cfef8	61	0x037cfef8	72	arm
 src/arm7/recovered_software.c	FUN_037cff40	28	0x037cff40	100	arm
 src/arm7/recovered_software.c	FUN_037d1978	29	0x037d1978	592	arm
 src/arm7/recovered_software.c	FUN_037d1bd4	30	0x037d1bd4	460	arm
@@ -988,7 +988,7 @@ src/arm7/recovered_software.c	FUN_037d82b8	48	0x037d82b8	12	arm
 src/arm7/recovered_software.c	FUN_037d9c1c	38	0x037d9c1c	24	arm
 src/arm7/recovered_software.c	FUN_037dd5cc	54	0x037dd5cc	76	arm
 src/arm7/recovered_software.c	FUN_037ddd70	39	0x037ddd70	16	arm
-src/arm7/instruction_arm.c	FUN_037ddd90	110	0x037ddd90	72	arm
+src/arm7/recovered_software.c	FUN_037ddd90	63	0x037ddd90	72	arm
 src/arm7/recovered_software.c	FUN_037ddfd0	40	0x037ddfd0	12	arm
 src/arm7/recovered_software.c	FUN_037ddfdc	41	0x037ddfdc	12	arm
 src/arm7/recovered_software.c	FUN_037de014	42	0x037de014	40	arm
@@ -1005,4 +1005,4 @@ src/arm7/recovered_polling.c	FUN_037c886c	3	0x037c886c	44	arm
 src/arm7/recovered_software.c	FUN_037d82d0	49	0x037d82d0	120	arm
 src/arm7/recovered_software.c	FUN_037c494c	50	0x037c494c	40	arm
 src/arm7/recovered_software.c	FUN_037d82c4	53	0x037d82c4	12	arm
-src/arm7/instruction_arm.c	FUN_037dd618	108	0x037dd618	84	arm
+src/arm7/recovered_software.c	FUN_037dd618	62	0x037dd618	84	arm

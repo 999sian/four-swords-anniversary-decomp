@@ -952,7 +952,13 @@ src/asm/Asm4.s:
     .text       start:0x020852f8 end:0x02085cf8
 
 src/carve/g_02085cf8.s:
-    .text       start:0x02085cf8 end:0x0208712c
+    .text       start:0x02085cf8 end:0x02085f98
+
+src/carve/g_02085f98.cpp:
+    .text       start:0x02085f98 end:0x02085fac
+
+src/carve/g_02085fac.s:
+    .text       start:0x02085fac end:0x0208712c
 
 src/carve_data/auto_data_16.s:
     .data       start:0x02117b90 end:0x02117ba0

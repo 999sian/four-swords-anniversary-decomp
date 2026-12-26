@@ -29,11 +29,11 @@
 0x0200c500	__destroy_global_chain	68	arm	MATCH	src/libc/f_cxxrt.c	Drains the global destructor chain whose head lives in .data at 0x021277d0 (the word 0x0200c574 writes). Record is {next,fn,arg}; the loop unlinks, calls `fn(arg,-1)` through an interworked blx, re-reads. Differences are a blx displacement and one pool word, both relocation-covered.
 0x0200c574	__register_global_object	32	arm	MATCH	src/carve/g_0200c574.cpp	Exact 32-byte asm transcription; regional pool address: PAL 0x021277d0, USA 0x021277b0, JPN 0x02127890 (read from each ROM).
 0x0200c594	__cweh_MatchTypeName	436	arm	MATCH	src/carve/g_0200c574.cpp	asm transcription of the ROM; my_diff words_differ=0
-0x0200c75c	__destroy_arr_range	72	arm	MATCH	src/carve/g_0200c574.cpp	Exact 72-byte top-level asm transcription (blx r4 assembles); my_diff words_differ=0.
-0x0200c7a4	__destroy_arr_range_catch	20	arm	MATCH	src/carve/g_0200c574.cpp	Exact 20-byte top-level asm transcription; my_diff words_differ=0.
-0x0200c7b8	__construct_array	176	arm	MATCH	src/carve/g_0200c574.cpp	asm transcription of the ROM; my_diff words_differ=0
-0x0200c868	__destroy_arr	72	arm	MATCH	src/carve/g_0200c574.cpp	Exact 72-byte top-level asm transcription (blx r5 assembles); my_diff words_differ=0.
-0x0200c8b0	__destroy_arr_catch	20	arm	MATCH	src/carve/g_0200c574.cpp	Exact 20-byte top-level asm transcription; my_diff words_differ=0.
+0x0200c75c	__destroy_arr_range	72	arm	MATCH	src/carve/g_0200c574.cpp	Native C++ func_0200c75c; first 72 bytes of the 92-byte object symbol.
+0x0200c7a4	__destroy_arr_range_catch	20	arm	MATCH	src/carve/g_0200c574.cpp	Compiler-emitted catch (...) in func_0200c75c+0x48, not a separate function.
+0x0200c7b8	__construct_array	176	arm	MATCH	src/carve/g_0200c574.cpp	Native C++ func_0200c7b8 including exception cleanup and rethrow.
+0x0200c868	__destroy_arr	72	arm	MATCH	src/carve/g_0200c574.cpp	Native C++ func_0200c868; first 72 bytes of the 92-byte object symbol.
+0x0200c8b0	__destroy_arr_catch	20	arm	MATCH	src/carve/g_0200c574.cpp	Compiler-emitted catch (...) in func_0200c868+0x48, not a separate function.
 0x0200c8c4	std_type_info_dtor_base	4	arm	MATCH	src/carve/g_0200c574.cpp	`bx lr`; an empty function. Control: reg[14]->reg[13] in the sibling moved 0->1.
 0x0200c93c	__cweh_RestoreCalleeSavedRegs	92	arm	MATCH	src/carve/g_0200c574.cpp	Two levers: the walk pointer built with u8* arithmetic gives the ROM unshifted `sub lr,r1,r2` where the u32* spelling emits `sub lr,lr,r1,lsl #2`; and declaration order a,p,k puts a in ip, p in lr, k in r4 (the ROM assignment) - declaring k first moved it to ip (96 B, 17 words). Control: reg[14]->reg[13] moved 0->1.
 0x0200c998	__cweh_ParseFrameHeader	160	arm	MATCH	src/carve/g_0200c574.cpp	The 2 differing words are the two bl target words, relocation-covered. Key lever: the evaluation order of the three flag-byte tests must be m40, store flb, m20, m80 - hoisting m80s `and` above the m20 test costs a word and moves the 0/1 pair into the wrong registers. Mask values must be u32: a u8 local emits an extra zero-extending `ands r4,r1,#255`. Control: |= 0x4000 -> 0x4008 moved 2->18.

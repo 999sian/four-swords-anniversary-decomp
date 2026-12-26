@@ -4,13 +4,25 @@ Detailed figures moved out of the top-level README. Regenerate with the tools na
 
 ## Regional verification · 2026-12-26
 
-The [README](../README.md#progress) reports ARM9 **source coverage** from the tracked files and the regenerated regional models. Assembly, inline assembly and generated code remain outside the C/C++ count. ARM7 has 901 of 1,017 classified functions in C/C++; ARM7i has 1,453 of 1,558. ARM9i has 138 native functions accounting for 17,412 of 18,324 image bytes; its full function count is unknown.
+The [README](../README.md#progress) reports ARM9 **source coverage** from the tracked files and regenerated regional models. Assembly, inline assembly and generated code remain outside the C/C++ count. The other processors have separate inventories:
 
-`python3 tools/audit_public.py --summary-only` now counts 5,084 ARM9 functions in C/C++ per release, up from 5,083. The increase comes from the RTC PXI callback (`func_0201a474`). Its C++ implementation matches all 1,092 linked bytes in PAL, USA and JPN.
+| Processor | C/C++ functions | C/C++ extent bytes | Denominator |
+| --- | ---: | ---: | --- |
+| ARM7 | 907 / 1,017 | 125,756 / 146,236 | Classified functions; inventory incomplete |
+| ARM7i | 1,455 / 1,560 | 212,300 / 292,758 | Function inventory, including the assembly formatter and its pool at `0x02FAC184` |
+| ARM9i | 138 / unknown | 17,412 / 18,324 | Complete image, including data |
+
+ARM7 gained six C implementations (600 bytes). ARM7i gained two (168 bytes), one in a previously unregistered gap. The remaining ARM9i image includes a 684-byte cache initializer, 44 bytes of BIOS wrappers and 184 bytes of data.
+
+`python3 tools/audit_public.py --summary-only` counts 5,110 ARM9 C/C++ entries per release. Of the 26 additional entries, 19 are conversions or newly separated functions: 16 runtime routines, the ROM-resource query, the sound wrapper and `Plate_VramTiles` (previously C++ only on Japan). The other seven are existing implementations now identified: six header constructors and `FS_GetFileLength`. Splitting the sound wrapper also added two modeled extents to the denominator. Of the overall count, 62 entries are inferred from their containing source unit rather than individually attributed.
+
+The RTC PXI callback (`func_0201a474`) matches all 1,092 linked bytes in PAL, USA and JPN.
 
 Swapping in `src/carve/g_02018fac.cpp` still leaves one differing byte per image at `0x0201977B`, in `R1i_RoundDown4`: the compiler emits `BPL` (`0x5A`) where the ROM uses `BHS` (`0x2A`). The callback matches, not the entire source unit.
 
-`make link-src REGION=pal` (repeat with `usa` and `jpn`) selects 471 source units for PAL and USA and 474 for Japan. Each ARM9 image has the correct size and passes 584 layout checks. The final comparison still exits nonzero: 338 bytes differ in 167 runs across 16 functions per region. This test includes assembly and original-object fallbacks; it is not a source-only rebuild.
+`make link-src REGION=pal` (repeat with `usa` and `jpn`) selects 473 source units for PAL and USA and 476 for Japan. Each ARM9 image has the correct size and passes 584 layout checks. The final comparison still exits nonzero: 336 bytes differ in 165 runs across 16 functions per region. The only byte changes relative to the 338-byte build are in `func_0206c8b0` (21 to 19 differing bytes).
+
+No original ARM9 `.text` object is linked directly. The original `_dsd_gap@main_0.o` still provides the 2,048-byte `.blob` prefix and two referenced symbols. Generated ADS, the `Asm2` includes and maintained assembly are not C/C++ implementations. The nine ARM7, ARM7i and ARM9i processor images and their TWL autoloads match retail, not a guarantee of semantic recovery. Use `python3 tools/audit_public.py --linked --summary-only` after the regional builds to compare source and image metrics separately.
 
 `Wireless_Update` matches all 1,496 linked bytes in each region. The two words at PAL `0x0208A3C8` belong to the preceding literal pool. `Sprite_SyncFrame` starts at `0x0208A3D0` and spans 28 bytes. Its C++ implementation still differs by 18 bytes.
 

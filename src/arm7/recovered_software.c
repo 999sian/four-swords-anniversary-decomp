@@ -1399,3 +1399,128 @@ unsigned int FUN_037c77c4(unsigned int value, volatile unsigned int* address)
     return previous;
 }
 #endif
+
+#if ARM7_FUNCTION == 58
+typedef unsigned short u16;
+typedef volatile u16 vu16;
+// rom: 0x037c33f0 FUN_037c33f0
+void FUN_037c33f0(void)
+{
+    u16 saved;
+    int busy = 1;
+    vu16* ime = (vu16*)0x04000208;
+    while (busy) {
+        saved = *ime;
+        *ime = 0;
+        if ((*(vu16*)0x0480819c & 3) != 3) {
+            u16 state = *(vu16*)0x04808214;
+            if (state != 5 && state != 7 && state != 8) {
+                *(vu16*)0x04808028 = 0;
+                busy = 0;
+            }
+        }
+        (void)*ime;
+        *ime = saved;
+    }
+}
+#endif
+
+#if ARM7_FUNCTION == 59
+typedef unsigned int u32;
+typedef volatile unsigned short vu16;
+typedef struct { unsigned char pad[0x388]; u32 pxiReady[2]; } SharedArea;
+extern volatile SharedArea data_02fffc00;
+extern vu16 data_037fc8b0;
+extern void (*data_037fc8b4[])(int, u32, int);
+extern int OS_DisableIrq(void);
+extern void OS_RestoreIrq(int);
+extern u32 OS_ResetRequestIrqMask(u32);
+extern void OS_SetIrqFunction(u32, void (*)(void));
+extern u32 OS_EnableIrqMask(u32);
+extern void OS_SpinWait(int);
+extern void PXIi_HandlerRecvFifoNotEmpty(void);
+// rom: 0x037c78cc FUN_037c78cc
+void FUN_037c78cc(void)
+{
+    int irq = OS_DisableIrq();
+    int i;
+    if (!data_037fc8b0) {
+        data_037fc8b0 = 1;
+        data_02fffc00.pxiReady[1] = 0;
+        for (i = 0; i < 32; i++)
+            data_037fc8b4[i] = 0;
+        *(vu16*)0x04000184 = 0xc408;
+        OS_ResetRequestIrqMask(0x40000);
+        OS_SetIrqFunction(0x40000, PXIi_HandlerRecvFifoNotEmpty);
+        OS_EnableIrqMask(0x40000);
+        for (i = 8; i >= 0; i--) {
+            *(vu16*)0x04000180 = i << 8;
+            OS_SpinWait(1000);
+            if ((*(vu16*)0x04000180 & 15) != i)
+                i = 8;
+        }
+    }
+    OS_RestoreIrq(irq);
+}
+#endif
+
+#if ARM7_FUNCTION == 60
+// rom: 0x037c7ca0 FUN_037c7ca0
+int FUN_037c7ca0(const char* a, const char* b)
+{
+    while (*a == *b && *a) {
+        a++;
+        b++;
+    }
+    return *a - *b;
+}
+#endif
+
+#if ARM7_FUNCTION == 61
+typedef volatile unsigned short vu16;
+typedef struct { unsigned int remaining; unsigned char* cursor; } CardBackupState;
+// rom: 0x037cfef8 FUN_037cfef8
+void FUN_037cfef8(CardBackupState* transfer)
+{
+    vu16 dummy;
+    *(vu16*)0x040001a2 = *transfer->cursor;
+    transfer->cursor++;
+    while (*(vu16*)0x040001a0 & 0x80) {}
+    dummy = *(vu16*)0x040001a2;
+}
+#endif
+
+#if ARM7_FUNCTION == 62
+extern void OS_LockMutex(void* mutex);
+extern void FUN_037c4638(unsigned int cycles);
+extern unsigned char data_02fcecc4[];
+extern unsigned int* data_02fce79c[];
+// rom: 0x037dd618 FUN_037dd618
+unsigned int FUN_037dd618(void)
+{
+    volatile unsigned short* lock = (volatile unsigned short*)0x02ffff96;
+    unsigned short flags;
+    OS_LockMutex(data_02fcecc4);
+    while ((flags = *lock) & 1)
+        FUN_037c4638(0x100);
+    *lock = flags | 1;
+    return data_02fce79c[0x54c / 4][2];
+}
+#endif
+
+#if ARM7_FUNCTION == 63
+typedef struct { int mode, delay, limit, mask; } NdmaChannel;
+extern NdmaChannel data_037e5464[];
+// rom: 0x037ddd90 FUN_037ddd90
+void FUN_037ddd90(void)
+{
+    NdmaChannel* channel = data_037e5464;
+    int i;
+    for (i = 0; i <= 3; i++, channel++) {
+        channel->mode = 1;
+        channel->delay = 0;
+        channel->limit = 0x40000;
+        channel->mask = -1;
+    }
+}
+#endif

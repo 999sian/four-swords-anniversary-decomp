@@ -13,7 +13,7 @@
 0x0201b278	SND_PushCommand	56	arm	MATCH	src/carve/g_0201a948.cpp	Asm transcription verified byte-exact: my_diff words_differ=0; codegen_matrix MATCH.; moved into carved unit g_0201a948 (link-src byte-identical); the matching C body SND_PushCommand from src/regions/w3_b2010N2.cpp (codegen_matrix MATCH dsi/1.2p1, no claim row; file removed) replaces the asm transcription R1e_ListPush, sQ extern (link-src byte-identical)
 0x02013110	R1e_GetBase	52	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
 0x020184b8	DC_FlushRange	36	arm	MATCH	src/carve/g_02018090.cpp	Asm transcription verified byte-exact: my_diff words_differ=0; codegen_matrix MATCH.; moved into carved unit g_02018090 (link-src byte-identical); renamed R1e_CacheClean -> DC_FlushRange (dsd SDK name, C linkage)
-0x0201747c	R1e_ListInsert	120	arm	MATCH	src/carve/g_02016440.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean
+0x0201747c	R1e_ListInsert	120	arm	MATCH	src/carve/g_02016440.cpp	C++ func_0201747c; all 120 linked bytes match PAL/USA/JPN.
 0x02019a7c	R1e_Alloc	132	arm	MATCH	src/carve/g_02018fac.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: disasm)
 0x0201c2d8	R1e_SetupDma	264	arm	MATCH	src/carve/g_0201a948.cpp	generated ROM asm fallback (clean-room scrub)
 0x02012bc0	R1e_AccumDist	124	arm	MATCH	src/carve/g_0201202c.cpp	Asm transcription byte-exact in dsi/1.2p1: my_diff words_differ=0; codegen_matrix MATCH.
@@ -34,7 +34,7 @@
 0x02013fa0	R1e_Copy30	148	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
 0x02013a38	R1e_CopyAligned	188	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/gx/gx.c)
 0x0201560c	R1e_DmaKick	164	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/mi/mi_unk1.c)
-0x02017528	R1e_ListRemove	84	arm	MATCH	src/carve/g_02016440.cpp	Asm transcription verified byte-exact: my_diff words_differ=0; codegen_matrix MATCH.
+0x02017528	R1e_ListRemove	84	arm	MATCH	src/carve/g_02016440.cpp	C++ func_02017528; all 84 linked bytes match PAL/USA/JPN.
 0x0201cccc	R1e_SelectMode	100	arm	MATCH	src/carve/g_0201c480.cpp	Asm transcription byte-exact in dsi/1.2p1: my_diff words_differ=0; codegen_matrix MATCH.; moved into carved unit g_0201c480 (link-src byte-identical)
 0x0201cbc0	R1e_ChannelXfer	140	arm	MATCH	src/carve/g_0201c480.cpp	top-level asm transcription of ROM (asm_void_gen); my_diff words_differ=0, verify_strict clean; moved into carved unit g_0201c480 (link-src byte-identical)
 0x0201f848	R1e_ChannelUp	108	arm	MATCH	src/carve/g_0201e4c4.cpp	Native C/C++; complete regional resolved bytes exact; focused/strict claims and 30 isolated links pass; main/fresh CI 17/17, PAL/USA/JPN source links and complete ROM rebuilds byte-identical

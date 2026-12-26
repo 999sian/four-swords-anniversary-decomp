@@ -11972,6 +11972,8 @@ from:0x02085cc4 kind:load to:0x021185d4 module:main
 from:0x02085cc8 kind:load to:0x021185e4 module:main
 from:0x02085cce kind:thumb_call to:0x02085c28 module:main
 from:0x02085cf0 kind:load to:0x02118604 module:main
+from:0x02085f9c kind:thumb_call to:0x02085858 module:main
+from:0x02085fa6 kind:thumb_call_arm to:0x02076f6c module:main
 from:0x02086014 kind:load to:0x020cf9b8 module:main
 from:0x0208601c kind:load to:0x021185f4 module:main
 from:0x02086024 kind:load to:0x02118114 module:main

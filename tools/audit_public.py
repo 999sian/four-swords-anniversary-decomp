@@ -257,6 +257,26 @@ def coverage(contents, scans, region, names):
     pal_addresses = {f['name']: f['address'] for f in pal_functions}
     ownership = sorted((lo, hi, path) for path, ranges in units.items() for lo, hi in ranges)
     starts = [lo for lo, _, _ in ownership]
+    # A routed constructor belongs to its emitting TU, but its body and
+    # instruction classification live in the header. Match the named section
+    # and constructor as well as the emitter's exact ABI symbol and PAL address.
+    header_ctors = collections.defaultdict(list)
+    for header, facts in scans.items():
+        if not header.endswith(('.h', '.hpp')):
+            continue
+        for d in facts['definitions']:
+            if d['name'] != '__declspec':
+                continue
+            signature = contents[header][d['signature_start']:d['body_start']]
+            match = re.search(r'#pragma section (\w+) begin\s+inline __declspec\(noinline\)\s+(\w+)::\2\(\)', signature)
+            if match:
+                header_ctors['.' + match[1], match[2]].append(d)
+    routed_ctors = {}
+    for route in json.loads(contents.get('dsd/arm9/source_layout.json', '{"routes":[]}'))['routes']:
+        symbol = route.get('start', {}).get('symbol', '')
+        if symbol.endswith(('C1Ev', 'C2Ev')):
+            for part in route['inputs']:
+                routed_ctors[part['source'], symbol] = header_ctors[part['section'], cpp_source_name(symbol).split('::')[-1]]
     rows, byte_ranges = [], collections.defaultdict(list)
     file_ranges = collections.defaultdict(lambda: collections.defaultdict(list))
     files = collections.defaultdict(lambda: collections.Counter())
@@ -268,6 +288,7 @@ def coverage(contents, scans, region, names):
         lo, hi, path = ownership[index]
         scan = scans.get(path)
         kind = 'untracked'
+        inferred_from_unit = False
         if scan:
             if Path(path).suffix.lower() == '.s':
                 kind = 'fallback' if scan['fallback_functions'] and not scan['tracked_instruction_bodies'] else 'asm'
@@ -281,6 +302,8 @@ def coverage(contents, scans, region, names):
                 candidates = [d for d in scan['definitions']
                               if d.get('rom_address') == pal_address or d['name'] in primary_names
                               or (d['name'] in aliases and d.get('rom_address') is None)]
+                if scan['rom_directives'].get(function['name']) == pal_address:
+                    candidates.extend(routed_ctors.get((path, function['name']), ()))
                 if candidates:
                     # Conditional definitions may differ by region: conservatively
                     # retain assembly classification if any branch uses instructions.
@@ -288,10 +311,13 @@ def coverage(contents, scans, region, names):
                     kind = next((k for k in ('asm', 'inline_asm', 'fallback', 'semantic') if k in kinds))
                 elif scan['definitions'] and all(d['kind'] == 'semantic' for d in scan['definitions']) and not scan['raw_asm_words']:
                     kind = 'semantic'
+                    inferred_from_unit = True
                 else:
                     kind = 'unknown'
         end = min(address + function['size'], hi)
         row = dict(function, path=path, kind=kind, extent_bytes=end - address)
+        if inferred_from_unit:
+            row['inferred_from_unit'] = True
         rows.append(row)
         byte_ranges[kind].append((address, end))
         files[path][kind + '_functions'] += 1
@@ -483,10 +509,62 @@ def audit(contents):
             'totals': totals, 'files': scans, 'regions': regions, 'arm7': arm7_coverage(contents, scans, arm7_registry), 'arm7i': native_image_coverage(scans, arm7i_registry, 0x49710, contents.get('dsd/arm7i/functions.tsv')), 'arm9i': native_image_coverage(scans, arm9i_registry, 0x4794)}
 
 
+def linked_image(image, retail, rows=None):
+    """Measure final bytes, not the relocation-masked score or source provenance."""
+    if not retail or len(image) != len(retail):
+        raise ValueError(f'invalid image lengths: built {len(image)}, retail {len(retail)}')
+    differences = bytearray(a != b for a, b in zip(image, retail)) if image != retail else bytearray()
+    count = differences.count(1)
+    result = dict(size=len(retail), differing_bytes=count,
+                  similarity_percent=100 * (len(retail) - count) / len(retail))
+    if rows is not None:
+        from cmp_rom import BASE
+        unmatched, ranges = [], []
+        for row in rows:
+            start = row['address'] - BASE
+            lo, hi = max(0, start), min(len(image), start + row['extent_bytes'])
+            if hi <= lo:
+                continue
+            hits = differences.count(1, lo, hi)
+            if hits:
+                unmatched.append(dict(name=row['name'], address=row['address'], kind=row['kind'],
+                                      differing_bytes=hits))
+                ranges.append((lo, hi))
+        # Overlapping function extents can share the same differing byte.
+        for lo, hi in ranges:
+            differences[lo:hi] = bytes(hi - lo)
+        result.update(unmatched=unmatched, outside_function_bytes=differences.count(1))
+    return result
+
+
+def regional_images(root, region, rows):
+    build = root / 'build'
+    twl = root / 'extract_twl'
+    if region != 'pal':
+        build /= region
+        twl /= region
+    extract = root / ('extract' if region == 'pal' else 'extract_' + region)
+    layout = json.loads((build / 'link-src/source-layout.json').read_text())
+    if layout['requested'] or not layout['sources']:
+        raise ValueError(f'{region}: full link-src required, not a scoped swap')
+    images = {}
+    for cpu in ('arm9', 'arm7', 'arm9i', 'arm7i'):
+        binary = cpu + '.bin'
+        folder = build / 'link-src/build' if cpu == 'arm9' else build / cpu
+        original = twl if cpu.endswith('i') else extract / cpu
+        images[cpu] = linked_image((folder / binary).read_bytes(), (original / binary).read_bytes(),
+                                   rows if cpu == 'arm9' else None)
+    objects = (build / 'link-src/objects.txt').read_text().splitlines()
+    images['arm9']['original_objects'] = [p for p in objects if 'delinks' in Path(p).parts]
+    return images
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--json', action='store_true', help='machine-readable complete report')
     parser.add_argument('--summary-only', action='store_true')
+    parser.add_argument('--linked', action='store_true',
+                        help='also compare existing full regional processor builds to retail images')
     parser.add_argument('--check', action='store_true', help='fail if tracked instructions/long hex tables remain')
     parser.add_argument('--snapshot', type=Path, help='audit an earlier JSON path-to-source snapshot')
     args = parser.parse_args()
@@ -506,6 +584,16 @@ def main():
     if not args.snapshot and registry.exists():
         contents['dsd/arm9/source_layout.json'] = registry.read_text()
     report = audit(contents)
+    if args.linked:
+        if args.snapshot:
+            parser.error('--linked requires the current checkout, not a source snapshot')
+        try:
+            report['linked_images'] = {
+                region: regional_images(ROOT, region, data['function_details'])
+                for region, data in report['regions'].items()
+            }
+        except (OSError, ValueError, KeyError) as exc:
+            parser.error(str(exc))
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
@@ -522,6 +610,20 @@ def main():
         print(f"ARM7i: semantic native functions {a7i['function_inventory_native_functions']}/{a7i['function_inventory_functions']}; semantic function bytes {a7i['function_inventory_native_bytes']}/{a7i['function_inventory_bytes']} ({a7i['function_inventory_byte_percent']:.2f}%); full-image native bytes {a7i['native_function_bytes']}/{a7i['image_bytes']}")
         a9i = report['arm9i']
         print(f"ARM9i: {a9i['native_functions']} native functions; {a9i['native_function_bytes']}/{a9i['image_bytes']} complete image bytes ({a9i['native_image_byte_percent']:.2f}%); full function inventory unknown")
+        for region, data in report['regions'].items():
+            inferred = sum(bool(row.get('inferred_from_unit')) for row in data['function_details'])
+            if inferred:
+                print(f"{region.upper()}: {inferred} C/C++ entries inferred from the unit, not a named definition")
+        if args.linked:
+            print('Existing linked images (includes assembly and original objects; not C/C++ coverage):')
+            for region, images in report['linked_images'].items():
+                for cpu, image in images.items():
+                    print(f"{region.upper()} {cpu.upper()}: {image['similarity_percent']:.5f}% similar, "
+                          f"{image['differing_bytes']}/{image['size']} differing bytes")
+                arm9 = images['arm9']
+                print(f"  ARM9: {len(arm9['unmatched'])} differing function extents; "
+                      f"{arm9['outside_function_bytes']} differences outside modeled functions")
+                print('  ARM9 original objects: ' + (', '.join(arm9['original_objects']) or 'none'))
         if not args.summary_only:
             print('\nFile | modeled owner | asm definitions | inline blocks | asm macro definitions/invocations | fallback definitions | raw words | hex tables | semantic data tables | PAL asm extent bytes | PAL semantic/extent bytes')
             for path, scan in sorted(report['files'].items()):

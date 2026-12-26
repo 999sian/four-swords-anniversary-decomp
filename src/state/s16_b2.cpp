@@ -1081,8 +1081,7 @@ void Cls_021250d8_vf01(Cls_021250d8* self)
     Vram_LoadChr(1, (*(u8**)REGW_DATA(0x2180da4)) + NAME_CHR_OFFSET, NAME_CHR_OFFSET, NAME_CHR_SIZE);
 }
 
-#if defined(REGION_JPN)
-// rom: 0x020af808 Plate_VramTiles
+// rom: 0x020af7ec Plate_VramTiles (JPN 0x020af808)
 #pragma opt_propagation off
 void Plate_VramTiles(Cls_021250d8* self, s32 a)
 {
@@ -1100,67 +1099,6 @@ void Plate_VramTiles(Cls_021250d8* self, s32 a)
     }
 }
 #pragma opt_propagation reset
-#else
-// rom: 0x020af7ec Plate_VramTiles
-asm void Plate_VramTiles(Cls_021250d8* self, s32 a)
-{
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0xc
-    mov r6, #1
-    mov r5, #2
-    ldr r8, =REGW_DATA(0x2180cbc)
-    ldr r4, =data_020deba8
-    mov r10, r0
-    str r1, [sp, #8]
-    mov sb, #0
-    mov r11, r6
-    mov r7, r5
-_L20af818:
-    ldrsb r0, [r10, #0x46]
-    mov r1, r7
-    sub r0, r0, #1
-    cmp r0, sb
-    ldrnesb r0, [r10, #0x47]
-    cmpne r0, sb
-    moveq r1, r6
-    cmp sb, #2
-    bne _L20af848
-    ldrsb r0, [r10, #0x48]
-    cmp r0, #0
-    movne r1, r11
-_L20af848:
-    add r2, r4, sb, lsl #3
-    str r5, [sp]
-    ldmia r2, {r0, r3}
-    str r1, [sp, #4]
-    mov r1, r0, asr #2
-    add r1, r0, r1, lsr #29
-    mov r2, r3, asr #2
-    add r2, r3, r2, lsr #29
-    ldr r0, [r8, #0x14]
-    mov r3, #5
-    add r0, r0, #0xc
-    mov r1, r1, asr #3
-    mov r2, r2, asr #3
-    bl func_0209b508
-    add sb, sb, #1
-    cmp sb, #4
-    blo _L20af818
-    ldr r0, [sp, #8]
-    cmp r0, #0
-    addeq sp, sp, #0xc
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    ldr r1, [r8, #0x14]
-    mov r0, #1
-    add r1, r1, #0xc
-    add r1, r1, #0x480
-    mov r2, #0x480
-    mov r3, #0x80
-    bl Vram_LoadScr
-    add sp, sp, #0xc
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, pc}
-}
-#endif
 
 
 // Palette per name slot (0x020deb88), copied to the stack before indexing.

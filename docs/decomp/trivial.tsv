@@ -97,7 +97,7 @@
 0x02015918	Calls_fn_020158b0	40	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/mi/mi_unk1.c)
 0x020159cc	Calls_fn_02019dd4_020159cc	112	arm	MATCH	src/carve/g_0201202c.cpp	C decompilation; link-src pal/usa/jpn byte-identical (source: nitro-decomp:src/mi/mi_unk1.c)
 0x020166c8	Calls_fn_02015578	28	arm	MATCH	src/carve/g_02016440.cpp	28 bytes, 3 relocs masked
-0x02016af8	Calls_fn_02016b4c	84	arm	MATCH	src/carve/g_02016440.cpp	84 bytes, 1 relocs masked
+0x02016af8	Calls_fn_02016b4c	84	arm	MATCH	src/carve/g_02016440.cpp	C++ MIi_UncompressBackwardChecked; all 84 linked bytes match PAL/USA/JPN.
 0x02016d08	Tail_fn_02016c80_02016d08	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
 0x02016d18	OSi_IrqDma1	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked
 0x02016d28	OSi_IrqDma2	16	arm	MATCH	src/carve/g_02016440.cpp	16 bytes, 1 relocs masked

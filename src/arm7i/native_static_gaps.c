@@ -129,6 +129,14 @@ void ARM7i_Gap_02FAD824(u8* object, u8 value)
 #if ARM7I_FUNCTION == 0x02fad83c
 void ARM7i_Gap_02FAD83C(void* object) {}
 #endif
+#if ARM7I_FUNCTION == 0x02fad840
+void ARM7i_Gap_02FAD840(void* object, const volatile u16* message)
+{
+    u8 i;
+    for (i = 0; i < message[1]; ++i) {}
+}
+#endif
+
 #if ARM7I_FUNCTION == 0x02fb1f88
 struct Buf030412A4 { struct Buf030412A4* next; struct Buf030412A4* link; u16 kind; u16 pad; u32 x0c; u32 flags; s32 lim20; s32 min24; s32 lim28; s32 used; s32 pend; s32 need; };
 struct Pool030412A4 { u32 x0; s32 free; struct Buf030412A4* list; };

@@ -10,7 +10,7 @@ extern "C" void func_02018250(...);
 
 extern "C" void func_02015940(...);
 extern "C" void func_02015578(...);
-extern "C" void func_02019730(...);
+extern "C" u32 func_02019730(void);
 extern "C" void func_02019054(...);
 
 extern "C" void func_020159cc(...);
@@ -29,7 +29,6 @@ extern "C" void func_020046b9_unk(...);
 extern "C" void func_02015ae4(...);
 extern "C" void func_02019e64(...);
 extern "C" void func_020197d8(...);
-extern "C" void a5_alloc(...);
 
 // rom: 0x2016440 func_02016440
 extern "C" unsigned int func_02016440(unsigned int data, volatile unsigned int* dest)
@@ -446,34 +445,23 @@ void func_02016a84(unsigned long* obj, unsigned long* cb)
 
 
 // rom: 0x2016af8 MIi_UncompressBackwardChecked
-extern "C" asm void MIi_UncompressBackwardChecked(void)
+extern "C" int MIi_UncompressBackwardChecked(u8* src, u32 size, u32 capacity)
 {
-    stmfd sp!, {r3, lr}
-    add r0, r0, r1
-    ldr r3, [r0, #-8]
-    bic r3, r3, #0xff000000
-    cmp r3, r1
-    mvnhi r0, #0
-    ldmhifd sp!, {r3, pc}
-    ldrb r3, [r0, #-5]
-    cmp r3, #8
-    bhs _L2016b2c
-    cmp r3, #0xb
-    mvnhi r0, #0
-    ldmhifd sp!, {r3, pc}
-_L2016b2c:
-    ldr r3, [r0, #-4]
-    add r1, r1, r3
-    cmp r1, r2
-    mvnhi r0, #3
-    ldmhifd sp!, {r3, pc}
-    bl func_02016b4c
-    mov r0, #0
-    ldmia sp!, {r3, pc}
+    u32* end = (u32*)(src + size);
+    if ((end[-2] & 0xffffff) > size)
+        return -1;
+    u8 headerSize = ((u8*)end)[-5];
+    // The original uses AND, so this size check never rejects a header.
+    if (headerSize < 8 && headerSize > 11)
+        return -1;
+    if (size + end[-1] > capacity)
+        return -4;
+    func_02016b4c(end);
+    return 0;
 }
 
 // rom: 0x2016b4c func_02016b4c
-extern "C" asm void func_02016b4c(void)
+extern "C" asm void func_02016b4c(u32* end)
 {
     cmp r0, #0
     beq _L2016bfc
@@ -531,42 +519,15 @@ _L2016bfc:
 }
 
 // rom: 0x2016c00 func_02016c00
-extern "C" asm void func_02016c00(u32 arg0, u32 arg1)
+extern "C" void func_02016c00(u32 clear, u32 mask)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    mov r6, r0
-    mov r5, r1
-    bl func_02019704
-    mov r4, r0
-    cmp r6, #0
-    beq _L2016c34
-    ldr r0, [pc, #0x50]
-    mvn r1, r5
-    add r0, r0, #0x3000
-    ldr r2, [r0, #0xff8]
-    and r1, r2, r1
-    str r1, [r0, #0xff8]
-_L2016c34:
-    ldr r1, [pc, #0x38]
-    add r0, r1, #0x3000
-    ldr r0, [r0, #0xff8]
-    tst r5, r0
-    bne _L2016c68
-    add r0, r1, #0x3f8
-    ldr r6, [pc, #0x24]
-    add r7, r0, #0x3c00
-_L2016c54:
-    mov r0, r6
-    bl func_02017a5c
-    ldr r0, [r7]
-    tst r5, r0
-    beq _L2016c54
-_L2016c68:
-    mov r0, r4
-    bl R1h_EnableIrq
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-    dcd 0x2fe0000
-    dcd 0x2fe00a0
+    extern u8 SDK_AUTOLOAD_DTCM_START[];
+    u32 irq = func_02019704();
+    if (clear)
+        *(volatile u32*)((u32)SDK_AUTOLOAD_DTCM_START + 0x3ff8) &= ~mask;
+    while (!(mask & *(volatile u32*)((u32)SDK_AUTOLOAD_DTCM_START + 0x3ff8)))
+        func_02017a5c((void*)0x02fe00a0);
+    R1h_EnableIrq(irq);
 }
 
 // rom: 0x2016c7c func_02016c7c
@@ -674,26 +635,12 @@ extern "C" void func_02016de0(u32 mask, void (*fn)(void))
 }
 #pragma opt_strength_reduction reset
 // rom: 0x2016e84 func_02016e84
-extern "C" asm void func_02016e84(unsigned int idx, unsigned int arg1, unsigned int arg2)
+extern "C" void func_02016e84(unsigned int idx, unsigned int arg1, unsigned int arg2)
 {
-    stmfd sp!, {r4, r5, r6, lr}
-    mov r3, #0xc
-    mul r6, r0, r3
-    ldr ip, [pc, #0x28]
-    add r4, r0, #8
-    mov r5, #1
-    mov r0, r5, lsl r4
-    ldr r3, [pc, #0x1c]
-    str r1, [ip, r6]
-    str r2, [r3, r6]
-    bl OS_EnableIrqMask
-    and r1, r0, r5, lsl r4
-    ldr r0, [pc, #0xc]
-    str r1, [r0, r6]
-    ldmia sp!, {r4, r5, r6, pc}
-    dcd REGW(0x02129884, 0x02129864, 0x02129944)
-    dcd REGW(0x0212988c, 0x0212986c, 0x0212994c)
-    dcd REGW(0x02129888, 0x02129868, 0x02129948)
+    SDKIrqCallbacks[idx].func = (void (*)(void))arg1;
+    SDKIrqCallbacks[idx].arg = (void*)arg2;
+    u32 mask = 1UL << (idx + 8);
+    SDKIrqCallbacks[idx].enable = OS_EnableIrqMask(mask) & mask;
 }
 
 // rom: 0x2016ecc func_02016ecc
@@ -705,25 +652,12 @@ extern "C" asm void func_02016ecc(void)
 }
 
 // rom: 0x2016ed8 func_02016ed8
-extern "C" asm void func_02016ed8(u32 slot, u32 handler, u32 arg)
+extern "C" void func_02016ed8(u32 slot, u32 handler, u32 arg)
 {
-    stmfd sp!, {r3, r4, r5, lr}
-    mov r3, #0xc
-    mul r5, r0, r3
-    ldr ip, [pc, #0x24]
-    add r0, r0, #3
-    mov r4, #1
-    mov r0, r4, lsl r0
-    ldr r3, [pc, #0x18]
-    str r1, [ip, r5]
-    str r2, [r3, r5]
-    bl OS_EnableIrqMask
-    ldr r0, [pc, #0xc]
-    str r4, [r0, r5]
-    ldmia sp!, {r3, r4, r5, pc}
-    dcd REGW(0x021298e4, 0x021298c4, 0x021299a4)
-    dcd REGW(0x021298ec, 0x021298cc, 0x021299ac)
-    dcd REGW(0x021298e8, 0x021298c8, 0x021299a8)
+    SDKIrqCallbacks[slot + 8].func = (void (*)(void))handler;
+    SDKIrqCallbacks[slot + 8].arg = (void*)arg;
+    OS_EnableIrqMask(1UL << (slot + 3));
+    SDKIrqCallbacks[slot + 8].enable = 1;
 }
 
 // rom: 0x2016f1c func_02016f1c
@@ -755,20 +689,17 @@ extern "C" unsigned int OS_EnableIrqMask(unsigned int mask)
 }
 
 // rom: 0x2016f78 func_02016f78
-extern "C" asm void func_02016f78(unsigned int mask)
+extern "C" unsigned int func_02016f78(unsigned int mask)
 {
-    ldr ip, [pc, #0x24]
-    mov r2, #0
-    ldrh r3, [ip]
-    mvn r1, r0
-    strh r2, [ip]
-    ldr r0, [ip, #8]
-    and r1, r0, r1
-    str r1, [ip, #8]
-    ldrh r1, [ip]
-    strh r3, [ip]
-    bx lr
-    dcd 0x4000208
+    volatile u16* ime = (volatile u16*)0x04000208;
+    volatile u32* ie = (volatile u32*)0x04000210;
+    u16 saved = *ime;
+    *ime = 0;
+    unsigned int old = *ie;
+    *ie = old & ~mask;
+    (void)*ime;
+    *ime = saved;
+    return old;
 }
 
 // rom: 0x2016fa8 func_02016fa8
@@ -786,21 +717,13 @@ extern "C" unsigned int func_02016fa8(unsigned int mask)
 }
 
 // rom: 0x2016fd4 func_02016fd4
-extern "C" asm void func_02016fd4(void)
+extern "C" void func_02016fd4(void)
 {
-    ldr ip, [pc, #0x1c]
-    ldr r3, [pc, #0x1c]
-    add r0, ip, #0x3000
-    ldr r2, [pc, #0x18]
-    ldr r1, [pc, #0x18]
-    str r3, [r0, #0xf7c]
-    add r0, ip, #0x3f80
-    str r2, [r0, -r1]
-    bx lr
-    dcd 0x2fe0000
-    dcd 0xfddb597d
-    dcd 0x7bf9dd5b
-    dcd 0x400
+    extern u8 SDK_AUTOLOAD_DTCM_START[];
+    extern u8 SDK_IRQ_STACKSIZE[];
+    u32 dtcm = (u32)SDK_AUTOLOAD_DTCM_START;
+    *(u32*)(dtcm + 0x3f7c) = 0xfddb597d;
+    *(u32*)(dtcm + 0x3f80 - (u32)SDK_IRQ_STACKSIZE) = 0x7bf9dd5b;
 }
 
 // rom: 0x2017008 func_02017008
@@ -935,7 +858,7 @@ extern "C" int func_02017248(unsigned int id, void* lock, void (*cb)(void), int 
         return -2;
     }
     if (fiq) {
-        irq = ((u32 (*)(void))func_02019730)();
+        irq = func_02019730();
     } else {
         irq = func_02019704();
     }
@@ -959,41 +882,20 @@ void func_020172bc(void* self, unsigned int bits, int mode)
 }
 
 // rom: 0x20172cc func_020172cc
-extern "C" asm int func_020172cc(void* a, unsigned int b, int c, unsigned int d)
+extern "C" int func_020172cc(void* a, unsigned int b, int c, unsigned int d)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    movs r6, r3
-    mov sb, r0
-    mov r8, r1
-    mov r7, r2
-    beq _L20172ec
-    bl func_02019730
-    b _L20172f0
-_L20172ec:
-    bl func_02019704
-_L20172f0:
-    mov r5, r0
-    mov r0, sb
-    mov r1, r8
-    bl func_02016440
-    movs r4, r0
-    bne _L2017318
-    cmp r7, #0
-    beq _L2017314
-    blx r7
-_L2017314:
-    strh sb, [r8, #4]
-_L2017318:
-    cmp r6, #0
-    mov r0, r5
-    beq _L201732c
-    bl func_02019744
-    b _L2017330
-_L201732c:
-    bl R1h_EnableIrq
-_L2017330:
-    mov r0, r4
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, pc}
+    u32 irq = d ? func_02019730() : func_02019704();
+    int old = func_02016440((unsigned int)a, (volatile unsigned int*)b);
+    if (!old) {
+        if (c)
+            ((void (*)(void))c)();
+        *(u16*)(b + 4) = (u16)(u32)a;
+    }
+    if (d)
+        func_02019744(irq);
+    else
+        R1h_EnableIrq(irq);
+    return old;
 }
 
 // rom: 0x2017338 func_02017338
@@ -1017,25 +919,12 @@ extern "C" void func_02017364(void* arg0)
 }
 
 // rom: 0x2017380 func_02017380
-extern "C" asm void func_02017380(void)
+extern "C" void func_02017380(void)
 {
-    ldr r0, [pc, #0x30]
-    ldrh r0, [r0]
-    and r0, r0, #0xc
-    mov r0, r0, asr #2
-    cmp r0, #2
-    ldreq r1, [pc, #0x20]
-    ldreq r0, [r1]
-    orreq r0, r0, #0x20000000
-    streq r0, [r1]
-    ldr r1, [pc, #0x14]
-    ldrh r0, [r1]
-    bic r0, r0, #0x800
-    strh r0, [r1]
-    bx lr
-    dcd 0x4004010
-    dcd 0x40001a4
-    dcd 0x4000204
+    if ((*(volatile u16*)0x04004010 & 0xc) >> 2 == 2)
+        *(volatile u32*)0x040001a4 |= 0x20000000;
+    u32 reg = *(volatile u16*)0x04000204;
+    *(volatile u16*)0x04000204 = reg & ~0x800;
 }
 
 // rom: 0x20173c4 func_020173c4
@@ -1093,42 +982,33 @@ extern "C" asm void func_02017434(u32 id)
 extern "C" void func_02017464(void) { unsigned char* p = (unsigned char*)REGW(0x0212991c, 0x021298fc, 0x021299dc); *(unsigned int*)(p + 0x18) += 1; }
 
 // rom: 0x201747c func_0201747c
-extern "C" asm void func_0201747c(void)
+extern "C" void func_0201747c(OSThreadQueue* queue, OSThread* thread)
 {
-    ldr ip, [r0]
-    b _L2017490
-_L2017484:
-    cmp ip, r1
-    bxeq lr
-    ldr ip, [ip, #0x80]
-_L2017490:
-    cmp ip, #0
-    beq _L20174a8
-    ldr r3, [ip, #0x70]
-    ldr r2, [r1, #0x70]
-    cmp r3, r2
-    bls _L2017484
-_L20174a8:
-    cmp ip, #0
-    bne _L20174d4
-    ldr r3, [r0, #4]
-    mov r2, #0
-    cmp r3, #0
-    streq r1, [r0]
-    strne r1, [r3, #0x80]
-    str r3, [r1, #0x7c]
-    str r2, [r1, #0x80]
-    str r1, [r0, #4]
-    bx lr
-_L20174d4:
-    ldr r2, [ip, #0x7c]
-    cmp r2, #0
-    streq r1, [r0]
-    strne r1, [r2, #0x80]
-    str r2, [r1, #0x7c]
-    str ip, [r1, #0x80]
-    str r1, [ip, #0x7c]
-    bx lr
+    OSThread* next = (OSThread*)queue->head;
+    while (next && next->priority <= thread->priority) {
+        if (next == thread)
+            return;
+        next = (OSThread*)next->link.next;
+    }
+    if (!next) {
+        OSThread* prev = (OSThread*)queue->tail;
+        if (!prev)
+            queue->head = thread;
+        else
+            prev->link.next = thread;
+        thread->link.prev = prev;
+        thread->link.next = 0;
+        queue->tail = thread;
+    } else {
+        OSThread* prev = (OSThread*)next->link.prev;
+        if (!prev)
+            queue->head = thread;
+        else
+            prev->link.next = thread;
+        thread->link.prev = prev;
+        thread->link.next = next;
+        next->link.prev = thread;
+    }
 }
 
 // rom: 0x20174f4 func_020174f4
@@ -1149,32 +1029,26 @@ extern "C" OSThread* func_020174f4(OSThreadQueue* queue)
 }
 
 // rom: 0x2017528 func_02017528
-extern "C" asm OSThread* func_02017528(OSThreadQueue* queue, OSThread* thread)
+extern "C" OSThread* func_02017528(OSThreadQueue* queue, OSThread* thread)
 {
-    ldr ip, [r0]
-    mov r2, ip
-    cmp ip, #0
-    beq _L2017574
-_L2017538:
-    cmp r2, r1
-    ldr r3, [r2, #0x80]
-    bne _L2017568
-    cmp ip, r2
-    ldr ip, [r2, #0x7c]
-    streq r3, [r0]
-    strne r3, [ip, #0x80]
-    ldr r1, [r0, #4]
-    cmp r1, r2
-    streq ip, [r0, #4]
-    strne ip, [r3, #0x7c]
-    b _L2017574
-_L2017568:
-    mov r2, r3
-    cmp r3, #0
-    bne _L2017538
-_L2017574:
-    mov r0, r2
-    bx lr
+    OSThread* t = (OSThread*)queue->head;
+    while (t) {
+        OSThread* next = (OSThread*)t->link.next;
+        if (t == thread) {
+            OSThread* prev = (OSThread*)t->link.prev;
+            if (queue->head == t)
+                queue->head = next;
+            else
+                prev->link.next = next;
+            if (queue->tail == t)
+                queue->tail = prev;
+            else
+                next->link.prev = prev;
+            break;
+        }
+        t = next;
+    }
+    return t;
 }
 
 // rom: 0x201757c func_0201757c
@@ -1364,52 +1238,32 @@ extern "C" void func_02017970(unsigned long *arg0, unsigned long arg1)
 }
 
 // rom: 0x20179c8 func_020179c8
-extern "C" asm void func_020179c8(unsigned long)
+extern "C" void func_020179c8(unsigned long arg)
 {
-    stmfd sp!, {r3, lr}
-    ldr r1, [pc, #0x28]
-    ldr r1, [r1, #8]
-    ldr r3, [r1]
-    ldr r2, [r3, #0xb4]
-    cmp r2, #0
-    beq _L20179f4
-    mov r1, #0
-    str r1, [r3, #0xb4]
-    blx r2
-    bl func_02019704
-_L20179f4:
-    bl func_02017a00
-    ldmia sp!, {r3, pc}
-    dcd REGW(0x0212991c, 0x021298fc, 0x021299dc)
+    OSThread* thread = *data_0212991c.currentPtr;
+    void (*callback)(u32) = thread->exitCallback;
+    if (callback) {
+        thread->exitCallback = 0;
+        callback(arg);
+        func_02019704();
+    }
+    func_02017a00();
 }
 
 // rom: 0x2017a00 func_02017a00
-extern "C" asm void func_02017a00(void)
+extern "C" void func_02017a00(void)
 {
-    stmfd sp!, {r4, lr}
-    ldr r0, [pc, #0x4c]
-    ldr r0, [r0, #8]
-    ldr r4, [r0]
-    bl func_02017de0
-    mov r0, r4
-    bl func_02018250
-    ldr r0, [r4, #0x78]
-    cmp r0, #0
-    beq _L2017a30
-    mov r1, r4
-    bl func_02017528
-_L2017a30:
-    mov r0, r4
-    bl func_02017608
-    mov r1, #2
-    add r0, r4, #0x9c
-    str r1, [r4, #0x64]
-    bl OS_WakeupThread
-    bl func_02017e10
-    bl func_02017b68
-    bl func_02019dd4
-    ldmia sp!, {r4, pc}
-    dcd REGW(0x0212991c, 0x021298fc, 0x021299dc)
+    OSThread* thread = *data_0212991c.currentPtr;
+    func_02017de0();
+    func_02018250(thread);
+    if (thread->queue)
+        func_02017528(thread->queue, thread);
+    func_02017608((u8*)thread);
+    thread->state = 2;
+    OS_WakeupThread(&thread->joinQueue);
+    func_02017e10();
+    func_02017b68();
+    func_02019dd4();
 }
 
 // rom: 0x2017a5c func_02017a5c
@@ -1424,7 +1278,7 @@ extern "C" void func_02017a5c(void* queue)
     p = *base[2];
     if (queue != 0) {
         p[0x78 / 4] = (u32)queue;
-        ((void (*)(void*, u32*))func_0201747c)(queue, p);
+        func_0201747c((OSThreadQueue*)queue, (OSThread*)p);
     }
     p[0x64 / 4] = 0;
     ((void (*)(void))func_02017650)();
@@ -1432,37 +1286,20 @@ extern "C" void func_02017a5c(void* queue)
 }
 
 // rom: 0x2017aac OS_WakeupThread
-extern "C" asm void OS_WakeupThread(OSThreadQueue* queue)
+extern "C" void OS_WakeupThread(OSThreadQueue* queue)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    mov r7, r0
-    bl func_02019704
-    ldr r1, [r7]
-    mov r6, r0
-    cmp r1, #0
-    beq _L2017b08
-    beq _L2017af8
-    mov r5, #1
-    mov r4, #0
-_L2017ad4:
-    mov r0, r7
-    bl func_020174f4
-    str r5, [r0, #0x64]
-    str r4, [r0, #0x78]
-    str r4, [r0, #0x80]
-    str r4, [r0, #0x7c]
-    ldr r0, [r7]
-    cmp r0, #0
-    bne _L2017ad4
-_L2017af8:
-    mov r0, #0
-    str r0, [r7, #4]
-    str r0, [r7]
-    bl func_02017650
-_L2017b08:
-    mov r0, r6
-    bl R1h_EnableIrq
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    u32 irq = func_02019704();
+    if (queue->head) {
+        while (queue->head) {
+            OSThread* thread = func_020174f4(queue);
+            thread->state = 1;
+            thread->queue = 0;
+            thread->link.prev = thread->link.next = 0;
+        }
+        queue->head = queue->tail = 0;
+        func_02017650();
+    }
+    R1h_EnableIrq(irq);
 }
 
 // rom: 0x2017b14 OS_WakeupThreadDirect
@@ -1496,56 +1333,36 @@ extern "C" void func_02017b68(void)
 }
 
 // rom: 0x2017b84 OS_YieldThread
-extern "C" asm void OS_YieldThread(void)
+extern "C" void OS_YieldThread(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    ldr r5, [pc, #0xa0]
-    mov r7, #0
-    mov r4, r7
-    mov r8, r7
-    ldr r6, [r5, #0x20]
-    bl func_02019704
-    ldr r1, [r5, #0x24]
-    mov r5, r0
-    mov r0, r7
-    cmp r1, #0
-    beq _L2017be0
-    ldr r2, [r6, #0x70]
-_L2017bb8:
-    cmp r1, r6
-    moveq r7, r0
-    ldr r0, [r1, #0x70]
-    cmp r2, r0
-    moveq r4, r1
-    mov r0, r1
-    ldr r1, [r1, #0x68]
-    addeq r8, r8, #1
-    cmp r1, #0
-    bne _L2017bb8
-_L2017be0:
-    cmp r8, #1
-    ble _L2017bf0
-    cmp r4, r6
-    bne _L2017bfc
-_L2017bf0:
-    mov r0, r5
-    bl R1h_EnableIrq
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-_L2017bfc:
-    cmp r7, #0
-    ldreq r1, [r6, #0x68]
-    ldreq r0, [pc, #0x24]
-    streq r1, [r0, #0x24]
-    ldrne r0, [r6, #0x68]
-    strne r0, [r7, #0x68]
-    ldr r0, [r4, #0x68]
-    str r0, [r6, #0x68]
-    str r6, [r4, #0x68]
-    bl func_02017650
-    mov r0, r5
-    bl R1h_EnableIrq
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-    dcd REGW(0x0212991c, 0x021298fc, 0x021299dc)
+    OSThread* before = 0;
+    OSThread* last = 0;
+    u32 irq;
+    OSThread* current = data_0212991c.current;
+    int count = 0;
+    irq = func_02019704();
+    OSThread* prev = 0;
+    for (OSThread* t = data_0212991c.list; t; t = t->next) {
+        if (t == current)
+            before = prev;
+        if (current->priority == t->priority) {
+            last = t;
+            count++;
+        }
+        prev = t;
+    }
+    if (count <= 1 || last == current) {
+        R1h_EnableIrq(irq);
+        return;
+    }
+    if (!before)
+        data_0212991c.list = current->next;
+    else
+        before->next = current->next;
+    current->next = last->next;
+    last->next = current;
+    func_02017650();
+    R1h_EnableIrq(irq);
 }
 
 // rom: 0x2017c34 OSi_NopStub_02017c34
@@ -1662,21 +1479,14 @@ extern "C" asm void func_02017de0(void)
 }
 
 // rom: 0x2017e10 func_02017e10
-extern "C" asm u32 func_02017e10(void)
+extern "C" u32 func_02017e10(void)
 {
-    stmfd sp!, {r4, lr}
-    bl func_02019704
-    ldr r1, [pc, #0x20]
-    mov r4, #0
-    ldr r3, [r1, #4]
-    cmp r3, #0
-    subne r2, r3, #1
-    movne r4, r3
-    strne r2, [r1, #4]
-    bl R1h_EnableIrq
-    mov r0, r4
-    ldmia sp!, {r4, pc}
-    dcd REGW(0x0212991c, 0x021298fc, 0x021299dc)
+    u32 irq = func_02019704();
+    u32 old = 0;
+    if (data_0212991c.schedulerDisableCount)
+        old = data_0212991c.schedulerDisableCount--;
+    R1h_EnableIrq(irq);
+    return old;
 }
 
 // rom: 0x2017e44 func_02017e44
@@ -1812,46 +1622,26 @@ extern "C" void func_02017fd4(void* queue, u32* buffer, u32 count)
 }
 
 // rom: 0x2017ffc func_02017ffc
-extern "C" asm int func_02017ffc(void* queue, void* message, int flags)
+struct OSMessageQueue {
+    OSThreadQueue send, receive;
+    void** buffer;
+    int capacity, first, used;
+};
+
+extern "C" int func_02017ffc(void* queue, void* message, int flags)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    mov r5, r0
-    mov r4, r1
-    mov r7, r2
-    bl func_02019704
-    ldr r2, [r5, #0x1c]
-    ldr r1, [r5, #0x14]
-    mov r6, r0
-    cmp r1, r2
-    bgt _L2018058
-    and r7, r7, #1
-_L2018028:
-    cmp r7, #0
-    bne _L2018040
-    mov r0, r6
-    bl R1h_EnableIrq
-    mov r0, #0
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
-_L2018040:
-    mov r0, r5
-    bl func_02017a5c
-    ldr r2, [r5, #0x1c]
-    ldr r1, [r5, #0x14]
-    cmp r1, r2
-    ble _L2018028
-_L2018058:
-    ldr r0, [r5, #0x18]
-    add r0, r0, r2
-    bl a5_alloc
-    ldr r2, [r5, #0x10]
-    add r0, r5, #8
-    str r4, [r2, r1, lsl #2]
-    ldr r1, [r5, #0x1c]
-    add r1, r1, #1
-    str r1, [r5, #0x1c]
-    bl OS_WakeupThread
-    mov r0, r6
-    bl R1h_EnableIrq
-    mov r0, #1
-    ldmia sp!, {r3, r4, r5, r6, r7, pc}
+    OSMessageQueue* q = (OSMessageQueue*)queue;
+    u32 irq = func_02019704();
+    while (q->capacity <= q->used) {
+        if (!(flags & 1)) {
+            R1h_EnableIrq(irq);
+            return 0;
+        }
+        func_02017a5c(&q->send);
+    }
+    q->buffer[(q->first + q->used) % q->capacity] = message;
+    q->used++;
+    OS_WakeupThread(&q->receive);
+    R1h_EnableIrq(irq);
+    return 1;
 }
