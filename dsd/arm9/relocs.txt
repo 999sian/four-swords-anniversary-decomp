@@ -12323,6 +12323,8 @@ from:0x0208a3b0 kind:load to:0x0211a33c module:main
 from:0x0208a3b4 kind:load to:0x021187bc module:main
 from:0x0208a3b8 kind:load to:0x02118930 module:main
 from:0x0208a3bc kind:load to:0x0211a3ce module:main
+from:0x0208a3c8 kind:load to:0x0211a3ce add:0x4 module:main
+from:0x0208a3cc kind:load to:0x0211a3ce add:0x6 module:main
 from:0x0208a3d2 kind:thumb_call to:0x0208a42c module:main
 from:0x0208a3ee kind:thumb_call to:0x0208aac0 module:main
 from:0x0208a410 kind:thumb_call_arm to:0x02076858 module:main

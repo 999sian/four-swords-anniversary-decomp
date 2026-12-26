@@ -58,23 +58,26 @@ extern "C" void EntB_Enter(Ent* e)
 {
     struct Camera { u8 pad[0x18]; u16 x, y; };
     struct Setup {
+        static inline int Index(int kind, u8 direction) { return (direction >> 2) + (kind << 3); }
         static inline void Display(Ent* e, int mode) { e->f5E = (e->f5E & ~3) | mode; e->f1C.f0 = 1; }
-        static inline void Layer(Ent* e) { if (e->f0A != 0) e->f1C.f1 = 3; else e->f1C.f1 = 2; }
+        static inline void Layer(Ent* e) { if (e->f0A == 0) e->f1C.f1 = 2; else e->f1C.f1 = 3; }
         static inline u16 Tile(s16 x, s16 y, u16 cameraX, u16 cameraY) { return (((y - cameraY) >> 4) * 64) | ((x - cameraX) >> 4); }
+        static inline u8 Direction(int facing) { return facing ^ 0x10; }
     };
     Setup::Display(e, 3);
-    Setup::Layer(e);
     e->f0B = 0;
+    Setup::Layer(e);
+    int direction = Setup::Direction(e->f2B);
     int kind = e->f0A;
-    u8 direction = e->f2B ^ 0x10;
-    int index = (direction >> 2) + (kind << 3);
+    int index = Setup::Index(kind, direction);
     Camera* camera = (Camera*)REGW(0x212c648, 0x212c628, 0x212c708);
+    s16 y = e->f36;
     s16 x = e->f32;
     u16 cameraX = camera->x;
     u16 cameraY = camera->y;
-    e->f32 = x + (s16)((kind + 1) * 8);
-    s16 y = e->f36;
-    e->f36 = y + (s16)((kind + 1) * 8);
+    s16 offset = (s16)((kind + 1) * 8);
+    e->f32 = x + offset;
+    e->f36 = y + offset;
     u32 tile = Setup::Tile(x, y, cameraX, cameraY);
     e->f0C = data_020da858[kind];
     e->f2B = direction;
@@ -82,8 +85,8 @@ extern "C" void EntB_Enter(Ent* e)
     e->f68.s.b = e->f36 + data_020da89c[index + 1];
     e->f14 = 1;
     e->f18 = 0x10;
-    if (kind == 0) Obj_SetTile(e, 1);
-    else Obj_SetTile(e, 0);
+    if (kind != 0) Obj_SetTile(e, 0);
+    else Obj_SetTile(e, 1);
     F_02081088(e, data_020da84c[e->f0A]);
     if ((e->f50 >> 14) != 2) {
         switch (e->f0A) {

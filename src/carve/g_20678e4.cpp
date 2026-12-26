@@ -114,20 +114,20 @@ extern "C" void func_020678e4(E* s)
 #pragma opt_propagation off
 extern "C" void EntTileUpdate::func_02067924(E* s)
 {
-    int t;
-    int x, y;
     if (s->f41 != 0x95) return;
     if ((s->src->dir + 4) & 0x18) return;
     s->f3c &= 0x7f;
-    t = s->slot;
-    g_02134954[t] |= g_entSlots[s->variant];
-    x = data_0212c648.x;
-    y = data_0212c648.y;
-    x = (s->x - 8) - x;
-    y = (s->y - 8) - y;
-    t = (u16)((x >> 4) | ((y >> 4) << 6));
-    func_02021c28(0x152, t, s->pal);
-    func_02021c28(0x153, t + 1, s->pal);
+    const unsigned long* masks = g_entSlots;
+    g_02134954[s->slot] |= masks[s->variant];
+    int py = s->y;
+    int px = s->x - 8;
+    Scroll* scroll = &data_0212c648;
+    u16 ox = scroll->x;
+    int dy = py - 8 - scroll->y;
+    u32 tile = 0x152;
+    int t = (u16)(((dy >> 4) * 64) | ((px - ox) >> 4));
+    func_02021c28(tile, t, s->pal);
+    func_02021c28(tile + 1, t + 1, s->pal);
     func_02021c28(0x154, t + 0x40, s->pal);
     func_02021c28(0x155, t + 0x41, s->pal);
     L_02085f98(s, 0x17);

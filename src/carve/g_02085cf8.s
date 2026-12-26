@@ -118,7 +118,7 @@
         IMPORT g_w_c510
         IMPORT lbl_0208a08c
         IMPORT lbl_0208a238
-        IMPORT lbl_0208a3d0
+        IMPORT Sprite_SyncFrame
         IMPORT lbl_0208a42e
         IMPORT lbl_0208a5e4
         IMPORT lbl_0208a6a0
@@ -1346,7 +1346,7 @@ loc_0208661c
         BEQ loc_02086630
         LDR r2, [pc, #0x110]
         STR r2, [r0, #0xc]
-        BL lbl_0208a3d0
+        BL Sprite_SyncFrame
         MOV r2, #0x68
         BL |.L_02085648|
 loc_02086630

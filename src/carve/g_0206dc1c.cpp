@@ -387,49 +387,44 @@ extern "C" void Chime_AdvanceA(void* p)
     chime_check_owner(p);
 }
 
-// rom: 0x0206de60 func_0206de60
-#pragma push
-#pragma optimization_level 3
+ // rom: 0x0206de60 func_0206de60
+ #pragma push
+ #pragma optimization_level 2
+ #pragma opt_propagation off
 extern "C" void Chime_SpinA(void* p)
 {
     struct Shake {
         // Moves the scroll by this step's {x, y} and goes on to the next step every 16 frames
-        static inline void run(void* p)
+        static inline void scroll(void* p, s8* table)
         {
-            u16 tick;
-            int next;
-            ChimeBgControl* hud;
-            int entry;
-            s8* table;
-            int step;
-            u8 state;
-            if (F(u8, p, 0x18) < 0xc) {
-                F(u8, p, 0x18)++;
-                return;
-            }
-            state = F(u8, p, 0x14);
-            if (state == 0) {
-                state = 1;
-                F(u8, p, 0x17) = 0;
-                F(u8, p, 0x14) = state;
-            }
-            table = (s8*)chimeshake::data_0211618e;
-            step = F(u8, p, 0x17);
-            entry = step * 2;
-            hud = (ChimeBgControl*)REGW(0x0212c75c, 0x0212c73c, 0x0212c81c);
-            hud->scrollX += (u16)table[entry];
-            entry++;
-            s8 dy = table[entry];
-            tick = g_frameCounter;
-            hud->scrollY += (u16)dy;
+            ChimeBgControl* hud = (ChimeBgControl*)REGW(0x0212c75c, 0x0212c73c, 0x0212c81c);
+            u8 step = F(u8, p, 0x17);
+            int entry = step * 2;
+            hud->scrollX += (u16)table[entry++];
+            unsigned tick = g_frameCounter;
+            hud->scrollY = hud->scrollY + (u16)table[entry];
             if (!(tick & 0xf)) {
-                next = 0;
+                int next = 0;
                 if (step != 0x17) next = step + 1;
                 F(u8, p, 0x17) = next;
             }
             if (F(u8, p, 0x0b) != F(u8, GetGlobalContext(), 0xcb0)) {
                 Ent_Free(p);
             }
+        }
+        static inline void run(void* p)
+        {
+            if (F(u8, p, 0x18) < 0xc) {
+                F(u8, p, 0x18)++;
+                return;
+            }
+            int state = F(u8, p, 0x14);
+            if (state == 0) {
+                state = 1;
+                F(u8, p, 0x17) = 0;
+                F(u8, p, 0x14) = state;
+            }
+            Shake::scroll(p, chimeshake::data_0211618e);
         }
     };
     Shake::run(p);

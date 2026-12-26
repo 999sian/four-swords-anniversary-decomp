@@ -3754,15 +3754,14 @@ func_02089e20 kind:function(thumb,size=0x12) addr:0x02089e20
 Obj_HitTest kind:function(thumb,size=0x10) addr:0x02089e34
 Obj_SyncAnim kind:function(thumb,size=0x1e) addr:0x02089e44
 Obj_UpdateHitbox kind:function(thumb,size=0x1f0) addr:0x02089e64
-Obj_SetAnimFrame kind:function(thumb,size=0x33c) addr:0x0208a054
+Obj_SetAnimFrame kind:function(thumb,size=0x37c) addr:0x0208a054
 lbl_0208a06c kind:label(thumb) addr:0x0208a06c
 lbl_0208a08c kind:label(thumb) addr:0x0208a08c
 lbl_0208a210 kind:label(thumb) addr:0x0208a210
 lbl_0208a224 kind:label(thumb) addr:0x0208a224
 lbl_0208a238 kind:label(thumb) addr:0x0208a238
 lbl_0208a240 kind:label(thumb) addr:0x0208a240
-Sprite_SyncFrame kind:function(thumb,size=0x24) addr:0x0208a3c8
-lbl_0208a3d0 kind:label(thumb) addr:0x0208a3d0
+Sprite_SyncFrame kind:function(thumb,size=0x1c) addr:0x0208a3d0
 Sprite_TryAttach kind:function(thumb,size=0x3e) addr:0x0208a3ec
 Sprite_Of kind:function(thumb,size=0x10) addr:0x0208a42c
 lbl_0208a42e kind:label(thumb) addr:0x0208a42e

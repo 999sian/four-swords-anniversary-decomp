@@ -493,7 +493,8 @@ void Name5_PhaseMachine(void)
             state->timer = 20;
             u32 step = state->step;
             if (step > 2) {
-                state->timer = zero; state->step = zero; PHASE = phase + 1;
+                state->timer = zero; state->step = zero;
+                static_cast<volatile u8&>(PHASE) = phase + 1;
             } else {
                 state->step = step + 1;
                 ((void (*)(int,int,int))F_02076858)(object,27,(u8)state->step);
@@ -506,7 +507,8 @@ void Name5_PhaseMachine(void)
             state->timer = zero;
             u32 step = state->step;
             if (step > 2) {
-                state->timer = zero; state->step = zero; PHASE = phase + 1;
+                state->timer = zero; state->step = zero;
+                static_cast<volatile u8&>(PHASE) = phase + 1;
             } else {
                 state->step = step + 1;
                 func_02076858(object,27,(u8)state->step);
@@ -578,10 +580,12 @@ void Name5_PhaseMachine(void)
         ((void (*)(int,int,int))F_02076858)(object,29,2);
         state->step++;
         if ((u32)state->step > 30) {
-            u16 flags = ((Mm5Flag*)data_0212c7f0)[data_0212c504].lo & 0x8000;
+            u32 flags = ((Mm5Flag*)data_0212c7f0)[data_0212c504].lo & 0x8000;
             if (flags == 0) func_02078638(0x1c5,0x2000);
             else if (flags != 0) func_02078638(0x1c8,0x2000);
-            state->timer = zero; state->step = zero; PHASE++;
+            ((AnimationState*)data_021349c0)->timer = zero;
+            state->step = zero;
+            (*(volatile s8*)&PHASE) = (*(volatile s8*)&PHASE) + 1u;
         }
         break;
     }

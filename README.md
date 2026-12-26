@@ -14,9 +14,9 @@ A matching decompilation of **The Legend of Zelda: Four Swords Anniversary Editi
 | --- | ---: | ---: | ---: |
 | Europe (PAL) | 5,084 / 5,391 | 94.31% | 92.49% |
 | North America (USA) | 5,084 / 5,384 | 94.43% | 92.67% |
-| Japan (JPN) | 5,084 / 5,385 | 94.41% | 92.64% |
+| Japan (JPN) | 5,084 / 5,385 | 94.41% | 92.63% |
 
-The new C++ RTC callback matches all 1,092 bytes on all three releases. Another function in the same file, `R1i_RoundDown4`, still differs by one byte (`BPL` instead of `BHS`).
+The mixed-source ARM9 build differs from retail by **397 bytes across 17 functions** in each region, down from 691 bytes. All 584 layout checks pass per region. The remaining differences mean the images are not byte-identical.
 
 An earlier **23-unit source swap** reproduced all three ARM9 images byte-for-byte. Separate checks verified six functions already written in C++ (3,952 linked bytes per release), including the 2,628-byte `Actor_Sweep`. The full source build still has mismatches.
 

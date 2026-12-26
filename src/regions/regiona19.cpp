@@ -366,6 +366,8 @@ _L208a03c:
     dcd REGW(0x2089979, 0x2089959, 0x2089915)
 }
 
+extern "C" unsigned char data_0211a3ce[];
+
 // rom: 0x0208a054 Obj_SetAnimFrame
 extern "C" asm void Obj_SetAnimFrame(void)
 {
@@ -830,9 +832,6 @@ _L208a384:
     pop {r4}
     pop {r0, r4, r5, r6, r7, pc}
     dcd REGW(0x211a33c, 0x211a31c, 0x211a3fc)
-}
-extern "C" asm void func_0208a390(void)
-{
     dcd REGW(0x211a370, 0x211a350, 0x211a430)
     dcd REGW(0x211a3a0, 0x211a380, 0x211a460)
     dcd REGW(0x212c660, 0x212c640, 0x212c720)
@@ -847,19 +846,26 @@ extern "C" asm void func_0208a390(void)
     dcd REGW(0x211a3ce, 0x211a3ae, 0x211a48e)
     dcd REGW(0x212c648, 0x212c628, 0x212c708)
     dcd 0xffff
+    dcd data_0211a3ce + 4
+    dcd data_0211a3ce + 6
 }
 
-// rom: 0x0208a3c8 Sprite_SyncFrame
-extern "C" void Sprite_Of(void);
-extern "C" void Sprite_SyncFrame(void)
+// Both routines leave the object in r0 and its sprite in r1.
+typedef unsigned long long SpritePair;
+extern "C" SpritePair Sprite_Of(unsigned char* obj);
+
+// rom: 0x0208a3d0 Sprite_SyncFrame
+extern "C" SpritePair Sprite_SyncFrame(unsigned char* obj)
 {
-    unsigned char* obj = 0;
-    unsigned char* spr = ((unsigned char* (*)(unsigned char*))Sprite_Of)(obj);
-    unsigned char v = 0;
-    if (spr[0xd] & 0x80) {
-        v = (unsigned char)((obj[0x2a] >> 1) << 3);
+    SpritePair pair = Sprite_Of(obj);
+    unsigned char* spr = (unsigned char*)(unsigned)(pair >> 32);
+    unsigned v = spr[0xd];
+    unsigned char* frame = (unsigned char*)(unsigned)pair + 0x2a;
+    if (v >= 0x80) {
+        v = ((unsigned)frame[0] >> 1) << 3;
     }
-    obj[0x2b] = v;
+    frame[1] = v;
+    return pair;
 }
 
 // rom: 0x0208a3ec Sprite_TryAttach
@@ -905,7 +911,7 @@ _L208a428:
 }
 
 // rom: 0x0208a42c Sprite_Of
-extern "C" asm void Sprite_Of(void)
+extern "C" asm SpritePair Sprite_Of(unsigned char* obj)
 {
     ldrb r2, [r0, #0xa]
     push {lr}

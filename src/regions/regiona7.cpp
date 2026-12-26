@@ -602,9 +602,9 @@ void StateMachineA(void)
 // rom: 0x02051508 StateMachine_B
 extern "C" void Calls_fn_02015af8(int);
 #pragma opt_foldconstants off
+#pragma opt_propagation off
 extern "C" void StateMachine_B(void)
 {
-struct Disp{ u8 phase; u8 p0[0x16b]; Cam cam; u8 p1[0x34]; Cam bg; };
 u8 s=G_VID->state;
 switch(s){
 case 0:{
@@ -644,16 +644,17 @@ case 3:
  G_VID->timer=(u16)(G_VID->timer-1);
  if(!G_VID->timer)g_021349c0[0]=s+1;break;
 case 4:{
- if(((Disp*)g_0212c4dc)->cam.scrollY>16){
- ((Disp*)g_0212c4dc)->cam.scrollY=((Disp*)g_0212c4dc)->cam.scrollY-8;
- ((Disp*)g_0212c4dc)->bg.width=((Disp*)g_0212c4dc)->cam.scrollY;
- ((Disp*)g_0212c4dc)->bg.scrollCopy=((Disp*)g_0212c4dc)->bg.width;
+ Cam* camera=(Cam*)REGW(0x0212c648,0x0212c628,0x0212c708);
+ if(camera->scrollY>16){
+ camera->scrollY-=8;
+ ((Cam*)g_0212c75c)->width=camera->scrollY;
+ ((Cam*)g_0212c75c)->scrollCopy=((Cam*)g_0212c75c)->width;
  break;
  }
- ((Disp*)g_0212c4dc)->cam.scrollY=16;
- ((Disp*)g_0212c4dc)->bg.width=16;
+ camera->scrollY=16;
+ ((Cam*)g_0212c75c)->width=16;
  g_021349c0[0]=s+1;
- ((Disp*)g_0212c4dc)->bg.scrollCopy=16;
+ ((Cam*)g_0212c75c)->scrollCopy=16;
  G_VID->timer=40;a5_sound(0x1af);break;
 }
 case 5:
@@ -685,18 +686,20 @@ case 9:
 case 10:Scroll_EaseStep();break;
 case 11:{
  if(!(*(u16*)g_frameCounter&1))break;
- if(((Disp*)g_0212c4dc)->cam.scrollY<0x88){
- ((Disp*)g_0212c4dc)->cam.scrollY=((Disp*)g_0212c4dc)->cam.scrollY+1;
- ((Disp*)g_0212c4dc)->bg.width=((Disp*)g_0212c4dc)->cam.scrollY;
- ((Disp*)g_0212c4dc)->bg.scrollCopy=((Disp*)g_0212c4dc)->bg.width;break;
+ Cam* camera=(Cam*)REGW(0x0212c648,0x0212c628,0x0212c708);
+ if(camera->scrollY<0x88){
+ camera->scrollY++;
+ ((Cam*)g_0212c75c)->width=camera->scrollY;
+ ((Cam*)g_0212c75c)->scrollCopy=((Cam*)g_0212c75c)->width;break;
  }
- ((Disp*)g_0212c4dc)->cam.scrollY=0x88;
- u8 phase=((Disp*)g_0212c4dc)->phase;
- G_VID->state=4;((Disp*)g_0212c4dc)->phase=phase+1;G_VID->timer=40;break;
+ camera->scrollY=0x88;
+ u8 phase=g_0212c4dc[0];
+ G_VID->state=4;g_0212c4dc[0]=phase+1;G_VID->timer=40;break;
 }
 default:break;
 }
 }
+#pragma opt_propagation reset
 #pragma opt_foldconstants reset
 // rom: 0x0205193c ResetState
 void ResetState(void)

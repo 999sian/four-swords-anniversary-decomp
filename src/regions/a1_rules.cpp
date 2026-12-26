@@ -1203,11 +1203,12 @@ extern "C" void Cls_0211b0cc_Resolve(Rule* p, Link* l)
     struct ByteTable { u8 values[4]; };
     unsigned long i;
     u32 tile;
-    s16 xmax = l->s34;
-    s16 ymax = l->s36;
+    const volatile Link* bounds = l;
+    s16 xmax = bounds->s34;
+    s16 ymax = bounds->s36;
     u32 state = p->f0a;
-    s16 xmin = -xmax;
     s16 ymin = -ymax;
+    s16 xmin = -xmax;
     u32 side = 0;
     u32 limit = 3;
     s16 step = ((s16*)data_0211b298)[11];
