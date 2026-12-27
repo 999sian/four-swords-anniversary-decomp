@@ -3004,66 +3004,69 @@ int ARM7i_02FA6AF0(u8* a, u8* b)
 }
 #endif
 
-/* NEAR 0x02fbbbf0: 680/680, 4 words: FAT12 case-0 nibble merge temp registers (ROM and r2/r1/r0, mine reuses r1/r0); case-2 matched with u8 casts */
 #if ARM7I_FUNCTION == 0x02fbbbf0
-extern void func_02fbe3f0(int code);
-extern int func_02fbc1d0(u8* vol, u32 idx, u8* buf, int write);
-extern void func_02fb5750(u8* p, u32 v);
-extern int ARM7i_02FBAA3C(u8* vol, u32 cl, u8* buf);
-extern void ARM7i_WriteLittle16(u8* p, u16 v);
-int ARM7i_02FBBBF0(u8* vol, u32 cl, u32 val)
+extern int ARM7i_Set_02FBE3F0(u32 code);
+extern int ARM7i_02FBC1D0(void* vol, u32 idx, u16* buf, int write);
+extern u8* ARM7i_WriteLittle32(u8* p, unsigned long v);
+extern int ARM7i_02FBAA3C(void* vol, u32 cl, u32* buf);
+extern u8* ARM7i_WriteLittle16(u8* p, signed long v);
+
+int ARM7I_02FBBBF0(u8* vol, u32 cl, u32 val)
 {
-    u8 buf[4];
+    union { u16 half; u32 word; u8 bytes[4]; } value;
     u32 idx;
     u32 sub;
     if (cl < 2 || cl > F32(vol, 56)) {
-        func_02fbe3f0(101);
+        ARM7i_Set_02FBE3F0(101);
         return 0;
     }
     F32(vol, 68) = 1;
     if (F32(vol, 40) == 3) {
+        /* Four packed FAT12 entries span three halfwords. */
         idx = (cl * 3) >> 2;
         sub = cl & 3;
-        if (func_02fbc1d0(vol, idx, buf, 0) == 0)
+        if (ARM7i_02FBC1D0(vol, idx, &value.half, 0) == 0)
             return 0;
         if (sub == 0) {
-            buf[1] = (u8)(buf[1] & 0xf0) | (u8)((val >> 8) & 0x0f);
-            buf[0] = val;
-            if (func_02fbc1d0(vol, idx, buf, 1) == 0)
+            u32 upper = value.bytes[1] & 0xf0;
+            value.bytes[1] = (val >> 8) & 0x0f;
+            value.bytes[1] = (u8)upper | value.bytes[1];
+            value.bytes[0] = val;
+            if (ARM7i_02FBC1D0(vol, idx, &value.half, 1) == 0)
                 return 0;
         } else if (sub == 1) {
-            buf[1] = (buf[1] & 0x0f) | (u8)((val << 4) & 0xf0);
-            if (func_02fbc1d0(vol, idx, buf, 1) == 0)
+            value.bytes[1] = (value.bytes[1] & 0x0f) | (u8)((val << 4) & 0xf0);
+            if (ARM7i_02FBC1D0(vol, idx, &value.half, 1) == 0)
                 return 0;
             idx = (u16)(idx + 1);
-            if (func_02fbc1d0(vol, idx, buf, 0) == 0)
+            if (ARM7i_02FBC1D0(vol, idx, &value.half, 0) == 0)
                 return 0;
-            buf[0] = val >> 4;
-            if (func_02fbc1d0(vol, idx, buf, 1) == 0)
+            value.bytes[0] = val >> 4;
+            if (ARM7i_02FBC1D0(vol, idx, &value.half, 1) == 0)
                 return 0;
         } else if (sub == 2) {
-            buf[1] = val;
-            if (func_02fbc1d0(vol, idx, buf, 1) == 0)
+            value.bytes[1] = val;
+            if (ARM7i_02FBC1D0(vol, idx, &value.half, 1) == 0)
                 return 0;
             idx = (u16)(idx + 1);
-            if (func_02fbc1d0(vol, idx, buf, 0) == 0)
+            if (ARM7i_02FBC1D0(vol, idx, &value.half, 0) == 0)
                 return 0;
-            buf[0] = (u8)(buf[0] & 0xf0) | (u8)((val >> 8) & 0x0f);
-            if (func_02fbc1d0(vol, idx, buf, 1) == 0)
+            value.bytes[0] = (u8)(value.bytes[0] & 0xf0) | (u8)((val >> 8) & 0x0f);
+            if (ARM7i_02FBC1D0(vol, idx, &value.half, 1) == 0)
                 return 0;
         } else if (sub == 3) {
-            buf[0] = (buf[0] & 0x0f) | (u8)((val << 4) & 0xf0);
-            buf[1] = val >> 4;
-            if (func_02fbc1d0(vol, idx, buf, 1) == 0)
+            value.bytes[0] = (value.bytes[0] & 0x0f) | (u8)((val << 4) & 0xf0);
+            value.bytes[1] = val >> 4;
+            if (ARM7i_02FBC1D0(vol, idx, &value.half, 1) == 0)
                 return 0;
         }
     } else if (F32(vol, 40) == 8) {
-        func_02fb5750(buf, val);
-        if (ARM7i_02FBAA3C(vol, cl, buf) == 0)
+        ARM7i_WriteLittle32(value.bytes, val);
+        if (ARM7i_02FBAA3C(vol, cl, &value.word) == 0)
             return 0;
     } else {
-        ARM7i_WriteLittle16(buf, val);
-        if (func_02fbc1d0(vol, cl, buf, 1) == 0)
+        ARM7i_WriteLittle16(value.bytes, (u16)val);
+        if (ARM7i_02FBC1D0(vol, cl, &value.half, 1) == 0)
             return 0;
     }
     return 1;

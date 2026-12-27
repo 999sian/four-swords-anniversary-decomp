@@ -110,7 +110,7 @@ EXTERN_C_DECL void (*data_020db0d4[])(void*); // 0x020DB0D4
 
 // shared data pools
 EXTERN_C_DECL u8    g_02116104[];     // 8-byte records, indexed by Rand32()&3
-EXTERN_C_DECL u8    g_0212c75c[];     // per-character s16 pairs
+EXTERN_C_DECL ChimeBgControl g_0212c75c;
 EXTERN_C_DECL u8    g_0211618e[];
 EXTERN_C_DECL u8    g_02115fa4[];
 EXTERN_C_DECL u8    g_02115eb1[];
@@ -393,41 +393,31 @@ extern "C" void Chime_AdvanceA(void* p)
  #pragma opt_propagation off
 extern "C" void Chime_SpinA(void* p)
 {
-    struct Shake {
-        // Moves the scroll by this step's {x, y} and goes on to the next step every 16 frames
-        static inline void scroll(void* p, s8* table)
-        {
-            ChimeBgControl* hud = (ChimeBgControl*)REGW(0x0212c75c, 0x0212c73c, 0x0212c81c);
-            u8 step = F(u8, p, 0x17);
-            int entry = step * 2;
-            hud->scrollX += (u16)table[entry++];
-            unsigned tick = g_frameCounter;
-            hud->scrollY = hud->scrollY + (u16)table[entry];
-            if (!(tick & 0xf)) {
-                int next = 0;
-                if (step != 0x17) next = step + 1;
-                F(u8, p, 0x17) = next;
-            }
-            if (F(u8, p, 0x0b) != F(u8, GetGlobalContext(), 0xcb0)) {
-                Ent_Free(p);
-            }
-        }
-        static inline void run(void* p)
-        {
-            if (F(u8, p, 0x18) < 0xc) {
-                F(u8, p, 0x18)++;
-                return;
-            }
-            int state = F(u8, p, 0x14);
-            if (state == 0) {
-                state = 1;
-                F(u8, p, 0x17) = 0;
-                F(u8, p, 0x14) = state;
-            }
-            Shake::scroll(p, chimeshake::data_0211618e);
-        }
-    };
-    Shake::run(p);
+    if (F(u8, p, 0x18) < 12) {
+        F(u8, p, 0x18)++;
+        return;
+    }
+    int state = F(u8, p, 0x14);
+    if (state == 0) {
+        state = 1;
+        F(u8, p, 0x17) = 0;
+        F(u8, p, 0x14) = state;
+    }
+
+    // Apply the current {x, y} pair every frame; advance every 16 frames.
+    u8& step = F(u8, p, 0x17);
+    int oldX = g_0212c75c.scrollX;
+    const s8* moves = data_0211618e;
+    int dx = moves[step * 2];
+    g_0212c75c.scrollX = oldX + (u16)dx;
+    int oldY = g_0212c75c.scrollY;
+    int dy = moves[step * 2 + 1];
+    u16 tick = g_frameCounter;
+    g_0212c75c.scrollY = oldY + (u16)dy;
+    if (!(tick & 15)) {
+        step = step == 23 ? 0 : step + 1;
+    }
+    chime_check_owner(p);
 }
 #pragma pop
 // rom: 0x0206df1c func_0206df1c

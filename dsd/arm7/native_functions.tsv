@@ -840,7 +840,7 @@ src/arm7/native_52.c	FUN_037e4ca8	1	0x037e4ca8	104	arm
 src/arm7/native_51.c	FUN_037c4564	1	0x037c4564	212	arm
 src/arm7/native_52.c	sdio_samplehcd_Init	3	0x037d8e94	248	arm
 src/arm7/instruction_arm.c	FUN_037c1d58	1	0x037c1d58	1240	arm
-src/arm7/instruction_arm.c	FUN_037c2a70	2	0x037c2a70	780	arm
+src/arm7/wl_receive.c	FUN_037c2a70	2	0x037c2a70	780	arm
 src/arm7/instruction_thumb.c	SVC_SoftReset	1	0x037c34c4	4	thumb
 src/arm7/instruction_thumb.c	SVC_WaitByLoop	2	0x037c34c8	4	thumb
 src/arm7/instruction_thumb.c	SVC_IntrWait	3	0x037c34cc	16	thumb

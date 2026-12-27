@@ -16,7 +16,7 @@ A matching decompilation of **The Legend of Zelda: Four Swords Anniversary Editi
 | North America (USA) | 5,119 / 5,386 | 95.04% | 93.18% |
 | Japan (JPN) | 5,119 / 5,387 | 95.03% | 93.14% |
 
-The mixed-source ARM9 build differs from retail by **336 bytes across 16 functions** in each region. All 584 layout checks pass per region. The ARM7, ARM7i and ARM9i images match retail in all three regions, but still include assembly and generated data.
+The mixed-source ARM9 build differs from retail by **237 bytes across 13 functions** in each region. All 584 layout checks pass per region. The ARM7, ARM7i and ARM9i images match retail in all three regions, but still include assembly and generated data.
 
 An earlier **23-unit source swap** reproduced all three ARM9 images byte-for-byte. Separate checks verified six functions already written in C++ (3,952 linked bytes per release), including the 2,628-byte `Actor_Sweep`. The full source build still has mismatches.
 

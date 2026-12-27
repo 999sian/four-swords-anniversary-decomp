@@ -26,7 +26,7 @@ extern "C" void L_02085fac(...);
 extern "C" void En_fxTable(...);
 extern "C" s32 Func_02056f30(u16 a);
 
-extern "C" u8 data_020daa94[];
+extern "C" const s8 data_020daa94[];
 extern "C" void data_020d7e58(...);
 extern "C" u8 data_02115dc4[];
 extern "C" void g_entSlots(...);
@@ -239,7 +239,6 @@ void func_0206bce4(void* p)
 }
 
 // rom: 0x0206bd70 func_0206bd70
-#pragma opt_propagation off
 void func_0206bd70(void* arg)
 {
     S10G5Actor* p = (S10G5Actor*)arg;
@@ -259,16 +258,13 @@ void func_0206bd70(void* arg)
     func_0204c178(6, a);
     func_0204c178(6, b);
     p->f14 = 1;
-    if (p->f0a & 1) p->f48 = data_020daa83; else p->f48 = data_020daaac;
-    int state = 1;
     p->f1c = (p->f1c & ~3u) | 1;
     p->f0c = 0x80;
-    s8* offsets = (s8*)data_020daa94;
+    if (p->f0a & 1) p->f48 = data_020daa83; else p->f48 = data_020daaac;
+    p->f1a = 1;
     int k = p->f0a * 2;
-    p->f1a = state;
-    int dx = offsets[k];
-    p->x = p->x + dx;
-    p->y = p->y + offsets[k + 1];
+    p->x += data_020daa94[k];
+    p->y += data_020daa94[k + 1];
     p->f78 = p->x;
     p->f7a = p->y;
     Ent_RecalcBox(p, a);
@@ -278,7 +274,7 @@ void func_0206bd70(void* arg)
     p->f76 = tile;
     Obj_SetTile(p, p->f0a);
 }
-#pragma opt_propagation reset
+
 // rom: 0x0206bec4 func_0206bec4
 void func_0206bec4(void* p)
 {

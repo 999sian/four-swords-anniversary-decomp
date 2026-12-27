@@ -982,145 +982,287 @@ fail:
 }
 #endif
 
-/* NEAR (not registered): 916/916 bytes, 3 words: ROM stores the 5th call argument before reloading the spilled mode/len words */
 #if ARM7I_FUNCTION == 0x02fb8a4c
-typedef int (*Op02FB8A4C)();
-#define VOLOP(vol, off) (*(Op02FB8A4C*)(FPTR(vol, 0x570) + (off)))
-struct Time02FB8A4C { u16 a; u16 b; };
-extern int ARM7i_02FBAE04(u8* name, u32 len);
+struct Ops02FB8A4C {
+    u8 pad0[8];
+    int (*release)(u8* vol, u32 cluster);
+    u8 padC[4];
+    int (*flush)(u32 drive);
+};
+struct Vol02FB8A4C {
+    u8 pad0[0x34];
+    u32 drive;
+    u8 pad38[0x570 - 0x38];
+    struct Ops02FB8A4C* ops;
+};
+extern int func_02fbae04(u8* name, u8* info);
 extern int ARM7i_Set_02FBE3F0(u32 value);
-extern u32 ARM7i_02FBA2A4(u8* vol, u8** handle);
-extern int ARM7i_Load_02FB2810(u8* vol, u32 c);
-extern u8* ARM7i_Create_02FB9404(void);
-extern void ARM7i_02FB954C(u8* e);
-extern u8* ARM7i_02FBE754(u8* item);
-extern int func_02fb7184(u8* fd, u8** handle, u32 mode, u32 dir, u8* name, u32 len);
-extern u32 ARM7i_02FB29DC(u8* vol, u32 c);
-extern u8* func_030435f0(u8* vol, u32 c);
+extern u32 func_02fba2a4(u8* vol, u8* handle);
+extern int func_02fb2810(u8* vol, u32 cluster);
+extern void* ARM7i_Create_02FB9404(void);
+extern void ARM7i_02FB954C(u8* entry);
+extern u8* ARM7i_02FBE754(u8* file);
+extern int func_02fb7184(u8* file, u8* handle, u8 mode, u32 cluster, u8* name, u8* info);
+extern u32 func_02fb29dc(u8* vol, u32 cluster);
+extern u8* func_030435f0(u8* vol, u32 sector);
 extern u8* ARM7i_02FBD4EC(u8* vol, u32 sector);
-extern void ARM7i_02FB8FEC(u8* p, const u8* name, const u8* ext, u8 attr, u32 a5, u32 a6, struct Time02FB8A4C* dt);
+extern void ARM7i_02FB8FEC(u8* entry, const u8* name, const u8* ext, u8 attr, u32 cluster, u32 size, u16* dt);
 extern void ARM7i_02FB9078(u8* dst, const u8* src);
-extern u32 ARM7i_02FBA274(u8* vol, u8* fd);
-extern int ARM7i_02FBD68C(u8* e);
-extern void ARM7i_02FBD368(u8* e);
-extern void ARM7i_02FBD30C(u8* e);
-extern int ARM7i_02FB8F00(u8* f, int setAttr, int setTime);
-u8* ARM7i_02FB8A4C(u8** handle, u8* name, u32 len, u32 flags, u32 parent)
+extern u32 func_02fba274(u8* vol, u8* file);
+extern int func_02fbd68c(u8* buf);
+extern void func_02fbd368(u8* buf);
+extern void ARM7i_02FBD30C(u8* buf);
+extern int ARM7i_02FB8F00(u8* file, int setAttr, int setTime);
+
+#define RELEASE_FILE(file) do {                 \
+    if ((file) != 0) {                          \
+        ARM7i_02FB954C(FPTR(file, 4));          \
+        ARM7i_02FBE754(file);                   \
+    }                                           \
+} while (0)
+
+u8* ARM7I_02FB8A4C(u8* handle, u8* name, u8* info, u8 flags, u32 given)
 {
     int ok = 1;
     u8* fd;
     u8* ent;
-    u32 mode;
-    u32 dir;
-    u8* vol;
-    u32 isdir;
-    u32 up;
-    struct Time02FB8A4C t;
+    u8 mode;
+    u32 cluster;
+    struct Vol02FB8A4C* vol;
+    u32 isDir;
+    u32 parent;
+    u16 dt[2];
     u8 nm[4];
     u8 ext[4];
-    u8 de[100];
-    if (handle == 0 || *handle == 0) {
+    u8 entry[100];
+
+    if (handle == 0 || FPTR(handle, 0) == 0) {
         ARM7i_Set_02FBE3F0(0x67);
         return 0;
     }
-    if (ARM7i_02FBAE04(name, len) == 0) {
+    if (!func_02fbae04(name, info)) {
         ARM7i_Set_02FBE3F0(0xa);
         return 0;
     }
-    vol = *handle;
-    dir = parent;
-    isdir = flags & 0x10;
-    if (isdir && parent == 0) {
-        dir = ARM7i_02FBA2A4(vol, handle);
-        if (dir == 0) {
+    vol = (struct Vol02FB8A4C*)FPTR(handle, 0);
+    cluster = given;
+    isDir = flags & 0x10;
+    if (isDir && given == 0) {
+        cluster = func_02fba2a4((u8*)vol, handle);
+        if (cluster == 0) {
             ok = 0;
-        } else if (ARM7i_Load_02FB2810(vol, dir) == 0) {
-            VOLOP(vol, 8)(vol, dir);
+        } else if (!func_02fb2810((u8*)vol, cluster)) {
+            vol->ops->release((u8*)vol, cluster);
             ok = 0;
         }
     }
     if (!ok)
         return 0;
     mode = flags;
-    if (isdir)
+    if (isDir)
         mode = 0;
     fd = ARM7i_Create_02FB9404();
     if (fd == 0)
         return 0;
-    FPTR(fd, 0) = *handle;
-    if (func_02fb7184(fd, handle, mode, dir, name, len) == 0) {
-        if (dir != 0 && parent == 0)
-            VOLOP(vol, 8)(vol, dir);
-        if (fd != 0) {
-            ARM7i_02FB954C(FPTR(fd, 4));
-            ARM7i_02FBE754(fd);
-        }
+    FPTR(fd, 0) = FPTR(handle, 0);
+    if (!func_02fb7184(fd, handle, mode, cluster, name, info)) {
+        if (cluster != 0 && given == 0)
+            vol->ops->release((u8*)vol, cluster);
+        RELEASE_FILE(fd);
         return 0;
     }
-    if (isdir) {
-        if (parent != 0) {
-            ent = func_030435f0(vol, ARM7i_02FB29DC(vol, parent));
+    if (isDir) {
+        if (given != 0) {
+            ent = func_030435f0((u8*)vol, func_02fb29dc((u8*)vol, given));
             if (ent == 0) {
-                if (fd != 0) {
-                    ARM7i_02FB954C(FPTR(fd, 4));
-                    ARM7i_02FBE754(fd);
-                }
+                RELEASE_FILE(fd);
                 return 0;
             }
         } else {
-            ent = ARM7i_02FBD4EC(vol, ARM7i_02FB29DC(vol, dir));
+            ent = ARM7i_02FBD4EC((u8*)vol, func_02fb29dc((u8*)vol, cluster));
             if (ent == 0) {
-                if (fd != 0) {
-                    ARM7i_02FB954C(FPTR(fd, 4));
-                    ARM7i_02FBE754(fd);
-                }
-                VOLOP(vol, 8)(vol, dir);
+                RELEASE_FILE(fd);
+                vol->ops->release((u8*)vol, cluster);
                 return 0;
             }
         }
         nm[0] = '.';
         nm[1] = 0;
         ext[0] = 0;
-        t.b = F16(FPTR(fd, 4), 0x16);
-        t.a = F16(FPTR(fd, 4), 0x18);
-        ARM7i_02FB8FEC(de, nm, ext, 0x10, dir, 0, &t);
-        ARM7i_02FB9078(ent + 0x1c, de);
-        up = ARM7i_02FBA274(vol, fd);
+        dt[1] = F16(FPTR(fd, 4), 0x16);
+        dt[0] = F16(FPTR(fd, 4), 0x18);
+        ARM7i_02FB8FEC(entry, nm, ext, 0x10, cluster, 0, dt);
+        ARM7i_02FB9078(ent + 0x1c, entry);
+        parent = func_02fba274((u8*)vol, fd);
         nm[0] = '.';
         nm[1] = '.';
         nm[2] = 0;
         ext[0] = 0;
-        ARM7i_02FB8FEC(de, nm, ext, 0x10, up, 0, &t);
-        ARM7i_02FB9078(ent + 0x3c, de);
-        if (ARM7i_02FBD68C(ent) == 0) {
-            ARM7i_02FBD368(ent);
-            if (fd != 0) {
-                ARM7i_02FB954C(FPTR(fd, 4));
-                ARM7i_02FBE754(fd);
-            }
-            if (parent == 0)
-                VOLOP(vol, 8)(vol, dir);
+        ARM7i_02FB8FEC(entry, nm, ext, 0x10, parent, 0, dt);
+        ARM7i_02FB9078(ent + 0x3c, entry);
+        if (!func_02fbd68c(ent)) {
+            func_02fbd368(ent);
+            RELEASE_FILE(fd);
+            if (given == 0)
+                vol->ops->release((u8*)vol, cluster);
             return 0;
         }
         ARM7i_02FBD30C(ent);
         F8(FPTR(fd, 4), 0xb) = flags;
-        if (ARM7i_02FB8F00(fd, 0, 1) == 0) {
-            if (fd != 0) {
-                ARM7i_02FB954C(FPTR(fd, 4));
-                ARM7i_02FBE754(fd);
-            }
-            if (parent == 0)
-                VOLOP(vol, 8)(vol, dir);
+        if (!ARM7i_02FB8F00(fd, 0, 1)) {
+            RELEASE_FILE(fd);
+            if (given == 0)
+                vol->ops->release((u8*)vol, cluster);
             return 0;
         }
     }
-    if (VOLOP(vol, 0x10)(FPTR(vol, 0x34)) != 0)
+    if (vol->ops->flush(vol->drive))
         return fd;
-    if (fd != 0) {
-        ARM7i_02FB954C(FPTR(fd, 4));
-        ARM7i_02FBE754(fd);
-    }
+    RELEASE_FILE(fd);
     return 0;
+}
+#undef RELEASE_FILE
+#endif
+
+#if ARM7I_FUNCTION == 0x02fba3d4
+struct Geometry02FBA3D4 {
+    u8 oem[8], pad8, sectorsPerCluster;
+    u16 reserved;
+    u8 fats, padD[3];
+    u32 fatSize, hidden;
+    u16 entries;
+    u8 media, pad1B;
+    u16 sectors, heads, cylinders;
+    u8 drive, pad23;
+    u32 serial;
+    u8 label[12];
+};
+extern int ARM7i_02FB6BBC(int drive);
+extern u8* func_02fbd434(void);
+extern void func_02fbd48c(u8* block);
+extern u8* ARM7i_FillBytes(u8* dst, u8 c, u32 size);
+extern void ARM7i_02FB53AC(u8* dst, const u8* src, int size);
+extern u8* ARM7i_WriteLittle16(u8* dst, signed long value);
+extern u8* ARM7i_WriteLittle32(u8* dst, unsigned long value);
+extern int ARM7i_Set_02FBE3F0(u32 error);
+extern int func_02fb6f84(int drive, u32 sector, u8* src, u32 count, int flags);
+extern const u8 data_02fcc044[];
+
+int ARM7I_02FBA3D4(int drive, struct Geometry02FBA3D4* g, int flags)
+{
+    u8* block;
+    u8* sector;
+    u32 total, clusters, start;
+    u16 i, j;
+    if (flags)
+        ARM7i_02FB6BBC(drive);
+    int result = 0;
+    block = func_02fbd434();
+    if (!block)
+        return 0;
+    sector = block + 0x1c;
+    ARM7i_FillBytes(sector, 0, 512);
+    for (i = 0; i < g->reserved; i++) {
+        if (!func_02fb6f84(drive, g->hidden + i, sector, 1, flags))
+            goto done;
+    }
+
+    /* FAT32 boot sector. */
+    ARM7i_FillBytes(sector, 0, 512);
+    sector[0] = 0xe9;
+    sector[1] = 0;
+    sector[2] = 0;
+    sector[64] = 0x80;
+    sector[65] = 0;
+    sector[66] = 0x29;
+    ARM7i_02FB53AC(sector + 3, g->oem, 8);
+    ARM7i_WriteLittle16(sector + 11, 512);
+    sector[13] = g->sectorsPerCluster;
+    ARM7i_WriteLittle16(sector + 14, g->reserved);
+    ARM7i_WriteLittle16(sector + 17, g->entries);
+    total = (u32)g->cylinders * g->sectors;
+    total = total * g->heads - g->hidden;
+    ARM7i_WriteLittle16(sector + 19, total > 0xffff ? 0 : (u16)total);
+    if (!g->fatSize) {
+        u32 n = (u32)g->sectorsPerCluster << 7;
+        g->fatSize = (total + n) / (n + 1);
+    }
+    sector[21] = g->media;
+    ARM7i_WriteLittle16(sector + 24, g->sectors);
+    ARM7i_WriteLittle16(sector + 26, g->heads);
+    ARM7i_WriteLittle32(sector + 28, g->hidden);
+    sector[16] = g->fats;
+    ARM7i_WriteLittle16(sector + 22, 0);
+    ARM7i_WriteLittle32(sector + 36, g->fatSize);
+    ARM7i_WriteLittle32(sector + 40, 0);
+    ARM7i_WriteLittle32(sector + 44, 2);
+    ARM7i_WriteLittle16(sector + 48, 1);
+    ARM7i_WriteLittle16(sector + 50, 6);
+    if (total > 0xffff)
+        ARM7i_WriteLittle32(sector + 32, total);
+    else
+        ARM7i_WriteLittle32(sector + 32, 0);
+    ARM7i_WriteLittle32(sector + 67, g->serial);
+    ARM7i_02FB53AC(sector + 71, g->label, 11);
+    ARM7i_02FB53AC(sector + 82, data_02fcc044, 8);
+    ARM7i_WriteLittle16(sector + 510, 0xaa55);
+    total -= g->fats * g->fatSize;
+    total -= g->reserved;
+    total -= (u32)g->entries >> 4;
+    clusters = total / g->sectorsPerCluster;
+    if ((int)(clusters << 3) > (int)(g->fatSize << 10)) {
+        ARM7i_Set_02FBE3F0(9);
+        goto done;
+    }
+    if (g->entries % 16) {
+        ARM7i_Set_02FBE3F0(9);
+        goto done;
+    }
+    if (!func_02fb6f84(drive, g->hidden, sector, 1, flags))
+        goto done;
+
+    /* FSInfo and its backup. */
+    ARM7i_FillBytes(sector, 0, 512);
+    ARM7i_WriteLittle32(sector, 0x41615252);
+    ARM7i_WriteLittle32(sector + 484, 0x61417272);
+    ARM7i_WriteLittle32(sector + 488, clusters - 1);
+    ARM7i_WriteLittle32(sector + 492, 3);
+    ARM7i_WriteLittle16(sector + 510, 0xaa55);
+    if (!func_02fb6f84(drive, g->hidden + 7, sector, 1, flags))
+        goto done;
+    if (!func_02fb6f84(drive, g->hidden + 1, sector, 1, flags))
+        goto done;
+
+    for (i = 0; i < g->fats; i++) {
+        ARM7i_FillBytes(sector, 0, 512);
+        sector[0] = g->media;
+        sector[1] = 0xff;
+        sector[2] = 0xff;
+        j = 12;
+        while (j > 3u) {
+            if (j % 4 == 0)
+                sector[--j] = 0x0f;
+            else
+                sector[--j] = 0xff;
+        }
+        start = g->hidden + g->reserved + i * g->fatSize;
+        for (j = 0; j < g->fatSize; j++) {
+            if (!func_02fb6f84(drive, start, sector, 1, flags))
+                goto done;
+            start++;
+            ARM7i_FillBytes(sector, 0, 512);
+        }
+    }
+    start = g->hidden + g->reserved + g->fats * g->fatSize;
+    ARM7i_FillBytes(sector, 0, 512);
+    for (i = 0; i < g->sectorsPerCluster; i++) {
+        if (!func_02fb6f84(drive, start + i, sector, 1, flags))
+            goto done;
+    }
+    result = 1;
+done:
+    func_02fbd48c(block);
+    return result;
 }
 #endif
 

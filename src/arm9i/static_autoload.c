@@ -1,202 +1,118 @@
 typedef unsigned int u32;
 typedef signed int s32;
 
-/* ARM9i C implementations and unresolved instruction references.
- * Existing native C implementations remain in their original translation units.
- * External symbols carry regional addresses through the native linker registry.
- * Only the final three DCD entries are data: the original literal-pool slots. */
-
 #if FUNCTION == 409
-void func_02019dd4(void);
-void func_02015ae4(void);
-void func_0200de4c(void);
-void func_0200de64(void);
-void ARM9i_VerifyHmac(void);
-extern unsigned char data_0218abc4[];
-extern unsigned char data_021bfbfc[];
-extern unsigned char data_021bfb98[];
+typedef unsigned char u8;
+typedef u32 (*Read)(void *, u32, u32, u32);
+typedef struct { u32 next, key, position, data; } Sector;
+typedef struct { u32 next, key, position, data, buffer; } Block;
+typedef struct {
+    u32 header[7], hashSize, sizeA, count, numB, numA;
+    void *device;
+    Read sync, async;
+    void *thread, *current;
+    Sector *pendingA, *doneA, *freeA;
+    Block *pendingB, *doneB, *freeB;
+    u32 hashes, sectors, blocks;
+    Sector *nodesA;
+    Block *nodesB;
+} Cache;
 
-/* rom: 0x0218b0e4; 0x2a0 instruction bytes followed by 3 literal words. */
-asm void ARM9i_InitCacheLayout(void)
-{
-    stmdb sp!, {r3, r4, r5, r6, r7, r8, r9, r10, r11, lr}
-    sub sp, sp, #0x80
-    mov r7, r1
-    ldr r5, [r7, #0x204]
-    mov r9, #0x14
-    mul r1, r5, r9
-    add r6, r1, #0xff
-    ldr r4, [r7, #0x200]
-    ldr r8, [r7, #0x1fc]
-    mov r10, #0x600
-    add r1, r2, #0x1f
-    add r8, r8, #0x1f
-    mov r2, r4, lsl #5
-    bic r1, r1, #0x1f
-    bic r12, r8, #0x1f
-    add r11, r2, #0x1f
-    add r2, r1, r3
-    mov r8, r0
-    add r3, r1, r12
-    bic r0, r11, #0x1f
-    add r0, r3, r0
-    add r6, r6, #0x500
-    rsb r10, r10, #0
-    and r6, r6, r10
-    mov r6, r6, lsl #2
-    add r6, r6, #0x1f
-    bic r6, r6, #0x1f
-    add r10, r0, r6
-    add r6, r10, #0x200
-    bic r11, r2, #0x1f
-    add r2, r6, #0x60
-    str r3, [r8, #0x60]
-    str r1, [r8, #0x5c]
-    str r0, [r8, #0x64]
-    str r10, [r8, #0x68]
-    str r6, [r8, #0x6c]
-    cmp r2, r11
-    bls L_0218b188
-    bl func_02019dd4
-    add sp, sp, #0x80
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, r9, r10, r11, pc}
-L_0218b188:
-    mov r6, #0
-    mov r0, r6
-    sub r2, r2, r1
-    bl func_02015ae4
-    ldr r2, [r7, #0x1e0]
-    ldr r1, [r7, #0x1e4]
-    ldr r0, [r7, #0x1e8]
-    ldr r10, [r7, #0x1ec]
-    ldr lr, [r7, #0x1f0]
-    ldr r12, [r7, #0x1f4]
-    ldr r3, [r7, #0x1f8]
-    ldr r11, [r7, #0x1fc]
-    str r2, [r8]
-    ldr r2, [sp, #0xa8]
-    str r1, [r8, #4]
-    ldr r1, [sp, #0xac]
-    str r0, [r8, #8]
-    ldr r0, [sp, #0xb0]
-    str r10, [r8, #0xc]
-    mov r10, #4
-    str lr, [r8, #0x10]
-    mov lr, #0x20
-    str r3, [r8, #0x18]
-    str r2, [r8, #0x34]
-    str r0, [r8, #0x30]
-    str r12, [r8, #0x14]
-    str r11, [r8, #0x1c]
-    str r4, [r8, #0x20]
-    str r5, [r8, #0x24]
-    str r10, [r8, #0x28]
-    str lr, [r8, #0x2c]
-    str r1, [r8, #0x38]
-    ldr r3, [pc, #0x174]
-    add r2, sp, #0x40
-    add r0, sp, #0
-    b L_0218b230
-L_0218b218:
-    ldrb r1, [r3, r6]
-    eor r4, r1, #0x36
-    eor r1, r1, #0x5c
-    strb r4, [r2, r6]
-    strb r1, [r0, r6]
-    add r6, r6, #1
-L_0218b230:
-    cmp r6, #0x40
-    blt L_0218b218
-    ldr r4, [pc, #0x148]
-    mov r0, r4
-    bl func_0200de4c
-    ldr r6, [pc, #0x140]
-    mov r0, r6
-    bl func_0200de4c
-    mov r0, r4
-    mov r4, #0x40
-    add r1, sp, #0x40
-    mov r2, r4
-    bl func_0200de64
-    mov r0, r6
-    mov r2, r4
-    add r1, sp, #0
-    bl func_0200de64
-    ldr r0, [r8, #0x30]
-    ldr r1, [r8, #0x5c]
-    ldr r2, [r8, #0x18]
-    ldr r3, [r8, #0x1c]
-    ldr r4, [r8, #0x34]
-    blx r4
-    ldr r1, [r8, #0x5c]
-    ldr r2, [r8, #0x1c]
-    add r0, r7, #0x328
-    bl ARM9i_VerifyHmac
-    ldr r4, [r8, #0x68]
-    mov r6, #0
-    mvn r1, #0
-    b L_0218b2d4
-L_0218b2ac:
-    sub r0, r6, #1
-    add r0, r4, r0, lsl #4
-    str r0, [r4, r6, lsl #4]
-    ldr r3, [r8, #0x60]
-    ldr r2, [r8, #0x20]
-    add r0, r4, r6, lsl #4
-    mla r2, r6, r2, r3
-    str r2, [r0, #0xc]
-    str r1, [r0, #4]
-    add r6, r6, #1
-L_0218b2d4:
-    ldr r0, [r8, #0x2c]
-    cmp r6, r0
-    blo L_0218b2ac
-    mul r1, r5, r9
-    ldr r2, [r8, #0x68]
-    mov r0, #0
-    str r0, [r2]
-    ldr r2, [r8, #0x2c]
-    ldr r3, [r8, #0x68]
-    sub r2, r2, #1
-    add r3, r3, r2, lsl #4
-    add r1, r1, #0xff
-    add r2, r1, #0x500
-    sub r1, r0, #0x600
-    str r3, [r8, #0x4c]
-    str r0, [r8, #0x44]
-    str r0, [r8, #0x48]
-    and r6, r2, r1
-    ldr r5, [r8, #0x6c]
-    mvn r3, #0
-    b L_0218b350
-L_0218b328:
-    add r4, r0, #1
-    mul r1, r0, r9
-    mla r2, r4, r9, r5
-    str r2, [r5, r1]
-    add r2, r5, r1
-    str r3, [r2, #4]
-    ldr r1, [r8, #0x64]
-    mla r1, r0, r6, r1
-    mov r0, r4
-    str r1, [r2, #0x10]
-L_0218b350:
-    ldr r1, [r8, #0x28]
-    cmp r0, r1
-    blo L_0218b328
-    sub r0, r1, #1
-    mul r1, r0, r9
-    ldr r2, [r8, #0x6c]
-    mov r0, #0
-    str r2, [r8, #0x58]
-    str r0, [r2, r1]
-    str r0, [r8, #0x50]
-    str r0, [r8, #0x54]
-    add sp, sp, #0x80
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, r9, r10, r11, pc}
-    dcd data_0218abc4
-    dcd data_021bfbfc
-    dcd data_021bfb98
+void func_02019dd4(void);
+void func_02015ae4(u32, void *, u32);
+void func_0200de4c(void *);
+void func_0200de64(void *, const void *, u32);
+void ARM9i_VerifyHmac(const u32 *, void *, u32);
+extern u8 data_0218abc4[64], data_021bfbfc[100], data_021bfb98[100];
+
+#define ALIGN32(n) (((n) + 31) & ~31u)
+
+#pragma opt_rotateloops off
+#pragma opt_common_subs off
+#pragma opt_propagation off
+#pragma opt_loop_invariants off
+/* rom: 0x0218b0e4 */
+void ARM9i_InitCacheLayout(Cache *ctx, const u32 *header, u32 buffer, u32 size,
+                           Read sync, Read async, void *device) {
+    u32 sizeA = header[128];
+    u32 hashSize = header[127];
+    u32 count = header[129];
+    int j;
+    u32 start, end, sectors, blocks, nodesA, nodesB, limit;
+    u8 inner[64], outer[64];
+    Sector *a;
+    u32 i;
+    u32 stride;
+    Block *b;
+
+    start = ALIGN32(buffer);
+    ctx->hashes = start;
+    end = (start + size) & ~31u;
+    sectors = start + ALIGN32(hashSize);
+    ctx->sectors = sectors;
+    blocks = sectors + ALIGN32(sizeA * 32);
+    ctx->blocks = blocks;
+    nodesA = blocks + ALIGN32(((count * 20u + 0x5ff) & ~0x5ffu) * 4);
+    nodesB = nodesA + 32 * sizeof(Sector);
+    limit = nodesB + ALIGN32(4 * sizeof(Block));
+    ctx->nodesA = (Sector *)nodesA;
+    ctx->nodesB = (Block *)nodesB;
+    if (limit > end) {
+        func_02019dd4();
+        return;
+    }
+    func_02015ae4(0, (void *)start, limit - start);
+
+    ctx->header[0] = header[120];
+    ctx->header[1] = header[121];
+    ctx->header[2] = header[122];
+    ctx->header[3] = header[123];
+    ctx->header[4] = header[124];
+    ctx->header[5] = header[125];
+    ctx->header[6] = header[126];
+    ctx->hashSize = header[127];
+    ctx->sizeA = sizeA;
+    ctx->count = count;
+    ctx->numB = 4;
+    ctx->numA = 32;
+    ctx->sync = sync;
+    ctx->async = async;
+    ctx->device = device;
+
+    for (j = 0; j < 64; j++) {
+        inner[j] = data_0218abc4[j] ^ 0x36;
+        outer[j] = data_0218abc4[j] ^ 0x5c;
+    }
+    func_0200de4c(data_021bfbfc);
+    func_0200de4c(data_021bfb98);
+    func_0200de64(data_021bfbfc, inner, 64);
+    func_0200de64(data_021bfb98, outer, 64);
+    ctx->sync(ctx->device, ctx->hashes, ctx->header[6], ctx->hashSize);
+    ARM9i_VerifyHmac(header + 202, (void *)ctx->hashes, ctx->hashSize);
+
+    a = ctx->nodesA;
+    for (i = 0; i < ctx->numA; i++) {
+        a[i].next = (u32)a + (i - 1) * sizeof(Sector);
+        a[i].data = ctx->sectors + i * ctx->sizeA;
+        a[i].key = ~0u;
+    }
+    ctx->nodesA[0].next = 0;
+    ctx->freeA = &ctx->nodesA[ctx->numA - 1];
+    ctx->pendingA = 0;
+    ctx->doneA = 0;
+
+    stride = count * 20u;
+    stride = (stride + 0x5ff) & ~0x5ffu;
+    b = ctx->nodesB;
+    for (i = 0; i < ctx->numB; i++) {
+        b[i].next = (u32)&b[i + 1];
+        b[i].key = ~0u;
+        b[i].buffer = ctx->blocks + i * stride;
+    }
+    ctx->freeB = ctx->nodesB;
+    ctx->nodesB[ctx->numB - 1].next = 0;
+    ctx->pendingB = 0;
+    ctx->doneB = 0;
 }
 #endif
 
