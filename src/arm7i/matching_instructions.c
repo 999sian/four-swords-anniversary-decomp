@@ -12071,25 +12071,6 @@ _L02fb4838:
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x02fb5700
-#pragma thumb off
-/* rom: 0x02fb5700; 44 bytes; arm. */
-asm void ARM7I_02FB5700(void)
-{
-    ldrb r3, [r0, #3]
-    ldrb r2, [r0, #2]
-    ldrb r1, [r0, #1]
-    ldrb r0, [r0]
-    mov r3, r3, lsl #0x18
-    mov r2, r2, lsl #0x18
-    orr r2, r3, r2, lsr #8
-    mov r1, r1, lsl #0x18
-    orr r1, r2, r1, lsr #16
-    orr r0, r1, r0
-    bx lr
-}
-#endif
-
 #if ARM7I_FUNCTION == 0x02fb5b0c
 #pragma thumb off
 extern void ARM7I_02FB6440(void);

@@ -8,15 +8,15 @@ A matching decompilation of **The Legend of Zelda: Four Swords Anniversary Editi
 
 ## Progress
 
-**5,119 ARM9 entries per release are attributed to C or C++.** This includes 62 inferred from their containing source unit. The table measures source coverage, not byte-identical matches. Assembly, generated fallbacks and unknown entries receive no C/C++ credit.
+**5,120 ARM9 entries per release are attributed to C or C++.** This includes 62 inferred from their containing source unit. The table measures source coverage, not byte-identical matches. Assembly, generated fallbacks and unknown entries receive no C/C++ credit.
 
 | Release | Functions in C/C++ | Function coverage | Byte coverage |
 | --- | ---: | ---: | ---: |
-| Europe (PAL) | 5,119 / 5,393 | 94.92% | 93.00% |
-| North America (USA) | 5,119 / 5,386 | 95.04% | 93.18% |
-| Japan (JPN) | 5,119 / 5,387 | 95.03% | 93.14% |
+| Europe (PAL) | 5,120 / 5,393 | 94.94% | 93.01% |
+| North America (USA) | 5,120 / 5,386 | 95.06% | 93.19% |
+| Japan (JPN) | 5,120 / 5,387 | 95.04% | 93.16% |
 
-The mixed-source ARM9 build differs from retail by **218 bytes across 12 functions** in each region. All 584 layout checks pass per region. The ARM7, ARM7i and ARM9i images match retail in all three regions, but still include assembly and generated data.
+The mixed-source ARM9 build differs from retail by **182 bytes across 10 functions** in each region. All 584 layout checks pass per region. The ARM7, ARM7i and ARM9i images match retail in all three regions, but still include assembly and generated data.
 
 An earlier **23-unit source swap** reproduced all three ARM9 images byte-for-byte. Separate checks verified six functions already written in C++ (3,952 linked bytes per release), including the 2,628-byte `Actor_Sweep`. The full source build still has mismatches.
 

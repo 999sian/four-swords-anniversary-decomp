@@ -1,7 +1,7 @@
 0x02067040	func_02067040	1840	arm	MATCH	src/regions/s10_g1.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
 0x02067770	func_02067770	288	arm	MATCH	src/regions/s10_g1.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
 0x020678e4	func_020678e4	64	arm	MATCH	src/carve/g_20678e4.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
-0x02067924	func_02067924	280	arm	MATCH	src/carve/g_20678e4.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
+0x02067924	func_02067924	280	arm	MATCH	src/carve/g_20678e4.cpp	Verified byte-exact C++ and relocations for PAL, USA and JPN by tools/scoped_link.py.
 0x02067a60	func_02067a60	228	arm	MATCH	src/carve/g_20678e4.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
 0x02067b60	func_02067b60	124	arm	MATCH	src/carve/g_20678e4.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv
 0x02067bf8	func_02067bf8	84	arm	MATCH	src/carve/g_20678e4.cpp	verified byte-exact by tools/verify_matches.py from this source only; re-runnable: python3 tools/verify_matches.py docs/decomp/s10.tsv

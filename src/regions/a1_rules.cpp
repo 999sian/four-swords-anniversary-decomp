@@ -8,8 +8,7 @@
 // See docs/decomp/a1_rules.md for the object map and the field-offset table.
 //
 // Carved unit 0x0209554c-0x02099f5c (dsd/arm9/delinks.txt), defined in ROM order and exported
-// under the dsd/arm9/symbols.txt names (a1_rules.h declares them, C linkage).  Rule_AutoTarget
-// is still a ROM transcription.  C bodies call the
+// under the dsd/arm9/symbols.txt names (a1_rules.h declares them, C linkage).  C bodies call the
 // Thumb targets by their dsd symbol or odd lcf alias (declared below).  Rule_SetLink and Link_Bind address
 // RAM dsd gives no symbol.
 #define EXTERN_C_DECL extern "C"
@@ -1681,31 +1680,17 @@ void Link_Cancel(Rule* p) {
 }
 
 // rom: 0x020996a8 Rule_AutoTarget
-extern "C" asm void Rule_AutoTarget(Rule* p, u32 unused, Mid* owner)
-{
- stmfd sp!, {r3, lr}
- ldrb r3, [r0, #1]
- cmp r3, #0
- ldmnefd sp!, {r3, pc}
- ldrb r3, [r0]
- cmp r3, #0
- ldrne r1, [r2, #0x28]
- ldrb r3, [r0, #7]
- ldreq r1, [r1, #0x28]
- ldrb r1, [r1, #0x2a]
- mov r1, r1, asr #1
- add r1, r1, #1
- mov r2, r1, lsr #0x1f
- rsb r1, r2, r1, lsl #30
- add r1, r2, r1, ror #30
- add r2, r1, #1
- orr r1, r3, #4
- strb r1, [r0, #7]
- mov r1, #1
- strb r2, [r0, #1]
- strb r1, [r0, #2]
- bl func_02099cec
- ldmia sp!, {r3, pc}
+void Rule_AutoTarget(Rule* p, Ent* a, Ent* b) {
+    if (p->f01 == 0) {
+        Node* node = p->f00 ? b->f28 : a->f28;
+        int direction = node->f2a >> 1;
+        p->f01 = (u8)((direction + 1) % 4 + 1);
+        p->f07 |= 4;
+    } else {
+        return;
+    }
+    p->f02 = 1;
+    func_02099cec(p);
 }
 
 // =======================================================================================
@@ -1752,7 +1737,7 @@ void Link_ShiftOne(Rule* p, u32 who, u32 slot, s32 d, u8 flags) {
 
 // =======================================================================================
 // rom: 0x020997fc Link_Run
-void Link_Run(Rule* p, u32 a, Ent* b) {
+void Link_Run(Rule* p, Ent* a, Ent* b) {
     switch (p->f03) {
     case 1:
         if (p->f04 < 2) {
@@ -1765,7 +1750,7 @@ void Link_Run(Rule* p, u32 a, Ent* b) {
         if (p->f04 < 5) {
             Rule_SetTarget(p, p->f04);
         } else {
-            Rule_AutoTarget(p, a, (Mid*)b);
+            Rule_AutoTarget(p, a, b);
         }
         break;
     }

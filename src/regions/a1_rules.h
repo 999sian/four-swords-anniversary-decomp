@@ -62,12 +62,6 @@ struct Grab {
     Node* target;   // +0x18
 };
 
-
-// A board/level wrapper: only its +0x28 "current cell" pointer is read here.
-struct Mid {
-    u8    pad00[0x28];
-    Node* f28;      // +0x28
-};
 // ---- the rule endpoint -------------------------------------------------------------------
 struct Ent {
     u8    pad00[2];
@@ -285,10 +279,10 @@ void func_020995f8(Rule* p);                             // 0x020995F8
 void func_02099620(void);                                // 0x02099620
 void Rule_SetTarget(Rule* p, u32 v);                     // 0x02099630
 void Link_Cancel(Rule* p);                               // 0x02099694
-void Rule_AutoTarget(Rule* p, u32 unused, Mid* owner);   // 0x020996A8
+void Rule_AutoTarget(Rule* p, Ent* a, Ent* b);           // 0x020996A8
 void Link_ApplyDelta(Rule* p, u32 who, u32 mask, s32 d, u8 flags);  // 0x02099704
 void Link_ShiftOne(Rule* p, u32 who, u32 slot, s32 d, u8 flags);    // 0x02099774
-void Link_Run(Rule* p, u32 a, Ent* b);                   // 0x020997FC
+void Link_Run(Rule* p, Ent* a, Ent* b);                  // 0x020997FC
 s32  Link_MayCoexist(Rule* p, Ent* a, Ent* b);           // 0x02099864
 void func_02099cec(Rule* p);                             // 0x02099CEC  Link_Post
 void Link_Reset(Rule* p);                                // 0x02099D28
@@ -296,13 +290,5 @@ void Link_SetWant(Rule* p, u32 mask, u32 val);           // 0x02099D88
 void Link_ClearFields(Link* p);                          // 0x02099DA8
 void Link_Bind(Link* p, int swapped, Ent* x, Ent* y);    // 0x02099E18
 void Link_Swap(Link* p);                                 // 0x02099ED8
-}
-
-static inline void Rule_TargetOn(Rule* p, u32 v)
-{
-    p->f07 |= 4;
-    p->f01 = v;
-    p->f02 = 1;
-    func_02099cec(p);
 }
 #endif

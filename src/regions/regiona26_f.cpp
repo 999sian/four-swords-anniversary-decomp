@@ -250,32 +250,30 @@ void EntF_Init(Ent26F* e) {
     e->flags = (e->flags & ~3u) | 1;
     e->draw = e->kind == 1 ? (u32)data_020d0348 : (u32)data_020d032e;
     e->f74[0] = 0x88;
+    Ent26F* partner = e->partner;
     e->f74[1] = 0x88;
+    u32 masked = e->f5e & ~3u;
     e->f74[2] = 0x88;
     e->f74[3] = 0x88;
-    Ent26F* partner = e->partner;
-    u32 flags = e->f5e;
     e->f74[4] = 0x88;
     e->f74[5] = 0x88;
-    u32 masked = flags & ~3u;
     e->f74[6] = 0x88;
     e->f74[7] = 0x88;
+
     u32 dir = partner->f2a;
-    u32 packed = dir | (dir << 4);
-    u32 attr = masked | 1;
     u32 row = e->kind * 8;
+    u32 packed = dir | (dir << 4);
     packed |= dir << 8;
     packed |= dir << 12;
     packed |= dir << 16;
+    e->f5e = masked | 1;
     packed |= dir << 20;
-    e->f5e = attr;
-    u8 base = row;
-    u32 tile = base + dir;
+    u32 tile = (u8)dir + (u8)row;
     packed |= dir << 24;
     packed |= dir << 28;
     e->u7c.f7c = packed;
     e->f2a = tile;
-    Obj_SetTile(e, (u8)tile);
+    Obj_SetTile(e, e->f2a);
 }
 // rom: 0x0202f498 EntF_Turn
 void EntF_Turn(Ent26F* e)

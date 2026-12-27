@@ -598,12 +598,12 @@ int ARM7i_02FA2FCC(u8** obj, int flag)
 }
 #endif
  
-/* NEAR (not registered): 44/44 bytes, 10 words: ROM loads all four bytes first and shifts b3 explicitly; mwcc interleaves and folds b3 << 24 */
 #if ARM7I_FUNCTION == 0x02fb5700
-u32 ARM7i_02FB5700(const u8* p)
+u32 ARM7I_02FB5700(const u8* p)
 {
-    u32 b3 = p[3], b2 = p[2], b1 = p[1], b0 = p[0];
-    return (b3 << 24) | ((b2 << 24) >> 8) | ((b1 << 24) >> 16) | b0;
+    u32 high = (((u32)p[3] & 0xff) << 24) | (((u32)p[2] << 24) >> 8);
+    u32 value = high | (((u32)p[1] << 24) >> 16);
+    return value | p[0];
 }
 #endif
 
