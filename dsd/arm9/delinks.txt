@@ -1248,10 +1248,24 @@ src/state/s16_b2.cpp:
     .text       start:0x020ae318 end:0x020afb4c
 
 src/carve/g_020afb4c.cpp:
-    .text       start:0x020afb4c end:0x020afc60
+    .text       start:0x020afb4c end:0x020afc70
+    .data       start:0x021250d8 end:0x0212510c
+
+src/data/name_entry_text_display_descriptor.c:
+    .data       start:0x0212510c end:0x02125560
+
+src/data/name_entry_display_records.c:
+    .data       start:0x02125560 end:0x021263cc
+
+src/carve_data/auto_data_26_after_name_entries.s:
+    .data       start:0x021263cc end:0x0212640c
 
 src/state/s16_b3.cpp:
-    .text       start:0x020afc60 end:0x020b1378
+    .text       start:0x020afc70 end:0x020b11dc
+    .data       start:0x0212640c end:0x02126440
+
+src/state/s16_bg.cpp:
+    .text       start:0x020b11dc end:0x020b1378
 
 src/state/c4_Screen4.cpp:
     .text       start:0x020b1378 end:0x020b2190
@@ -1306,18 +1320,6 @@ src/m2d/uicontrols.cpp:
 
 src/m2d/itemspanel.cpp:
     .text       start:0x020b8f0c end:0x020ba004
-
-src/carve_data/auto_data_26.s:
-    .data       start:0x021250d8 end:0x0212510c
-
-src/data/name_entry_text_display_descriptor.c:
-    .data       start:0x0212510c end:0x02125560
-
-src/data/name_entry_display_records.c:
-    .data       start:0x02125560 end:0x021263cc
-
-src/carve_data/auto_data_26_after_name_entries.s:
-    .data       start:0x021263cc end:0x02126440
 
 src/data/provider_obj_text_display_records.c:
     .data       start:0x02126440 end:0x021265e0

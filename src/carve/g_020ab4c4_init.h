@@ -6,7 +6,7 @@ extern "C" unsigned char _ZTV9LayerNode[];
 struct NodeV3;
 extern "C" unsigned int g_0217e2d4[];
 // Canonical PAL names; the regional linker models supply each address.
-extern "C" unsigned char data_02124af8[], data_02126414[], data_0212643c[];
+extern "C" unsigned char data_02124af8[], _ZTV12Cls_0212640c[];
 
 struct NodeV3SetupBase {
     void* primaryVptr;
@@ -29,8 +29,8 @@ struct NodeV3Setup : NodeV3SetupBase {
     unsigned char flag;
     NodeV3Setup()
     {
-        primaryVptr = data_02126414;
-        secondaryVptr = data_0212643c;
+        primaryVptr = _ZTV12Cls_0212640c + 8;
+        secondaryVptr = _ZTV12Cls_0212640c + 48;
         child.sharedVptr = (_ZTV9LayerNode + 8);
     }
 };

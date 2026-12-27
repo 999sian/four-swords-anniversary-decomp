@@ -1,6 +1,5 @@
-// Slice 16b3: 0x020AFC60..0x020B1378 -- the WiFi-slot screen state object (Cls_0212640C)
-// and its helpers: the per-frame dispatcher, the BSS-entry list, the layer/OAM blitter and
-// the BgPalInit tail.
+// Slice 16b3: 0x020AFC70..0x020B11DC -- the WiFi-slot screen state object (Cls_0212640C)
+// and its helpers: the per-frame dispatcher, the BSS-entry list and the layer/OAM blitter.
 //
 // The state object (`Obj` below) owns four 0x20-byte slot records at +0x34 and a list of
 // live pointers to them at +0xB4; +0xC8 is the live count and +0xCC the "which palette"
@@ -11,6 +10,7 @@
 #include "state.h"
 #include "../region.h"
 #include "host_list.h"
+#include "../carve/scene_node.h"
 
 // The shared data region moves by -0x20 in USA and +0xc0 in JPN.
 #define REGW_DATA(addr) (REGW(addr, (addr) - 0x20, (addr) + 0xc0))
@@ -27,15 +27,15 @@ extern "C" s32 wifi_StartScanEx(void* s, s32 a, s32 b);
 extern "C" void _Z15Vram_LoadObjChrPKvjj(const void* p, u32 a, u32 b);
 extern "C" u32 g_namebase[];   // 0x021806F0
 
-extern "C" u32 _Z16getUtf16Encodingv(void);
+struct Encoding;
+Encoding* getUtf16Encoding();
 
 extern "C" s32 Vram_LayerFree(void* l);
 
-extern "C" s32 func_020b0f8c(struct Obj* self);
-
-extern "C" s32 func_020b0fe8(struct Obj* self);
-
-extern "C" s32 func_020b07a4(struct Obj* self);
+typedef struct Cls_0212640c Obj;
+extern "C" s32 func_020b0f8c(Obj* self);
+extern "C" s32 func_020b0fe8(Obj* self);
+extern "C" s32 func_020b07a4(Obj* self);
 
 extern "C" void Node_Sync2(s8* value, s32 low, s32 high);
 
@@ -59,7 +59,6 @@ extern "C" void MI_CpuFill8(...);
 extern "C" u32 _ZN10WmBssEntry11getUserSizeEv(void* e);
 extern "C" void* GetWirelessSession(void);
 extern "C" void data_021265e0(...);
-extern "C" void GX_SetBankForSubBG(s32 bank);
 extern "C" const s32 data_020de854[];
 
 extern "C" const s32 data_020de83c[];
@@ -68,7 +67,6 @@ extern "C" void a5_sound(...);
 extern "C" void* _ZN10WmBssEntry11getUserDataEv(void* e);
 extern "C" s32 Game_MgrCheck(void* s);
 extern "C" void _ZN11GameContext11getLanguageEv(...);
-extern "C" void GX_SetBankForSubBGExtPltt(s32 bank);
 extern "C" void func_020ac308(...);
 
 // --- the state object ---------------------------------------------------------------------
@@ -78,7 +76,7 @@ struct Rec {              // 0x20 bytes; four of them at Obj+0x34
     u8  spr;              // +0x07 sprite pair index
     u8  active;           // +0x08 slot in use
     u8  arg1;             // +0x09
-    u8  arg2;             // +0x0A the palette row (clamped 0..3 by Cls_0212640c_vf07)
+    u8  arg2;             // +0x0A the palette row (clamped 0..3 by Cls_0212640c::vf07)
     u8  pad0;             // +0x0B
     u8  live;             // +0x0C refreshed from the BSS list each frame
     u8  pad1;             // +0x0D
@@ -86,10 +84,13 @@ struct Rec {              // 0x20 bytes; four of them at Obj+0x34
     u32 f1c;              // +0x1C bumped by func_020b0800
 };
 
-struct Obj {
-    void* vptr;           // +0x00
-    s32   kind;           // +0x04
-    u8    pad0[0x2C];
+struct Cls_0212640c : LayerNode, NodeOutputProvider {
+    void vf00();
+    void vf01();
+    void vf02();
+    void vf03();
+    void vf04();
+    int vf07(Vf07Out* out, int id);
     Rec   rec[4];         // +0x34
     u32   ent[4];         // +0xB4 live slot pointers
     s32   sel;            // +0xC4 the BSS entry the user picked
@@ -103,6 +104,8 @@ struct Obj {
     u8    st;             // +0x106 sub-state
     u8    flag;           // +0x107
 };
+
+typedef char HostListSizeCheck[(sizeof(Cls_0212640c) == 0x108) ? 1 : -1];
 
 // Sprite-info record returned by func_020a2efc; func_020b0a6c reads six fields of it.
 struct SpriteInfo {
@@ -156,8 +159,6 @@ EXTERN_C_DECL void func_02076fe0(s32 id);                                  // 0x
 EXTERN_C_DECL u32 func_020907d8(void);                                    // 0x020907D8
 EXTERN_C_DECL void* func_02090810(void);                                  // 0x02090810
 EXTERN_C_DECL void* func_0209083c(void);                                  // 0x0209083C
-EXTERN_C_DECL void func_0209dc24(void);                                   // 0x0209DC24
-EXTERN_C_DECL void func_02012f54(s32 a);                                  // 0x02012F54
 EXTERN_C_DECL void func_02015084(s32 a);                                  // 0x02015084
 EXTERN_C_DECL void func_02015190(s32 a);                                  // 0x02015190
 
@@ -191,9 +192,9 @@ extern "C" Pair   g_pair4;    // 0x020DE864
 extern "C" const Pair data_020de944[];  // 0x020DE944, 8-byte rows; data_020de948 is the same
 extern "C" const Pair data_020de948[];  // table one word in, read through its own symbol
 extern "C" u32    g_palTab[8];   // 0x020DED24
-extern "C" u8     g_nameTab[5];  // 0x020DED44
-extern "C" s32    g_oamBase[4];  // 0x021263CC
-extern "C" void*  data_021263dc[4];    // 0x021263DC, directly after g_oamBase (so g_oamBase[4] aliases [0])
+struct HostLabelLayout { s32 offsets[4]; void* labels[4]; };
+extern "C" HostLabelLayout g_oamBase;  // 0x021263CC
+extern "C" void* data_021263dc[4];     // g_oamBase.labels, also addressed directly
 
 extern "C" u8 g_sceneAlt;      // 0x021806F0 (+0x53E)
 struct AnimHook { u8 pad[0x48]; u32 vtbl; };
@@ -224,28 +225,14 @@ extern "C" s32  func_02091d38(void* m);                                 // 0x020
 extern "C" void* func_02091d40(void* m, s32 i);                         // 0x02091D40
 extern "C" s32 func_02091464(void* m);                                  // 0x02091464
 
-// Secondary-base `this` thunks (Cls_02125100 / Cls_02126434 slot 00): `this -= 0x30`, then a
-// tail branch to the overrider.  Transcribed: a C++ class hierarchy would also emit vtables, static
-// instances and an init routine outside this carved .text extent.
-struct Cls_021250d8;
-s32 Cls_021250d8_vf07(Cls_021250d8* self, void** out, s32 code);   // 0x020AE558, s16_b2.cpp
-
-// forward declarations for asm bodies that call ahead
 void func_020b0d7c(Obj* self);
 s32 func_020b07bc(Obj* self);
 s32 func_020b0e84(Obj* self);
 void func_020b0d58(Obj* self);
 
-// rom: 0x020afc60 _ZThn48_N12Cls_021250d84vf07EPvi
-extern "C" asm void _ZThn48_N12Cls_021250d84vf07EPvi(void)
-{
-    ldr ip, =0xffffffd0
-    add r0, r0, ip
-    b Cls_021250d8_vf07
-}
-
-// rom: 0x020afc70 Cls_0212640c_vf00
-void Cls_0212640c_vf00(Obj* self) {
+// rom: 0x020afc70 Cls_0212640c::vf00
+void Cls_0212640c::vf00() {
+    Obj* self = this;
     self->kind = 4;
     self->v100 = 0;
     self->cur = 0;
@@ -310,11 +297,10 @@ static inline s32 sameId(const u8* a, const u8* b)
     return a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3] && a[4] == b[4] && a[5] == b[5];
 }
 
-// rom: 0x020b0014 Cls_0212640c_vf01
-// The per-frame dispatcher.  Defined under its mangled name: the vtable imports the old
-// `(void)` symbol, but the body needs `self`.
-extern "C" void _Z17Cls_0212640c_vf01v(Obj* self)
+// rom: 0x020b0014 Cls_0212640c::vf01
+void Cls_0212640c::vf01()
 {
+    Obj* self = this;
     void* s = GetWirelessSession();
     s32 mgr = Game_MgrCheck(s);
     switch (self->st) {
@@ -611,12 +597,12 @@ void func_020b0a6c(Obj* self, Rec* r, u32 idx) {
     SpriteInfo* a = (SpriteInfo*)func_020a2efc(r->spr);
     Layer* l = &g_layers[r->pal];
     func_020c6550((void*)(a->base + a->row * 8), a->f38, a->f3c,
-                  g_oamBase[0] + (l->f30 >> 12), g_oamBase[1] + (l->f34 >> 12),
+                  g_oamBase.offsets[0] + (l->f30 >> 12), g_oamBase.offsets[1] + (l->f34 >> 12),
                   0, a->f2c);
     SpriteInfo* b = (SpriteInfo*)func_020a2efc(r->spr + 1);
     Layer* m = &g_layers[r->pal];
     func_020c6550((void*)(b->base + b->row * 8), b->f38, b->f3c,
-                  g_oamBase[2] + (m->f30 >> 12), g_oamBase[3] + (m->f34 >> 12),
+                  g_oamBase.offsets[2] + (m->f30 >> 12), g_oamBase.offsets[3] + (m->f34 >> 12),
                   0, b->f2c);
 }
 
@@ -746,25 +732,25 @@ extern "C" s32 func_020b0fe8(Obj* self)
     return func_02091464(GetWirelessSession());
 }
 
-// rom: 0x020b0ff8 Cls_0212640c_vf07
-s32 Cls_0212640c_vf07(Obj* self, u32* out, s32 id)
+// rom: 0x020b0ff8 Cls_0212640c::vf07
+s32 Cls_0212640c::vf07(Vf07Out* out, s32 id)
 {
-    Rec* r = func_020b108c(self, id);
+    Rec* r = func_020b108c(this, id);
     if (r == 0) {
-        out[1] = g_oamBase[4];
-        out[2] = 6;
+        out->b = g_oamBase.labels[0];
+        out->c = 6;
     } else if ((id - 9000) & 1) {
         s32 k = r->arg2 - 1;
         if (k < 0) k = 0;
         if (k > 3) k = 3;
         void* v = data_021263dc[k];
-        out[2] = 6;
-        out[1] = (u32)v;
+        out->c = 6;
+        out->b = v;
     } else {
-        out[1] = (u32)r->name;
-        out[2] = 0xc;
+        out->b = r->name;
+        out->c = 0xc;
     }
-    out[0] = _Z16getUtf16Encodingv();
+    out->a = getUtf16Encoding();
     return 1;
 }
 
@@ -778,20 +764,16 @@ Rec* func_020b108c(Obj* self, s32 id) {
     return 0;
 }
 
-// rom: 0x020b10d0 Cls_0212640c_vf02
-extern "C" void Cls_0212640c_vf02(void) {}
+// rom: 0x020b10d0 Cls_0212640c::vf02
+void Cls_0212640c::vf02() {}
 
-// Obj's secondary base sits at +0x30; the null-checked derived-to-base conversion is ROM-visible.
-struct VHead { u8 pad[0x30]; };
-struct VIface { u8 b; };
-struct VObj : VHead, VIface { };
-
-// rom: 0x020b10d4 Cls_0212640c_vf03
-void Cls_0212640c_vf03(Obj* self)
+// rom: 0x020b10d4 Cls_0212640c::vf03
+void Cls_0212640c::vf03()
 {
+    Obj* self = this;
     ((AnimHook*)data_021265e0)->vtbl = REGW_DATA(0x2181660);
     func_020a2b14((AnimHook*)data_021265e0, ((s32(*)(void*))_ZN11GameContext11getLanguageEv)(GetGlobalContext()),
-                  (VIface*)(VObj*)self);
+                  static_cast<NodeOutputProvider*>(self));
     func_02015c28(self->rec, 0, 0x80);
     u8* ls = &g_langSel;
     if (*ls == 2 && g_0217d23c[0xd2] == -1)
@@ -808,79 +790,10 @@ void Cls_0212640c_vf03(Obj* self)
     *(vu32*)0x4001000 = (*(vu32*)0x4001000 & ~0x1f00) | 0x1900;
 }
 
-// rom: 0x020b11a0 Cls_0212640c_vf04
-extern "C" void Cls_0212640c_vf04(void)
+// rom: 0x020b11a0 Cls_0212640c::vf04
+void Cls_0212640c::vf04()
 {
     func_020a2d30();
     func_02053340();
     _Z15Vram_LoadObjChrPKvjj(*(void**)(*(u8**)((u8*)g_namebase + 0x554) + 0x14), 0, 0x2000);
-}
-
-// rom: 0x020b11cc _ZThn48_N12Cls_0212640c4vf07EPvi
-extern "C" asm void _ZThn48_N12Cls_0212640c4vf07EPvi(void)
-{
-    ldr ip, =0xffffffd0
-    add r0, r0, ip
-    b Cls_0212640c_vf07
-}
-
-// rom: 0x020b11dc func_020b11dc
-s32 func_020b11dc(s32 i) {
-    struct Name { s8 c[5]; };
-    Name t = *(Name*)g_nameTab;
-    return t.c[i];
-}
-
-// rom: 0x020b1224 func_020b1224
-extern "C" u32 data_0217d31c;
-extern "C" u32 data_0217d320;
-extern "C" u32 data_0217d324;
-extern "C" u32 data_0217d328;
-void func_020b1224(void)
-{
-    struct FadeTail {
-        u8 pad[0xfc];
-        s32 fade0, fade1, fade2, fade3;
-        void init() volatile {
-            fade0 = 4;
-            fade1 = 62;
-            fade2 = 10;
-            fade3 = 6;
-        }
-    };
-    vu32* ofs = (vu32*)0x04001014;
-    vu16* bg3;
-    vu16* bg2;
-    vu16* bg1;
-    vu16* bg0;
-    WorkArea* volatile* work = (WorkArea* volatile*)REGW_DATA(0x0217d348);
-    (*work)->timer = 0;
-    (*work)->blink = 0;
-    func_0209dc24();
-    Pair* scroll1 = (Pair*)&data_0217d31c;
-    Pair* scroll1v = (Pair*)&data_0217d320;
-    scroll1->x = -256;
-    scroll1v->x = 0;
-    *ofs = (scroll1->x & 0x1ff) | ((scroll1v->x << 16) & 0x1ff0000);
-    Pair* scroll2 = (Pair*)&data_0217d324;
-    Pair* scroll2v = (Pair*)&data_0217d328;
-    scroll2->x = -256;
-    scroll2v->x = 0;
-    ofs[1] = (scroll2->x & 0x1ff) | ((scroll2v->x << 16) & 0x1ff0000);
-    func_02012f54(0);
-    GX_SetBankForSubBG(4);
-    GX_SetBankForSubBGExtPltt(0x80);
-    bg3 = (vu16*)0x0400100e;
-    bg2 = (vu16*)0x0400100c;
-    bg1 = (vu16*)0x0400100a;
-    bg0 = (vu16*)0x04001008;
-    *bg3 = (*bg3 & 0x43) | 0x1090;
-    *bg2 = (*bg2 & 0x43) | 0x5100;
-    *bg1 = (*bg1 & 0x43) | 0x5300;
-    *bg0 = (*bg0 & 0x43) | 0x150c;
-    *bg0 = *bg0 & ~3u;
-    *bg1 = (*bg1 & ~3u) | 1;
-    *bg2 = (*bg2 & ~3u) | 2;
-    *bg3 = (*bg3 & ~3u) | 3;
-    ((volatile FadeTail*)g_subTail)->init();
 }

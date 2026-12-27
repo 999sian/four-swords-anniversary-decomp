@@ -4933,365 +4933,192 @@ _L02fa1368:
 
 #if ARM7I_FUNCTION == 0x02fa1380
 #pragma thumb off
-extern void ARM7i_02F97F2C(void);
-extern void ARM7i_CopyThreeHalfwords(void);
-extern void ARM7i_EqualThreeHalfwords(void);
-extern void func_037c072c(void);
-extern void func_037c0a00(void);
-extern void func_037c0a98(void);
-extern void func_037c0b18(void);
-extern void func_037c3bc8(void);
-extern void func_037c7358(void);
-extern void func_037c7460(void);
-/* rom: 0x02fa1380; 1304 bytes; arm. */
-asm void ARM7I_02FA1380(void)
+#define F16(p, off) (*(u16*)((u8*)(p) + (off)))
+#define F32(p, off) (*(u32*)((u8*)(p) + (off)))
+union SequenceControl {
+    struct { u16 fragment : 4; u16 sequence : 12; } bits;
+    u16 value;
+};
+struct FragmentId {
+    u16 source[3], destination[3];
+    union SequenceControl control;
+    u16 : 16;
+};
+struct Reassembly {
+    u16 lifetime, fragmentSize;
+    struct FragmentId id;
+    u8* buffer;
+};
+extern u8* data_0380fff4;
+extern u32 _u32_div_f(u32 numerator, u32 denominator);
+extern u16* ARM7i_CopyThreeHalfwords(u16* dst, const u16* src);
+extern int ARM7i_EqualThreeHalfwords(const u16* a, const u16* b);
+extern void func_037c7460(const void* src, void* dst, u32 size);
+extern u8* func_037c0a00(u8* heap, u32 size);
+extern void func_037c7358(u32 channel);
+extern void ARM7i_02F97F2C(int bits);
+extern int func_037c0a98(u8* list, u8* node);
+extern int func_037c0b18(u8* from, u8* to, u8* node);
+extern void func_037c072c(int priority, int id);
+
+void ARM7I_02FA1380(void)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x24
-    ldr r7, [pc, #0x4f8]
-    ldr r1, [r7]
-    add r0, r1, #0x17c
-    ldr r8, [r0, #0x6c]
-    str r0, [sp, #0xc]
-    mvn r0, #0
-    str r0, [sp, #0x10]
-    cmp r8, r0
-    beq _L02fa187c
-    add r0, r1, #0x300
-    ldrh r0, [r0, #0x4c]
-    cmp r0, #0x40
-    bne _L02fa1850
-    ldrh r1, [r8, #0x20]
-    ldr r0, [pc, #0x4c4]
-    cmp r1, r0
-    bhi _L02fa1850
-    ldrh r4, [r8, #0x24]
-    add r0, sp, #0x14
-    tst r4, #0x100
-    beq _L02fa13f4
-    add r1, r8, #0x34
-    bl ARM7i_CopyThreeHalfwords
-    tst r4, #0x200
-    bne _L02fa1850
-    add r0, sp, #0x1a
-    b _L02fa1410
-_L02fa13f4:
-    add r1, r8, #0x28
-    bl ARM7i_CopyThreeHalfwords
-    tst r4, #0x200
-    add r0, sp, #0x1a
-    beq _L02fa1410
-    add r1, r8, #0x34
-    b _L02fa1414
-_L02fa1410:
-    add r1, r8, #0x2e
-_L02fa1414:
-    bl ARM7i_CopyThreeHalfwords
-    ldrh r0, [r8, #0x3a]
-    tst r4, #0x400
-    strh r0, [sp, #0x20]
-    beq _L02fa163c
-    ldrh r0, [r8, #0x3a]
-    mov r0, r0, lsl #0x1c
-    movs r0, r0, lsr #0x1c
-    bne _L02fa163c
-    ldr r0, [r7]
-    mvn r10, #0
-    add r0, r0, #0xe8
-    add r5, r0, #0x400
-    mov r4, #0
-    b _L02fa1558
-_L02fa1450:
-    mov r0, #0x18
-    mul r6, r4, r0
-    ldrh r0, [r5, r6]
-    add sb, r5, r6
-    cmp r0, #0
-    beq _L02fa1550
-    add r1, sp, #0x14
-    add r0, sb, #4
-    bl ARM7i_EqualThreeHalfwords
-    cmp r0, #0
-    beq _L02fa1554
-    add r1, sp, #0x1a
-    add r0, sb, #0xa
-    bl ARM7i_EqualThreeHalfwords
-    cmp r0, #0
-    beq _L02fa1554
-    ldrh r0, [sp, #0x20]
-    ldrh r1, [sb, #0x10]
-    mov r0, r0, lsl #0x10
-    mov r2, r0, lsr #0x14
-    mov r0, r1, lsl #0x10
-    cmp r2, r0, lsr #20
-    bne _L02fa1554
-    ldrh r0, [r8, #0x18]
-    mov r1, r1, lsl #0x1c
-    and r2, r0, #0xf0
-    mov r0, r2, asr #3
-    add r0, r2, r0, lsr #28
-    mov r4, r0, asr #4
-    subs r0, r4, r1, lsr #28
-    beq _L02fa1850
-    tst r0, #0x80000000
-    bne _L02fa1850
-    mov r0, sb
-    ldr r5, [r0, #0x14]
-    ldrh r0, [r8, #0x20]
-    ldrh r3, [r5, #0x20]
-    sub r0, r0, r3
-    subs r6, r0, #0x18
-    beq _L02fa1850
-    tst r6, #0x80000000
-    bne _L02fa1850
-    add r0, r8, #0x3c
-    add r1, r5, #0x3c
-    mov r2, r6
-    add r0, r0, r3
-    add r1, r1, r3
-    bl func_037c7460
-    ldrh r1, [r5, #0x20]
-    mov r0, r6, lsl #0x10
-    add r0, r1, r0, lsr #16
-    strh r0, [r5, #0x20]
-    ldrh r1, [sb, #0x10]
-    mov r0, r4, lsl #0x10
-    mov r0, r0, lsr #0x10
-    bic r1, r1, #0xf
-    and r0, r0, #0xf
-    orr r0, r1, r0
-    strh r0, [sb, #0x10]
-    ldr r1, [r7]
-    ldr r0, [r1, #0x564]
-    add r0, r0, r4
-    str r0, [r1, #0x564]
-    b _L02fa1850
-_L02fa1550:
-    mov r10, r4
-_L02fa1554:
-    add r4, r4, #1
-_L02fa1558:
-    cmp r4, #3
-    blo _L02fa1450
-    ldr r0, [sp, #0x10]
-    cmp r10, r0
-    beq _L02fa1850
-    ldr r0, [r7]
-    ldr r1, [pc, #0x318]
-    add r0, r0, #0x188
-    bl func_037c0a00
-    movs r4, r0
-    beq _L02fa1630
-    mov r0, #0x18
-    mul r6, r10, r0
-    add sb, r5, r6
-    add r0, sp, #0x14
-    add r1, sb, #4
-    mov r2, #0x10
-    bl func_037c7460
-    mov r0, #5
-    strh r0, [r5, r6]
-    mov r0, sb
-    str r4, [r0, #0x14]
-    ldrh r2, [r8, #0x20]
-    add r0, r8, #0x18
-    add r1, r4, #0x18
-    add r2, r2, #0xc
-    bl func_037c7460
-    ldr r0, [r7]
-    ldr r0, [r0, #0x30c]
-    bl func_037c7358
-    ldrh r1, [r4, #0x18]
-    ldrh r0, [sb, #0x10]
-    and r1, r1, #0xf0
-    bic r3, r0, #0xf
-    mov r0, r1, asr #3
-    add r0, r1, r0, lsr #28
-    mov r1, r0, asr #4
-    mov r2, r1, lsl #0x10
-    mov r2, r2, lsr #0x10
-    and r2, r2, #0xf
-    orr r2, r3, r2
-    strh r2, [sb, #0x10]
-    ldr r3, [r7]
-    ldr r2, [r3, #0x564]
-    add r0, r2, r0, asr #4
-    str r0, [r3, #0x564]
-    ldrh r0, [r8, #0x20]
-    sub r0, r0, #0x18
-    strh r0, [r4, #0x20]
-    ldrh r0, [r4, #0x20]
-    bl func_037c3bc8
-    mov r1, sb
-    strh r0, [r1, #2]
-    b _L02fa1850
-_L02fa1630:
-    mov r0, #4
-    bl ARM7i_02F97F2C
-    b _L02fa1850
-_L02fa163c:
-    ldr r6, [r7]
-    ldrh r1, [r8, #0x20]
-    add r0, r6, #0xe8
-    sub r1, r1, #0x18
-    strh r1, [r8, #0x20]
-    add r4, r0, #0x400
-    mov r10, #0
-    b _L02fa16fc
-_L02fa165c:
-    mov r0, #0x18
-    mul r0, r10, r0
-    str r0, [sp]
-    add r5, r4, r0
-    ldrh r0, [r4, r0]
-    cmp r0, #0
-    beq _L02fa16f8
-    add r0, r5, #4
-    add r1, sp, #0x14
-    bl ARM7i_EqualThreeHalfwords
-    cmp r0, #0
-    beq _L02fa16f8
-    add r0, r5, #0xa
-    add r1, sp, #0x1a
-    bl ARM7i_EqualThreeHalfwords
-    cmp r0, #0
-    beq _L02fa16f8
-    ldrh r0, [r5, #0x10]
-    ldrh r2, [sp, #0x20]
-    mov r0, r0, lsl #0x10
-    mov r1, r2, lsl #0x10
-    mov r1, r1, lsr #0x14
-    cmp r1, r0, lsr #20
-    bne _L02fa16f8
-    ldr r0, [sp]
-    add r1, r4, r0
-    ldrh r0, [r1, #0x10]
-    sub r11, r0, r2
-    tst r11, #0x80000000
-    bne _L02fa1850
-    ldrh r0, [r1, #2]
-    ldrh r1, [r8, #0x20]
-    mul r0, r11, r0
-    str r0, [sp, #8]
-    subs sb, r1, r0
-    beq _L02fa1850
-    tst sb, #0x80000000
-    beq _L02fa1704
-    b _L02fa1850
-_L02fa16f8:
-    add r10, r10, #1
-_L02fa16fc:
-    cmp r10, #3
-    blo _L02fa165c
-_L02fa1704:
-    cmp r10, #3
-    beq _L02fa1850
-    mov r0, #0x18
-    mul r5, r10, r0
-    add r0, r4, r5
-    ldr r0, [r0, #0x14]
-    ldr r2, [pc, #0x170]
-    add r10, r0, #0x10
-    ldrh r1, [r10, #0x10]
-    add r0, r1, sb
-    str r0, [sp, #4]
-    cmp r0, r2
-    bls _L02fa1750
-    add r0, r6, #0x188
-    sub r1, r10, #0x10
-    bl func_037c0a98
-    mov r0, #0
-    strh r0, [r4, r5]
-    b _L02fa1850
-_L02fa1750:
-    ldr r0, [sp, #8]
-    add r2, r8, #0x3c
-    add r0, r2, r0
-    add r2, r10, #0x2c
-    add r1, r2, r1
-    add r2, sb, #1
-    bl func_037c7460
-    ldr r0, [sp, #4]
-    add r1, r4, r5
-    strh r0, [r10, #0x10]
-    ldrh r2, [r8, #0x18]
-    ldrh r0, [r1, #0x10]
-    and r3, r2, #0xf0
-    mov r2, r3, asr #3
-    add r2, r3, r2, lsr #28
-    rsb r3, r11, r2, asr #4
-    mov r3, r3, lsl #0x10
-    mov r4, r0, lsl #0x1c
-    mov r3, r3, lsr #0x10
-    add r3, r3, r4, lsr #28
-    mov r3, r3, lsl #0x10
-    mov r3, r3, lsr #0x10
-    bic r4, r0, #0xf
-    and r0, r3, #0xf
-    orr r0, r4, r0
-    strh r0, [r1, #0x10]
-    ldr r3, [r7]
-    ldr r0, [r3, #0x564]
-    add r0, r0, r2, asr #4
-    str r0, [r3, #0x564]
-    ldrh r0, [r8, #0x18]
-    tst r0, #0x100
-    bne _L02fa1850
-    mov r0, #0
-    strh r0, [r1]
-    ldrh r0, [r10, #8]
-    bic r0, r0, #0xf0
-    add r0, r0, #0x10
-    strh r0, [r10, #8]
-    ldrh r0, [r10, #0x10]
-    add r0, r0, #0x18
-    strh r0, [r10, #0x10]
-    ldrh r0, [r10, #8]
-    ands r0, r0, #0xf
-    beq _L02fa182c
-    cmp r0, #8
-    add r0, r6, #0x188
-    bne _L02fa1848
-    add r1, r6, #0x1c4
-    sub r2, r10, #0x10
-    bl func_037c0b18
-    mov r0, #2
-    mov r1, #6
-_L02fa1824:
-    bl func_037c072c
-    b _L02fa1850
-_L02fa182c:
-    add r0, r6, #0x188
-    add r1, r6, #0x1dc
-    sub r2, r10, #0x10
-    bl func_037c0b18
-    mov r0, #1
-    mov r1, #7
-    b _L02fa1824
-_L02fa1848:
-    sub r1, r10, #0x10
-    bl func_037c0a98
-_L02fa1850:
-    ldr r0, [sp, #0xc]
-    mov r1, r8
-    add r0, r0, #0x6c
-    bl func_037c0a98
-    ldr r0, [sp, #0xc]
-    ldrh r0, [r0, #0x74]
-    cmp r0, #0
-    beq _L02fa187c
-    mov r0, #2
-    mov r1, #9
-    bl func_037c072c
-_L02fa187c:
-    add sp, sp, #0x24
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x0380fff4 /* literal loaded at 0x02fa1388 */
-    dcd 0x000005fc /* literal loaded at 0x02fa13c0 */
-    dcd 0x00000622 /* literal loaded at 0x02fa1570 */
-    dcd 0x000005e4 /* literal loaded at 0x02fa171c */
+    int slot;
+    u8* work;
+    u8** root;
+    struct Reassembly* entry;
+    u8* initial;
+    u8* frame;
+    u8* buffer;
+    u32 count;
+    u32 length;
+    u32 i;
+    u8* queue;
+    int offset;
+    u16 frameControl;
+    struct FragmentId id;
+    int fragments;
+    int overlap;
+    struct Reassembly* slots;
+    u32 total;
+    u32 index;
+    u8* packet;
+    struct Reassembly* pending;
+
+    root = &data_0380fff4;
+    initial = *root;
+    queue = initial + 0x17c;
+    frame = *(u8**)(queue + 0x6c);
+    if (frame == (u8*)-1)
+        return;
+    if (F16(initial, 0x34c) != 0x40)
+        goto release;
+    if (F16(frame, 0x20) > 0x5fc)
+        goto release;
+    frameControl = F16(frame, 0x24);
+    if (frameControl & 0x100) {
+        ARM7i_CopyThreeHalfwords(id.source, (const u16*)(frame + 0x34));
+        if (frameControl & 0x200)
+            goto release;
+        ARM7i_CopyThreeHalfwords(id.destination, (const u16*)(frame + 0x2e));
+    } else {
+        ARM7i_CopyThreeHalfwords(id.source, (const u16*)(frame + 0x28));
+        if (frameControl & 0x200)
+            ARM7i_CopyThreeHalfwords(id.destination, (const u16*)(frame + 0x34));
+        else
+            ARM7i_CopyThreeHalfwords(id.destination, (const u16*)(frame + 0x2e));
+    }
+    id.control = *(union SequenceControl*)(frame + 0x3a);
+    if ((frameControl & 0x400) && ((union SequenceControl*)(frame + 0x3a))->bits.fragment == 0) {
+        slots = (struct Reassembly*)(*root + 0x4e8);
+        slot = -1;
+        for (i = 0; i < 3; i++) {
+            entry = &slots[i];
+            if (slots[i].lifetime != 0) {
+                if (ARM7i_EqualThreeHalfwords(entry->id.source, id.source) &&
+                    ARM7i_EqualThreeHalfwords(entry->id.destination, id.destination) &&
+                    id.control.bits.sequence == entry->id.control.bits.sequence) {
+                    fragments = (F16(frame, 0x18) & 0xf0) / 16;
+                    u32 added = fragments - entry->id.control.bits.fragment;
+                    if (added == 0 || (added & 0x80000000))
+                        goto release;
+                    buffer = slots[i].buffer;
+                    length = F16(frame, 0x20) - F16(buffer, 0x20) - 24;
+                    if (length == 0 || (length & 0x80000000))
+                        goto release;
+                    func_037c7460(frame + 0x3c + F16(buffer, 0x20),
+                                  buffer + 0x3c + F16(buffer, 0x20), length);
+                    F16(buffer, 0x20) += length;
+                    entry->id.control.bits.fragment = fragments;
+                    F32(*root, 0x564) += fragments;
+                    goto release;
+                }
+            } else {
+                slot = i;
+            }
+        }
+        if (slot == -1)
+            goto release;
+        buffer = func_037c0a00(*root + 0x188, 0x622);
+        if (buffer != 0) {
+            entry = &slots[slot];
+            func_037c7460(&id, &entry->id, sizeof(id));
+            slots[slot].lifetime = 5;
+            slots[slot].buffer = buffer;
+            func_037c7460(frame + 0x18, buffer + 0x18, F16(frame, 0x20) + 12);
+            func_037c7358(F32(*root, 0x30c));
+            count = (F16(buffer, 0x18) & 0xf0) / 16;
+            entry->id.control.bits.fragment = count;
+            F32(*root, 0x564) += count;
+            F16(buffer, 0x20) = F16(frame, 0x20) - 24;
+            slots[slot].fragmentSize = _u32_div_f(F16(buffer, 0x20), count);
+        } else {
+            ARM7i_02F97F2C(4);
+        }
+        goto release;
+    } else {
+        work = *root;
+        F16(frame, 0x20) -= 24;
+        pending = (struct Reassembly*)(work + 0x4e8);
+        for (index = 0; index < 3; index++) {
+            entry = &pending[index];
+            if (pending[index].lifetime == 0)
+                continue;
+            if (!ARM7i_EqualThreeHalfwords(entry->id.source, id.source))
+                continue;
+            if (!ARM7i_EqualThreeHalfwords(entry->id.destination, id.destination))
+                continue;
+            if (id.control.bits.sequence != entry->id.control.bits.sequence)
+                continue;
+            overlap = pending[index].id.control.value - id.control.value;
+            if (overlap & 0x80000000)
+                goto release;
+            offset = overlap * pending[index].fragmentSize;
+            count = F16(frame, 0x20) - offset;
+            if (count == 0 || (count & 0x80000000))
+                goto release;
+            break;
+        }
+        if (index == 3)
+            goto release;
+        packet = pending[index].buffer + 0x10;
+        total = F16(packet, 0x10) + count;
+        if (total > 0x5e4) {
+            func_037c0a98(work + 0x188, packet - 0x10);
+            pending[index].lifetime = 0;
+            goto release;
+        }
+        func_037c7460(frame + 0x3c + offset, packet + 0x2c + F16(packet, 0x10), count + 1);
+        F16(packet, 0x10) = total;
+        entry = &pending[index];
+        fragments = (F16(frame, 0x18) & 0xf0) / 16;
+        entry->id.control.bits.fragment = (u16)(fragments - overlap) + entry->id.control.bits.fragment;
+        F32(*root, 0x564) += fragments;
+        if (F16(frame, 0x18) & 0x100)
+            goto release;
+        entry->lifetime = 0;
+        F16(packet, 8) = (F16(packet, 8) & ~0xf0) + 0x10;
+        F16(packet, 0x10) += 24;
+        switch (F16(packet, 8) & 0xf) {
+        case 8:
+            func_037c0b18(work + 0x188, work + 0x1c4, packet - 0x10);
+            func_037c072c(2, 6);
+            break;
+        case 0:
+            func_037c0b18(work + 0x188, work + 0x1dc, packet - 0x10);
+            func_037c072c(1, 7);
+            break;
+        default:
+            func_037c0a98(work + 0x188, packet - 0x10);
+        }
+    }
+release:
+    func_037c0a98(queue + 0x6c, frame);
+    if (F16(queue, 0x74) != 0)
+        func_037c072c(2, 9);
 }
+#undef F32
+#undef F16
 #endif
 
 #if ARM7I_FUNCTION == 0x02fa44d0
@@ -9284,135 +9111,66 @@ _L02fad73c:
 
 #if ARM7I_FUNCTION == 0x02faeb00
 #pragma thumb off
-extern void ARM7i_02FADCF4(void);
-extern void ARM7i_03041430(void);
-extern void ARM7i_03042624(void);
-extern void ARM7i_AddWord08(void);
-extern void ARM7i_GetWord10_0304177C(void);
-extern void func_037c5794(void);
-extern void func_037c57e8(void);
-extern void func_037c75d4(void);
-extern void func_037c7668(void);
-/* rom: 0x02faeb00; 428 bytes; arm. */
-asm void ARM7I_02FAEB00(void)
+/* Register a traffic class and, for explicit streams, its stream ID. */
+#pragma opt_propagation off
+#pragma opt_common_subs off
+struct ARM7iWords;
+struct Obj4dc;
+extern u8 data_02fcb8fc[];
+extern u8* ARM7i_03041430(u32 size);
+extern int ARM7i_AddWord08(struct ARM7iWords* buf, unsigned long n);
+extern u32 ARM7i_GetWord10_0304177C(const u32* buf);
+extern void func_037c75d4(void* dst, int v, u32 n);
+extern void func_037c7668(const void* src, void* dst, u32 n);
+extern void func_037c5794(void* mutex);
+extern void func_037c57e8(void* mutex);
+extern void ARM7i_02FADCF4(struct Obj4dc* driver, int index, u32 active);
+extern int ARM7i_03042624(u8* obj, void* buf, u16 type, int flag);
+
+int ARM7I_02FAEB00(u8* obj, u8* request)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    mov r6, r1
-    ldrb r1, [r6, #0x3e]
-    mov r7, r0
-    cmp r1, #8
-    mov r4, #1
-    bhs _L02faeb94
-    cmp r1, #7
-    bhi _L02faeb94
-    ldr r0, [pc, #0x17c]
-    and r1, r1, #7
-    ldrb r1, [r0, r1]
-    ldrb r0, [r6, #0x38]
-    cmp r0, r1
-    bne _L02faeb94
-    ldrb r0, [r6, #0x39]
-    cmp r0, #0
-    cmpne r0, #1
-    beq _L02faeb54
-    cmp r0, #2
-    bne _L02faeb94
-_L02faeb54:
-    ldrb r0, [r6, #0x3b]
-    cmp r0, #0
-    beq _L02faeb68
-    cmp r0, #1
-    bne _L02faeb94
-_L02faeb68:
-    ldrb r0, [r6, #0x3c]
-    cmp r0, #0
-    cmpne r0, #1
-    beq _L02faeb80
-    cmp r0, #2
-    bne _L02faeb94
-_L02faeb80:
-    ldrb r0, [r6, #0x3d]
-    cmp r0, #0xff
-    beq _L02faeb9c
-    cmp r0, #0xf
-    bls _L02faeb9c
-_L02faeb94:
-    mov r0, #0xe
-    b _L02faeca0
-_L02faeb9c:
-    mov sb, #0x3f
-    mov r0, sb
-    bl ARM7i_03041430
-    movs r5, r0
-    moveq r0, #2
-    beq _L02faeca0
-    mov r1, sb
-    bl ARM7i_AddWord08
-    mov r0, r5
-    bl ARM7i_GetWord10_0304177C
-    mov r8, r0
-    mov r2, sb
-    mov r1, #0
-    bl func_037c75d4
-    mov r1, r8
-    mov r2, sb
-    mov r0, r6
-    bl func_037c7668
-    ldrb r0, [r6, #0x3d]
-    cmp r0, #0xff
-    add r0, r7, #0x2c
-    bne _L02faec20
-    bl func_037c5794
-    ldrb r0, [r6, #0x38]
-    ldrb r2, [r7, #0x10]
-    mov r1, r4, lsl r0
-    and r3, r2, r4, lsl r0
-    and r0, r1, #0xff
-    orr r1, r2, r0
-    add r0, r7, #0x2c
-    strb r1, [r7, #0x10]
-    and r4, r3, #0xff
-    b _L02faec70
-_L02faec20:
-    bl func_037c5794
-    ldrb ip, [r6, #0x38]
-    ldrb r0, [r6, #0x3d]
-    mov r3, ip, lsl #1
-    add r2, r7, #8
-    mov r0, r4, lsl r0
-    ldrh r1, [r2, r3]
-    mov r0, r0, lsl #0x10
-    ldrb lr, [r7, #0x10]
-    orr r0, r1, r0, lsr #16
-    strh r0, [r2, r3]
-    ldrb r0, [r6, #0x38]
-    ldrb r1, [r7, #0x10]
-    mov r0, r4, lsl r0
-    and r0, r0, #0xff
-    orr r1, r1, r0
-    and r2, lr, r4, lsl ip
-    strb r1, [r7, #0x10]
-    add r0, r7, #0x2c
-    and r4, r2, #0xff
-_L02faec70:
-    bl func_037c57e8
-    cmp r4, #0
-    bne _L02faec8c
-    ldr r0, [r7, #0x14]
-    ldrb r1, [r6, #0x38]
-    mov r2, #1
-    bl ARM7i_02FADCF4
-_L02faec8c:
-    mov r0, r7
-    mov r1, r5
-    mov r2, #5
-    mov r3, #0
-    bl ARM7i_03042624
-_L02faeca0:
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, lr}
-    bx lr
-    dcd 0x02fcb8fc /* literal loaded at 0x02faeb24 */
+    u8 active, trafficClass;
+    u8* buf;
+    u8* payload;
+    if (request[62] >= 8 || request[62] > 7)
+        goto invalid;
+    trafficClass = data_02fcb8fc[request[62] & 7];
+    if (request[56] != trafficClass ||
+        (request[57] != 0 && request[57] != 1 && request[57] != 2) ||
+        (request[59] != 0 && request[59] != 1) ||
+        (request[60] != 0 && request[60] != 1 && request[60] != 2) ||
+        (request[61] != 0xff && request[61] > 15)) {
+    invalid:
+        return 14;
+    }
+    buf = ARM7i_03041430(63);
+    if (buf == 0)
+        return 2;
+    ARM7i_AddWord08((struct ARM7iWords*)buf, 63);
+    payload = (u8*)ARM7i_GetWord10_0304177C((const u32*)buf);
+    func_037c75d4(payload, 0, 63);
+    func_037c7668(request, payload, 63);
+    if (request[61] == 0xff) {
+        func_037c5794(obj + 44);
+        active = obj[16] & (1u << request[56]);
+        obj[16] |= 1u << request[56];
+        func_037c57e8(obj + 44);
+    } else {
+        func_037c5794(obj + 44);
+        u8 previous = obj[16];
+        u8 index = request[56];
+        u32 offset = index * sizeof(u16);
+        *(u16*)(obj + 8 + offset) |= 1u << request[61];
+        active = previous & (1u << index);
+        obj[16] |= 1u << request[56];
+        func_037c57e8(obj + 44);
+    }
+    if (!active)
+        ARM7i_02FADCF4(*(struct Obj4dc**)(obj + 20), request[56], 1);
+    return ARM7i_03042624(obj, buf, 5, 0);
 }
+#pragma opt_common_subs reset
+#pragma opt_propagation reset
 #endif
 
 #if ARM7I_FUNCTION == 0x02fb0a14

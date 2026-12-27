@@ -1093,7 +1093,7 @@
 0x020ad6bc	Calls_fn_02015e3c_020ad6bc	84	arm	MATCH	src/carve/g_020ad020.cpp	Native C/C++; complete installed regional bytes exact; focused/strict 32/32 per region, data 168/168 and 45 isolated links pass; main/fresh CI 17/17 with exact complete source links and ROM rebuilds
 0x020ae540	func_020ae540	24	arm	MATCH	src/state/s16_b2.cpp	24 bytes, 2 relocs masked; moved into carved TU as top-level asm transcription of ROM (W12F 2026-10-02)
 0x020ae72c	func_020ae72c	124	arm	MATCH	src/state/s16_b2.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x020ae824	Cls_021250d8_vf04	12	arm	MATCH	src/state/s16_b2.cpp	12 bytes, 1 relocs masked; moved into carved TU as top-level asm transcription of ROM (W12F 2026-10-02)
+0x020ae824	Cls_021250d8::vf04	12	arm	MATCH	src/state/s16_b2.cpp	C++ override; see the corresponding LayerNode and NodeOutputProvider base declarations.
 0x020ae954	func_020ae954	20	arm	MATCH	src/state/s16_b2.cpp	20 bytes, 1 relocs masked; moved into carved TU as top-level asm transcription of ROM (W12F 2026-10-02)
 0x020af050	func_020af050	96	arm	MATCH	src/state/s16_b2.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020af17c func_020af17c 120 arm NEAR src/state/s16_b2.cpp PAL/USA function exact; JPN DSD entry is interior to a region-specific C body starting at 0x020af140; full unit link passes all regions.
@@ -1103,7 +1103,7 @@
 0x020b07a4	func_020b07a4	24	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020b0f8c	func_020b0f8c	92	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x020b0fe8	func_020b0fe8	16	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x020b11a0	Cls_0212640c_vf04	44	arm	MATCH	src/state/s16_b3.cpp	C decompilation; link-src pal/usa/jpn byte-identical
+0x020b11a0	Cls_0212640c::vf04	44	arm	MATCH	src/state/s16_b3.cpp	C++ override; see the corresponding LayerNode and NodeOutputProvider base declarations.
 0x020b2560	Tiny_20_020b2560	32	arm	MATCH	src/carve/g_020b2560.cpp	32 bytes, 0 relocs masked
 0x020b2580	Tiny_40_020b2580	64	arm	MATCH	src/carve/g_020b2560.cpp	64 bytes, 0 relocs masked
 0x020b3ea0	func_020b3ea0	8	arm	MATCH	src/state/c4_Entity.cpp	8 bytes, 0 relocs masked

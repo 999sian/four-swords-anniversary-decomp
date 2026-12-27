@@ -1,10 +1,10 @@
 #define EXTERN_C_DECL extern "C"
 
 #include "region.h"
+#include "../state/name_entry.h"
 
 extern "C" int _Z13Plate_InCodeAPvj(void*, unsigned int);
 extern "C" int _Z13Plate_InCodeBPvj(void*, unsigned int);
-extern "C" void Cls_021250d8_vf02(void);
 
 // rom: 0x020afb4c func_020afb4c
 extern "C" int func_020afb4c(void* self, unsigned int c)
@@ -37,7 +37,7 @@ extern "C" unsigned short func_020afc0c(void* self, unsigned int c)
     return (unsigned short)(c + 2);
 }
 
-// rom: 0x020afc5c Cls_021250d8_vf02
-extern "C" void Cls_021250d8_vf02(void)
+// rom: 0x020afc5c Cls_021250d8::vf02
+void Cls_021250d8::vf02()
 { }
 

@@ -1469,25 +1469,26 @@ int FUN_037d801c(u8* dev)
 #endif
 
 #if ARM7_FUNCTION == 68
+#include "sdio_thread.h"
 typedef struct { u8 type; void* data; } SdioMsg;
-extern u8* data_037ff468;
 extern int FUN_037d5cfc(u8* dev);
-extern int FUN_037d9af4(void* queue, void* msg, u32* size);
+extern int FUN_037d9af4(u8* queue, void* msg, int* size);
 extern void FUN_037d5be8(void* p);
 extern void FUN_037d56d0(void* p);
 extern void FUN_037d5604(void* p);
 // rom: 0x037d5c0c FUN_037d5c0c
-int FUN_037d5c0c(u8* dev)
+int FUN_037d5c0c(void* arg)
 {
+    SdioThread* thread = arg;
     SdioMsg msg;
-    u32 size;
+    int size;
     for (;;) {
-        if (FUN_037d5cfc(dev) < 0)
+        if (FUN_037d5cfc((u8*)thread) < 0)
             break;
-        if (*(u32*)(dev + 0xb0) != 0) {
+        if (thread->stop != 0) {
             for (;;) {
                 size = 8;
-                if (FUN_037d9af4(*(void**)(data_037ff468 + 0x1bc), &msg, &size) < 0)
+                if (FUN_037d9af4(data_037ff468->messages, &msg, &size) < 0)
                     goto out;
                 if (msg.data)
                     FUN_037d5be8(msg.data);
@@ -1495,7 +1496,7 @@ int FUN_037d5c0c(u8* dev)
         }
         for (;;) {
             size = 8;
-            if (FUN_037d9af4(*(void**)(data_037ff468 + 0x1bc), &msg, &size) < 0)
+            if (FUN_037d9af4(data_037ff468->messages, &msg, &size) < 0)
                 break;
             switch (msg.type) {
             case 1:
@@ -2428,19 +2429,13 @@ int FUN_037d84a0(SdioHcd84* h)
 #if ARM7_FUNCTION == 79
 typedef struct { u8 type; u8 pad[3]; u32 data; } SdioMsg;
 typedef struct { u8 type; } SdioSem;
-typedef struct {
-    u8 pad0[40];
-    u8 devList[8];      /* 40 */
-    u8 lock[0x194 - 48];/* 48 */
-    u8 event[0x1bc - 0x194]; /* 404 */
-    void* queue;        /* 444 */
-    u32 slots;          /* 448 */
-} SdioBus48;
+#include "sdio_thread.h"
 typedef struct { u8 pad[78]; u16 f4e; } SdioFunc48;
 typedef struct {
     u8 type;            /* 0 */
     u8 pad1[3];
-    u8 link[12];        /* 4 */
+    SdioLink link;      /* 4 */
+    u8 pad0c[4];
     u32 flags;          /* 16 */
     u8 pad14[6];
     u8 slot;            /* 26 */
@@ -2450,11 +2445,7 @@ typedef struct {
     u8 f68[12];         /* 104 */
     u32 f74;            /* 116 */
     u8 f78[48];         /* 120 */
-    u8 thread[164];     /* 168 */
-    void* stack;        /* 332 */
-    u32 stackSize;      /* 336 */
-    u32 prio;           /* 340 */
-    u8 pad158[44];
+    SdioThread thread;  /* 168 */
     SdioFunc48* func;   /* 388 */
     u8 f188;            /* 392 */
     u8 f189;            /* 393 */
@@ -2468,7 +2459,6 @@ typedef struct {
     u8 pad1a8[8];
     u32 f1b0;           /* 432 */
 } SdioDev48;
-extern SdioBus48* data_037ff468;
 extern u8 data_037ff46c[];
 extern u32 data_037ffc70[];
 extern void MI_CpuFill8(void* dst, int value, u32 size);
@@ -2476,16 +2466,14 @@ extern SdioFunc48* FUN_037d4cbc(SdioDev48* d);
 extern int FUN_037d46d0(void* p, int n);
 extern void OS_InitMutex(void* m);
 extern int FUN_037d48a0(void* p);
-extern int FUN_037d9b80(void* thread, void (*func)(void*), void* arg);
-extern void FUN_037d5e58(void* arg);
 extern void FUN_037d486c(SdioDev48* d);
 extern int FUN_037d4b3c(void* lock);
-extern void FUN_037d4b6c(void* list, void* node);
+extern SdioLink* FUN_037d4b6c(SdioLink* list, SdioLink* node);
 extern int FUN_037d4b8c(void* lock);
 extern int FUN_037d824c(SdioSem* s);
 extern int FUN_037d8254(SdioSem* s);
-extern int FUN_037d9a78(void* queue, const void* src, u32 len);
-extern void FUN_037d4bb4(void* ev);
+extern int FUN_037d9a78(u8* queue, const void* src, u32 len);
+extern int FUN_037d4bb4(void* ev);
 #pragma always_inline on
 static inline int SdioSemLock(SdioSem* s)
 {
@@ -2501,11 +2489,11 @@ static inline void SdioSemUnlock(SdioSem* s)
         FUN_037d8254(s);
 }
 #pragma always_inline on
-static inline int SdioFindFreeSlot(SdioBus48* bus)
+static inline int SdioFindFreeSlot(SdioContext* bus)
 {
     u32 i;
     for (i = 0; i < 32; i++) {
-        if (!(bus->slots & (1 << i)))
+        if (!(bus->slots & (1u << i)))
             return i;
     }
     return -1;
@@ -2516,7 +2504,7 @@ int FUN_037d48b4(SdioDev48* d)
     int status;
     if (((d->type & 0xf0) >> 4) != 2)
         return -2;
-    MI_CpuFill8(d->thread, 0, 220);
+    MI_CpuFill8(&d->thread, 0, sizeof(d->thread));
     MI_CpuFill8(d->f30, 0, 32);
     MI_CpuFill8(d->mutex, 0, 24);
     MI_CpuFill8(d->f68, 0, 12);
@@ -2542,10 +2530,10 @@ int FUN_037d48b4(SdioDev48* d)
             if (status >= 0) {
                 status = FUN_037d48a0(d->f19c);
                 if (status >= 0) {
-                    d->stack = data_037ff46c;
-                    d->stackSize = 0x800;
-                    d->prio = data_037ffc70[3];
-                    status = FUN_037d9b80(d->thread, FUN_037d5e58, d);
+                    d->thread.stack = data_037ff46c;
+                    d->thread.stackSize = 0x800;
+                    d->thread.prio = data_037ffc70[3];
+                    status = FUN_037d9b80(&d->thread, FUN_037d5e58, d);
                 }
             }
         }
@@ -2554,19 +2542,19 @@ int FUN_037d48b4(SdioDev48* d)
         FUN_037d486c(d);
     if (status < 0)
         return status;
-    status = FUN_037d4b3c(data_037ff468->lock);
+    status = FUN_037d4b3c(data_037ff468->lock30);
     if (status >= 0) {
         int slot = SdioFindFreeSlot(data_037ff468);
         if (slot < 0)
             slot = 31;
-        data_037ff468->slots |= 1 << slot;
+        data_037ff468->slots |= 1u << slot;
         d->slot = slot;
-        FUN_037d4b6c(data_037ff468->devList, d->link);
-        status = FUN_037d4b8c(data_037ff468->lock);
+        FUN_037d4b6c(&data_037ff468->list28, &d->link);
+        status = FUN_037d4b8c(data_037ff468->lock30);
         if (status >= 0 && (d->flags & 0x80)) {
             SdioMsg msg;
             SdioSem* sem = 0;
-            SdioBus48* b = data_037ff468;
+            SdioContext* b = data_037ff468;
             msg.type = 5;
             msg.data = 0;
             if (sem != 0) {
@@ -2576,10 +2564,10 @@ int FUN_037d48b4(SdioDev48* d)
                 if (st < 0)
                     goto out;
             }
-            if (FUN_037d9a78(b->queue, &msg, 8) < 0)
+            if (FUN_037d9a78(b->messages, &msg, 8) < 0)
                 SdioSemUnlock(sem);
             else
-                FUN_037d4bb4(b->event);
+                FUN_037d4bb4(b->thread.queue);
         }
     }
 out:

@@ -59,4 +59,4 @@
 0x020ac020	_ZN9LayerNode4vf02Ev	4	arm	MATCH	src/carve/g_020ab4c4.cpp	Native C++ method/call contract; strict PAL/USA/JPN function bytes preserved by CCardCleanCutover proofs; inherited cluster mismatches remain explicitly open.
 0x020ac024	_ZN9LayerNode4vf01Ev	4	arm	MATCH	src/carve/g_020ab4c4.cpp	Native C++ method/call contract; strict PAL/USA/JPN function bytes preserved by CCardCleanCutover proofs; inherited cluster mismatches remain explicitly open.
 0x020ac028	_ZThn48_N12Cls_02124b804vf07EP7Vf07Outi	16	arm	MATCH	src/carve/g_020a74cc.cpp	Compiler-generated -0x30 secondary-base adjustment thunk from the real Cls_02124b80/NodeOutputProvider class; all regional linked bytes exact, unmasked.
-0x020afc5c	Cls_021250d8_vf02	4	arm	MATCH	src/carve/g_020afb4c.cpp	empty body (bx lr); 0 relocs, plain byte equality
+0x020afc5c	Cls_021250d8::vf02	4	arm	MATCH	src/carve/g_020afb4c.cpp	C++ override; see the corresponding LayerNode and NodeOutputProvider base declarations.

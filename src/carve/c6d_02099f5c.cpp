@@ -263,83 +263,37 @@ extern "C" Vec2 func_0209a3c4(const Solver* trail, int index)
 }
 
 // rom: 0x0209a480 func_0209a480
-// Walk backward from newest until the trail spans the requested length (r1, pixels)
-// or reaches oldest. Each segment excludes the newer point's carried movement.
-extern "C" asm void func_0209a480(void)
+// Walk backward from newest until the trail spans maxLength pixels or reaches oldest.
+// Each segment excludes the newer point's carried movement.
+extern "C" void func_0209a480(void* self, int maxLength)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x18
-    mov r10, r0
-    ldrb r2, [r10]
-    ldrb r8, [r10, #1]
-    mov sb, r1
-    strb r2, [r10, #3]
-    cmp r8, r2
-    bne _L209a4b0
-    bl func_0209a598
-    add sp, sp, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L209a4b0:
-    mov r0, #0
-    mov r11, #0x18
-    str r0, [r10, #0xc04]
-    add r7, sp, #0xc
-    mov r6, r0
-    add r5, sp, #0
-    mov r4, r11
-_L209a4cc:
-    mla lr, r8, r11, r10
-    ldr ip, [lr, #0x14]
-    ldr r3, [lr, #0x18]
-    add r8, r8, #0x7f
-    str r6, [r7]
-    str r6, [r7, #4]
-    str r6, [r7, #8]
-    ldr r2, [lr, #8]
-    mov r0, r8, lsr #0x1f
-    mov r1, r2, asr #3
-    add r1, r2, r1, lsr #28
-    mov r1, r1, asr #4
-    rsb r2, r0, r8, lsl #25
-    sub r1, r1, ip, lsl #4
-    str r1, [sp, #0xc]
-    ldr r1, [lr, #0xc]
-    add r0, r0, r2, ror #25
-    and r8, r0, #0xff
-    mov r0, r1, asr #3
-    add r0, r1, r0, lsr #28
-    mov r0, r0, asr #4
-    sub r0, r0, r3, lsl #4
-    mla r1, r8, r4, r10
-    str r0, [sp, #0x10]
-    str r6, [r5]
-    str r6, [r5, #4]
-    str r6, [r5, #8]
-    ldr r3, [r1, #8]
-    mov r0, r7
-    mov r2, r3, asr #3
-    add r2, r3, r2, lsr #28
-    mov r2, r2, asr #4
-    str r2, [sp]
-    ldr r3, [r1, #0xc]
-    mov r1, r5
-    mov r2, r3, asr #3
-    add r2, r3, r2, lsr #28
-    mov r2, r2, asr #4
-    str r2, [sp, #4]
-    bl func_02012bc0
-    ldr r1, [r10, #0xc04]
-    add r0, r1, r0
-    str r0, [r10, #0xc04]
-    cmp r0, sb, lsl #12
-    bge _L209a58c
-    ldrb r0, [r10]
-    cmp r8, r0
-    bne _L209a4cc
-_L209a58c:
-    strb r8, [r10]
-    add sp, sp, #0x18
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    Solver* trail = (Solver*)self;
+    unsigned short index = trail->newest;
+    trail->previous = trail->oldest;
+    if (index == trail->oldest) {
+        func_0209a598(trail);
+        return;
+    }
+
+    trail->distance = 0;
+    do {
+        int newer = index;
+        index = (unsigned char)((index + TRAIL_POINTS - 1) % TRAIL_POINTS);
+        unsigned int carriedX = trail->records[newer].accumulatedX;
+        unsigned int carriedY = trail->records[newer].accumulatedY;
+        Pt newPos = {0, 0, 0};
+        newPos.x = TRAIL_POS_TO_FX32((int)trail->records[newer].first);
+        newPos.x -= TRAIL_CARRY_TO_FX32(carriedX);
+        newPos.y = TRAIL_POS_TO_FX32((int)trail->records[newer].second);
+        newPos.y -= TRAIL_CARRY_TO_FX32(carriedY);
+
+        unsigned int older = index;
+        Pt oldPos = {0, 0, 0};
+        oldPos.x = TRAIL_POS_TO_FX32((int)trail->records[older].first);
+        oldPos.y = TRAIL_POS_TO_FX32((int)trail->records[older].second);
+        trail->distance = (unsigned int)trail->distance + VEC_Distance(&newPos, &oldPos);
+    } while (trail->distance < (int)((unsigned int)maxLength * 4096) && index != trail->oldest);
+    trail->oldest = index;
 }
 
 // rom: 0x0209a598 func_0209a598

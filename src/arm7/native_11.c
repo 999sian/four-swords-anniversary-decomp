@@ -1111,18 +1111,18 @@ SdioPool63* FUN_037d98ec(int count, u32 size) {
 
 #if ARM7_FUNCTION == 64
 // rom: 0x037d9b80 FUN_037d9b80
-typedef struct { u8 pad0[0xa4]; u8* stack; u32 stackSize; u32 prio; u8 padb0[4]; u8 queue[0x20]; u32 arg; void (*func)(void*); } SdioThread64;
+#include "sdio_thread.h"
 extern void MI_CpuFill8(void*, int, u32);
 extern void OS_InitMessageQueue(void*, void*, int);
 extern void* data_037e5288;
 extern void FUN_037d9c1c(void*);
 extern void OS_CreateThread(void*, void (*)(void*), void*, void*, u32, u32);
 extern void OS_WakeupThreadDirect(void*);
-int FUN_037d9b80(SdioThread64* t, void (*func)(void*), u32 arg) {
+int FUN_037d9b80(SdioThread* t, int (*func)(void*), void* arg) {
     u8* stack = t->stack;
     u32 stackSize = t->stackSize;
     u32 prio = t->prio;
-    MI_CpuFill8(t, 0, 0xdc);
+    MI_CpuFill8(t, 0, sizeof(*t));
     t->arg = arg;
     t->func = func;
     t->stack = stack;

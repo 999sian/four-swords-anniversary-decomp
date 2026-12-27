@@ -1833,516 +1833,252 @@ L_037cf61c:
 #endif
 
 #if ARM7_FUNCTION == 47
-extern void FUN_037c8814(void);
-extern void FUN_037cc774(void);
-extern void FUN_037cc7d8(void);
-extern void FUN_037d0d14(void);
-extern void FUN_037d10f4(void);
-extern void FUN_037d1324(void);
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef unsigned long long u64;
+typedef struct { u16 v[5]; } TscCoef5;
+typedef struct {
+    void (*handler)(void*);
+    void* arg;
+    u32 pad[5];
+    u32 periodLo, periodHi;
+    u32 startLo, startHi;
+} Alarm;
+typedef struct {
+    u8 saved, index, target, pad;
+    int adjusting, initialized, suspended;
+    u32 message;
+    volatile int busy;
+    u32 lock;
+    TscCoef5 coef;
+} SndExWork;
+
+extern SndExWork data_037ff140;
+extern u8 data_037ff168[];
+extern Alarm data_037ff188;
+extern u16 FUN_037c8814(u8);
+extern void FUN_037cc774(u32);
+extern void FUN_037cc7d8(u32);
+extern void FUN_037d0d14(int);
+extern void FUN_037d10f4(int, int, int);
+extern void FUN_037d1324(int, int, int);
 extern void FUN_037d196c(void);
 extern void FUN_037d1bc8(void);
-extern void FUN_037d1dd0(void);
-extern void FUN_037d2058(void);
-extern void FUN_037d2a8c(void);
-extern void FUN_037d31a0(void);
-extern void FUN_037d31dc(void);
-extern void FUN_037d3294(void);
-extern void FUN_037d3b78(void);
-extern void OS_DisableIrq(void);
-extern void OS_IsRunOnTwl(void);
-extern void OS_ReceiveMessage(void);
-extern void OS_RestoreIrq(void);
-extern void OS_SetPeriodicAlarm(void);
-extern void data_037ff140(void);
-extern void data_037ff168(void);
-extern void data_037ff188(void);
+extern void FUN_037d1dd0(int);
+extern void FUN_037d2058(int, const TscCoef5*);
+extern void FUN_037d2a8c(u32, u32, u32);
+extern int FUN_037d31a0(int);
+extern int FUN_037d31dc(u32);
+extern void FUN_037d3294(void*);
+extern int FUN_037d3b78(void);
+extern u32 OS_DisableIrq(void);
+extern int OS_IsRunOnTwl(void);
+extern int OS_ReceiveMessage(void*, void**, int);
+extern u32 OS_RestoreIrq(u32);
+extern void OS_SetPeriodicAlarm(Alarm*, u64, u64, void (*)(void*), void*);
+
+#define SOUND (*(volatile u16*)0x04004700)
+#define REPLY(status, value) do { \
+    data_037ff140.busy = 0; \
+    FUN_037d2a8c(cmd, status, value); \
+} while (0)
+
 // rom: 0x037d2ae4 FUN_037d2ae4
-asm void FUN_037d2ae4(void)
+void FUN_037d2ae4(void* arg)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x1c
-    ldr r5, [pc, #0x68c]
-    mov r8, #0
-    ldrh r1, [r5]
-    ldrh r0, [r5]
-    and r1, r1, #0x4000
-    and r0, r0, #0x2000
-    mov r0, r0, asr #0xd
-    str r8, [sp, #0x10]
-    and r0, r0, #0xff
-    str r0, [sp, #0xc]
-    ldr r0, [pc, #0x668]
-    mov r1, r1, asr #0xe
-    sub r0, r0, #0x4000
-    ldr r4, [pc, #0x660]
-    str r0, [sp, #0x14]
-    and r11, r1, #0xff
-L_037d2b2c:
-    ldr r0, [pc, #0x658]
-    add r1, sp, #0x18
-    mov r2, #1
-    bl OS_ReceiveMessage
-    ldr r1, [sp, #0x18]
-    and r0, r1, #0xff0000
-    mov r0, r0, lsr #0x10
-    and r6, r0, #0xff
-    cmp r6, #0xc2
-    and sb, r1, #0xff
-    bgt L_037d2bdc
-    cmp r6, #0xc2
-    bge L_037d3010
-    cmp r6, #0x83
-    bgt L_037d2ba4
-    bge L_037d2e6c
-    cmp r6, #0x81
-    bgt L_037d2b98
-    bge L_037d2d50
-    cmp r6, #5
-    bhi L_037d316c
-    add r0, pc, r6, lsl #1
-    ldrh r0, [r0, #4]
-    add pc, pc, r0
-    dcd 0x00b405dc // halfword switch table dispatched at 0x037d2b88
-    dcd 0x00dc00c8 // halfword switch table dispatched at 0x037d2b88
-    dcd 0x01ac00f0 // halfword switch table dispatched at 0x037d2b88
-L_037d2b98:
-    cmp r6, #0x82
-    beq L_037d2d7c
-    b L_037d316c
-L_037d2ba4:
-    cmp r6, #0x86
-    bgt L_037d2bd0
-    cmp r6, #0x85
-    blt L_037d2bc4
-    beq L_037d2fb4
-    cmp r6, #0x86
-    beq L_037d2f8c
-    b L_037d316c
-L_037d2bc4:
-    cmp r6, #0x84
-    beq L_037d2e90
-    b L_037d316c
-L_037d2bd0:
-    cmp r6, #0xc1
-    beq L_037d2ff8
-    b L_037d316c
-L_037d2bdc:
-    cmp r6, #0xc7
-    bgt L_037d2c20
-    cmp r6, #0xc6
-    blt L_037d2bfc
-    beq L_037d3030
-    cmp r6, #0xc7
-    beq L_037d3038
-    b L_037d316c
-L_037d2bfc:
-    cmp r6, #0xc4
-    bgt L_037d2c14
-    bge L_037d3020
-    cmp r6, #0xc3
-    beq L_037d3018
-    b L_037d316c
-L_037d2c14:
-    cmp r6, #0xc5
-    beq L_037d3028
-    b L_037d316c
-L_037d2c20:
-    cmp r6, #0xfc
-    bgt L_037d2c38
-    bge L_037d30bc
-    cmp r6, #0xfb
-    beq L_037d3058
-    b L_037d316c
-L_037d2c38:
-    cmp r6, #0xfe
-    beq L_037d312c
-    b L_037d316c
-    mov r1, #0
-    mov r0, r6
-    str r1, [r4, #0x14]
-    mov r2, r11
-    b L_037d2e44
-    mov r1, #0
-    str r1, [r4, #0x14]
-    ldr r2, [sp, #0xc]
-    mov r0, r6
-    b L_037d2e44
-    ldrh r2, [r5]
-    mov r0, r6
-    mov r1, #0
-    and r2, r2, #0xf
-    b L_037d2e3c
-    and r0, sb, #0x80
-    movs r0, r0, asr #7
-    ldrne r0, [r4, #4]
-    cmpne r0, #0
-    ldrneb r7, [r4, #2]
-    bne L_037d2cc8
-    mov r0, #0x40
-    bl FUN_037d31a0
-    mov r7, r0
-    cmp r7, #0xff
-    andne r7, r7, #0x1f
-    bne L_037d2cc8
-    mov r0, #0
-    str r0, [r4, #0x14]
-    mov r0, r6
-    mov r1, #5
-    mov r2, #0
-    bl FUN_037d2a8c
-L_037d2cc8:
-    and r0, sb, #0x40
-    movs r0, r0, asr #6
-    beq L_037d2d28
-    cmp r7, #2
-    movlo r7, #0
-    blo L_037d2d28
-    cmp r7, #5
-    movlo r7, #1
-    blo L_037d2d28
-    cmp r7, #9
-    movlo r7, #2
-    blo L_037d2d28
-    cmp r7, #0xe
-    movlo r7, #3
-    blo L_037d2d28
-    cmp r7, #0x13
-    movlo r7, #4
-    blo L_037d2d28
-    cmp r7, #0x18
-    movlo r7, #5
-    blo L_037d2d28
-    cmp r7, #0x1d
-    movlo r7, #6
-    movhs r7, #7
-L_037d2d28:
-    mov r0, r6
-    mov r2, r7
-L_037d2d30:
-    mov r1, #0
-    str r1, [r4, #0x14]
-    b L_037d2e44
-    mov r1, #0
-    str r1, [r4, #0x14]
-    ldr r2, [sp, #0x10]
-    mov r0, r6
-    b L_037d2e44
-L_037d2d50:
-    cmp sb, #1
-    movhi sb, #0
-    cmp r8, #0
-    ldreqh r0, [r5]
-    mov r2, r11
-    biceq r0, r0, #0x4000
-    orreq r0, r0, sb, lsl #14
-    streqh r0, [r5]
-    mov r11, sb
-    mov r0, r6
-    b L_037d2d30
-L_037d2d7c:
-    bl OS_DisableIrq
-    mov r7, r0
-    bl OS_IsRunOnTwl
-    cmp r0, #1
-    cmpeq r8, #0
-    bne L_037d2e4c
-    bl FUN_037d3b78
-    cmp r0, #0
-    bne L_037d2e4c
-    ldr r10, [sp, #0xc]
-    cmp sb, #1
-    movhi sb, #0
-    str sb, [sp, #0xc]
-    mov r0, r7
-    ldrh r7, [r5]
-    ldrh r2, [r5]
-    ldr r1, [sp, #0x14]
-    and r1, r2, r1
-    strh r1, [r5]
-    bl OS_RestoreIrq
-    ldr r0, [r4, #0x18]
-    bl FUN_037cc774
-    mov r0, #1
-    mov r1, r0
-    mov r2, r0
-    bl FUN_037d10f4
-    ldrh r0, [r5]
-    cmp sb, #1
-    bic r0, r0, #0x2000
-    orr r0, r0, sb, lsl #13
-    strh r0, [r5]
-    moveq r0, #1
-    movne r0, #0
-    bl FUN_037d0d14
-    mov r0, #1
-    mov r1, r0
-    mov r2, r0
-    bl FUN_037d1324
-    ldr r0, [r4, #0x18]
-    bl FUN_037cc7d8
-    and r0, r7, #0x8000
-    mov r3, r0, lsl #0x10
-    mov r0, r6
-    ldrh r6, [r5]
-    mov r2, r10
-    orr r3, r6, r3, lsr #16
-    strh r3, [r5]
-    mov r1, #0
-L_037d2e3c:
-    mov r3, r1
-    str r3, [r4, #0x14]
-L_037d2e44:
-    bl FUN_037d2a8c
-    b L_037d2b2c
-L_037d2e4c:
-    mov r0, r7
-    bl OS_RestoreIrq
-L_037d2e54:
-    mov r1, #0
-    str r1, [r4, #0x14]
-    mov r0, r6
-    mov r1, #4
-L_037d2e64:
-    mov r2, #0
-    b L_037d2e44
-L_037d2e6c:
-    ldrh r2, [r5]
-    cmp sb, #8
-    bic r1, r2, #0xf
-    movhi sb, #8
-    orr r1, r1, sb
-    mov r0, r6
-    strh r1, [r5]
-    and r2, r2, #0xf
-    b L_037d2d30
-L_037d2e90:
-    mov r0, #0x40
-    bl FUN_037d31a0
-    and r10, r0, #0x1f
-    and r0, sb, #0x40
-    and r7, sb, #0x1f
-    movs r0, r0, asr #6
-    beq L_037d2f04
-    cmp r7, #0
-    moveq r7, #0
-    beq L_037d2f0c
-    cmp r7, #1
-    moveq r7, #2
-    beq L_037d2f0c
-    cmp r7, #2
-    moveq r7, #6
-    beq L_037d2f0c
-    cmp r7, #3
-    moveq r7, #0xb
-    beq L_037d2f0c
-    cmp r7, #4
-    moveq r7, #0x10
-    beq L_037d2f0c
-    cmp r7, #5
-    moveq r7, #0x15
-    beq L_037d2f0c
-    cmp r7, #6
-    moveq r7, #0x1a
-    movne r7, #0x1f
-    b L_037d2f0c
-L_037d2f04:
-    cmp r7, #0x1f
-    movhi r7, #0x1f
-L_037d2f0c:
-    cmp r7, r10
-    beq L_037d2f20
-    ldr r0, [r4, #4]
-    cmp r0, #0
-    beq L_037d2f28
-L_037d2f20:
-    strb r7, [r4, #2]
-    b L_037d2f6c
-L_037d2f28:
-    mov r0, r7
-    bl FUN_037d31dc
-    cmp r0, #1
-    mov r2, #0
-    bne L_037d2f78
-    mov r0, #1
-    str r0, [r4, #4]
-    ldr r0, [pc, #0x244]
-    strb r7, [r4, #2]
-    str r0, [sp, #4]
-    mov r0, #0
-    str r0, [sp, #8]
-    ldr r3, [pc, #0x234]
-    str r0, [sp]
-    ldr r0, [pc, #0x230]
-    mov r1, r3
-    bl OS_SetPeriodicAlarm
-L_037d2f6c:
-    mov r0, r6
-    mov r2, r10
-    b L_037d2d30
-L_037d2f78:
-    mov r1, #0
-    str r1, [r4, #0x14]
-    mov r0, r6
-    mov r1, #5
-    b L_037d2e44
-L_037d2f8c:
-    mov r0, #0x40
-    bl FUN_037d31a0
-    and r0, r0, #0x1f
-    cmp sb, r0
-    beq L_037d2fa8
-    mov r0, sb
-    bl FUN_037d31dc
-L_037d2fa8:
-    mov r0, #0
-    str r0, [r4, #0x14]
-    b L_037d2b2c
-L_037d2fb4:
-    bl OS_IsRunOnTwl
-    cmp r0, #1
-    bne L_037d2ff4
-    ldr r7, [sp, #0x10]
-    cmp sb, #3
-    movhi sb, #0
-    cmp r8, #0
-    str sb, [sp, #0x10]
-    bne L_037d2ff0
-    ldr r0, [r4, #0x18]
-    bl FUN_037cc774
-    mov r0, sb
-    bl FUN_037d1dd0
-    ldr r0, [r4, #0x18]
-    bl FUN_037cc7d8
-L_037d2ff0:
-    b L_037d2d28
-L_037d2ff4:
-    b L_037d2e54
-L_037d2ff8:
-    strb sb, [r4, #1]
-L_037d2ffc:
-    mov r0, r6
-    mov r1, #0
-L_037d3004:
-    str r1, [r4, #0x14]
-    mov r2, r1
-    b L_037d2e44
-L_037d3010:
-    strh r1, [r4, #0x1c]
-    b L_037d2ffc
-L_037d3018:
-    strh r1, [r4, #0x1e]
-    b L_037d2ffc
-L_037d3020:
-    strh r1, [r4, #0x20]
-    b L_037d2ffc
-L_037d3028:
-    strh r1, [r4, #0x22]
-    b L_037d2ffc
-L_037d3030:
-    strh r1, [r4, #0x24]
-    b L_037d2ffc
-L_037d3038:
-    ldr r0, [r4, #0x18]
-    bl FUN_037cc774
-    ldrb r0, [r4, #1]
-    ldr r1, [pc, #0x150]
-    bl FUN_037d2058
-    ldr r0, [r4, #0x18]
-    bl FUN_037cc7d8
-    b L_037d2ffc
-L_037d3058:
-    bl OS_IsRunOnTwl
-    cmp r0, #1
-    bne L_037d30b8
-    cmp r8, #1
-    beq L_037d30b4
-    ldrh r0, [r5]
-    and r0, r0, #0xf
-    strb r0, [r4]
-    ldrh r0, [r5]
-    bic r0, r0, #0xf
-    strh r0, [r5]
-    ldr r0, [r4, #0x18]
-    bl FUN_037cc774
-    ldrh r1, [r5]
-    ldr r0, [pc, #0xec]
-    and r0, r1, r0
-    strh r0, [r5]
-    bl FUN_037d196c
-    ldr r0, [r4, #0x18]
-    bl FUN_037cc7d8
-    mov r0, #1
-    str r0, [r4, #0xc]
-    mov r8, r0
-L_037d30b4:
-    b L_037d311c
-L_037d30b8:
-    b L_037d2e54
-L_037d30bc:
-    ldrh r7, [r5]
-    bl OS_IsRunOnTwl
-    cmp r0, #1
-    bne L_037d3128
-    cmp r8, #1
-    bne L_037d311c
-    ldr r0, [r4, #0x18]
-    bl FUN_037cc774
-    bl FUN_037d1bc8
-    ldrh r1, [r5]
-    ldr r0, [sp, #0x10]
-    bic r1, r1, #0x4000
-    orr r1, r1, r11, lsl #14
-    strh r1, [r5]
-    bl FUN_037d1dd0
-    ldr r0, [r4, #0x18]
-    bl FUN_037cc7d8
-    ldrb r0, [r4]
-    bic r1, r7, #0xf
-    orr r0, r1, r0
-    mov r8, #0
-    strh r0, [r5]
-    mov r0, r8
-    str r0, [r4, #0xc]
-L_037d311c:
-    mov r0, r6
-    mov r2, sb
-    b L_037d2d30
-L_037d3128:
-    b L_037d2e54
-L_037d312c:
-    mov r0, #0x20
-    bl FUN_037c8814
-    ands r0, r0, #0xff
-    mov r1, #0
-    bne L_037d3148
-    mov r0, r6
-    b L_037d3004
-L_037d3148:
-    cmp r0, #0x20
-    mov r0, r6
-    bne L_037d3160
-    str r1, [r4, #0x14]
-    mov r2, #1
-    b L_037d2e44
-L_037d3160:
-    str r1, [r4, #0x14]
-    mov r1, #5
-    b L_037d2e64
-L_037d316c:
-    mov r1, #0
-    str r1, [r4, #0x14]
-    mov r0, r6
-    mov r1, #1
-    b L_037d2e64
-    dcd 0x04004700 // literal loaded at 0x037d2aec
-    dcd 0x0000bfff // literal loaded at 0x037d3090
-    dcd data_037ff140 // literal loaded at 0x037d2b20
-    dcd data_037ff168 // literal loaded at 0x037d2b2c
-    dcd FUN_037d3294 // literal loaded at 0x037d2f44
-    dcd 0x0001538e // literal loaded at 0x037d2f58
-    dcd data_037ff188 // literal loaded at 0x037d2f60
-    dcd 0x037ff15c // literal loaded at 0x037d3044
+    u32 prev;
+    u8 cmd;
+    u32 requested;
+    int paused;
+    u8 val, route;
+    u8 enable = (SOUND & 0x4000) >> 14;
+    u8 mode = (SOUND & 0x2000) >> 13;
+    paused = 0;
+    route = 0;
+    for (;;) {
+        void* packet;
+        OS_ReceiveMessage(data_037ff168, &packet, 1);
+        u32 message = (u32)packet;
+        cmd = (message & 0xff0000) >> 16;
+        val = message & 255;
+        switch (cmd) {
+        case 1: REPLY(0, enable); break;
+        case 2: REPLY(0, mode); break;
+        case 3: {
+            u8 gain = SOUND & 15;
+            REPLY(0, gain);
+            break;
+        }
+        case 4: {
+            u32 volume;
+            if (((val & 128) >> 7) && data_037ff140.adjusting) {
+                volume = data_037ff140.target;
+            } else {
+                volume = FUN_037d31a0(64);
+                if (volume != 255)
+                    volume &= 31;
+                else
+                    REPLY(5, 0); // The error reply does not suppress the volume reply.
+            }
+            prev = volume;
+            if ((val & 64) >> 6) {
+                if (prev < 2) prev = 0;
+                else if (prev < 5) prev = 1;
+                else if (prev < 9) prev = 2;
+                else if (prev < 14) prev = 3;
+                else if (prev < 19) prev = 4;
+                else if (prev < 24) prev = 5;
+                else if (prev < 29) prev = 6;
+                else prev = 7;
+            }
+            REPLY(0, prev);
+            break;
+        }
+        case 5: REPLY(0, route); break;
+        case 0x81: {
+            prev = enable;
+            if (val > 1) val = 0;
+            enable = val;
+            if (!paused)
+                SOUND = (SOUND & ~0x4000) | (val << 14);
+            REPLY(0, prev);
+            break;
+        }
+        case 0x82: {
+            u32 irq = OS_DisableIrq();
+            if (OS_IsRunOnTwl() == 1 && !paused && !FUN_037d3b78()) {
+                prev = mode;
+                u16 saved;
+                if (val > 1) val = 0;
+                mode = val;
+                saved = SOUND;
+                SOUND &= 0x7fff;
+                OS_RestoreIrq(irq);
+                FUN_037cc774(data_037ff140.lock);
+                FUN_037d10f4(1, 1, 1);
+                SOUND = (SOUND & ~0x2000) | (val << 13);
+                FUN_037d0d14(val == 1 ? 1 : 0);
+                FUN_037d1324(1, 1, 1);
+                FUN_037cc7d8(data_037ff140.lock);
+                SOUND |= (u16)(saved & 0x8000);
+                REPLY(0, prev);
+            } else {
+                OS_RestoreIrq(irq);
+                REPLY(4, 0);
+            }
+            break;
+        }
+        case 0x83: {
+            u16 saved = SOUND;
+            if (val > 8) val = 8;
+            SOUND = (saved & ~15) | val;
+            REPLY(0, saved & 15);
+            break;
+        }
+        case 0x84: {
+            prev = FUN_037d31a0(64) & 31;
+            requested = val & 31;
+            if ((val & 64) >> 6) {
+                if (requested == 0) requested = 0;
+                else if (requested == 1) requested = 2;
+                else if (requested == 2) requested = 6;
+                else if (requested == 3) requested = 11;
+                else if (requested == 4) requested = 16;
+                else if (requested == 5) requested = 21;
+                else if (requested == 6) requested = 26;
+                else requested = 31;
+            } else if (requested > 31) {
+                requested = 31;
+            }
+            if (requested == prev || data_037ff140.adjusting) {
+                data_037ff140.target = requested;
+                REPLY(0, prev);
+            } else if (FUN_037d31dc(requested) == 1) {
+                data_037ff140.adjusting = 1;
+                data_037ff140.target = requested;
+                OS_SetPeriodicAlarm(&data_037ff188, 0x1538e, 0x1538e, FUN_037d3294, 0);
+                REPLY(0, prev);
+            } else {
+                REPLY(5, 0);
+            }
+            break;
+        }
+        case 0x86:
+            if (val != (FUN_037d31a0(64) & 31))
+                FUN_037d31dc(val);
+            data_037ff140.busy = 0;
+            break;
+        case 0x85:
+            if (OS_IsRunOnTwl() == 1) {
+                prev = route;
+                if (val > 3) val = 0;
+                route = val;
+                if (!paused) {
+                    FUN_037cc774(data_037ff140.lock);
+                    FUN_037d1dd0(val);
+                    FUN_037cc7d8(data_037ff140.lock);
+                }
+                REPLY(0, prev);
+            } else REPLY(4, 0);
+            break;
+        case 0xc1: data_037ff140.index = val; REPLY(0, 0); break;
+        case 0xc2: data_037ff140.coef.v[0] = message; REPLY(0, 0); break;
+        case 0xc3: data_037ff140.coef.v[1] = message; REPLY(0, 0); break;
+        case 0xc4: data_037ff140.coef.v[2] = message; REPLY(0, 0); break;
+        case 0xc5: data_037ff140.coef.v[3] = message; REPLY(0, 0); break;
+        case 0xc6: data_037ff140.coef.v[4] = message; REPLY(0, 0); break;
+        case 0xc7:
+            FUN_037cc774(data_037ff140.lock);
+            FUN_037d2058(data_037ff140.index, &data_037ff140.coef);
+            FUN_037cc7d8(data_037ff140.lock);
+            REPLY(0, 0);
+            break;
+        case 0xfb:
+            if (OS_IsRunOnTwl() == 1) {
+                if (paused != 1) {
+                    data_037ff140.saved = SOUND & 15;
+                    SOUND = SOUND & ~15;
+                    FUN_037cc774(data_037ff140.lock);
+                    SOUND &= 0xbfff;
+                    FUN_037d196c();
+                    FUN_037cc7d8(data_037ff140.lock);
+                    data_037ff140.suspended = 1;
+                    paused = 1;
+                }
+                REPLY(0, val);
+            } else REPLY(4, 0);
+            break;
+        case 0xfc: {
+            u16 saved = SOUND;
+            if (OS_IsRunOnTwl() == 1) {
+                if (paused == 1) {
+                    FUN_037cc774(data_037ff140.lock);
+                    FUN_037d1bc8();
+                    SOUND = (SOUND & ~0x4000) | (enable << 14);
+                    FUN_037d1dd0(route);
+                    FUN_037cc7d8(data_037ff140.lock);
+                    SOUND = (saved & ~15) | data_037ff140.saved;
+                    paused = 0;
+                    data_037ff140.suspended = 0;
+                }
+                REPLY(0, val);
+            } else REPLY(4, 0);
+            break;
+        }
+        case 0xfe: {
+            u8 status = FUN_037c8814(32);
+            if (!status) REPLY(0, 0);
+            else if (status == 32) REPLY(0, 1);
+            else REPLY(5, 0);
+            break;
+        }
+        default: REPLY(1, 0); break;
+        }
+    }
 }
+#undef REPLY
+#undef SOUND
 #endif
 
 #if ARM7_FUNCTION == 48
@@ -2640,88 +2376,62 @@ L_037d4374:
 #endif
 
 #if ARM7_FUNCTION == 50
-extern void FUN_037d4b3c(void);
-extern void FUN_037d4b8c(void);
-extern void FUN_037d5cfc(void);
-extern void data_037ff468(void);
+#include "sdio_thread.h"
+typedef unsigned char u8;
+typedef unsigned int u32;
+typedef struct {
+    SdioLink link;
+    u8 pad08[0x18];
+    void (*callback)(void*);
+    u8 pad24[4];
+    void* arg;
+    u8 pad2c[8];
+    void* device;
+    u8 pad38[0x10];
+    u8 id;
+} SdioFunction;
+extern int FUN_037d5cfc(u8*);
+extern int FUN_037d4b3c(void*);
+extern int FUN_037d4b8c(void*);
+
 // rom: 0x037d5e58 FUN_037d5e58
-asm void FUN_037d5e58(void)
+#pragma opt_propagation off
+#pragma opt_loop_invariants off
+int FUN_037d5e58(void* arg)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, lr}
-    sub sp, sp, #0x1c
-    mov r7, r0
-    ldr r4, [r7, #0xd4]
-L_037d5e68:
-    mov r6, #0
-    mov r0, r7
-    bl FUN_037d5cfc
-    cmp r0, #0
-    ldrge r0, [r7, #0xb0]
-    cmpge r0, #0
-    bne L_037d5f50
-    ldr r5, [pc, #0xd4]
-    ldr r0, [r5]
-    add r0, r0, #0x58
-    bl FUN_037d4b3c
-    cmp r0, #0
-    blt L_037d5f50
-    ldr r0, [r5]
-    add r3, sp, #0
-    ldr r2, [r0, #0x54]
-    mov r0, #1
-    b L_037d5efc
-L_037d5eb0:
-    sub r1, r2, #0
-    ldr r8, [r1, #0x34]
-    cmp r8, r4
-    bne L_037d5ef8
-    ldrb ip, [r1, #0x48]
-    ldrb r8, [r4, #0x188]
-    mov ip, r0, lsl ip
-    and lr, ip, #0xff
-    tst lr, r8
-    movne ip, r8
-    mvnne r8, lr
-    andne r8, r8, #0xff
-    andne r8, ip, r8
-    strneb r8, [r4, #0x188]
-    ldrne r8, [r1, #0x20]
-    cmpne r8, #0
-    strne r1, [r3, r6, lsl #2]
-    addne r6, r6, #1
-L_037d5ef8:
-    ldr r2, [r2, #4]
-L_037d5efc:
-    ldr r1, [r5]
-    add r1, r1, #0x50
-    cmp r2, r1
-    bne L_037d5eb0
-    ldr r0, [pc, #0x4c]
-    mov r5, #0
-    strb r5, [r4, #0x188]
-    ldr r0, [r0]
-    add r0, r0, #0x58
-    bl FUN_037d4b8c
-    add r8, sp, #0
-    b L_037d5f44
-L_037d5f2c:
-    ldr r1, [r8, r5, lsl #2]
-    ldr r0, [r1, #0x28]
-    ldr r1, [r1, #0x20]
-    mov lr, pc
-    bx r1
-    add r5, r5, #1
-L_037d5f44:
-    cmp r5, r6
-    blo L_037d5f2c
-    b L_037d5e68
-L_037d5f50:
-    mov r0, #0
-    add sp, sp, #0x1c
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, lr}
-    bx lr
-    dcd data_037ff468 // literal loaded at 0x037d5f0c
+    SdioThread* thread = arg;
+    u8* device = thread->arg;
+    u32 count;
+    for (count = 0; ; count = 0) {
+        SdioFunction* pending[7];
+        u32 i;
+        SdioLink* link;
+        if (FUN_037d5cfc((u8*)thread) < 0 || thread->stop != 0)
+            break;
+        if (FUN_037d4b3c(data_037ff468->lock58) < 0)
+            break;
+        for (link = data_037ff468->list50.prev; link != &data_037ff468->list50; link = link->prev) {
+            const u32 offset = (u32)&((SdioFunction*)link)->link - (u32)(SdioFunction*)link;
+            SdioFunction* entry = (SdioFunction*)((u8*)link - offset);
+            if (entry->device == device) {
+                /* SDIO function numbers 1 through 7 can each be queued once. */
+                u8 bit = 1u << entry->id;
+                if (bit & device[0x188]) {
+                    device[0x188] &= (u8)~bit;
+                    if (entry->callback)
+                        pending[count++] = entry;
+                }
+            }
+        }
+        device[0x188] = 0;
+        FUN_037d4b8c(data_037ff468->lock58);
+        for (i = 0; i < count; i++)
+            pending[i]->callback(pending[i]->arg);
+    }
+    return 0;
 }
+#pragma opt_loop_invariants reset
+#pragma opt_propagation reset
 #endif
 
 #if ARM7_FUNCTION == 51

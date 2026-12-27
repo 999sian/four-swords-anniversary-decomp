@@ -1,4 +1,3 @@
-#include "scene_node.h"
 // Slice 16b2: 0x020AE318..0x020AFB4C -- the name-plate (Cls_021250d8) helper family:
 // the packed group-word accessors, five virtual slots of the 0x021250D8 vtable (vf00/01/03/04/07),
 // the two big plate state machines, and the glyph/string-encoding table walks.
@@ -121,29 +120,6 @@ extern "C" s32 func_020afc0c(void* self, u32 code);
 // bits 4..6 are `(*p << 25) >> 29` and bit 7 is `(*p << 24) >> 31` (unsigned).  Written as
 // `*p & 0xf` and friends mwcc emits a plain `and` and the words do not match.
 
-// --- the plate ------------------------------------------------------------------------
-// +0x34 is a seven-entry u16 glyph buffer; +0x42..+0x4E is the cursor/editing state the
-// two state machines below drive; +0x4A/0x4C/0x4D are a 6x6 glyph-grid coordinate.
-struct Cls_021250d8 {
-    u8   pad00[4];
-    s32  kind;                  // +0x04
-    u8   pad08[0x28];
-    u8*  src;                   // +0x30
-    u16  slot[7];               // +0x34
-    s8   f42;                   // +0x42  glyph count
-    u8   f43;                   // +0x43  anim counter
-    u8   f44;                   // +0x44  scroll state
-    u8   f45;                   // +0x45  frame tick
-    s8   f46;                   // +0x46  cursor row
-    s8   f47;                   // +0x47  sub-cursor
-    s8   f48;                   // +0x48  held-frame counter
-    u8   f49;                   // +0x49  plate state
-    s16  f4a;                   // +0x4A  grid index
-    s8   f4c;                   // +0x4C  grid col
-    s8   f4d;                   // +0x4D  grid row
-    s8   f4e;                   // +0x4E  wait timer (ROM loads it ldrsb)
-};
-
 // Offsets are load-bearing (every displacement in this file comes from them) and a name that
 // restates an offset is a claim, not a check.  src/regions/s05_obj.h is the cautionary case:
 // every offset self-consistent, every label off by one.
@@ -161,7 +137,7 @@ struct Cls_021250d8 {
 // constant expression") but no one-byte .bss object lands outside the carved .text extent.
 #define B2_OFF(f) ((int)(long)&((Cls_021250d8*)0)->f)
 typedef char b2_off_kind[1 / (B2_OFF(kind) == 0x04)];
-typedef char b2_off_src [1 / (B2_OFF(src)  == 0x30)];
+typedef char b2_provider_size[1 / (sizeof(NodeOutputProvider) == 4)];
 typedef char b2_off_slot[1 / (B2_OFF(slot) == 0x34)];
 typedef char b2_off_f42 [1 / (B2_OFF(f42)  == 0x42)];
 typedef char b2_off_f43 [1 / (B2_OFF(f43)  == 0x43)];
@@ -236,7 +212,6 @@ void Plate_Push(Cls_021250d8* self);
 s32 Plate_AllSpace(Cls_021250d8* self);
 s32 Plate_Backspace(Cls_021250d8* self, u32 code);
 s32 Plate_CodeOK(void* self, u32 code);
-void Cls_021250d8_vf01(Cls_021250d8* self);
 void Plate_VramTiles(Cls_021250d8* self, s32 a);
 void func_020af8c8(void);
 
@@ -341,37 +316,37 @@ extern "C" void* func_020ae540(void* self, s32 a)
 }
 #endif
 
-// rom: 0x020ae558 Cls_021250d8_vf07
-s32 Cls_021250d8_vf07(Cls_021250d8* self, void** out, s32 code) {
+// rom: 0x020ae558 Cls_021250d8::vf07
+s32 Cls_021250d8::vf07(Vf07Out* out, s32 code) {
     s32 d = code - 0x2328;
     void* enc;
     void* str;
     if (d >= 0 && d < 6) {
-        enc = func_0208fc6c(self);
-        str = (u8*)self + 0x34 + d * 2;
+        enc = func_0208fc6c(this);
+        str = &slot[d];
     } else {
-        str = func_020ae540(self, self->f47);
+        str = func_020ae540(this, f47);
         enc = func_0208fc6c(str);
         str = (u8*)str + (d - 6) * 2;
     }
-    out[0] = enc;
-    out[1] = str;
-    out[2] = (void*)2;
+    out->a = enc;
+    out->b = str;
+    out->c = 2;
     return 1;
 }
 
-// rom: 0x020ae5bc Cls_021250d8_vf00
-void Cls_021250d8_vf00(Cls_021250d8* self)
+// rom: 0x020ae5bc Cls_021250d8::vf00
+void Cls_021250d8::vf00()
 {
     u32 t;
     u32 i;
     u32 base;
-    ((LayerNode*)self)->LayerNode::vf00();
-    self->kind = 5;
-    self->f49 = 0;
-    self->f4a = 0;
-    self->f47 = 0;
-    self->f46 = 0;
+    LayerNode::vf00();
+    kind = 5;
+    f49 = 0;
+    f4a = 0;
+    f47 = 0;
+    f46 = 0;
     base = g_namebase[0x6b4 / 4];
     for (t = 0, i = 0; i < 0x47; i++, t += 4) {
         u8* e = (u8*)data_02125560 + i * 0x34;
@@ -382,10 +357,11 @@ void Cls_021250d8_vf00(Cls_021250d8* self)
     }
 }
 
-// rom: 0x020ae634 Cls_021250d8_vf03
+// rom: 0x020ae634 Cls_021250d8::vf03
 #pragma peephole off
-void Cls_021250d8_vf03(Cls_021250d8* self)
+void Cls_021250d8::vf03()
 {
+    Cls_021250d8* self = this;
     extern u8 g_scene[];
     struct PlateData { u8 pad[0x38]; u32 f38; };
     volatile Pair saved;
@@ -393,7 +369,6 @@ void Cls_021250d8_vf03(Cls_021250d8* self)
     s32 lang;
     s32 width;
     s32 height;
-    void* src;
     u8* sc = (u8*)REGW_DATA(0x217e6f0);
 
     self->f49 = 0;
@@ -408,10 +383,7 @@ void Cls_021250d8_vf03(Cls_021250d8* self)
     lang = ((s32 (*)(void))_ZN11GameContext11getLanguageEv)();
     func_02015b10(0, *(void**)((u8*)g_namebase + 0x6b4), 0x8000);
     ((PlateData*)(void*)data_0212510c)->f38 = *(u32*)((u8*)g_namebase + 0x6ac);
-    src = self;
-    if (self)
-        src = (u8*)self + 0x30;
-    func_020a2b14((void*)data_0212510c, lang, src);
+    func_020a2b14((void*)data_0212510c, lang, static_cast<NodeOutputProvider*>(self));
     Cls_021250d8_PlateSize(&size, self);
     width = size.a;
     height = size.b;
@@ -465,10 +437,10 @@ void Plate_Measure(Cls_021250d8* self, s32 idx, s32 want)
     *(s16*)(p + 0x5e) = y;
 }
 
-// rom: 0x020ae824 Cls_021250d8_vf04
-extern "C" void Cls_021250d8_vf04(void* self)
+// rom: 0x020ae824 Cls_021250d8::vf04
+void Cls_021250d8::vf04()
 {
-    func_020a2d30(self);
+    func_020a2d30(this);
 }
 
 #if defined(REGION_JPN)
@@ -996,12 +968,13 @@ void Plate_Anim(Cls_021250d8* self) {
     func_02076fe0(0x44);
 }
 
-// rom: 0x020af548 Cls_021250d8_vf01
+// rom: 0x020af548 Cls_021250d8::vf01
 extern "C" u32* g_objB;
 // Per-frame update of the name entry screen: slides its panel and bars in, runs the letter grid, then
 // stores and saves the name, or leaves it. Draws both bars and uploads the letters' tiles every frame.
-void Cls_021250d8_vf01(Cls_021250d8* self)
+void Cls_021250d8::vf01()
 {
+    Cls_021250d8* self = this;
     switch (self->f49) {
     case NAME_ENTRY_LOAD:
         NameEntry_LoadPanel();

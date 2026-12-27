@@ -1454,13 +1454,14 @@ void FUN_037e48d0(u32 prio)
 // rom: 0x037d8c84 FUN_037d8c84
 #define REG_IME (*(vu16*)0x04000208)
 typedef struct { u8 unk0[0x2a8]; u8 pending; } Sdio8c84;
-typedef struct { u8 unk0[0xb0]; int stop; u8 queue[0x20]; } Task8c84;
+#include "sdio_thread.h"
 extern Sdio8c84 data_037ffca4;
 extern void* data_037e5284;
 extern int OS_ReceiveMessage(void* queue, void* msg, int flags);
 extern void FUN_037d81a4(void* p, int event);
-int FUN_037d8c84(Task8c84* t)
+int FUN_037d8c84(void* arg)
 {
+    SdioThread* t = arg;
     for (;;) {
         int err = (OS_ReceiveMessage(t->queue, data_037e5284, 1) == 1) ? 0 : -1;
         if (err < 0)
@@ -1495,12 +1496,11 @@ typedef struct { u8 unk0[0x10]; u32 value; } Word8d60;
 extern Sdio8d60 data_037ffca4;
 extern Word8d60 data_037ffc70;
 extern Word8d60 data_037ffc84;
-extern u8 data_037ffe70[];
+#include "sdio_thread.h"
+extern SdioThread data_037ffe70;
 extern void FUN_037c4228(u32 mask, void* func);
 extern u32 OS_EnableIrqMaskEx(u32 mask);
 extern void FUN_037d9168(void);
-extern int FUN_037d9b80(void* thread, int (*func)(void* arg), void* arg);
-extern int FUN_037d8c84(void* arg);
 extern void FUN_037d8e4c(void);
 int FUN_037d8d60(void)
 {
@@ -1515,7 +1515,7 @@ int FUN_037d8d60(void)
     data_037ffca4.base = 0x03800350;
     data_037ffca4.size = 0x800;
     data_037ffca4.clock = data_037ffc70.value;
-    r = FUN_037d9b80(data_037ffe70, FUN_037d8c84, NULL);
+    r = FUN_037d9b80(&data_037ffe70, FUN_037d8c84, NULL);
     if (r >= 0) {
         data_037ffc84.value = 1;
         r = 0;
@@ -1690,59 +1690,6 @@ int FUN_037df548(u32 dev, u32 reg, u16* out)
             x = 0;
     }
     return x;
-}
-#endif
-
-#if ARM7_FUNCTION == 77
-// rom: 0x037d5e58 FUN_037d5e58
-typedef struct Link5e { struct Link5e* prev; struct Link5e* next; } Link5e;
-typedef struct { u8 unk0[0x188]; u8 mask; } Dev5e;
-typedef struct {
-    Link5e link;
-    u8 unk8[0x18];
-    void (*callback)(void* arg);
-    u8 unk24[4];
-    void* arg;
-    u8 unk2c[8];
-    Dev5e* dev;
-    u8 unk38[0x10];
-    u8 id;
-} Ent5e;
-typedef struct { u8 unk0[0x50]; Link5e list; u8 mutex[0x18]; } Work5e;
-typedef struct { u8 unk0[0xb0]; int stop; u8 unkb4[0x20]; Dev5e* dev; } Obj5e;
-extern Work5e* data_037ff468;
-extern int FUN_037d5cfc(Obj5e* obj);
-extern int FUN_037d4b3c(void* m);
-extern void FUN_037d4b8c(void* m);
-int FUN_037d5e58(Obj5e* obj)
-{
-    Dev5e* dev = obj->dev;
-    for (;;) {
-        Ent5e* list[7];
-        u32 n = 0;
-        u32 i;
-        Link5e* l;
-        if (FUN_037d5cfc(obj) < 0 || obj->stop != 0)
-            break;
-        if (FUN_037d4b3c(data_037ff468->mutex) < 0)
-            break;
-        for (l = data_037ff468->list.next; l != &data_037ff468->list; l = l->next) {
-            Ent5e* e = (Ent5e*)((char*)l - (char*)&((Ent5e*)0)->link);
-            if (e->dev == dev) {
-                u8 bit = 1 << e->id;
-                if (bit & dev->mask) {
-                    dev->mask &= (u8)~bit;
-                    if (e->callback != NULL)
-                        list[n++] = e;
-                }
-            }
-        }
-        dev->mask = 0;
-        FUN_037d4b8c(data_037ff468->mutex);
-        for (i = 0; i < n; i++)
-            list[i]->callback(list[i]->arg);
-    }
-    return 0;
 }
 #endif
 

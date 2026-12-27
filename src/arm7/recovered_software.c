@@ -554,35 +554,10 @@ void FUN_037d1bd4(void) {
 #endif
 
 #if ARM7_FUNCTION == 31
+#include "sdio_thread.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
-typedef struct SdioLink { struct SdioLink *next, *prev; } SdioLink;
-typedef struct {
-    SdioLink list0;
-    SdioLink list8;
-    u8 mutex10[0x18];
-    SdioLink list28;
-    u8 lock30[0x20];
-    SdioLink list50;
-    u8 lock58[0x20];
-    SdioLink list78;
-    u8 lock80[0x20];
-    int alloc0, alloc1, count0, count1, limit0, limit1;
-    u32 enabled, timeout, retry, period, clock;
-    u16 mode, block0, block1, reserved_d2;
-    u32 poll;
-    u8 flags;
-    u8 reserved_d9[7];
-    u8 thread[0xa4];
-    void *stack;
-    u32 stack_size, priority;
-    u8 reserved_190[0x2c];
-    void *messages;
-    u32 reserved_1c0, state;
-    int max_pending;
-} SdioContext;
-extern SdioContext *data_037ff468;
 extern u32 data_037ffc70[];
 extern void *FUN_037d825c(u32 size);
 extern void MI_CpuFill8(void *dst,int value,u32 size);
@@ -594,8 +569,6 @@ extern void FUN_037d4e58(void *);
 extern void *FUN_037d502c(void);
 extern void FUN_037d4fbc(void *);
 extern void *FUN_037d98ec(u32 count,u32 size);
-extern int FUN_037d9b80(void *,void (*)(void *),void *);
-extern void FUN_037d5c0c(void *);
 extern int FUN_037d821c(void);
 extern void FUN_037d4734(void);
 
@@ -658,10 +631,10 @@ int FUN_037d43f4(void) {
         result=-7;
         goto done;
     }
-    data_037ff468->stack_size=0x800;
-    data_037ff468->stack=FUN_037d825c(0x800);
-    data_037ff468->priority=data_037ffc70[2];
-    result=FUN_037d9b80(data_037ff468->thread,FUN_037d5c0c,0);
+    data_037ff468->thread.stackSize=0x800;
+    data_037ff468->thread.stack=FUN_037d825c(0x800);
+    data_037ff468->thread.prio=data_037ffc70[2];
+    result=FUN_037d9b80(&data_037ff468->thread,FUN_037d5c0c,0);
     if (result<0) goto done;
     data_037ff468->flags|=2;
     result=FUN_037d821c();
@@ -764,18 +737,12 @@ int FUN_037d821c(void) { return 0; }
 #endif
 
 #if ARM7_FUNCTION == 38
-/* Recovered semantic implementation selected by ARM7_FUNCTION. */
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef unsigned long long u64;
-typedef volatile u16 vu16;
-typedef u32 Words;
-typedef struct MessageQueue MessageQueue;
-typedef struct Thread Thread;
-typedef struct { u8 fields[0xd8]; void (*callback)(void *); } Callback;
-void FUN_037d9c1c(Callback *p) { p->callback(p); }
+#include "sdio_thread.h"
+void FUN_037d9c1c(void* arg)
+{
+    SdioThread* thread = arg;
+    thread->func(thread);
+}
 #endif
 
 #if ARM7_FUNCTION == 39

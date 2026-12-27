@@ -1101,7 +1101,7 @@ void FUN_037d3228(void)
 
 #if ARM7_FUNCTION == 64
 // rom: 0x037d3294 FUN_037d3294
-void FUN_037d3294(void)
+void FUN_037d3294(void* arg)
 {
     if (data_037ff140.busy == 0 && data_037ff140.unkc == 0) {
         data_037ff140.busy = 1;

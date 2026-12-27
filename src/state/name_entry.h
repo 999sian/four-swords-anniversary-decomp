@@ -2,6 +2,31 @@
 // The screen where a file gets its name (Cls_021250d8, s16_b2.cpp): a 6-letter name, a grid of characters
 // and the buttons beside it.
 #include "state.h"
+#include "../carve/scene_node.h"
+
+struct Cls_021250d8 : LayerNode, NodeOutputProvider {
+    // The key function shares a unit with the secondary-base adjustment thunk.
+    void vf02();
+    void vf00();
+    void vf01();
+    void vf03();
+    void vf04();
+    int vf07(Vf07Out* out, int code);
+
+    u16  slot[7];               // +0x34
+    s8   f42;                   // +0x42  glyph count
+    u8   f43;                   // +0x43  anim counter
+    u8   f44;                   // +0x44  scroll state
+    u8   f45;                   // +0x45  frame tick
+    s8   f46;                   // +0x46  cursor row
+    s8   f47;                   // +0x47  sub-cursor
+    s8   f48;                   // +0x48  held-frame counter
+    u8   f49;                   // +0x49  plate state
+    s16  f4a;                   // +0x4A  grid index
+    s8   f4c;                   // +0x4C  grid col
+    s8   f4d;                   // +0x4D  grid row
+    s8   f4e;                   // +0x4E  wait timer (ROM loads it ldrsb)
+};
 
 // Cls_021250d8::f49
 enum NameEntryState {

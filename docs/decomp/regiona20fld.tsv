@@ -1,5 +1,5 @@
 addr	name	size	mode	status	source	notes
-0x020b10d0	Cls_0212640c_vf02	4	arm	MATCH	src/state/s16_b3.cpp	byte-exact under tools/verify_matches.py relocation masking; no pool slot is left unverified by tools/pool_check.py; moved into carved TU s16_b3.cpp as extern "C" empty body (W12F 2026-10-02)
+0x020b10d0	Cls_0212640c::vf02	4	arm	MATCH	src/state/s16_b3.cpp	C++ override; see the corresponding LayerNode and NodeOutputProvider base declarations.
 0x020b2aac	func_020b2aac	4	arm	MATCH	src/state/c4_Entity.cpp	byte-exact under tools/verify_matches.py relocation masking; no pool slot is left unverified by tools/pool_check.py
 0x020b6898	Cls_020deecc__vptr_user1	48	arm	MATCH	src/m2d/window.cpp	byte-exact under tools/verify_matches.py relocation masking; no pool slot is left unverified by tools/pool_check.py
 0x020b69e4	TextCanvasInit	16	arm	MATCH	src/m2d/window.cpp	byte-exact under tools/verify_matches.py relocation masking; no pool slot is left unverified by tools/pool_check.py

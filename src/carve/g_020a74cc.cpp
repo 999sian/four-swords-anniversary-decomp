@@ -96,7 +96,7 @@ extern "C" void func_020a74d4(void)
     func_020a74d0();
 }
 
-extern "C" unsigned char data_021250e0[], data_02125108[], data_02124b64[];
+extern "C" unsigned char _ZTV12Cls_021250d8[], data_02124b64[];
 extern "C" unsigned int g_0217e2d4[];
 extern "C" unsigned char g_02171df8[];
 
@@ -110,7 +110,7 @@ struct ScreenLayerSetup {
 };
 struct ScreenTertiarySetup : ScreenLayerSetup {
     void* secondaryVptr;
-    ScreenTertiarySetup() { primaryVptr = data_021250e0; secondaryVptr = data_02125108; }
+    ScreenTertiarySetup() { primaryVptr = _ZTV12Cls_021250d8 + 8; secondaryVptr = _ZTV12Cls_021250d8 + 48; }
 };
 struct ScreenImmediateSetup : ScreenLayerSetup {
     ScreenImmediateSetup() { primaryVptr = data_02124b64; }
