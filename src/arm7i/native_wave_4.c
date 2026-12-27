@@ -46,11 +46,11 @@ void ARM7i_02F9DE60(void)
 #endif
 
 #if ARM7I_FUNCTION == 0x02fa2314
-extern void func_037c7ba4(void* p);
-void* ARM7i_02FA2314(void* p)
+extern void func_037c7ba4(void* dst, const void* src, u32 n);
+void* ARM7i_02FA2314(void* dst, const void* src, u32 n)
 {
-    func_037c7ba4(p);
-    return p;
+    func_037c7ba4(dst, src, n);
+    return dst;
 }
 #endif
 

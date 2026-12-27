@@ -2408,188 +2408,86 @@ L_037d316c:
 #endif
 
 #if ARM7_FUNCTION == 48
-extern void FUN_037c39bc(void);
-extern void FUN_037d2624(void);
-extern void FUN_037d278c(void);
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef struct {
+    u32 x : 12;
+    u32 y : 12;
+    u32 touch : 1;
+    u32 validity : 2;
+    u32 : 5;
+} TpSample;
+extern int FUN_037d2624(int page, int reg);
+extern void FUN_037d278c(int page, int reg, u8* buf, u32 len);
+#define absDiff(a, b) ((a) - (b) < 0 ? -((a) - (b)) : (a) - (b))
+
 // rom: 0x037d35bc FUN_037d35bc
-asm void FUN_037d35bc(void)
+int FUN_037d35bc(TpSample* sample, int range, u16* density)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x38
-    mov r3, #0
-    strb r3, [sp]
-    mov r8, r0
-    mov r7, r1
-    mov r0, #3
-    mov r1, #9
-    mov r6, r2
-    add sb, sp, #2
-    add r10, sp, #0xc
-    mov r4, #1
-    bl FUN_037d2624
-    strb r0, [sp]
-    ldrb r0, [sp]
-    and r0, r0, #0xc0
-    cmp r0, #0x40
-    moveq r4, #0
-    cmp r4, #0
-    ldreq r1, [r8]
-    moveq r0, #1
-    biceq r1, r1, #0x1000000
-    biceq r1, r1, #0x6000000
-    orreq r1, r1, #0x6000000
-    streq r1, [r8]
-    beq L_037d3834
-    mov r0, #3
-    mov r1, #0xe
-    bl FUN_037d2624
-    tst r0, #2
-    movne r0, #0
-    bne L_037d3834
-    add r4, sp, #0x16
-    mov r0, #0xfc
-    mov r2, r4
-    mov r1, #1
-    mov r3, #0x14
-    bl FUN_037d278c
-    mov r2, #0
-L_037d3658:
-    add r0, r4, r2, lsl #1
-    ldrb r5, [r4, r2, lsl #1]
-    ldrb r0, [r0, #1]
-    add r3, r2, #5
-    orr r0, r0, r5, lsl #8
-    mov r1, r2, lsl #1
-    add r2, r2, #1
-    add r11, r4, r3, lsl #1
-    ldrb r5, [r4, r3, lsl #1]
-    ldrb r3, [r11, #1]
-    strh r0, [r10, r1]
-    orr r3, r3, r5, lsl #8
-    strh r3, [sb, r1]
-    cmp r2, #5
-    blt L_037d3658
-    mov r2, #0
-    b L_037d36c4
-L_037d369c:
-    mov r1, r2, lsl #1
-    ldrh r0, [r10, r1]
-    tst r0, #0xf000
-    bne L_037d36b8
-    ldrh r0, [sb, r1]
-    tst r0, #0xf000
-    beq L_037d36c0
-L_037d36b8:
-    mov r0, #0
-    b L_037d3834
-L_037d36c0:
-    add r2, r2, #1
-L_037d36c4:
-    cmp r2, #5
-    blt L_037d369c
-    mov r2, #0
-    mov r3, r2
-L_037d36d4:
-    mov r4, r3, lsl #1
-    ldrh r0, [r10, r4]
-    ldrh r11, [sb, r4]
-    add r1, r3, #1
-    b L_037d371c
-L_037d36e8:
-    mov r4, r1, lsl #1
-    mov r5, r1, lsl #1
-    ldrh r4, [r10, r4]
-    ldrh r5, [sb, r5]
-    subs r4, r0, r4
-    rsbmi r4, r4, #0
-    subs r5, r11, r5
-    rsbmi r5, r5, #0
-    cmp r4, r5
-    movle r4, r5
-    cmp r4, r2
-    movgt r2, r4
-    add r1, r1, #1
-L_037d371c:
-    cmp r1, #5
-    blt L_037d36e8
-    add r3, r3, #1
-    cmp r3, #4
-    blt L_037d36d4
-    mov r0, #0
-    mov r4, r0
-    mov r5, r0
-    mov r1, r0
-    strh r2, [r6]
-    b L_037d37bc
-L_037d3748:
-    mov r0, r1, lsl #1
-    ldrh r11, [sb, r0]
-    ldrh ip, [r10, r0]
-    mov r5, #0
-    mov r0, ip
-    mov r4, r11
-    mov r2, r5
-L_037d3764:
-    cmp r1, r2
-    beq L_037d37a4
-    mov r3, r2, lsl #1
-    ldrh r3, [r10, r3]
-    subs r6, ip, r3
-    rsbmi r6, r6, #0
-    cmp r6, r7
-    bge L_037d37a4
-    mov r6, r2, lsl #1
-    ldrh r6, [sb, r6]
-    subs lr, r11, r6
-    rsbmi lr, lr, #0
-    cmp lr, r7
-    addlt r0, r0, r3
-    addlt r4, r4, r6
-    addlt r5, r5, #1
-L_037d37a4:
-    add r2, r2, #1
-    cmp r2, #5
-    blt L_037d3764
-    cmp r5, #2
-    bge L_037d37c4
-    add r1, r1, #1
-L_037d37bc:
-    cmp r1, #4
-    blt L_037d3748
-L_037d37c4:
-    add r1, r5, #1
-    bl FUN_037c39bc
-    mov r1, #0x1000
-    rsb r1, r1, #0
-    ldr r2, [r8]
-    and r0, r0, r1, lsr #20
-    and r1, r2, r1
-    orr r0, r1, r0
-    str r0, [r8]
-    mov r0, r4
-    add r1, r5, #1
-    bl FUN_037c39bc
-    ldr r2, [r8]
-    ldr r1, [pc, #0x40]
-    mov r0, r0, lsl #0x14
-    and r1, r2, r1
-    orr r0, r1, r0, lsr #8
-    orr r0, r0, #0x1000000
-    str r0, [r8]
-    ldr r1, [r8]
-    mov r0, #0
-    cmp r5, #2
-    movlt r0, #3
-    mov r0, r0, lsl #0x1e
-    bic r1, r1, #0x6000000
-    orr r0, r1, r0, lsr #5
-    str r0, [r8]
-    mov r0, #1
-L_037d3834:
-    add sp, sp, #0x38
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0xff000fff // literal loaded at 0x037d37f8
+    struct { int sx, sy, count; } sum;
+    u8 raw[32];
+    u16 X[5], Y[5];
+    volatile u8 status;
+    u16 *y = Y, *x = X;
+    int pen = 1;
+    int i, diff;
+
+    status = 0;
+    status = FUN_037d2624(3, 9);
+    if ((status & 0xc0) == 0x40)
+        pen = 0;
+    if (!pen) {
+        sample->touch = 0;
+        sample->validity = 3;
+        return 1;
+    }
+    if (FUN_037d2624(3, 14) & 2)
+        return 0;
+    FUN_037d278c(0xfc, 1, raw, 20);
+    for (i = 0; i < 5; i++) {
+        x[i] = (raw[i * 2] << 8) | raw[i * 2 + 1];
+        y[i] = (raw[(i + 5) * 2] << 8) | raw[(i + 5) * 2 + 1];
+    }
+    for (i = 0; i < 5; i++) {
+        if ((x[i] & 0xf000) || (y[i] & 0xf000))
+            return 0;
+    }
+    diff = 0;
+    for (i = 0; i < 4; i++) {
+        for (int j = i + 1; j < 5; j++) {
+            int dx = absDiff(x[i], x[j]);
+            int dy = absDiff(y[i], y[j]);
+            int d = dx > dy ? dx : dy;
+            if (d > diff)
+                diff = d;
+        }
+    }
+    *density = diff;
+    sum.sx = 0;
+    sum.sy = 0;
+    sum.count = 0;
+    for (int i = 0; i < 4; i++) {
+        sum.sx = x[i];
+        sum.sy = y[i];
+        sum.count = 0;
+        for (int j = 0; j < 5; j++) {
+            if (i == j)
+                continue;
+            if (absDiff(x[i], x[j]) < range && absDiff(y[i], y[j]) < range) {
+                sum.sx += x[j];
+                sum.sy += y[j];
+                sum.count++;
+            }
+        }
+        if (sum.count >= 2)
+            break;
+    }
+    sample->x = sum.sx / (sum.count + 1);
+    sample->y = sum.sy / (sum.count + 1);
+    sample->touch = 1;
+    sample->validity = sum.count >= 2 ? 0 : 3;
+    return 1;
 }
 #endif
 

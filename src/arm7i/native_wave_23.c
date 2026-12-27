@@ -3431,7 +3431,6 @@ end:
 }
 #endif
 
-/* NEAR 0x02fbf898: 596/596, 17 words: only count(ROM r5)/idx(ROM r6) register swap; greedy decl-order search fixed spill slots; size temp/types tried */
 #if ARM7I_FUNCTION == 0x02fbf898
 struct Vol02FBF898;
 typedef u32 (*Run02FBF898)(struct Vol02FBF898* v, u32 cl, u32* next, u32 n, u32* eof);
@@ -3440,9 +3439,9 @@ struct Vol02FBF898 { u8 pad0[40]; u32 fatBits; u8 pad2c[92 - 44]; u32 spcShift; 
 struct Ent02FBF898 { u8 pad[28]; u32 size; };
 struct File02FBF898 { struct Vol02FBF898* vol; struct Ent02FBF898* ent; };
 struct Fd02FBF898 { struct File02FBF898* file; };
-extern void func_02fbe3f0(int code);
-extern u32 func_02fba890(struct Vol02FBF898* v, struct Ent02FBF898* e);
-int ARM7i_02FBF898(struct Fd02FBF898* fd, u32 pos, void* out, u32 bufSize, u32* skip)
+extern int ARM7i_Set_02FBE3F0(u32 code);
+extern u32 ARM7i_ReadSplitIndex(struct Vol02FBF898* v, struct Ent02FBF898* e);
+int ARM7I_02FBF898(struct Fd02FBF898* fd, u32 pos, void* out, u32 bufSize, u32* skip)
 {
     u32 eof;
     u32 next;
@@ -3450,7 +3449,6 @@ int ARM7i_02FBF898(struct Fd02FBF898* fd, u32 pos, void* out, u32 bufSize, u32* 
     u32 csize;
     struct Vol02FBF898* vol;
     u32 count = 0;
-    u32 size;
     u32 shift;
     u32 rem;
     u32 idx;
@@ -3461,31 +3459,31 @@ int ARM7i_02FBF898(struct Fd02FBF898* fd, u32 pos, void* out, u32 bufSize, u32* 
     struct Ent02FBF898* ent;
     u32 got;
     u32 j;
-    func_02fbe3f0(0);
+    ARM7i_Set_02FBE3F0(0);
     if (out == 0 || ((u32)out & 3) != 0) {
-        func_02fbe3f0(9);
+        ARM7i_Set_02FBE3F0(9);
         return 0;
     }
     if (fd == 0) {
-        func_02fbe3f0(9);
+        ARM7i_Set_02FBE3F0(9);
         return 0;
     }
     vol = fd->file->vol;
     ent = fd->file->ent;
     shift = vol->spcShift + 9;
-    csize = 1 << shift;
-    size = ent->size;
-    if (size == 0)
+    csize = 1u << shift;
+    idx = ent->size;
+    if (idx == 0)
         goto end;
     rem = pos % csize;
-    if (rem == 0 && pos == size) {
+    if (rem == 0 && pos == idx) {
         idx = pos >> shift;
         n = idx;
     } else {
         idx = pos >> shift;
         n = idx + 1;
     }
-    cur = next = func_02fba890(vol, ent);
+    cur = next = ARM7i_ReadSplitIndex(vol, ent);
     k = 0;
     if (rem == 0 && pos == fd->file->ent->size)
         idx--;
@@ -3494,7 +3492,7 @@ int ARM7i_02FBF898(struct Fd02FBF898* fd, u32 pos, void* out, u32 bufSize, u32* 
     else
         cap = bufSize >> 1;
     if (cap == 0) {
-        func_02fbe3f0(9);
+        ARM7i_Set_02FBE3F0(9);
         return 0;
     }
     if (idx >= cap) {
@@ -3509,7 +3507,7 @@ int ARM7i_02FBF898(struct Fd02FBF898* fd, u32 pos, void* out, u32 bufSize, u32* 
         eof = 0;
         got = vol->ops->run(vol, cur, &next, n, &eof);
         if (got == 0) {
-            func_02fbe3f0(101);
+            ARM7i_Set_02FBE3F0(101);
             goto end;
         }
         for (j = 0; j < got; j++) {
@@ -3523,7 +3521,7 @@ int ARM7i_02FBF898(struct Fd02FBF898* fd, u32 pos, void* out, u32 bufSize, u32* 
         }
         n -= got;
         if (n != 0 && eof != 0) {
-            func_02fbe3f0(101);
+            ARM7i_Set_02FBE3F0(101);
             goto end;
         }
         cur = next;

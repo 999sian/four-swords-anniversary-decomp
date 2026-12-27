@@ -643,7 +643,6 @@ void ARM7I_02FC64E8(void)
 }
 #endif
 
-/* NEAR (not registered): 1592/1596 bytes: ROM materialises off << 3 into a callee-saved reg before the second byte read; mwcc folds it into the later sub */
 #if ARM7I_FUNCTION == 0x02f9f640
 #define SHARED_PTR (*(u8**)0x0380fff4)
 struct Bits02F9F640 { u16 lo : 6; u16 b6 : 1; u16 hi : 9; };
@@ -670,7 +669,7 @@ extern void ARM7i_02F9DEEC(void);
 extern int ARM7i_Set354_02F96BCC(u32 value);
 extern int ARM7i_SendProbe_02F9ADC4(u8* rx);
 extern void ARM7i_02FA1904(u16 a, u8* rx, u8* p);
-void ARM7i_02F9F640(u8* rx)
+void ARM7I_02F9F640(u8* rx)
 {
     u8* w = SHARED_PTR;
     u8* s344;
@@ -780,39 +779,42 @@ void ARM7i_02F9F640(u8* rx)
             }
         }
     case 3: {
-        u64 t;
-        u16* th;
+        union Timestamp { u64 value; u16 part[4]; };
+        union Timestamp stamp;
+        union Timestamp* th;
         u32 period;
-        u16 now[4];
-        u16 now2[4];
+        union Timestamp first;
+        union Timestamp second;
         int e;
         F16(s344, 0x80) = 0;
         ARM7i_02F98D24(idx);
-        th = (u16*)&t;
-        t = *(u64*)(rx + 0x2c);
+        th = (void*)&stamp;
+        stamp.value = *(u64*)(rx + 0x2c);
         period = F16(s344, 0x6e) << 10;
-        t = (t / period + 1) * period;
-        REG16(0x048080f6) = th[3];
-        REG16(0x048080f4) = th[2];
-        REG16(0x048080f2) = th[1];
-        REG16(0x048080f0) = th[0] | 1;
+        stamp.value /= period;
+        stamp.value++;
+        stamp.value *= period;
+        REG16(0x048080f6) = th->part[3];
+        REG16(0x048080f4) = th->part[2];
+        REG16(0x048080f2) = th->part[1];
+        REG16(0x048080f0) = th->part[0] | 1;
         if (F16(s344, 0xc) == 2 && F16(s344, 0x1a) != 0) {
             u32 d;
-            t -= period;
+            stamp.value -= period;
             e = func_037c6ec0();
-            now[0] = REG16(0x048080f8);
-            now[1] = REG16(0x048080fa);
-            now[2] = REG16(0x048080fc);
-            now[3] = REG16(0x048080fe);
-            now2[0] = REG16(0x048080f8);
-            now2[1] = REG16(0x048080fa);
-            now2[2] = REG16(0x048080fc);
-            now2[3] = REG16(0x048080fe);
+            first.part[0] = REG16(0x048080f8);
+            first.part[1] = REG16(0x048080fa);
+            first.part[2] = REG16(0x048080fc);
+            first.part[3] = REG16(0x048080fe);
+            second.part[0] = REG16(0x048080f8);
+            second.part[1] = REG16(0x048080fa);
+            second.part[2] = REG16(0x048080fc);
+            second.part[3] = REG16(0x048080fe);
             func_037c6ed4(e);
-            if (now[0] < now2[0])
-                d = (*(u64*)now - t) >> 10;
+            if (first.part[0] < second.part[0])
+                d = (first.value - stamp.value) >> 10;
             else
-                d = (*(u64*)now2 - t) >> 10;
+                d = (second.value - stamp.value) >> 10;
             if (d < F16(s31c, 0x20))
                 REG16(0x04808134) = F16(s31c, 0x20) - d;
             else
@@ -821,7 +823,7 @@ void ARM7i_02F9F640(u8* rx)
         if (F16(s344, 8) == 0x40 && info.p24 != 0 && F16(s344, 0xe) == 1) {
             u8 c = ARM7i_ReadByte_02F97C0C(info.p24 + 2);
             u32 off;
-            u32 base;
+            u64 base;
             u32 end;
             u32 aid;
             if (F16(s344, 0x76) != c)
@@ -836,7 +838,7 @@ void ARM7i_02F9F640(u8* rx)
             end = off + ARM7i_ReadByte_02F97C0C(info.p24 + 1) - 3;
             aid = F16(s344, 0x6a);
             if (aid >= off * 8 && aid <= end * 8) {
-                u32 bit = aid - base;
+                u32 bit = aid - (u32)base;
                 if (ARM7i_ReadByte_02F97C0C(info.p24 + 5 + (bit >> 3)) & (1 << (bit & 7))) {
                     F16(s344, 0x8e) |= 2;
                     ARM7i_02F9DEEC();

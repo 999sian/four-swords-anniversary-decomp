@@ -4192,191 +4192,6 @@ _L02f92938:
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x02f93550
-#pragma thumb off
-extern void ARM7i_02F90A38(void);
-extern void ARM7i_02F95330(void);
-extern void ARM7i_02FAC8E0(void);
-extern void ARM7i_02FACA70(void);
-extern void ARM7i_02FACCB0(void);
-extern void ARM7i_02FACD4C(void);
-extern void ARM7i_02FAD228(void);
-extern void func_037c3dac(void);
-extern void func_037c7798(void);
-/* rom: 0x02f93550; 636 bytes; arm. */
-asm void ARM7I_02F93550(void)
-{
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x68
-    ldr r1, [pc, #0x260]
-    mov r10, r0
-    ldr r0, [r1, #0x2d4]
-    mov r4, #0
-    ldr r7, [r0, #0x28]
-    ldr r2, [r10, #0x18]
-    mov r0, #0xd
-    str r2, [r1, #0x2d8]
-    str r0, [sp, #0x20]
-    ldr r2, [r10, #4]
-    add sb, sp, #0x20
-    mov r0, r7
-    mov r1, sb
-    ldr r6, [pc, #0x230]
-    str r2, [sp, #0x24]
-    mov r5, #1
-    mov r11, r4
-    mov r8, r4
-    bl ARM7i_02FAD228
-    cmp r0, #0
-    bne _L02f93774
-    mov r0, #0xa
-    str r0, [sp, #0x20]
-    ldr r2, [r10, #8]
-    mov r0, r7
-    mov r1, sb
-    str r2, [sp, #0x24]
-    bl ARM7i_02FAD228
-    cmp r0, #0
-    bne _L02f93774
-    mov r0, #3
-    str r0, [sp, #0x20]
-    ldr r2, [r10, #0xc]
-    mov r0, r7
-    mov r1, sb
-    str r2, [sp, #0x24]
-    bl ARM7i_02FAD228
-    cmp r0, #0
-    bne _L02f93774
-    mov r0, #8
-    str r0, [sp, #0x20]
-    ldr r2, [r10, #0x10]
-    mov r0, r7
-    mov r1, sb
-    str r2, [sp, #0x24]
-    bl ARM7i_02FAD228
-    cmp r0, #0
-    bne _L02f93774
-    mov r0, #5
-    str r0, [sp, #0x20]
-    ldr r2, [r10, #0x14]
-    mov r0, r7
-    mov r1, sb
-    str r2, [sp, #0x24]
-    bl ARM7i_02FAD228
-    cmp r0, #0
-    bne _L02f93774
-    mov r0, r7
-    mov r1, r8
-    bl ARM7i_02FACD4C
-    cmp r0, #0
-    bne _L02f93774
-    add r0, sp, #0x18
-    mov r1, #6
-    bl func_037c3dac
-    ldrb r0, [r10, #2]
-    orr sb, r5, #4
-    cmp r0, #1
-    beq _L02f93694
-    add r1, sp, #0x18
-    mov r2, #6
-    add r0, r10, #0x20
-    bl func_037c7798
-    cmp r0, #0
-    addeq r0, r6, #0x2000
-    ldreq r0, [r0, #0x2d4]
-    orreq sb, sb, #8
-    streq r5, [r0, #0xa0]
-    beq _L02f936a0
-_L02f93694:
-    add r0, r6, #0x2000
-    ldr r0, [r0, #0x2d4]
-    str r4, [r0, #0xa0]
-_L02f936a0:
-    mov r0, #0xc8
-    str r0, [sp]
-    str r0, [sp, #4]
-    ldr r1, [pc, #0x114]
-    str r0, [sp, #8]
-    mov r4, #0
-    str r4, [sp, #0xc]
-    mov r0, r7
-    mov r2, r1
-    mov r3, r1
-    str sb, [sp, #0x10]
-    bl ARM7i_02FAC8E0
-    cmp r0, #0
-    bne _L02f93774
-    add r0, r6, #0x2000
-    ldr r0, [r0, #0x2d4]
-    ldr r0, [r0, #0xa0]
-    cmp r0, #1
-    beq _L02f936fc
-    ldrh r0, [r10, #0x52]
-    bl ARM7i_02F95330
-    strh r0, [sp, #0x28]
-    mov r4, #1
-_L02f936fc:
-    mov r5, #2
-    add sb, sp, #0x28
-    mov r0, r7
-    mov r2, r5
-    mov r3, r4
-    mov r1, #0
-    str sb, [sp]
-    bl ARM7i_02FACCB0
-    cmp r0, #0
-    bne _L02f93774
-    ldrb r0, [r10, #2]
-    cmp r0, #0
-    beq _L02f9373c
-    cmp r0, #1
-    moveq r8, r5
-    b _L02f93740
-_L02f9373c:
-    mov r8, #1
-_L02f93740:
-    ldrh r0, [r10, #0x52]
-    bl ARM7i_02F95330
-    str r0, [sp]
-    add r0, r10, #0x20
-    str r0, [sp, #4]
-    ldrh r2, [r10, #0x26]
-    mov r0, r7
-    mov r1, r8
-    and r2, r2, #0xff
-    add r3, r10, #0x28
-    bl ARM7i_02FACA70
-    cmp r0, #0
-    beq _L02f937b4
-_L02f93774:
-    add r0, r6, #0x2000
-    ldr r2, [r0, #0x2d8]
-    cmp r2, #0
-    beq _L02f937ac
-    mov r1, #0x18
-    mov r0, #9
-    strh r1, [sp, #0x14]
-    strh r0, [sp, #0x16]
-    beq _L02f937a4
-    add r0, sp, #0x14
-    mov lr, pc
-    bx r2
-_L02f937a4:
-    add r0, r6, #0x2000
-    str r11, [r0, #0x2d8]
-_L02f937ac:
-    mov r0, #0x18
-    bl ARM7i_02F90A38
-_L02f937b4:
-    add sp, sp, #0x68
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x02fd0d30 /* literal loaded at 0x02f93558 */
-    dcd 0x02fced30 /* literal loaded at 0x02f9358c */
-    dcd 0x0000ffff /* literal loaded at 0x02f936ac */
-}
-#endif
-
 #if ARM7I_FUNCTION == 0x02f983ec
 #pragma thumb off
 extern void ARM7i_ReadRf_02F974BC(void);
@@ -4662,624 +4477,6 @@ _L02f98b94:
     ldmia sp!, {r3, r4, r5, r6, r7, lr}
     bx lr
     dcd 0x0380fff4 /* literal loaded at 0x02f98adc */
-}
-#endif
-
-#if ARM7I_FUNCTION == 0x02f9cd40
-#pragma thumb off
-extern void ARM7i_02F98A6C(void);
-extern void ARM7i_02F98E98(void);
-extern void ARM7i_02F98F84(void);
-extern void ARM7i_02F9CD08(void);
-extern void ARM7i_02F9CF68(void);
-extern void ARM7i_02F9D0C4(void);
-extern void ARM7i_Get_02F98E78(void);
-extern void ARM7i_Set354_02F96BCC(void);
-extern void func_037c0c10(void);
-extern void func_037c4364(void);
-extern void func_037c43d4(void);
-/* rom: 0x02f9cd40; 552 bytes; arm. */
-asm void ARM7I_02F9CD40(void)
-{
-    stmfd sp!, {r1, r2, r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    ldr r1, [pc, #0x210]
-    mov r10, r0
-    ldr r2, [r1]
-    mov r0, #0xc
-    add r1, r2, #0x194
-    mla r6, r10, r0, r1
-    add r0, r2, #0x2c
-    add r4, r0, #0x400
-    mov r0, #0x14
-    ldrh r1, [r6, #8]
-    mla r5, r10, r0, r4
-    cmp r1, #0
-    add r11, r2, #0x344
-    beq _L02f9cf54
-    mov r0, #0x1000000
-    bl func_037c43d4
-    ldrh r1, [r5]
-    str r0, [sp]
-    cmp r1, #0
-    beq _L02f9cd98
-    b _L02f9cf50
-_L02f9cd98:
-    ldr r7, [r6]
-    mvn r0, #0
-    str r0, [sp, #8]
-_L02f9cda4:
-    ldr r0, [sp, #8]
-    cmp r7, r0
-    bne _L02f9cdb4
-    b _L02f9cf4c
-_L02f9cdb4:
-    mov r0, r7
-    str r7, [sp, #4]
-    bl func_037c0c10
-    mov r1, r7
-    add r8, r1, #0x10
-    mov r7, r0
-    ldrh sb, [r8, #2]
-    mov r0, r8
-    bl ARM7i_02F9D0C4
-    cmp r0, #0
-    beq _L02f9ce18
-    ldrh r1, [r4, #0xae]
-    mov r0, r8
-    add r1, r1, #1
-    strh r1, [r4, #0xae]
-    mov r1, #2
-    strh r1, [r8, #8]
-    ldrh r2, [r5, #4]
-    mov r1, #0
-    add r2, r2, #1
-    strh r2, [r5, #4]
-    ldr r2, [r5, #0x10]
-    mov lr, pc
-    bx r2
-    b _L02f9cda4
-_L02f9ce18:
-    cmp r10, #0
-    beq _L02f9ce38
-    cmp r10, #1
-    bne _L02f9ce78
-    mov r0, sb
-    bl ARM7i_Get_02F98E78
-    cmp r0, #0x40
-    bne _L02f9ce78
-_L02f9ce38:
-    mov r0, sb
-    bl ARM7i_02F98E98
-    cmp r0, #0
-    beq _L02f9cda4
-    mov r0, sb
-    bl ARM7i_Get_02F98E78
-    cmp r0, #0x40
-    beq _L02f9ce78
-    mov r2, #2
-    mov r0, r6
-    sub r1, r8, #0x10
-    strh r2, [r8, #8]
-    bl ARM7i_02F9CD08
-    mov r0, r8
-    bl ARM7i_02F98A6C
-    b _L02f9cda4
-_L02f9ce78:
-    mov r0, #1
-    strh r0, [r5]
-    ldrh r0, [r5, #2]
-    add r0, r0, #1
-    strh r0, [r5, #2]
-    str r8, [r5, #0xc]
-    ldrh r0, [r11, #0x10]
-    ldr r4, [r5, #8]
-    cmp r0, #0
-    bne _L02f9cea8
-    mov r0, #2
-    bl ARM7i_Set354_02F96BCC
-_L02f9cea8:
-    ldr r1, [sp, #4]
-    mov r0, r4
-    bl ARM7i_02F9CF68
-    ldrh r0, [r11, #0xc]
-    cmp r0, #1
-    bne _L02f9cef8
-    cmp sb, #0
-    bne _L02f9ced4
-    ldrh r0, [r6, #8]
-    cmp r0, #1
-    bhi _L02f9ceec
-_L02f9ced4:
-    cmp sb, #0
-    beq _L02f9cef8
-    mov r0, sb
-    bl ARM7i_02F98F84
-    cmp r0, #1
-    bls _L02f9cef8
-_L02f9ceec:
-    ldrh r0, [r4, #0xc]
-    orr r0, r0, #0x2000
-    strh r0, [r4, #0xc]
-_L02f9cef8:
-    ldr r1, [pc, #0x60]
-    ldr r0, [pc, #0x60]
-    ldrh r5, [r8, #0x14]
-    and r2, r4, r1
-    and r1, r5, #0xc
-    cmp r1, #4
-    mov r1, r2, lsr #1
-    add r3, r0, r10, lsl #2
-    moveq r0, r1, lsl #0x10
-    moveq r0, r0, lsr #0x10
-    orreq r0, r0, #0xa000
-    streqh r0, [r3]
-    beq _L02f9cf4c
-    and r0, r5, #0xfc
-    cmp r0, #0x50
-    mov r0, r1, lsl #0x10
-    mov r0, r0, lsr #0x10
-    orreq r0, r0, #0x9000
-    streqh r0, [r3]
-    orrne r0, r0, #0x8000
-    strneh r0, [r3]
-_L02f9cf4c:
-    ldr r0, [sp]
-_L02f9cf50:
-    bl func_037c4364
-_L02f9cf54:
-    ldmia sp!, {r1, r2, r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x0380fff4 /* literal loaded at 0x02f9cd44 */
-    dcd 0x00003fff /* literal loaded at 0x02f9cef8 */
-    dcd 0x048080a0 /* literal loaded at 0x02f9cefc */
-}
-#endif
-
-#if ARM7I_FUNCTION == 0x02f9f640
-#pragma thumb off
-extern void ARM7i_02F96830(void);
-extern void ARM7i_02F97A9C(void);
-extern void ARM7i_02F98844(void);
-extern void ARM7i_02F98BBC(void);
-extern void ARM7i_02F98CC4(void);
-extern void ARM7i_02F98D24(void);
-extern void ARM7i_02F9DEEC(void);
-extern void ARM7i_02F9FFE8(void);
-extern void ARM7i_02FA0A28(void);
-extern void ARM7i_02FA1904(void);
-extern void ARM7i_CopyThreeHalfwords(void);
-extern void ARM7i_ReadByte_02F97C0C(void);
-extern void ARM7i_SendProbe_02F9ADC4(void);
-extern void ARM7i_Set354_02F96BCC(void);
-extern void ARM7i_Set3B2_02F96608(void);
-extern void ARM7i_Set3B8_02F96660(void);
-extern void ARM7i_SetBeaconPeriod_02F9607C(void);
-extern void _ll_udiv(void);
-extern void func_037c072c(void);
-extern void func_037c6ec0(void);
-extern void func_037c6ed4(void);
-extern void func_037c7460(void);
-extern void func_037c74b4(void);
-/* rom: 0x02f9f640; 1596 bytes; arm. */
-asm void ARM7I_02F9F640(void)
-{
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x4c
-    ldr r1, [pc, #0x60c]
-    mov r10, r0
-    ldr r3, [r1]
-    add r0, r10, #0x1e
-    ldr r2, [r3, #0x574]
-    add r1, r3, #4
-    add r2, r2, #1
-    str r2, [r3, #0x574]
-    add r7, r3, #0x344
-    add r4, r1, #0x400
-    add r8, r3, #0x31c
-    add sb, r3, #0x17c
-    mov r6, #0
-    bl ARM7i_02F98844
-    mov r11, r0
-    mov r0, r11, lsl #0x10
-    mov r0, r0, lsr #0x10
-    strh r0, [r10, #2]
-    cmp r11, #0xff
-    beq _L02f9fc50
-    ldrh r1, [r10, #0x12]
-    bl ARM7i_02F98BBC
-    ldrh r5, [r10, #6]
-    cmp r5, #0xc
-    bls _L02f9fc50
-    add r1, sp, #0x20
-    mov r0, r6
-    mov r2, #0x2c
-    bl func_037c74b4
-    add r2, r10, #0x38
-    sub r1, r5, #0xc
-    mov r0, #2
-    str r2, [sp, #0x20]
-    strh r1, [sp, #0x28]
-    strh r0, [sp, #0x2a]
-    ldrh r0, [r7, #0x1e]
-    cmp r0, #0
-    ldreqh r0, [sp, #0x2a]
-    orreq r0, r0, #1
-    streqh r0, [sp, #0x2a]
-    mov r0, #0x38
-    strh r0, [sp, #0x2c]
-    ldrh r1, [r10, #8]
-    add r0, sp, #0x20
-    strh r1, [sp, #0x24]
-    ldrh r1, [r10, #0x36]
-    strh r1, [sp, #0x26]
-    bl ARM7i_02FA0A28
-    ldr r5, [sp, #0x40]
-    cmp r5, #0
-    beq _L02f9f744
-    ldrh r0, [r10, #0x16]
-    tst r0, #0x8000
-    beq _L02f9f744
-    add r0, r5, #6
-    bl ARM7i_ReadByte_02F97C0C
-    str r0, [sp]
-    add r0, r5, #7
-    bl ARM7i_ReadByte_02F97C0C
-    ldr r1, [sp]
-    ldr r2, [pc, #0x520]
-    add r0, r1, r0, lsl #8
-    strh r0, [r2]
-_L02f9f744:
-    ldrh r1, [r4]
-    cmp r1, #0x13
-    ldreq r0, [r4, #0x18]
-    ldreqh r0, [r0, #0x38]
-    cmpeq r0, #1
-    bne _L02f9f77c
-    ldrh r0, [sp, #0x2a]
-    and r0, r0, #9
-    cmp r0, #9
-    bne _L02f9fc38
-    add r1, sp, #0x20
-    mov r0, r10
-    bl ARM7i_02F9FFE8
-    b _L02f9fc38
-_L02f9f77c:
-    ldrh r0, [sp, #0x2a]
-    tst r0, #8
-    beq _L02f9fc38
-    cmp r1, #0x21
-    bne _L02f9f904
-    bl ARM7i_02F97A9C
-    ldrh r0, [sp, #0x2a]
-    and r0, r0, #0x30
-    cmp r0, #0x30
-    movne r0, #0xc
-    strneh r0, [r4, #4]
-    movne r0, #0xa
-    strneh r0, [r4, #6]
-    bne _L02f9f8e0
-    ldrh r0, [r10, #0x34]
-    cmp r0, #0x3e8
-    movhi r0, #0xc
-    strhih r0, [r4, #4]
-    movhi r0, #1
-    strhih r0, [r4, #6]
-    bhi _L02f9f8e0
-    mov r1, #0
-    strh r1, [r4, #4]
-    ldrh r0, [sp, #0x2c]
-    tst r0, #2
-    beq _L02f9f7f8
-    ldrh r0, [sp, #0x2a]
-    tst r0, #2
-    bne _L02f9f7f8
-    ldrh r0, [sp, #0x32]
-    bl ARM7i_02F96830
-_L02f9f7f8:
-    ldrh r1, [sp, #0x36]
-    mov r0, r11
-    bl ARM7i_02F98CC4
-    ldrh r0, [r7, #0xc]
-    cmp r0, #2
-    bne _L02f9f888
-    ldr r5, [sp, #0x48]
-    cmp r5, #0
-    beq _L02f9f874
-    add r0, r5, #6
-    bl ARM7i_ReadByte_02F97C0C
-    str r0, [sp, #4]
-    add r0, r5, #7
-    bl ARM7i_ReadByte_02F97C0C
-    ldr r1, [sp, #4]
-    add r0, r1, r0, lsl #8
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    mov r1, #1
-    bl ARM7i_SetBeaconPeriod_02F9607C
-    ldr r0, [sp, #0x48]
-    add r0, r0, #8
-    bl ARM7i_ReadByte_02F97C0C
-    mov r5, r0
-    ldr r0, [sp, #0x48]
-    add r0, r0, #9
-    bl ARM7i_ReadByte_02F97C0C
-    add r1, r5, r0, lsl #8
-    ldr r0, [pc, #0x3f4]
-    strh r1, [r0]
-    b _L02f9f888
-_L02f9f874:
-    ldr r0, [pc, #0x3ec]
-    mov r1, #1
-    bl ARM7i_SetBeaconPeriod_02F9607C
-    ldr r0, [pc, #0x3dc]
-    strh r6, [r0]
-_L02f9f888:
-    ldr r0, [sp, #0x44]
-    add r0, r0, #3
-    bl ARM7i_ReadByte_02F97C0C
-    bl ARM7i_Set3B8_02F96660
-    ldr r0, [sp, #0x44]
-    add r0, r0, #2
-    bl ARM7i_ReadByte_02F97C0C
-    strh r0, [r7, #0x76]
-    ldrh r0, [r10, #0x34]
-    bl ARM7i_Set3B2_02F96608
-    mov r0, #1
-    strh r0, [r7, #0x12]
-    strh r0, [r7, #0x1a]
-    ldrh r0, [r7, #0xc]
-    cmp r0, #2
-    ldreq r0, [pc, #0x3a0]
-    moveq r1, #3
-    streqh r1, [r0]
-    ldr r1, [pc, #0x398]
-    ldrh r0, [r1]
-    orr r0, r0, #1
-    strh r0, [r1]
-_L02f9f8e0:
-    ldr r0, [r4, #0x1c]
-    add r1, r10, #0x1e
-    add r0, r0, #8
-    bl ARM7i_CopyThreeHalfwords
-    mov r2, #0x25
-    mov r0, #2
-    mov r1, #1
-    strh r2, [r4]
-    bl func_037c072c
-_L02f9f904:
-    ldrh r0, [r7, #0xc]
-    cmp r0, #2
-    beq _L02f9f91c
-    cmp r0, #3
-    beq _L02f9f9dc
-    b _L02f9fc20
-_L02f9f91c:
-    ldr r4, [sp, #0x48]
-    cmp r4, #0
-    beq _L02f9f9dc
-    add r0, r4, #6
-    bl ARM7i_ReadByte_02F97C0C
-    mov r5, r0
-    add r0, r4, #7
-    bl ARM7i_ReadByte_02F97C0C
-    add r0, r5, r0, lsl #8
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    mov r1, r6
-    bl ARM7i_SetBeaconPeriod_02F9607C
-    ldr r0, [sp, #0x48]
-    add r0, r0, #8
-    bl ARM7i_ReadByte_02F97C0C
-    mov r4, r0
-    ldr r0, [sp, #0x48]
-    add r0, r0, #9
-    bl ARM7i_ReadByte_02F97C0C
-    add r1, r4, r0, lsl #8
-    ldr r0, [pc, #0x2ec]
-    strh r1, [r0]
-    ldr r0, [sp, #0x48]
-    add r0, r0, #1
-    bl ARM7i_ReadByte_02F97C0C
-    sub r0, r0, #8
-    strh r0, [r7, #0xa0]
-    ldrh r0, [r7, #0xa0]
-    cmp r0, #0x80
-    strhih r6, [r7, #0xa0]
-    ldrh r2, [r7, #0xa0]
-    cmp r2, #0
-    beq _L02f9f9dc
-    ldr r0, [sp, #0x48]
-    ldr r1, [r7, #0x9c]
-    tst r0, #1
-    beq _L02f9f9cc
-    add r0, r0, #9
-    add r2, r2, #2
-    bl func_037c7460
-    mov r0, #1
-    strh r0, [r7, #0xa2]
-    b _L02f9f9dc
-_L02f9f9cc:
-    add r0, r0, #0xa
-    add r2, r2, #1
-    bl func_037c7460
-    strh r6, [r7, #0xa2]
-_L02f9f9dc:
-    mov r0, r11
-    strh r6, [r7, #0x80]
-    bl ARM7i_02F98D24
-    add r0, r10, #0x2c
-    add r11, sp, #0x18
-    ldmia r0, {r2, r3}
-    stmia r11, {r2, r3}
-    ldrh r0, [r7, #0x6e]
-    ldr r1, [sp, #0x1c]
-    mov r5, r0, lsl #0xa
-    ldr r0, [sp, #0x18]
-    mov r2, r5
-    mov r3, #0
-    bl _ll_udiv
-    adds r3, r0, #1
-    adc r2, r1, r6
-    umull r1, r0, r3, r5
-    mla r0, r2, r5, r0
-    str r0, [sp, #0x1c]
-    ldrh r0, [r11, #6]
-    ldr r4, [pc, #0x240]
-    str r1, [sp, #0x18]
-    strh r0, [r4]
-    ldrh r0, [r11, #4]
-    strh r0, [r4, #-2]
-    ldrh r0, [r11, #2]
-    strh r0, [r4, #-4]
-    ldrh r0, [r11]
-    orr r0, r0, #1
-    strh r0, [r4, #-6]
-    ldrh r0, [r7, #0xc]
-    cmp r0, #2
-    bne _L02f9fb2c
-    ldrh r0, [r7, #0x1a]
-    cmp r0, #0
-    beq _L02f9fb2c
-    ldr r0, [sp, #0x18]
-    ldr r1, [sp, #0x1c]
-    subs r2, r0, r5
-    mov r0, #0
-    sbc r0, r1, r0
-    str r2, [sp, #0x18]
-    str r0, [sp, #0x1c]
-    bl func_037c6ec0
-    ldrh r3, [r4, #2]
-    ldrh r2, [r4, #4]
-    ldrh r1, [r4, #6]
-    ldrh r11, [r4, #8]
-    ldrh r5, [r4, #2]
-    strh r3, [sp, #0x10]
-    ldrh r3, [r4, #4]
-    strh r2, [sp, #0x12]
-    ldrh r2, [r4, #6]
-    strh r1, [sp, #0x14]
-    ldrh r1, [r4, #8]
-    strh r5, [sp, #8]
-    strh r11, [sp, #0x16]
-    strh r3, [sp, #0xa]
-    strh r2, [sp, #0xc]
-    strh r1, [sp, #0xe]
-    bl func_037c6ed4
-    ldrh r1, [sp, #0x10]
-    ldrh r0, [sp, #8]
-    cmp r1, r0
-    bhs _L02f9faf0
-    ldr r1, [sp, #0x10]
-    ldr r0, [sp, #0x18]
-    ldr r2, [sp, #0x14]
-    b _L02f9fafc
-_L02f9faf0:
-    ldr r1, [sp, #8]
-    ldr r0, [sp, #0x18]
-    ldr r2, [sp, #0xc]
-_L02f9fafc:
-    subs r0, r1, r0
-    ldr r1, [sp, #0x1c]
-    sbc r1, r2, r1
-    ldrh r2, [r8, #0x20]
-    mov r0, r0, lsr #0xa
-    orr r0, r0, r1, lsl #22
-    cmp r0, r2
-    ldrlo r1, [pc, #0x158]
-    sublo r0, r2, r0
-    strloh r0, [r1]
-    ldrhs r0, [pc, #0x14c]
-    strhsh r6, [r0]
-_L02f9fb2c:
-    ldrh r0, [r7, #8]
-    cmp r0, #0x40
-    bne _L02f9fc20
-    ldr r1, [sp, #0x44]
-    cmp r1, #0
-    beq _L02f9fc20
-    ldrh r0, [r7, #0xe]
-    cmp r0, #1
-    bne _L02f9fc20
-    add r0, r1, #2
-    bl ARM7i_ReadByte_02F97C0C
-    ldrh r1, [r7, #0x76]
-    cmp r1, r0
-    strneh r0, [r7, #0x76]
-    strh r6, [r7, #0x8e]
-    cmp r0, #0
-    bne _L02f9fb8c
-    ldr r0, [sp, #0x44]
-    add r0, r0, #4
-    bl ARM7i_ReadByte_02F97C0C
-    tst r0, #1
-    ldrneh r0, [r7, #0x8e]
-    orrne r0, r0, #1
-    strneh r0, [r7, #0x8e]
-_L02f9fb8c:
-    ldr r0, [sp, #0x44]
-    add r0, r0, #4
-    bl ARM7i_ReadByte_02F97C0C
-    ldr r1, [sp, #0x44]
-    and r5, r0, #0xfe
-    add r0, r1, #1
-    mov r4, r5, lsl #3
-    bl ARM7i_ReadByte_02F97C0C
-    ldrh r1, [r7, #0x6a]
-    add r0, r5, r0
-    cmp r1, r5, lsl #3
-    sub r0, r0, #3
-    blo _L02f9fbfc
-    cmp r1, r0, lsl #3
-    bhi _L02f9fbfc
-    ldr r0, [sp, #0x44]
-    sub r4, r1, r4
-    add r0, r0, #5
-    add r0, r0, r4, lsr #3
-    bl ARM7i_ReadByte_02F97C0C
-    and r2, r4, #7
-    mov r1, #1
-    tst r0, r1, lsl r2
-    beq _L02f9fbfc
-    ldrh r0, [r7, #0x8e]
-    orr r0, r0, #2
-    strh r0, [r7, #0x8e]
-    bl ARM7i_02F9DEEC
-_L02f9fbfc:
-    ldrh r0, [sb, #0x20]
-    cmp r0, #0
-    ldreqh r0, [sb, #0x2c]
-    cmpeq r0, #0
-    ldreqh r0, [r7, #0x8e]
-    cmpeq r0, #0
-    bne _L02f9fc20
-    mov r0, #1
-    bl ARM7i_Set354_02F96BCC
-_L02f9fc20:
-    ldrh r0, [r8, #0x1e]
-    mov r0, r0, lsl #0x19
-    movs r0, r0, lsr #0x1f
-    beq _L02f9fc38
-    mov r0, r10
-    bl ARM7i_SendProbe_02F9ADC4
-_L02f9fc38:
-    ldr r2, [sp, #0x3c]
-    cmp r2, #0
-    beq _L02f9fc50
-    ldrh r0, [sp, #0x32]
-    mov r1, r10
-    bl ARM7i_02FA1904
-_L02f9fc50:
-    add sp, sp, #0x4c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x0380fff4 /* literal loaded at 0x02f9f648 */
-    dcd 0x0480810c /* literal loaded at 0x02f9f738 */
-    dcd 0x0380fff0 /* literal loaded at 0x02f9f868, 0x02f9f880, 0x02f9f970 */
-    dcd 0x0000ffff /* literal loaded at 0x02f9f874 */
-    dcd 0x04808048 /* literal loaded at 0x02f9f8c4 */
-    dcd 0x04808038 /* literal loaded at 0x02f9f8d0 */
-    dcd 0x048080f6 /* literal loaded at 0x02f9fa2c */
-    dcd 0x04808134 /* literal loaded at 0x02f9fb18, 0x02f9fb24 */
 }
 #endif
 
@@ -6121,273 +5318,6 @@ _L02fa187c:
     dcd 0x000005fc /* literal loaded at 0x02fa13c0 */
     dcd 0x00000622 /* literal loaded at 0x02fa1570 */
     dcd 0x000005e4 /* literal loaded at 0x02fa171c */
-}
-#endif
-
-#if ARM7I_FUNCTION == 0x02fa37e0
-#pragma thumb off
-extern char *ARM7I_02FA9B88(void *, char *, int *);
-extern void ARM7i_02FA2074(void);
-extern void ARM7i_AddKey_02FA34C0(void);
-extern void ARM7i_Alloc_02FA2150(void);
-extern void ARM7i_Free_02FA21E0(void);
-extern void _ll_udiv(void);
-extern void func_037c55cc(void);
-extern void func_037c66d8(void);
-extern void func_037c67bc(void);
-extern void func_037c70d4(void);
-extern void func_037c7668(void);
-/* rom: 0x02fa37e0; 912 bytes; arm. */
-asm void ARM7I_02FA37E0(void)
-{
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x14
-    ldr r5, [pc, #0x368]
-    mov r1, #0
-    ldr r0, [r5, #4]
-    mov r2, r1
-    ldr r11, [r0]
-    mov r3, r1
-    ldr r4, [pc, #0x354]
-    mov r0, #5
-    bl ARM7i_AddKey_02FA34C0
-    b _L02fa3b28
-_L02fa3810:
-    ldr r6, [r11, #0xf8]
-    cmp r2, #0
-    beq _L02fa3910
-    ldr r1, [r4]
-    add r0, r1, #0x2000
-    ldr r0, [r0, #0x28c]
-    cmp r0, #0
-    bne _L02fa3910
-    ldr r0, [r5]
-    cmp r0, r2
-    beq _L02fa3910
-    add r0, r1, #0x260
-    add r0, r0, #0x2000
-    bl func_037c67bc
-    ldr r0, [r4]
-    add r0, r0, #0x2000
-    ldr r0, [r0, #0x28c]
-    cmp r0, #0
-    bne _L02fa3910
-    add r0, sp, #8
-    bl ARM7i_02FA2074
-    ldr r8, [r5, #0x14]
-    ldr r0, [sp, #8]
-    ldr r2, [r8]
-    ldr r1, [r8, #4]
-    sub r7, r2, r0
-    ldr r0, [sp, #0xc]
-    ldr lr, [pc, #0x2dc]
-    subs ip, r1, r0
-    addmi r0, ip, #0x240
-    submi r7, r7, #1
-    addmi ip, r0, #0xf4000
-    cmp r7, #0
-    addlt r0, ip, #0x240
-    addlt ip, r0, #0xf4000
-    mov r3, #0
-    mov r0, r3
-    umull r10, sb, ip, lr
-    mla sb, ip, r0, sb
-    mov r1, ip, asr #0x1f
-    mla sb, r1, lr, sb
-    mov r0, r10, lsr #6
-    mov r2, #0x3e8
-    mov r1, sb, lsr #6
-    orr r0, r0, sb, lsl #26
-    movlt r7, #0
-    str r8, [r5]
-    bl _ll_udiv
-    str r8, [sp]
-    ldr lr, [pc, #0x288]
-    mov r8, r7, asr #0x1f
-    umull r10, sb, r7, lr
-    mla sb, r8, lr, sb
-    ldr r2, [r4]
-    mov ip, r0
-    add r0, r2, #0x260
-    mov r2, r10, lsr #6
-    orr r2, r2, sb, lsl #26
-    adds r7, ip, r2
-    adc r2, r1, sb, lsr #6
-    ldr r3, [pc, #0x260]
-    add r0, r0, #0x2000
-    mov r1, r7
-    bl func_037c66d8
-_L02fa3910:
-    ldr r0, [r4]
-    mov r7, #1
-    add r0, r0, #0x234
-    add r1, sp, #0x10
-    mov r2, r7
-    add r0, r0, #0x1000
-    bl func_037c55cc
-    cmp r0, #0
-    beq _L02fa3b28
-    ldr r1, [sp, #0x10]
-    add r0, r1, #1
-    cmp r0, #0x10
-    bhi _L02fa3b24
-    add r0, pc, r0, lsl #1
-    ldrh r0, [r0, #4]
-    add pc, pc, r0
-    /* 17 halfword switch offsets from 0x02fa3954, with original alignment. */
-    dcd 0x01d00020
-    dcd 0x0084002c
-    dcd 0x01d400e0
-    dcd 0x01d00028
-    dcd 0x01d401d4
-    dcd 0x01d0018c
-    dcd 0x00840084
-    dcd 0x00840084
-    dcd 0x00820084
-_L02fa3974:
-    str r7, [r5, #0x28]
-    b _L02fa3b28
-    b _L02fa3974
-    cmp r6, #0
-    beq _L02fa3b28
-    mov r6, #0
-    str r6, [r5, #0x2c]
-    b _L02fa39c8
-_L02fa3994:
-    ldr r1, [r5, #0x10]
-    ldr r0, [r1, r6, lsl #4]
-    cmp r0, #1
-    bne _L02fa39c4
-    add r3, r1, r6, lsl #4
-    ldmib r3, {r1, r2}
-    ldr r3, [r3, #0xc]
-    mov lr, pc
-    bx r3
-    ldr r0, [r5, #0x2c]
-    cmp r0, #0
-    bne _L02fa3b28
-_L02fa39c4:
-    add r6, r6, #1
-_L02fa39c8:
-    ldr r0, [r5, #0xc]
-    cmp r6, r0
-    blt _L02fa3994
-    b _L02fa3b28
-    ldr r0, [r4]
-    mov r6, #0
-    add r0, r0, #0x2000
-    str r1, [r0, #0x9c]
-    str r6, [r5, #0x2c]
-    b _L02fa3a24
-_L02fa39f0:
-    ldr r1, [r5, #0x10]
-    ldr r0, [r1, r6, lsl #4]
-    cmp r0, #2
-    bne _L02fa3a20
-    add r3, r1, r6, lsl #4
-    ldmib r3, {r1, r2}
-    ldr r3, [r3, #0xc]
-    mov lr, pc
-    bx r3
-    ldr r0, [r5, #0x2c]
-    cmp r0, #0
-    bne _L02fa3b28
-_L02fa3a20:
-    add r6, r6, #1
-_L02fa3a24:
-    ldr r0, [r5, #0xc]
-    cmp r6, r0
-    blt _L02fa39f0
-    b _L02fa3b28
-    mov r7, #0x18
-    mov r0, r7
-    bl ARM7i_Alloc_02FA2150
-    movs r6, r0
-    beq _L02fa3ac4
-    ldr r0, [r5]
-    cmp r0, #0
-    beq _L02fa3abc
-    mov r1, r6
-    mov r2, r7
-    bl func_037c7668
-    mov r7, #0
-    ldr r10, [r5]
-    ldr r0, [r5, #0x14]
-    mov sb, r7
-    b _L02fa3aa0
-_L02fa3a74:
-    ldr r8, [r0, #0x14]
-    cmp r0, r10
-    bne _L02fa3a98
-    cmp sb, #0
-    streq r8, [r5, #0x14]
-    strne r8, [sb, #0x14]
-    bl ARM7i_Free_02FA21E0
-    add r7, r7, #1
-    b _L02fa3a9c
-_L02fa3a98:
-    mov sb, r0
-_L02fa3a9c:
-    mov r0, r8
-_L02fa3aa0:
-    cmp r0, #0
-    bne _L02fa3a74
-    ldr r0, [r6, #8]
-    ldr r1, [r6, #0xc]
-    ldr r2, [r6, #0x10]
-    mov lr, pc
-    bx r2
-_L02fa3abc:
-    mov r0, r6
-    bl ARM7i_Free_02FA21E0
-_L02fa3ac4:
-    mov r0, #0
-    str r0, [r5]
-    ldr r0, [r4]
-    add r1, r0, #0x2000
-    mov r0, #0
-    str r0, [r1, #0x28c]
-    b _L02fa3b28
-    ldr r1, [r4]
-    ldr r0, [pc, #0x80]
-    add r1, r1, #0xa0
-    mov r3, #0
-    add r2, sp, #4
-    add r1, r1, #0x2000
-    str r3, [sp, #4]
-    bl ARM7I_02FA9B88
-    cmp r0, #0
-    bne _L02fa3b1c
-    ldr r1, [sp, #4]
-    cmp r1, #1
-    beq _L02fa3b1c
-    cmp r1, #2
-    bne _L02fa3b28
-_L02fa3b1c:
-    bl ARM7i_Free_02FA21E0
-    b _L02fa3b28
-_L02fa3b24:
-    bl func_037c70d4
-_L02fa3b28:
-    ldr r0, [r5, #0x28]
-    cmp r0, #0
-    bne _L02fa3b4c
-    ldr r2, [r5, #0x14]
-    cmp r2, #0
-    bne _L02fa3810
-    ldr r0, [r5, #0xc]
-    cmp r0, #0
-    bgt _L02fa3810
-_L02fa3b4c:
-    add sp, sp, #0x14
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x02fd40cc /* literal loaded at 0x02fa37e8 */
-    dcd 0x02fcbba0 /* literal loaded at 0x02fa3800 */
-    dcd 0x000082ea /* literal loaded at 0x02fa387c */
-    dcd 0x01ff6210 /* literal loaded at 0x02fa38d4 */
-    dcd 0x02fa3c08 /* literal loaded at 0x02fa3900 */
-    dcd 0x02fd40d0 /* literal loaded at 0x02fa3ae4 */
 }
 #endif
 
@@ -8600,355 +7530,6 @@ _L02fa7b8c:
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x02fa8730
-#pragma thumb off
-extern void ARM7i_02FA2314(void);
-extern void ARM7i_02FA340C(void);
-extern void ARM7i_02FA3FA0(void);
-extern void ARM7i_02FA6164(void);
-extern void ARM7i_02FA85F0(void);
-extern void ARM7i_CallOp50_02FA7C00(void);
-extern void ARM7i_Calloc_02FA2124(void);
-extern void ARM7i_Create_02FA604C(void);
-extern void ARM7i_Free_02FA21E0(void);
-extern void ARM7i_SetParam_02FA61A0(void);
-extern void ARM7i_SetWord104IfPresent_02FA6194(void);
-extern void ARM7i_SetWords140IfPresent_02FA6184(void);
-extern void ARM7i_Start_02FA83CC(void);
-extern void ARM7i_StrDup_02FA22D0(void);
-extern void func_037c7c80(void);
-extern void func_037c7ca0(void);
-/* rom: 0x02fa8730; 1216 bytes; arm. */
-asm void ARM7I_02FA8730(void)
-{
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x10
-    mov sb, r1
-    movs r10, r0
-    cmpne sb, #0
-    mov r5, #1
-    mov r11, #0
-    moveq r0, #0
-    beq _L02fa8ba0
-    mov r0, #0x134
-    bl ARM7i_Calloc_02FA2124
-    movs r6, r0
-    moveq r6, r11
-    strne r5, [r6, #0x11c]
-    cmp r6, #0
-    moveq r0, #0
-    beq _L02fa8ba0
-    ldr r7, [sb, #8]
-    mvneq r1, #0
-    beq _L02fa87e4
-    ldr r4, [pc, #0x424]
-    ldr r0, [r4]
-    cmp r0, #0
-    mvneq r1, #0
-    beq _L02fa87e4
-    cmp r7, #0
-    streq r0, [r6, #0xe4]
-    moveq r1, #0
-    beq _L02fa87e4
-    mov r8, #0
-    b _L02fa87d4
-_L02fa87ac:
-    ldr r1, [r0]
-    mov r0, r7
-    bl func_037c7ca0
-    cmp r0, #0
-    ldreq r0, [pc, #0x3e8]
-    moveq r1, #0
-    ldreq r0, [r0, r8, lsl #2]
-    streq r0, [r6, #0xe4]
-    beq _L02fa87e4
-    add r8, r8, #1
-_L02fa87d4:
-    ldr r0, [r4, r8, lsl #2]
-    cmp r0, #0
-    bne _L02fa87ac
-    mvn r1, #0
-_L02fa87e4:
-    cmp r1, #0
-    mvnlt r0, #0
-    blt _L02fa88f8
-    ldr r0, [sb]
-    cmp r0, #0
-    beq _L02fa8864
-    bl ARM7i_StrDup_02FA22D0
-    str r0, [r6, #0x8c]
-    bl ARM7i_02FA3FA0
-    str r0, [r6, #0x90]
-    cmp r0, #0
-    mvneq r0, #0
-    beq _L02fa88f8
-    ldr r1, [sb, #4]
-    cmp r1, #0
-    beq _L02fa883c
-    ldr r0, [r0, #0x18]
-    bl ARM7i_Free_02FA21E0
-    ldr r0, [sb, #4]
-    bl ARM7i_StrDup_02FA22D0
-    ldr r1, [r6, #0x90]
-    str r0, [r1, #0x18]
-_L02fa883c:
-    ldr r0, [sb, #0xc]
-    cmp r0, #0
-    beq _L02fa8874
-    ldr r0, [r6, #0x90]
-    ldr r0, [r0, #0x30]
-    bl ARM7i_Free_02FA21E0
-    ldr r1, [sb, #0xc]
-    ldr r0, [r6, #0x90]
-    str r1, [r0, #0x30]
-    b _L02fa8874
-_L02fa8864:
-    ldr r0, [sb, #4]
-    ldr r1, [sb, #0xc]
-    bl ARM7i_02FA340C
-    str r0, [r6, #0x90]
-_L02fa8874:
-    ldr r0, [r6, #0x90]
-    cmp r0, #0
-    mvneq r0, #0
-    beq _L02fa88f8
-    ldr r0, [sb, #0x10]
-    cmp r0, #0
-    mvneq r0, #0
-    beq _L02fa88f8
-    bl func_037c7c80
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    cmp r0, #0x64
-    mvnhs r0, #0
-    bhs _L02fa88f8
-    ldr r1, [sb, #0x10]
-    mov r4, #0x64
-    mov r2, r4
-    add r0, r6, #0x16
-    bl ARM7i_02FA2314
-    ldr r0, [sb, #0x14]
-    cmp r0, #0
-    beq _L02fa88f4
-    bl func_037c7c80
-    mov r0, r0, lsl #0x10
-    mov r0, r0, lsr #0x10
-    cmp r0, #0x10
-    subhs r0, r4, #0x65
-    bhs _L02fa88f8
-    ldr r1, [sb, #0x14]
-    add r0, r6, #0x7a
-    mov r2, #0x10
-    bl ARM7i_02FA2314
-_L02fa88f4:
-    mov r0, #0
-_L02fa88f8:
-    cmp r0, #0
-    bne _L02fa8b74
-    ldr r0, [r6, #0xe4]
-    ldr r7, [r10, #8]
-    ldr r2, [r0, #0x18]
-    cmp r2, #0
-    moveq r0, #0
-    beq _L02fa8928
-    mov r0, r6
-    add r1, r6, #0x16
-    mov lr, pc
-    bx r2
-_L02fa8928:
-    str r0, [r6, #0xd4]
-    cmp r0, #0
-    mvneq r0, #0
-    beq _L02fa8b6c
-    ldr r1, [r6, #0xe4]
-    ldr r3, [r6, #0x90]
-    ldr r2, [r1, #0x20]
-    ldr r1, [r3, #0x30]
-    cmp r2, #0
-    moveq r0, #0
-    beq _L02fa895c
-    mov lr, pc
-    bx r2
-_L02fa895c:
-    cmp r0, #0
-    mvnlt r0, #0
-    blt _L02fa8b6c
-    ldr r0, [r6, #0xe4]
-    ldr r1, [r0, #0x58]
-    cmp r1, #0
-    moveq r4, #0
-    beq _L02fa898c
-    ldr r0, [r6, #0xd4]
-    mov lr, pc
-    bx r1
-    mov r4, r0
-_L02fa898c:
-    cmp r4, #0
-    beq _L02fa89b8
-    mov r0, r4
-    add r1, r6, #0x16
-    bl func_037c7ca0
-    cmp r0, #0
-    beq _L02fa89b8
-    mov r1, r4
-    add r0, r6, #0x16
-    mov r2, #0x64
-    bl ARM7i_02FA2314
-_L02fa89b8:
-    mov r4, #0x4c
-    mov r0, r4
-    bl ARM7i_Calloc_02FA2124
-    cmp r0, #0
-    subeq r0, r4, #0x4d
-    beq _L02fa8a68
-    ldr r2, [pc, #0x1d8]
-    str r6, [r0]
-    str r2, [r0, #4]
-    ldr r1, [pc, #0x1d0]
-    ldr r2, [pc, #0x1d0]
-    str r1, [r0, #8]
-    str r2, [r0, #0xc]
-    ldr r1, [pc, #0x1c8]
-    ldr r2, [pc, #0x1c8]
-    str r1, [r0, #0x10]
-    str r2, [r0, #0x14]
-    ldr r1, [pc, #0x1c0]
-    ldr r2, [pc, #0x1c0]
-    str r1, [r0, #0x18]
-    str r2, [r0, #0x1c]
-    ldr r1, [pc, #0x1b8]
-    ldr r2, [pc, #0x1b8]
-    str r1, [r0, #0x20]
-    str r2, [r0, #0x24]
-    ldr r1, [pc, #0x1b0]
-    ldr r2, [pc, #0x1b0]
-    str r1, [r0, #0x28]
-    str r2, [r0, #0x2c]
-    ldr r1, [pc, #0x1a8]
-    ldr r2, [pc, #0x1a8]
-    str r1, [r0, #0x34]
-    str r2, [r0, #0x30]
-    ldr r1, [pc, #0x1a0]
-    ldr r2, [pc, #0x1a0]
-    str r1, [r0, #0x40]
-    ldr r1, [pc, #0x19c]
-    str r2, [r0, #0x44]
-    str r1, [r0, #0x48]
-    bl ARM7i_Create_02FA604C
-    str r0, [r6, #0xec]
-    cmp r0, #0
-    subeq r0, r4, #0x4d
-    movne r0, #0
-_L02fa8a68:
-    cmp r0, #0
-    mvnlt r0, #0
-    blt _L02fa8b6c
-    ldrsb r0, [r6, #0x7a]
-    add r2, r6, #0x7a
-    cmp r0, #0
-    ldr r0, [r6, #0xec]
-    moveq r2, #0
-    add r1, r6, #0x16
-    bl ARM7i_SetWords140IfPresent_02FA6184
-    ldr r0, [r6, #0xec]
-    ldr r1, [r6, #0xf0]
-    bl ARM7i_SetWord104IfPresent_02FA6194
-    ldr r0, [r6, #0x90]
-    ldr r2, [r0, #0x34]
-    cmp r2, #0
-    beq _L02fa8ac4
-    ldr r0, [r6, #0xec]
-    mov r1, r11
-    bl ARM7i_SetParam_02FA61A0
-    cmp r0, #0
-    subne r0, r11, #1
-    bne _L02fa8b6c
-_L02fa8ac4:
-    ldr r0, [r6, #0x90]
-    ldr r2, [r0, #0x38]
-    cmp r2, #0
-    beq _L02fa8aec
-    ldr r0, [r6, #0xec]
-    mov r1, r5
-    bl ARM7i_SetParam_02FA61A0
-    cmp r0, #0
-    subne r0, r5, #2
-    bne _L02fa8b6c
-_L02fa8aec:
-    ldr r0, [r6, #0x90]
-    ldr r2, [r0, #0x3c]
-    cmp r2, #0
-    beq _L02fa8b18
-    ldr r0, [r6, #0xec]
-    mov r4, #2
-    mov r1, r4
-    bl ARM7i_SetParam_02FA61A0
-    cmp r0, #0
-    subne r0, r4, #3
-    bne _L02fa8b6c
-_L02fa8b18:
-    mov r0, r6
-    mov r1, r7
-    bl ARM7i_Start_02FA83CC
-    cmp r0, #0
-    mvnlt r0, #0
-    blt _L02fa8b6c
-    ldr r0, [r6, #0xec]
-    add r1, r6, #0x10
-    bl ARM7i_02FA6164
-    mvns r0, #0
-    str r0, [r6, #0xf4]
-    beq _L02fa8b6c
-    add r1, sp, #0
-    mov r0, r6
-    bl ARM7i_CallOp50_02FA7C00
-    cmp r0, #0
-    bne _L02fa8b68
-    ldr r0, [sp, #0xc]
-    tst r0, #4
-    strne r5, [r6, #0x128]
-_L02fa8b68:
-    mov r0, #0
-_L02fa8b6c:
-    cmp r0, #0
-    beq _L02fa8b8c
-_L02fa8b74:
-    mov r0, r6
-    bl ARM7i_02FA85F0
-    mov r0, r6
-    bl ARM7i_Free_02FA21E0
-    mov r0, #0
-    b _L02fa8ba0
-_L02fa8b8c:
-    str r10, [r6]
-    ldr r1, [r10]
-    mov r0, r6
-    str r1, [r6, #4]
-    str r6, [r10]
-_L02fa8ba0:
-    add sp, sp, #0x10
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x02fcbd4c /* literal loaded at 0x02fa8780, 0x02fa87bc */
-    dcd 0x02fa8230 /* literal loaded at 0x02fa89d0 */
-    dcd 0x02fa823c /* literal loaded at 0x02fa89dc */
-    dcd 0x02fa81b4 /* literal loaded at 0x02fa89e0 */
-    dcd 0x02fa8250 /* literal loaded at 0x02fa89ec */
-    dcd 0x02fa8244 /* literal loaded at 0x02fa89f0 */
-    dcd 0x02fa82a0 /* literal loaded at 0x02fa89fc */
-    dcd 0x02fa7048 /* literal loaded at 0x02fa8a00 */
-    dcd 0x02fa825c /* literal loaded at 0x02fa8a0c */
-    dcd 0x02fa8268 /* literal loaded at 0x02fa8a10 */
-    dcd 0x02fa8160 /* literal loaded at 0x02fa8a1c */
-    dcd 0x02fa7f04 /* literal loaded at 0x02fa8a20 */
-    dcd 0x02fa80c8 /* literal loaded at 0x02fa8a2c */
-    dcd 0x02fa8200 /* literal loaded at 0x02fa8a30 */
-    dcd 0x02fa67d4 /* literal loaded at 0x02fa8a3c */
-    dcd 0x02fa67e4 /* literal loaded at 0x02fa8a40 */
-    dcd 0x02fa82e0 /* literal loaded at 0x02fa8a48 */
-}
-#endif
-
 #if ARM7I_FUNCTION == 0x02fa9100
 #pragma thumb off
 extern void ARM7I_02FA44D0(void);
@@ -10863,158 +9444,90 @@ _L02faeca0:
 
 #if ARM7I_FUNCTION == 0x02fb0a14
 #pragma thumb off
-extern void ARM7i_02FB0908(void);
-extern void ARM7i_02FB1DE0(void);
-extern void ARM7i_03040FE0(void);
-extern void ARM7i_03041668(void);
-extern void ARM7i_AllocBuffer_03041520(void);
-extern void ARM7i_GetWord0C_02FAAD10(void);
-extern void ARM7i_GetWord10_0304177C(void);
-extern void ARM7i_GetWord14_02FAAD08(void);
-extern void func_037c75d4(void);
-/* rom: 0x02fb0a14; 536 bytes; arm. */
-asm void ARM7I_02FB0A14(void)
+struct Dev03040FE0;
+struct ReceiveContext {
+    u8 pad[0x2c];
+    struct Dev03040FE0 **dev;
+    u32 pad30, mask, port;
+};
+struct ReceivePacket {
+    u32 pad[2];
+    u8 *buffer, *head, *data;
+    u32 capacity, length, type;
+    int result;
+    u32 pad24;
+    void (*callback)(void *arg, struct ReceivePacket *pkt);
+    void *arg;
+};
+/* The 16-byte status block follows the three driver hooks. */
+extern struct { u8 hooks[12], status[16]; } data_0304639c;
+extern struct { u8 pad[5], pending; } data_030463a8;
+extern struct { u8 type, flags; u16 length; } data_030463b0;
+extern int func_02fb0908(u8 *ctx);
+extern void func_037c75d4(void *dst, int value, u32 size);
+extern int ARM7i_03040FE0(struct Dev03040FE0 **dev, u32 port, void *data, u32 length, u32 mode, void *user);
+extern u8 *ARM7i_AllocBuffer_03041520(int size);
+extern u32 ARM7i_GetWord14_02FAAD08(const u32 *buf);
+extern u32 ARM7i_GetWord10_0304177C(const u32 *buf);
+extern u32 ARM7i_GetWord0C_02FAAD10(const u32 *buf);
+extern void ARM7i_03041668(u8 *buf);
+extern void ARM7i_02FB1DE0(u8 **dev);
+
+int ARM7I_02FB0A14(struct ReceiveContext *ctx)
 {
-    stmfd sp!, {r1, r2, r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    mov r10, r0
-    bl ARM7i_02FB0908
-    mov r7, r0
-    mov r8, #0
-    mov r6, #0x10
-    ldr r0, [pc, #0x1e8]
-    mov r1, r8
-    mov r2, r6
-    bl func_037c75d4
-    ldr r4, [pc, #0x1dc]
-    mov r5, #0x400
-    stmia sp, {r4, r8}
-    ldr r0, [r10, #0x2c]
-    ldr r2, [pc, #0x1c8]
-    mov r1, r5
-    mov r3, r6
-    bl ARM7i_03040FE0
-    add r11, r4, #1
-    str r11, [sp]
-    str r8, [sp, #4]
-    ldr r0, [r10, #0x2c]
-    ldr r2, [pc, #0x1a8]
-    mov r1, r5
-    mov r3, #4
-    bl ARM7i_03040FE0
-    ldr r0, [pc, #0x198]
-    mov r1, r8
-    mov r2, r6
-    bl func_037c75d4
-    stmia sp, {r4, r8}
-    ldr r0, [r10, #0x2c]
-    ldr r2, [pc, #0x180]
-    mov r1, r5
-    mov r3, r6
-    bl ARM7i_03040FE0
-    b _L02fb0bf0
-_L02fb0aa8:
-    mov r0, #0x600
-    bl ARM7i_AllocBuffer_03041520
-    movs r6, r0
-    mvneq r7, #0
-    beq _L02fb0c00
-    ldr r1, [pc, #0x160]
-    ldrb r1, [r1]
-    cmp r1, #9
-    mvnhs r7, #0
-    bhs _L02fb0c00
-    bl ARM7i_GetWord14_02FAAD08
-    mov r5, r0
-    str r6, [r5, #8]
-    mov r0, r6
-    bl ARM7i_GetWord10_0304177C
-    str r0, [r5, #0x10]
-    mov r0, r6
-    bl ARM7i_GetWord10_0304177C
-    str r0, [r5, #0xc]
-    mov r0, r6
-    bl ARM7i_GetWord0C_02FAAD10
-    str r0, [r5, #0x14]
-    ldr r0, [pc, #0x11c]
-    cmp r8, #0
-    ldrb r0, [r0]
-    moveq sb, #1
-    str r0, [r5, #0x1c]
-    str r8, [r5, #0x28]
-    ldr r0, [pc, #0x104]
-    ldr r2, [r10, #0x34]
-    ldrh r0, [r0, #2]
-    movne sb, r8
-    add r1, r0, #6
-    add r1, r1, r2
-    mvn r2, r2
-    ldr r0, [r5, #0x14]
-    and r3, r2, r1
-    cmp r3, r0
-    bls _L02fb0b6c
-    cmp r8, #0
-    beq _L02fb0ba4
-    mov r0, #0xe
-    str r0, [r5, #0x20]
-    ldr r0, [r5, #0x2c]
-    ldr r2, [r5, #0x28]
-    mov r1, r5
-    mov lr, pc
-    bx r2
-    b _L02fb0ba4
-_L02fb0b6c:
-    mov r0, r8
-    cmp sb, #0
-    moveq r0, r5
-    add r1, r4, #0x40
-    cmp sb, #0
-    addeq r1, r4, #0x50
-    str r1, [sp]
-    str r0, [sp, #4]
-    ldr r0, [r10, #0x2c]
-    ldr r1, [r10, #0x38]
-    ldr r2, [r5, #0x10]
-    bl ARM7i_03040FE0
-    cmp sb, #0
-    strne r0, [r5, #0x20]
-_L02fb0ba4:
-    mov r0, r6
-    bl ARM7i_03041668
-    ldr r0, [pc, #0x68]
-    mov r1, r8
-    mov r2, #0x10
-    bl func_037c75d4
-    stmia sp, {r4, r8}
-    ldr r0, [r10, #0x2c]
-    ldr r2, [pc, #0x50]
-    mov r1, #0x400
-    mov r3, #0x10
-    bl ARM7i_03040FE0
-    str r11, [sp]
-    str r8, [sp, #4]
-    ldr r0, [r10, #0x2c]
-    ldr r2, [pc, #0x34]
-    mov r1, #0x400
-    mov r3, #4
-    bl ARM7i_03040FE0
-_L02fb0bf0:
-    ldr r0, [pc, #0x30]
-    ldrb r0, [r0, #5]
-    cmp r0, #0
-    bne _L02fb0aa8
-_L02fb0c00:
-    cmp r7, #0
-    bne _L02fb0c10
-    ldr r0, [r10, #0x2c]
-    bl ARM7i_02FB1DE0
-_L02fb0c10:
-    mov r0, r7
-    ldmia sp!, {r1, r2, r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x030463a8 /* literal loaded at 0x02fb0a2c, 0x02fb0a4c, 0x02fb0a6c, 0x02fb0a7c, 0x02fb0a94, 0x02fb0bac, 0x02fb0bc4, 0x02fb0be0 */
-    dcd 0x00000259 /* literal loaded at 0x02fb0a3c */
-    dcd 0x030463b0 /* literal loaded at 0x02fb0abc, 0x02fb0b00, 0x02fb0b18 */
-    dcd 0x030463a8 /* literal loaded at 0x02fb0bf0 */
+    struct ReceivePacket *pkt;
+    u8 *buf;
+    int result;
+    result = func_02fb0908((u8 *)ctx);
+    func_037c75d4(data_0304639c.status, 0, 16);
+    ARM7i_03040FE0(ctx->dev, 0x400, data_0304639c.status, 16, 0x259, 0);
+    ARM7i_03040FE0(ctx->dev, 0x400, data_0304639c.status, 4, 0x25a, 0);
+    func_037c75d4(data_0304639c.status, 0, 16);
+    ARM7i_03040FE0(ctx->dev, 0x400, data_0304639c.status, 16, 0x259, 0);
+    while (data_030463a8.pending) {
+        buf = ARM7i_AllocBuffer_03041520(0x600);
+        if (!buf) {
+            result = -1;
+            break;
+        }
+        if (data_030463b0.type >= 9) {
+            result = -1;
+            break;
+        }
+        pkt = (struct ReceivePacket *)ARM7i_GetWord14_02FAAD08((const u32 *)buf);
+        pkt->buffer = buf;
+        pkt->data = (u8 *)ARM7i_GetWord10_0304177C((const u32 *)buf);
+        pkt->head = (u8 *)ARM7i_GetWord10_0304177C((const u32 *)buf);
+        pkt->capacity = ARM7i_GetWord0C_02FAAD10((const u32 *)buf);
+        pkt->type = data_030463b0.type;
+        pkt->callback = 0;
+        u32 length = data_030463b0.length + 6;
+        int sync;
+        if (!pkt->callback)
+            sync = 1;
+        else
+            sync = 0;
+        u32 mask = ctx->mask;
+        u32 size = (length + mask) & ~mask;
+        if (size > pkt->capacity) {
+            if (pkt->callback) {
+                pkt->result = 14;
+                pkt->callback(pkt->arg, pkt);
+            }
+        } else {
+            int rc = ARM7i_03040FE0(ctx->dev, ctx->port, pkt->data, size,
+                                    sync ? 0x299 : 0x2a9, sync ? 0 : pkt);
+            if (sync)
+                pkt->result = rc;
+        }
+        ARM7i_03041668(buf);
+        func_037c75d4(data_0304639c.status, 0, 16);
+        ARM7i_03040FE0(ctx->dev, 0x400, data_0304639c.status, 16, 0x259, 0);
+        ARM7i_03040FE0(ctx->dev, 0x400, data_0304639c.status, 4, 0x25a, 0);
+    }
+    if (!result)
+        ARM7i_02FB1DE0((u8 **)ctx->dev);
+    return result;
 }
 #endif
 
@@ -11131,252 +9644,137 @@ _L02fb1460:
 
 #if ARM7I_FUNCTION == 0x02fb2a54
 #pragma thumb off
-extern void ARM7I_02FB2D9C(void);
-extern void ARM7I_02FB33AC(void);
-extern void ARM7I_02FB3CEC(void);
-extern void ARM7i_02FB28C0(void);
-extern void ARM7i_02FB30A0(void);
-extern void ARM7i_02FB3170(void);
-extern void ARM7i_02FB39AC(void);
-extern void ARM7i_02FB3C50(void);
-extern void ARM7i_02FB51E4(void);
-extern void ARM7i_02FBC564(void);
-extern void ARM7i_All_02FB3218(void);
-extern void ARM7i_FillBytes(void);
-extern void ARM7i_LockPath_02FB6A34(void);
-extern void ARM7i_SetLowByteClearHigh_02FBAC38(void);
-extern void ARM7i_Unlock_02FB6B28(void);
-/* rom: 0x02fb2a54; 840 bytes; arm. */
-asm void ARM7I_02FB2A54(void)
+struct Volume;
+struct Ops { u8 pad[0x14]; int (*release)(struct Volume *v, u32 cl, u32 start, u32 end); };
+struct Volume { u8 pad[0x38]; u32 last; u8 pad3c[0x570 - 0x3c]; struct Ops *ops; };
+struct Stats {
+    u32 verbose, repair, recover;
+    struct Volume *volume;
+    u32 files, hidden, directories, freeClusters, badClusters, fileClusters, hiddenClusters, dirClusters;
+    u8 pad30[0x1c4 - 0x30];
+    u32 duplicates;
+    u32 lost[50];
+    int lostCount;
+    u32 lostSize;
+    u8 seen[0x2000];
+    u8 pad2298[0x24d4 - 0x2298];
+};
+struct Walk { u8 pad[0x4c4]; u32 errors, start, end, recount; };
+extern struct Stats data_02fd410c;
+extern struct Walk data_02fd610c;
+extern u8 data_02fd43a4[];
+extern u8 *data_02fdcd00;
+extern u8 *ARM7i_FillBytes(u8 *dst, u8 c, u32 size);
+extern void ARM7i_SetLowByteClearHigh_02FBAC38(u8 *pair, u8 value);
+extern int ARM7i_LockPath_02FB6A34(u8 *path);
+extern void ARM7i_Unlock_02FB6B28(int drive);
+extern u32 *ARM7i_02FB28C0(int drive);
+extern int ARM7i_02FBC564(int path);
+extern int ARM7i_02FB3170(void);
+extern int ARM7i_02FB51E4(int code, int newline);
+extern int ARM7I_02FB33AC(u8 *path);
+extern int ARM7i_02FB39AC(u8 *volume);
+extern u32 ARM7i_02FB3C50(u8 *volume);
+extern int ARM7i_All_02FB3218(void);
+extern int ARM7I_02FB3CEC(const u8 *path);
+extern void ARM7I_02FB2D9C(struct Stats *stats);
+extern void ARM7i_02FB30A0(u8 *stats);
+
+int ARM7I_02FB2A54(u8 *path, u32 *out, int verbose, int repair, int recover)
 {
-    stmfd sp!, {r1, r2, r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    ldr r5, [pc, #0x328]
-    mov r8, r2
-    mov r10, r0
-    ldr r2, [pc, #0x320]
-    mov r6, #0
-    mov sb, r1
-    mov r0, r5
-    mov r1, r6
-    mov r7, r3
-    ldr r4, [pc, #0x30c]
-    mov r11, #1
-    bl ARM7i_FillBytes
-    ldr r0, [pc, #0x304]
-    ldr r1, [sp, #0x30]
-    str r7, [r5, #4]
-    ldr r0, [r0]
-    str r1, [r5, #8]
-    cmp r0, #0
-    str r8, [r5]
-    moveq r0, r6
-    beq _L02fb2d80
-    add r0, sp, #0
-    mov r1, #0x5c
-    bl ARM7i_SetLowByteClearHigh_02FBAC38
-    mov r0, r10
-    strb r6, [sp, #2]
-    strb r6, [sp, #3]
-    bl ARM7i_LockPath_02FB6A34
-    movs r7, r0
-    bmi _L02fb2d7c
-    bl ARM7i_Unlock_02FB6B28
-    mov r0, r7
-    bl ARM7i_02FB28C0
-    str r0, [r5, #0xc]
-    mov r0, r10
-    bl ARM7i_02FBC564
-    cmp r0, #0
-    beq _L02fb2d7c
-    bl ARM7i_02FB3170
-    cmp r0, #0
-    bne _L02fb2b14
-    ldr r0, [r5]
-    cmp r0, #0
-    beq _L02fb2d7c
-    mov r0, #0xc9
-    mov r1, r11
-    b _L02fb2b80
-_L02fb2b14:
-    str r11, [r4, #0x4d0]
-    mov r0, #2
-    str r0, [r4, #0x4c8]
-    add r1, r0, #0x10000
-    str r1, [r4, #0x4cc]
-    ldr r0, [r5, #0xc]
-    ldr r8, [pc, #0x264]
-    ldr r0, [r0, #0x38]
-    mov r7, #0x2000
-    add r0, r0, #1
-    cmp r1, r0
-    strhi r0, [r4, #0x4cc]
-    b _L02fb2be8
-_L02fb2b48:
-    mov r0, #0
-    str r0, [r5, #0x10]
-    str r0, [r5, #0x14]
-    mov r1, #0
-    add r0, sp, #0
-    str r1, [r5, #0x18]
-    bl ARM7I_02FB33AC
-    cmp r0, #0
-    bne _L02fb2b88
-    ldr r0, [r5]
-    cmp r0, #0
-    beq _L02fb2d7c
-    mov r0, #0xca
-_L02fb2b7c:
-    mov r1, #1
-_L02fb2b80:
-    bl ARM7i_02FB51E4
-    b _L02fb2d7c
-_L02fb2b88:
-    ldr r0, [r5, #0xc]
-    bl ARM7i_02FB39AC
-    cmp r0, #0
-    bne _L02fb2bac
-    ldr r0, [r5]
-    cmp r0, #0
-    beq _L02fb2d7c
-    mov r0, #0xcb
-    b _L02fb2b7c
-_L02fb2bac:
-    ldr r0, [r4, #0x4cc]
-    mov r2, r7
-    str r0, [r4, #0x4c8]
-    add r1, r0, #0x10000
-    str r1, [r4, #0x4cc]
-    ldr r0, [r5, #0xc]
-    ldr r0, [r0, #0x38]
-    add r0, r0, #1
-    cmp r1, r0
-    strhi r0, [r4, #0x4cc]
-    mov r1, #0
-    mov r3, r1
-    mov r0, r8
-    str r3, [r4, #0x4d0]
-    bl ARM7i_FillBytes
-_L02fb2be8:
-    ldr r0, [r5, #0xc]
-    ldr r2, [r4, #0x4c8]
-    ldr r1, [r0, #0x38]
-    cmp r2, r1
-    blo _L02fb2b48
-    ldr r1, [r5, #0x290]
-    cmp r1, #0
-    beq _L02fb2c0c
-    bl ARM7i_02FB3C50
-_L02fb2c0c:
-    ldr r0, [r5, #4]
-    cmp r0, #0
-    ldrne r0, [r5, #0x290]
-    cmpne r0, #0
-    beq _L02fb2cac
-    ldr r0, [r5, #8]
-    cmp r0, #0
-    beq _L02fb2c64
-    ldr r0, [r5]
-    cmp r0, #0
-    beq _L02fb2c44
-    mov r0, #0xcc
-    mov r1, #1
-    bl ARM7i_02FB51E4
-_L02fb2c44:
-    bl ARM7i_All_02FB3218
-    cmp r0, #0
-    bne _L02fb2cac
-    ldr r0, [r5]
-    cmp r0, #0
-    beq _L02fb2d7c
-    mov r0, #0xcd
-    b _L02fb2b7c
-_L02fb2c64:
-    mov r8, #0
-    mvn r7, #0
-    b _L02fb2ca0
-_L02fb2c70:
-    ldr r0, [r5, #0xc]
-    add r1, r5, r8, lsl #2
-    ldr r2, [r0, #0x570]
-    ldr r1, [r1, #0x1c8]
-    ldr r10, [r2, #0x14]
-    mov r2, #0
-    mov r3, r7
-    mov lr, pc
-    bx r10
-    cmp r0, #0
-    beq _L02fb2d7c
-    add r8, r8, #1
-_L02fb2ca0:
-    ldr r0, [r5, #0x290]
-    cmp r8, r0
-    blt _L02fb2c70
-_L02fb2cac:
-    ldr r0, [r5, #0x1c4]
-    cmp r0, #0
-    beq _L02fb2cdc
-    add r0, sp, #0
-    bl ARM7I_02FB3CEC
-    cmp r0, #0
-    bne _L02fb2cdc
-    ldr r0, [r5]
-    cmp r0, #0
-    beq _L02fb2d7c
-    mov r0, #0xcf
-    b _L02fb2b7c
-_L02fb2cdc:
-    ldr r0, [pc, #0xa4]
-    ldr r1, [r0]
-    cmp r1, #0
-    beq _L02fb2cf0
-    bl ARM7I_02FB2D9C
-_L02fb2cf0:
-    ldr r0, [r5, #0x1c4]
-    cmp r0, #0
-    ldrne r0, [r5]
-    cmpne r0, #0
-    beq _L02fb2d18
-    mov r0, #0xd0
-    mov r1, #1
-    bl ARM7i_02FB51E4
-    mov r0, r5
-    bl ARM7i_02FB30A0
-_L02fb2d18:
-    ldr r0, [r5, #0x10]
-    mov r6, #1
-    str r0, [sb]
-    ldr r0, [r5, #0x14]
-    str r0, [sb, #4]
-    ldr r0, [r5, #0x18]
-    str r0, [sb, #8]
-    ldr r0, [r5, #0x1c]
-    str r0, [sb, #0xc]
-    ldr r0, [r5, #0x20]
-    str r0, [sb, #0x10]
-    ldr r0, [r5, #0x24]
-    str r0, [sb, #0x14]
-    ldr r0, [r5, #0x28]
-    str r0, [sb, #0x18]
-    ldr r0, [r5, #0x2c]
-    str r0, [sb, #0x1c]
-    ldr r0, [r5, #0x1c4]
-    str r0, [sb, #0x20]
-    ldr r0, [r5, #0x290]
-    str r0, [sb, #0x24]
-    ldr r0, [r5, #0x294]
-    str r0, [sb, #0x28]
-    ldr r0, [r4, #0x4c4]
-    str r0, [sb, #0x2c]
-_L02fb2d7c:
-    mov r0, r6
-_L02fb2d80:
-    ldmia sp!, {r1, r2, r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x02fd410c /* literal loaded at 0x02fb2a58, 0x02fb2cdc */
-    dcd 0x000024d4 /* literal loaded at 0x02fb2a64 */
-    dcd 0x02fd610c /* literal loaded at 0x02fb2a7c */
-    dcd 0x02fdcd00 /* literal loaded at 0x02fb2a88 */
-    dcd 0x02fd43a4 /* literal loaded at 0x02fb2b2c */
+    int drive, i;
+    u8 root[12];
+    int result = 0;
+    ARM7i_FillBytes((u8 *)&data_02fd410c, 0, sizeof(data_02fd410c));
+    data_02fd410c.repair = repair;
+    data_02fd410c.recover = recover;
+    data_02fd410c.verbose = verbose;
+    if (!data_02fdcd00)
+        return 0;
+    ARM7i_SetLowByteClearHigh_02FBAC38(root, 0x5c);
+    root[2] = 0;
+    root[3] = 0;
+    drive = ARM7i_LockPath_02FB6A34(path);
+    if (drive < 0)
+        goto done;
+    ARM7i_Unlock_02FB6B28(drive);
+    data_02fd410c.volume = (struct Volume *)ARM7i_02FB28C0(drive);
+    if (!ARM7i_02FBC564((int)path))
+        goto done;
+    if (!ARM7i_02FB3170()) {
+        if (data_02fd410c.verbose)
+            ARM7i_02FB51E4(0xc9, 1);
+        goto done;
+    }
+    data_02fd610c.recount = 1;
+    data_02fd610c.start = 2;
+    data_02fd610c.end = data_02fd610c.start + 0x10000;
+    if (data_02fd610c.end > data_02fd410c.volume->last + 1)
+        data_02fd610c.end = data_02fd410c.volume->last + 1;
+    while (data_02fd610c.start < data_02fd410c.volume->last) {
+        data_02fd410c.files = 0;
+        data_02fd410c.hidden = 0;
+        data_02fd410c.directories = 0;
+        if (!ARM7I_02FB33AC(root)) {
+            if (data_02fd410c.verbose)
+                ARM7i_02FB51E4(0xca, 1);
+            goto done;
+        }
+        if (!ARM7i_02FB39AC((u8 *)data_02fd410c.volume)) {
+            if (data_02fd410c.verbose)
+                ARM7i_02FB51E4(0xcb, 1);
+            goto done;
+        }
+        data_02fd610c.start = data_02fd610c.end;
+        data_02fd610c.end = data_02fd610c.start + 0x10000;
+        if (data_02fd610c.end > data_02fd410c.volume->last + 1)
+            data_02fd610c.end = data_02fd410c.volume->last + 1;
+        data_02fd610c.recount = 0;
+        ARM7i_FillBytes(data_02fd43a4, 0, 0x2000);
+    }
+    if (data_02fd410c.lostCount)
+        ARM7i_02FB3C50((u8 *)data_02fd410c.volume);
+    if (data_02fd410c.repair && data_02fd410c.lostCount) {
+        if (data_02fd410c.recover) {
+            if (data_02fd410c.verbose)
+                ARM7i_02FB51E4(0xcc, 1);
+            if (!ARM7i_All_02FB3218()) {
+                if (data_02fd410c.verbose)
+                    ARM7i_02FB51E4(0xcd, 1);
+                goto done;
+            }
+        } else {
+            for (i = 0; i < data_02fd410c.lostCount; i++)
+                if (!data_02fd410c.volume->ops->release(data_02fd410c.volume, data_02fd410c.lost[i], 0, ~0u))
+                    goto done;
+        }
+    }
+    if (data_02fd410c.duplicates && !ARM7I_02FB3CEC(root)) {
+        if (data_02fd410c.verbose)
+            ARM7i_02FB51E4(0xcf, 1);
+        goto done;
+    }
+    if (data_02fd410c.verbose)
+        ARM7I_02FB2D9C(&data_02fd410c);
+    if (data_02fd410c.duplicates && data_02fd410c.verbose) {
+        ARM7i_02FB51E4(0xd0, 1);
+        ARM7i_02FB30A0((u8 *)&data_02fd410c);
+    }
+    out[0] = data_02fd410c.files;
+    out[1] = data_02fd410c.hidden;
+    out[2] = data_02fd410c.directories;
+    out[3] = data_02fd410c.freeClusters;
+    out[4] = data_02fd410c.badClusters;
+    out[5] = data_02fd410c.fileClusters;
+    out[6] = data_02fd410c.hiddenClusters;
+    out[7] = data_02fd410c.dirClusters;
+    out[8] = data_02fd410c.duplicates;
+    out[9] = data_02fd410c.lostCount;
+    out[10] = data_02fd410c.lostSize;
+    out[11] = data_02fd610c.errors;
+    result = 1;
+done:
+    return result;
 }
 #endif
 
@@ -13368,181 +11766,6 @@ _L02fbdf18:
     mov r0, #0
 _L02fbdf1c:
     ldmia sp!, {r2, r3, r4, r5, r6, r7, r8, sb, r10, lr}
-    bx lr
-}
-#endif
-
-#if ARM7I_FUNCTION == 0x02fbf898
-#pragma thumb off
-extern void ARM7i_ReadSplitIndex(void);
-extern void ARM7i_Set_02FBE3F0(void);
-extern void func_037c3bc8(void);
-/* rom: 0x02fbf898; 596 bytes; arm. */
-asm void ARM7I_02FBF898(void)
-{
-    stmfd sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x2c
-    mov r4, #0
-    mov r10, r0
-    mov r8, r2
-    mov r0, r4
-    ldr r7, [sp, #0x50]
-    str r4, [sp, #0x20]
-    mov sb, r1
-    str r3, [sp, #4]
-    mov r5, r4
-    bl ARM7i_Set_02FBE3F0
-    cmp r8, #0
-    beq _L02fbf8d8
-    tst r8, #3
-    beq _L02fbf8e8
-_L02fbf8d8:
-    mov r0, #9
-    bl ARM7i_Set_02FBE3F0
-    mov r0, #0
-    b _L02fbfae0
-_L02fbf8e8:
-    cmp r10, #0
-    bne _L02fbf900
-    mov r0, #9
-    bl ARM7i_Set_02FBE3F0
-    mov r0, r4
-    b _L02fbfae0
-_L02fbf900:
-    ldr r0, [r10]
-    mov r1, #1
-    ldr r4, [r0]
-    ldr r0, [r0, #4]
-    ldr r2, [r4, #0x5c]
-    ldr r6, [r0, #0x1c]
-    str r0, [sp, #0xc]
-    add r0, r2, #9
-    str r0, [sp, #0x18]
-    mov r0, r1, lsl r0
-    cmp r6, #0
-    str r0, [sp, #0x1c]
-    beq _L02fbfadc
-    ldr r1, [sp, #0x1c]
-    mov r0, sb
-    bl func_037c3bc8
-    cmp r1, #0
-    cmpeq sb, r6
-    ldreq r0, [sp, #0x18]
-    str r1, [sp, #8]
-    moveq r6, sb, lsr r0
-    ldrne r0, [sp, #0x18]
-    moveq r11, r6
-    movne r6, sb, lsr r0
-    ldr r1, [sp, #0xc]
-    mov r0, r4
-    addne r11, r6, #1
-    bl ARM7i_ReadSplitIndex
-    ldr r1, [sp, #8]
-    str r0, [sp, #0x24]
-    str r0, [sp, #0x14]
-    mov r0, #0
-    cmp r1, #0
-    str r0, [sp, #0x10]
-    ldreq r0, [r10]
-    ldreq r0, [r0, #4]
-    ldreq r0, [r0, #0x1c]
-    cmpeq sb, r0
-    ldr r0, [r4, #0x28]
-    subeq r6, r6, #1
-    cmp r0, #8
-    ldreq r0, [sp, #4]
-    moveq r0, r0, lsr #2
-    ldrne r0, [sp, #4]
-    movne r0, r0, lsr #1
-    cmp r0, #0
-    bne _L02fbf9c0
-    b _L02fbf8d8
-_L02fbf9c0:
-    cmp r6, r0
-    addhs r1, r6, #1
-    subhs r0, r1, r0
-    strhs r0, [r7]
-    bhs _L02fbfa08
-    mov r1, #0
-    str r1, [r7]
-    ldr r1, [r10]
-    ldr r1, [r1, #4]
-    ldr r2, [r1, #0x1c]
-    ldr r1, [sp, #0x1c]
-    add r1, r2, r1
-    sub r2, r1, #1
-    ldr r1, [sp, #0x18]
-    cmp r0, r2, lsr r1
-    mov r1, r2, lsr r1
-    movhs r0, r1
-    mov r11, r0
-_L02fbfa08:
-    add sb, sp, #0x28
-    add r6, sp, #0x24
-    b _L02fbfacc
-_L02fbfa14:
-    mov r0, #0
-    str r0, [sp, #0x28]
-    str sb, [sp]
-    ldr r1, [r4, #0x570]
-    mov r0, r4
-    ldr r10, [r1, #0x1c]
-    ldr r1, [sp, #0x14]
-    mov r2, r6
-    mov r3, r11
-    mov lr, pc
-    bx r10
-    cmp r0, #0
-    bne _L02fbfa54
-_L02fbfa48:
-    mov r0, #0x65
-    bl ARM7i_Set_02FBE3F0
-    b _L02fbfadc
-_L02fbfa54:
-    mov r1, #0
-    b _L02fbfaa8
-_L02fbfa5c:
-    ldr r3, [r7]
-    ldr r2, [sp, #0x10]
-    cmp r2, r3
-    blo _L02fbfa98
-    ldr r2, [r4, #0x28]
-    cmp r2, #8
-    ldreq r2, [sp, #0x14]
-    addeq r2, r2, r1
-    streq r2, [r8, r5, lsl #2]
-    ldrne r2, [sp, #0x14]
-    addeq r5, r5, #1
-    movne r3, r5, lsl #1
-    addne r2, r2, r1
-    strneh r2, [r8, r3]
-    addne r5, r5, #1
-_L02fbfa98:
-    ldr r2, [sp, #0x10]
-    add r1, r1, #1
-    add r2, r2, #1
-    str r2, [sp, #0x10]
-_L02fbfaa8:
-    cmp r1, r0
-    blo _L02fbfa5c
-    subs r11, r11, r0
-    ldrne r0, [sp, #0x28]
-    cmpne r0, #0
-    beq _L02fbfac4
-    b _L02fbfa48
-_L02fbfac4:
-    ldr r0, [sp, #0x24]
-    str r0, [sp, #0x14]
-_L02fbfacc:
-    cmp r11, #0
-    bne _L02fbfa14
-    mov r0, #1
-    str r0, [sp, #0x20]
-_L02fbfadc:
-    ldr r0, [sp, #0x20]
-_L02fbfae0:
-    add sp, sp, #0x2c
-    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
     bx lr
 }
 #endif
@@ -17039,155 +15262,85 @@ _L0304260c:
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x03042938
+#if ARM7I_FUNCTION == 0x03042938 || ARM7I_FUNCTION == 0x03042af8
 #pragma thumb off
-extern void ARM7i_03042A1C(void);
-extern void func_037c75d4(void);
-extern void func_037c7668(void);
-/* rom: 0x03042938; 228 bytes; arm. */
-asm void ARM7I_03042938(void)
+#pragma opt_propagation off
+struct Sd03042A1C { u32 busy; u32 status; };
+extern struct Sd03042A1C data_03045d2c;
+/* Adjacent transmit buffers: 0x208 bytes for command 14, 0x20c for command 3. */
+extern u8 data_03045f88[];
+extern void func_037c75d4(void* dst, int value, u32 size);
+extern void func_037c7668(const void* src, void* dst, u32 size);
+extern int ARM7i_03042A1C(u32 dev, void* buf, u32 size);
+
+#if ARM7I_FUNCTION == 0x03042938
+int ARM7I_03042938(u32 dev, const u8* src, u32 size)
 {
-    stmfd sp!, {r1, r2, r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    ldr r4, [pc, #0xcc]
-    mov sb, #0
-    mov r8, r0
-    mov r7, r1
-    mov r6, r2
-    mov r0, r4
-    mov r1, sb
-    mov r2, #0x208
-    bl func_037c75d4
-    ldr r0, [pc, #0xac]
-    ldr r0, [r0]
-    cmp r0, #0
-    subne r0, sb, #1
-    bne _L03042a08
-    mov r0, #0xe
-    mov r5, r6
-    str r0, [sp, #4]
-    add r10, sp, #4
-    add r11, sp, #0
-    add sb, sb, #8
-    b _L030429fc
-_L03042990:
-    mov r2, r5
-    cmp r5, #0x1f8
-    movhs r2, #0x1f8
-    str r2, [sp]
-    mov r0, r10
-    mov r1, r4
-    mov r2, #4
-    bl func_037c7668
-    ldr r1, [pc, #0x60]
-    mov r0, r11
-    mov r2, #4
-    bl func_037c7668
-    sub r0, r6, r5
-    ldr r2, [sp]
-    add r0, r7, r0
-    add r1, r4, sb
-    bl func_037c7668
-    ldr r1, [sp]
-    mov r0, r8
-    add r2, sb, r1
-    mov r1, r4
-    bl ARM7i_03042A1C
-    cmp r0, #0
-    mvnne r0, #0
-    bne _L03042a08
-    ldr r0, [sp]
-    sub r5, r5, r0
-_L030429fc:
-    cmp r5, #0
-    bne _L03042990
-    mov r0, #0
-_L03042a08:
-    ldmia sp!, {r1, r2, r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x03045f88 /* literal loaded at 0x0304293c */
-    dcd 0x03045d2c /* literal loaded at 0x03042960 */
-    dcd 0x03045f8c /* literal loaded at 0x030429b0 */
+    u8* buffer = data_03045f88;
+    u32 offset = 0;
+    u32 remaining;
+    u32 type;
+    u32 chunk;
+
+    func_037c75d4(buffer, offset, 0x208);
+    if (data_03045d2c.busy)
+        return -1;
+    remaining = size;
+    type = 14;
+    while (remaining) {
+        u32 n = remaining;
+        if (n >= 504)
+            n = 504;
+        chunk = n;
+        offset = 0;
+        func_037c7668(&type, buffer, 4);
+        func_037c7668(&chunk, data_03045f88 + 4, 4);
+        offset += 8;
+        func_037c7668(src + (size - remaining), buffer + offset, chunk);
+        offset += chunk;
+        if (ARM7i_03042A1C(dev, buffer, offset))
+            return -1;
+        remaining -= chunk;
+    }
+    return 0;
 }
 #endif
 
 #if ARM7I_FUNCTION == 0x03042af8
-#pragma thumb off
-extern void ARM7i_03042A1C(void);
-extern void func_037c75d4(void);
-extern void func_037c7668(void);
-/* rom: 0x03042af8; 264 bytes; arm. */
-asm void ARM7I_03042AF8(void)
+int ARM7I_03042AF8(u32 dev, u32 start, const u8* src, u32 size)
 {
-    stmfd sp!, {r1, r2, r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    ldr r4, [pc, #0xec]
-    mov sb, #0
-    mov r8, r0
-    mov r7, r2
-    str r1, [sp, #8]
-    mov r5, #3
-    mov r0, r4
-    mov r1, sb
-    mov r2, #0x20c
-    mov r6, r3
-    str r5, [sp, #4]
-    bl func_037c75d4
-    ldr r0, [pc, #0xc0]
-    ldr r0, [r0]
-    cmp r0, #0
-    subne r0, sb, #1
-    bne _L03042be8
-    mov r5, r6
-    add r10, sp, #4
-    add r11, sp, #8
-    add sb, sb, #0xc
-    b _L03042bdc
-_L03042b54:
-    mov r0, r5
-    cmp r5, #0x1f4
-    movhs r0, #0x1f4
-    str r0, [sp]
-    mov r0, r10
-    mov r1, r4
-    mov r2, #4
-    bl func_037c7668
-    ldr r1, [pc, #0x7c]
-    mov r0, r11
-    mov r2, #4
-    bl func_037c7668
-    ldr r1, [pc, #0x70]
-    add r0, sp, #0
-    mov r2, #4
-    bl func_037c7668
-    sub r0, r6, r5
-    ldr r2, [sp]
-    add r0, r7, r0
-    add r1, r4, sb
-    bl func_037c7668
-    ldr r1, [sp]
-    mov r0, r8
-    add r2, sb, r1
-    mov r1, r4
-    bl ARM7i_03042A1C
-    cmp r0, #0
-    mvnne r0, #0
-    bne _L03042be8
-    ldr r1, [sp]
-    ldr r0, [sp, #8]
-    sub r5, r5, r1
-    add r0, r0, r1
-    str r0, [sp, #8]
-_L03042bdc:
-    cmp r5, #0
-    bne _L03042b54
-    mov r0, #0
-_L03042be8:
-    ldmia sp!, {r1, r2, r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x03046190 /* literal loaded at 0x03042afc */
-    dcd 0x03045d2c /* literal loaded at 0x03042b2c */
-    dcd 0x03046194 /* literal loaded at 0x03042b74 */
-    dcd 0x03046198 /* literal loaded at 0x03042b84 */
+    u32 address = start;
+    u8* buffer = data_03045f88 + 0x208;
+    u32 offset = 0;
+    u32 remaining;
+    u32 type = 3;
+    u32 chunk;
+
+    func_037c75d4(buffer, 0, 0x20c);
+    if (data_03045d2c.busy)
+        return -1;
+    remaining = size;
+    while (remaining) {
+        u32 n = remaining;
+        if (n >= 500)
+            n = 500;
+        chunk = n;
+        offset = 0;
+        func_037c7668(&type, buffer, 4);
+        func_037c7668(&address, data_03045f88 + 0x208 + 4, 4);
+        func_037c7668(&chunk, data_03045f88 + 0x208 + 8, 4);
+        offset += 12;
+        func_037c7668(src + (size - remaining), buffer + offset, chunk);
+        offset += chunk;
+        if (ARM7i_03042A1C(dev, buffer, offset))
+            return -1;
+        remaining -= chunk;
+        address += chunk;
+    }
+    return 0;
 }
+#endif
+#pragma opt_propagation reset
 #endif
 
 #if ARM7I_FUNCTION == 0x03043a20

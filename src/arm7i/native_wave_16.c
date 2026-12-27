@@ -3861,8 +3861,8 @@ done:
 }
 #endif
 
-/* NEAR 0x02f9cd40: 556/552 bytes; ROM spills the list cursor copy to [sp+4] and keeps the next node in r7, here the node is spilled instead (register choice only after structure fixes) */
 #if ARM7I_FUNCTION == 0x02f9cd40
+typedef unsigned long long u64;
 struct List02F9CD40 { u8* head; u32 f4; u16 count; u16 pad; };
 struct Txq02F9CD40 { u16 busy; u16 sent; u16 dropped; u16 pad; u8* desc; u8* frame; void (*done)(u8* frame, int ok); };
 extern u8* data_0380fff4;
@@ -3877,20 +3877,20 @@ extern void ARM7i_02F98A6C(u8* frame);
 extern void ARM7i_Set354_02F96BCC(u32 v);
 extern void ARM7i_02F9CF68(u8* desc, u8* node);
 extern u32 ARM7i_02F98F84(u32 aid);
-void ARM7i_02F9CD40(u32 q)
+void ARM7I_02F9CD40(u32 q)
 {
+    u8* cur;
+    u8* ap;
     u8* stats;
     struct Txq02F9CD40* txq;
     struct List02F9CD40* list;
     u8* node;
     u8* frame;
     u32 aid;
-    u8* ap;
     u8* w = data_0380fff4;
     u32 old;
-    u8* cur;
     u8* desc;
-    u16 fc;
+    u64 fc;
     u32 len;
     vu16* reg;
     list = (struct List02F9CD40*)(w + 0x194) + q;
@@ -3905,7 +3905,8 @@ void ARM7i_02F9CD40(u32 q)
         return;
     }
     node = list->head;
-    for (;;) {
+again:
+    {
         if (node == (u8*)-1) {
             func_037c4364(old);
             return;
@@ -3919,16 +3920,16 @@ void ARM7i_02F9CD40(u32 q)
             F16(frame, 8) = 2;
             txq->dropped++;
             txq->done(frame, 0);
-            continue;
+            goto again;
         }
         if (q == 0 || (q == 1 && ARM7i_Get_02F98E78(aid) == 64)) {
             if (ARM7i_02F98E98(aid) == 0)
-                continue;
+                goto again;
             if (ARM7i_Get_02F98E78(aid) != 64) {
                 F16(frame, 8) = 2;
                 ARM7i_02F9CD08(list, frame - 16);
                 ARM7i_02F98A6C(frame);
-                continue;
+                goto again;
             }
         }
         txq->busy = 1;
@@ -3943,11 +3944,11 @@ void ARM7i_02F9CD40(u32 q)
                 F16(desc, 12) |= 0x2000;
         }
         fc = F16(frame, 20);
-        len = ((u32)desc & 0x3fff) >> 1;
         reg = (vu16*)0x048080a0 + q * 2;
-        if ((fc & 0xc) == 4)
+        len = ((u32)desc & 0x3fff) >> 1;
+        if (((u32)fc & 0xc) == 4)
             *reg = (u16)len | 0xa000;
-        else if ((fc & 0xfc) == 0x50)
+        else if (((u32)fc & 0xfc) == 0x50)
             *reg = (u16)len | 0x9000;
         else
             *reg = (u16)len | 0x8000;
