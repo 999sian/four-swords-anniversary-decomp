@@ -679,8 +679,8 @@ extern u32 data_02fdd230[];
 extern u8 data_02fcc140[];
 extern void func_02fbea74(void);
 extern void func_02fbeb24(void);
-extern void func_02fbede4(int idx, struct Task574* t, void* name, int flag);
-void ARM7i_02FBED6C(u32 value, int idx)
+extern int func_02fbede4(int idx, struct Task574* t, void* name, int flag);
+int ARM7i_02FBED6C(u32 value, int idx)
 {
     struct Task574 t;
     data_02fdd230[idx] = value;
@@ -693,7 +693,7 @@ void ARM7i_02FBED6C(u32 value, int idx)
     t.f4b8 = 0;
     t.f4c4 = 0;
     t.f4c8 = 0;
-    func_02fbede4(idx, &t, data_02fcc140, 1);
+    return func_02fbede4(idx, &t, data_02fcc140, 1);
 }
 #endif
 
@@ -724,12 +724,12 @@ int ARM7i_02FC54D4(int idx)
 #endif
 
 #if ARM7I_FUNCTION == 0x02fbfaec
-extern int func_02fb5770(void* x);
+extern int func_02fb5770(u8* path, u32 flags, int mode);
 extern u32* func_02fb6440(int h, int flags);
 extern void func_02fb6b28(u32 v);
-int ARM7i_02FBFAEC(void* x)
+int ARM7i_02FBFAEC(u8* path, u32 flags, u32 mode)
 {
-    int h = func_02fb5770(x);
+    int h = func_02fb5770(path, flags, mode);
     u32* p;
     if (h >= 0) {
         p = func_02fb6440(h, 0);

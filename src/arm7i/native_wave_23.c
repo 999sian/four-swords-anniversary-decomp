@@ -423,7 +423,7 @@ extern void func_037ddc7c(u16 ch);
 extern void func_037ddd80(u16 ch, u32 v);
 extern void func_037ddd70(u16 ch, u32 v);
 extern void func_037ddb8c(u16 ch, volatile void* src, void* dst, u32 size, void* cb, void* arg, u32 flags);
-extern void func_03043a20(u8* buf, u32 n, u32 c);
+extern u32 func_03043a20(u32 buf, u32 count, u32 sector);
 void ARM7i_02FC2090(u8* buf, u32 n, u32 c)
 {
     u16 dma = data_02fcc1c4;
@@ -443,7 +443,7 @@ void ARM7i_02FC2090(u8* buf, u32 n, u32 c)
     } else {
         data_02fe15f8 = (void*)ARM7i_02FC358C;
     }
-    func_03043a20(buf, n, c);
+    func_03043a20((u32)buf, n, c);
 }
 #endif
 

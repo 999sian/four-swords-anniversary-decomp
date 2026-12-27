@@ -156,7 +156,7 @@ extern void ARM7i_02FCD5E0(void);
 extern void ARM7i_02FC30E8(void);
 extern void ARM7i_02FC32D4(void);
 extern void ARM7i_02FC336C(void);
-extern int func_03043a20(void* buf, u32 n, u32 arg);
+extern u32 func_03043a20(u32 buf, u32 count, u32 sector);
 extern void func_037ddc7c(u32 ch);
 extern void func_037ddd80(u32 ch, u32 v);
 extern void func_037ddd70(u32 ch, u32 v);
@@ -198,7 +198,7 @@ int ARM7i_02FC1E98(void* buf, u32 count, u32 arg)
         ARM7i_02FC10B0(arg, n);
         data_02fe1600 = 1;
         data_02fdd2a0.f8 = 1;
-        result = func_03043a20(buf, n, arg);
+        result = func_03043a20((u32)buf, n, arg);
         data_02fdd2a0.f8 = 0;
         data_02fe1600 = 0;
         ARM7i_02FCD5E0();

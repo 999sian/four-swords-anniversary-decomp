@@ -1895,7 +1895,7 @@ u32* ARM7i_02FC0CDC(u32 a) {
 #if ARM7I_FUNCTION == 0x02fc2198
 extern void func_02fc35f0(void);
 extern void (*data_02fe15f8)(void);
-extern void func_03043a20(u32 a, u32 b, u32 c);
+extern u32 func_03043a20(u32 buf, u32 count, u32 sector);
 void ARM7i_02FC2198(u32 a, u32 b, u32 c) {
     REG16(0x04004900) &= 0xfffd;
     REG16(0x040048d8) = 0;

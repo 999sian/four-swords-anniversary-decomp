@@ -1505,7 +1505,7 @@ src/arm7i/native_wave_23.c	ARM7I_02FB7564	0x02fb7564	0x02fb7564	332	dsi/1.2p1
 src/arm7i/native_recovered_network.c	ARM7I_02FB8558	0x02fb8558	0x02fb8558	552	dsi/1.2p1
 src/arm7i/native_wave_22.c	ARM7I_02FB8A4C	0x02fb8a4c	0x02fb8a4c	916	dsi/1.2p1
 src/arm7i/native_wave_18.c	ARM7I_02FB8DE0	0x02fb8de0	0x02fb8de0	288	dsi/1.2p1
-src/arm7i/matching_instructions.c	ARM7I_02FB9E28	0x02fb9e28	0x02fb9e28	836	dsi/1.2p1
+src/arm7i/native_wave_16.c	ARM7I_02FB9E28	0x02fb9e28	0x02fb9e28	836	dsi/1.2p1
 src/arm7i/native_wave_22.c	ARM7I_02FBA3D4	0x02fba3d4	0x02fba3d4	1212	dsi/1.2p1
 src/arm7i/native_wave_23.c	ARM7I_02FBBBF0	0x02fbbbf0	0x02fbbbf0	680	dsi/1.2p1
 src/arm7i/native_wave_23.c	ARM7I_02FBCC28	0x02fbcc28	0x02fbcc28	1308	dsi/1.2p1

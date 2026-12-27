@@ -3508,7 +3508,6 @@ done:
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x02fb9910
 struct Bpb02FB9910 {
     u8 oem[8];
     u8 b8;
@@ -3529,6 +3528,110 @@ struct Bpb02FB9910 {
     u32 serial;
     u8 label[12];
 };
+#if ARM7I_FUNCTION == 0x02fb9e28
+extern int ARM7i_02FB6BBC(int drive);
+extern int ARM7i_02FBD434(void);
+extern void ARM7i_Release_02FBD48C(u32 *block);
+extern u8 *ARM7i_FillBytes(u8 *dst, u8 c, u32 size);
+extern void ARM7i_02FB53AC(u8 *dst, const u8 *src, int size);
+extern u8 *ARM7i_WriteLittle16(u8 *dst, int value);
+extern u8 *ARM7i_WriteLittle32(u8 *dst, u32 value);
+extern int ARM7i_Set_02FBE3F0(u32 error);
+extern int ARM7i_02FB6F84(u32 drive, u32 sector, u32 src, void *count, int flags);
+
+int ARM7I_02FB9E28(int drive, struct Bpb02FB9910 *g, int flags)
+{
+    u8 *block, *bytes;
+    u32 sector;
+    u32 total, clusters;
+    u16 i;
+    u16 j;
+    int bits;
+    u32 start;
+    if (flags)
+        ARM7i_02FB6BBC(drive);
+    int result = 0;
+    block = (u8 *)ARM7i_02FBD434();
+    if (!block)
+        return 0;
+    sector = (u32)block + 0x1c;
+    bytes = (u8 *)sector;
+    ARM7i_FillBytes(bytes, 0, 512);
+    bytes[0] = 0xe9;
+    bytes[1] = 0;
+    bytes[2] = 0;
+    ARM7i_02FB53AC(bytes + 3, g->oem, 8);
+    ARM7i_WriteLittle16(bytes + 11, 512);
+    bytes[13] = g->spc;
+    ARM7i_WriteLittle16(bytes + 14, g->reserved);
+    ARM7i_WriteLittle16(bytes + 17, g->h18);
+    start = (u32)g->h20;
+    start *= g->h1c;
+    total = start * g->h1e - g->hidden;
+    ARM7i_WriteLittle16(bytes + 19, total > 0xffff ? 0 : (u16)total);
+    bytes[21] = g->media;
+    ARM7i_WriteLittle16(bytes + 24, g->h1c);
+    ARM7i_WriteLittle16(bytes + 26, g->h1e);
+    ARM7i_WriteLittle32(bytes + 28, g->hidden);
+    bytes[16] = g->nfats;
+    ARM7i_WriteLittle16(bytes + 22, (u16)g->f10);
+    if (total > 0xffff)
+        ARM7i_WriteLittle32(bytes + 32, total);
+    else
+        ARM7i_WriteLittle32(bytes + 32, 0);
+    bytes[36] = g->drive;
+    bytes[38] = 0x29;
+    ARM7i_WriteLittle32(bytes + 39, g->serial);
+    ARM7i_02FB53AC(bytes + 43, g->label, 11);
+    ARM7i_WriteLittle16(bytes + 510, 0xaa55);
+    clusters = total - g->nfats * g->f10 - g->reserved;
+    total = g->h18;
+    clusters = (clusters - (total >> 4)) / g->spc;
+    if (clusters > 0xffff) {
+        ARM7i_Set_02FBE3F0(9);
+        goto done;
+    }
+    bits = 0xff7 > (u16)clusters ? 3 : 4;
+    if ((int)(clusters * bits) > (int)(g->f10 << 10)) {
+        ARM7i_Set_02FBE3F0(9);
+        goto done;
+    }
+    if ((int)total % 16) {
+        ARM7i_Set_02FBE3F0(9);
+        goto done;
+    }
+    if (!ARM7i_02FB6F84(drive, g->hidden, sector, (void *)1, flags))
+        goto done;
+    for (i = 0; i < g->nfats; i++) {
+        ARM7i_FillBytes(bytes, 0, 512);
+        bytes[0] = g->media;
+        bytes[1] = 0xff;
+        bytes[2] = 0xff;
+        if (bits == 4)
+            bytes[3] = 0xff;
+        start = g->hidden + g->reserved + i * g->f10;
+        for (j = 0; j < g->f10; j++) {
+            if (!ARM7i_02FB6F84(drive, start, sector, (void *)1, flags))
+                goto done;
+            start++;
+            ARM7i_FillBytes(bytes, 0, 512);
+        }
+    }
+    start = g->hidden + g->reserved + g->nfats * g->f10;
+    ARM7i_FillBytes(bytes, 0, 512);
+    for (i = 0; i < (int)((u32)g->h18 >> 4); i++) {
+        if (!ARM7i_02FB6F84(drive, start, sector, (void *)1, flags))
+            goto done;
+        start++;
+    }
+    result = 1;
+done:
+    ARM7i_Release_02FBD48C((u32 *)block);
+    return result;
+}
+#endif
+
+#if ARM7I_FUNCTION == 0x02fb9910
 struct Geo02FB9910 { u32 f0; u32 f4; u32 f8; u32 fc; u32 f10; struct Bpb02FB9910 bpb; };
 extern u8* data_02fdcd00;
 extern void ARM7i_Set_02FBE3F0(u32 code);

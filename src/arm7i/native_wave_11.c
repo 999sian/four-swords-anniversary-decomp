@@ -2074,19 +2074,19 @@ void ARM7i_02FCC730(u32 mode, const u32* key)
 #endif
 
 #if ARM7I_FUNCTION == 0x03043cf8
-struct Cmd_03043CF8 { u16 lo, hi; u32 f4, f8, f12; };
 extern u8* data_02fcc1cc;
 extern void func_02fc4b50(void);
 extern void func_02fc2f28(volatile u16* reg, u16 mask);
 extern void func_03043bb4(u32 reg, u16 v);
 extern void func_03043be0(int cmd);
-u16 ARM7i_03043CF8(struct Cmd_03043CF8 cmd)
+union CardAddress { u32 value; u16 halves[2]; };
+u16 ARM7i_03043CF8(union CardAddress cmd)
 {
     func_02fc4b50();
     if ((REG16(0x04004900) & 2) == 0)
         func_02fc2f28((volatile u16*)0x04004822, 0xfeff);
-    func_03043bb4(0x04004804, cmd.lo);
-    func_03043bb4(0x04004806, cmd.hi);
+    func_03043bb4(0x04004804, cmd.halves[0]);
+    func_03043bb4(0x04004806, cmd.halves[1]);
     func_03043be0(18);
     return F32(data_02fcc1cc, 0x34);
 }

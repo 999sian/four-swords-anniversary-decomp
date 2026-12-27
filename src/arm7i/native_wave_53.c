@@ -64,7 +64,7 @@ extern int func_02fb8f00(struct File5770* f, int a, int b);
 extern int func_02fb6758(struct Slot5770* s);
 extern void func_02fb65c4(struct Slot5770* s);
 extern void func_02fb95e0(u8* dir);
-int ARM7i_02FB5770(u8* path, u32 flags, int mode, u32 unused)
+int ARM7i_02FB5770(u8* path, u32 flags, int mode)
 {
     struct Slot5770* fd;
     u8* dir;
