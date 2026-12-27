@@ -1578,7 +1578,14 @@ end:
 typedef struct { u32 x0; u32 command; u32 count; u32 base; } TpCmd82;
 typedef struct { u8 pad0[0x20]; u32 state; u32 range; u8 pad28[0xa4]; s16 period[4]; } TpWork82;
 typedef struct { u8 alarm[40]; } TpAlarm82;
-typedef union { u32 w; u16 h[2]; } TpRaw82;
+typedef struct {
+    u32 x : 12;
+    u32 y : 12;
+    u32 touch : 1;
+    u32 validity : 2;
+    u32 : 5;
+} TpSample;
+typedef union { TpSample sample; u16 h[2]; } TpRaw82;
 extern TpWork82 data_037fea08;
 extern TpAlarm82 data_037fea34[];
 extern int OS_IsRunOnTwl(void);
@@ -1588,7 +1595,7 @@ extern void OS_RestoreIrq(int);
 extern int FUN_037cc8f8(int);
 extern void FUN_037cc914(int);
 extern void FUN_037cc92c(int);
-extern void FUN_037ced30(TpRaw82*, u32, u16*);
+extern void FUN_037ced30(TpSample*, int, u16*);
 extern void FUN_037ce6fc(TpRaw82*, u16);
 extern void SPIi_ReturnResult(u16, u16);
 extern void OS_SetPeriodicVAlarm(void*, s16, int, void (*)(void*), u32);
@@ -1617,7 +1624,7 @@ void FUN_037ce7c0(TpCmd82* cmd) {
             FUN_037cc914(0);
             OS_RestoreIrq(irq);
         }
-        FUN_037ced30(&raw, data_037fea08.range, &range);
+        FUN_037ced30(&raw.sample, data_037fea08.range, &range);
         FUN_037ce6fc(&raw, range);
         *(u16*)0x02ffffaa = raw.h[0];
         *(u16*)0x02ffffac = raw.h[1];

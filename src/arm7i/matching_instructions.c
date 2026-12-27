@@ -4409,74 +4409,47 @@ _L02f98694:
 #endif
 
 #if ARM7I_FUNCTION == 0x02f98ad8
-#pragma thumb off
-extern void ARM7i_02F98C34(void);
-extern void ARM7i_02F98F64(void);
-extern void ARM7i_Remove_02F98DF8(void);
-extern void func_037c4364(void);
-extern void func_037c43d4(void);
-/* rom: 0x02f98ad8; 228 bytes; arm. */
-asm void ARM7I_02F98AD8(void)
+struct StationEntry {
+    u16 state;
+    u16 fields[13];
+};
+struct StationWork {
+    u8 pad0[0x31c];
+    struct StationEntry *entries;
+    u8 pad320[0x30];
+    u16 mode;
+    u8 pad352[0x1e0];
+    u16 pending, inactive, changed;
+};
+extern struct StationWork *data_0380fff4;
+extern u32 func_037c43d4(u32 mask);
+extern void func_037c4364(u32 state);
+extern u16 ARM7i_02F98F64(int index);
+extern void ARM7i_Remove_02F98DF8(int index);
+extern void ARM7i_02F98C34(u16 index);
+
+/* The station index selects one of the 16 bits in each mask. */
+void ARM7I_02F98AD8(u16 index, u32 state)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, lr}
-    ldr r4, [pc, #0xd4]
-    mov r7, r0
-    mov r0, #0x1000000
-    mov r6, r1
-    bl func_037c43d4
-    ldr r1, [r4]
-    mov r5, r0
-    cmp r6, #0x40
-    mov r0, #1
-    add r1, r1, #0x500
-    bhs _L02f98b60
-    ldrh r2, [r1, #0x34]
-    mov r0, r0, lsl r7
-    mov r0, r0, lsl #0x10
-    orr r2, r2, r0, lsr #16
-    strh r2, [r1, #0x34]
-    ldr r1, [r4]
-    add r1, r1, #0x500
-    ldrh r2, [r1, #0x36]
-    orr r0, r2, r0, lsr #16
-    strh r0, [r1, #0x36]
-    ldr r0, [r4]
-    add r0, r0, #0x300
-    ldrh r0, [r0, #0x50]
-    cmp r0, #1
-    bne _L02f98b94
-    mov r0, r7
-    bl ARM7i_02F98F64
-    cmp r0, #0
-    beq _L02f98b94
-    mov r0, r7
-    bl ARM7i_Remove_02F98DF8
-    b _L02f98b94
-_L02f98b60:
-    ldrh r2, [r1, #0x36]
-    mvn r0, r0, lsl r7
-    mov r0, r0, lsl #0x10
-    and r0, r2, r0, lsr #16
-    strh r0, [r1, #0x36]
-    ldr r0, [r4]
-    add r0, r0, #0x500
-    ldrh r0, [r0, #0x32]
-    mov r0, r0, asr r7
-    tst r0, #1
-    beq _L02f98b94
-    mov r0, r7
-    bl ARM7i_02F98C34
-_L02f98b94:
-    ldr r2, [r4]
-    mov r0, #0x1c
-    mul r1, r7, r0
-    ldr r2, [r2, #0x31c]
-    mov r0, r5
-    strh r6, [r2, r1]
-    bl func_037c4364
-    ldmia sp!, {r3, r4, r5, r6, r7, lr}
-    bx lr
-    dcd 0x0380fff4 /* literal loaded at 0x02f98adc */
+    struct StationWork **root = &data_0380fff4;
+    u32 saved = func_037c43d4(0x1000000);
+    struct StationWork *work = *root;
+    enum StationMask { FIRST_STATION = 1 } first = FIRST_STATION;
+
+    if (state < 0x40) {
+        u16 bit = (u16)((u32)first << index);
+        work->inactive |= bit;
+        (*root)->changed |= bit;
+        if ((*root)->mode == 1 && ARM7i_02F98F64(index))
+            ARM7i_Remove_02F98DF8(index);
+    } else {
+        u16 keep = (u16)~((u32)first << index);
+        work->changed &= keep;
+        if (((*root)->pending >> index) & 1)
+            ARM7i_02F98C34(index);
+    }
+    (*root)->entries[index].state = state;
+    func_037c4364(saved);
 }
 #endif
 

@@ -1648,137 +1648,75 @@ L_037ce7b0:
 #endif
 
 #if ARM7_FUNCTION == 43
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef volatile u16 vu16;
+#define REG_SPICNT (*(vu16*)0x040001c0)
+
+typedef struct {
+    u32 x : 12;
+    u32 y : 12;
+    u32 touch : 1;
+    u32 validity : 2;
+    u32 : 5;
+} TpSample;
+
 extern void FUN_037ceb28(void);
 extern void OS_Terminate(void);
-extern void TPi_CheckPenDown(void);
-extern void TPi_ReadAdcXY(void);
-extern void data_037feadc(void);
+extern int TPi_CheckPenDown(void);
+extern int TPi_ReadAdcXY(u16* out, int range, int mode, u16* density);
+extern u16 data_037feadc;
+
 // rom: 0x037ced30 FUN_037ced30
-asm void FUN_037ced30(void)
+void FUN_037ced30(TpSample* sample, int range, u16* density)
 {
-    stmfd sp!, {r2, r3, r4, r5, r6, r7, r8, sb, r10, lr}
-    movs sb, r1
-    mov r8, r2
-    mov r6, #0
-    ldr r4, [pc, #0x1a0]
-    mov r10, r0
-    strh r6, [r8]
-    rsbmi sb, sb, #0
-    bl TPi_CheckPenDown
-    movs r7, r0
-    bne L_037ced8c
-    ldr r2, [r10]
-    mov r0, #0x1000
-    rsb r0, r0, #0
-    ldr r1, [pc, #0x17c]
-    and r0, r2, r0
-    and r0, r0, r1
-    bic r0, r0, #0x1000000
-    bic r0, r0, #0x6000000
-    orr r0, r0, #0x6000000
-L_037ced80:
-    str r0, [r10]
-    strh r6, [r4]
-    b L_037ceee0
-L_037ced8c:
-    add r5, sp, #4
-    add r3, sp, #2
-    mov r0, r5
-    mov r1, sb
-    mov r2, r6
-    bl TPi_ReadAdcXY
-    ldr r1, [r10]
-    mov r0, r0, lsl #0x1e
-    bic r1, r1, #0x6000000
-    orr r1, r1, r0, lsr #5
-    str r1, [r10]
-    sub r0, r6, #0x1000
-    and r3, r1, r0
-    ldrh r2, [sp, #4]
-    ldr r1, [pc, #0x124]
-    mov r0, r5
-    and r1, r2, r1
-    orr r5, r3, r1
-    str r5, [r10]
-    add r3, sp, #0
-    mov r1, sb
-    mov r2, #1
-    bl TPi_ReadAdcXY
-    cmp r0, #2
-    ldreq r1, [r10]
-    mov r5, #0
-    moveq r0, r1, lsl #5
-    moveq r0, r0, lsr #0x1e
-    orreq r0, r0, #2
-    biceq r1, r1, #0x6000000
-    moveq r0, r0, lsl #0x1e
-    orreq r0, r1, r0, lsr #5
-    streq r0, [r10]
-    ldrh r1, [sp, #4]
-    ldr r2, [r10]
-    ldr r0, [pc, #0xcc]
-    mov r1, r1, lsl #0x14
-    and r0, r2, r0
-    orr r2, r0, r1, lsr #8
-    ldr r1, [pc, #0xc4]
-    ldr r0, [pc, #0xc4]
-    str r2, [r10]
-    strh r1, [r0]
-L_037cee38:
-    bl FUN_037ceb28
-    add r5, r5, #1
-    cmp r5, #0xc
-    blt L_037cee38
-    ldr r1, [pc, #0xac]
-    ldr r0, [pc, #0xa4]
-    strh r1, [r0]
-    bl FUN_037ceb28
-    cmp r7, #2
-    ldreq r0, [r10]
-    biceq r0, r0, #0x6000000
-    orreq r0, r0, #0x6000000
-    streq r0, [r10]
-    bl TPi_CheckPenDown
-    cmp r0, #0
-    beq L_037ceed0
-    cmp r0, #1
-    beq L_037ceea4
-    cmp r0, #2
-    ldreq r0, [r10]
-    orreq r0, r0, #0x1000000
-    biceq r0, r0, #0x6000000
-    orreq r0, r0, #0x6000000
-    streq r0, [r10]
-    streqh r6, [r4]
-    bne L_037ceedc
-    b L_037ceee0
-L_037ceea4:
-    ldr r0, [r10]
-    orr r0, r0, #0x1000000
-    str r0, [r10]
-    mov r0, #1
-    strh r0, [r4]
-    ldrh r0, [sp]
-    ldrh r1, [sp, #2]
-    cmp r1, r0
-    movlo r1, r0
-    strh r1, [r8]
-    b L_037ceee0
-L_037ceed0:
-    ldr r0, [r10]
-    bic r0, r0, #0x1000000
-    b L_037ced80
-L_037ceedc:
-    bl OS_Terminate
-L_037ceee0:
-    ldmia sp!, {r2, r3, r4, r5, r6, r7, r8, sb, r10, lr}
-    bx lr
-    dcd data_037feadc // literal loaded at 0x037ced40
-    dcd 0xff000fff // literal loaded at 0x037cee18
-    dcd 0x00000fff // literal loaded at 0x037cedc4
-    dcd 0x00008a01 // literal loaded at 0x037cee28
-    dcd 0x040001c0 // literal loaded at 0x037cee4c
-    dcd 0x00008201 // literal loaded at 0x037cee48
+    u16 value, dx, dy;
+    int pen, i;
+    *density = 0;
+    if (range < 0)
+        range = -(u32)range;
+    pen = TPi_CheckPenDown();
+    if (!pen) {
+        sample->x = 0;
+        sample->y = 0;
+        sample->touch = 0;
+        sample->validity = 3;
+        data_037feadc = 0;
+        return;
+    }
+    sample->validity = TPi_ReadAdcXY(&value, range, 0, &dx);
+    sample->x = value;
+    if (TPi_ReadAdcXY(&value, range, 1, &dy) == 2)
+        sample->validity |= 2;
+    sample->y = value;
+    REG_SPICNT = 0x8a01;
+    for (i = 0; i < 12; i++)
+        FUN_037ceb28();
+    REG_SPICNT = 0x8201;
+    FUN_037ceb28();
+    if (pen == 2)
+        sample->validity = 3;
+    switch (TPi_CheckPenDown()) {
+    case 2:
+        sample->touch = 1;
+        sample->validity = 3;
+        data_037feadc = 0;
+        break;
+    case 1: {
+        sample->touch = 1;
+        *(vu16*)&data_037feadc = 1;
+        u16 y = *(vu16*)&dy;
+        u16 x = *(vu16*)&dx;
+        *density = x >= y ? x : y;
+        break;
+    }
+    case 0:
+        sample->touch = 0;
+        data_037feadc = 0;
+        break;
+    default:
+        OS_Terminate();
+    }
 }
 #endif
 
