@@ -9264,113 +9264,110 @@ int ARM7I_02FB0A14(struct ReceiveContext *ctx)
 
 #if ARM7I_FUNCTION == 0x02fb1318
 #pragma thumb off
-extern void ARM7i_02FB0F88(void);
-extern void func_037c5794(void);
-extern void func_037c57e8(void);
-extern void func_037c6408(void);
-extern void func_037c66d8(void);
-extern void func_037c75d4(void);
-/* rom: 0x02fb1318; 352 bytes; arm. */
-asm void ARM7I_02FB1318(void)
+#pragma always_inline on
+
+typedef unsigned long long u64;
+struct Timer {
+    u8 alarm[0x2c];
+    void (*callback)(void*);
+    void* arg;
+};
+struct Job {
+    struct Job* next;
+    struct Timer* timer;
+    void (*handler)(u32);
+    u32 arg;
+    u64 deadline;
+};
+struct Worker {
+    u8 pad[8];
+    struct Job* first;
+    struct Job* last;
+    u8 mutex[0x18];
+    u8 queue[0x20];
+    struct Job* registered;
+};
+extern struct Worker data_030463b8;
+extern u8 data_03046408[], data_030463c8[];
+extern struct Job* func_02fb0f88(u32 size);
+extern void func_037c75d4(void* dst, int fill, u32 size);
+extern u64 func_037c6408(void);
+extern void func_037c5794(void* mutex);
+extern void func_037c57e8(void* mutex);
+extern void func_037c66d8(struct Timer* timer, u64 ticks, void (*callback)(void*), void* arg);
+
+static inline struct Job* FindTimerJob(struct Worker* worker, struct Timer* timer)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    mov r7, #0x18
-    mov r10, r0
-    mov r0, r7
-    ldr r4, [pc, #0x138]
-    mov r6, r1
-    bl ARM7i_02FB0F88
-    movs r5, r0
-    beq _L02fb1460
-    mov r11, #0
-    mov r1, r11
-    mov r2, r7
-    bl func_037c75d4
-    ldr r0, [pc, #0x118]
-    str r10, [r5, #4]
-    mul r0, r6, r0
-    mov sb, r0, lsr #6
-    bl func_037c6408
-    adds r0, sb, r0
-    str r0, [r5, #0x10]
-    adc r0, r1, #0
-    str r0, [r5, #0x14]
-    ldr r0, [pc, #0xf8]
-    ldr r8, [r4, #0x48]
-    mov r7, r11
-    mov r6, r11
-    bl func_037c5794
-    b _L02fb13a0
-_L02fb1388:
-    ldr r0, [r8, #4]
-    mov r11, r8
-    cmp r0, r10
-    moveq r6, #1
-    beq _L02fb13a8
-    ldr r8, [r8]
-_L02fb13a0:
-    cmp r8, #0
-    bne _L02fb1388
-_L02fb13a8:
-    ldr r0, [pc, #0xc0]
-    bl func_037c57e8
-    cmp r6, #0
-    movne r7, r11
-    ldr r0, [r7, #8]
-    mov r6, #0
-    str r0, [r5, #8]
-    ldr r0, [r7, #0xc]
-    str r0, [r5, #0xc]
-    ldr r0, [pc, #0xa0]
-    ldr r7, [r4, #8]
-    bl func_037c5794
-    b _L02fb1400
-_L02fb13dc:
-    ldr r3, [r5, #0x10]
-    ldr r2, [r5, #0x14]
-    ldr r0, [r7, #0x14]
-    ldr r1, [r7, #0x10]
-    cmp r2, r0
-    cmpeq r3, r1
-    bls _L02fb1408
-    mov r6, r7
-    ldr r7, [r7]
-_L02fb1400:
-    cmp r7, #0
-    bne _L02fb13dc
-_L02fb1408:
-    ldr r0, [pc, #0x64]
-    bl func_037c57e8
-    ldr r0, [pc, #0x5c]
-    bl func_037c5794
-    cmp r6, #0
-    bne _L02fb142c
-    str r7, [r5]
-    str r5, [r4, #8]
-    b _L02fb1434
-_L02fb142c:
-    str r5, [r6]
-    str r7, [r5]
-_L02fb1434:
-    ldr r0, [pc, #0x38]
-    cmp r7, #0
-    streq r5, [r4, #0xc]
-    bl func_037c57e8
-    ldr r1, [r10, #0x30]
-    mov r0, r10
-    str r1, [sp]
-    ldr r3, [r10, #0x2c]
-    mov r1, sb
-    mov r2, #0
-    bl func_037c66d8
-_L02fb1460:
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd 0x030463b8 /* literal loaded at 0x02fb1328 */
-    dcd 0x000082ea /* literal loaded at 0x02fb134c */
-    dcd 0x03046408 /* literal loaded at 0x02fb1370, 0x02fb13a8 */
-    dcd 0x030463c8 /* literal loaded at 0x02fb13cc, 0x02fb1408, 0x02fb1410, 0x02fb1434 */
+    struct Job* node = worker->registered;
+    struct Job* prev = 0;
+    struct Job* source = 0;
+    int found = 0;
+
+    func_037c5794(data_03046408);
+    while (node) {
+        prev = node;
+        if (node->timer == timer) {
+            found = 1;
+            break;
+        }
+        node = node->next;
+    }
+    func_037c57e8(data_03046408);
+    if (found)
+        source = prev;
+    return source;
 }
+
+/* The timer must have a live registration from ARM7i_02FB1280. */
+void ARM7I_02FB1318(struct Timer* timer, u32 ms, int flags)
+{
+    struct Worker* worker = &data_030463b8;
+    struct Job* job;
+    struct Job* source;
+    struct Job* prev;
+    struct Job* cursor;
+    u32 ticks;
+    void* mutex;
+
+    job = func_02fb0f88(sizeof(*job));
+    if (!job)
+        return;
+    func_037c75d4(job, 0, sizeof(*job));
+    job->timer = timer;
+    ticks = ms * 0x82ea >> 6;
+    job->deadline = ticks + func_037c6408();
+    source = FindTimerJob(worker, timer);
+    job->handler = source->handler;
+    job->arg = source->arg;
+
+    mutex = data_030463c8;
+    prev = 0;
+    cursor = data_030463b8.first;
+    func_037c5794(mutex);
+    while (cursor) {
+        if (job->deadline <= cursor->deadline)
+            break;
+        prev = cursor;
+        cursor = cursor->next;
+    }
+    func_037c57e8(mutex);
+
+    func_037c5794(data_030463c8);
+    if (!prev) {
+        job->next = cursor;
+        data_030463b8.first = job;
+        if (!cursor)
+            data_030463b8.last = job;
+    } else {
+        prev->next = job;
+        job->next = cursor;
+        if (!cursor)
+            data_030463b8.last = job;
+    }
+    func_037c57e8(data_030463c8);
+    func_037c66d8(timer, ticks, timer->callback, timer->arg);
+}
+#pragma always_inline reset
 #endif
 
 #if ARM7I_FUNCTION == 0x02fb2a54
