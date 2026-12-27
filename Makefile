@@ -181,6 +181,8 @@ $(SCREEN10_DIR)/Screen10_TextTail.inc: tools/gen_screen10_tail.py $(ROM) $(BUILD
 
 $(BUILD)/src/state/c6_Screen10.o: private INC += -i $(SCREEN10_DIR)
 $(BUILD)/src/state/c6_Screen10.o: $(SCREEN10_DIR)/Screen10_TextTail.inc
+# The tile-propagation routine matches the retail bytes only under 2.0/base.
+$(BUILD)/src/carve/g_02020fbc_tile.o: private CC := $(WIBO) $(CCBIN)/mwccarm/2.0/base/mwccarm.exe
 
 ROMASM_DIR := build/romasm/$(REGION)
 $(ROMASM_DIR)/.stamp: tools/gen_romasm.py tools/romasm_recipes.tsv $(ROM)

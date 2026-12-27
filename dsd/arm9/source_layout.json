@@ -2749,6 +2749,94 @@
           "symbol": "_ZTV12Cls_02124b80"
         }
       ]
+    },
+    {
+      "owner": "src/carve/g_02020fbc.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "func_02020fbc"
+      },
+      "end": {
+        "symbol": "Scan_GlyphLane"
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02020fbc"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02020fc8"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02021004"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_020212b8"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_020216d0"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02021714"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02021748"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02021784"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_020218a0"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02021a10"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02021a94"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02021b78"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "_Z13func_02021b90ij"
+        },
+        {
+          "source": "src/carve/g_02020fbc_tile.cpp",
+          "symbol": "func_02021c28"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02021df4"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02021ec4"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_02021fb0"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "_Z13func_0202203cPh"
+        },
+        {
+          "source": "src/carve/g_02020fbc.cpp",
+          "symbol": "func_020220c0"
+        }
+      ]
     }
   ]
 }

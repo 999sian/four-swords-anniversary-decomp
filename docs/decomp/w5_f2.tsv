@@ -26,7 +26,7 @@
 0x020218a0	func_020218a0	368	arm	MATCH	src/carve/g_02020fbc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x02021a10	func_02021a10	132	arm	MATCH	src/carve/g_02020fbc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x02021a94	func_02021a94	228	arm	MATCH	src/carve/g_02020fbc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
-0x02021c28	func_02021c28	460	arm	MATCH	src/carve/g_02020fbc.cpp	Decompiled C/C++ candidate restored; matching is pending. Prior assembly-reference matches are not C/C++ completion.
+0x02021c28	func_02021c28	460	arm	MATCH	src/carve/g_02020fbc_tile.cpp	Exact 460 bytes and 22 relocations in PAL/USA/JPN under the isolated 2.0/base source profile; routed into the original unit span.
 0x02021df4	func_02021df4	208	arm	MATCH	src/carve/g_02020fbc.cpp	C decompilation; link-src pal/usa/jpn byte-identical
 0x02021ec4	func_02021ec4	236	arm	MATCH	src/carve/g_02020fbc.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02020fbc (link-src byte-identical)
 0x02021fb0	func_02021fb0	140	arm	MATCH	src/carve/g_02020fbc.cpp	asm transcription of the ROM; my_diff words_differ=0; moved into carved unit g_02020fbc (link-src byte-identical)

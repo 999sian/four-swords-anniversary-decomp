@@ -34,6 +34,7 @@ from codegen_matrix import (ensure_ccbin, compile_obj, elf_func, masked, # noqa:
 PROBE_RE = __import__('re').compile(r'(probe|scratch|_tmp|tmp_)', __import__('re').I)
 
 VERSION = 'dsi/1.2p1'
+SOURCE_VERSIONS = {'src/carve/g_02020fbc_tile.cpp': '2.0/base'}
 BASE_FLAGS = ('-c -O4,p -enum int -char signed -str noreuse -proc arm946e -interworking '
               '-Cpp_exceptions off -ipa file')
 # per-directory flag overrides (the m2d library is built with RTTI on)
@@ -362,7 +363,7 @@ def verify(rows, mod='arm9', region='pal'):
             shutil.copy(f, tmp / 'src' / f.name)
         flags = f'{flags_for(src, region)} -i {tmp} -i {tmp}/src {source_include_flags(region)}'
         obj = tmp / 'o.o'
-        ok, msg = compile_obj(VERSION, tmp / src.name, flags, obj, tmp)
+        ok, msg = compile_obj(SOURCE_VERSIONS.get(src_rel, VERSION), tmp / src.name, flags, obj, tmp)
         if not ok:
             # A compile failure that takes down EVERY row in a unit is a dependency signal, not a
             # regression: no agent's own edit breaks all their rows at once, a shared header does.

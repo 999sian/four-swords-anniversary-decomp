@@ -127,9 +127,9 @@ because that context reproduces its original 312 bytes, including callback
 instructions; this is byte-compatibility evidence, not a hardware-performance
 or historical compiler-provenance claim.
 
-The ARM7 port transfers use `arm7-12-sp4` with the standard ARM7 flags. This
+The isolated tile source `src/carve/g_02020fbc_tile.cpp` uses `2.0/base` with the standard ARM9 flags; the rest of the ARM9 source tree remains on `dsi/1.2p1`. The ARM7 port transfers use `arm7-12-sp4` with the standard ARM7 flags. This
 reproduces the five routines' load/store order without changing the compiler
-for other sources. ARM7 startup helpers can occupy their original addresses
+for other ARM7 sources. ARM7 startup helpers can occupy their original addresses
 in the header segment. The `arm7_image` entry point remains in startup assembly.
 
 Profile rows use `source` and `profile` columns. Unknown contexts, duplicate

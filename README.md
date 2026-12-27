@@ -8,7 +8,7 @@ A matching decompilation of **The Legend of Zelda: Four Swords Anniversary Editi
 
 ## Progress
 
-**5,125 ARM9 entries per release are attributed to C or C++.** This includes 64 inferred from their containing source unit. The table measures source coverage, not byte-identical matches. Assembly, generated fallbacks and unknown entries receive no C/C++ credit.
+**5,125 ARM9 entries per release are attributed to C or C++.** This includes 63 inferred from their containing source unit in Europe and 77 in North America and Japan. The table measures source coverage, not byte-identical matches. Assembly, generated fallbacks and unknown entries receive no C/C++ credit.
 
 | Release | Functions in C/C++ | Function coverage | Byte coverage |
 | --- | ---: | ---: | ---: |
@@ -16,7 +16,7 @@ A matching decompilation of **The Legend of Zelda: Four Swords Anniversary Editi
 | North America (USA) | 5,125 / 5,386 | 95.15% | 93.64% |
 | Japan (JPN) | 5,125 / 5,387 | 95.14% | 93.61% |
 
-The mixed-source ARM9 build differs from retail by **182 bytes across 10 functions** in each region. All 584 layout checks pass per region. The ARM7, ARM7i and ARM9i images match retail in all three regions, but still include assembly and generated data.
+The mixed-source ARM9 build differs from retail by **176 bytes across 8 functions** in each region. All 584 layout checks pass per region. The ARM7, ARM7i and ARM9i images match retail in all three regions, but still include assembly and generated data.
 
 An earlier **23-unit source swap** reproduced all three ARM9 images byte-for-byte. Separate checks verified six functions already written in C++ (3,952 linked bytes per release), including the 2,628-byte `Actor_Sweep`. The full source build still has mismatches.
 
