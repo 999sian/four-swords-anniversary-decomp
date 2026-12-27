@@ -49,9 +49,8 @@ extern "C" void Cls_0211c6e0_drawSub0(...);
 extern "C" s8 data_020ddc84[5];
 extern "C" u8 g_entTick[];
 extern "C" u8* _ZN11GameContext7getDataEj(...);
-extern "C" void data_0211ed0c(...);
-struct A5BlitP;
-extern "C" void _ZN12Cls_0211ed285blit4Ev(A5BlitP* state);
+extern "C" const u8* data_0211ed0c[7];
+extern "C" u32 data_0217d350[];  // font host words: [1] selects the 4bpp ink table
 extern "C" void func_020c6008(u16*, s32, s32, s32, s32, s32, s32, u32);
 extern "C" u8 g_0217D350[];
 extern "C" void data_020de480(...);
@@ -943,164 +942,78 @@ u32 a5_bits(void* state, s32 count)
     return value & (0xff >> (8 - count));
 }
 
-extern "C" asm void _ZN12Cls_0211ed285blit4Ev(A5BlitP*)
+struct A5BlitP {
+    u8* dst; const u8* src; s32 x; s32 y; s32 w; s32 h; s32 rowBits; s32 srcBpp; s32 dstBpp; s32 pal;
+};
+
+// rom: 0x020a004c Cls_0211ed28::blit4
+// Draw the part of this glyph that overlaps one 8x8 tile. Transparent pixels
+// leave the tile unchanged. In 4bpp mode the host selects a single ink.
+extern "C" void _ZN12Cls_0211ed285blit4Ev(A5BlitP* glyph)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x28
-    ldr r5, [r0, #8]
-    ldr r4, [r0, #0xc]
-    cmp r5, #0
-    strge r5, [sp]
-    movlt r1, #0
-    strlt r1, [sp]
-    ldr r1, [r0, #0x10]
-    mov r2, r4
-    add r10, r5, r1
-    ldr r1, [r0, #0x14]
-    cmp r4, #0
-    movlt r2, #0
-    cmp r10, #8
-    add r3, r4, r1
-    movge r10, #8
-    cmp r3, #8
-    movge r3, #8
-    cmp r4, #0
-    movgt r4, #0
-    cmp r5, #0
-    ldr r7, [r0, #0x20]
-    movgt r5, #0
-    rsb r1, r4, #0
-    mul r6, r10, r7
-    ldr r8, [r0, #0x1c]
-    rsb r4, r5, #0
-    mul sb, r8, r4
-    ldr r4, [r0, #0x18]
-    mov r10, r6
-    str r4, [sp, #4]
-    ldr r4, [sp]
-    cmp r7, #4
-    mul r5, r4, r7
-    ldr r4, [sp, #4]
-    str r5, [sp]
-    mla r4, r1, r4, sb
-    ldr r1, [r0, #4]
-    str r1, [sp, #0x14]
-    ldr r1, [r0]
-    bne _L20a01d0
-    ldr r7, [r0, #0x24]
-    add r0, r1, r2, lsl #2
-    str r0, [sp, #0x10]
-    add r0, r1, r3, lsl #2
-    ldr r1, [sp, #0x10]
-    str r0, [sp, #0xc]
-    cmp r1, r0
-    addhs sp, sp, #0x28
-    ldmhsfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-    mov r11, #0xf
-    add r5, sp, #0x20
-_L20a0120:
-    ldr r0, [sp, #0x10]
-    mov r1, r4, lsr #0x1f
-    ldr sb, [r0]
-    ldr r0, [sp, #0x14]
-    rsb r2, r1, r4, lsl #29
-    add r0, r0, r4, lsr #3
-    str r0, [sp, #0x20]
-    mov r0, #0
-    strb r0, [sp, #0x24]
-    strb r0, [sp, #0x25]
-    mov r0, r5
-    add r1, r1, r2, ror #29
-    bl a5_bits
-    ldr r0, [sp]
-    cmp r0, r10
-    mov r6, r0
-    bhs _L20a01a8
-_L20a0164:
-    mov r0, r5
-    mov r1, r8
-    bl a5_bits
-    cmp r0, #0
-    beq _L20a019c
-    ldr r1, =REGW(0x217d350, 0x217d330, 0x217d410)
-    mvn r0, r11, lsl r6
-    ldr r2, [r1, #4]
-    ldr r1, =data_0211ed0c
-    and r0, sb, r0
-    ldr r1, [r1, r2, lsl #2]
-    ldrb r1, [r1, #4]
-    add r1, r7, r1
-    orr sb, r0, r1, lsl r6
-_L20a019c:
-    add r6, r6, #4
-    cmp r6, r10
-    blo _L20a0164
-_L20a01a8:
-    ldr r1, [sp, #0x10]
-    ldr r0, [sp, #0xc]
-    str sb, [r1], #4
-    cmp r1, r0
-    ldr r0, [sp, #4]
-    str r1, [sp, #0x10]
-    add r4, r4, r0
-    blo _L20a0120
-    add sp, sp, #0x28
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20a01d0:
-    ldr r5, [r0, #0x24]
-    add r0, r1, r3, lsl #3
-    add r11, r1, r2, lsl #3
-    str r0, [sp, #8]
-    cmp r11, r0
-    addhs sp, sp, #0x28
-    ldmhsfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
-_L20a01ec:
-    mov r1, r4, lsr #0x1f
-    rsb r0, r1, r4, lsl #29
-    add r1, r1, r0, ror #29
-    ldmia r11, {r6, r7}
-    mov r0, #0
-    strb r0, [sp, #0x1c]
-    strb r0, [sp, #0x1d]
-    ldr r0, [sp, #0x14]
-    add r0, r0, r4, lsr #3
-    str r0, [sp, #0x18]
-    add r0, sp, #0x18
-    bl a5_bits
-    ldr sb, [sp]
-    mov r0, sb
-    cmp r0, r10
-    bhs _L20a0274
-_L20a022c:
-    add r0, sp, #0x18
-    mov r1, r8
-    bl a5_bits
-    cmp r0, #0
-    beq _L20a0268
-    add r1, r5, r0
-    cmp sb, #0x20
-    mov r0, #0xff
-    mvnlo r0, r0, lsl sb
-    andlo r0, r6, r0
-    subhs r2, sb, #0x20
-    orrlo r6, r0, r1, lsl sb
-    mvnhs r0, r0, lsl r2
-    andhs r0, r7, r0
-    orrhs r7, r0, r1, lsl r2
-_L20a0268:
-    add sb, sb, #8
-    cmp sb, r10
-    blo _L20a022c
-_L20a0274:
-    ldr r0, [sp, #8]
-    str r7, [r11, #4]
-    str r6, [r11], #8
-    cmp r11, r0
-    ldr r0, [sp, #4]
-    add r4, r4, r0
-    blo _L20a01ec
-    add sp, sp, #0x28
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    s32 x = glyph->x;
+    s32 y = glyph->y;
+    u32 left = x >= 0 ? x : 0;
+    u32 top = y >= 0 ? y : 0;
+    u32 right = x + glyph->w < 8 ? x + glyph->w : 8;
+    u32 bottom = y + glyph->h < 8 ? y + glyph->h : 8;
+    u32 skipY = -(y <= 0 ? y : 0);
+    s32 bit = glyph->srcBpp * -(x <= 0 ? x : 0) + skipY * glyph->rowBits;
+    const u8* image = glyph->src;
+    s32 stride = glyph->rowBits;
+    u32 bits = glyph->srcBpp;
+    s32 format = glyph->dstBpp;
+    left *= format;
+    right *= format;
+    u32 pos;
+    if (format == 4) {
+        u32 palette = glyph->pal;
+        u32* row4 = (u32*)glyph->dst + top;
+        u32* end4 = (u32*)glyph->dst + bottom;
+        while (row4 < end4) {
+            BitReader reader;
+            u32 word = *row4;
+            reader.src = image + ((u32)bit >> 3);
+            reader.bits = 0;
+            reader.cur = 0;
+            a5_bits(&reader, bit % 8);
+            for (pos = left; pos < right; pos += 4) {
+                if (a5_bits(&reader, bits)) {
+                    u32 ink = palette + data_0211ed0c[data_0217d350[1]][4];
+                    word = (word & ~(15u << pos)) | (ink << pos);
+                }
+            }
+            *row4 = word;
+            ++row4;
+            bit += stride;
+        }
+    } else {
+        u32 palette = glyph->pal;
+        u32* row8 = (u32*)glyph->dst + top * 2;
+        u32* end8 = (u32*)glyph->dst + bottom * 2;
+        while (row8 < end8) {
+            BitReader reader;
+            u32 lo = row8[0];
+            u32 hi = row8[1];
+            reader.bits = 0;
+            reader.cur = 0;
+            reader.src = image + ((u32)bit >> 3);
+            a5_bits(&reader, bit % 8);
+            for (pos = left; pos < right; pos += 8) {
+                u32 pixel = a5_bits(&reader, bits);
+                if (pixel) {
+                    if (pos < 32)
+                        lo = (lo & ~(255u << pos)) | ((palette + pixel) << pos);
+                    else
+                        hi = (hi & ~(255u << (pos - 32))) | ((palette + pixel) << (pos - 32));
+                }
+            }
+            row8[1] = hi;
+            row8[0] = lo;
+            row8 += 2;
+            bit += stride;
+        }
+    }
 }
 
 // rom: 0x020a02a0 a5_addr
@@ -1135,10 +1048,6 @@ extern "C" void* _Z7a5_addrPiS_P3Gfxiiii(s32* outX, s32* outY, const SDKCharCanv
     *outY = y;
     return vram + offset;
 }
-
-struct A5BlitP {
-    u8* dst; const u8* src; s32 x; s32 y; s32 w; s32 h; s32 rowBits; s32 srcBpp; s32 dstBpp; s32 pal;
-};
 
 // rom: 0x020a0378 Cls_0211ed28::blit
 // The canvas's drawGlyph callback (SDKCharCanvasFunctions): draws a glyph with its top left corner at
@@ -1272,7 +1181,7 @@ extern "C" void _ZN12Cls_0211ed284vf00EP4Vec3i(ObjV108* self, Vec3* v, s32 flags
  s32 n = ((s32 (*)(void*, s32))_ZN6Cursor4peekEPi)(&pos, 0);
  NNSG2dFont* font = _ZN11GameContext7getFontEv(GetGlobalContext());
  self->gfx.funcs = &a5_020de464;
-((u32*)g_0217D350)[1] = self->H()[0x2b];
+ data_0217d350[1] = self->H()[0x2b];
  s32 w = a5_20c5e00(&self->gfx, font, self->x04, self->x06 + self->x35, 1, (u16)n);
  self->x36 = 1;
  self->x04 = self->x04 + (s16)w;
@@ -1335,7 +1244,6 @@ extern "C" void Cls_0211ed28_vf03(ObjV108* self, unsigned value)
 }
 
 extern "C" u8 g_0217D350[];      // font host state: [0] mode, [8] dirty
-extern "C" u32 data_0217d350[];  // the same words, cleared as a block
 extern "C" u32 g_0217D358[];
 
 extern "C" void _ZN12Cls_0211ed284vf04Ev(ObjV108* self)

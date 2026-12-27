@@ -133,13 +133,12 @@ extern "C" void Cls_0211ed28_vf15(void) {}
 // rom: 0x020a0ed8 Cls_0211ed28_vf16
 extern "C" void Cls_0211ed28_vf16(void) {}
 // rom: 0x20a0edc Cls_0211ed28_vf17
-extern "C" u8 data_0217d350[];
 extern "C" void Cls_0211ed28_vf17(u8* self)
 {
     u8* o = *(u8**)(self + 0x38);
-    if (o[0x25] != 2 && data_0217d350[0] == 1) {
+    if (o[0x25] != 2 && g_0217D350[0] == 1) {
         o[0xd1] = 6;
-        data_0217d350[8] = data_0217d350[0] = 2;
+        g_0217D350[8] = g_0217D350[0] = 2;
         return;
     }
     o[0xd1] = 2;
