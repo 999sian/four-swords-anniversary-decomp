@@ -11,6 +11,7 @@
 #define EXTERN_C_DECL extern "C"
 
 #include "state.h"
+#include "c4_objtick.h"
 #include "../region.h"
 
 // The shared data region moves by -0x20 in USA and +0xc0 in JPN.
@@ -54,7 +55,6 @@ extern "C" int _ZN11GameContext11getLanguageEv(void*);
 extern "C" void func_02015c28(...);
 extern "C" void func_020a3778(...);
 
-extern "C" void Field_ObjTick(...);
 extern "C" void GetWirelessSession(...);
 
 extern "C" void Field_SetPhaseCode(...);
@@ -211,16 +211,6 @@ struct Scene {
 };
 #define SCENE ((Scene*)g_sceneMgr.scene)
 extern "C" u8 g_gameCtx[];     // 0x0212c9a8
-
-struct Packet {                // 24-byte per-frame packet built on the stack
-    u32 f0;                    // +0x00
-    u8  f4;                    // +0x04
-    s8  f5, f6, f7;            // +0x05  states of players 1..3
-    s8  f8[4];                 // +0x08  team id per slot (4 = none)
-    s8  f12[4];                // +0x0c  "this slot has a player" flags
-    s8  f16[4];                // +0x10
-    u16 f20;                   // +0x14
-};
 
 // 0x020B1378 SubMode26_v2_s04 (enter): bring up the playfield - allocate the entity pool and
 // the three work buffers, load the field tilesets, initialise the 32 pool slots and the four
@@ -407,7 +397,7 @@ void Screen4_Update(void)
     struct SubFlags { u8 prefix[0x2f2c]; u32 flag[4]; };
     struct TailUpdate { u8 prefix[0xe0]; int scroll; };
     struct PoolView { u8 pad0[0x30]; s32 f30, f34; u8 pad38[0x20]; };
-    Packet packet;
+    ObjTickCfg packet;
     u8** work = (u8**)&g_work;
     u32 i;
     ((WorkArea*)*work)->timer++;
@@ -501,43 +491,43 @@ void Screen4_Update(void)
             }
         }
     }
-    func_02015c28(&packet, 0, 0x18);
-    packet.f5 = SCENE->state[1];
-    packet.f6 = SCENE->state[2];
-    packet.f7 = SCENE->state[3];
-    packet.f16[0] = 5;
-    packet.f20 = -((TailUpdate*)g_0217d23c)->scroll;
+    func_02015c28(&packet, 0, sizeof(packet));
+    packet.kind[1] = SCENE->state[1];
+    packet.kind[2] = SCENE->state[2];
+    packet.kind[3] = SCENE->state[3];
+    packet.extra[0] = 5;
+    packet.x = -((TailUpdate*)g_0217d23c)->scroll;
     for (u32 k = 0; k < 4; k++) {
         Ent* e = &((WorkView*)*work)->ents[k];
         SCENE->state2[k] = func_020b11dc((s8)e->f2);
         if (SCENE->flag28 == 0) {
-            packet.f16[k] = 3;
+            packet.extra[k] = 3;
         } else {
             GetGlobalContext();
             if (_Z11Game_IsBusyv() && !e->f1 && k != SCENE->slotTeam[e->f2])
-                packet.f16[k] = 3;
+                packet.extra[k] = 3;
             else
-                packet.f16[k] = SCENE->state2[k];
+                packet.extra[k] = SCENE->state2[k];
         }
-        if (SCENE->t8[k] && SCENE->t12[k] % 12 > 6) packet.f16[k] = 9;
+        if (SCENE->t8[k] && SCENE->t12[k] % 12 > 6) packet.extra[k] = 9;
     }
     GetGlobalContext();
-    if (_Z11Game_IsBusyv() && func_020b2580()) packet.f12[0] = 1;
+    if (_Z11Game_IsBusyv() && func_020b2580()) packet.alt[0] = 1;
     for (u32 k = 0; k < 4; k++) {
         Ent* e = &((WorkView*)*work)->ents[k];
-        if (SCENE->slotTeam[e->f2] != 0 && k != SCENE->slotTeam[e->f2]) packet.f8[k] = 4;
-        else packet.f8[k] = e->f2;
+        if (SCENE->slotTeam[e->f2] != 0 && k != SCENE->slotTeam[e->f2]) packet.size[k] = 4;
+        else packet.size[k] = e->f2;
         GetGlobalContext();
         if (_Z11Game_IsBusyv()) {
-            if (SCENE->slotTeam[e->f2] != 0 && k == SCENE->slotTeam[e->f2]) packet.f12[k] = 1;
+            if (SCENE->slotTeam[e->f2] != 0 && k == SCENE->slotTeam[e->f2]) packet.alt[k] = 1;
         } else {
             if (SCENE->slotTeam[e->f2] != 0 && k == SCENE->slotTeam[e->f2]) {
-                packet.f12[k] = 1;
-                packet.f12[0] = 1;
+                packet.alt[k] = 1;
+                packet.alt[0] = 1;
             }
         }
     }
-    packet.f0 = g_dl.f64;
+    packet.screen = g_dl.f64;
     if (SCENE->flag28 != 8) Field_ObjTick(&packet);
     for (int j = 0; j < 4; j++) SCENE->f14[j] = ((WorkView*)*work)->ents[j].f0;
     Field_SetPhaseCode(SCENE->f3b, SCENE->f3a);

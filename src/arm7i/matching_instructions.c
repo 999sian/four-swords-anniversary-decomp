@@ -13701,54 +13701,51 @@ _L02fc7818:
 
 #if ARM7I_FUNCTION == 0x02fc7a5c
 #pragma thumb off
-extern void ARM7I_02FC7764(void);
-extern void ARM7i_02FB986C(void);
-extern void ARM7i_02FB9910(void);
-extern void ARM7i_GetGeometry_02FB97A8(void);
-extern void ARM7i_Widen_02FC6A40(void);
+#include "native_geometry.h"
+
+struct MountRequest;
+struct FormatRequest {
+    u32 command;
+    int status;
+    u32 flags, reserved;
+    signed char name[16];
+    u32 mode;
+};
+extern int ARM7i_Widen_02FC6A40(u16*, const signed char*, int);
+extern u8* ARM7I_02FC7764(const u16*, int*, int, struct MountRequest*);
+extern int ARM7i_GetGeometry_02FB97A8(u32, u32*);
+extern int ARM7i_02FB986C(u32, u32);
+extern int ARM7i_02FB9910(u8*, struct Geo02FB9910*);
+
 /* rom: 0x02fc7a5c; 148 bytes; arm. */
-asm void ARM7I_02FC7A5C(void)
+void ARM7I_02FC7A5C(struct FormatRequest* req)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    sub sp, sp, #0x68
-    mov r8, r0
-    add r5, sp, #0
-    mov r0, r5
-    add r1, r8, #0x10
-    mov r2, #0x10
-    mov r4, #1
-    bl ARM7i_Widen_02FC6A40
-    mov r7, #0
-    mov r0, r5
-    mov r1, r7
-    mov r3, r8
-    mov r2, #2
-    bl ARM7I_02FC7764
-    movs r6, r0
-    beq _L02fc7ae4
-    add r5, sp, #0x20
-    mov r1, r5
-    bl ARM7i_GetGeometry_02FB97A8
-    cmp r0, #0
-    streq r4, [r8, #4]
-    beq _L02fc7ae4
-    ldr r0, [r8, #0x20]
-    mov r1, r5
-    cmp r0, #0
-    mov r0, r6
-    beq _L02fc7ad4
-    bl ARM7i_02FB986C
-    b _L02fc7ad8
-_L02fc7ad4:
-    bl ARM7i_02FB9910
-_L02fc7ad8:
-    cmp r0, #0
-    streq r4, [r8, #4]
-    strne r7, [r8, #4]
-_L02fc7ae4:
-    add sp, sp, #0x68
-    ldmia sp!, {r4, r5, r6, r7, r8, lr}
-    bx lr
+    union {
+        struct Geo02FB9910 geometry;
+        u32 words[sizeof(struct Geo02FB9910) / sizeof(u32)];
+    } info;
+    u16 name[16];
+    u8* path;
+
+    ARM7i_Widen_02FC6A40(name, req->name, 16);
+    path = ARM7I_02FC7764(name, 0, 2, (struct MountRequest*)req);
+    if (!path)
+        return;
+    if (!ARM7i_GetGeometry_02FB97A8((u32)path, info.words)) {
+        req->status = 1;
+        return;
+    }
+    if (req->mode) {
+        if (!ARM7i_02FB986C((u32)path, (u32)&info.geometry))
+            req->status = 1;
+        else
+            req->status = 0;
+    } else {
+        if (!ARM7i_02FB9910(path, &info.geometry))
+            req->status = 1;
+        else
+            req->status = 0;
+    }
 }
 #endif
 

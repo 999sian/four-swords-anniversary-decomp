@@ -3508,26 +3508,10 @@ done:
 }
 #endif
 
-struct Bpb02FB9910 {
-    u8 oem[8];
-    u8 b8;
-    u8 spc;
-    u16 reserved;
-    u8 nfats;
-    u8 pad0d[3];
-    u32 f10;
-    u32 hidden;
-    u16 h18;
-    u8 media;
-    u8 pad1b;
-    u16 h1c;
-    u16 h1e;
-    u16 h20;
-    u8 drive;
-    u8 pad23;
-    u32 serial;
-    u8 label[12];
-};
+#if ARM7I_FUNCTION == 0x02fb9e28 || ARM7I_FUNCTION == 0x02fb9910
+#include "native_geometry.h"
+#endif
+
 #if ARM7I_FUNCTION == 0x02fb9e28
 extern int ARM7i_02FB6BBC(int drive);
 extern int ARM7i_02FBD434(void);
@@ -3632,7 +3616,6 @@ done:
 #endif
 
 #if ARM7I_FUNCTION == 0x02fb9910
-struct Geo02FB9910 { u32 f0; u32 f4; u32 f8; u32 fc; u32 f10; struct Bpb02FB9910 bpb; };
 extern u8* data_02fdcd00;
 extern void ARM7i_Set_02FBE3F0(u32 code);
 extern int ARM7i_Open_02FB5478(u8* path);

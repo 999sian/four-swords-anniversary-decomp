@@ -28,10 +28,9 @@
 #include "state.h"
 #include "../region.h"
 #include "c4_lobby.h"
+#include "c4_objtick.h"
 
-extern "C" void MIi_CpuCopyFast(...);
-
-extern "C" void data_020ded84(...);
+extern "C" const ObjTickPos data_020ded84;
 
 extern "C" void* GetWirelessSession(void);
 extern "C" void data_02126a34(...);
@@ -42,25 +41,24 @@ extern "C" void _Z11Panel_BuildiiP8PanelCfgit(...);
 extern "C" const u32 data_020de83c[];
 extern "C" u32 data_020ded54[];
 extern "C" const u32 data_020de838[];
-extern "C" void Dl_MakeCmd(...);
+extern "C" int Dl_MakeCmd(u32 value, u32 flags, u32 attr, u32 size, u32 extra, u8* out);
 
 extern "C" void Vram_Blit(void* dst, s32 x, s32 y, u32 tex, s32 mode);
 extern "C" const s32 data_020de834[];
-extern "C" void NNS_G2dEntryOamManagerOam(...);
 
 extern "C" u8 g_stageSlots[];
 extern "C" s32 Vram_LayerFree(void* layer);
 extern "C" void _Z19Subtask_LoadGfxSetCiii(...);
 extern "C" s32 Rand_Spread(s32 n);
 extern "C" const s32 data_020de840[];
-extern "C" void Dl_MakeCmdEx(...);
+extern "C" int Dl_MakeCmdEx(u32 value, u32 flags, u32 attr, u32 size, u32 extra, u8* out, u32 extra2);
 
 extern "C" u32 wcslen(const u16* s);
 extern "C" s32 _Z11Game_IsBusyv(void);
 extern "C" void Anim_FreeFinished(...);
 extern "C" void wifi_SetEntry(void* s, s32 x);
 extern "C" void _Z9Panel_Setii(s32 i, s32 v);
-extern "C" void Dl_MakeCmd80(...);
+extern "C" int Dl_MakeCmd80(u32 value, u32 flags, u32 size, u8* out);
 
 extern "C" void func_02015d0c(...);
 extern "C" void Node_Scroll(...);
@@ -98,7 +96,6 @@ EXTERN_C_DECL void func_020a31ac(s32 i, void* ent);                     // 0x020
 EXTERN_C_DECL void func_020acbf4(void* slot, s32 i);                   // 0x020ACBF4
 EXTERN_C_DECL void func_020acca0(void* a, u32 b, u32 c, void* d, u32 e);// 0x020ACCA0
 EXTERN_C_DECL u32  func_020acd74(void* a);                              // 0x020ACD74
-EXTERN_C_DECL void func_020ac8b4(void* c, u32 b, void* a);            // 0x020AC8B4
 EXTERN_C_DECL s32  func_020b23b8(s32 slot);                                 // 0x020B23B8
 EXTERN_C_DECL s32  func_020b2580(void);                                   // 0x020B2580
 EXTERN_C_DECL void func_020ac038(s32 a, s32 b, void* c, void* d);        // 0x020AC038
@@ -172,7 +169,6 @@ EXTERN_C_DECL s32  func_020b3ea0(void);                              // 0x020B3E
 EXTERN_C_DECL s32  Phase7_Update(void);                              // 0x020B3EA8
 EXTERN_C_DECL s32  Phase8_Update(void);                              // 0x020B3FCC
 EXTERN_C_DECL void Field_ResetSlots(void);                           // 0x020B4044
-EXTERN_C_DECL void Field_ObjTick(s32* cfg);                          // 0x020B4150
 EXTERN_C_DECL void Field_CopyNetState(s32 code, s32 slot, s32 c);    // 0x020B4BF0
 
 // --- globals -------------------------------------------------------------------------------
@@ -1031,710 +1027,188 @@ void Field_ResetSlots(void) {
     func_0209da7c(2, b, 0, 0x600);
 }
 
-// 0x020B4150: rebuild the four per-player OAM banks from the entity records.  This is the
-// largest function in the cluster; the body below is a structural transcription of the Ghidra
-// decompilation of 0x020b4150 (per-player loop, the two OAM submission paths, the icon banks and
-// the trailing bank copy) and is NOT byte-exact - it exists so the function is readable.
-// rom: 0x020b4150 Field_ObjTick
-asm void Field_ObjTick(s32* cfg)
+// Work through the pointer slot: calls can update the work area used for OAM submission.
+static inline WorkArea* const* ObjTick_WorkPtr()
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    sub sp, sp, #0x48
-    ldr r4, =REGW(0x2181860, 0x2181840, 0x2181920)
-    ldr r5, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    ldr r1, [r4, #4]
-    ldr r3, [r5, #0xb0]
-    mov r7, #0x600
-    mov r6, r0
-    ldr r1, [r1, #0xb0]
-    mov r2, r7
-    add r0, r3, #0xc
-    bl MIi_CpuCopyFast
-    ldr r0, [r4, #4]
-    ldr r3, [r5, #0xd0]
-    ldr r1, [r0, #0xb4]
-    mov r2, r7
-    add r0, r3, #0xc
-    bl MIi_CpuCopyFast
-    ldr r1, [r4, #4]
-    mov r0, #0
-    str r0, [sp, #0x24]
-    ldr r0, [r1, #0xb0]
-    ldr sb, [r1, #0xb4]
-    str r0, [sp, #0x28]
-    mov r0, #4
-    str r0, [sp, #0x18]
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    moveq r0, #2
-    streq r0, [sp, #0x18]
-    moveq r0, #1
-    streq r0, [sp, #0x24]
-    ldr r0, [sp, #0x18]
-    mov r5, #0
-    cmp r0, #0
-    ble _L20b4b84
-    ldr r0, =data_020ded84
-    ldr r4, =REGW(0x217d348, 0x217d328, 0x217d408)
-    ldr r1, [r0]
-    ldr r0, [r0, #4]
-    str r1, [sp, #0x38]
-    str r0, [sp, #0x3c]
-_L20b41fc:
-    ldr r0, =REGW(0x2181860, 0x2181840, 0x2181920)
-    mov r3, #0x14
-    ldr r0, [r0, #4]
-    ldr r2, [r4]
-    add r0, r0, r5, lsl #2
-    ldr r8, [r0, #0x18]
-    ldr r0, =REGW(0x217d0ec, 0x217d0cc, 0x217d1ac)
-    mov r1, #0x18
-    mla r0, r5, r1, r0
-    mul r7, r5, r3
-    add r2, r2, #0x64
-    cmp r8, #6
-    str r0, [sp, #0x20]
-    add r8, r2, #0x400
-    bhs _L20b4284
-    ldr r0, =data_02126a34
-    mov r8, #2
-    ldr r0, [r0]
-    mov r7, #0x1c
-    mul r10, r5, r0
-    mov r11, #4
-    ldr r0, [sp, #0x28]
-    mov r1, r8
-    add r2, r10, #4
-    mov r3, r7
-    str r11, [sp]
-    bl func_0209b4c0
-    mov r1, r8
-    add r2, r10, #4
-    mov r3, r7
-    mov r0, sb
-    str r11, [sp]
-    bl func_0209b4c0
-    b _L20b4b74
-_L20b4284:
-    add r11, r6, r5
-    ldrsb r0, [r11, #4]
-    cmp r0, #0
-    bne _L20b4308
-    ldr r0, [sp, #0x24]
-    cmp r0, #0
-    beq _L20b4304
-    cmp r5, #0
-    bne _L20b42d0
-_L20b42a8:
-    ldrsb r2, [r11, #0x10]
-    ldr r3, =data_02126a34
-    ldr r0, [sp, #0x28]
-    str r2, [sp]
-    ldr r3, [r3]
-    mov r1, sb
-    mul r3, r5, r3
-    add r2, r8, r7
-    bl _Z11Panel_BuildiiP8PanelCfgit
-    b _L20b48b0
-_L20b42d0:
-    ldrsb r0, [r11, #0x10]
-    mov r1, #4
-    str r1, [sp]
-    str r0, [sp, #4]
-    ldr r1, =data_02126a34
-    mov r0, sb
-    ldr r2, [r1]
-    mov r1, #2
-    mul r2, r5, r2
-    add r2, r2, #4
-    mov r3, #0x1c
-    bl func_0209b508
-    b _L20b48b0
-_L20b4304:
-    b _L20b42a8
-_L20b4308:
-    cmp r0, #1
-    bne _L20b4864
-    mov r10, #0
-_L20b4314:
-    mov r0, #2
-    str r0, [sp]
-    ldr r2, =data_02126a34
-    mov r0, sb
-    ldr r2, [r2]
-    add r1, r10, #0x1a
-    mul r2, r5, r2
-    mov r3, #3
-    add r2, r2, #4
-    bl func_0209b394
-    mov r0, #0x22
-    str r0, [sp]
-    ldr r2, =data_02126a34
-    mov r0, sb
-    ldr r2, [r2]
-    add r1, r10, #0x1a
-    mul r2, r5, r2
-    mov r3, #3
-    add r2, r2, #5
-    bl func_0209b394
-    add r10, r10, #1
-    cmp r10, #3
-    blo _L20b4314
-    mov r10, #0
-_L20b4374:
-    mov r0, #0x22
-    str r0, [sp]
-    ldr r2, =data_02126a34
-    mov r0, sb
-    ldr r2, [r2]
-    add r1, r10, #8
-    mul r2, r5, r2
-    mov r3, #3
-    add r2, r2, #6
-    bl func_0209b394
-    mov r0, #0x42
-    str r0, [sp]
-    ldr r2, =data_02126a34
-    mov r0, sb
-    ldr r2, [r2]
-    add r1, r10, #8
-    mul r2, r5, r2
-    mov r3, #3
-    add r2, r2, #7
-    bl func_0209b394
-    add r10, r10, #1
-    cmp r10, #0xa
-    blo _L20b4374
-    ldrsb r1, [r11, #0x10]
-    mov r0, #4
-    ldr r10, =data_02126a34
-    stmia sp, {r0, r1}
-    ldr r2, [r10]
-    mov r0, sb
-    mul r2, r5, r2
-    mov r1, #2
-    mov r3, #0x1c
-    add r2, r2, #4
-    bl func_0209b508
-    mov r0, #2
-    str r0, [sp]
-    ldr r2, [r10]
-    ldr r0, [sp, #0x28]
-    mul r2, r5, r2
-    mov r1, #0x13
-    mov r3, #0xa
-    add r2, r2, #4
-    bl func_0209b4c0
-    mov r0, #2
-    str r0, [sp]
-    ldr r2, [r10]
-    ldr r0, [sp, #0x28]
-    mul r2, r5, r2
-    mov r1, #8
-    mov r3, #0x15
-    add r2, r2, #6
-    bl func_0209b4c0
-    ldrsh r0, [r6, #0x14]
-    ldr r1, [r10]
-    str r0, [sp, #0x2c]
-    mov r0, r1, lsl #3
-    mul r10, r5, r0
-    mov r0, #5
-    str r0, [sp, #0x1c]
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    beq _L20b4504
-    ldr r0, [r8, r7]
-    mov r0, r0, lsl #0x1e
-    movs r0, r0, lsr #0x1f
-    ldrne r1, [r4]
-    ldrne r0, [r1, #0x51c]
-    cmpne r0, #0
-    subgt r0, r0, #1
-    strgt r0, [r1, #0x51c]
-    movgt r0, #4
-    strgt r0, [sp, #0x1c]
-    ldr r0, [r8, r7]
-    mov r0, r0, lsl #0x1e
-    movs r0, r0, lsr #0x1f
-    beq _L20b4580
-    mov r1, #0x8000
-    str r1, [sp]
-    ldr r2, [r4]
-    ldr r0, [sp, #0x2c]
-    add r2, r2, #0x3e0
-    str r2, [sp, #4]
-    ldr r3, [sp, #0x1c]
-    add r0, r0, #0x1b
-    add r1, r10, #0x2c
-    mov r2, #0x144
-    bl Dl_MakeCmd
-    str r0, [sp, #0x30]
-    ldr r1, [sp, #0x30]
-    ldr r3, [r4]
-    mov r2, r1, lsl #0x10
-    ldr r0, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    add r1, r3, #0x3e0
-    mov r2, r2, lsr #0x10
-    bl NNS_G2dEntryOamManagerOam
-    ldr r2, [r4]
-    ldr r0, [sp, #0x30]
-    ldr r1, [r2, #0x460]
-    b _L20b4578
-_L20b4504:
-    ldr r1, [r4]
-    ldr r0, [r1, #0x51c]
-    cmp r0, #0
-    subgt r0, r0, #1
-    strgt r0, [r1, #0x51c]
-    mov r1, #0x8000
-    str r1, [sp]
-    movgt r0, #4
-    strgt r0, [sp, #0x1c]
-    ldr r2, [r4]
-    ldr r0, [sp, #0x2c]
-    add r2, r2, #0x3e0
-    str r2, [sp, #4]
-    ldr r3, [sp, #0x1c]
-    add r0, r0, #0x1b
-    add r1, r10, #0x2c
-    mov r2, #0x144
-    bl Dl_MakeCmd
-    str r0, [sp, #0x34]
-    ldr r1, [sp, #0x34]
-    ldr r3, [r4]
-    mov r2, r1, lsl #0x10
-    ldr r0, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    add r1, r3, #0x3e0
-    mov r2, r2, lsr #0x10
-    bl NNS_G2dEntryOamManagerOam
-    ldr r2, [r4]
-    ldr r0, [sp, #0x34]
-    ldr r1, [r2, #0x460]
-_L20b4578:
-    add r0, r1, r0
-    str r0, [r2, #0x460]
-_L20b4580:
-    mov r0, #5
-    str r0, [sp, #0xc]
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    beq _L20b45d4
-    ldr r0, [r8, r7]
-    mov r0, r0, lsl #0x1e
-    movs r0, r0, lsr #0x1f
-    ldrne r1, [r4]
-    ldrne r0, [r1, #0x520]
-    cmpne r0, #0
-    subgt r0, r0, #1
-    strgt r0, [r1, #0x520]
-    movgt r0, #4
-    strgt r0, [sp, #0xc]
-    ldr r0, [r8, r7]
-    mov r0, r0, lsl #0x1e
-    movs r0, r0, lsr #0x1f
-    beq _L20b4650
-    b _L20b45f0
-_L20b45d4:
-    ldr r1, [r4]
-    ldr r0, [r1, #0x520]
-    cmp r0, #0
-    subgt r0, r0, #1
-    strgt r0, [r1, #0x520]
-    movgt r0, #4
-    strgt r0, [sp, #0xc]
-_L20b45f0:
-    mov r0, #0x8000
-    str r0, [sp]
-    ldr r2, [r4]
-    mov r0, #0x10000000
-    add r2, r2, #0x3e0
-    str r2, [sp, #4]
-    str r0, [sp, #8]
-    ldrsh r0, [r6, #0x14]
-    ldr r3, [sp, #0xc]
-    add r1, r10, #0x2c
-    mov r2, #0x144
-    add r0, r0, #0x35
-    bl Dl_MakeCmdEx
-    mov r10, r0
-    ldr r1, [r4]
-    mov r2, r10, lsl #0x10
-    ldr r0, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    add r1, r1, #0x3e0
-    mov r2, r2, lsr #0x10
-    bl NNS_G2dEntryOamManagerOam
-    ldr r1, [r4]
-    ldr r0, [r1, #0x460]
-    add r0, r0, r10
-    str r0, [r1, #0x460]
-_L20b4650:
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    bne _L20b476c
-    ldr r1, =data_02126a34
-    add r2, r5, #6
-    ldr r1, [r1]
-    ldrsh r0, [r6, #0x14]
-    mov r1, r1, lsl #3
-    mul r1, r5, r1
-    add r1, r1, #0x32
-    mov r1, r1, lsl #0xc
-    str r1, [sp, #0x14]
-    ldr r10, =REGW(0x2181860, 0x2181840, 0x2181920)
-    and r2, r2, #0xff
-    mov r1, #0x58
-    smulbb r2, r2, r1
-    ldr r1, [r10, #4]
-    add r0, r0, #0x70
-    ldr r3, [r1, #0x34]
-    sub r0, r0, #0x18
-    add ip, r3, r2
-    mov r3, #0
-    str r3, [ip, #0x28]
-    ldr r3, [r10, #4]
-    mov r0, r0, lsl #0xc
-    ldr r3, [r3, #0x34]
-    mov r1, #0x10
-    add r3, r3, r2
-    str r0, [r3, #0x30]
-    ldr r0, [r10, #4]
-    ldr r0, [r0, #0x34]
-    add r3, r0, r2
-    ldr r0, [sp, #0x14]
-    str r0, [r3, #0x34]
-    ldr r3, [r10, #4]
-    ldr r0, [r4]
-    ldr r3, [r3, #0x34]
-    add r0, r0, #0x3e0
-    add r2, r3, r2
-    bl func_020ac8b4
-    add r2, r5, #0xa
-    and r3, r2, #0xff
-    mov r2, #0x58
-    smulbb r2, r3, r2
-    ldr r3, [r10, #4]
-    ldrsh r0, [r6, #0x14]
-    ldr r3, [r3, #0x34]
-    mov r1, #0x10
-    add ip, r3, r2
-    mov r3, #0
-    str r3, [ip, #0x28]
-    ldr r3, [r10, #4]
-    add r0, r0, #0x78
-    ldr r3, [r3, #0x34]
-    sub r0, r0, #0x18
-    mov r0, r0, lsl #0xc
-    add r3, r3, r2
-    str r0, [r3, #0x30]
-    ldr r0, [r10, #4]
-    ldr r0, [r0, #0x34]
-    add r3, r0, r2
-    ldr r0, [sp, #0x14]
-_L20b474c:
-    str r0, [r3, #0x34]
-    ldr r0, [r10, #4]
-    ldr r10, [r4]
-    ldr r3, [r0, #0x34]
-    add r0, r10, #0x3e0
-    add r2, r3, r2
-    bl func_020ac8b4
-    b _L20b48b0
-_L20b476c:
-    ldr r0, [r8, r7]
-    mov r0, r0, lsl #0x1e
-    movs r0, r0, lsr #0x1f
-    beq _L20b48b0
-    ldr r1, =data_02126a34
-    add r2, r5, #6
-    ldr r1, [r1]
-    ldrsh r0, [r6, #0x14]
-    mov r1, r1, lsl #3
-    mul r1, r5, r1
-    add r1, r1, #0x38
-    mov r1, r1, lsl #0xc
-    str r1, [sp, #0x10]
-    ldr r10, =REGW(0x2181860, 0x2181840, 0x2181920)
-    and r2, r2, #0xff
-    mov r1, #0x58
-    smulbb r2, r2, r1
-    ldr r1, [r10, #4]
-    add r0, r0, #0x70
-    ldr r3, [r1, #0x34]
-    mov r0, r0, lsl #0xc
-    add ip, r3, r2
-    mov r3, #0
-    str r3, [ip, #0x28]
-    ldr r3, [r10, #4]
-    mov r1, #0x10
-    ldr r3, [r3, #0x34]
-    add r3, r3, r2
-    str r0, [r3, #0x30]
-    ldr r0, [r10, #4]
-    ldr r0, [r0, #0x34]
-    add r3, r0, r2
-    ldr r0, [sp, #0x10]
-    str r0, [r3, #0x34]
-    ldr r3, [r10, #4]
-    ldr r0, [r4]
-    ldr r3, [r3, #0x34]
-    add r0, r0, #0x3e0
-    add r2, r3, r2
-    bl func_020ac8b4
-    add r2, r5, #0xa
-    and r3, r2, #0xff
-    mov r2, #0x58
-    smulbb r2, r3, r2
-    ldr r3, [r10, #4]
-    ldrsh r0, [r6, #0x14]
-    ldr r3, [r3, #0x34]
-    mov r1, #0x10
-    add ip, r3, r2
-    mov r3, #0
-    str r3, [ip, #0x28]
-    ldr r3, [r10, #4]
-    add r0, r0, #0x78
-    ldr r3, [r3, #0x34]
-    mov r0, r0, lsl #0xc
-    add r3, r3, r2
-    str r0, [r3, #0x30]
-    ldr r0, [r10, #4]
-    ldr r0, [r0, #0x34]
-    add r3, r0, r2
-    ldr r0, [sp, #0x10]
-    b _L20b474c
-_L20b4864:
-    cmp r0, #2
-    bne _L20b48b0
-    ldr r0, =data_02126a34
-    mov r3, #0x1c
-    ldr r1, [r0]
-    ldr r0, [sp, #0x28]
-    mul r10, r5, r1
-    mov r1, #4
-    str r1, [sp]
-    mov r1, #2
-    add r2, r10, #4
-    bl func_0209b4c0
-    mov r0, #4
-    str r0, [sp]
-    mov r1, #2
-    add r2, r10, #4
-    mov r3, #0x1c
-    mov r0, sb
-    bl func_0209b4c0
-_L20b48b0:
-    ldr r0, [r8, r7]
-    mov r1, r0, lsl #0x1e
-    movs r1, r1, lsr #0x1f
-    beq _L20b49b4
-    mov r0, r0, lsl #0x1f
-    movs r0, r0, lsr #0x1f
-    beq _L20b49b4
-    ldr r0, [sp, #0x20]
-    ldr r1, =0x88888889
-    ldr r0, [r0, #0x10]
-    mov r3, #0x1e
-    add r0, r0, #1
-    umull r1, r2, r0, r1
-    ldr r1, [sp, #0x20]
-    mov r2, r2, lsr #4
-    str r0, [r1, #0x10]
-    umull r1, r2, r3, r2
-    subs r2, r0, r1
-    ldreq r0, [sp, #0x20]
-    ldreq r0, [r0, #0x14]
-    addeq r1, r0, #1
-    ldreq r0, [sp, #0x20]
-    streq r1, [r0, #0x14]
-    ldr r0, [sp, #0x20]
-    ldr r0, [r0, #0x14]
-    tst r0, #1
-    bne _L20b49b4
-    ldr r0, =data_02126a34
-    ldrsb r3, [r11, #4]
-    ldr r1, [r0]
-    ldr r0, [sp, #0x20]
-    mul r1, r5, r1
-    mov r1, r1, lsl #3
-    cmp r3, #0
-    ldrsh r2, [r6, #0x14]
-    ldr r0, [r0]
-    add r1, r1, #0x30
-    add r0, r2, r0, asr #12
-    ldrsb r2, [r11, #8]
-    sub r0, r0, #0xc
-    cmpne r5, #0
-    add r2, r2, #7
-    addne r0, r0, #0x20
-    bne _L20b497c
-    ldr r3, [r6]
-    cmp r3, #2
-    beq _L20b497c
-    cmp r5, #0
-    sub r0, r0, #2
-    sub r1, r1, #6
-    movgt r2, #0xb
-_L20b497c:
-    ldr r3, [r4]
-    add r3, r3, #0x3e0
-    bl Dl_MakeCmd80
-    mov r10, r0
-    ldr r0, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    ldr r1, [r4]
-    mov r2, r10, lsl #0x10
-    add r1, r1, #0x3e0
-    mov r2, r2, lsr #0x10
-    bl NNS_G2dEntryOamManagerOam
-    ldr r1, [r4]
-    ldr r0, [r1, #0x460]
-    add r0, r0, r10
-    str r0, [r1, #0x460]
-_L20b49b4:
-    bl GetGlobalContext
-    bl _Z11Game_IsBusyv
-    cmp r0, #0
-    beq _L20b4a54
-    ldr r0, [r8, r7]
-    mov r0, r0, lsl #0x1f
-    movs r0, r0, lsr #0x1f
-    beq _L20b4a54
-    ldr r1, =data_02126a34
-    ldr r3, [r6]
-    ldr r1, [r1]
-    cmp r3, #2
-    mov r1, r1, lsl #3
-    ldrsb r10, [r11, #8]
-    mul r1, r5, r1
-    add r3, r10, #7
-    mov r10, #0x4000
-    ldrsh r0, [r6, #0x14]
-    str r10, [sp]
-    ldr r10, [r4]
-    mov r2, r5, lsl #1
-    add r10, r10, #0x3e0
-    cmpne r5, #0
-    movgt r3, #0xb
-    add r0, r0, #0x11
-    add r1, r1, #0x21
-    add r2, r2, #0x104
-    str r10, [sp, #4]
-    bl Dl_MakeCmd
-    mov r10, r0
-    ldr r1, [r4]
-    mov r2, r10, lsl #0x10
-    ldr r0, =REGW(0x217a23c, 0x217a21c, 0x217a2fc)
-    add r1, r1, #0x3e0
-    mov r2, r2, lsr #0x10
-    bl NNS_G2dEntryOamManagerOam
-    ldr r1, [r4]
-    ldr r0, [r1, #0x460]
-    add r0, r0, r10
-    str r0, [r1, #0x460]
-_L20b4a54:
-    ldrsb r0, [r11, #4]
-    cmp r0, #1
-    bne _L20b4adc
-    ldr r0, [r8, r7]
-    mov r0, r0, lsl #0x1e
-    movs r0, r0, lsr #0x1f
-    beq _L20b4adc
-    ldr r0, =REGW(0x2181860, 0x2181840, 0x2181920)
-    ldr r2, [sp, #0x38]
-    ldr r1, [r0, #4]
-    str r2, [sp, #0x40]
-    mov r10, r2, lsl #0xc
-    ldrsb r3, [r1, #0x3a]
-    ldr r1, [r1, #0x34]
-    mov r2, #0
-    str r2, [r1, #0x970]
-    mov r1, r3, lsl #5
-    add r1, r1, #0x30
-    str r1, [sp, #0x44]
-    mov r3, r1, lsl #0xc
-    ldr r2, [r0, #4]
-    mov r1, #0x10
-    ldr r2, [r2, #0x34]
-    str r10, [r2, #0x978]
-    ldr r2, [r0, #4]
-    ldr r2, [r2, #0x34]
-    str r3, [r2, #0x97c]
-    ldr r0, [r0, #4]
-    ldr r3, [r4]
-    ldr r2, [r0, #0x34]
-    add r0, r3, #0x3e0
-    add r2, r2, #0x148
-    add r2, r2, #0x800
-    bl func_020ac8b4
-_L20b4adc:
-    ldr r0, [r6]
-    cmp r0, #2
-    bne _L20b4b74
-    ldr r0, [r8, r7]
-    mov r0, r0, lsl #0x1f
-    movs r0, r0, lsr #0x1f
-    beq _L20b4b74
-    ldr r0, =data_02126a34
-    ldrsb r1, [r11, #0xc]
-    ldr r0, [r0]
-    ldr r7, =REGW(0x2181860, 0x2181840, 0x2181920)
-    mul r0, r5, r0
-    cmp r1, #0
-    mov r1, r0, lsl #3
-    add r1, r1, #0x30
-    mov r3, r1, lsl #0xc
-    ldrsb r1, [r11, #8]
-    ldr r0, [sp, #0x20]
-    ldr r8, [r7, #4]
-    addne r1, r1, #0xe
-    ldrsh r2, [r6, #0x14]
-    ldr r0, [r0]
-    addeq r1, r1, #0x12
-    add r0, r0, r2, lsl #12
-    and r2, r1, #0xff
-    mov r1, #0x58
-    smulbb r2, r2, r1
-    ldr r8, [r8, #0x34]
-    mov r1, #0x10
-    add r8, r8, r2
-    str r0, [r8, #0x30]
-    str r3, [r8, #0x34]
-    ldr r0, [r7, #4]
-    ldr r7, [r4]
-    ldr r3, [r0, #0x34]
-    add r0, r7, #0x3e0
-    add r2, r3, r2
-    bl func_020ac8b4
-_L20b4b74:
-    ldr r0, [sp, #0x18]
-    add r5, r5, #1
-    cmp r5, r0
-    blt _L20b41fc
-_L20b4b84:
-    mov r5, #0x600
-    ldr r0, [sp, #0x28]
-    mov r1, r5
-    bl DC_FlushRange
-    mov r4, #0
-    ldr r1, [sp, #0x28]
-    mov r2, r4
-    mov r3, r5
-    mov r0, #1
-    bl Vram_LoadScr
-    mov r0, sb
-    mov r1, r5
-    bl DC_FlushRange
-    mov r1, sb
-    mov r2, r4
-    mov r3, r5
-    mov r0, #2
-    bl Vram_LoadScr
-    add sp, sp, #0x48
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, pc}
+    WorkArea* const* work = (WorkArea* const*)&g_work;
+    return work;
+}
+
+// Refresh the two panel maps, then submit the player icons and side cells.
+// rom: 0x020b4150 Field_ObjTick
+void Field_ObjTick(const ObjTickCfg* cfg)
+{
+    s32 x;
+    u8* a;
+    s32 local;
+    ObjTickPane* pane;
+    s32 pal;
+    s32 players;
+    s32 localY, wirelessY;
+    u32 i;
+    const u8* col;
+    u32 off;
+    u8* ents;
+    u8* b;
+
+    ObjTick_CopyBanks();
+    a = SCENE->bufB0;
+    b = SCENE->bufB4;
+    local = 0;
+    players = 4;
+    GetGlobalContext();
+    if (!_Z11Game_IsBusyv()) {
+        players = 2;
+        local = 1;
+    }
+
+    i = 0;
+    if (players > 0) do {
+        WorkArea* const* work = ObjTick_WorkPtr();
+        u32 timer = SCENE->timer[i];
+        pane = (ObjTickPane*)(g_sub + 0x2eb0) + i;
+        ents = (u8*)*work + 0x464;
+        off = i * sizeof(Ent);
+        if (timer < 6) {
+            s32 row = (s32)i * g_rowStride;
+            func_0209b4c0(a, 2, row + 4, 0x1c, 4);
+            func_0209b4c0(b, 2, row + 4, 0x1c, 4);
+            continue;
+        }
+
+        Ent* ent = (Ent*)(ents + off);
+        // One column of cfg: kind, team icon, alternate cell and palette at +4/+8/+12/+16.
+        col = (const u8*)cfg + i;
+        if ((s8)col[4] == 0) {
+            if (local) {
+                if (i == 0)
+                    _Z11Panel_BuildiiP8PanelCfgit(a, b, ent, (s32)i * g_rowStride, (s8)col[16]);
+                else
+                    func_0209b508(b, 2, (s32)i * g_rowStride + 4, 0x1c, 4, (s8)col[16]);
+            } else {
+                _Z11Panel_BuildiiP8PanelCfgit(a, b, ent, (s32)i * g_rowStride, (s8)col[16]);
+            }
+        } else if ((s8)col[4] == 1) {
+            for (u32 j = 0; j < 3; ++j) {
+                func_0209b394(b, j + 26, (s32)i * g_rowStride + 4, 3, 2);
+                func_0209b394(b, j + 26, (s32)i * g_rowStride + 5, 3, 0x22);
+            }
+            for (u32 j = 0; j < 10; ++j) {
+                func_0209b394(b, j + 8, (s32)i * g_rowStride + 6, 3, 0x22);
+                func_0209b394(b, j + 8, (s32)i * g_rowStride + 7, 3, 0x42);
+            }
+            func_0209b508(b, 2, (s32)i * g_rowStride + 4, 0x1c, 4, (s8)col[16]);
+            func_0209b4c0(a, 19, (s32)i * g_rowStride + 4, 10, 2);
+            func_0209b4c0(a, 8, (s32)i * g_rowStride + 6, 21, 2);
+
+            // The two wide-panel icons flash independently while their counters run.
+            x = cfg->x;
+            s32 y = i * (g_rowStride * 8);
+            pal = 5;
+            GetGlobalContext();
+            if (_Z11Game_IsBusyv()) {
+                if (ent->f1 && (*work)->phase > 0) {
+                    --(*work)->phase;
+                    pal = 4;
+                }
+                if (ent->f1) {
+                    int count = Dl_MakeCmd(x + 27, y + 44, 0x144, pal, 0x8000, (u8*)*work + 0x3e0);
+                    ObjTick_EmitOam(work, &count);
+                }
+            } else {
+                if ((*work)->phase > 0) {
+                    --(*work)->phase;
+                    pal = 4;
+                }
+                int count = Dl_MakeCmd(x + 27, y + 44, 0x144, pal, 0x8000, (u8*)*work + 0x3e0);
+                ObjTick_EmitOam(work, &count);
+            }
+
+            s32 pal2 = 5;
+            GetGlobalContext();
+            if (_Z11Game_IsBusyv()) {
+                if (ent->f1 && (*work)->subPhase > 0) {
+                    --(*work)->subPhase;
+                    pal2 = 4;
+                }
+                if (ent->f1)
+                    ObjTick_EmitOamRef(work, Dl_MakeCmdEx(cfg->x + 53, y + 44, 0x144, pal2,
+                                                         0x8000, (u8*)*work + 0x3e0, 0x10000000));
+            } else {
+                if ((*work)->subPhase > 0) {
+                    --(*work)->subPhase;
+                    pal2 = 4;
+                }
+                ObjTick_EmitOamRef(work, Dl_MakeCmdEx(cfg->x + 53, y + 44, 0x144, pal2,
+                                                     0x8000, (u8*)*work + 0x3e0, 0x10000000));
+            }
+
+            GetGlobalContext();
+            if (!_Z11Game_IsBusyv()) {
+                s32 sideX = cfg->x + 112;
+                sideX = (sideX - 24) * 4096;
+                localY = (i * (g_rowStride * 8) + 50) << 12;
+                ObjTick_PlaceCell(work, i + 6, sideX, localY);
+                sideX = cfg->x + 120;
+                sideX -= 24;
+                ObjTick_PlaceCell(work, i + 10, sideX * 4096, localY);
+            } else if (ent->f1) {
+                s32 sideX = cfg->x + 112;
+                wirelessY = (i * (g_rowStride * 8) + 56) << 12;
+                ObjTick_PlaceCell(work, i + 6, sideX * 4096, wirelessY);
+                sideX = cfg->x + 120;
+                ObjTick_PlaceCell(work, i + 10, sideX * 4096, wirelessY);
+            }
+        } else if ((s8)col[4] == 2) {
+            s32 row = (s32)i * g_rowStride;
+            func_0209b4c0(a, 2, row + 4, 0x1c, 4);
+            func_0209b4c0(b, 2, row + 4, 0x1c, 4);
+        }
+
+        // Blink the active team marker every 30 frames.
+        if (ent->f1 && ent->f0) {
+            if (++pane->frame % 30 == 0)
+                ++pane->pulse;
+            if (!(pane->pulse & 1)) {
+                s32 iconX = cfg->x + (pane->dst >> 12) - 12;
+                s32 iconY = (s32)i * g_rowStride * 8 + 48;
+                s32 icon = (s8)col[8] + 7;
+                if ((s8)col[4] != 0 && i != 0)
+                    iconX += 32;
+                else if (cfg->screen != 2) {
+                    iconX -= 2;
+                    iconY -= 6;
+                    if ((s32)i > 0) icon = 11;
+                }
+                ObjTick_EmitOamRef(work, Dl_MakeCmd80(iconX, iconY, icon, (u8*)*work + 0x3e0));
+            }
+        }
+        GetGlobalContext();
+        if (_Z11Game_IsBusyv() && ent->f0) {
+            s32 iconX = cfg->x + 17;
+            s32 iconY = i * (g_rowStride * 8) + 33;
+            s32 tile = i * 2 + 0x104;
+            s32 icon = (s8)col[8] + 7;
+            if (cfg->screen != 2 && (s32)i > 0) icon = 11;
+            ObjTick_EmitOamRef(work, Dl_MakeCmd(iconX, iconY,
+                                               tile, icon, 0x4000, (u8*)*work + 0x3e0));
+        }
+        if ((s8)col[4] == 1 && ent->f1) {
+            ObjTickPos pos = data_020ded84;
+            pos.y = SCENE->f3a * 32 + 48;
+            ObjTick_PlaceCell(work, 27, (u32)pos.x << 12, (u32)pos.y << 12);
+        }
+        if (cfg->screen == 2 && ent->f0) {
+            s32 cellX = (u32)pane->dst + (cfg->x * 4096);
+            s32 cellY = ((s32)i * g_rowStride * 8 + 48) * 4096;
+            ObjTick_MoveCell(work, (s8)col[12] ? (s8)col[8] + 14 : (s8)col[8] + 18, cellX, cellY);
+        }
+    } while ((s32)++i < players);
+
+    Cache_Flush(a, 0x600);
+    func_0209da7c(1, a, 0, 0x600);
+    Cache_Flush(b, 0x600);
+    func_0209da7c(2, b, 0, 0x600);
 }
 
 struct NetMsg {               // 0x38-byte packet template built on the stack

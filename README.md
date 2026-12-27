@@ -8,13 +8,13 @@ A matching decompilation of **The Legend of Zelda: Four Swords Anniversary Editi
 
 ## Progress
 
-**5,124 ARM9 entries per release are attributed to C or C++.** This includes 64 inferred from their containing source unit. The table measures source coverage, not byte-identical matches. Assembly, generated fallbacks and unknown entries receive no C/C++ credit.
+**5,125 ARM9 entries per release are attributed to C or C++.** This includes 64 inferred from their containing source unit. The table measures source coverage, not byte-identical matches. Assembly, generated fallbacks and unknown entries receive no C/C++ credit.
 
 | Release | Functions in C/C++ | Function coverage | Byte coverage |
 | --- | ---: | ---: | ---: |
-| Europe (PAL) | 5,124 / 5,393 | 95.01% | 93.12% |
-| North America (USA) | 5,124 / 5,386 | 95.14% | 93.30% |
-| Japan (JPN) | 5,124 / 5,387 | 95.12% | 93.27% |
+| Europe (PAL) | 5,125 / 5,393 | 95.03% | 93.46% |
+| North America (USA) | 5,125 / 5,386 | 95.15% | 93.64% |
+| Japan (JPN) | 5,125 / 5,387 | 95.14% | 93.61% |
 
 The mixed-source ARM9 build differs from retail by **182 bytes across 10 functions** in each region. All 584 layout checks pass per region. The ARM7, ARM7i and ARM9i images match retail in all three regions, but still include assembly and generated data.
 
