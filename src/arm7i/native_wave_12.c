@@ -1272,10 +1272,13 @@ void ARM7i_Beacon_02FA0978(u8* e)
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x02fa34c0
+#if ARM7I_FUNCTION == 0x02fa34c0 || ARM7I_FUNCTION == 0x02fa3574
 struct ARM7iKeyEntry { int key; u32 w4, w8, wc; };
 struct ARM7iKeyTable { u8 pad[8]; int max; int count; struct ARM7iKeyEntry* entries; u8 pad14[0x18]; u32 dirty; };
 extern struct ARM7iKeyTable data_02fd40cc;
+#endif
+
+#if ARM7I_FUNCTION == 0x02fa34c0
 extern void* ARM7i_Alloc_02FA2150(u32 size);
 extern void* ARM7i_Realloc_02FA2194(void* p, u32 size);
 int ARM7i_AddKey_02FA34C0(int key, u32 d, u32 b, u32 c)
@@ -1297,6 +1300,31 @@ int ARM7i_AddKey_02FA34C0(int key, u32 d, u32 b, u32 c)
         data_02fd40cc.max = key;
     data_02fd40cc.dirty = 1;
     return 0;
+}
+#endif
+
+#if ARM7I_FUNCTION == 0x02fa3574
+extern void* ARM7i_02FA2250(void* dst, void* src, u32 size);
+void ARM7I_02FA3574(int key)
+{
+    int i;
+    struct ARM7iKeyTable* table = &data_02fd40cc;
+    if (!data_02fd40cc.entries || !data_02fd40cc.count)
+        return;
+    for (i = 0; i < data_02fd40cc.count; i++) {
+        if (key == data_02fd40cc.entries[i].key)
+            break;
+    }
+    if (i == data_02fd40cc.count)
+        return;
+    if (i != data_02fd40cc.count - 1) {
+        struct ARM7iKeyEntry* dst = &table->entries[i];
+        int remaining = data_02fd40cc.count - i - 1;
+        i = i + 1U;
+        ARM7i_02FA2250(dst, &table->entries[i], remaining * sizeof(*dst));
+    }
+    table->count--;
+    table->dirty = 1;
 }
 #endif
 

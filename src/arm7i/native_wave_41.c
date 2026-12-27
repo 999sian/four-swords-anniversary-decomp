@@ -16,7 +16,7 @@ extern void func_037c6ed4(u32 state);
 extern int func_037cd904(int a);
 extern void func_037c513c(int ms);
 extern void ARM7i_PostEvent2D_02F89A0C(void);
-extern u16 func_02f8f8dc(int a, u32 b, int c, int d);
+extern u16 func_02f8f8dc(u32 size, u32 rate, u32 mask, u16 deadline);
 extern void ARM7i_Request102_02F8A2B4(void* buf, u32 code, u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h);
 void ARM7i_02F8EF38(int mask)
 {

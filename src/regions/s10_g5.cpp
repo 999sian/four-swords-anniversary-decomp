@@ -30,7 +30,7 @@ extern "C" const s8 data_020daa94[];
 extern "C" void data_020d7e58(...);
 extern "C" u8 data_02115dc4[];
 extern "C" void g_entSlots(...);
-extern "C" u8 data_020dab6c[];
+extern "C" const u16 data_020dab6c[];
 
 extern "C" u8 data_020daa0c[];
 extern "C" void Ent_PlaySfx(...);
@@ -70,7 +70,6 @@ extern u32 s10g5_020cf9b8[];    // 0x020CF9B8  per-player u32 team masks
 extern u8  g_0212c504[];        // 0x0212C504
 extern u32 data_02134900[];     // 0x02134900
 extern u8  g_0212c500[];        // 0x0212C500
-extern u16 s10g5_020dab6c[];    // 0x020DAB6C  u16 lut indexed by f70
 extern u16 s10g5_0212c648[];    // 0x0212C648  camera box halfwords
 
 // ---------------------------------------------------------------- extra callees
@@ -624,7 +623,6 @@ int func_0206c894(int r0)
 }
 
 // rom: 0x0206c8b0 func_0206c8b0
-#pragma opt_lifetimes off
 void func_0206c8b0(void* p)
 {
     struct TileActor {
@@ -640,20 +638,13 @@ void func_0206c8b0(void* p)
     a->f64 = a->f66 = a->f17 * 60;
     a->f17 = 16;
     a->f18 = 0;
-    u8* base = (u8*)Func_02056f30(a->f50);
-    int y = a->y;
-    int type = a->f0a;
-    u16 ox = ((volatile u16*)s10g5_0212c648)[12];
-    u16 oy = s10g5_0212c648[13];
-    int dy = y - oy;
-    const u16* variants = (u16*)data_020dab6c;
-    a->f70 = (type >> 4) & 3;
-    variants += a->f70;
-    a->f0c = *variants;
-    int dx = a->x - ox;
-    int index = ((dy >> 4) * 64) | (dx >> 4);
-    a->f74 = (u32)(index + ((base + 4) + 0x2000));
-    if (!(type & 8)) a->f14 = 2;
+    u32 base = Func_02056f30(a->f50);
+    int index = (((a->y - s10g5_0212c648[13]) >> 4) * 64) |
+                ((a->x - s10g5_0212c648[12]) >> 4);
+    a->f74 = base + 0x2004 + index;
+    a->f70 = (a->f0a >> 4) & 3;
+    a->f0c = data_020dab6c[a->f70];
+    if (!(a->f0a & 8)) a->f14 = 2;
     else {
         a->f14 = 1;
         a->f60 = Pad_BitMask(a->f0b);
@@ -671,7 +662,7 @@ void func_0206c8b0(void* p)
     default: break;
     }
 }
-#pragma opt_lifetimes reset
+
 // rom: 0x0206ca20 func_0206ca20
 void func_0206ca20(void* p)
 {

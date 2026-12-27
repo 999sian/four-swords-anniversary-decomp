@@ -2336,29 +2336,40 @@ void ARM7I_03041200(struct Desc03041200* desc)
 }
 #endif
 
-/* NEAR 0x02f8f8dc: 168/168 with #pragma optimize_for_size off (ROM uses smull for /20), 10-17 words: total/t register choice and VCOUNT literal schedule */
 #if ARM7I_FUNCTION == 0x02f8f8dc
+#pragma optimization_level 2
 #pragma optimize_for_size off
-extern int func_037cd904(int a);
-u16 ARM7i_02F8F8DC(int a, u32 b, int c, int d)
+extern u32 func_037cd904(u32 value);
+
+static inline u32 Airtime02F8F8DC(u32 size, u32 rate, u32 mask)
+{
+    return (size + 34) * 4 + 96 + (rate * func_037cd904(mask) + 904);
+}
+
+u16 ARM7I_02F8F8DC(u32 size, u32 rate, u32 mask, u16 deadline)
 {
     u32 total;
-    int t;
-    if (b & 0x8000)
-        b &= 0x7fff;
+    int scan, lines;
+
+    if (rate & 0x8000)
+        rate &= 0x7fff;
     else
-        b = (b + 28) * 4 + 102;
-    total = (a + 34) * 4 + 96 + (b * func_037cd904(c) + 904);
-    t = d - 2;
-    t -= REG16(0x04000006);
-    while (t < 0)
-        t += 263;
-    t = t * 127 / 20;
-    if (t * 10 < total)
-        t = 0;
-    return t;
+        rate = (rate + 28) * 4 + 102;
+    total = Airtime02F8F8DC(size, rate, mask);
+    scan = REG16(0x04000006);
+    lines = deadline - 2 - scan;
+    if (lines < 0) {
+        do {
+            lines += 263;
+        } while (lines < 0);
+    }
+    lines = lines * 127 / 20;
+    if (lines * 10 < total)
+        lines = 0;
+    return lines;
 }
 #pragma optimize_for_size reset
+#pragma optimization_level reset
 #endif
 
 #if ARM7I_FUNCTION == 0x02fb6758
@@ -2903,31 +2914,28 @@ u32 ARM7i_02F954FC(u8* dst, u8* src, u32 offset, u32 unused)
 }
 #endif
 
-/* NEAR 0x02fb5294: 104/132: ROM uses separate % and / _u32_div_f calls with base 10 held in two registers */
 #if ARM7I_FUNCTION == 0x02fb5294
-typedef unsigned long long ARM7i_02FB5294_U64;
-extern ARM7i_02FB5294_U64 func_037c3bc8(u32 value, u32 base);
-u8* ARM7i_02FB5294(u32 value, u8* dst)
+u8* ARM7I_02FB5294(u32 value, u8* dst)
 {
+    enum { radix = 10 };
     u8 buffer[33];
     u8* p = buffer + 32;
-    u8* result = dst;
+    u8* start = dst;
 
     *p = 0;
     do {
-        ARM7i_02FB5294_U64 pair = func_037c3bc8(value, 10);
-        u32 rem = (u32)(pair >> 32);
-        value = (u32)pair;
-        *--p = (u8)(rem < 10 ? rem + 48 : rem + 87);
-    } while (value != 0);
+        int digit = value % radix;
+        u8 c;
+        if (digit < 10)
+            c = digit + '0';
+        else
+            c = digit + ('a' - 10);
+        *--p = c;
+        value /= radix;
+    } while (value);
 
-    for (;;) {
-        u8* current = dst;
-        *dst++ = *p++;
-        if (*current == 0)
-            break;
-    }
-    return result;
+    while ((*dst++ = *p++) != 0) {}
+    return start;
 }
 #endif
 

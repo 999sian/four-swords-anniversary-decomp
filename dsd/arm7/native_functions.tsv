@@ -839,7 +839,7 @@ src/arm7/native_43.c	OS_InitThread	4	0x037c4be4	316	arm
 src/arm7/native_52.c	FUN_037e4ca8	1	0x037e4ca8	104	arm
 src/arm7/native_51.c	FUN_037c4564	1	0x037c4564	212	arm
 src/arm7/native_52.c	sdio_samplehcd_Init	3	0x037d8e94	248	arm
-src/arm7/instruction_arm.c	FUN_037c1d58	1	0x037c1d58	1240	arm
+src/arm7/wl_receive.c	FUN_037c1d58	1	0x037c1d58	1240	arm
 src/arm7/wl_receive.c	FUN_037c2a70	2	0x037c2a70	780	arm
 src/arm7/instruction_thumb.c	SVC_SoftReset	1	0x037c34c4	4	thumb
 src/arm7/instruction_thumb.c	SVC_WaitByLoop	2	0x037c34c8	4	thumb
@@ -921,7 +921,7 @@ src/arm7/instruction_arm.c	FUN_037d35bc	48	0x037d35bc	648	arm
 src/arm7/instruction_arm.c	FUN_037d4108	49	0x037d4108	748	arm
 src/arm7/instruction_arm.c	FUN_037d5e58	50	0x037d5e58	268	arm
 src/arm7/instruction_arm.c	FUN_037d9cac	51	0x037d9cac	448	arm
-src/arm7/instruction_arm.c	RTC_Init	52	0x037da8cc	668	arm
+src/arm7/native_15.c	RTC_Init	82	0x037da8cc	668	arm
 src/arm7/instruction_arm.c	RTCi_StartTransfer	53	0x037dbbcc	64	arm
 src/arm7/instruction_arm.c	RTCi_EndTransfer	54	0x037dbc0c	52	arm
 src/arm7/instruction_arm.c	RTCi_WriteCommand	55	0x037dbc40	112	arm

@@ -2054,45 +2054,84 @@ void FUN_037cd5ac(u32 wake, u16 keys, u32 opts)
 }
 #endif
 
+#if ARM7_FUNCTION == 82 || ARM7_FUNCTION == 86
+typedef struct Thread Thread;
+typedef struct { Thread* head; Thread* tail; } ThreadQueue;
+typedef struct { void* head; void* tail; } MutexQueue;
+struct Thread {
+    u32 context[18];
+    u32 state;
+    Thread* next;
+    u32 id;
+    u32 priority;
+    u32 profiler;
+    ThreadQueue* queue;
+    Thread* link_prev;
+    Thread* link_next;
+    MutexQueue mutexes;
+    void* waiting;
+    u32 stackBottom;
+    u32 stackTop;
+    u32 stackWarn;
+    ThreadQueue joiners;
+    u32 specific[3];
+    void* sleepAlarm;
+    void (*destructor)(void*);
+};
+#endif
+
 #if ARM7_FUNCTION == 82
 // rom: 0x037da8cc RTC_Init
 typedef struct { u16 bit0 : 1; u16 b1_3 : 3; u16 bit4 : 1; u16 bit5 : 1; u16 bit6 : 1; u16 bit7 : 1; u16 rest : 8; } RtcStatus1;
 typedef struct { u16 low : 4; u16 b4_5 : 2; u16 bit6 : 1; u16 bit7 : 1; u16 rest : 8; } RtcStatus2;
 typedef struct { u32 year : 8; u32 month : 5; u32 : 3; u32 day : 6; u32 : 2; u32 week : 3; u32 : 5; } RtcDate;
-typedef struct { void* head; void* tail; void* thread; s32 count; } Mutex;
+typedef struct { void* head; void* tail; void* thread; u32 count : 24; u32 flags : 8; } Mutex;
 typedef struct { u16 state; u16 pad; Mutex mutex; } RtcLock;
-typedef struct { u8 queue[0x1d4]; u32 busy; } RtcWork;
-#define RTC_DATE ((RtcDate*)0x02fffde8)
+typedef struct {
+    ThreadQueue sendQueue;
+    ThreadQueue recvQueue;
+    void** buffer;
+    int capacity;
+    int first;
+    int count;
+} MessageQueue;
+typedef struct {
+    MessageQueue queue;
+    void* messages[4];
+    Thread thread;
+    u8 reserved[8];
+    u32 stack[64];
+    int busy;
+} RtcWork;
+extern RtcDate data_02fffde8;
+#define RTC_DATE (&data_02fffde8)
 extern RtcLock data_03800b70;
 extern RtcWork data_03800b8c;
-extern u8 data_03800bac[];
-extern u8 data_03800bbc[];
-extern u8 data_03800c60[];
 extern u32 OS_DisableIrq(void);
-extern void OS_RestoreIrq(u32 e);
-extern void FUN_037db848(RtcStatus1* st);
-extern void FUN_037db8ac(RtcStatus2* st);
-extern void FUN_037db874(RtcStatus1* st);
-extern void FUN_037db8d8(RtcStatus2* st);
-extern void FUN_037e4d84(u16* v);
-extern void FUN_037db4e4(RtcDate* date);
-extern u32 FUN_037db2e8(u32 bcd);
-extern void FUN_037db510(void);
-extern void FUN_037db39c(int a);
+extern u32 OS_RestoreIrq(u32 e);
+extern void FUN_037db848(void* st);
+extern void FUN_037db8ac(void* st);
+extern void FUN_037db874(int st);
+extern void FUN_037db8d8(void* st);
+extern void FUN_037e4d84(void* v);
+extern void FUN_037db4e4(int date);
+extern int FUN_037db2e8(u32 bcd);
+extern void FUN_037db510(void* date);
+extern void FUN_037db39c(u16 on);
 extern void OS_InitMutex(Mutex* m);
-extern void OS_InitMessageQueue(void* queue, void* buffer, int count);
+extern void OS_InitMessageQueue(MessageQueue* queue, void** buffer, int count);
 extern void PXI_Init_Veneer(void);
 extern void PXI_SetFifoRecvCallback(int tag, void (*fn)(int tag, u32 data, int err));
 extern void FUN_037dacc0(int tag, u32 data, int err);
-extern void OS_CreateThread(void* thread, void (*func)(void* arg), void* arg, void* stack, u32 size, u32 prio);
-extern void OS_WakeupThreadDirect(void* thread);
-extern void FUN_037dadfc(void* arg);
-extern void FUN_037c87dc(u32 mask);
-extern void FUN_037c87bc(u32 mask, u32 value);
-extern void OS_SetIrqFunction(u32 mask, void (*fn)(void));
+extern void OS_CreateThread(Thread* thread, void (*func)(void* arg), void* arg, u32 stack, u32 size, u32 prio);
+extern void OS_WakeupThreadDirect(Thread* thread);
+extern void FUN_037dadfc(void);
+extern void FUN_037c87dc(int mask);
+extern void FUN_037c87bc(u16 mask, u16 value);
+extern void OS_SetIrqFunction(u32 mask, void (*fn)(void*));
 extern void FUN_037db260(void);
 extern u32 OS_EnableIrqMask(u32 mask);
-void RTC_Init(u32 prio)
+void RTC_Init(int prio)
 {
     u16 v;
     RtcStatus2 st2;
@@ -2111,7 +2150,7 @@ void RTC_Init(u32 prio)
     FUN_037db8ac(&st2);
     if (st1.bit7 || st1.bit6 || st2.bit7) {
         st1.bit0 = 1;
-        FUN_037db874(&st1);
+        FUN_037db874((int)&st1);
         v = 0x8000;
         FUN_037e4d84(&v);
     }
@@ -2121,7 +2160,7 @@ void RTC_Init(u32 prio)
         FUN_037db8d8(&st2);
     }
 
-    FUN_037db4e4(RTC_DATE);
+    FUN_037db4e4((int)RTC_DATE);
     day = FUN_037db2e8(RTC_DATE->day);
     month = FUN_037db2e8(RTC_DATE->month);
     year = FUN_037db2e8(RTC_DATE->year) + 2000;
@@ -2132,23 +2171,26 @@ void RTC_Init(u32 prio)
     week = (day + (year / 400 + (year + year / 4 - year / 100) + (month * 13 + 8) / 5)) % 7;
     if (RTC_DATE->week != week) {
         RTC_DATE->week = week;
-        FUN_037db510();
+        FUN_037db510(RTC_DATE);
     }
     FUN_037db39c(1);
 
     OS_InitMutex(&data_03800b70.mutex);
-    OS_InitMessageQueue(&data_03800b8c, data_03800bac, 4);
+    MessageQueue* queue = &data_03800b8c.queue;
+    OS_InitMessageQueue(queue, data_03800b8c.messages, 4);
     data_03800b70.state = 2;
-    data_03800b8c.busy = 0;
+    ((RtcWork*)queue)->busy = 0;
     PXI_Init_Veneer();
     PXI_SetFifoRecvCallback(5, FUN_037dacc0);
-    OS_CreateThread(data_03800bbc, FUN_037dadfc, NULL, (void*)((u32)data_03800c60 + 256), 256, prio);
-    OS_WakeupThreadDirect(data_03800bbc);
+    OS_CreateThread(&data_03800b8c.thread, (void (*)(void*))FUN_037dadfc, NULL,
+                    (u32)data_03800b8c.stack + sizeof(data_03800b8c.stack),
+                    sizeof(data_03800b8c.stack), prio);
+    OS_WakeupThreadDirect(&data_03800b8c.thread);
     FUN_037c87dc(0x8000);
     FUN_037c87bc(0x40, 0);
     FUN_037c87bc(0x100, 0x100);
     e = OS_DisableIrq();
-    OS_SetIrqFunction(0x80, FUN_037db260);
+    OS_SetIrqFunction(0x80, (void (*)(void*))FUN_037db260);
     OS_EnableIrqMask(0x80);
     OS_RestoreIrq(e);
 }
@@ -2268,29 +2310,6 @@ void FUN_037c3fb8(int n)
 
 #if ARM7_FUNCTION == 86
 // rom: 0x037c4d20 OS_CreateThread
-typedef struct Thread Thread;
-typedef struct { Thread* head; Thread* tail; } ThreadQueue;
-typedef struct { void* head; void* tail; } MutexQueue;
-struct Thread {
-    u32 context[18];
-    u32 state;
-    Thread* next;
-    u32 id;
-    u32 priority;
-    u32 profiler;
-    ThreadQueue* queue;
-    Thread* link_prev;
-    Thread* link_next;
-    MutexQueue mutexes;
-    void* waiting;
-    u32 stackBottom;
-    u32 stackTop;
-    u32 stackWarn;
-    ThreadQueue joiners;
-    u32 specific[3];
-    void* sleepAlarm;
-    void (*destructor)(void*);
-};
 typedef struct { u8 unk0[0x18]; u32 idCounter; } ThreadInfo;
 extern ThreadInfo data_037fc590;
 extern u32 OS_DisableIrq(void);
