@@ -49,6 +49,16 @@ class ExplainTest(unittest.TestCase):
         self.assertEqual(groups('0 <.data>:\n0: b 4 <.data+0x4>\n4: bx lr',
                                 '0 <run>:\n0: b 4 <run+0x4>\n4: bx lr'), {})
 
+    def test_suggestions_from_diff_groups(self):
+        result = diff.explain(diff.parse('mov r4, r0\nadd r4, r4, #2\nbx lr'),
+                              diff.parse('mov r6, r0\nadd r6, r6, #2\nxor r0, r0, r0\nbx lr'))
+        groups = {item['group'] for item in result['suggestions']}
+        self.assertIn('register_allocation', groups)
+        self.assertIn('added', groups)
+        for item in result['suggestions']:
+            self.assertTrue(item['search_rules'])
+        self.assertEqual(diff.guidance({'groups': {}}), [])
+
     def test_exact_selection(self):
         text = '0000 <func_extra>:\n0: mov r0, r1\n0004 <func>:\n4: bx lr'
         self.assertEqual(diff.parse(text, 'func')[0].instruction, 'bx lr')

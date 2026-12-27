@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
 from pathlib import Path
 
+import explain_codegen_diff as explain
 import link_arm7 as native
 import mutador
 import verify_matches as vm
@@ -334,7 +335,14 @@ def run(args):
             if len(names) != 1:
                 return f'expected one object function, found {len(names)}'
             code, rels, _ = vm.elf_func(obj, names[0])
-            return distance(code, rels, rom, mode, sites)
+            score = distance(code, rels, rom, mode, sites)
+            guidance = []
+            if args.guided and score[0]:
+                try:
+                    guidance = explain.from_raw_pair(rom, code, sites, rels.keys(), mode)['suggestions']
+                except (ValueError, IndexError):
+                    pass
+            return score, guidance
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results = list(pool.map(evaluate, plan))
@@ -343,13 +351,24 @@ def run(args):
         if isinstance(result, str):
             print(f'  {i:3} {labels[i]}: {result}', file=sys.stderr)
         else:
-            ranked.append((result, i))
-    ranked.sort(key=lambda pair: (pair[0][1], pair[0][0], pair[1]))
-    for rank, ((diff, slots, size), i) in enumerate(ranked):
+            score, guidance = result
+            ranked.append((score, i, guidance))
+    ranked.sort(key=lambda item: (item[0][1], item[0][0], item[1]))
+    for rank, ((diff, slots, size), i, guidance) in enumerate(ranked):
         if rank < args.top or not i:
-            print(f'  {i:3} bytes={diff} insn={slots} size={size} {labels[i]}')
+            line = f'  {i:3} bytes={diff} insn={slots} size={size} {labels[i]}'
+            if guidance:
+                line += ' | focus=' + ','.join(f"{x['group']}->{'/'.join(x['search_rules'])}" for x in guidance)
+            print(line)
     if len(ranked) != len(results):
         return 2
+    if args.guided and ranked and ranked[0][2]:
+        focus = []
+        for item in ranked[0][2]:
+            for rule in item['search_rules']:
+                if rule not in focus:
+                    focus.append(rule)
+        print('guided next rules: ' + ', '.join(focus))
     return int(ranked[0][0][0] != 0)
 
 
@@ -368,6 +387,7 @@ def main(argv=None):
     ap.add_argument('--limit', type=int, default=64, help='maximum variants excluding baseline (default 64)')
     ap.add_argument('--top', type=int, default=10, help='report this many best scores plus baseline')
     ap.add_argument('--diff', type=int, metavar='ID', help='print unified diff of this candidate')
+    ap.add_argument('--guided', action='store_true', help='label top variants with instruction-diff guided next search rules')
     args = ap.parse_args(argv)
     if min(args.jobs, args.limit, args.top) < 1:
         ap.error('--jobs, --limit and --top must be positive')

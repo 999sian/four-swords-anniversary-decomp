@@ -95,6 +95,11 @@ def test_ledger():
         run('--input', out, '--selector', '0x02F954FC', '--output', subset)
         assert [r['diff'] for r in json.loads(subset.read_text())['candidates']] == [2, 3]
         assert out.read_bytes() == before
+        preflight = run('--input', out, '--preflight', '--function', 'Radio')
+        assert 'PREFLIGHT function=Radio' in preflight and 'reuse rank=1' in preflight
+        assert 'path=C/variant.c' in preflight and 'A/near/Radio.c' in preflight
+        empty = run('--input', out, '--preflight', '--function', 'Missing')
+        assert 'candidates=0' in empty and 'proceed with a new search' in empty
 
 
 if __name__ == '__main__':

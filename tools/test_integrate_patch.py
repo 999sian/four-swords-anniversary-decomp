@@ -128,6 +128,17 @@ class Integration(unittest.TestCase):
         self.assertIn('links into frozen baseline: build', result)
 
     @unittest.skipUnless(shutil.which('make'), 'make unavailable')
+    def test_scoped_precheck_runs_once_per_region_before_batch_link(self):
+        (self.target / 'tools').mkdir()
+        (self.target / 'tools/scoped_link.py').write_text('import sys; print("SCOPED", *sys.argv[1:])\n')
+        (self.target / 'Makefile').write_text('link-src:\n\t@echo FULL $(REGION) $(SWAP)\n')
+        output = self.integrate(change('src/a.c', None, 'int x;\n'),
+                                flags=['--mode', 'fast', '--scoped'])
+        for region in ('pal', 'usa', 'jpn'):
+            self.assertIn(f'SCOPED src/a.c --region {region}', output)
+            self.assertEqual(output.count(f'FULL {region} src/a.c'), 1)
+
+    @unittest.skipUnless(shutil.which('make'), 'make unavailable')
     def test_failed_regional_proof_blocks_publication(self):
         # A small source gate compares the actual candidate against regional inputs.
         (self.target / 'Makefile').write_text('link-src:\n\tcmp $(SWAP) $(REGION).expected\n')

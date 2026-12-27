@@ -147,6 +147,23 @@ int target(volatile int io, S a, S b, int *p) {
         self.assertEqual(rc, 1)
         self.assertLess(output.index('bytes=4 insn=1'), output.index('bytes=2 insn=2'))
 
+    def test_guided_focus_comes_from_instruction_diff(self):
+        def compile_unit(version, unit, flags, obj, cwd):
+            obj.write_bytes(b'abcd' if unit.read_bytes() != UNIT else b'wxyz')
+            return True, ''
+
+        advice = [{'group': 'register_allocation', 'count': 2, 'reason': 'x',
+                   'search_rules': ['declarations', 'statements']}]
+        with patch.object(search, 'reference', return_value=(b'00000000', 'arm', [])), \
+                patch.object(search.vm, 'compile_obj', compile_unit), \
+                patch.object(search.vm, 'object_functions', return_value=[('target', 0)]), \
+                patch.object(search.vm, 'elf_func', lambda obj, name: (obj.read_bytes(), {}, name)), \
+                patch.object(search.explain, 'from_raw_pair', return_value={'suggestions': advice}):
+            rc, output = self.invoke('--guided', '--limit', '1')
+        self.assertEqual(rc, 1)
+        self.assertIn('focus=register_allocation->declarations/statements', output)
+        self.assertIn('guided next rules: declarations, statements', output)
+
     def test_native_pinned_compiler(self):
         root = search.vm.ROOT
         if not all(p.is_file() for p in (root / 'tools/bin/wibo', root / 'tools/bin/mwccarm/dsi/1.2p1/mwccarm.exe',

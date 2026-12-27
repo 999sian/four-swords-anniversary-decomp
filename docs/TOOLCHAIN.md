@@ -54,14 +54,15 @@ accepting changes: the PAL object score masks relocations and ignores sibling fu
 
 ### Workflow helpers
 
-- `tools/search_variants.py` generates semantic C/C++ source variants for one function, compiles them with the pinned toolchain and ranks results by differing instructions; `--plan --diff ID` shows a candidate's edits. Clang is required for planning.
-- `tools/explain_codegen_diff.py` aligns target and candidate ARM/Thumb instructions and groups register, scheduling and operand differences, with `--json` mode.
+- `tools/compiler_matrix.py` compiles a candidate source (ARM9, ARM7, ARM7i or ARM9i) across installed `mwccarm` versions and optimisation flag sets, ranking exact masked matches and closest diffs without changing linker models or project rules.
+- `tools/search_variants.py` generates semantic C/C++ source variants for one function, compiles them with the pinned toolchain and ranks results by differing instructions; `--plan --diff ID` shows a candidate's edits and `--guided` labels top variants with instruction-diff-guided next rules. Clang is required for planning.
+- `tools/explain_codegen_diff.py` aligns target and candidate ARM/Thumb instructions and groups register, scheduling and operand differences, with `--json` mode and source-search suggestions for each diff group.
 - `tools/check_asm_provenance.py` reports instruction and source evidence for handwritten-assembly patterns (CP15, CPSR/SPSR, SWI, banked registers, literal labels and interworking). It does not claim authorship.
 - `tools/scoped_link.py` compiles and links one ARM9 unit or ARM7/ARM7i/ARM9i native slot against regional relocations for fast verification, with optional patch output. Full regional checks remain authoritative.
-- `tools/candidate_ledger.py` indexes private candidate directories into a ranked JSON/TSV ledger and supports function/selector queries.
-- `tools/integrate_patch.py` merges independent patches from a frozen baseline into another tree, detects conflicts, and can run regional verification, audit and tests.
+- `tools/candidate_ledger.py` indexes private candidate directories into a ranked JSON/TSV ledger and supports function/selector queries; `--preflight --function NAME` or `--preflight --selector ADDR` prints existing candidates to reuse before a new search.
+- `tools/integrate_patch.py` merges independent patches from a frozen baseline into another tree, detects conflicts, and can run regional verification, audit and tests. `--scoped` adds per-region `scoped_link` checks for changed ARM9 units before the single full regional link pass per integrated batch.
 
-Run the focused tests with `python3 -B -W error tools/test_<tool>.py` (for example `test_search_variants.py`, `test_explain_codegen_diff.py`, `test_check_asm_provenance.py`, `test_scoped_link.py`, `test_candidate_ledger.py`, `test_integrate_patch.py`).
+Run the focused tests with `python3 -B -W error tools/test_<tool>.py` (for example `test_compiler_matrix.py`, `test_search_variants.py`, `test_explain_codegen_diff.py`, `test_check_asm_provenance.py`, `test_scoped_link.py`, `test_candidate_ledger.py`, `test_integrate_patch.py`).
 
 ### Tool: `tools/codegen_matrix.py`
 

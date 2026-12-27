@@ -3,12 +3,15 @@
 
   python3 tools/integrate_patch.py --baseline ../frozen --target . a.patch b.patch
   python3 tools/integrate_patch.py --baseline ../frozen --target . --check --mode full --audit --tests a.patch
+  python3 tools/integrate_patch.py --baseline ../frozen --target . --mode fast --scoped batch1.patch batch2.patch
 
 Use trusted patches only: checks execute the merged project's build and test code.
-Fast links affected modules in PAL/USA/JPN (ARM9 SWAP for individual units).
-Full runs model verification, all source links and claims in all three regions;
-any remaining image differences fail the gate. None only checks the merge and
-registries. Audit and tests are opt-in in all modes. No staging or committing.
+Fast links affected modules in PAL/USA/JPN once for the whole integrated batch
+(ARM9 SWAP for individual units). --scoped first runs per-unit scoped_link checks
+for each changed ARM9 unit in all regions. Full runs model verification, all source
+links and claims in all three regions once per batch; any remaining image differences
+fail the gate. None only checks the merge and registries. Audit and tests are opt-in
+in all modes. No staging or committing.
 Supply regular files with a/ and b/ prefixes; send renames as delete + add.
 """
 import argparse
@@ -169,6 +172,9 @@ def commands(root, paths, args):
                 claims.append(str(path))
     if args.mode != 'none':
         for region in REGIONS:
+            if args.scoped:
+                for unit in units:
+                    yield [sys.executable, 'tools/scoped_link.py', unit, '--region', region]
             build = 'build' if region == 'pal' else f'build/{region}'
             targets = []
             if modules:
@@ -241,6 +247,8 @@ def main():
     parser.add_argument('--audit', action='store_true', help='run the source inventory (not the completion gate)')
     parser.add_argument('--tests', action='store_true', help='run source ownership and audit regressions')
     parser.add_argument('--check', action='store_true', help='verify without writing the target')
+    parser.add_argument('--scoped', action='store_true',
+                        help='pre-check changed ARM9 units with scoped_link before regional links')
     parser.add_argument('patches', type=Path, nargs='+')
     args = parser.parse_args()
     baseline, target = args.baseline.resolve(), args.target.resolve()

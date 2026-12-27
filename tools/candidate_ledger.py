@@ -4,6 +4,8 @@
   python3 tools/candidate_ledger.py --root "$R" -o "$R/candidate-ledger.json"
   python3 tools/candidate_ledger.py --input "$R/candidate-ledger.json" --function RTC_Init
   python3 tools/candidate_ledger.py --input ledger.json --selector 0x02f954fc -o subset.json
+  python3 tools/candidate_ledger.py --preflight --function RTC_Init
+  python3 tools/candidate_ledger.py --preflight --selector 0x02fa8730
 
 Rank by smallest reported byte count, then word-only scores, then unscored
 artifacts. Scores are leads, not verification: masked matches are not linked
@@ -266,6 +268,8 @@ def main(argv=None):
     parser.add_argument('--function', help='exact function name')
     parser.add_argument('--selector', type=number, help='decimal or 0x-prefixed selector/address')
     parser.add_argument('--top', type=int, default=10, help='maximum best targets to print')
+    parser.add_argument('--preflight', action='store_true',
+                        help='compact agent pre-flight: show best existing candidates to reuse before new work')
     args = parser.parse_args(argv)
     if args.top < 0:
         parser.error('--top must be nonnegative')
@@ -298,6 +302,19 @@ def main(argv=None):
             for row in rows:
                 writer.writerow(dict(row, duplicates=';'.join(row['duplicates'])))
     filtered = args.function or args.selector is not None
+    if args.preflight:
+        if not filtered:
+            parser.error('--preflight requires --function and/or --selector')
+        print(f'PREFLIGHT function={args.function or "*"} selector={args.selector if args.selector is not None else "*"} '
+              f'candidates={len(rows)}')
+        for row in rows[:max(1, args.top)]:
+            score = f"{row['diff']} {row['unit']}" if row['unit'] else 'unscored'
+            duplicate = f" (also: {';'.join(row['duplicates'])})" if row['duplicates'] else ''
+            print(f"  reuse rank={row['rank']} {row['function']} {score} path={row['path']}{duplicate} "
+                  f"patch={row['result_patch']}")
+        if not rows:
+            print('  no existing candidate recorded; proceed with a new search')
+        return
     title = 'Ranked results' if filtered else 'Best reported per target'
     print(f'{len(rows)} candidates, {len(best)} named targets. {title}:')
     indexes = range(1, len(rows) + 1) if filtered else best.values()

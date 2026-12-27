@@ -222,8 +222,60 @@ def explain(target, candidate):
     for j, after in enumerate(candidate):
         if j not in used:
             groups['added'].append(dict(candidate=asdict(after)))
-    return dict(identical=not groups, target_instructions=len(target),
-                candidate_instructions=len(candidate), groups=dict(groups))
+    report = dict(identical=not groups, target_instructions=len(target),
+                  candidate_instructions=len(candidate), groups=dict(groups))
+    report['suggestions'] = guidance(report)
+    return report
+
+
+GUIDANCE = {
+    'opcode': ('instruction/operator choice differs', ('expression', 'helper', 'loop')),
+    'operand': ('operand or literal shape differs', ('expression', 'helper', 'declarations')),
+    'register_allocation': ('register assignment differs', ('declarations', 'statements')),
+    'scheduling': ('independent instruction order differs', ('statements', 'declarations')),
+    'encoding': ('same operation uses a different encoding', ('expression', 'declarations')),
+    'removed': ('target has an extra instruction/block', ('loop', 'statements', 'helper')),
+    'added': ('candidate has an extra instruction/block', ('loop', 'statements', 'helper')),
+}
+
+
+def guidance(report):
+    """Turn diff groups into suggested source-edit families for search_variants."""
+    groups = report.get('groups', {})
+    out = []
+    for name, (reason, rules) in GUIDANCE.items():
+        if groups.get(name):
+            out.append(dict(group=name, count=len(groups[name]), reason=reason,
+                            search_rules=list(rules)))
+    return out
+
+
+def from_bytes(data, base=0, mode='arm', reloc_offsets=()):
+    """Disassemble raw ARM/Thumb bytes into Instruction rows for diff guidance.
+
+    Requires the optional capstone module. Relocation instruction offsets are
+    normalized to a placeholder so branch target spelling does not dominate a
+    register/scheduling comparison; those sites still need linked verification.
+    """
+    try:
+        from capstone import Cs, CS_ARCH_ARM, CS_MODE_ARM, CS_MODE_THUMB
+    except ImportError as error:
+        raise ValueError('capstone is required for raw instruction diff guidance') from error
+    dis = Cs(CS_ARCH_ARM, CS_MODE_THUMB if mode == 'thumb' else CS_MODE_ARM)
+    relocs = set(reloc_offsets)
+    rows = []
+    for ins in dis.disasm(bytes(data), base):
+        instruction = f'{ins.mnemonic} {ins.op_str}'.strip()
+        if ins.address - base in relocs:
+            instruction = f'{ins.mnemonic} <reloc>'
+        rows.append(Instruction(len(rows), ins.address, ins.bytes.hex(), instruction, ''))
+    return rows
+
+
+def from_raw_pair(target, candidate, target_rels=(), candidate_rels=(), mode='arm'):
+    """Explain two raw byte ranges as instruction streams (capstone-backed)."""
+    rel = set(candidate_rels) | set(target_rels)
+    return explain(from_bytes(target, 0, mode, rel), from_bytes(candidate, 0, mode, rel))
 
 
 def display(row):
@@ -267,6 +319,8 @@ def main():
             for change in changes:
                 renames = ', '.join(f'{a}->{b}' for a, b in change.get('registers', {}).items())
                 print(f"  {display(change.get('target'))}  =>  {display(change.get('candidate'))}  {renames}".rstrip())
+        for item in report.get('suggestions', []):
+            print(f"suggest {item['group']} -> {', '.join(item['search_rules'])} ({item['reason']})")
     return int(not report['identical'])
 
 
