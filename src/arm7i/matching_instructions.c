@@ -10900,359 +10900,216 @@ _L02fb7478:
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x02fbda9c
+#if ARM7I_FUNCTION == 0x02fbda9c || ARM7I_FUNCTION == 0x02fbdbdc
 #pragma thumb off
-extern void ARM7i_02FBD2D0(void);
-extern void ARM7i_02FBE0C8(void);
-extern void ARM7i_02FBE134(void);
-extern void ARM7i_02FBE40C(void);
-extern void ARM7i_Func_02FBE420(void);
-extern void ARM7i_Set_02FBE3F0(void);
-/* rom: 0x02fbda9c; 320 bytes; arm. */
-asm void ARM7I_02FBDA9C(void)
+struct SectorEntry {
+    struct SectorEntry *next, *prev, *hnext;
+    u32 state, blk;
+    u8 data[];
+};
+struct SectorLru {
+    u32 hits, found, loads, flushes;
+    struct SectorEntry *used, *dirty, *free;
+    u8 pad1c[0x14];
+    u32 mask;
+    u32 *tags;
+    u8 **ptrs;
+    struct SectorEntry **chains;
+};
+struct SectorDevice {
+    u8 pad[0x34];
+    u32 drive;
+    u8 reserved[0x62 - 0x38];
+    u8 copies;
+    u8 more[0x128 - 0x63];
+    struct {
+        u8 buf[0x400];
+        struct SectorLru lru;
+    } cache;
+};
+extern void ARM7i_02FBE0C8(u8 *lru);
+extern int ARM7i_02FBD2D0(u32 *dev, u32 *entry, int copy);
+extern u32 ARM7i_02FBE40C(void);
+extern int ARM7i_Set_02FBE3F0(u32 code);
+#endif
+
+#if ARM7I_FUNCTION == 0x02fbda9c
+extern void ARM7i_02FBE134(u8 *lru);
+extern void ARM7i_Func_02FBE420(void *arg);
+
+int ARM7I_02FBDA9C(struct SectorDevice *dev)
 {
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    mov r5, r0
-    add r6, r5, #0x128
-    add r0, r6, #0x400
-    mov r7, #1
-    mov r4, #0
-    bl ARM7i_02FBE0C8
-    ldr r0, [r6, #0x414]
-    cmp r0, #0
-    moveq r0, r7
-    beq _L02fbdbd4
-    add r0, r6, #0x400
-    bl ARM7i_02FBE134
-    ldr r8, [r6, #0x414]
-    b _L02fbdb18
-_L02fbdad8:
-    mov r0, r5
-    mov r1, r8
-    mov r2, r4
-    bl ARM7i_02FBD2D0
-    cmp r0, #0
-    bne _L02fbdb14
-    bl ARM7i_02FBE40C
-    cmp r0, #0
-    bne _L02fbdb04
-_L02fbdafc:
-    mov r0, #0x49
-    bl ARM7i_Set_02FBE3F0
-_L02fbdb04:
-    mov r0, r4
-    bl ARM7i_Func_02FBE420
-    mov r0, r4
-    b _L02fbdbd4
-_L02fbdb14:
-    ldr r8, [r8]
-_L02fbdb18:
-    cmp r8, #0
-    bne _L02fbdad8
-    ldrb r0, [r5, #0x62]
-    cmp r0, #2
-    blo _L02fbdb68
-    ldr r8, [r6, #0x414]
-    b _L02fbdb60
-_L02fbdb34:
-    mov r0, r5
-    mov r1, r8
-    mov r2, r7
-    bl ARM7i_02FBD2D0
-    cmp r0, #0
-    bne _L02fbdb5c
-    bl ARM7i_02FBE40C
-    cmp r0, #0
-    bne _L02fbdb04
-    b _L02fbdafc
-_L02fbdb5c:
-    ldr r8, [r8]
-_L02fbdb60:
-    cmp r8, #0
-    bne _L02fbdb34
-_L02fbdb68:
-    ldr r7, [r6, #0x414]
-    mov r1, #0
-    mov ip, #3
-    b _L02fbdba8
-_L02fbdb78:
-    str ip, [r7, #0xc]
-    ldr r5, [r7, #0x10]
-    ldr r0, [r6, #0x430]
-    ldr r3, [r6, #0x434]
-    and r2, r5, r0
-    ldr r1, [r3, r2, lsl #2]
-    bic r0, r1, #0xf0000000
-    cmp r0, r5
-    biceq r0, r1, #0xc0000000
-    streq r0, [r3, r2, lsl #2]
-    mov r1, r7
-    ldr r7, [r7]
-_L02fbdba8:
-    cmp r7, #0
-    bne _L02fbdb78
-    ldr r0, [r6, #0x410]
-    cmp r0, #0
-    strne r1, [r0, #4]
-    ldr r0, [r6, #0x410]
-    str r0, [r1]
-    ldr r1, [r6, #0x414]
-    mov r0, #1
-    str r1, [r6, #0x410]
-    str r4, [r6, #0x414]
-_L02fbdbd4:
-    ldmia sp!, {r4, r5, r6, r7, r8, lr}
-    bx lr
+    struct SectorEntry *entry;
+    struct SectorEntry *last;
+    struct SectorLru *lru = &dev->cache.lru;
+    ARM7i_02FBE0C8((u8 *)lru);
+    if (!lru->dirty)
+        return 1;
+    ARM7i_02FBE134((u8 *)lru);
+    for (entry = lru->dirty; entry; entry = entry->next) {
+        if (!ARM7i_02FBD2D0((u32 *)dev, (u32 *)entry, 0)) {
+            if (!ARM7i_02FBE40C())
+                ARM7i_Set_02FBE3F0(0x49);
+fail:
+            ARM7i_Func_02FBE420(0);
+            return 0;
+        }
+    }
+    if (dev->copies >= 2) {
+        for (entry = lru->dirty; entry; entry = entry->next) {
+            if (!ARM7i_02FBD2D0((u32 *)dev, (u32 *)entry, 1)) {
+                if (!ARM7i_02FBE40C())
+                    ARM7i_Set_02FBE3F0(0x49);
+                goto fail;
+            }
+        }
+    }
+    last = 0;
+    for (entry = lru->dirty; entry; entry = entry->next) {
+        entry->state = 3;
+        u32 sector = entry->blk;
+        u32 index = sector & lru->mask;
+        u32 tag = lru->tags[index];
+        if ((tag & 0x0fffffff) == sector)
+            lru->tags[index] = tag & 0x3fffffff;
+        last = entry;
+    }
+    if (lru->used)
+        lru->used->prev = last;
+    last->next = lru->used;
+    lru->used = lru->dirty;
+    lru->dirty = 0;
+    return 1;
 }
 #endif
 
 #if ARM7I_FUNCTION == 0x02fbdbdc
-#pragma thumb off
-extern void ARM7i_02FB6EBC(void);
-extern void ARM7i_02FBD2D0(void);
-extern void ARM7i_02FBE038(void);
-extern void ARM7i_02FBE0C8(void);
-extern void ARM7i_02FBE40C(void);
-extern void ARM7i_Requeue_02FBE06C(void);
-extern void ARM7i_Set_02FBE3F0(void);
-/* rom: 0x02fbdbdc; 840 bytes; arm. */
-asm void ARM7I_02FBDBDC(void)
+struct HashNode;
+struct ARM7iNodeList;
+struct ARM7iNode;
+extern struct HashNode *ARM7i_02FBE038(u32 *table, u32 blk);
+extern void ARM7i_Requeue_02FBE06C(struct ARM7iNodeList *list, struct ARM7iNode *node);
+extern int ARM7i_02FB6EBC(u32 drive, u32 blk, u32 data, u32 count, int flag);
+
+u8 *ARM7I_02FBDBDC(struct SectorDevice *dev, u32 blk, u32 flags)
 {
-    stmfd sp!, {r2, r3, r4, r5, r6, r7, r8, sb, r10, lr}
-    mov r8, r0
-    add sb, r8, #0x128
-    ldr r3, [sb, #0x430]
-    mov r7, r1
-    ldr r0, [sb, #0x434]
-    and r4, r7, r3
-    ldr r3, [r0, r4, lsl #2]
-    mov r6, r2
-    bic r1, r3, #0xf0000000
-    cmp r1, r7
-    mov r10, #0
-    bne _L02fbdc38
-    ldr r1, [sb, #0x400]
-    cmp r6, #0
-    add r1, r1, #1
-    str r1, [sb, #0x400]
-    ldrne r1, [r0, r4, lsl #2]
-    orrne r1, r1, r6
-    strne r1, [r0, r4, lsl #2]
-    ldr r0, [sb, #0x438]
-    ldr r0, [r0, r4, lsl #2]
-    b _L02fbdf1c
-_L02fbdc38:
-    and r0, r3, #0xc0000000
-    cmp r0, #0x80000000
-    bne _L02fbdc64
-    add r0, sb, #0x400
-    bl ARM7i_02FBE038
-    movs r1, r0
-    beq _L02fbdc5c
-    add r0, sb, #0x400
-    bl ARM7i_Requeue_02FBE06C
-_L02fbdc5c:
-    ldr r0, [sb, #0x434]
-    str r10, [r0, r4, lsl #2]
-_L02fbdc64:
-    mov r1, r7
-    add r0, sb, #0x400
-    bl ARM7i_02FBE038
-    cmp r0, #0
-    beq _L02fbdca4
-    ldr r1, [sb, #0x404]
-    add r1, r1, #1
-    str r1, [sb, #0x404]
-    ldr r1, [r0, #0xc]
-    add r0, r0, #0x14
-    cmp r1, #2
-    orreq r7, r7, #0x40000000
-    cmp r6, #0
-    ldr r1, [sb, #0x434]
-    orrne r7, r7, r6
-    b _L02fbdef4
-_L02fbdca4:
-    ldr r0, [sb, #0x418]
-    cmp r0, #0
-    bne _L02fbde50
-    add r0, sb, #0x400
-    bl ARM7i_02FBE0C8
-    ldr r5, [sb, #0x410]
-    cmp r5, #0
-    bne _L02fbdd90
-    ldr r5, [sb, #0x414]
-    b _L02fbdcd0
-_L02fbdccc:
-    mov r5, r0
-_L02fbdcd0:
-    cmp r5, #0
-    beq _L02fbdce4
-    ldr r0, [r5]
-    cmp r0, #0
-    bne _L02fbdccc
-_L02fbdce4:
-    cmp r5, #0
-    beq _L02fbdddc
-    ldr r1, [sb, #0x40c]
-    mov r0, r8
-    add r3, r1, #1
-    mov r1, r5
-    mov r2, #0
-    str r3, [sb, #0x40c]
-    bl ARM7i_02FBD2D0
-    cmp r0, #0
-    bne _L02fbdd28
-_L02fbdd10:
-    bl ARM7i_02FBE40C
-    cmp r0, #0
-    bne _L02fbdd24
-    mov r0, #0x49
-    bl ARM7i_Set_02FBE3F0
-_L02fbdd24:
-    b _L02fbdf18
-_L02fbdd28:
-    ldrb r0, [r8, #0x62]
-    cmp r0, #2
-    blo _L02fbdd4c
-    mov r0, r8
-    mov r1, r5
-    mov r2, #1
-    bl ARM7i_02FBD2D0
-    cmp r0, #0
-    beq _L02fbdd10
-_L02fbdd4c:
-    ldr r1, [r5]
-    cmp r1, #0
-    ldrne r0, [r5, #4]
-    strne r0, [r1, #4]
-    ldr r1, [r5, #4]
-    cmp r1, #0
-    ldrne r0, [r5]
-    strne r0, [r1]
-    ldr r0, [sb, #0x414]
-    cmp r5, r0
-    ldreq r0, [r5]
-    streq r0, [sb, #0x414]
-    ldr r0, [sb, #0x40c]
-    add r0, r0, #1
-    str r0, [sb, #0x40c]
-    b _L02fbdddc
-_L02fbdd8c:
-    mov r5, r0
-_L02fbdd90:
-    cmp r5, #0
-    beq _L02fbdda4
-    ldr r0, [r5]
-    cmp r0, #0
-    bne _L02fbdd8c
-_L02fbdda4:
-    cmp r5, #0
-    beq _L02fbdddc
-    ldr r1, [r5]
-    cmp r1, #0
-    ldrne r0, [r5, #4]
-    strne r0, [r1, #4]
-    ldr r1, [r5, #4]
-    cmp r1, #0
-    ldrne r0, [r5]
-    strne r0, [r1]
-    ldr r0, [sb, #0x410]
-    cmp r5, r0
-    ldreq r0, [r5]
-    streq r0, [sb, #0x410]
-_L02fbdddc:
-    cmp r5, #0
-    beq _L02fbde5c
-    ldr r3, [r5, #0x10]
-    ldr r0, [sb, #0x430]
-    ldr r2, [sb, #0x434]
-    and r0, r3, r0
-    ldr r1, [r2, r0, lsl #2]
-    bic r1, r1, #0xf0000000
-    cmp r1, r3
-    streq r10, [r2, r0, lsl #2]
-    ldr r2, [sb, #0x43c]
-    ldr r1, [r2, r0, lsl #2]
-    cmp r5, r1
-    bne _L02fbde38
-    ldr r1, [r5, #8]
-    str r1, [r2, r0, lsl #2]
-    b _L02fbde40
-_L02fbde20:
-    ldr r0, [r1, #8]
-    cmp r0, r5
-    ldreq r0, [r5, #8]
-    streq r0, [r1, #8]
-    beq _L02fbde40
-    mov r1, r0
-_L02fbde38:
-    cmp r1, #0
-    bne _L02fbde20
-_L02fbde40:
-    ldr r0, [sb, #0x418]
-    str r0, [r5]
-    str r5, [sb, #0x418]
-    b _L02fbde5c
-_L02fbde50:
-    ldr r0, [sb, #0x408]
-    add r0, r0, #1
-    str r0, [sb, #0x408]
-_L02fbde5c:
-    ldr r5, [sb, #0x418]
-    cmp r5, #0
-    bne _L02fbde74
-    mov r0, #0x70
-    bl ARM7i_Set_02FBE3F0
-    b _L02fbdf18
-_L02fbde74:
-    str r10, [sp]
-    ldr r0, [r8, #0x34]
-    mov r1, r7
-    add r2, r5, #0x14
-    mov r3, #1
-    bl ARM7i_02FB6EBC
-    cmp r0, #0
-    beq _L02fbdf04
-    ldr r1, [sb, #0x408]
-    mov r0, #3
-    add r1, r1, #1
-    str r1, [sb, #0x408]
-    ldr r1, [r5]
-    str r1, [sb, #0x418]
-    str r0, [r5, #0xc]
-    str r7, [r5, #0x10]
-    ldr r0, [sb, #0x410]
-    cmp r0, #0
-    strne r5, [r0, #4]
-    str r10, [r5, #4]
-    ldr r0, [sb, #0x410]
-    cmp r6, #0
-    str r0, [r5]
-    ldr r0, [sb, #0x43c]
-    str r5, [sb, #0x410]
-    ldr r0, [r0, r4, lsl #2]
-    orrne r7, r7, r6
-    str r0, [r5, #8]
-    ldr r0, [sb, #0x43c]
-    str r5, [r0, r4, lsl #2]
-    ldr r1, [sb, #0x434]
-    add r0, r5, #0x14
-_L02fbdef4:
-    str r7, [r1, r4, lsl #2]
-    ldr r1, [sb, #0x438]
-    str r0, [r1, r4, lsl #2]
-    b _L02fbdf1c
-_L02fbdf04:
-    bl ARM7i_02FBE40C
-    cmp r0, #0
-    bne _L02fbdf18
-    mov r0, #0x47
-    bl ARM7i_Set_02FBE3F0
-_L02fbdf18:
-    mov r0, #0
-_L02fbdf1c:
-    ldmia sp!, {r2, r3, r4, r5, r6, r7, r8, sb, r10, lr}
-    bx lr
+    struct SectorLru *lru = &dev->cache.lru;
+    u32 idx = blk & lru->mask;
+    u32 tag = lru->tags[idx];
+    struct SectorEntry *e;
+    struct SectorEntry *p;
+    u32 sector;
+    u32 slot;
+    if ((tag & 0x0fffffff) == blk) {
+        lru->hits++;
+        if (flags)
+            lru->tags[idx] |= flags;
+        return lru->ptrs[idx];
+    }
+    if ((tag & 0xc0000000) == 0x80000000) {
+        e = (struct SectorEntry *)ARM7i_02FBE038((u32 *)lru, tag & 0x0fffffff);
+        if (e)
+            ARM7i_Requeue_02FBE06C((struct ARM7iNodeList *)lru, (struct ARM7iNode *)e);
+        lru->tags[idx] = 0;
+    }
+    e = (struct SectorEntry *)ARM7i_02FBE038((u32 *)lru, blk);
+    if (e) {
+        lru->found++;
+        if (e->state == 2)
+            blk |= 0x40000000;
+        if (flags)
+            blk |= flags;
+        lru->tags[idx] = blk;
+        lru->ptrs[idx] = e->data;
+        return e->data;
+    }
+    if (lru->free == 0) {
+        ARM7i_02FBE0C8((u8 *)lru);
+        e = lru->used;
+        if (e == 0) {
+            e = lru->dirty;
+            while (e != 0 && e->next != 0)
+                e = e->next;
+            if (e != 0) {
+                lru->flushes++;
+                if (ARM7i_02FBD2D0((u32 *)dev, (u32 *)e, 0) == 0) {
+                fail:
+                    if (ARM7i_02FBE40C() == 0)
+                        ARM7i_Set_02FBE3F0(0x49);
+                    return 0;
+                }
+                if (dev->copies >= 2 && ARM7i_02FBD2D0((u32 *)dev, (u32 *)e, 1) == 0)
+                    goto fail;
+                if (e->next)
+                    e->next->prev = e->prev;
+                if (e->prev)
+                    e->prev->next = e->next;
+                if (e == lru->dirty)
+                    lru->dirty = e->next;
+                lru->flushes++;
+            }
+        } else {
+            while (e != 0 && e->next != 0)
+                e = e->next;
+            if (e != 0) {
+                if (e->next)
+                    e->next->prev = e->prev;
+                if (e->prev)
+                    e->prev->next = e->next;
+                if (e == lru->used)
+                    lru->used = e->next;
+            }
+        }
+        if (e != 0) {
+            sector = e->blk;
+            slot = sector & lru->mask;
+            u32 old = lru->tags[slot] & 0x0fffffff;
+            if (old == sector)
+                lru->tags[slot] = 0;
+            p = lru->chains[slot];
+            if (e == p) {
+                lru->chains[slot] = e->hnext;
+            } else {
+                while (p != 0) {
+                    if (p->hnext == e) {
+                        p->hnext = e->hnext;
+                        break;
+                    }
+                    p = p->hnext;
+                }
+            }
+            e->next = lru->free;
+            lru->free = e;
+        }
+    } else {
+        lru->loads++;
+    }
+    e = lru->free;
+    if (e == 0) {
+        ARM7i_Set_02FBE3F0(0x70);
+        return 0;
+    }
+    if (ARM7i_02FB6EBC(dev->drive, blk, (u32)e->data, 1, 0) != 0) {
+        lru->loads++;
+        lru->free = e->next;
+        e->state = 3;
+        e->blk = blk;
+        if (lru->used)
+            lru->used->prev = e;
+        e->prev = 0;
+        e->next = lru->used;
+        lru->used = e;
+        e->hnext = lru->chains[idx];
+        lru->chains[idx] = e;
+        if (flags)
+            blk |= flags;
+        lru->tags[idx] = blk;
+        lru->ptrs[idx] = e->data;
+        return e->data;
+    }
+    if (ARM7i_02FBE40C() == 0)
+        ARM7i_Set_02FBE3F0(0x47);
+    return 0;
 }
 #endif
 
