@@ -2894,22 +2894,23 @@ int ARM7I_02FC70A0(int skip, int idx, int mode, int* out)
 }
 #endif
 
-/* NEAR 0x02f954fc: 96/112: loop shape differs (ROM tests length byte first, keeps dst in r3) */
 #if ARM7I_FUNCTION == 0x02f954fc
 extern void func_037c7668(const void* src, void* dst, u32 size);
-u32 ARM7i_02F954FC(u8* dst, u8* src, u32 offset, u32 unused)
+u16 ARM7I_02F954FC(u8* dst, u8* src, u16 len)
 {
-    u32 end = (u32)(src + offset);
-    u8* p = src + 12;
+    enum BeaconOffset { FIRST_IE = 12 } offset = FIRST_IE;
+    u8* ie = src + FIRST_IE;
+    u8* cursor = src + offset;
+    u8* end = src + len;
     u16 count = 0;
 
-    do {
-        offset += 2;
-        count = (u16)(count + offset);
-        p += offset;
-    } while (p[1] != 0 && p + offset + 2 <= (u8*)end);
-
-    func_037c7668(src + 12, dst, count);
+    while (ie[1] && (u32)ie + ie[1] + 2 <= (u32)end) {
+        u32 size = ie[1] + 2;
+        count += (u16)size;
+        cursor += size;
+        ie = cursor;
+    }
+    func_037c7668(src + FIRST_IE, dst, count);
     return count;
 }
 #endif

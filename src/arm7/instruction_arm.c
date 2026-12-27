@@ -1496,101 +1496,93 @@ int STD_TVSNPrintf(char* dst, size_t len, const char* fmt, va_list vlist)
 #endif
 
 #if ARM7_FUNCTION == 38
-extern void FUN_037c9af8(void);
-extern void data_037dbe34(void);
+typedef signed char s8;
+typedef unsigned char u8;
+typedef short s16;
+typedef unsigned short u16;
+
+typedef struct {
+    u8 depth, speed, type, range;
+    u16 delay;
+} SndModParams;
+
+typedef struct SndExChannel {
+    u8 id, type, envStatus, flags, panRange, rootKey;
+    s16 userDecay2;
+    u8 key, velocity;
+    s8 initPan, userPan;
+    s16 userDecay, userPitch;
+    u8 pad10[0x12];
+    u8 priority;
+    u8 pad23[5];
+    SndModParams mod;
+    u8 pad2e[6];
+    int length;
+    u8 pad38[0x18];
+    struct SndExChannel* next;
+} SndExChannel;
+
+typedef struct SndTrack {
+    u8 flags, panRange;
+    u16 program;
+    u8 volume, expression;
+    s8 pitchBend;
+    u8 bendRange;
+    s8 pan, initialPan;
+    s16 extVolume, extPitch;
+    u8 pad0e[10];
+    SndModParams mod;
+    u8 pad1e[0x1e];
+    SndExChannel* channels;
+} SndTrack;
+
+typedef struct SndPlayer {
+    u8 pad00[5], volume;
+    s16 extVolume;
+} SndPlayer;
+
+extern s16 data_037dbe34[];
+extern void FUN_037c9af8(u8* state);
+
 // rom: 0x037cacfc TrackUpdateChannel
-asm void TrackUpdateChannel(void)
+void TrackUpdateChannel(SndTrack* track, SndPlayer* player, int release)
 {
-    stmfd sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    mov r10, r0
-    ldrb r0, [r10, #7]
-    ldrb r6, [r10, #4]
-    ldrb r3, [r10, #5]
-    ldrb r11, [r1, #5]
-    mov r5, r0, lsl #6
-    mov r8, r3, lsl #1
-    ldrb r4, [r10, #1]
-    ldrsb r7, [r10, #6]
-    mov sb, r6, lsl #1
-    ldr r0, [pc, #0x120]
-    mul r6, r7, r5
-    mov r3, r11, lsl #1
-    ldrsh sb, [r0, sb]
-    ldrsh r7, [r0, r8]
-    ldrsh r0, [r0, r3]
-    add r8, sb, r7
-    ldrsb r3, [r10, #8]
-    cmp r4, #0x7f
-    mulne r4, r3, r4
-    addne r3, r4, #0x40
-    mov r4, #0x8000
-    ldrsh r5, [r10, #0xc]
-    mov sb, r2
-    add r2, r5, r6, asr #7
-    ldrsh r7, [r10, #0xa]
-    ldrsh r1, [r1, #6]
-    ldrsb r5, [r10, #9]
-    movne r3, r3, asr #7
-    add r0, r0, r8
-    rsb r4, r4, #0
-    cmp r0, r4
-    movlt r0, r4
-    mov r4, #0x8000
-    add r1, r7, r1
-    rsb r4, r4, #0
-    cmp r1, r4
-    movlt r1, r4
-    add r3, r3, r5
-    mvn r4, #0x7f
-    cmp r3, r4
-    movlt r3, r4
-    blt L_037cadb4
-    cmp r3, #0x7f
-    movgt r3, #0x7f
-L_037cadb4:
-    mov r0, r0, lsl #0x10
-    mov r2, r2, lsl #0x10
-    mov r3, r3, lsl #0x18
-    mov r1, r1, lsl #0x10
-    ldr r8, [r10, #0x3c]
-    mov r6, r0, asr #0x10
-    mov r5, r2, asr #0x10
-    mov r4, r3, asr #0x18
-    mov r7, r1, asr #0x10
-    mov r11, #1
-    b L_037cae40
-L_037cade0:
-    strh r7, [r8, #6]
-    ldrb r0, [r8, #2]
-    cmp r0, #3
-    beq L_037cae3c
-    strh r6, [r8, #0xc]
-    strh r5, [r8, #0xe]
-    strb r4, [r8, #0xb]
-    ldrb r0, [r10, #1]
-    strb r0, [r8, #4]
-    ldrh r0, [r10, #0x18]
-    strh r0, [r8, #0x28]
-    ldrh r0, [r10, #0x1a]
-    strh r0, [r8, #0x2a]
-    ldrh r0, [r10, #0x1c]
-    strh r0, [r8, #0x2c]
-    ldr r0, [r8, #0x34]
-    cmp r0, #0
-    bne L_037cae3c
-    cmp sb, #0
-    beq L_037cae3c
-    mov r0, r8
-    strb r11, [r8, #0x22]
-    bl FUN_037c9af8
-L_037cae3c:
-    ldr r8, [r8, #0x50]
-L_037cae40:
-    cmp r8, #0
-    bne L_037cade0
-    ldmia sp!, {r3, r4, r5, r6, r7, r8, sb, r10, r11, lr}
-    bx lr
-    dcd data_037dbe34 // literal loaded at 0x037cad28
+    SndExChannel* ch;
+    int volume = data_037dbe34[track->volume] + data_037dbe34[track->expression]
+               + data_037dbe34[player->volume];
+    int attenuation = track->extVolume + player->extVolume;
+    int pitch = track->pitchBend;
+    pitch *= track->bendRange << 6;
+    pitch >>= 7;
+    pitch += track->extPitch;
+    int pan = track->pan;
+    if (track->panRange != 127)
+        pan = (pan * track->panRange + 64) >> 7;
+    pan += track->initialPan;
+
+    if (volume < -32768)
+        volume = -32768;
+    if (attenuation < -32768)
+        attenuation = -32768;
+    if (pan < -128)
+        pan = -128;
+    else if (pan > 127)
+        pan = 127;
+
+    for (ch = track->channels; ch; ch = ch->next) {
+        ch->userDecay2 = (s16)attenuation;
+        if (ch->envStatus == 3)
+            continue;
+        ch->userDecay = (s16)volume;
+        ch->userPitch = (s16)pitch;
+        ch->userPan = (s8)pan;
+        ch->panRange = track->panRange;
+        ch->mod = track->mod;
+        if (ch->length == 0 && release) {
+            ch->priority = 1;
+            FUN_037c9af8((u8*)ch);
+        }
+    }
 }
 #endif
 

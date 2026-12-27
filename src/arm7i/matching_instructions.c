@@ -4377,46 +4377,6 @@ _L02f937b4:
 }
 #endif
 
-#if ARM7I_FUNCTION == 0x02f954fc
-#pragma thumb off
-extern void func_037c7668(void);
-/* rom: 0x02f954fc; 112 bytes; arm. */
-asm void ARM7I_02F954FC(void)
-{
-    stmfd sp!, {r3, r4, r5, lr}
-    add ip, r1, #0xc
-    mov r3, r0
-    mov lr, ip
-    add r5, r1, r2
-    mov r4, #0
-    b _L02f95534
-_L02f95518:
-    add r2, r2, #2
-    mov r0, r2, lsl #0x10
-    add r0, r4, r0, lsr #16
-    mov r0, r0, lsl #0x10
-    add lr, lr, r2
-    mov ip, lr
-    mov r4, r0, lsr #0x10
-_L02f95534:
-    ldrb r2, [ip, #1]
-    cmp r2, #0
-    beq _L02f95550
-    add r0, ip, r2
-    add r0, r0, #2
-    cmp r0, r5
-    bls _L02f95518
-_L02f95550:
-    add r0, r1, #0xc
-    mov r1, r3
-    mov r2, r4
-    bl func_037c7668
-    mov r0, r4
-    ldmia sp!, {r3, r4, r5, lr}
-    bx lr
-}
-#endif
-
 #if ARM7I_FUNCTION == 0x02f983ec
 #pragma thumb off
 extern void ARM7i_ReadRf_02F974BC(void);
