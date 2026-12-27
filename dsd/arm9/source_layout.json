@@ -1,6 +1,383 @@
 {
   "routes": [
     {
+      "owner": "src/carve/g_02016440.cpp",
+      "section": ".text",
+      "start": {
+        "symbol": "func_02016440"
+      },
+      "end": {
+        "symbol": "func_02017ffc",
+        "offset": 148
+      },
+      "inputs": [
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016440"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016448"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "MI_UncompressLZ16"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_0201664c"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_020166c8"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_020166e4"
+        },
+        {
+          "source": "src/carve/g_02016440_cache.cpp",
+          "symbol": "func_02016788"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016900"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016a84"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "MIi_UncompressBackwardChecked"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016b4c"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016c00"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016c7c"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016c80"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016d08"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016d18"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016d28"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016d38"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016d48"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016d58"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016d68"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016d78"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016d88"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016d98"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016da8"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016db8"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016dc8"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016de0"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016e84"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016ecc"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016ed8"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016f1c"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "OS_EnableIrqMask"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016f78"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016fa8"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02016fd4"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017008"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017054"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017080"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017160"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_020171ec"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017238"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017248"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_020172bc"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_020172cc"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017338"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017348"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017364"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017380"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_020173c4"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_020173dc"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017434"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017464"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_0201747c"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_020174f4"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017528"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_0201757c"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_020175ac"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017608"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017650"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017714"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "OS_CreateThread"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "OS_ExitThread"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017970"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_020179c8"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017a00"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017a5c"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "OS_WakeupThread"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "OS_WakeupThreadDirect"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017b3c"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017b68"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "OS_YieldThread"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "OSi_NopStub_02017c34"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017c38"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "OS_GetThreadPriority"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017ce8"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017d88"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017da8"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017dd0"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017de0"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017e10"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017e44"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017e4c"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017eb8"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017f04"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017f64"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017f9c"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017fb4"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017fcc"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017fd4"
+        },
+        {
+          "source": "src/carve/g_02016440.cpp",
+          "symbol": "func_02017ffc"
+        }
+      ]
+    },
+    {
       "owner": "src/m2d/resource.cpp",
       "section": ".text",
       "start": {

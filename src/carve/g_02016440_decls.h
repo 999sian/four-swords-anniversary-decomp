@@ -20,7 +20,7 @@ extern "C" void MI_UncompressLZ16(const void* src, void* dst);
 extern "C" void func_0201664c(u32 dmaNo, const void* src, void* dest, u32 size);
 extern "C" void func_020166c8(void);
 extern "C" void func_020166e4(void);
-extern "C" void func_02016788(void);
+#include "os_cache.h"
 extern "C" void func_02016a84(unsigned long* obj, unsigned long* cb);
 extern "C" int MIi_UncompressBackwardChecked(u8* src, u32 size, u32 capacity);
 extern "C" void func_02016b4c(u32* end);
@@ -49,15 +49,6 @@ struct OSAlarm {
 };
 extern "C" void OS_CreateAlarm(OSAlarm* alarm);
 void OS_SetAlarm(OSAlarm* alarm, unsigned long long tick, void (*handler)(void*), void* arg);
-struct OSCacheNode {
-    OSCacheNode* next;
-    u32 index;
-    u8* data;
-};
-struct OSCache {
-    u32 shift;
-    OSCacheNode* head;
-};
 struct OSIrqCallbackInfo {
     void (*func)(void);
     u32 enable;

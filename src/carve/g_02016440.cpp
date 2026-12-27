@@ -16,7 +16,6 @@ extern "C" void func_02019054(...);
 extern "C" void func_020159cc(...);
 extern "C" void func_02189338(...);
 extern "C" void F_0218a570(u32 slot, u32 handler, u32 arg);
-extern "C" void func_02015528(...);
 extern "C" void Mem_Copy1(...);
 extern "C" void func_0201918c(...);
 extern "C" void func_020196f0(...);
@@ -263,117 +262,6 @@ _L2016778:
     dcd 0x0
 }
 
-// rom: 0x2016788 func_02016788
-extern "C" asm void func_02016788(void)
-{
-    stmfd sp!, {r4, r5, r6, r7, r8, lr}
-    mov r8, r0
-    mov r7, r1
-    mov r6, r2
-    bl func_02019704
-    mov r4, r0
-    add r5, r8, #0xc
-    mov r1, #1
-    b _L20167d0
-_L20167ac:
-    ldr r0, [r5]
-    ldr r0, [r0, #4]
-    sub r0, r0, r7
-    cmp r0, #0x20
-    bhs _L20167cc
-    tst r6, r1, lsl r0
-    mvnne r0, r1, lsl r0
-    andne r6, r6, r0
-_L20167cc:
-    ldr r5, [r5]
-_L20167d0:
-    ldr r0, [r5]
-    cmp r0, #0
-    bne _L20167ac
-    mov r0, r6
-    bl func_02015528
-    ldr r1, [r8, #0x14]
-    sub r2, r0, r1
-    cmp r2, #0
-    ble _L2016860
-    add r3, r8, #4
-    ldr r1, [r8, #0x10]
-    b _L2016854
-_L2016800:
-    sub r1, r1, #1
-    cmp r1, r2
-    bge _L2016850
-    add ip, r8, #8
-    b _L2016818
-_L2016814:
-    ldr ip, [ip]
-_L2016818:
-    ldr r0, [ip]
-    cmp r0, #0
-    bne _L2016814
-    ldr r1, [r3]
-    mov r0, #0
-    str r1, [ip]
-    str r0, [r3]
-    ldr r1, [r8, #0x10]
-    ldr r0, [r8, #0x14]
-    sub r1, r1, r2
-    add r0, r0, r2
-    str r1, [r8, #0x10]
-    str r0, [r8, #0x14]
-    b _L2016860
-_L2016850:
-    ldr r3, [r3]
-_L2016854:
-    ldr r0, [r3]
-    cmp r0, #0
-    bne _L2016800
-_L2016860:
-    mov r0, #0
-    mov r2, #1
-    b _L20168c0
-_L201686c:
-    mvn ip, r6
-    sub r3, r6, #1
-    ldr r1, [r8, #8]
-    and r3, ip, r3
-    clz r3, r3
-    rsb lr, r3, #0x20
-    ldr ip, [r1]
-    add r3, r7, lr
-    str ip, [r8, #8]
-    str r3, [r1, #4]
-    str r0, [r1]
-    str r1, [r5]
-    ldr ip, [r8, #0x14]
-    ldr r5, [r8, #0x18]
-    mvn r3, r2, lsl lr
-    sub lr, ip, #1
-    sub ip, r5, #1
-    mov r5, r1
-    str lr, [r8, #0x14]
-    str ip, [r8, #0x18]
-    and r6, r6, r3
-_L20168c0:
-    ldr r1, [r8, #8]
-    cmp r1, #0
-    beq _L20168d4
-    cmp r6, #0
-    bne _L201686c
-_L20168d4:
-    mov r0, r4
-    bl R1h_EnableIrq
-    cmp r6, #0
-    ldmeqfd sp!, {r4, r5, r6, r7, r8, pc}
-    ldr r0, [pc, #0x10]
-    ldr r1, [r0]
-    cmp r1, #0
-    moveq r1, #1
-    streq r1, [r0]
-    ldmia sp!, {r4, r5, r6, r7, r8, pc}
-    dcd REGW(0x02129880, 0x02129860, 0x02129940)
-}
-
 // rom: 0x2016900 func_02016900
 extern "C" int func_02016900(u32* rawCache, u8* buffer, u32 offset, u32 length)
 {
@@ -417,7 +305,7 @@ extern "C" int func_02016900(u32* rawCache, u8* buffer, u32 offset, u32 length)
         R1h_EnableIrq(irq);
         if (bitset) {
             retval = 0;
-            ((void (*)(u32*, u32, u32))func_02016788)(rawCache, head, bitset);
+            func_02016788(cache, head, bitset);
         }
     }
     return retval;
