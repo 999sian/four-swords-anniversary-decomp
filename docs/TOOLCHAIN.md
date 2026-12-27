@@ -52,6 +52,17 @@ Exit 1 means no masked match, even when an improved candidate was saved. Exit 2 
 an input or build error. Review semantics and check all three regional links before
 accepting changes: the PAL object score masks relocations and ignores sibling functions.
 
+### Workflow helpers
+
+- `tools/search_variants.py` generates semantic C/C++ source variants for one function, compiles them with the pinned toolchain and ranks results by differing instructions; `--plan --diff ID` shows a candidate's edits. Clang is required for planning.
+- `tools/explain_codegen_diff.py` aligns target and candidate ARM/Thumb instructions and groups register, scheduling and operand differences, with `--json` mode.
+- `tools/check_asm_provenance.py` reports instruction and source evidence for handwritten-assembly patterns (CP15, CPSR/SPSR, SWI, banked registers, literal labels and interworking). It does not claim authorship.
+- `tools/scoped_link.py` compiles and links one ARM9 unit or ARM7/ARM7i/ARM9i native slot against regional relocations for fast verification, with optional patch output. Full regional checks remain authoritative.
+- `tools/candidate_ledger.py` indexes private candidate directories into a ranked JSON/TSV ledger and supports function/selector queries.
+- `tools/integrate_patch.py` merges independent patches from a frozen baseline into another tree, detects conflicts, and can run regional verification, audit and tests.
+
+Run the focused tests with `python3 -B -W error tools/test_<tool>.py` (for example `test_search_variants.py`, `test_explain_codegen_diff.py`, `test_check_asm_provenance.py`, `test_scoped_link.py`, `test_candidate_ledger.py`, `test_integrate_patch.py`).
+
 ### Tool: `tools/codegen_matrix.py`
 
 Compiles one source (or every `tools/codegen_refs/*.cpp`) with every installed mwccarm,
